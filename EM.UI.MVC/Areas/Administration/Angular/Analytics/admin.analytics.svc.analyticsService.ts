@@ -19,30 +19,32 @@ namespace admin.analytics {
         ];
 
         constructor(
-            private analyticsGatewaySvc,
+            private analyticsGatewaySvc: AnalyticsGatewayService,
             private gatewaySvc,
             private $q: ng.IQService,
-            private $localStorage,
+            private $localStorage: LocalStorageService,
             private roleEnum,
             private $state: ng.ui.IState,
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios = function () {
-            // var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
-            var promise = Promise.resolve([]);
+        getOutcomeScenarios(): Promise<OutcomeScenario[]> {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
-        getOutcomeScenario = function (outcomeScenarioId) {
-            // var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
-            var promise = Promise.resolve({ outcomeScenarioId } as any);
+        getOutcomeScenario(outcomeScenarioId: number): Promise<OutcomeScenario> {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise;
         }
-        createOutcomeScenario = function (model) {
+        createOutcomeScenario(model: OutcomeScenario): Promise<ISaveResult> {
             var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);
             return promise;
         }
-        deleteOutcomeScenario = function (outcomeScenarioId) {
+        updateOutcomeScenario(model: OutcomeScenario, scenarioId: number): Promise<ISaveResult> {
+            var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
+            return promise;
+        }
+        deleteOutcomeScenario(outcomeScenarioId): Promise<ISaveResult> {
             var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioId);
             return promise;
         }
@@ -50,22 +52,22 @@ namespace admin.analytics {
 
         // #region Management Carve-Out
 
-        getCarveOuts = function () {
+        getCarveOuts() {
             var promise = this.analyticsGatewaySvc.getCarveOuts();
             return promise;
         }
 
-        getCarveOut = function (id) {
+        getCarveOut(id) {
             var promise = this.analyticsGatewaySvc.getCarveOut(id);
             return promise;
         }
 
-        createCarveOut = function (model) {
+        createCarveOut(model) {
             var promise = this.analyticsGatewaySvc.createCarveOut(model);
             return promise;
         }
 
-        deleteCarveOut = function (carveOutId) {
+        deleteCarveOut(carveOutId) {
             var promise = this.analyticsGatewaySvc.deleteCarveOut(carveOutId);
             return promise;
         }

@@ -74,6 +74,8 @@
     <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutSecurityDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -395,6 +397,8 @@
     <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutSecurityDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />

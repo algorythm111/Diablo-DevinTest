@@ -1,0 +1,18 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.DTO.Analytics
+{
+    public class OutcomeScenarioDTO
+    {
+        public decimal ScenarioId { get; set; }
+        public decimal CompanyId { get; set; }
+        public string Name { get; set; }
+        public DateTime? ExitDate { get; set; }
+        public decimal EnterpriseValue { get; set; }
+        public IEnumerable<ScenarioAdjustmentDTO> ScenarioAdjustmentList { get; set; }
+    }
+}

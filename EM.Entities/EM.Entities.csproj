@@ -269,6 +269,7 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Analytics\EMS_CLIENT_OUTCOME_SCENARIO.cs" />
     <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />

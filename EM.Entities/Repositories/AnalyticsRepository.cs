@@ -14,12 +14,93 @@ namespace EM.Entities.Repositories
         private readonly ReverseLookup _reverseLookup;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
+        //TODO: Remove after implement DB
+        private static decimal nextScenarioId = 2;
+        private static IList<OutcomeScenario> outcomeScenarios = new List<OutcomeScenario>()
+        {
+            new OutcomeScenario()
+            {
+                EnterpriseValue = 100,
+                ExitDate = DateTime.Now.Date,
+                Name = "Scenario 1",
+                ScenarioId = 1,
+                ScenarioAdjustmentList = new List<ScenarioAdjustment>()
+                {
+                    new ScenarioAdjustment()
+                    {
+                        AdjustmentAmount = -50,
+                        AdjustmentId = 1,
+                        AdjustmentName = "Adjustment 1"
+                    }
+                }
+            }
+        };
+
         public AnalyticsRepository(IOracleContext databaseContext)
             : base(databaseContext)
         {
             _reverseLookup = new ReverseLookup(databaseContext);
         }
 
+        #region Outcome Scenario
+        public IEnumerable<OutcomeScenario> GetOutcomeScenarioList(int companyId)
+        {
+            return outcomeScenarios;
+        }
+
+        public OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId)
+        {
+            foreach(var scenario in outcomeScenarios)
+            {
+                if (scenario.ScenarioId == scenarioId)
+                    return scenario;
+            }
+            return null;
+        }
+
+        public ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId)
+        {
+            var scenarioId = nextScenarioId++;
+            scenario.ScenarioId = scenarioId;
+            scenario.CompanyId = companyId;
+            scenario.CreateDate = DateTime.Now.Date;
+            scenario.ModifyDate = DateTime.Now.Date;
+            scenario.CreateUserId = userId;
+            scenario.ModifyUserId = userId;
+            outcomeScenarios.Add(scenario);
+
+            return new SaveResult() { CreatedIds = new List<int>() { (int)scenarioId } };
+        }
+
+        public ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId)
+        {
+            var scenario = GetOutcomeScenario(scenarioId, companyId);
+            if (scenario == null)
+                return new SaveResult() { Errors = new string[] { $"Outcome Scenario with ID {scenarioId} not found" } };
+
+            scenario.Name = newScenario.Name;
+            scenario.ExitDate = newScenario.ExitDate;
+            scenario.EnterpriseValue = newScenario.EnterpriseValue;
+            scenario.ScenarioAdjustmentList = newScenario.ScenarioAdjustmentList;
+            scenario.ModifyUserId = userId;
+            scenario.ModifyDate = DateTime.Now.Date;
+
+            return new SaveResult() { RecordsChanged = (int)scenarioId };
+        }
+
+        public ISaveResult DeleteOutcomeScenario(decimal scenarioId, int companyId)
+        {
+            var scenario = GetOutcomeScenario(scenarioId, companyId);
+            if (scenario == null)
+                return new SaveResult() { Errors = new string[] { $"Outcome Scenario with ID {scenarioId} not found" } };
+
+            outcomeScenarios.Remove(scenario);
+
+            return new SaveResult() { RecordsChanged = (int)scenarioId };
+        }
+        #endregion
+
+        #region Management Carve-Out
         public List<ManagementCarveOut> GetManagementCarveOutList(int companyId)
         {
             return new List<ManagementCarveOut>() { 
@@ -67,5 +148,6 @@ namespace EM.Entities.Repositories
             var saveResult = new SaveResult();
             return saveResult;
         }
+        #endregion
     }
 }

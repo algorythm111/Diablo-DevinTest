@@ -9,41 +9,45 @@ namespace admin.analytics {
         ) {}
 
         // #region Outcome Scenarios
-        getOutcomeScenarios = function () {
-            var resourse = this.gatewaySvc.createResource('/EM/api/capTableAnalytics/OutcomeScenarios');
+        getOutcomeScenarios() {
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.query().$promise;
         }
-        getOutcomeScenario = function (scenarioId) {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/capTableAnalytics/OutcomeScenarios', { id: scenarioId });
+        getOutcomeScenario(scenarioId: number) {
+            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.query().$promise;
         }
-        createOutcomeScenario = function (outcomeScenario) {
-            var resourse = this.gatewaySvc.createResource('/EM/api/capTableAnalytics/OutcomeScenarios');
+        createOutcomeScenario(outcomeScenario: OutcomeScenario) {
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.set(outcomeScenario).$promise;
         }
-        deleteOutcomeScenario = function (scenarioId) {
-            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/capTableAnalytics/OutcomeScenarios', { id: scenarioId });
+        updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number) {
+            var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario', { id: scenarioId });
+            return resourse.set(outcomeScenario).$promise;
+        }
+        deleteOutcomeScenario(scenarioId: number) {
+            var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.delete().$promise;
         }
         // #endregion
 
         //#region Carve Outs
-        getCarveOuts = function () {
+        getCarveOuts() {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveouts');
             return resourse.query().$promise;
         }
 
-        getCarveOut = function (carveOutId) {
+        getCarveOut(carveOutId) {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/analytics/carveout/:id', { id: carveOutId });
             return resourse.query().$promise;
         }
 
-        createCarveOut = function (carveOut) {
+        createCarveOut(carveOut) {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveout');
             return resourse.set(carveOut).$promise;
         }
 
-        deleteCarveOut = function (carveOutId) {
+        deleteCarveOut(carveOutId) {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resourse.delete().$promise;
         }
