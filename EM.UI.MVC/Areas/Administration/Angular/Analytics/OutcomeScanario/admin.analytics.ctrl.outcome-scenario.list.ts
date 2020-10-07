@@ -25,7 +25,7 @@
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
       { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
       { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
-      { field: 'modifyUser', displayName: 'LAT MOD USER', visible: false },
+      { field: 'modifyUser', displayName: 'LAST MOD USER', visible: false },
       { field: 'modifyDate', displayName: 'LAST MOD DATE', visible: false },
     ];
 
