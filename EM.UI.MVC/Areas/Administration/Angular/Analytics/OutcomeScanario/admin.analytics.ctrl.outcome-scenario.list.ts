@@ -9,12 +9,12 @@
     actionList = [
       {
         displayName: 'New Scenario',
-        action: () => this.newScenario,
+        action: () => this.newScenario(),
         safeForReadOnly: false
       },
       {
         displayName: 'Fully Diluted Cap Table',
-        action: () => this.modalFullyDiluted,
+        action: () => this.modalFullyDiluted(),
         safeForReadOnly: false
       }
     ];

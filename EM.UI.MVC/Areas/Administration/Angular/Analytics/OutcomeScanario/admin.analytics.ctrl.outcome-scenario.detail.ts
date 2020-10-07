@@ -18,35 +18,40 @@
   const CertentColors = {
     primary: '#e34700'
   }
-  class AdminAnalyticsOutcomeScenarioDetailController {
+  class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
-    instanceId = Date.now();
     scenarioId: number;
     outcomeScenario: OutcomeScenario = {};
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
     spinnerStatus = { active: false }
+    outcomeScenarioForm: IFormController;
+    scenarioAdjustmentsForm: IFormController;
 
-    actionList: any[] = [
+    actionList: uic.types.ICallbackAction[] = [
       {
         displayName: "Save",
         action: () => this.save(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
       {
         displayName: "Save and Exit",
         action: () => this.saveAndExit(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
       {
         displayName: "Save and Execute",
         action: () => this.saveAndExecute(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
       {
         displayName: "Exit without Saving",
         action: () => this.exit(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
     ];
 
@@ -110,6 +115,10 @@
       return (rowEntity, oldValue, colDef) => this.save();
     }
 
+    get safeForReadOnly(): boolean {
+      return this.$localStorage.userProfileLocal.securityLevel >= 2;
+    }
+
     private get totalAdjustments(): number {
       let total = 0;
       const data = this.scenarioAdjustmentsGridOptions.data;
@@ -135,14 +144,13 @@
     constructor(
       public analyticsSvc: AdminAnalyticsService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
-      private $scope,
-      private $state,
-      private $uibModal,
-      private $log,
+      private $scope: ng.IScope,
+      private $state: ng.ui.IState,
+      private $uibModal: ng.ui.bootstrap.IModalService,
       private $localStorage: LocalStorageService,
       private uiAlertsService,
       private uiGridConstants,
-      private $q
+      private $q: IQService
     ) {
       this.scenarioId = Number($state.params.id);
 
@@ -372,7 +380,6 @@
       "$scope",
       "$state",
       "$uibModal",
-      "$log",
       "$localStorage",
       "uiAlertsService",
       "uiGridConstants",
@@ -384,14 +391,13 @@
     function adminAnalyticsOutcomeScenarioDetailControllerFactory(
       analyticsSvc: AdminAnalyticsService,
       analyticsGatewaySvc: AnalyticsGatewayService,
-      $scope,
-      $state,
-      $uibModal,
-      $log,
-      $localStorage,
+      $scope: ng.IScope,
+      $state: ng.ui.IState,
+      $uibModal: ng.ui.bootstrap.IModalService,
+      $localStorage: LocalStorageService,
       uiAlertsService,
       uiGridConstants,
-      $q
+      $q: IQService
     ) {
       return controller ? controller : controller = new AdminAnalyticsOutcomeScenarioDetailController(
           analyticsSvc,
@@ -399,7 +405,6 @@
           $scope,
           $state,
           $uibModal,
-          $log,
           $localStorage,
           uiAlertsService,
           uiGridConstants,
