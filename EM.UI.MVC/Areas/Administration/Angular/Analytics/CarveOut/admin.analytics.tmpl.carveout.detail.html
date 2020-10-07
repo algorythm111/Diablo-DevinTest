@@ -32,7 +32,6 @@
         <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized">
             <div class="row">
                 <div class="col-sm-12">
-
                     <div class="card">
                         <div class="card-header">
                             Carve-Out Details
@@ -82,8 +81,8 @@
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-sm-4">
-                                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">
+                                        <div class="col-sm-4" ng-if="!ctrl.isVariable">
+                                            <div class="form-group" ng-if="!ctrl.isRate">
                                                 <label class="form-label" for="fixedAmount">FIXED AMOUNT ($)</label>
                                                 <input type="number" min="0"
                                                        element-modifier="inputValModifier"
@@ -91,7 +90,7 @@
                                                        class="form-control input-sm" id="fixedAmount"
                                                        required />
                                             </div>
-                                            <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)' ">
+                                            <div class="form-group" ng-if="ctrl.isRate">
                                                 <label class="form-label" for="fixedRate">FIXED RATE (%)</label>
                                                 <input type="number" min="0" max="100"
                                                        element-modifier="inputValModifier"
@@ -191,10 +190,10 @@
                                            selectedrows="ctrl.selectedItems"
                                            columndefs="ctrl.columnDefs"
                                            spinnerstatus="{active: false}"
-                                           hideHeader="'true'"
-                                           hideActionButtons="'true'"
-                                           preventRowClick="'false'"
-                                           enabledatepicker="'false'">
+                                           hideHeader="true"
+                                           hideActionButtons="true"
+                                           preventRowClick="false"
+                                           enabledatepicker="false">
                                 </list-page>
                             </div>
                         </div>

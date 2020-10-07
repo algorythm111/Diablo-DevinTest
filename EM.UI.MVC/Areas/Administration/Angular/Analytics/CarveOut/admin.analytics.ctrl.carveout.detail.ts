@@ -260,7 +260,7 @@
         }
 
         private getColumns(): uiGrid.IColumnDef[] {
-            let rangeFilter = this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ? 'percentage' : null;
+            let rangeFilter = this.isRate ? 'percentage' : null;
             return [
                 { field: nameof<IEquityDetail>('startValue'), displayName: this.detailsStartValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
                 { field: nameof<IEquityDetail>('endValue'), displayName: this.detailsEndValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
