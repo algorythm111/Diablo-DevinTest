@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.DTO.Analytics
+{
+    public class ScenarioAdjustmentDTO
+    {
+        public decimal AdjustmentId { get; set; }
+        public string AdjustmentName { get; set; }
+        public decimal AdjustmentAmount { get; set; }
+    }
+}

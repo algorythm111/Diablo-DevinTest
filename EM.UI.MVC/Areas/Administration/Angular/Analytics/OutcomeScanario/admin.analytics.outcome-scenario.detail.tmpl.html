@@ -16,7 +16,8 @@
         <div class="col-sm-4">
           <div class="form-group">
             <label class="form-label" for="scenarioName">SCENARIO NAME</label>
-            <input type="text" ng-model="ctrl.outcomeScenario.name" class="form-control input-sm" id="scenarioName" maxlength="55" ng-maxlength="55" />
+            <input type="text" ng-model="ctrl.outcomeScenario.name" class="form-control input-sm" id="scenarioName"
+              maxlength="55" ng-maxlength="55" required />
           </div>
         </div>
         <div class="col-sm-4">
@@ -34,7 +35,8 @@
               ng-disabled="!ctrl.outcomeScenario.name"
               class="form-control input-sm"
               id="enterpriseValue"
-              min="0" ng-min="0" ng-blur="ctrl.formatEnterpriseValue()" />
+              min="0" ng-min="0" ng-blur="ctrl.formatEnterpriseValue()"
+              required />
           </div>
         </div>
       </div>

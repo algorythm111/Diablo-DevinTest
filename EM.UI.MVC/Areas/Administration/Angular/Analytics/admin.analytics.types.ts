@@ -51,4 +51,13 @@ declare namespace admin.analytics {
         DistributableEquity = "Distributable Equity"
     }
 
+    export interface ISaveResult {
+        successful: boolean;
+        errors?: string[];
+        messages?: string[];
+        warnings?: string[];
+        recordsChanged?: number[];
+        createdIds?: number[];
+}
+
 }

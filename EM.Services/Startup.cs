@@ -329,7 +329,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
-            collection.AddScoped<IFeature, InvestorViewFeature>();
+            collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();

@@ -24,6 +24,16 @@ namespace EM.Services.Controllers
         private readonly IAnalyticsRepository analyticsRepository;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
+
+        private int CompanyId
+        {
+            get
+            {
+                return SessionVars.ProxyCompanyID > 0
+                    ? SessionVars.ProxyCompanyID
+                    : SessionVars.CompanyID;
+            }
+        }
         /// <summary>
         /// Default controller with dependency injection
         /// </summary>
@@ -32,6 +42,133 @@ namespace EM.Services.Controllers
         {
             this.analyticsRepository = analyticsRepository;
         }
+
+        #region Outcome Scenario
+
+        /// <summary>
+        /// Get management Outcome Scenario list
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("outcomeScenario")]
+        [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
+        public HttpResponseMessage GetOutcomeScenarioList()
+        {
+            var scenario = analyticsRepository.GetOutcomeScenarioList(CompanyId);
+            var dtos = Mapper.Map<List<OutcomeScenarioDTO>>(scenario);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Get Management Outcome Scenario details
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="scenarioId">Outcome Scenario Id</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("outcomeScenario/{scenarioId:decimal}")]
+        [ResponseType(typeof(OutcomeScenarioDTO))]
+        public HttpResponseMessage GetOutcomeScenario(int scenarioId)
+        {
+            var scenario = analyticsRepository.GetOutcomeScenario(scenarioId, CompanyId);
+            var dto = Mapper.Map<OutcomeScenarioDTO>(scenario);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Saves a new  Outcome Scenario
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="model">Outcome Scenario DTO</param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("outcomeScenario")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
+        {
+            var bo = Mapper.Map<OutcomeScenario>(model);
+            try
+            {
+                // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
+                var result = this.analyticsRepository.CreateOutcomeScenario(bo, CompanyId, SessionVars.UserID);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Outcome Scenario", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Outcome Scenario.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Update existing  Outcome Scenario
+        /// </summary>
+        /// <param name="model">Outcome Scenario DTO</param>
+        /// <param name="scenarioId">Outcome Scenario Id</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("outcomeScenario/{scenarioId:decimal}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateOutcomeScenariot(OutcomeScenarioDTO model, decimal scenarioId)
+        {
+            var bo = Mapper.Map<OutcomeScenario>(model);
+            try
+            {
+                // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
+                var result = this.analyticsRepository.UpdateOutcomeScenario(scenarioId, bo, CompanyId, SessionVars.UserID);
+
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Outcome Scenario", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Outcome Scenario.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Delete the Outcome Scenario
+        /// </summary>
+        /// <param name="scenarioId">Carve-Out Id</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("carveout/{scenarioId:decimal}")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteOutcomeScenario(int scenarioId)
+        {
+            var result = analyticsRepository.DeleteOutcomeScenario(scenarioId, CompanyId);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region Management Carve-Out
 
         /// <summary>
         /// Get management Carve-Out list
@@ -113,5 +250,7 @@ namespace EM.Services.Controllers
             }
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
+
+        #endregion
     }
 }

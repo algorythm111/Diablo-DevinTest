@@ -170,9 +170,12 @@
     <Compile Include="Analytics\ManagementCarveOutDetail.cs" />
     <Compile Include="Analytics\ManagementCarveOutSecurity.cs" />
     <Compile Include="Analytics\ManagementCarveOut.cs" />
+    <Compile Include="Analytics\OutcomeScenario.cs" />
+    <Compile Include="Analytics\ScenarioAdjustment.cs" />
     <Compile Include="Analytics\Validation\EquityDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutSecurityValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
+    <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
     <Compile Include="Audits\AuditNode.cs" />
@@ -452,7 +455,7 @@
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
-    <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
