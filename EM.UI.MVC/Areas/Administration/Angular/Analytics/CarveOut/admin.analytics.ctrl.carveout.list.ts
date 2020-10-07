@@ -56,11 +56,8 @@
                 });
         }
 
-        public transformData(data) {
-            data.forEach(function (item) {
-                //item.isCheckboxRemoved = item.totalAllocated > 0;
-            });
-            return data;
+        public transformData(data: IManagementCarveOut[]) {
+            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
         }
 
         public createCarveOut(): void {
@@ -70,7 +67,6 @@
         public deleteCarveOut(): void {
 
             let confirmData: IConfirmFactoryData = {
-                title: 'Delete Carve-Out',
                 text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.',
             };
 
@@ -78,66 +74,53 @@
                 size: 'sm',
             };
 
-            this.$confirm(confirmData, modalSettings)
-                .then(() => {
-                    this.uiAlertsService.clearAlerts();
-                    this.spinnerStatus.active = true;
+            this.$confirm(confirmData, modalSettings).then(() => {
+                this.uiAlertsService.clearAlerts();
+                this.spinnerStatus.active = true;
+                this.uiAlertsService.addNew('info', undefined, 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...');
 
-                    var alert: IAlert = {
-                        type: 'info',
-                        message: 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...'
-                    }
-                    this.uiAlertsService.addNewAlert(alert);
+                var promises = this.selectedItems.map(item =>
+                    this.analyticsSvc.deleteCarveOut(item.id)
+                );
 
-                    var promises = [];
-                    this.selectedItems.forEach(item => {
-                        promises.push(this.analyticsSvc.deleteCarveOut(item.id));
-                    });
+                this.$q.all(promises).then(results => {
+                    var successfulCount = 0;
+                    var warningArray = [];
+                    var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
+                    results.forEach(function (result) {
+                        if (result.successful) successfulCount++;
 
-                    this.$q.all(promises).then(results => {
-                        var successfulCount = 0;
-                        var warningArray = [];
-                        var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
-                        results.forEach(function (result) {
-                            if (result.successful) successfulCount++;
+                        if (result.successfulWithWarnings) {
 
-                            if (result.successfulWithWarnings) {
-
-                                if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
-                                    warningArray.push(result.warnings[0]);
-                                }
-                                if (result.createdIds && result.createdIds[0] !== 0) {
-                                    originalIds.push(result.createdIds[0]);
-                                }
+                            if (result.warnings.length === 1 && warningArray.indexOf(result.warnings[0]) === -1) {
+                                warningArray.push(result.warnings[0]);
                             }
-                        });
-
-                        if (originalIds.length > 0) {
-                            alert.type = 'warning';
-                            alert.message = 'Unable to delete ' + originalIds.length + ' management carve-out(s).';
-                        } else if (successfulCount === this.selectedItems.length) {
-                            alert.type = 'success';
-                            alert.message = 'Deleted ' + successfulCount + ' management carve-out(s).';
-                        } else {
-                            alert.type = 'danger';
-                            alert.message = 'Error deleting management carve-out(s).';
+                            if (result.createdIds && result.createdIds[0] !== 0) {
+                                originalIds.push(result.createdIds[0]);
+                            }
                         }
-
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert(alert);
-
-                        if (warningArray.length > 0) {
-                            this.uiAlertsService.createWarningAlerts(warningArray);
-                        }
-
-                        this.spinnerStatus.active = false;
-
-                    }, err => {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createErrorAlert(err);
-                        this.spinnerStatus.active = false;
                     });
-                });
+
+                    this.uiAlertsService.clearAlerts();
+
+                    if (originalIds.length > 0) {
+                        this.uiAlertsService.addNew('error', undefined, 'Unable to delete ' + originalIds.length + ' management carve-out(s).');
+                    } else if (successfulCount === this.selectedItems.length) {
+                        this.uiAlertsService.addNew('success', undefined, 'Deleted ' + successfulCount + ' management carve-out(s).');
+                    } else {
+                        this.uiAlertsService.addNew('error', undefined, 'Error deleting management carve-out(s).');
+                    }
+
+                    if (warningArray.length > 0) {
+                        this.uiAlertsService.createWarningAlerts(warningArray);
+                    }
+                }).catch(err => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                }).finally(() =>
+                    this.spinnerStatus.active = false
+                );
+            });
         }
     }
 

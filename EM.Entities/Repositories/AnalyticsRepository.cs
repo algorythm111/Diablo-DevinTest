@@ -128,6 +128,22 @@ namespace EM.Entities.Repositories
                     CreatedBy = "CEO9998",
                     CreateDate = new DateTime(2019, 3, 31)
                 },
+                new ManagementCarveOut() {
+                    Id = 3,
+                    CarveOutName = "Carve-Out Fix #3",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
+                    TotalAllocated = 0m,
+                    CreatedBy = "ADMIN9876",
+                    CreateDate = new DateTime(2019, 9, 30)
+                },
+                new ManagementCarveOut() {
+                    Id = 4,
+                    CarveOutName = "Carve-Out Fix #4",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
+                    TotalAllocated = 0m,
+                    CreatedBy = "CEO9998",
+                    CreateDate = new DateTime(2019, 3, 31)
+                },
             };
         }
 
