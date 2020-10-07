@@ -1,0 +1,17 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace EM.DTO.Analytics
+{
+    public class ManagementCarveOutSecurityDTO
+    {
+        public DateTime CreateDate { get; set; }
+        public DateTime IssueDate { get; set; }
+        public decimal Amount { get; set; }
+        public IList<ManagementCarveOutDetailDTO> EquityDetails { get; set; } = new List<ManagementCarveOutDetailDTO>();
+        public string CarveOutBasis { get; set; }
+        public string CarveOutName { get; set; }
+        public string CreatedBy { get; set; }
+        public string PayoutBasis { get; set; }
+    }
+}

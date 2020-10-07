@@ -294,7 +294,9 @@
                     }
                 }
 
-                this.userGroup.id = result.createdIds[0];
+                if (this.userGroup.id === 0) {
+                    this.userGroup.id = result.createdIds[0];
+                }
                 this.uiAlertsService.clearAndSuccess(eventItem);
 
             }).catch(error => {

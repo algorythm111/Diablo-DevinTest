@@ -2,34 +2,21 @@
 
     class AdminAnalyticsCarveOutDetailController {
 
-        public carveOut: IManagementCarveOutSecurity;
-        public equityDetail: IEquityDetail;
-        public selectedItems = [];
-
         public detailsTitle: string;
-        public detailsStartEquityLabel: string;
-        public detailsEndEquityLabel: string;
+        public detailsStartValueLabel: string;
+        public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
 
-        public gridOptions = {
-            columnDefs: [
-                { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
-            ],
-            data: {}
-        }
-
-        public columnDefs: uiGrid.IColumnDef[] = [
-            { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-            { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-            { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
-        ];
+        public carveOut: IManagementCarveOutSecurity;
+        public detail: IEquityDetail;
+        public selectedItems: IEquityDetail[] = [];
+        public columnDefs: uiGrid.IColumnDef[] = [];
+        public datasourcepromise: Promise<IEquityDetail[]>;
 
         public actions = [
             { displayName: "Save", action: () => this.save(), safeForReadOnly: false },
             { displayName: "Save and Exit", action: () => this.saveAndExit(), safeForReadOnly: false },
-            { displayName: "Exit without Saving", action: () => this.exit() },
+            { displayName: "Exit without Saving", action: () => this.exit(), safeForReadOnly: true },
         ];
 
         public YNValues = [
@@ -49,25 +36,27 @@
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
-            "analyticsSvc",
-            "$stateParams",
-            "uiAlertsService",
+            "$localStorage",
             "$scope",
-            "validationService",
             "$state",
+            "$stateParams",
             "$uibModal",
-            "$localStorage"
+            "analyticsSvc",
+            "uiAlertsService",
+            "validationService",
+            "$timeout",
         ];
 
         constructor(
-            private analyticsSvc,
-            private $stateParams: ng.ui.IStateService,
-            private uiAlertsService,
+            private $localStorage,
             private $scope: ng.IScope,
+            private $state: ng.ui.IState,
+            private $stateParams: ng.ui.IStateService,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private analyticsSvc,
+            private uiAlertsService,
             private validationService,
-            private $state,
-            private $uibModal,
-            private $localStorage
+            private $timeout: ng.ITimeoutService,
         ) {
             this.carveOutId = Number($state.params.id);
             analyticsSvc.isInitialized.initialized = true;
@@ -75,11 +64,13 @@
 
             if (this.isNew) {
                 this.initNewCarveOut();
+                this.initNewDetail();
             } else {
                 this.loadData();
             }
 
             this.updateLabelsBasedOnSelection();
+            this.datasourcepromise = Promise.resolve(this.carveOut.details);
         }
 
         get showDetails(): boolean {
@@ -99,15 +90,22 @@
             window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
         }
 
-        public createEquity() {
-            let equityDetails = this.carveOut.equityDetails || [];
-            equityDetails.push(Object.assign({}, this.equityDetail));
-            this.carveOut.equityDetails = equityDetails;
-            this.gridOptions.data = equityDetails;
+        public addNew() {
+            this.carveOut.details.push(Object.assign({}, this.detail));
+            this.initNewDetail();
         }
 
-        public deleteSelectedEquities() {
-            console.log('deleteEquity');
+        public deleteSelected() {
+            this.selectedItems.forEach(x => {
+                var index = this.carveOut.details.findIndex(y =>
+                    y.startValue === x.startValue &&
+                    y.endValue === x.endValue &&
+                    y.range === x.range
+                );
+                if (index > -1) {
+                    this.carveOut.details.splice(index, 1);
+                }
+            });
         }
 
         private initNewCarveOut() {
@@ -115,17 +113,16 @@
                 amount: null,
                 carveOutBasis: CarveOutBasis.FixedAmount,
                 carveOutName: "",
-                createDate: new Date(),
-                createdBy: "",
-                equityDetails: [],
-                id: 0,
+                details: [],
                 issueDate: new Date(),
                 payoutBasis: PayoutBasis.DistributableEquity,
-                totalAllocated: 0,
             };
-            this.equityDetail = {
-                startEquity: null,
-                endEquity: null,
+        }
+
+        private initNewDetail() {
+            this.detail = {
+                startValue: null,
+                endValue: null,
                 range: null,
                 endLimitRequired: false
             };
@@ -140,6 +137,7 @@
                     if (shouldExit) this.exit();
                 })
                 .catch(response => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
                 }).finally(x => {
                     this.analyticsSvc.isInitialized.initialized = true;
@@ -168,22 +166,45 @@
                     switch (payoutBasis) {
                         case PayoutBasis.EnterpriseValue:
                             this.detailsTitle = "Variable Enterprise Value Details";
-                            this.detailsStartEquityLabel = "START ENTERPRISE VALUE";
-                            this.detailsEndEquityLabel = "END ENTERPRISE VALUE";
+                            this.detailsStartValueLabel = "START ENTERPRISE VALUE";
+                            this.detailsEndValueLabel = "END ENTERPRISE VALUE";
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
                                 "($) WITHIN ENTERPRISE VALUE RANGE" :
                                 "(%) WITHIN ENTERPRISE VALUE RANGE";
                             break;
                         case PayoutBasis.DistributableEquity:
                             this.detailsTitle = "Variable Distributable Equity Details";
-                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY";
-                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY";
+                            this.detailsStartValueLabel = "START DISTRIBUTABLE EQUITY";
+                            this.detailsEndValueLabel = "END DISTRIBUTABLE EQUITY";
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
                                 "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
                                 "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
                             break;
                     }
+
+                    this.getColumns().forEach(x => {
+                        let index = this.columnDefs.findIndex(c => c.field === x.field);
+                        if (index > -1) {
+                            let column = this.columnDefs[index];
+                            column.displayName = x.displayName;
+                            column.type = x.type;
+                            this.columnDefs[index] = Object.assign({}, column);
+                        } else {
+                            this.columnDefs.push(x);
+                        }
+                    });
+
+                    //this.carveOut.equityDetails = [];
+                    this.initNewDetail();
                 });
+        }
+
+        private getColumns() {
+            return [
+                { field: 'startValue', displayName: this.detailsStartValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
+                { field: 'endValue', displayName: this.detailsEndValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
+                { field: 'range', displayName: this.detailsRangeLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
+            ];
         }
     }
 

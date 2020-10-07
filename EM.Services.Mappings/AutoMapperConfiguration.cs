@@ -99,6 +99,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPayoutBasisDTOProfile());
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
+                config.AddProfile(new ToManagementCarveOutSecurityDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -636,6 +637,7 @@ namespace EM.Services.Mappings
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
+                config.AddProfile(new FromManagementCarveOutSecurityDTOProfile());
 
                 // accounting
                 config.AddProfile(new FromFiscalPeriodDTOProfile());

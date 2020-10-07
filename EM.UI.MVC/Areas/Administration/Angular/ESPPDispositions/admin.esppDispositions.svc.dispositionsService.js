@@ -112,6 +112,7 @@
                         num =  lot.lotShares;
                     }
                     dec = me.getdecimalplaces(num);
+                    dec = Math.max(dec, lot.sharePrecision);
                     sumLotShares += lot.lotShares;
                     sumLotShares = round(sumLotShares, dec);
                     sumLotShares = Number(sumLotShares);

@@ -1,16 +1,20 @@
 ﻿namespace admin.analytics {
-    (function () {
 
-        angular.module('admin.analytics').config(routeConfig);
-
-        routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
-        function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-
+    class AdminAnalyticsRouter {
+        constructor(
+            $stateProvider,
+            $urlRouterProvider
+        ) {
             //set default state
 
-            // default route
-            $urlRouterProvider.when("", "OutcomeScenarios");
+            $urlRouterProvider.when('', 'OutcomeScenarios');
 
+            // default route
+            this.setOutcomeScenarioRoutes($stateProvider);
+            this.setManagementCarveOutRoutes($stateProvider);
+        }
+
+        private setOutcomeScenarioRoutes($stateProvider) {
             $stateProvider.state('OutcomeScenarios', {
                 url: '/OutcomeScenarios',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.list.tmpl.html',
@@ -37,7 +41,9 @@
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
                 }
             });
+        }
 
+        private setManagementCarveOutRoutes($stateProvider) {
             $stateProvider.state('ManagementCarveOut', {
                 url: '/ManagementCarveOut',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.list.html',
@@ -56,5 +62,12 @@
                 }
             });
         }
+
+    }
+    (function () {
+
+        angular.module('admin.analytics').config(($stateProvider, $urlRouterProvider) => new AdminAnalyticsRouter($stateProvider, $urlRouterProvider));
+
+        AdminAnalyticsRouter.$inject = ['$stateProvider', '$urlRouterProvider'];
     })();
 }

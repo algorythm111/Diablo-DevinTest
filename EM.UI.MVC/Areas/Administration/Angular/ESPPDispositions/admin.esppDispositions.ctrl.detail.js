@@ -269,6 +269,7 @@
             if (!isNaN(purchaseLot.lotShares)) {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell - purchaseLot.lotShares;
                 dec = vm.getdecimalplaces(purchaseLot.purchasedShares);
+                dec = Math.max(dec, purchaseLot.sharePrecision);
                 purchaseLot.sharesAvailableToSell = round(purchaseLot.sharesAvailableToSell, dec);
             } else {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell; }
