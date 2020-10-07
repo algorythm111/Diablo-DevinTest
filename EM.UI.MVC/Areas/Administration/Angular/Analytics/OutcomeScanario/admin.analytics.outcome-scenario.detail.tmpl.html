@@ -11,35 +11,40 @@
     <div class="card-header">
       Outcome Scenario Parameters
     </div>
-    <div class="card-body">
-      <div class="row">
-        <div class="col-sm-4">
-          <div class="form-group">
-            <label class="form-label" for="scenarioName">SCENARIO NAME</label>
-            <input type="text" ng-model="ctrl.outcomeScenario.name" class="form-control input-sm" id="scenarioName"
-              maxlength="55" ng-maxlength="55" required />
+    <div ng-form="ctrl.outcomeScenarioForm">
+      <fieldset ng-disabled="!ctrl.safeForReadOnly">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label class="form-label" for="scenarioName">SCENARIO NAME</label>
+                <input type="text" ng-model="ctrl.outcomeScenario.name" class="form-control input-sm" id="scenarioName"
+                  element-modifier="inputValModifier" maxlength="55" ng-maxlength="55" ng-required="true" />
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label class="form-label" for="exitDate">EXIT DATE</label>
+                <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.outcomeScenario.exitDate" is-required="true">
+                </date-picker-input>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
+                <input type="number"
+                  ng-model="ctrl.outcomeScenario.enterpriseValue"
+                  ng-disabled="!ctrl.outcomeScenario.name"
+                  class="form-control input-sm"
+                  id="enterpriseValue"
+                  min="0" ng-min="0" ng-blur="ctrl.formatEnterpriseValue()"
+                  ng-required="true"
+                  element-modifier="inputValModifier" />
+              </div>
+            </div>
           </div>
         </div>
-        <div class="col-sm-4">
-          <div class="form-group">
-            <label class="form-label" for="exitDate">EXIT DATE</label>
-            <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.outcomeScenario.exitDate">
-            </date-picker-input>
-          </div>
-        </div>
-        <div class="col-sm-4">
-          <div class="form-group">
-            <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
-            <input type="number"
-              ng-model="ctrl.outcomeScenario.enterpriseValue"
-              ng-disabled="!ctrl.outcomeScenario.name"
-              class="form-control input-sm"
-              id="enterpriseValue"
-              min="0" ng-min="0" ng-blur="ctrl.formatEnterpriseValue()"
-              required />
-          </div>
-        </div>
-      </div>
+      </fieldset>
     </div>
   </div>
   <div class="card">
@@ -47,62 +52,66 @@
       Scenario Adjustment
     </div>
     <div class="card-body">
+      <div ng-form="ctrl.scenarioAdjustmentsForm">
+        <fieldset ng-disabled="!ctrl.safeForReadOnly">
+          <div class="row">
 
-      <div class="row">
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label for="adjustmentName">Adjustment Name</label>
+                  <input id="adjustmentName"
+                    ng-model="ctrl.scenarioAdjustment.adjustmentName"
+                    class="form-control input-sm text-right"
+                    type="text" element-modifier="inputValModifier"
+                    maxlength="55" ng-maxlength="55"/>
+                </div>
+              </div>
+            
+              <div class="col-sm-3">
+                <div class="form-group">
+                  <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
+                  <input id="adjustmentAmount"
+                    ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
+                    class="form-control input-sm text-right"
+                    type="number"
+                    element-modifier="inputValModifier"
+                    ng-blur="ctrl.formatAdjustmentAmount()" />
+                </div>
+              </div>
+            
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <label></label>
+                  <button type="button"
+                    class="form-control input-sm btn btn-primary"
+                    ng-click="ctrl.setScenarioAdjustment()"
+                    ng-disabled="ctrl.addScenarioAdjustmentBtnDisabled">Add</button>
+                </div>
+            </div>
 
-          <div class="col-sm-3">
-            <div class="form form-group">
-              <label for="adjustmentName">Adjustment Name</label>
-              <input id="adjustmentName"
-                ng-model="ctrl.scenarioAdjustment.adjustmentName"
-                class="form-control input-sm text-right"
-                type="text" element-modifier="inputValModifier"
-                maxlength="55" ng-maxlength="55"/>
+          </div>
+
+          <div class="row">
+            <!-- DEL btn -->
+            <div class="col-sm-2">
+              <div class="form-group">
+                <label></label>
+                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteScenarioAdjustment()"
+                  ng-disabled="ctrl.selectedScenarioAdjustments.length === 0">DELETE SELECTED</button>
+              </div>
             </div>
           </div>
-        
-          <div class="col-sm-3">
-            <div class="form form-group">
-              <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
-              <input id="adjustmentAmount"
-                ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
-                class="form-control input-sm text-right"
-                type="number"
-                element-modifier="inputValModifier"
-                ng-blur="ctrl.formatAdjustmentAmount()" />
-            </div>
-          </div>
-        
-          <div class="col-sm-2">
-            <div class="form form-group">
-              <label></label>
-              <button type="button"
-                class="form-control input-sm btn btn-primary"
-                ng-click="ctrl.setScenarioAdjustment()"
-                ng-disabled="ctrl.addScenarioAdjustmentBtnDisabled">Add</button>
-            </div>
-        </div>
+          
+          <hr />
+          
+          <!-- fair value override grid list -->
+          <scenario-adjustment-sub-list
+            options="ctrl.scenarioAdjustmentsGridOptions"
+            selectedrows="ctrl.selectedScenarioAdjustments">
+          </scenario-adjustment-sub-list>
 
+        </fieldset>
       </div>
-
-      <div class="row">
-        <!-- DEL btn -->
-        <div class="col-sm-2">
-          <div class="form form-group">
-            <label></label>
-            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.deleteScenarioAdjustment()"
-              ng-disabled="ctrl.selectedScenarioAdjustments.length === 0">DELETE SELECTED</button>
-          </div>
-        </div>
-      </div>
-      
-      <hr />
-      
-      <!-- fair value override grid list -->
-      <scenario-adjustment-sub-list
-        options="ctrl.scenarioAdjustmentsGridOptions"
-        selectedrows="ctrl.selectedScenarioAdjustments">
-      </scenario-adjustment-sub-list>
 
     </div>
   </div>
