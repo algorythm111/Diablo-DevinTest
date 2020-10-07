@@ -22,7 +22,7 @@ namespace admin.analytics {
             private analyticsGatewaySvc: AnalyticsGatewayService,
             private gatewaySvc,
             private $q: ng.IQService,
-            private $localStorage,
+            private $localStorage: LocalStorageService,
             private roleEnum,
             private $state: ng.ui.IState,
         ) { }
