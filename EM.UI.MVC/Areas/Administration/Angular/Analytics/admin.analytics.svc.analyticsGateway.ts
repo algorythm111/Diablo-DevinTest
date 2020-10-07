@@ -9,27 +9,27 @@ namespace admin.analytics {
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios(): ng.IPromise<any> {
+        getOutcomeScenarios(): ng.IPromise<OutcomeScenario[]> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.query().$promise;
         }
 
-        getOutcomeScenario(scenarioId: number): ng.IPromise<any> {
+        getOutcomeScenario(scenarioId: number): ng.IPromise<OutcomeScenario> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.query().$promise;
         }
 
-        createOutcomeScenario(outcomeScenario: OutcomeScenario): ng.IPromise<ISaveResult> {
+        createOutcomeScenario(outcomeScenario: OutcomeScenario): ng.IPromise<util.interfaces.ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resourse.set(outcomeScenario).$promise;
         }
 
-        updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number): ng.IPromise<ISaveResult> {
+        updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.set(outcomeScenario).$promise;
         }
 
-        deleteOutcomeScenario(scenarioId: number): ng.IPromise<ISaveResult> {
+        deleteOutcomeScenario(scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/outcomeScenario', { id: scenarioId });
             return resourse.delete().$promise;
         }
@@ -46,7 +46,7 @@ namespace admin.analytics {
             return resourse.query().$promise;
         }
 
-        createCarveOut(carveOut: IManagementCarveOutSecurity): ng.IPromise<ISaveResult> {
+        createCarveOut(carveOut: IManagementCarveOutSecurity): ng.IPromise<util.interfaces.ISaveResult> {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveout');
             return resourse.set(carveOut).$promise;
         }
