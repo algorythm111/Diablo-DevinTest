@@ -11,7 +11,10 @@
             </div>
             <!-- actions -->
             <div class="col-sm-2 pull-right">
-                <actions-dropdown action-list="ctrl.actions" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                <actions-dropdown action-list="ctrl.actions"
+                                  action-menu-name="ACTIONS"
+                                  btn-sz-class="btn-lg">
+                </actions-dropdown>
             </div>
         </div>
     </div><!-- End title bar -->
@@ -33,13 +36,17 @@
                                 Carve-Out Details
                             </div>
                             <div class="card-body">
-                                <div ng-form="forms.detailsForm">
+                                <div ng-form="ctrl.carvOutForm">
                                     <fieldset ng-disabled="!ctrl.safeForReadOnly">
                                         <div class="row">
                                             <div class="col-sm-4">
                                                 <div class="form-group">
                                                     <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
-                                                    <input type="text" maxlength="60" ng-model="ctrl.carveOut.carveOutName" class="form-control input-sm" id="carveOutName" />
+                                                    <input class="form-control input-sm" id="carveOutName"
+                                                           type="text" minlength="1" maxlength="60"
+                                                           element-modifier="inputValModifier"
+                                                           ng-model="ctrl.carveOut.carveOutName"
+                                                           ng-required="true" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-4">
@@ -47,7 +54,8 @@
                                                     <label class="form-label" for="issueDate">ISSUE DATE</label>
                                                     <date-picker-input input-id="issueDate"
                                                                        input-name="issueDate"
-                                                                       date-model="ctrl.carveOut.issueDate">
+                                                                       date-model="ctrl.carveOut.issueDate"
+                                                                       ng-required="true">
                                                     </date-picker-input>
                                                 </div>
                                             </div>
@@ -75,11 +83,19 @@
                                             <div class="col-sm-4">
                                                 <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Amount ($)'">
                                                     <label class="form-label" for="fixedAmount">FIXED AMOUNT ($)</label>
-                                                    <input type="number" min="0" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="fixedAmount" />
+                                                    <input type="number" min="0"
+                                                           element-modifier="inputValModifier"
+                                                           ng-model="ctrl.carveOut.amount"
+                                                           class="form-control input-sm" id="fixedAmount"
+                                                           required />
                                                 </div>
                                                 <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Fixed Rate (%)' ">
                                                     <label class="form-label" for="fixedRate">FIXED RATE (%)</label>
-                                                    <input type="number" min="0" max="100" ng-model="ctrl.carveOut.amount" class="form-control input-sm" id="fixedRate" />
+                                                    <input type="number" min="0" max="100"
+                                                           element-modifier="inputValModifier"
+                                                           ng-model="ctrl.carveOut.amount"
+                                                           class="form-control input-sm" id="fixedRate"
+                                                           required />
                                                 </div>
                                             </div>
                                         </div>
@@ -93,38 +109,52 @@
                             </div>
                             <div class="card-body">
                                 <fieldset ng-if="ctrl.safeForReadOnly">
-                                    <div ng-form="forms.detailsForm">
+                                    <div ng-form="ctrl.detailsForm">
                                         <div class="row">
                                             <div class="col-sm-2">
                                                 <div class="form-group">
                                                     <label class="form-label" for="startValue">{{ctrl.detailsStartValueLabel}}</label>
-                                                    <input type="number" min="0" max="999999999" ng-model="ctrl.detail.startValue" class="form-control input-sm" id="startValue" />
+                                                    <input class="form-control input-sm" id="startValue"
+                                                           type="number" min="0" max="999999999"
+                                                           ng-model="ctrl.detail.startValue"
+                                                           element-modifier="inputValModifier"
+                                                           required />
                                                 </div>
                                             </div>
                                             <div class="col-sm-2">
                                                 <div class="form-group">
                                                     <label class="form-label" for="endValue">{{ctrl.detailsEndValueLabel}}</label>
-                                                    <input type="number" min="0" max="999999999" ng-model="ctrl.detail.endValue" class="form-control input-sm" id="endValue" />
+                                                    <input class="form-control input-sm" type="number" id="endValue"
+                                                           min="{{ctrl.detail.startValue}}" max="999999999"
+                                                           ng-model="ctrl.detail.endValue"
+                                                           element-modifier="inputValModifier"
+                                                           required />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Amount ($)'">
                                                     <label class="form-label" for="rangeAmount">{{ctrl.detailsRangeLabel}}</label>
-                                                    <input type="number" min="0" max="999999999" ng-model="ctrl.detail.range" class="form-control input-sm" id="rangeAmount" />
+                                                    <input class="form-control input-sm" id="rangeAmount"
+                                                           type="number" min="0" max="999999999"
+                                                           element-modifier="inputValModifier"
+                                                           ng-model="ctrl.detail.range"
+                                                           required />
                                                 </div>
                                                 <div class="form-group" ng-if="ctrl.carveOut.carveOutBasis == 'Variable Rates (%)'">
                                                     <label class="form-label" for="rangeRate">{{ctrl.detailsRangeLabel}}</label>
-                                                    <input type="number" min="0" max="100" ng-model="ctrl.detail.range" class="form-control input-sm" id="rangeRate" />
+                                                    <input class="form-control input-sm" id="rangeRate"
+                                                           type="number" min="0" max="100"
+                                                           element-modifier="inputValModifier"
+                                                           ng-model="ctrl.detail.range"
+                                                           required />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label" for="endLimitRequeired">END LIMIT REQUIRED</label>
-                                                    <select name="endLimitRequeired"
-                                                            id="endLimitRequeired"
-                                                            class="form-control input-sm"
-                                                            ng-model="ctrl.detail.endLimitRequired"
+                                                    <select name="endLimitRequeired" id="endLimitRequeired" class="form-control input-sm"
                                                             element-modifier="inputValModifier"
+                                                            ng-model="ctrl.detail.endLimitRequired"
                                                             ng-options="item.value as item.label for item in ctrl.YNValues">
                                                     </select>
                                                 </div>
@@ -132,14 +162,20 @@
                                             <div class="col-sm-2">
                                                 <div class="form form-group">
                                                     <label class="form-label"></label>
-                                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.addNew()">ADD NEW</button>
+                                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                                            ng-disabled="ctrl.detailsForm.$invalid"
+                                                            ng-click="ctrl.addNew()">
+                                                        ADD NEW
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
                                         <div class="row">
                                             <div class="col-sm-2 col-sm-offset-10">
                                                 <div class="form form-group">
-                                                    <button type="button" class="form-control input-sm btn btn-primary" ng-disabled="!ctrl.selectedItems.length" ng-click="ctrl.deleteSelected()">
+                                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                                            ng-disabled="!ctrl.selectedItems.length"
+                                                            ng-click="ctrl.deleteSelected()">
                                                         DELETE SELECTED
                                                     </button>
                                                 </div>
@@ -156,15 +192,13 @@
                                                spinnerstatus="{active: false}"
                                                hideHeader="'true'"
                                                hideActionButtons="'true'"
-                                               preventRowClick="'true'"
+                                               preventRowClick="'false'"
                                                enabledatepicker="'false'">
                                     </list-page>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-
                 </div>
             </div>
         </treasure-overlay-spinner>

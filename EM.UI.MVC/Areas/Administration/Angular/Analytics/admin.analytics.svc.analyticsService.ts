@@ -19,10 +19,10 @@ namespace admin.analytics {
         ];
 
         constructor(
-            private analyticsGatewaySvc,
+            private analyticsGatewaySvc: IAnalyticsGatewayService,
             private gatewaySvc,
             private $q: ng.IQService,
-            private $localStorage,
+            private $localStorage: LocalStorageService,
             private roleEnum,
             private $state: ng.ui.IState,
         ) { }

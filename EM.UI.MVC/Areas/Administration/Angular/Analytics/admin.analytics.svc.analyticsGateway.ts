@@ -1,12 +1,21 @@
 namespace admin.analytics {
 
-    export class AnalyticsGatewayService {
+    export interface IAnalyticsGatewayService {
+        getOutcomeScenarios: () => ng.IPromise<any>;
+
+        getCarveOuts: () => ng.IPromise<IManagementCarveOut[]>;
+        getCarveOut: (carveOutId: number) => ng.IPromise<IManagementCarveOut>;
+        createCarveOut: (carveOut: IManagementCarveOutSecurity) => ng.IPromise<ISaveResult>;
+        deleteCarveOut: (carveOutId: number) => ng.IPromise<ISaveResult>;
+    }
+
+    export class AnalyticsGatewayService implements IAnalyticsGatewayService {
 
         constructor(
-            private $resource,
+            private $resource: ng.resource.IResourceService,
             private gatewaySvc,
-            private $q
-        ) {}
+            private $q: IQService,
+        ) { }
 
         // #region Outcome Scenarios
         getOutcomeScenarios = function () {
@@ -33,21 +42,21 @@ namespace admin.analytics {
             return resourse.query().$promise;
         }
 
-        getCarveOut = function (carveOutId) {
+        getCarveOut = function (carveOutId: number) {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/analytics/carveout/:id', { id: carveOutId });
             return resourse.query().$promise;
         }
 
-        createCarveOut = function (carveOut) {
+        createCarveOut = function (carveOut: IManagementCarveOutSecurity) {
             var resourse = this.gatewaySvc.createResource('/EM/api/analytics/carveout');
             return resourse.set(carveOut).$promise;
         }
 
-        deleteCarveOut = function (carveOutId) {
+        deleteCarveOut = function (carveOutId: number) {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resourse.delete().$promise;
         }
-            //#endregion
+        //#endregion
     }
     (function () {
         angular.module("admin.analytics")
