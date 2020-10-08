@@ -41,7 +41,7 @@ namespace admin.analytics {
             return resourse.query().$promise;
         }
 
-        getCarveOut(carveOutId: number): ng.IPromise<IManagementCarveOut> {
+        getCarveOut(carveOutId: number): ng.IPromise<IManagementCarveOutSecurity> {
             var resourse = this.gatewaySvc.createResourceWithParams('/EM/analytics/carveout/:id', { id: carveOutId });
             return resourse.query().$promise;
         }

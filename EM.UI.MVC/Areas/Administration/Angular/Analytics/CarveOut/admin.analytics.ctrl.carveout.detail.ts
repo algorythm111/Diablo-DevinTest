@@ -1,5 +1,8 @@
 ﻿namespace admin.analytics {
 
+    const saveErrorMessage = "There are missing fields or wrong values required for save. See the fields indicated below.";
+    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must not overlap.";
+
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
         public detailsTitle: string;
@@ -31,6 +34,16 @@
             return !this.carveOutId;
         }
 
+        public get isVariable(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableAmount ||
+                this.carveOut.carveOutBasis === CarveOutBasis.VariableRates;
+        }
+
+        public get isRate(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ||
+                this.carveOut.carveOutBasis === CarveOutBasis.FixedRate;
+        }
+
         public get safeForReadOnly(): boolean {
             return this.$localStorage.userProfileLocal.securityLevel >= 2;
         }
@@ -56,7 +69,7 @@
             private $state: ng.ui.IState,
             private $stateParams: ng.ui.IStateService,
             private $uibModal: ng.ui.bootstrap.IModalService,
-            private analyticsSvc,
+            private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
             private $timeout: ng.ITimeoutService,
@@ -73,13 +86,7 @@
             }
 
             this.updateLabelsBasedOnSelection();
-            this.watchForDetailsFormValidity();
             this.datasourcepromise = Promise.resolve(this.carveOut.details);
-        }
-
-        get showDetails(): boolean {
-            return this.carveOut.carveOutBasis == CarveOutBasis.VariableAmount ||
-                this.carveOut.carveOutBasis == CarveOutBasis.VariableRates;
         }
 
         public save(): void {
@@ -95,13 +102,14 @@
         }
 
         public addNew(): void {
-            this.uiAlertsService.clearAlerts();
-
-            if (this.detailsForm.$invalid || this.isInvalidDetail()) {
-                var error = this.detailsForm.$error;
-                this.uiAlertsService.createErrorAlert('no-no-no');
+            if (this.detailsForm.$invalid) {
+                this.validationService.setFormDirty(this.detailsForm);
+            }
+            else if (this.isInvalidDetail()) {
+                this.uiAlertsService.clearAndError(null, carveOutSegmentsMustNotOverlapMessage);
             }
             else {
+                this.uiAlertsService.clearAlerts();
                 this.carveOut.details.push(Object.assign({}, this.detail));
                 this.initNewDetail();
                 this.detailsForm.$setPristine();
@@ -147,24 +155,26 @@
          */
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
-            this.carveOutForm.carveOutName.$validate();
+            this.validationService.setFormDirty(this.carveOutForm);
 
             if (this.carveOutForm.$invalid) {
-                this.uiAlertsService.createErrorAlert('no-no-no');
+                this.uiAlertsService.createErrorAlert(saveErrorMessage);
                 return;
             }
 
             this.analyticsSvc.isInitialized.initialized = false;
+            this.uiAlertsService.createSavingAlert();
 
             this.analyticsSvc.createCarveOut(this.carveOut)
                 .then(result => {
-                    alert(result);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
                     if (shouldExit) this.exit();
                 })
                 .catch(response => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
-                }).finally(x => {
+                }).finally(() => {
                     this.analyticsSvc.isInitialized.initialized = true;
                 });
         }
@@ -178,22 +188,9 @@
             dataPromise.catch(response => {
                 this.uiAlertsService.createErrorAlert(response);
             });
-            dataPromise.finally(x => {
+            dataPromise.finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
-        }
-
-        private watchForDetailsFormValidity(): void {
-            this.$scope.$watchGroup([
-                () => this.detail.startValue,
-                () => this.detail.endValue,
-                () => this.detail.range,
-                () => this.carveOut.details.length,
-            ],
-                (newValues: number[]) => {
-                    if (!this.detailsForm) return;
-                    this.detailsForm.$invalid = this.isInvalidDetail();
-                });
         }
 
         private isInvalidDetail(): boolean {
@@ -218,7 +215,10 @@
         }
 
         private updateLabelsBasedOnSelection(): void {
-            this.$scope.$watchGroup([() => this.carveOut.payoutBasis, () => this.carveOut.carveOutBasis],
+            this.$scope.$watchGroup([
+                () => this.carveOut.payoutBasis,
+                () => this.carveOut.carveOutBasis
+            ],
                 (newValues, oldValues, scope) => {
                     let payoutBasis: PayoutBasis = newValues[0];
                     let carveOutBasis: CarveOutBasis = newValues[1];
@@ -260,7 +260,7 @@
         }
 
         private getColumns(): uiGrid.IColumnDef[] {
-            let rangeFilter = this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ? 'percentage' : null;
+            let rangeFilter = this.isRate ? 'percentage' : null;
             return [
                 { field: nameof<IEquityDetail>('startValue'), displayName: this.detailsStartValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
                 { field: nameof<IEquityDetail>('endValue'), displayName: this.detailsEndValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },

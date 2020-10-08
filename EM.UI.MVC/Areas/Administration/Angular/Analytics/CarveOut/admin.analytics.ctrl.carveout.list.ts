@@ -22,8 +22,8 @@
         ];
 
         public actionList: uic.types.ICallbackAction[] = [
-            { displayName: 'NEW CARVE-OUT', action: this.createCarveOut, safeForReadOnly: false, disabled: false },
-            { displayName: 'DELETE SELECTED', action: this.deleteCarveOut, disabled: true, safeForReadOnly: false },
+            { displayName: 'NEW CARVE-OUT', action: () => this.createCarveOut(), safeForReadOnly: false, disabled: false },
+            { displayName: 'DELETE SELECTED', action: () => this.deleteCarveOut(), disabled: true, safeForReadOnly: false },
         ];
 
         public spinnerStatus = { active: true };
@@ -33,36 +33,31 @@
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
         public static $inject: string[] = [
+            "$confirm",
             "$q",
-            "$state",
             "$scope",
+            "$state",
             "analyticsSvc",
             "uiAlertsService",
-            "$confirm"
         ];
 
         constructor(
+            private $confirm: IConfirmFactory,
             private $q: IQService,
-            private $state: ng.ui.IState,
             private $scope: ng.IScope,
+            private $state: ng.ui.IState,
             private analyticsSvc: AnalyticsGatewayService,
             private uiAlertsService: IUiAlertsService,
-            private $confirm: IConfirmFactory,
         ) {
-            this.$scope.$watch(() => this.selectedItems.length, (newValue, oldValue) => {
-                this.actionList.forEach(function (item) {
-                    if (item.displayName === 'DELETE SELECTED') {
-                        item.disabled = newValue === 0;
-                    }
+            this.$scope.$watch(() => this.selectedItems.length,
+                (newValue, oldValue) => {
+                    this.actionList.filter(x => x.displayName === 'DELETE SELECTED')
+                        .forEach(item => item.disabled = newValue === 0);
                 });
-            });
         }
 
-        public transformData(data) {
-            data.forEach(function (item) {
-                item.isCheckboxRemoved = item.totalAllocated > 0;
-            });
-            return data;
+        public transformData(data: IManagementCarveOut[]) {
+            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
         }
 
         public createCarveOut(): void {
@@ -71,22 +66,24 @@
 
         public deleteCarveOut(): void {
 
-            this.$confirm({ text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
+            let confirmData: IConfirmFactoryData = {
+                text: 'Selected Management Carve-Out(s) will be deleted. This cannot be reversed.',
+            };
+
+            let modalSettings: angular.ui.bootstrap.IModalSettings = {
+                size: 'sm',
+            };
+
+            this.$confirm(confirmData, modalSettings).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.spinnerStatus.active = true;
+                this.uiAlertsService.addNew('info', undefined, 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...');
 
-                var alert = {
-                    type: 'info',
-                    message: 'Deleting ' + this.selectedItems.length + ' Management Carve-Out(s)...'
-                }
-                this.uiAlertsService.addNewAlert(alert);
+                var promises = this.selectedItems.map(item =>
+                    this.analyticsSvc.deleteCarveOut(item.id)
+                );
 
-                var promises = [];
-                this.selectedItems.forEach(function (item) {
-                    promises.push(this.analyticsSvc.deleteCarveOut(item));
-                });
-
-                this.$q.all(promises).then(function (results) {
+                this.$q.all(promises).then(results => {
                     var successfulCount = 0;
                     var warningArray = [];
                     var originalIds = []; // id in this array should not be deleted and should be removed from the selectedGrants list so it won't disappear in the list
@@ -104,31 +101,25 @@
                         }
                     });
 
-                    if (originalIds.length > 0) {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to delete ' + originalIds.length + ' management carve-out(s).';
-                    } else if (successfulCount === this.$scope.selectedItems.length) {
-                        alert.type = 'success';
-                        alert.message = 'Deleted ' + successfulCount + ' management carve-out(s).';
-                    } else {
-                        alert.type = 'danger';
-                        alert.message = 'Error deleting management carve-out(s).';
-                    }
-
                     this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert(alert);
+
+                    if (originalIds.length > 0) {
+                        this.uiAlertsService.addNew('error', undefined, 'Unable to delete ' + originalIds.length + ' management carve-out(s).');
+                    } else if (successfulCount === this.selectedItems.length) {
+                        this.uiAlertsService.addNew('success', undefined, 'Deleted ' + successfulCount + ' management carve-out(s).');
+                    } else {
+                        this.uiAlertsService.addNew('error', undefined, 'Error deleting management carve-out(s).');
+                    }
 
                     if (warningArray.length > 0) {
                         this.uiAlertsService.createWarningAlerts(warningArray);
                     }
-
-                    this.spinnerStatus.active = false;
-
-                }, function (err) {
-                    this.uiAlertsService.clearAlerts(alert);
+                }).catch(err => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                    this.spinnerStatus.active = false;
-                });
+                }).finally(() =>
+                    this.spinnerStatus.active = false
+                );
             });
         }
     }

@@ -111,6 +111,7 @@ namespace EM.Entities.Repositories
         {
             return new List<ManagementCarveOut>() { 
                 new ManagementCarveOut() {
+                    Id = 0,
                     CarveOutName = "Carve-Out Variable #1",
                     CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.VariableAmount,
                     TotalAllocated = 68.58m,
@@ -118,6 +119,7 @@ namespace EM.Entities.Repositories
                     CreateDate = new DateTime(2019, 4, 1)
                 },
                 new ManagementCarveOut() {
+                    Id = 1,
                     CarveOutName = "Carve-Out Fix #1",
                     CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
                     TotalAllocated = 29.65m,
@@ -125,9 +127,26 @@ namespace EM.Entities.Repositories
                     CreateDate = new DateTime(2019, 9, 30)
                 },
                 new ManagementCarveOut() {
+                    Id = 2,
                     CarveOutName = "Carve-Out Fix #2",
                     CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
                     TotalAllocated = 72.36m,
+                    CreatedBy = "CEO9998",
+                    CreateDate = new DateTime(2019, 3, 31)
+                },
+                new ManagementCarveOut() {
+                    Id = 3,
+                    CarveOutName = "Carve-Out Fix #3",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
+                    TotalAllocated = 0m,
+                    CreatedBy = "ADMIN9876",
+                    CreateDate = new DateTime(2019, 9, 30)
+                },
+                new ManagementCarveOut() {
+                    Id = 4,
+                    CarveOutName = "Carve-Out Fix #4",
+                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
+                    TotalAllocated = 0m,
                     CreatedBy = "CEO9998",
                     CreateDate = new DateTime(2019, 3, 31)
                 },
