@@ -275,22 +275,23 @@
         }
 
         private getColumns(): uiGrid.IColumnDef[] {
-            let rangeFilter = this.isRate ? 'percentage' : null;
             return [
                 {
+                    cellFilter: 'customCurrency',
                     displayName: this.detailsStartValueLabel,
                     enableCellEdit: this.safeForReadOnly,
                     field: nameof<ICarveOutValueDetail>('startValue'),
                     type: 'number',
                 },
                 {
+                    cellFilter: 'customCurrency',
                     displayName: this.detailsEndValueLabel,
                     enableCellEdit: this.safeForReadOnly,
                     field: nameof<ICarveOutValueDetail>('endValue'),
                     type: 'number',
                 },
                 {
-                    cellFilter: rangeFilter,
+                    cellFilter: this.isRate ? 'percentage' : null,
                     displayName: this.detailsRangeLabel,
                     enableCellEdit: this.safeForReadOnly,
                     field: nameof<ICarveOutValueDetail>('range'),
