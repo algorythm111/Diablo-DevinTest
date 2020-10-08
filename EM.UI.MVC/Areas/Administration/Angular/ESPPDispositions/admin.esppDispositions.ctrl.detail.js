@@ -267,7 +267,8 @@
             }
             if (!isNaN(purchaseLot.lotShares)) {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell - purchaseLot.lotShares;
-                purchaseLot.sharesAvailableToSell = round(purchaseLot.sharesAvailableToSell, purchaseLot.sharePrecision);
+                purchaseLot.sharesAvailableToSell = Number(Number(purchaseLot.sharesAvailableToSell).toFixed(purchaseLot.sharePrecision));
+
             } else {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell; }
 
