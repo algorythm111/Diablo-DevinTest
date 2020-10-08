@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId);
         ManagementCarveOutSecurity GetManagementCarveOut(int managementCarveOutId);
         List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
+        WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
     }
 }

@@ -12,6 +12,7 @@
             // default route
             this.setOutcomeScenarioRoutes($stateProvider);
             this.setManagementCarveOutRoutes($stateProvider);
+            this.setWaterfallAnalysisRoutes($stateProvider);
         }
 
         private setOutcomeScenarioRoutes($stateProvider) {
@@ -59,6 +60,17 @@
                 controller: 'AdminAnalyticsCarveOutDetailController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
+                }
+            });
+        }
+
+        private setWaterfallAnalysisRoutes($stateProvider) {
+            $stateProvider.state('WaterfallAnalysis', {
+                url: '/WaterfallAnalysis',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/RunWaterfallAnalysis/admin.analytics.tmpl.runwaterfallanalysis.html',
+                controller: 'adminAnalyticsWaterfallAnalysisController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.WATERFALLANALYSIS');
                 }
             });
         }

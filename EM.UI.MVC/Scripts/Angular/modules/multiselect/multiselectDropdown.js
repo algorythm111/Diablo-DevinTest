@@ -6,6 +6,8 @@
 
 (function () {
     var long2know;
+    const allItemLabel = "-- All --";
+    const noneItemLabel = "-- None --";
     try {
         long2know = angular.module("long2know");
     } catch (err) {
@@ -189,15 +191,22 @@
                     },
                     selectMultiple = function (item) {
                         // if this is not all and we are selecting it => search for all and uncheck it.
-                        if (scope.items[0].label == "-- All --" && item.model.hasOwnProperty('isSelected')) {
-                            if (item.label !== "-- All --") {
+                        if (scope.items.some(item => item.label === allItemLabel || item.label === noneItemLabel) && item.model.hasOwnProperty('isSelected')) {
+                            if (item.label !== allItemLabel && item.label !== noneItemLabel) {
                                 var allItem = _.find(scope.items,
                                     function (i) {
-                                        return i.label === "-- All --";
+                                        return i.label === allItemLabel;
+                                    });
+                                var noneItem = _.find(scope.items,
+                                    function (i) {
+                                        return i.label === noneItemLabel;
                                     });
                                 if (allItem != undefined) {
                                     allItem.checked = false;
                                     //allItem.model.isSelected = item.checked;
+                                }
+                                if (noneItem != undefined) {
+                                    noneItem.checked = false;
                                 }
                             }
                             // if this is all and we are selecting it => uncheck all items and select all
@@ -213,7 +222,7 @@
                             item.checked = false;
                         }
 
-                        cleanUpMenuForAll();
+                        cleanUpMenuForAll("selectMultiple", item);
                         setModelValue(true);
 
                     },
@@ -416,10 +425,24 @@
                 scope.checkAll = function () {
                     if (!isMultiple) return;
 
-                    if (scope.items[0].label === "-- All --") {
-                        scope.items[0].checked = false;
+                    if (scope.items.some(item => item.label === allItemLabel || scope.items.some(item => item.label === noneItemLabel))) {
+                        var allItem = _.find(scope.items,
+                            function (i) {
+                                return i.label === allItemLabel;
+                            });
+                        var noneItem = _.find(scope.items,
+                            function (i) {
+                                return i.label === noneItemLabel;
+                            });
+                        if (allItem != undefined) {
+                            allItem.checked = false;
+                            //allItem.model.isSelected = item.checked;
+                        }
+                        if (noneItem != undefined) {
+                            noneItem.checked = false;
+                        }
                         scope.uncheckAll();
-                        cleanUpMenuForAll();
+                        cleanUpMenuForAll("checkAll");
                         setModelValue(true);
                     } else {
                         var items = scope.items;
@@ -463,7 +486,7 @@
                         });
                     canCheck();
                     if (isMultiple) {
-                        cleanUpMenuForAll();
+                        cleanUpMenuForAll("uncheckAll");
                         setModelValue(true);
                     }
                 };
@@ -481,16 +504,64 @@
                     scope.searchText.label = '';
                 };
 
-                function cleanUpMenuForAll() {
-                    if (scope.items[0].label === "-- All --") {
+                function cleanUpMenuForAll(ectionName, selectedItem) {
+                    if (scope.items.some(item => item.label === allItemLabel || item.label === noneItemLabel)) {
                         var oneSelected = false;
-                        for (var k = 1, m = scope.items.length; k < m; k++) {
+                        var itemSelected;
+                        var allItem = _.find(scope.items,
+                            function (i) {
+                                return i.label === allItemLabel;
+                            });
+                        var noneItem = _.find(scope.items,
+                            function (i) {
+                                return i.label === noneItemLabel;
+                            });
+                        for (var k = 0, m = scope.items.length; k < m; k++) {
+                            if (scope.items[k].label !== allItemLabel && scope.items[k].label !== noneItemLabel) {
                             if (scope.items[k].checked) {
                                 oneSelected = true;
                                 break;
                             }
                         }
-                        scope.items[0].checked = !oneSelected;
+                        }
+                        //scope.items[0].checked = !oneSelected;
+                        if (selectedItem !== undefined) {
+                            if (allItem !== undefined) {
+                                allItem.checked = allItem.label === selectedItem.label;
+                            }
+                            if (noneItem !== undefined) {
+                                noneItem.checked = noneItem.label === selectedItem.label;
+                            }
+                        }
+                        else if (ectionName !== undefined && ectionName === "checkAll") {
+                            if (allItem !== undefined) {
+                                allItem.checked = true;
+                            }
+                            if (noneItem !== undefined) {
+                                noneItem.checked = false;
+                            }
+                        }
+                        else if (ectionName !== undefined && ectionName === "uncheckAll") {
+                            if (noneItem !== undefined) {
+                                noneItem.checked = true;
+                                if (allItem !== undefined) {
+                                    allItem.checked = false;
+                                }
+                            }
+                            else {
+                                if (allItem !== undefined) {
+                                    allItem.checked = true;
+                                }
+                            }
+                        }
+                        else {
+                            if (allItem !== undefined) {
+                                allItem.checked = !oneSelected;
+                            }
+                            if (noneItem !== undefined) {
+                                noneItem.checked = !oneSelected;
+                            }
+                        }
                     }
                 }
             }

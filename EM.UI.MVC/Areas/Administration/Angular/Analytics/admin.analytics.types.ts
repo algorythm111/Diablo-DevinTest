@@ -50,4 +50,9 @@ declare namespace admin.analytics {
         EnterpriseValue = "Enterprise Value",
         DistributableEquity = "Distributable Equity"
     }
+    export interface WaterfallanalysOptions {
+        securities: Array<Map<number,string>>;
+        participants: Array<Map<number, string>>;
+        outcomeScenario: Array<Map<number, string>>;
+    }
 }

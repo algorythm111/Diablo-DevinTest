@@ -6,6 +6,8 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
+using EM.Utilities.Extensions;
+using System.Linq;
 
 namespace EM.Entities.Repositories
 {
@@ -177,6 +179,51 @@ namespace EM.Entities.Repositories
         {
             var saveResult = new SaveResult();
             return saveResult;
+        }
+        #endregion
+
+         #region Waterfall Analysis
+
+        public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
+        {
+            var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
+            var securities = new List<Dictionary<int, string>>();
+            var securityEntities = context.BS__EMS_SECURITIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                securityID = x.SECURITYID,
+                name = x.SECURITYNAME
+            });
+            foreach (var security in securityEntities)
+            {
+                var item = new Dictionary<int, string>
+                {
+                    {security.securityID.ToInt(), security.name}
+                };
+                securities.Add(item);
+            }
+            waterfallAnalysisOptions.Securities = securities;
+            var participants = new List<Dictionary<int, string>>();
+            var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                participantID = x.EQUITYHOLDERID,
+                lastname = x.LASTNAME,
+                firstname = x.FIRSTNAME
+            });
+            foreach (var participant in participantEntities)
+            {
+                var item = new Dictionary<int, string>
+                {
+                    {participant.participantID.ToInt(), participant.lastname + ", " + participant.firstname}
+                };
+                participants.Add(item);
+            }
+            waterfallAnalysisOptions.Participants = participants;
+            var outcomeScenario = new List<Dictionary<int, string>>();
+            outcomeScenario.Add(new Dictionary<int, string> { { 1, "Carve-Out Variable #1" } });
+            outcomeScenario.Add(new Dictionary<int, string> { { 2, "Carve-Out Fix #1" } });
+            outcomeScenario.Add(new Dictionary<int, string> { { 3, "Carve-Out Fix #2" } });
+            waterfallAnalysisOptions.OutcomeScenario = outcomeScenario;
+            return waterfallAnalysisOptions;
         }
         #endregion
     }

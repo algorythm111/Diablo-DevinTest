@@ -378,6 +378,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -463,6 +464,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.scenario-adjustment-list.dir.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />

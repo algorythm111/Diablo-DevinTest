@@ -79,6 +79,12 @@ namespace admin.analytics {
         }
         // #endregion
 
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
+        // #endregion
     }
 
     (function () {

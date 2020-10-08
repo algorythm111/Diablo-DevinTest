@@ -252,5 +252,22 @@ namespace EM.Services.Controllers
         }
 
         #endregion
+
+        #region Waterfall Analysis
+        /// <summary>
+        /// Get dropdown options for Run Waterfall Analysis
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("waterfallanalysisoptions")]
+        [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
+        public HttpResponseMessage GetWaterfallAnalysisOptions()
+        {
+            var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<WaterfallAnalysisOptionsDTO>(waterfallAnalysisOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+        #endregion
     }
 }

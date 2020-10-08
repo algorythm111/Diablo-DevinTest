@@ -56,6 +56,13 @@ namespace admin.analytics {
             return resource.delete().$promise;
         }
         //#endregion
+
+        //#region Waterfall Analysis
+        getWaterfallAnalysisOptions(): ng.IPromise<{ data: WaterfallanalysOptions }> {
+            var resource = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/waterfallanalysisoptions');
+            return resource.query().$promise;
+        }
+        //#endregion
     }
     (function () {
         angular.module("admin.analytics")

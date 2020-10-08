@@ -102,6 +102,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToManagementCarveOutSecurityDTOProfile());
                 config.AddProfile(new ToOutcomeScanarioDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
+                config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
