@@ -51,12 +51,14 @@ namespace EM.Entities.Repositories
         #region Outcome Scenario
         public IEnumerable<OutcomeScenario> GetOutcomeScenarioList(int companyId)
         {
+            System.Threading.Thread.Sleep(800);
             return outcomeScenarios;
         }
 
         public OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId)
         {
-            foreach(var scenario in outcomeScenarios)
+            System.Threading.Thread.Sleep(800);
+            foreach (var scenario in outcomeScenarios)
             {
                 if (scenario.ScenarioId == scenarioId)
                     return scenario;
@@ -66,6 +68,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId)
         {
+            System.Threading.Thread.Sleep(800);
             var scenarioId = nextScenarioId++;
             scenario.ScenarioId = scenarioId;
             scenario.CompanyId = companyId;
@@ -80,6 +83,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId)
         {
+            System.Threading.Thread.Sleep(800);
             var scenario = GetOutcomeScenario(scenarioId, companyId);
             if (scenario == null)
                 return new SaveResult() { Errors = new string[] { $"Outcome Scenario with ID {scenarioId} not found" } };
@@ -96,6 +100,7 @@ namespace EM.Entities.Repositories
 
         public ISaveResult DeleteOutcomeScenario(decimal scenarioId, int companyId)
         {
+            System.Threading.Thread.Sleep(800);
             var scenario = GetOutcomeScenario(scenarioId, companyId);
             if (scenario == null)
                 return new SaveResult() { Errors = new string[] { $"Outcome Scenario with ID {scenarioId} not found" } };

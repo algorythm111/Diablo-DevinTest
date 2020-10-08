@@ -34,7 +34,13 @@ namespace admin.analytics {
         }
         getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
-            return promise;
+            return promise.then(x => {
+                const exitDateVal = Date.parse(x.data.exitDate as any);
+                if (!isNaN(exitDateVal)) {
+                    x.data.exitDate = new Date(exitDateVal);
+                }
+                return x;
+            });
         }
         createOutcomeScenario(model: OutcomeScenario): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);

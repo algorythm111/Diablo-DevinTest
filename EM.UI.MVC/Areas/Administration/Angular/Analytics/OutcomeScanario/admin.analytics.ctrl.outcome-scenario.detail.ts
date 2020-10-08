@@ -1,5 +1,6 @@
 ﻿namespace admin.analytics {
 
+  //#region Constants
   const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
     { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
     { adjustmentName: 'Debt Repayment', adjustmentAmount: 0 },
@@ -18,8 +19,11 @@
   const CertentColors = {
     primary: '#e34700'
   }
+  //#endregion
+
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
+    //#region Fields: Public
     scenarioId: number;
     outcomeScenario: OutcomeScenario = {};
     scenarioAdjustment: ScenarioAdjustment = {};
@@ -28,7 +32,7 @@
     outcomeScenarioForm: IFormController;
     scenarioAdjustmentsForm: IFormController;
 
-    actionList: uic.types.ICallbackAction[] = [
+    actionList: Readonly<uic.types.ICallbackAction[]> = [
       {
         displayName: "Save",
         action: () => this.save(),
@@ -105,7 +109,10 @@
       ],
       data: [] as ScenarioAdjustment[]
     }
+    isNew = false;
+    //#endregion
 
+    //#region Properties: Public
     get addScenarioAdjustmentBtnDisabled() {
       return !this.scenarioAdjustment
         || !this.scenarioAdjustment.adjustmentName
@@ -118,11 +125,9 @@
     get safeForReadOnly(): boolean {
       return this.$localStorage.userProfileLocal.securityLevel >= 2;
     }
+    //#endregion 
 
-    get isNew() {
-      return Boolean(!this.scenarioId);
-    }
-
+    //#region Properties: Private
     private get totalAdjustments(): number {
       let total = 0;
       const data = this.scenarioAdjustmentsGridOptions.data;
@@ -144,6 +149,7 @@
       dto.scenarioAdjustmentList = this.scenarioAdjustmentList;
       return dto;
     }
+    //#endregion
 
     constructor(
       public analyticsSvc: AdminAnalyticsService,
@@ -158,32 +164,37 @@
     ) {
       this.scenarioId = Number($state.params.id);
 
-      this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
     }
 
     // #region Actions
-    async save() {
-      const res = await this.saveScenario();
-      if (res && this.scenarioId) {
-        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
-      }
+    save() {
+      this.saveScenario()
+        .then(res => {
+          if (res.successful && this.isNew && this.scenarioId) {
+            window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+          }
+        });
     }
 
-    async saveAndExit() {
-      const result = await this.saveScenario();
-      if (result) {
-        this.exit();
-      }
+    saveAndExit() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            this.exit();
+          }
+        });
     }
 
-    async saveAndExecute() {
-      const result = await this.saveScenario();
-      if (result) {
-        this.exit();
-      }
+    saveAndExecute() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            console.debug('EXECUTE not Implemented');
+          }
+        });
     }
 
     exit() {
@@ -253,19 +264,18 @@
 
     //#region Methods: Private
 
-    private saveScenario(): Promise<boolean> {
-      let response = false;
+    private saveScenario(): IPromise<ISaveResult> {
       const valid = this.validateScenario();
 
       if (!valid) {
-        return Promise.resolve(response);
+        return Promise.resolve({ successful: false } as ISaveResult);
       }
 
       this.uiAlertsService.createSavingAlert();
 
       const resultProm = this.scenarioId
         ? this.updateScenario()
-        : this.createScenario()
+        : this.createScenario();
 
       return resultProm
         .then(result => {
@@ -273,18 +283,22 @@
           if (result.createdIds && result.createdIds[0] && !isNaN(+result.createdIds[0])) {
             this.scenarioId = +result.createdIds[0];
           }
-          return result.successful;
+          return result;
         })
         .catch(e => {
           console.error(e);
-          this.uiAlertsService.addErrorAlert('Error while saving');
-          return false;
+          this.uiAlertsService.clearAlerts();
+          this.uiAlertsService.createErrorAlert(`Error while saving: ${e.message || e.statusText || ''}`);
+          return { successful: false } as ISaveResult;
         });
     }
 
     private initOutcomeScenario() {
       if (this.scenarioId) {
         this.loadData();
+      } else {
+        this.isNew = true;
+        this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
       }
     }
 
@@ -294,9 +308,10 @@
   
       dataPromise.then(result => {
         this.outcomeScenario = result.data;
+        this.scenarioAdjustmentsGridOptions.data = result.data.scenarioAdjustmentList;
       });
-      dataPromise.catch(response => {
-        this.uiAlertsService.createErrorAlert(response);
+      dataPromise.catch((e: Error) => {
+        this.uiAlertsService.createErrorAlert(e.message);
       });
       dataPromise.finally(() => {
         this.spinnerStatus.active = false;
@@ -338,14 +353,12 @@
       return valid;
     }
 
-    private async createScenario() {
-      const result = await this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
-      return result;
+    private createScenario() {
+      return this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
     }
 
-    private async updateScenario() {
-      const result = await this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
-      return result;
+    private updateScenario() {
+      return this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
     }
 
     private onSaved(result: ISaveResult) {
