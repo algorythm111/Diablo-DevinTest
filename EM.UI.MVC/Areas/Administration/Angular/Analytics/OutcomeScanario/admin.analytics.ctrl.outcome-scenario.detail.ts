@@ -17,7 +17,8 @@
     red: '#e31837'
   }
   const CertentColors = {
-    primary: '#e34700'
+    primary: '#e34700',
+    red: '#FEB0AE'
   }
   //#endregion
 
@@ -68,12 +69,12 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents">
-              <span ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
                 {{row.entity.adjustmentName}}
-              </span>
-              <span ng-if="row.entity.adjustmentId === -1">
+              </b>
+              <b ng-if="row.entity.adjustmentId === -1">
                 {{row.entity.adjustmentName}}
-              </span>
+              </b>
             </div>
           `,
           footerCellTemplate: `
@@ -92,16 +93,16 @@
           headerCellClass: 'grid-align-left',
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <span ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
                 {{row.entity.adjustmentAmount}}
-              </span>
+              </b>
               <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
               Edit
               </a>
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
               <span>{{ col.getAggregationValue() }}</span>
             </div>
           `
