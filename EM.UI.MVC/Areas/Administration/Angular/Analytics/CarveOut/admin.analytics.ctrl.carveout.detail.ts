@@ -49,6 +49,7 @@
         }
 
         private carveOutId: number;
+        private carveOutJson: string;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
@@ -57,6 +58,7 @@
             "$state",
             "$stateParams",
             "$uibModal",
+            "$window",
             "analyticsSvc",
             "uiAlertsService",
             "validationService",
@@ -69,6 +71,7 @@
             private $state: ng.ui.IState,
             private $stateParams: ng.ui.IStateService,
             private $uibModal: ng.ui.bootstrap.IModalService,
+            private $window: ng.IWindowService,
             private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
@@ -87,6 +90,13 @@
 
             this.updateLabelsBasedOnSelection();
             this.datasourcepromise = Promise.resolve(this.carveOut.details);
+
+            this.saveState();
+            this.$window.onbeforeunload = (event: BeforeUnloadEvent) => {
+                if (JSON.stringify(this.carveOut) !== this.carveOutJson) {
+                    return false; // there are unsaved changes
+                }
+            };
         }
 
         public save(): void {
@@ -130,11 +140,15 @@
             this.selectedItems = [];
         }
 
+        private saveState(): void {
+            this.carveOutJson = JSON.stringify(this.carveOut);
+        }
+
         private initNewCarveOut(): void {
             this.carveOut = {
-                amount: null,
+                amount: undefined,
                 carveOutBasis: CarveOutBasis.FixedAmount,
-                carveOutName: "",
+                carveOutName: undefined,
                 details: [],
                 issueDate: new Date(),
                 payoutBasis: PayoutBasis.DistributableEquity,
@@ -169,6 +183,7 @@
                 .then(result => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
+                    this.saveState();
                     if (shouldExit) this.exit();
                 })
                 .catch(response => {
