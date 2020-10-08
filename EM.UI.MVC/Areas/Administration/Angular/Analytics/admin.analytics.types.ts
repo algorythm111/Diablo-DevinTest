@@ -8,9 +8,9 @@ declare namespace admin.analytics {
 
     export interface OutcomeScenario {
         scenarioId?: number;
-        name?: string;
-        exitDate?: Date;
-        enterpriseValue?: number;
+        name: string;
+        exitDate: Date;
+        enterpriseValue: number;
         scenarioAdjustmentList?: ScenarioAdjustment[];
     }
 

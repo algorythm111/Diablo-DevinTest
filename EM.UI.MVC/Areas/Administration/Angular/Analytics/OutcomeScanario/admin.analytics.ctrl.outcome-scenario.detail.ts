@@ -25,7 +25,7 @@
 
     //#region Fields: Public
     scenarioId: number;
-    outcomeScenario: OutcomeScenario = {};
+    outcomeScenario: OutcomeScenario;
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
     spinnerStatus = { active: false }
@@ -151,6 +151,20 @@
     }
     //#endregion
 
+    // Injection notation needed for proper minification
+    public static $inject: string[] = [
+      "analyticsSvc",
+      "analyticsGatewaySvc",
+      "$scope",
+      "$state",
+      "$uibModal",
+      "$localStorage",
+      "uiAlertsService",
+      "uiGridConstants",
+      "validationService",
+      "$q"
+    ];
+
     constructor(
       public analyticsSvc: AdminAnalyticsService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
@@ -160,6 +174,7 @@
       private $localStorage: LocalStorageService,
       private uiAlertsService,
       private uiGridConstants,
+      private validationService: ValidationService,
       private $q: IQService
     ) {
       this.scenarioId = Number($state.params.id);
@@ -299,6 +314,11 @@
       } else {
         this.isNew = true;
         this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
+        this.outcomeScenario = {
+          name: undefined,
+          enterpriseValue: undefined,
+          exitDate: undefined,
+        }
       }
     }
 
@@ -320,6 +340,8 @@
     }
 
     private validateScenario(): boolean {
+      this.validationService.setFormDirty(this.outcomeScenarioForm);
+      this.outcomeScenarioForm.$setDirty();
       let valid = true;
       const errors: string[] = [];
       this.uiAlertsService.clearAlerts();
@@ -387,20 +409,6 @@
   (function () {
     angular.module("admin.analytics")
       .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenarioDetailController.$inject = [
-      "analyticsSvc",
-      "analyticsGatewaySvc",
-      "$scope",
-      "$state",
-      "$uibModal",
-      "$localStorage",
-      "uiAlertsService",
-      "uiGridConstants",
-      "$q"
-    ];
-
   })();
 
 }
