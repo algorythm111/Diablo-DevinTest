@@ -29,14 +29,13 @@ declare namespace admin.analytics {
         payoutBasis: PayoutBasis,
         carveOutBasis: CarveOutBasis,
         amount: number,
-        details: Array<IEquityDetail>,
+        details: Array<ICarveOutValueDetail>,
     }
 
-    export interface IEquityDetail {
+    export interface ICarveOutValueDetail {
         startValue: number,
         endValue: number,
         range: number,
-        endLimitRequired: boolean
     }
 
     const enum CarveOutBasis {

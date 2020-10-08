@@ -11,10 +11,10 @@
         public detailsRangeLabel: string;
 
         public carveOut: IManagementCarveOutSecurity;
-        public detail: IEquityDetail;
-        public selectedItems: IEquityDetail[] = [];
+        public detail: ICarveOutValueDetail;
+        public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
-        public datasourcepromise: Promise<IEquityDetail[]>;
+        public datasourcepromise: Promise<ICarveOutValueDetail[]>;
 
         public carveOutForm: IFormController;
         public detailsForm: IFormController;
@@ -121,6 +121,7 @@
             else {
                 this.uiAlertsService.clearAlerts();
                 this.carveOut.details.push(Object.assign({}, this.detail));
+                this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
                 this.initNewDetail();
                 this.detailsForm.$setPristine();
             }
@@ -160,9 +161,9 @@
                 startValue: null,
                 endValue: null,
                 range: null,
-                endLimitRequired: false
             };
         }
+
         /**
          * 
          * @param {boolean} shouldExit
@@ -210,23 +211,22 @@
 
         private isInvalidDetail(): boolean {
             let startValue = this.detail.startValue;
-            let endValue = this.detail.endValue;
+            let endValue = this.detail.endValue == null ? Infinity : this.detail.endValue;
             let range = this.detail.range;
 
-            if (this.carveOut.carveOutBasis === CarveOutBasis.VariableRates) {
-                if (range < 0 || range > 100) {
-                    return true;
-                }
+            if (this.isRate && (range < 0 || range > 100)) {
+                return true;
             }
 
             return range == null ||
                 startValue == null ||
                 startValue >= endValue ||
-                this.carveOut.details.some(x =>
-                    (startValue >= x.startValue && startValue <= x.endValue) ||
-                    (endValue >= x.startValue && endValue <= x.endValue) ||
-                    (startValue <= x.startValue && endValue >= x.endValue)
-                );
+                this.carveOut.details.some(x => {
+                    let xEndValue = x.endValue == null ? Infinity : x.endValue;
+                    return (startValue >= x.startValue && startValue <= xEndValue) ||
+                        (endValue >= x.startValue && endValue <= xEndValue) ||
+                        (startValue <= x.startValue && endValue >= xEndValue);
+                });
         }
 
         private updateLabelsBasedOnSelection(): void {
@@ -277,9 +277,25 @@
         private getColumns(): uiGrid.IColumnDef[] {
             let rangeFilter = this.isRate ? 'percentage' : null;
             return [
-                { field: nameof<IEquityDetail>('startValue'), displayName: this.detailsStartValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: nameof<IEquityDetail>('endValue'), displayName: this.detailsEndValueLabel, type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: nameof<IEquityDetail>('range'), displayName: this.detailsRangeLabel, type: 'number', enableCellEdit: this.safeForReadOnly, cellFilter: rangeFilter },
+                {
+                    displayName: this.detailsStartValueLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('startValue'),
+                    type: 'number',
+                },
+                {
+                    displayName: this.detailsEndValueLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('endValue'),
+                    type: 'number',
+                },
+                {
+                    cellFilter: rangeFilter,
+                    displayName: this.detailsRangeLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('range'),
+                    type: 'number',
+                },
             ];
         }
     }

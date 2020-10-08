@@ -112,7 +112,7 @@
                             <fieldset ng-if="ctrl.safeForReadOnly">
                                 <div ng-form="ctrl.detailsForm">
                                     <div class="row">
-                                        <div class="col-sm-2">
+                                        <div class="col-sm-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="startValue">{{ctrl.detailsStartValueLabel}}</label>
                                                 <input class="form-control input-sm" id="startValue"
@@ -122,14 +122,13 @@
                                                        required />
                                             </div>
                                         </div>
-                                        <div class="col-sm-2">
+                                        <div class="col-sm-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="endValue">{{ctrl.detailsEndValueLabel}}</label>
                                                 <input class="form-control input-sm" type="number" id="endValue"
-                                                       min="{{ctrl.detail.startValue}}" max="999999999"
+                                                       min="{{(ctrl.detail.startValue + 0.01).toFixed(2)}}" max="999999999"
                                                        ng-model="ctrl.detail.endValue"
-                                                       element-modifier="inputValModifier"
-                                                       required />
+                                                       element-modifier="inputValModifier" />
                                             </div>
                                         </div>
                                         <div class="col-sm-3">
@@ -150,16 +149,6 @@
                                                        required />
                                             </div>
                                         </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label" for="endLimitRequeired">END LIMIT REQUIRED</label>
-                                                <select name="endLimitRequeired" id="endLimitRequeired" class="form-control input-sm"
-                                                        element-modifier="inputValModifier"
-                                                        ng-model="ctrl.detail.endLimitRequired"
-                                                        ng-options="item.value as item.label for item in ctrl.YNValues">
-                                                </select>
-                                            </div>
-                                        </div>
                                         <div class="col-sm-2">
                                             <div class="form form-group">
                                                 <label class="form-label"></label>
@@ -171,7 +160,7 @@
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col-sm-2 col-sm-offset-10">
+                                        <div class="col-sm-2 col-sm-offset-9">
                                             <div class="form form-group">
                                                 <button type="button" class="form-control input-sm btn btn-primary"
                                                         ng-disabled="!ctrl.selectedItems.length"
