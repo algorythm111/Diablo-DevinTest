@@ -274,6 +274,10 @@
     <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
     <Compile Include="Analytics\EMS_CLIENT_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
+    <Compile Include="Analytics\Configuration\OUTCOME_SCENARIO_Configuration.cs" />
+    <Compile Include="Analytics\Configuration\SCENARIO_ADJUSTMENT_Configuration.cs" />
     <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />

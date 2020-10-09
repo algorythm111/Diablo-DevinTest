@@ -1680,6 +1680,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />

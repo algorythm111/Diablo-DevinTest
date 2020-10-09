@@ -128,6 +128,8 @@ namespace EM.Entities.Reports
         public string HIDEFORMULASINEXCEL { get; set; }
         [StringLength(1)]
         public string SECTION16RELATIVEFLAG { get; set; }
+        [StringLength(1)]
+        public string CAPANALYTICSRELATIVEFLAG { get; set; }
 
         public virtual ICollection<EMS_REPORT_DISPLAY_PARM_GROUP> EMS_REPORT_DISPLAY_PARM_GROUP { get; set; }
 

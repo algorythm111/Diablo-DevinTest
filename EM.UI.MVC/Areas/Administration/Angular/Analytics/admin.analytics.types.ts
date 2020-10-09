@@ -37,6 +37,14 @@ declare namespace admin.analytics {
         endValue: number,
         range: number,
     }
+    
+    
+    export interface IAnalyticsReportModal {
+        title: string;
+        reportCode: string;
+        filterCodes: string[];
+        isInteractive: boolean;
+    }
 
     const enum CarveOutBasis {
         FixedAmount = "Fixed Amount ($)",

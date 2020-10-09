@@ -16,6 +16,11 @@
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
         safeForReadOnly: false
+      },
+      {
+        displayName: 'Execute',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false
       }
     ];
 
@@ -42,7 +47,7 @@
       private analyticsGatewaySvc: AnalyticsGatewayService,
       private $scope: ng.IScope,
       private $location: ng.ILocationService,
-      private $uibModal,
+      private $uibModal: ng.ui.bootstrap.IModalService,
       private $log,
       private $localStorage: LocalStorageService,
       private uiAlertsService,
@@ -62,30 +67,39 @@
     };
 
     modalFullyDiluted() {
-      // new custom notification pop up
-      var uibModalInstance = this.$uibModal.open({
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Fully Diluted Capitalization Table - Detail',
+          reportCode: 'CapTbl_Details',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
+        } as IAnalyticsReportModal)
+      });
+    };
+
+
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    }
+
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
         templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
         controller: 'AdminAnalyticsReportModalController',
         controllerAs: 'ctrl',
         backdrop: 'static',
         keyboard: false,
         size: 'small',
-        resolve: {
-          title: () => {
-            return 'Fully Diluted Capitalization Table - Detail'
-          },
-          reportCode: () => {
-            return 'CapTbl_Details'
-          },
-          filterCodes: () => {
-            return ['ReportDateRange', 'ReportType'];
-          }
-        }
-      });
-
-      uibModalInstance.result.then(function (result) {
-      });
-    };
+        resolve: {...resolve}
+      })
+    }
   }
 
 
