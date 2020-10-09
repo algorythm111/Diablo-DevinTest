@@ -179,7 +179,11 @@
                     signersSortableOptions: {
                         handle: '.documentManagement-myHandle',
                         update: (e, ui) => {
+                            let dropindex = ui.item.sortable.dropindex;
                             if (this.vm.isPackageReleased) {
+                                ui.item.sortable.cancel();
+                            }
+                            if (this.vm.package.recipients[dropindex].role === admin.documentManagement.recipients.SignerRole.CarbonCopy) {
                                 ui.item.sortable.cancel();
                             }
                         },
@@ -189,23 +193,26 @@
                                 this.vm.package.setSigningOrder = true;
                                 this.actions.autoAssignSigningOrder();
                             } else {
-                                // if dropped in last index
-                                if (this.vm.package.recipients.length === dropindex + 1) {
-                                    this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex - 1].signOrder) + 1;
-                                }
-                                else {
-                                    //if item is between 2 items of same signing order, then give it same order
-                                    if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].signOrder === this.vm.package.recipients[dropindex - 1].signOrder) {
-                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder);
+                                if (dropindex) {
+                                    // if dropped in last index
+                                    if (this.vm.package.recipients.length === dropindex + 1) {
+                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex - 1].signOrder) + 1;
                                     }
                                     else {
-                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder) - 1;
-                                    }
-                                    //first index
-                                    if (this.vm.package.recipients[dropindex].signOrder === 0) {
-                                        this.vm.package.recipients[dropindex].signOrder = 1;
+                                        //if item is between 2 items of same signing order, then give it same order
+                                        if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].signOrder === this.vm.package.recipients[dropindex - 1].signOrder) {
+                                            this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder);
+                                        }
+                                        else {
+                                            this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder) - 1;
+                                        }
+                                        //first index
+                                        if (this.vm.package.recipients[dropindex].signOrder === 0) {
+                                            this.vm.package.recipients[dropindex].signOrder = 1;
+                                        }
                                     }
                                 }
+                                this.updateRecipientsIndex();
                             }
 
                         }
@@ -796,6 +803,7 @@
 
             private orderSigners() {
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
+                this.updateRecipientsIndex();
             };
 
             private returnPristinePackage(type: documentPackages.PackageType, onInit: boolean): documentPackages.IPackageDetailDto {
@@ -1327,12 +1335,16 @@
 
             private updateRecipientsIndex() {
                 let indexValue = 1;
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                let maxSignOrder = 0;
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).sort((a, b) => { return a.signOrder - b.signOrder; }).forEach(r => {
                     r.recipientIndex = indexValue++;
+                    maxSignOrder = r.signOrder;
                 });
                 this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
                     r.recipientIndex = indexValue++;
+                    r.signOrder = ++maxSignOrder;
                 });
+                this.vm.package.recipients = this.vm.package.recipients.sort((a, b) => { return a.signOrder - b.signOrder; });
             }
 
             private saveChanges() {
