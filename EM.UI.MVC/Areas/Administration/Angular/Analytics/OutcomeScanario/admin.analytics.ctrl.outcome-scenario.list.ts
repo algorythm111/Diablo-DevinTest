@@ -68,34 +68,24 @@
 
     modalFullyDiluted() {
       var uibModalInstance = this.openReportModal({
-        title: () => {
-          return 'Fully Diluted Capitalization Table - Detail'
-        },
-        reportCode: () => {
-          return 'CapTbl_Details'
-        },
-        filterCodes: () => {
-          return ['ReportDateRange', 'ReportType'];
-        }
-      });
-
-      uibModalInstance.result.then(function (result) {
+        data: () => ({
+          title: 'Fully Diluted Capitalization Table - Detail',
+          reportCode: 'CapTbl_Details',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
+        } as IAnalyticsReportModal)
       });
     };
 
 
     modalOutcomeScenarios() {
       var uibModalInstance = this.openReportModal({
-        title: () => {
-          return 'Execute Outcome Scenarios'
-        },
-        reportCode: () => {
-          return 'Outcome_Scenarios'
-        },
-        filterCodes: () => {
-          return ['ReportType'];
-        },
-        isInteractive: () => true
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
       });
     }
 

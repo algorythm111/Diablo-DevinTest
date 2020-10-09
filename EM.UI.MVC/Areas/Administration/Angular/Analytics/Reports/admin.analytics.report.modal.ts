@@ -17,18 +17,15 @@ namespace admin.analytics {
       private profileState,
       private validationService,
 
-      public readonly title,
-      public readonly reportCode,
-      public readonly filterCodes = [],
-      public readonly isInteractive
+      public readonly data : IAnalyticsReportModal,
     ) {
       this.init();
     }
 
     init() {
       this.uiAlertsService.clearAlerts();
-      if (this.reportService.reportCode !== this.reportCode) {
-        this.reportService.initializeData(this.reportCode);
+      if (this.reportService.reportCode !== this.data.reportCode) {
+        this.reportService.initializeData(this.data.reportCode);
       }
     }
 
@@ -39,7 +36,7 @@ namespace admin.analytics {
       this.reportService.isInitialized.initialized = false;
       let self = this;
       this.setReportDefaults();
-      this.reportService.runStandardReport(self.isInteractive).then(function(response) {
+      this.reportService.runStandardReport(self.data.isInteractive).then(function(response) {
         if (response.headers !== undefined &&
           response.headers['content-type'] === 'application/octet-stream') {
           var headers = response.headers;
@@ -58,7 +55,7 @@ namespace admin.analytics {
     }
 
     showFilter(filter: any) {
-      return filter && this.filterCodes && this.filterCodes.some(function(filterCode) { return filter.filterCode === filterCode});
+      return filter && this.data.filterCodes && this.data.filterCodes.some(function(filterCode) { return filter.filterCode === filterCode});
     }
 
     cancel () {
@@ -115,10 +112,7 @@ namespace admin.analytics {
       'profileState',
       'validationService',
 
-      'title',
-      'reportCode',
-      'filterCodes',
-      'isInteractive'
+      'data'
     ];
 
   })();
