@@ -35,7 +35,7 @@ namespace admin.analytics {
         getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise.then(x => {
-                const exitDateVal = Date.parse(x.data.exitDate as any);
+                const exitDateVal = Date.parse(x.data && x.data.exitDate as any);
                 if (!isNaN(exitDateVal)) {
                     x.data.exitDate = new Date(exitDateVal);
                 }

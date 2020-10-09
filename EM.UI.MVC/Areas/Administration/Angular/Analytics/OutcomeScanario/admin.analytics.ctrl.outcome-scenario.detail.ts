@@ -329,7 +329,7 @@
   
       dataPromise.then(result => {
         this.outcomeScenario = result.data;
-        this.scenarioAdjustmentsGridOptions.data = result.data.scenarioAdjustmentList;
+        this.scenarioAdjustmentsGridOptions.data = result.data && result.data.scenarioAdjustmentList || [];
       });
       dataPromise.catch((e: Error) => {
         this.uiAlertsService.createErrorAlert(e.message);
