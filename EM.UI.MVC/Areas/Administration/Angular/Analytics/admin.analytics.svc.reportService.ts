@@ -167,7 +167,7 @@ namespace admin.analytics {
       };
 
 
-      me.runStandardReport = function () {
+      me.runStandardReport = function (isInteractive = false) {
       debugger
         var runTime = [];
         var filterObj = getCleanFilters() as any;
@@ -176,7 +176,9 @@ namespace admin.analytics {
         if (filter != undefined)
           me.reportFormat = filter.reportFilterItems[0].id;
 
-        var report = me.gateway.runReport("standard", filterObj, false);
+        var reportType = isInteractive ? "interactivestandard" : "standard";
+
+        var report = me.gateway.runReport(reportType, filterObj, false);
         report.then(function (result) {
           var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "');";
           reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);
