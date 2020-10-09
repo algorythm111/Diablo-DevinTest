@@ -19,7 +19,8 @@ namespace admin.analytics {
 
       public readonly title,
       public readonly reportCode,
-      public readonly filterCodes = []
+      public readonly filterCodes = [],
+      public readonly isInteractive
     ) {
       this.init();
     }
@@ -36,10 +37,9 @@ namespace admin.analytics {
       if (!isValid) return;
 
       this.reportService.isInitialized.initialized = false;
-
       let self = this;
       this.setReportDefaults();
-      this.reportService.runStandardReport().then(function(response) {
+      this.reportService.runStandardReport(self.isInteractive).then(function(response) {
         if (response.headers !== undefined &&
           response.headers['content-type'] === 'application/octet-stream') {
           var headers = response.headers;
@@ -117,7 +117,8 @@ namespace admin.analytics {
 
       'title',
       'reportCode',
-      'filterCodes'
+      'filterCodes',
+      'isInteractive'
     ];
 
   })();
