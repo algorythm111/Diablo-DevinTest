@@ -277,3 +277,4 @@ EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker
 serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Status/Preclearance/*.js
 EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.modal.editComment.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.orders.detailmodal.js
