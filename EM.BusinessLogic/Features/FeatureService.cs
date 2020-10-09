@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Features.Interface;
+﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using System;
@@ -26,6 +27,11 @@ namespace EM.BusinessLogic.Features
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
         {
             return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyId, d)).ToList();
+        }
+
+        public List<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
+        {
+            return this.Filter(notificationConfigurations, (f, d) => f.FilterNotifications(companyId, d)).ToList();
         }
 
         private IEnumerable<T> Filter<T>(IEnumerable<T> source, Func<IFeature, IEnumerable<T>, IEnumerable<T>> filter)

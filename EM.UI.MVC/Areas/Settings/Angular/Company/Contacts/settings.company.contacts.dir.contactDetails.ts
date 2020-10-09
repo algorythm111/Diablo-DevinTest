@@ -146,7 +146,7 @@
                         this.contact.lastName = results.lastName;
                         this.contact.email = results.emailAddress;
                         if (results.residentialAddress !== null) {
-                            this.contact.phone = results.residentialAddress.phone;
+                            this.contact.phone = results.residentialAddress.cellPhone;
                         }
                         this.contact.title = this.vm.titles.find(t => t.value == results.equityHolderCompanyInfo.title);
                     });
@@ -165,6 +165,7 @@
                     company: null,
                     email: null,
                     phone: null,
+                    cellPhone: null,
                     isActive: true,
                     distributionGroups: [],
                     title: null,

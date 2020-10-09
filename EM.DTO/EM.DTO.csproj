@@ -59,6 +59,11 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
+    <Compile Include="Analytics\ManagementCarveOutDetailDTO.cs" />
+    <Compile Include="Analytics\ManagementCarveOutSecurityDTO.cs" />
+    <Compile Include="Analytics\ManagementCarveOutDTO.cs" />
+    <Compile Include="Analytics\OutcomeScenarioDTO.cs" />
+    <Compile Include="Analytics\ScenarioAdjustmentDTO.cs" />
     <Compile Include="Audits\AuditJoinInfoDTO.cs" />
     <Compile Include="Audits\AuditParamDTO.cs" />
     <Compile Include="Audits\AuditNodeDTO.cs" />
@@ -94,6 +99,8 @@
     <Compile Include="Awards\PIUDTO.cs" />
     <Compile Include="Awards\PPIUDTO.cs" />
     <Compile Include="Awards\ProcessedBankingEventDTO.cs" />
+    <Compile Include="Awards\ProcessedPerformanceTrueUpEventDTO.cs" />
+    <Compile Include="Awards\ProcessedEventDTO.cs" />
     <Compile Include="Awards\ProfitInterestDTO.cs" />
     <Compile Include="Awards\RestrictedAwardRepurchaseDTO.cs" />
     <Compile Include="Awards\VestingTemplateOptionDTO.cs" />

@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -12,6 +14,7 @@ using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
+using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
@@ -29,11 +32,8 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Net.NetworkInformation;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using EM.BusinessLogic.ESPP.Enums;
-using EM.Entities.ESPP;
 
 namespace EM.Entities.Repositories
 {
@@ -52,11 +52,12 @@ namespace EM.Entities.Repositories
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
         private readonly ILogger<NotificationRepository> _logger;
+        private readonly IFeatureService _featureService;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
-            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger)
+            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -78,6 +79,7 @@ namespace EM.Entities.Repositories
                 return stateIds;
             }, true);
             _logger = logger;
+            _featureService = featureService;
         }
 
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
@@ -673,7 +675,7 @@ namespace EM.Entities.Repositories
 
                 if (entity == null)
                 {
-                    _logger.LogWarning("Queue entity data not found (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Queue entity data not found (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -686,7 +688,7 @@ namespace EM.Entities.Repositories
 
                 if (!entity.CompanyId.HasValue)
                 {
-                    _logger.LogWarning("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Unable to determine the company ID from the queue record (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -744,6 +746,19 @@ namespace EM.Entities.Repositories
                 AddReplacementDictionaryValuesForHexTokens(placeHolders, replacementDictionary, queueId, DateTime.Today.AddDays(config.HexadecimalTokenTimeToLiveMinutes), 3);
                 AddReplacementDictionaryValuesForDigitTokens(placeHolders, replacementDictionary, queueId, DateTime.Now.AddMinutes(config.DigitTokenTimeToLiveMinutes), 3);
 
+                #region Handle signing session link
+                if (placeHolders.Contains(nameof(entity.SigningSessionLink)))
+                {
+                    if (string.IsNullOrWhiteSpace(entity.SigningSessionLink))
+                    {
+                        _logger.LogError("Required replacement value for merge tag {MergeTagName} not found (Queue ID: {QueueId}).", nameof(entity.SigningSessionLink), queueId);
+                        LogQueueItemProcessingFailure(queueId);
+                        return;
+                    }
+                    AddOrUpdate(replacementDictionary, nameof(entity.SigningSessionLink), entity.SigningSessionLink);
+                }
+                #endregion
+
                 RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
 
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
@@ -759,7 +774,7 @@ namespace EM.Entities.Repositories
 
                 if (!result)
                 {
-                    _logger.LogWarning("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
+                    _logger.LogError("Vendor send mail method returned a failure response (Queue ID: {QueueId}).", queueId);
                     LogQueueItemProcessingFailure(queueId);
                     return;
                 }
@@ -1277,7 +1292,7 @@ namespace EM.Entities.Repositories
             } else {
                 _logger.LogWarning("Tried to access a feature flagged item for company ID '{CompanyId}'", companyId);
             }
-
+            onboardingNotifications = _featureService.FilterNotifications(companyId, onboardingNotifications);
             return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
         }
 
@@ -1294,7 +1309,7 @@ namespace EM.Entities.Repositories
                 .Where(na => na.COMPANYID == companyId)
                 .ToList();
 
-            foreach (var onboardingNotification in configuration.OnboardingNotifications) {
+            foreach (var onboardingNotification in _featureService.FilterNotifications(companyId, configuration.OnboardingNotifications)) {
                 var notificationEnabled = isOnboardingFeatureEnabled && onboardingNotification.Enabled ? "Y" : "N";
                 var notificationAutomationEntity = automationEntities
                     .FirstOrDefault(na => na.NOTIFICATION_TYPE_TEMPLATE.TYPEID == onboardingNotification.TypeId &&
@@ -1552,6 +1567,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1576,6 +1592,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1600,6 +1617,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1624,6 +1642,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1648,6 +1667,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = s.SECURITYISSUEID,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1672,6 +1692,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = s.ID,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1696,6 +1717,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1720,6 +1742,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1744,6 +1767,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1768,6 +1792,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = null,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1792,6 +1817,7 @@ namespace EM.Entities.Repositories
                 RsAwardid = a.RSAWARDID,
                 SecurityIssueId = null,
                 SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
                 TypeTemplateId = q.TYPETEMPLATEID
             };
@@ -1842,6 +1868,7 @@ namespace EM.Entities.Repositories
             public decimal? RsAwardid { get; set; }
             public decimal? SecurityIssueId { get; set; }
             public decimal? SeedCapitalSecurityIssueId { get; set; }
+            public string SigningSessionLink { get; set; }
             public string Subject { get; set; }
             public decimal TypeTemplateId { get; set; }
         }

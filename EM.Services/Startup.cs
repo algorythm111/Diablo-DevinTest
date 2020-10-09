@@ -54,6 +54,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
@@ -220,6 +221,14 @@ namespace EM.Services
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
+            collection.AddHttpClient();
+
+            collection.AddHttpClient("WithConnectionPerServer")
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                MaxConnectionsPerServer = 5
+            });
+
             // logging
             collection.AddLogging(options =>
             {
@@ -329,7 +338,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
-            collection.AddScoped<IFeature, InvestorViewFeature>();
+            collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
@@ -362,6 +371,7 @@ namespace EM.Services
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
+            collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

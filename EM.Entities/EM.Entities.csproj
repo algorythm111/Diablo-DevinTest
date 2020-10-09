@@ -269,6 +269,10 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
+    <Compile Include="Analytics\Configuration\OUTCOME_SCENARIO_Configuration.cs" />
+    <Compile Include="Analytics\Configuration\SCENARIO_ADJUSTMENT_Configuration.cs" />
     <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />
@@ -1085,6 +1089,7 @@
     <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
+    <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />

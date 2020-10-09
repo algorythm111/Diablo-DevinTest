@@ -156,12 +156,12 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
+                    acceptedTypes: ["doc", "docx", "pdf", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["doc", "docx", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
-                    addLinkDesriptionMessage: "Package documents will be distributed to each participant associated linked.",
+                    addLinkDesriptionMessage: "Package documents will be distributed to each linked participant.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
                     documentsSection: {},
@@ -179,7 +179,11 @@
                     signersSortableOptions: {
                         handle: '.documentManagement-myHandle',
                         update: (e, ui) => {
+                            let dropindex = ui.item.sortable.dropindex;
                             if (this.vm.isPackageReleased) {
+                                ui.item.sortable.cancel();
+                            }
+                            if (this.vm.package.recipients[dropindex].role === admin.documentManagement.recipients.SignerRole.CarbonCopy) {
                                 ui.item.sortable.cancel();
                             }
                         },
@@ -189,23 +193,26 @@
                                 this.vm.package.setSigningOrder = true;
                                 this.actions.autoAssignSigningOrder();
                             } else {
-                                // if dropped in last index
-                                if (this.vm.package.recipients.length === dropindex + 1) {
-                                    this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex - 1].signOrder) + 1;
-                                }
-                                else {
-                                    //if item is between 2 items of same signing order, then give it same order
-                                    if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].signOrder === this.vm.package.recipients[dropindex - 1].signOrder) {
-                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder);
+                                if (dropindex) {
+                                    // if dropped in last index
+                                    if (this.vm.package.recipients.length === dropindex + 1) {
+                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex - 1].signOrder) + 1;
                                     }
                                     else {
-                                        this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder) - 1;
-                                    }
-                                    //first index
-                                    if (this.vm.package.recipients[dropindex].signOrder === 0) {
-                                        this.vm.package.recipients[dropindex].signOrder = 1;
+                                        //if item is between 2 items of same signing order, then give it same order
+                                        if (dropindex != 0 && this.vm.package.recipients[dropindex + 1].signOrder === this.vm.package.recipients[dropindex - 1].signOrder) {
+                                            this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder);
+                                        }
+                                        else {
+                                            this.vm.package.recipients[dropindex].signOrder = (this.vm.package.recipients[dropindex + 1].signOrder) - 1;
+                                        }
+                                        //first index
+                                        if (this.vm.package.recipients[dropindex].signOrder === 0) {
+                                            this.vm.package.recipients[dropindex].signOrder = 1;
+                                        }
                                     }
                                 }
+                                this.updateRecipientsIndex();
                             }
 
                         }
@@ -297,23 +304,23 @@
                     var mergeTypesAlert = false;
                     var invalidFileAlert = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
-                        documentsAggregateSize = documentsAggregateSize + value.size;
+                        documentsAggregateSize = documentsAggregateSize + value.contentLength;
                     });
                     for (var i = 0; i < files.length; i++) {
                         let extension = files[i].name.split('.').pop();
                         if (this.vm.acceptedTypes.indexOf(extension) >= 0) {
-                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, size: files[i].size, contentType: files[i].type };
+                            let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
                                 mergeTypesAlert = true;
                             }
-                            documentsAggregateSize = documentsAggregateSize + newFile.size;
+                            documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
                             if (documentsAggregateSize <= 20000000) {
                                 this.vm.package.documents.push(newFile);
                             } else {
                                 exceededLimitAlert = true;
-                                documentsAggregateSize = documentsAggregateSize - newFile.size;
+                                documentsAggregateSize = documentsAggregateSize - newFile.contentLength;
                             }
                         }
                         else {
@@ -326,13 +333,13 @@
                     if (mergeTypesAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "doc, docx, html, htm only are merge types."
+                            message: "doc, docx only are merge types."
                         });
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "Some files were not accepted.doc, docx, html, htm, pdf files only."
+                            message: "Some files were not accepted. Allowed file types: doc, docx, pdf files."
                         });
                     }
                     $scope.$apply();
@@ -366,6 +373,7 @@
             private initiateExistingPackage() {
                 this.selection.packageTypeSelectedOption = this.vm.package.packageType;
                 this.vm.isPackageReleased = this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released;
+                delete this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities];
 
                 if (this.vm.package.recipients.length > 0) {
                     this.vm.package.setSigningOrder = false;
@@ -401,16 +409,18 @@
                     ]
                 }
 
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature && this.vm.package.recipients.length > 0) {
+                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.hasSigners = true;
-                    let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                    if (distributionGroupSigner) {
-                        distributionGroupSigner.isDistributionGroupSigner = true;
-                        distributionGroupSigner.isPlaceHolderSigner = false;
-                        distributionGroupSigner.isParticipantContact = false;
+                    if (this.vm.package.recipients.length > 0) {
+                        let distributionGroupSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                        if (distributionGroupSigner) {
+                            distributionGroupSigner.isDistributionGroupSigner = true;
+                            distributionGroupSigner.isPlaceHolderSigner = false;
+                            distributionGroupSigner.isParticipantContact = false;
 
-                        this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
-                            .then(p => (distributionGroupSigner.firstName = p.data.value));
+                            this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
+                                .then(p => (distributionGroupSigner.firstName = p.data.value));
+                        }
                     }
                 }
 
@@ -420,6 +430,10 @@
                     this.vm.hasSigners = true;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                     this.vm.hasSigners = false;
+                    this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities] = {
+                        description: "Securities",
+                        enum: admin.documentManagement.recipients.AttachmentType.Securities
+                    }
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 }
 
@@ -527,6 +541,7 @@
                     this.uiAlertsService.clearAlerts();
                     this.actions.clearLinks();
                     this.vm.signatureWorkflowSection.show = packageTypeSelectedOption !== admin.documentManagement.documentPackages.PackageType.Distribution;
+                    delete this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities];
 
                     if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                         //set package defaults
@@ -556,7 +571,7 @@
                         } else {
                             this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
                             this.vm.documentLinkingCardTitle = "PLANS";
-                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated with the plan.";
+                            this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant";
                             dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                         }
 
@@ -578,7 +593,6 @@
                             recipientIndex: 0
                         };
                         this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
@@ -589,9 +603,13 @@
                         this.vm.hasSigners = false;
 
                         this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
-                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each participant associated linked.";
+                        this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant.";
                     }
                     else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
+                       this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities] = {
+                            description: "Securities",
+                            enum: admin.documentManagement.recipients.AttachmentType.Securities
+                        }
                         this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                         this.vm.hasSigners = false;
                         this.vm.hasDocumentAttachments = true;
@@ -785,6 +803,7 @@
 
             private orderSigners() {
                 this.vm.package.recipients = this.$filter('orderBy')(this.vm.package.recipients, 'signOrder');
+                this.updateRecipientsIndex();
             };
 
             private returnPristinePackage(type: documentPackages.PackageType, onInit: boolean): documentPackages.IPackageDetailDto {
@@ -867,6 +886,7 @@
                             }
                         });
                         this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -931,6 +951,7 @@
                             }
                         });
                         this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -996,6 +1017,7 @@
                             }
                         });
                         this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1056,6 +1078,7 @@
                             }
                         });
                         this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
 
@@ -1120,6 +1143,7 @@
                             }
                         });
                         this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
                     }
                 });
             }
@@ -1142,7 +1166,6 @@
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
                 }
-                this.updateRecipientsIndex();
             }
 
             private deleteSelectedRows() {
@@ -1181,6 +1204,13 @@
                             var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                             if (placeHolderSigner) {
                                 var index = this.vm.package.recipients.indexOf(placeHolderSigner);
+                                if (this.vm.package.recipients[index].id) {
+                                    this.docMgmtSvc.deleteRecipient(this.vm.package.recipients[index].id, false)
+                                        .catch(err => {
+                                            this.uiAlertsService.clearAlerts();
+                                            this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting placeholder signer" });
+                                        });
+                                }
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
                             }
@@ -1247,7 +1277,7 @@
                 else {
                     if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length > 0) {
                         let changeAccepted = false;
-                        var confirmResult = this.$confirm({ text: 'Remove all attachments?' }, { size: 'sm' }).then(() => {
+                        var confirmResult = this.$confirm({ text: 'Remove all links?' }, { size: 'sm' }).then(() => {
                             changeAccepted = true;
                             var deleteAll = true;
                             this.uiAlertsService.clearAlerts();
@@ -1305,12 +1335,16 @@
 
             private updateRecipientsIndex() {
                 let indexValue = 1;
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
+                let maxSignOrder = 0;
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy).sort((a, b) => { return a.signOrder - b.signOrder; }).forEach(r => {
                     r.recipientIndex = indexValue++;
+                    maxSignOrder = r.signOrder;
                 });
                 this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy).forEach(r => {
                     r.recipientIndex = indexValue++;
+                    r.signOrder = ++maxSignOrder;
                 });
+                this.vm.package.recipients = this.vm.package.recipients.sort((a, b) => { return a.signOrder - b.signOrder; });
             }
 
             private saveChanges() {

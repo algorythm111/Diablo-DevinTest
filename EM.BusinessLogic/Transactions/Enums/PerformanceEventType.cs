@@ -15,6 +15,8 @@ namespace EM.BusinessLogic.Transactions.Enums
         [Description("Cash Payout Performance Based")]
         CpsuPayoutWithRelease,
         [Description("Deferred Release")]
-        DeferredRelease
+        DeferredRelease,
+        [Description("PIU Performance True Up")]
+        PIUPerfTrueUp
     }
 }

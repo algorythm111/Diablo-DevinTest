@@ -1,16 +1,15 @@
 ﻿using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features
 {
-    public class InvestorViewFeature : BaseFeature
+    public class ParticipantUserGroupingFeature : BaseFeature
     {
         private readonly IFeatureRepository _featureRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
 
-        public InvestorViewFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
+        public ParticipantUserGroupingFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository, ISchemaPropertiesRepository schemaPropertiesRepository)
             : base(featureFilterRepository)
         {
             _featureRepository = featureRepository;
@@ -24,14 +23,14 @@ namespace EM.BusinessLogic.Features
                 return accessibleMenus;
             }
 
-            return this.FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
+            return this.FilterAccessibleMenus(FeatureFilterKey.ParticipantUserGroupingAccessibleMenus, accessibleMenus);
         }
 
         private bool IsFeatureEnabled(int companyId)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
-            IsFeatureEnabledResult investorViewFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.InvestorView, companyId);
-            return privateMarketFeature && investorViewFeatureEnabled.Enabled;
+            IsFeatureEnabledResult participantUserGroupingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, companyId);
+            return privateMarketFeature && participantUserGroupingEnabled.Enabled;
         }
     }
 }

@@ -26,7 +26,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: false, false, null));
 
                 EquityHolderRepository uut = CreateEquityHolderRepository(featureRepo: featureRepo);
@@ -96,7 +96,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: false, false, null));
 
                 EquityHolderRepository uut = CreateEquityHolderRepository(featureRepo: featureRepo);
@@ -115,7 +115,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 50;
@@ -157,7 +157,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 IOracleContext db = Substitute.For<IOracleContext>()
@@ -190,7 +190,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 IOracleContext db = Substitute.For<IOracleContext>()
@@ -226,7 +226,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: false, false, null));
 
                 EquityHolderRepository uut = CreateEquityHolderRepository(featureRepo: featureRepo);
@@ -246,7 +246,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 45;
@@ -295,7 +295,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 IOracleContext db = Substitute.For<IOracleContext>()
@@ -327,7 +327,7 @@ namespace EM.Tests.RepositoryTests
             {
                 // Arrange
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 40;
@@ -371,7 +371,7 @@ namespace EM.Tests.RepositoryTests
             public void ResultIsCorrectAfterSuccessfulUpdate()
             {
                 IFeatureRepository featureRepo = Substitute.For<IFeatureRepository>();
-                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 40;
@@ -429,7 +429,7 @@ namespace EM.Tests.RepositoryTests
             public void ReturnsErrorIfFeatureIsNotEnabled()
             {
                 // Arrange
-                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: false, false, null));
 
                 EquityHolderRepository uut = CreateEquityHolderRepository(featureRepo: _featureRepo);
@@ -448,7 +448,7 @@ namespace EM.Tests.RepositoryTests
             public void ReturnsErrorWhenDatabaseErrorOccurs()
             {
                 // Arrange
-                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 80;
@@ -489,7 +489,7 @@ namespace EM.Tests.RepositoryTests
             public void ReturnsCorrectResultAfterSuccessfulDeletion()
             {
                 // Arrange
-                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<int>())
+                _featureRepo.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, Arg.Any<decimal>())
                     .Returns(new IsFeatureEnabledResult(null, enabled: true, false, null));
 
                 int participantId = 80;

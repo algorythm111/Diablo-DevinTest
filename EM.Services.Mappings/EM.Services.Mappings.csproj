@@ -71,6 +71,11 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromManagementCarveOutSecurityDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -104,6 +109,7 @@
     <Compile Include="FromDTO\Awards\FromPNQDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPPIUDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromProcessedBankingTrueUpEventDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromProfitInterestDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSBDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromPSSMDTOProfile.cs" />
@@ -386,6 +392,13 @@
     <Compile Include="ToDTO\Accounting\ToPerformanceFlagDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToStatisticalVolatilityRatePricingDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToManagementCarveOutSecurityDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />
@@ -440,6 +453,7 @@
     <Compile Include="ToDTO\Awards\ToPNQDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPPIUDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProcessedBankingEventDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToProcessedBankingTrueUpEventDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToProfitInterestDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSBDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToPSSMDTOProfile.cs" />

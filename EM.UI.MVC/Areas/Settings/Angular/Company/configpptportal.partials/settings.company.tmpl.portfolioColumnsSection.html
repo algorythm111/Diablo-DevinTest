@@ -379,6 +379,13 @@
                     </div>
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="paEarnableSharesValue" id="paEarnableSharesValue" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paEarnableSharesValue" />
+                            <label class="control-label" for="paEarnableSharesValue">Earnable Shares Value</label>
+                        </div>
+                    </div>
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="paVested" id="paVested" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.paVested" />
                             <label class="control-label" for="paVested">Vested</label>
@@ -747,6 +754,13 @@
                         <input type="checkbox" name="poEarnableShares" id="poEarnableShares" element-modifier="inputValModifier"
                                ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poEarnableShares" />
                         <label class="control-label" for="poEarnableShares">Earnable Shares</label>
+                    </div>
+                </div>
+                <div class="form form-group">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" name="poEarnableSharesValue" id="poEarnableSharesValue" element-modifier="inputValModifier"
+                               ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.portfolioColumnsSettings.poEarnableSharesValue" />
+                        <label class="control-label" for="poEarnableSharesValue">Earnable Shares Value</label>
                     </div>
                 </div>
                 <div class="form form-group">

@@ -218,20 +218,17 @@ namespace EM.Entities.Repositories
             }
             var entities = await context.EMS_ATTESTATION_MESSAGES.Where(o => o.COMPANYID == companyId).ToListAsync();
             // make sure no duplicate company attestation record exists
-            if (entities.Count() > 0)
-            {
-
-                result.AddError("Duplicate Company code. This must be unique.");
-                return result;
-            }
-            else if (entities == null)
+           
+            if (entities == null)
             {
                 Log.Warn($"Preclearances Attestion not found for company {companyId}");
                 var errorResult = new SaveResult();
                 errorResult.AddError(PRECLEARANCE_ATTESTION_INVALID_REQUEST);
                 return errorResult;
             }
-            else if (entities.Count() == 0)
+            
+            //Inserting a new company if no record exist.
+            if (entities.Count() == 0)
             {
                 ISequence seqEmsAttstMsgPk = this.context.GetSequence("SEQ_EMS_ATTST_MSG_PK");
                 var entry = context.EMS_ATTESTATION_MESSAGES.Add(
@@ -257,7 +254,17 @@ namespace EM.Entities.Repositories
                     return result;
                 }
             }
-            else
+            
+            //Check if a company record already exist.
+            if (entities.Count() > 1)
+            {
+
+                result.AddError("Duplicate Company code. This must be unique.");
+                return result;
+            }
+
+            //if only one company is found then update the company record
+            if (entities.Count() == 1)
             {
                 foreach (var entity in entities)
                 {

@@ -2,6 +2,9 @@
 {
     public enum NotificationTypeCode
     {
+        DocMgmtEnvelopeCompletedExternal,
+        DocMgmtEnvelopeCompletedPortal,
+        DocMgmtGrantAcceptSignerPortal,
         DocMgmtSignerExternal,
         DocMgmtSignerPortal,
         DocMgmtViewerExternal,

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using EM.Services.Mappings.FromDTO.Accounting;
+using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Brokers;
 using EM.Services.Mappings.FromDTO.Common;
@@ -8,20 +9,30 @@ using EM.Services.Mappings.FromDTO.Companies;
 using EM.Services.Mappings.FromDTO.Connectors;
 using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.Equityholders;
+using EM.Services.Mappings.FromDTO.ESPP;
+using EM.Services.Mappings.FromDTO.ESPPProvider;
+using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
+using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
 using EM.Services.Mappings.FromDTO.Transactions;
 using EM.Services.Mappings.FromDTO.Users;
+using EM.Services.Mappings.FromDTO.Workflow;
+using EM.Services.Mappings.ToDTO;
 using EM.Services.Mappings.ToDTO.Accounting;
 using EM.Services.Mappings.ToDTO.Accounting.Enums;
+using EM.Services.Mappings.ToDTO.Analytics;
+using EM.Services.Mappings.ToDTO.Analytics.Enums;
+using EM.Services.Mappings.ToDTO.Audits;
 using EM.Services.Mappings.ToDTO.Awards;
 using EM.Services.Mappings.ToDTO.Awards.Enums;
 using EM.Services.Mappings.ToDTO.Brokers;
 using EM.Services.Mappings.ToDTO.Brokers.Enums;
+using EM.Services.Mappings.ToDTO.CapControls;
 using EM.Services.Mappings.ToDTO.Common;
 using EM.Services.Mappings.ToDTO.Common.Enums;
 using EM.Services.Mappings.ToDTO.Communications;
@@ -32,13 +43,21 @@ using EM.Services.Mappings.ToDTO.Connectors.Enums;
 using EM.Services.Mappings.ToDTO.Dividend;
 using EM.Services.Mappings.ToDTO.Equityholders;
 using EM.Services.Mappings.ToDTO.Equityholders.Enums;
+using EM.Services.Mappings.ToDTO.ESPP;
+using EM.Services.Mappings.ToDTO.ESPP.Enums;
+using EM.Services.Mappings.ToDTO.ESPPProvider;
+using EM.Services.Mappings.ToDTO.Home;
+using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
 using EM.Services.Mappings.ToDTO.Integrations.Enums;
 using EM.Services.Mappings.ToDTO.LongShares;
 using EM.Services.Mappings.ToDTO.Lookup;
 using EM.Services.Mappings.ToDTO.Menu;
+using EM.Services.Mappings.ToDTO.Notifications;
+using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
+using EM.Services.Mappings.ToDTO.Preclearance;
 using EM.Services.Mappings.ToDTO.Reports;
 using EM.Services.Mappings.ToDTO.Reports.Enums;
 using EM.Services.Mappings.ToDTO.Section16;
@@ -52,23 +71,7 @@ using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
 using log4net;
-using EM.Services.Mappings.FromDTO.Home;
-using EM.Services.Mappings.ToDTO.Home;
-using EM.Services.Mappings.ToDTO.Home.Enum;
 using System.Reflection;
-using EM.Services.Mappings.ToDTO.ESPP;
-using EM.Services.Mappings.FromDTO.ESPP;
-using EM.Services.Mappings.FromDTO.ESPPProvider;
-using EM.Services.Mappings.FromDTO.Workflow;
-using EM.Services.Mappings.ToDTO.CapControls;
-using EM.Services.Mappings.ToDTO.ESPP.Enums;
-using EM.Services.Mappings.ToDTO.ESPPProvider;
-using EM.Services.Mappings.FromDTO.Notifications;
-using EM.Services.Mappings.ToDTO.Notifications;
-using EM.Services.Mappings.ToDTO.PartnerIntegration;
-using EM.Services.Mappings.ToDTO;
-using EM.Services.Mappings.ToDTO.Audits;
-using EM.Services.Mappings.ToDTO.Preclearance;
 
 namespace EM.Services.Mappings
 {
@@ -90,6 +93,15 @@ namespace EM.Services.Mappings
                 //
                 // wire up BO to DTO maps
                 //
+
+                // analytics
+                config.AddProfile(new ToCarveOutBasisDTOProfile());
+                config.AddProfile(new ToPayoutBasisDTOProfile());
+                config.AddProfile(new ToEquityDetailDTOProfile());
+                config.AddProfile(new ToManagementCarveOutDTOProfile());
+                config.AddProfile(new ToManagementCarveOutSecurityDTOProfile());
+                config.AddProfile(new ToOutcomeScanarioDTOProfile());
+                config.AddProfile(new ToScenarioAdjustmentDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -118,7 +130,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCountryRuleDTOProfile());
                 config.AddProfile(new ToLegalEntityDTOProfile());
 
-                //audits
+                // audits
                 config.AddProfile(new FromAuditJoinInfoDTOProfile());
                 config.AddProfile(new FromAuditParamDTOProfile());
 
@@ -357,6 +369,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPerformanceCycleParameterDTOProfile());
                 config.AddProfile(new ToVestingTemplateOptionDTOProfile());
                 config.AddProfile(new ToProcessedBankingEventDTOProfile());
+                config.AddProfile(new ToProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new ToGeneralCodesDTOProfile());
                 config.AddProfile(new ToBrokerDataDTOProfile());
                 config.AddProfile(new ToEquityHolderOptionDTOProfile());
@@ -623,6 +636,13 @@ namespace EM.Services.Mappings
                 // wire up DTO to BO maps
                 //
 
+                // analytics
+                config.AddProfile(new FromEquityDetailDTOProfile());
+                config.AddProfile(new FromManagementCarveOutDTOProfile());
+                config.AddProfile(new FromManagementCarveOutSecurityDTOProfile());
+                config.AddProfile(new FromOutcomeScanarioDTOProfile());
+                config.AddProfile(new FromScenarioAdjustmentDTOProfile());
+
                 // accounting
                 config.AddProfile(new FromFiscalPeriodDTOProfile());
                 config.AddProfile(new FromForfeiturePercentageDTOProfile());
@@ -749,6 +769,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromVestingTemplateSegmentDTOProfile());
                 config.AddProfile(new FromVestingTemplateDTOProfile());
                 config.AddProfile(new FromProcessedBankingEventDTOProfile());
+                config.AddProfile(new FromProcessedBankingTrueUpEventDTOProfile());
                 config.AddProfile(new FromGeneralCodesDTOProfile());
                 config.AddProfile(new FromBrokerDataDTOProfile());
                 config.AddProfile(new FromCancellationSegmentDTOProfile());
