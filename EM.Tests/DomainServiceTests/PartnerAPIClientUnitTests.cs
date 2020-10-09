@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.LongShares;
+using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using NSubstitute;
 using System;
@@ -55,8 +56,8 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.InternalServerError));
             });
 
-            var logger = Substitute.For<ILog<PartnerAPIClient>>();
-            using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
+            var logger = Substitute.For<ILogger<PartnerAPIClient>>();
+            using (var httpClient = new HttpClient(httpMessageHandler, true))
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var partnerApi = new PartnerAPIClient(httpClient, logger, new ConcurrentDictionary<string, PartnerApiTokenCache>(), partnerDictionary);
@@ -68,7 +69,8 @@ namespace EM.Tests.DomainServiceTests
             var allCalls = logger.ReceivedCalls();
             var logMsgs = allCalls
                 .SelectMany(c => c.GetArguments())
-                .Cast<string>()
+                .Select(c => c?.ToString())
+                .Where(str => !string.IsNullOrEmpty(str))
                 .ToArray();
 
             int reauthLogs = logMsgs.Count(log => log.Contains(" re-auth. "));
@@ -126,7 +128,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<ILog<PartnerAPIClient>>();
+            var logger = Substitute.For<ILogger<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
             {
@@ -146,7 +148,8 @@ namespace EM.Tests.DomainServiceTests
             var allCalls = logger.ReceivedCalls();
             var logMsgs = allCalls
                 .SelectMany(c => c.GetArguments())
-                .Cast<string>()
+                .Select(c => c?.ToString())
+                .Where(str => !string.IsNullOrEmpty(str))
                 .ToArray();
 
             Assert.True(authCalled);
@@ -203,7 +206,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<ILog<PartnerAPIClient>>();
+            var logger = Substitute.For<ILogger<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             var tokenData = new PartnerApiTokenCache
             {
@@ -228,7 +231,8 @@ namespace EM.Tests.DomainServiceTests
 
             var logMsgs = logger.ReceivedCalls()
                 .SelectMany(c => c.GetArguments())
-                .Cast<string>()
+                .Select(c => c?.ToString())
+                .Where(str => !string.IsNullOrEmpty(str))
                 .ToArray();
 
             Assert.False(authCalled);
@@ -291,7 +295,7 @@ namespace EM.Tests.DomainServiceTests
                 return Task.FromResult(response);
             });
 
-            var logger = Substitute.For<ILog<PartnerAPIClient>>();
+            var logger = Substitute.For<ILogger<PartnerAPIClient>>();
             Dictionary<string, TdaQuote> quote = new Dictionary<string, TdaQuote>();
             using (var httpClient = HttpClientFactory.Create(httpMessageHandler))
             {
@@ -310,7 +314,8 @@ namespace EM.Tests.DomainServiceTests
 
             var logMsgs = logger.ReceivedCalls()
                 .SelectMany(c => c.GetArguments())
-                .Cast<string>()
+                .Select(c => c?.ToString())
+                .Where(str => !string.IsNullOrEmpty(str))
                 .ToArray();
 
             Assert.True(authCalled);
