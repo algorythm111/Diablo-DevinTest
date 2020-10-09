@@ -35,7 +35,7 @@ namespace EM.Tests.DomainServiceTests
             var reed = "REED";
             var invalid = "1XXX";
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = HttpClientFactory.Create())
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var logger = Substitute.For<ILog<PartnerAPIClient>>();
@@ -84,7 +84,7 @@ namespace EM.Tests.DomainServiceTests
                 }
             };
 
-            using (var httpClient = new HttpClient())
+            using (var httpClient = HttpClientFactory.Create())
             {
                 ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
                 var logger = Substitute.For<ILog<PartnerAPIClient>>();
