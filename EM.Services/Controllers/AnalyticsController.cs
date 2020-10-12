@@ -154,11 +154,11 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
-        [Route("outcomeScenario/{scenarioId:decimal}")]
+        [Route("outcomeScenario/{scenarioIds:decimal}")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteOutcomeScenario(int scenarioId)
+        public HttpResponseMessage DeleteOutcomeScenarios(decimal[] scenarioIds)
         {
-            var result = analyticsRepository.DeleteOutcomeScenario(scenarioId, CompanyId);
+            var result = analyticsRepository.DeleteOutcomeScenarios(scenarioIds, CompanyId);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
