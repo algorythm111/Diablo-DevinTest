@@ -1,15 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.CapControls;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
 using Z.EntityFramework.Plus;
+using System.IO;
 
 namespace EM.Entities.Repositories
 {
@@ -579,6 +583,92 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        public List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate)
+        {
+            //ClientInfo.ClientName   client.clientname
+            //ClientInfo.ClientLogo  clientlogo.logoPath
+            //ClientInfo.CopyrightText  null
+            //ClientInfo.ClientCurrencyInfo  ClientCurrency
+            //                                  currency.currencyid
+            //                                  currency.isocode
+            //                                  currency.currencyname
+            //                                  currency.symbol
+            //                                  currency.friendlyname
+            //                                  currency.showFxRateWarning
+            //DetailFilter
+            //DetailSort
+
+
+
+            List<BreakpointReport> brList = new List<BreakpointReport>();
+            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000, "2015 LTIP @ $0.25", "Options convert into common stock"));
+            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000 , "Common Warrants @ $0.01", "Warrants convert into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
+            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
+            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000, "Series B Preferred Stock", "Converts into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock", "Converts into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
+            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000, "Test Debt - Term Loan", "Principal and and interest paid in full"));
+
+            return brList;
+        }
+
+        public List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID)
+        {
+            
+            List<OutcomeAnalysisSelection> oaList = new List<OutcomeAnalysisSelection>();
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18549, Guid.Parse("5604a4ee-3172-43a8-b9e7-ddb5f729db10"), "$100MM Exit", DateTime.Parse("4/1/2020 13:24"), DateTime.Parse("04/01/2020 1:24PM"), 
+                                                    DateTime.Parse("9/16/2020 8:19"), DateTime.Parse("09 / 16 / 2020 8:19AM"), -1, 0, "j000505", "j000505", "Private", true, false, false, 
+                                                    100000000, DateTime.Parse("4/1/2020 0:00"), DateTime.Parse("4/1/2020"), "No", "No", true));
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18583, Guid.Parse("6a274f06-f686-4750-8123-feae55eda3bb"), "$10MM value", DateTime.Parse("9/22/2020 8:16"), DateTime.Parse("09/22/2020 8:16AM"),
+                                                    DateTime.Parse("9/22/2020 8:16"), DateTime.Parse("09 / 22 / 2020 8:16AM"), -1, 0, "j000505", "j000505", "Private", true, false, false,
+                                                    10000000, DateTime.Parse("4/1/2020 0:00"), DateTime.Parse("4 / 1 / 2020"), "No", "No", true));
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18578, Guid.Parse("c78235cc-c9b6-4389-ae29-39e5ab69441e"), "$40 MM", DateTime.Parse("9/16/2020 12:21"), DateTime.Parse("09/16/2020 12:21PM"),
+                                                    DateTime.Parse("9/16/2020 12:21"), DateTime.Parse("09 / 16 / 2020 12:21PM"), -1, 0, "j000505", "j000505", "Private", true, false, false,
+                                                    40000000, DateTime.Parse("4/1/2020 0:00"), DateTime.Parse("4 / 1 / 2020"), "No", "No", true));
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18579, Guid.Parse("5b0ffa04-31c6-4552-877d-e30d89136544"), "41948980", DateTime.Parse("9/16/2020 12:43"), DateTime.Parse("09/16/2020 12:43PM"),
+                                                    DateTime.Parse("9/16/2020 12:44"), DateTime.Parse("09 / 16 / 2020 12:44PM"), -1, 0, "j000505", "j000505", "Private", true, false, false,
+                                                    41948981, DateTime.Parse("4/1/2020 0:00"), DateTime.Parse("4 / 1 / 2020"), "No", "No", true));
+            oaList.Add(new OutcomeAnalysisSelection(25008, 18576, Guid.Parse("24fc1f2d-a223-4556-9b3f-7a79ed1d3cd5"), "Example scenario", DateTime.Parse("9/8/2020 9:15"), DateTime.Parse("09/08/2020 9:15AM"),
+                                                    DateTime.Parse("9/8/2020 9:15"), DateTime.Parse("09 / 08 / 2020 9:15AM"), -1, 0, "j000505", "j000505", "User Defined", false, false, false,
+                                                    125000000, DateTime.Parse("12/31/2020 0:00"), DateTime.Parse("12 / 31 / 2020"), "No", "No", false));
+
+
+            return oaList;
+        }
+
+        public OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId)
+        {
+
+            OutcomeAnalysisReturn oaReturn = new OutcomeAnalysisReturn();
+
+            string filePath = Directory.GetCurrentDirectory();
+
+            string oaString = File.ReadAllText(filePath + @"/outcomeanalysisreturn.json"); 
+
+            oaReturn = JsonConvert.DeserializeObject<OutcomeAnalysisReturn>(oaString);
+
+            return oaReturn;
+        }
+
+        public List<WaterfallAnalysis> GetWaterfalAnalysis()
+        {
+
+            List<WaterfallAnalysis> wfAnalysis = new List<WaterfallAnalysis>();
+
+            string filePath = Directory.GetCurrentDirectory();
+
+            string wfString = File.ReadAllText(filePath + @"/waterfalanalysis.json");
+
+            wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+
+            return wfAnalysis;
         }
     }
 }
