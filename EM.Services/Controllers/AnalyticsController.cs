@@ -34,6 +34,14 @@ namespace EM.Services.Controllers
                     : SessionVars.CompanyID;
             }
         }
+
+        private int UserId
+        {
+            get
+            {
+                return SessionVars.UserID;
+            }
+        }
         /// <summary>
         /// Default controller with dependency injection
         /// </summary>
@@ -95,8 +103,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<OutcomeScenario>(model);
             try
             {
-                // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
-                var result = this.analyticsRepository.CreateOutcomeScenario(bo, CompanyId, SessionVars.UserID);
+                var result = this.analyticsRepository.CreateOutcomeScenario(bo, CompanyId, UserId);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -128,8 +135,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<OutcomeScenario>(model);
             try
             {
-                // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
-                var result = this.analyticsRepository.UpdateOutcomeScenario(scenarioId, bo, CompanyId, SessionVars.UserID);
+                var result = this.analyticsRepository.UpdateOutcomeScenario(scenarioId, bo, CompanyId, UserId);
 
                 if (!result.Successful)
                 {
@@ -149,12 +155,12 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete the Outcome Scenario
         /// </summary>
-        /// <param name="scenarioId">Carve-Out Id</param>
+        /// <param name="scenarioIds">Carve-Out Id</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
-        [Route("outcomeScenario/{scenarioIds:decimal}")]
+        [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage DeleteOutcomeScenarios(decimal[] scenarioIds)
         {
@@ -179,7 +185,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
         public HttpResponseMessage GetManagementCarveOutList()
         {
-            var accountingOptions = analyticsRepository.GetManagementCarveOutList(SessionVars.CompanyID);
+            var accountingOptions = analyticsRepository.GetManagementCarveOutList(CompanyId);
             var dtos = Mapper.Map<List<ManagementCarveOutDTO>>(accountingOptions);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -216,7 +222,6 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<ManagementCarveOutSecurity>(model);
             try
             {
-                // var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
                 var result = new SaveResult();
                 if (!result.Successful)
                 {
@@ -243,12 +248,27 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage DeleteManagementCarveOut(int id)
         {
-            var result = analyticsRepository.DeleteManagementCarveOut(id, SessionVars.CompanyID);
+            var result = analyticsRepository.DeleteManagementCarveOut(id, CompanyId);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
             return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Get flag if User has any Carve-Out
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("carveouts/hasCarveOut")]
+        [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        public HttpResponseMessage HasCarveOut()
+        {
+            var hasCarveOut = analyticsRepository.HasCarveOut(CompanyId, UserId);
+            var dto = new HasCarveOutDTO(hasCarveOut);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
         }
 
         #endregion

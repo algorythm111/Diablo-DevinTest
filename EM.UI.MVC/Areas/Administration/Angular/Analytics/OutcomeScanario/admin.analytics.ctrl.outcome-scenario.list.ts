@@ -42,6 +42,19 @@
       }
     }
 
+    //Injection notation needed for proper minification
+    static readonly $inject = [
+      'analyticsSvc',
+      'analyticsGatewaySvc',
+      '$scope',
+      '$location',
+      '$uibModal',
+      '$log',
+      '$localStorage',
+      'uiAlertsService',
+      '$q'
+    ];
+
     constructor(
       private analyticsSvc: AdminAnalyticsService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
@@ -106,20 +119,6 @@
   (function () {
     angular.module('admin.analytics')
       .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenariosController.$inject = [
-      'analyticsSvc',
-      'analyticsGatewaySvc',
-      '$scope',
-      '$location',
-      '$uibModal',
-      '$log',
-      '$localStorage',
-      'uiAlertsService',
-      '$q'
-    ];
-
   })();
 
 }

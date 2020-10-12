@@ -59,6 +59,7 @@
     <Compile Include="Accounting\ValuationAssumptions\PeerGroupTickerPriceDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
+    <Compile Include="Analytics\HasCarveOutDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetailDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutSecurityDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutDTO.cs" />

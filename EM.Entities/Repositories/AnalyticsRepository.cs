@@ -235,6 +235,10 @@ namespace EM.Entities.Repositories
             var saveResult = new SaveResult();
             return saveResult;
         }
+        public bool HasCarveOut(int companyId, int userId)
+        {
+            return true;
+        }
         #endregion
 
         #region Methods: Private

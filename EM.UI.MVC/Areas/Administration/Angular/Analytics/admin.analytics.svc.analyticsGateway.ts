@@ -55,6 +55,11 @@ namespace admin.analytics {
             var resource = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resource.delete().$promise;
         }
+
+        hasCarveOut(): ng.IPromise<any> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveouts/hasCarveOut');
+            return resource.query().$promise;
+        }
         //#endregion
     }
     (function () {
