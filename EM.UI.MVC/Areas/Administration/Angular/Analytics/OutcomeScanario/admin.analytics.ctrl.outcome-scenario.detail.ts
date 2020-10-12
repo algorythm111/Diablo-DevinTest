@@ -191,6 +191,8 @@
         .then(res => {
           if (res.successful && this.isNew && this.scenarioId) {
             window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+          } else {
+            this.loadData();
           }
         });
     }

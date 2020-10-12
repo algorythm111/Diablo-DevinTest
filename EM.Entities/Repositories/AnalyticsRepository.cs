@@ -90,18 +90,7 @@ namespace EM.Entities.Repositories
             var scenarioId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_OUTCOME_SCENARIO.NEXTVAL FROM DUAL").FirstOrDefault();
             var entity = new EMS_OUTCOME_SCENARIO();
 
-            var adjustments = new HashSet<EMS_SCENARIO_ADJUSTMENT>();
-            foreach (var i in scenario?.ScenarioAdjustmentList)
-            {
-                var adjustmentId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_SCENARIO_ADJUSTMENT.NEXTVAL FROM DUAL").FirstOrDefault();
-                adjustments.Add(new EMS_SCENARIO_ADJUSTMENT()
-                {
-                    SCENARIOID = scenarioId,
-                    ADJUSTMENTID = adjustmentId,
-                    ADJUSTMENTAMOUNT = i.AdjustmentAmount,
-                    ADJUSTMENTNAME = i.AdjustmentName
-                });
-            }
+            
 
             entity.SCENARIOID = scenarioId;
             entity.COMPANYID = companyId;
@@ -115,7 +104,8 @@ namespace EM.Entities.Repositories
             entity.ENTERPRISEVALUE = scenario.EnterpriseValue;
 
             context.EMS_OUTCOME_SCENARIOS.Add(entity);
-            context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
+
+            CreateScenarioAdjustments(scenario.ScenarioAdjustmentList, scenarioId);
 
             context.SaveChanges();
 
@@ -140,53 +130,37 @@ namespace EM.Entities.Repositories
                 newScenario.ScenarioAdjustmentList = new List<ScenarioAdjustment>();
             }
 
-            var itemsToRemove = scenario.SCENARIO_ADJUSTMENTS.Where(i => !newScenario.ScenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID));
-            foreach(var itemToRemove in itemsToRemove)
-            {
-                context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
-            }
-
-            var existingItems = scenario.SCENARIO_ADJUSTMENTS.Where(i => newScenario.ScenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID));
-            foreach (var adjustment in existingItems)
-            {
-                var newAdjustment = newScenario.ScenarioAdjustmentList.First(x => x.AdjustmentId == adjustment.ADJUSTMENTID);
-                adjustment.ADJUSTMENTAMOUNT = newAdjustment.AdjustmentAmount;
-                adjustment.ADJUSTMENTNAME = newAdjustment.AdjustmentName;
-            }
-
-            var newItems = newScenario.ScenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
-            foreach (var newItem in newItems) {
-                var adjustmentId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_SCENARIO_ADJUSTMENT.NEXTVAL FROM DUAL").FirstOrDefault();
-                context.EMS_SCENARIO_ADJUSTMENTS.Add(new EMS_SCENARIO_ADJUSTMENT()
-                {
-                    ADJUSTMENTID = adjustmentId,
-                    SCENARIOID = scenarioId,
-                    ADJUSTMENTAMOUNT = newItem.AdjustmentAmount,
-                    ADJUSTMENTNAME = newItem.AdjustmentName
-                });
-            }
-
             scenario.SCENARIONAME = newScenario.Name;
             scenario.EXITDATE = newScenario.ExitDate;
             scenario.ENTERPRISEVALUE = newScenario.EnterpriseValue;
             scenario.LASTMODUSERID = userId;
             scenario.LASTMODDATETIME = DateTime.Now.Date;
 
+            context.Entry(scenario).State = EntityState.Modified;
+
+            MergeScenarioAdjustments(newScenario.ScenarioAdjustmentList, scenario);
+
             saveResult.RecordsChanged = context.SaveChanges();
             return saveResult;
         }
 
-        public ISaveResult DeleteOutcomeScenario(decimal scenarioId, int companyId)
+        public ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId)
         {
             var result = new SaveResult();
-            var scenario = context.EMS_OUTCOME_SCENARIOS.FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
-            if (scenario == null)
+            for (int i = 0; i < scenarioIds.Length; i++)
             {
-                result.Errors = new string[] { $"Outcome Scenario with ID {scenarioId}  and Company ID {companyId} not found" };
-                return result;
-            }
+                var scenarioId = scenarioIds[i];
+                var scenario = context.EMS_OUTCOME_SCENARIOS.FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
 
-            context.EMS_OUTCOME_SCENARIOS.Remove(scenario);
+                if (scenario == null)
+                {
+                    result.Errors = new List<string>() { $"Outcome Scenario with ID {scenarioId} and Company ID {companyId} not found" };
+                    return result;
+                }
+
+                context.Entry(scenario).State = EntityState.Deleted;
+                context.EMS_OUTCOME_SCENARIOS.Remove(scenario);
+            }
 
             result.RecordsChanged = context.SaveChanges();
 
@@ -260,6 +234,73 @@ namespace EM.Entities.Repositories
         {
             var saveResult = new SaveResult();
             return saveResult;
+        }
+        #endregion
+
+        #region Methods: Private
+        private void CreateScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, decimal scenarioId)
+        {
+            if (scenarioAdjustmentList == null || scenarioId < 0)
+            {
+                return;
+            }
+            var adjustments = new HashSet<EMS_SCENARIO_ADJUSTMENT>();
+            foreach (var i in scenarioAdjustmentList)
+            {
+                var adjustmentId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_SCENARIO_ADJUSTMENT.NEXTVAL FROM DUAL").FirstOrDefault();
+                adjustments.Add(new EMS_SCENARIO_ADJUSTMENT()
+                {
+                    SCENARIOID = scenarioId,
+                    ADJUSTMENTID = adjustmentId,
+                    ADJUSTMENTAMOUNT = i.AdjustmentAmount,
+                    ADJUSTMENTNAME = i.AdjustmentName
+                });
+            }
+
+            context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
+        }
+
+        private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
+        {
+            var ids = idsToRemove.ToArray();
+            for(int i = 0; i < ids.Length; i++ )
+            {
+                var id = ids[i];
+                var itemToRemove = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
+                context.Entry(itemToRemove).State = EntityState.Deleted;
+                context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
+            }
+        }
+
+        private void UpdateScenarioAdjustments(IEnumerable<decimal> existingIds, IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
+        {
+            foreach (var id in existingIds)
+            {
+                var newAdjustment = scenarioAdjustmentList.First(x => x.AdjustmentId == id);
+                var adjustment = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
+
+                adjustment.ADJUSTMENTAMOUNT = newAdjustment.AdjustmentAmount;
+                adjustment.ADJUSTMENTNAME = newAdjustment.AdjustmentName;
+
+                context.Entry(adjustment).State = EntityState.Modified;
+            }
+        }
+
+        private void MergeScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
+        {
+ 
+            var idsToRemove = scenario.SCENARIO_ADJUSTMENTS
+                .Where(i => !scenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID))
+                .Select(x => x.ADJUSTMENTID);
+            RemoveScenarioAdjustments(idsToRemove, scenario);
+
+            var existingIds = scenario.SCENARIO_ADJUSTMENTS
+                .Where(i => scenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID))
+                .Select(x => x.ADJUSTMENTID);
+            UpdateScenarioAdjustments(existingIds, scenarioAdjustmentList, scenario);
+
+            var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
+            CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
         #endregion
     }
