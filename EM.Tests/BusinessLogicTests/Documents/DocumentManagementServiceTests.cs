@@ -14647,7 +14647,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IEnvironmentService environmentService = null,
             ICompanyRepository companyRepository = null,
             INotificationRepository notificationRepository = null,
-            ILogger<DocumentManagementService> logger = null)
+            ILogger<DocumentManagementService> logger = null,
+            IAwardRepository awardRepository = null,
+            ICommunicationRepository communicationRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -14673,7 +14675,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 environmentService,
                 companyRepository,
                 notificationRepository,
-                logger);
+                logger,
+                awardRepository,
+                communicationRepository);
         }
     }
 }

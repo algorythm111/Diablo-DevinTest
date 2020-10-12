@@ -10,6 +10,7 @@ namespace EM.DTO.Analytics
         public decimal Amount { get; set; }
         public decimal TotalAllocated { get; set; }
         public IList<ManagementCarveOutDetailDTO> EquityDetails { get; set; } = new List<ManagementCarveOutDetailDTO>();
+        public int Id { get; set; }
         public string CarveOutBasis { get; set; }
         public string CarveOutName { get; set; }
         public string CreatedBy { get; set; }

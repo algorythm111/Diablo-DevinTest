@@ -1,5 +1,6 @@
 ﻿namespace admin.analytics {
 
+  //#region Constants
   const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
     { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
     { adjustmentName: 'Debt Repayment', adjustmentAmount: 0 },
@@ -16,19 +17,23 @@
     red: '#e31837'
   }
   const CertentColors = {
-    primary: '#e34700'
+    primary: '#e34700',
+    red: '#FEB0AE'
   }
+  //#endregion
+
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
+    //#region Fields: Public
     scenarioId: number;
-    outcomeScenario: OutcomeScenario = {};
+    outcomeScenario: OutcomeScenario;
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
     spinnerStatus = { active: false }
     outcomeScenarioForm: IFormController;
     scenarioAdjustmentsForm: IFormController;
 
-    actionList: uic.types.ICallbackAction[] = [
+    actionList: Readonly<uic.types.ICallbackAction[]> = [
       {
         displayName: "Save",
         action: () => this.save(),
@@ -48,6 +53,12 @@
         disabled: false,
       },
       {
+        displayName: 'Execute Outcome Scenario',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false,
+        disabled: false
+      },
+      {
         displayName: "Exit without Saving",
         action: () => this.exit(),
         safeForReadOnly: false,
@@ -64,12 +75,12 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents">
-              <span ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
                 {{row.entity.adjustmentName}}
-              </span>
-              <span ng-if="row.entity.adjustmentId === -1">
+              </b>
+              <b ng-if="row.entity.adjustmentId === -1">
                 {{row.entity.adjustmentName}}
-              </span>
+              </b>
             </div>
           `,
           footerCellTemplate: `
@@ -88,16 +99,16 @@
           headerCellClass: 'grid-align-left',
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <span ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
                 {{row.entity.adjustmentAmount}}
-              </span>
+              </b>
               <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
               Edit
               </a>
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
               <span>{{ col.getAggregationValue() }}</span>
             </div>
           `
@@ -105,7 +116,10 @@
       ],
       data: [] as ScenarioAdjustment[]
     }
+    isNew = false;
+    //#endregion
 
+    //#region Properties: Public
     get addScenarioAdjustmentBtnDisabled() {
       return !this.scenarioAdjustment
         || !this.scenarioAdjustment.adjustmentName
@@ -118,11 +132,9 @@
     get safeForReadOnly(): boolean {
       return this.$localStorage.userProfileLocal.securityLevel >= 2;
     }
+    //#endregion 
 
-    get isNew() {
-      return Boolean(!this.scenarioId);
-    }
-
+    //#region Properties: Private
     private get totalAdjustments(): number {
       let total = 0;
       const data = this.scenarioAdjustmentsGridOptions.data;
@@ -144,6 +156,21 @@
       dto.scenarioAdjustmentList = this.scenarioAdjustmentList;
       return dto;
     }
+    //#endregion
+
+    // Injection notation needed for proper minification
+    public static $inject: string[] = [
+      "analyticsSvc",
+      "analyticsGatewaySvc",
+      "$scope",
+      "$state",
+      "$uibModal",
+      "$localStorage",
+      "uiAlertsService",
+      "uiGridConstants",
+      "validationService",
+      "$q"
+    ];
 
     constructor(
       public analyticsSvc: AdminAnalyticsService,
@@ -154,36 +181,44 @@
       private $localStorage: LocalStorageService,
       private uiAlertsService,
       private uiGridConstants,
+      private validationService: ValidationService,
       private $q: IQService
     ) {
       this.scenarioId = Number($state.params.id);
 
-      this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
     }
 
     // #region Actions
-    async save() {
-      const res = await this.saveScenario();
-      if (res && this.scenarioId) {
-        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
-      }
+    save() {
+      this.saveScenario()
+        .then(res => {
+          if (res.successful && this.isNew && this.scenarioId) {
+            window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+          } else {
+            this.loadData();
+          }
+        });
     }
 
-    async saveAndExit() {
-      const result = await this.saveScenario();
-      if (result) {
-        this.exit();
-      }
+    saveAndExit() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            this.exit();
+          }
+        });
     }
 
-    async saveAndExecute() {
-      const result = await this.saveScenario();
-      if (result) {
-        this.exit();
-      }
+    saveAndExecute() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            console.debug('EXECUTE not Implemented');
+          }
+        });
     }
 
     exit() {
@@ -249,23 +284,33 @@
       return +val;
     }
 
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    }
+
     //#endregion
 
     //#region Methods: Private
 
-    private saveScenario(): Promise<boolean> {
-      let response = false;
+    private saveScenario(): IPromise<ISaveResult> {
       const valid = this.validateScenario();
 
       if (!valid) {
-        return Promise.resolve(response);
+        return Promise.resolve({ successful: false } as ISaveResult);
       }
 
       this.uiAlertsService.createSavingAlert();
 
       const resultProm = this.scenarioId
         ? this.updateScenario()
-        : this.createScenario()
+        : this.createScenario();
 
       return resultProm
         .then(result => {
@@ -273,18 +318,27 @@
           if (result.createdIds && result.createdIds[0] && !isNaN(+result.createdIds[0])) {
             this.scenarioId = +result.createdIds[0];
           }
-          return result.successful;
+          return result;
         })
         .catch(e => {
           console.error(e);
-          this.uiAlertsService.addErrorAlert('Error while saving');
-          return false;
+          this.uiAlertsService.clearAlerts();
+          this.uiAlertsService.createErrorAlert(`Error while saving: ${e.message || e.statusText || ''}`);
+          return { successful: false } as ISaveResult;
         });
     }
 
     private initOutcomeScenario() {
       if (this.scenarioId) {
         this.loadData();
+      } else {
+        this.isNew = true;
+        this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
+        this.outcomeScenario = {
+          name: undefined,
+          enterpriseValue: undefined,
+          exitDate: undefined,
+        }
       }
     }
 
@@ -294,9 +348,10 @@
   
       dataPromise.then(result => {
         this.outcomeScenario = result.data;
+        this.scenarioAdjustmentsGridOptions.data = result.data && result.data.scenarioAdjustmentList || [];
       });
-      dataPromise.catch(response => {
-        this.uiAlertsService.createErrorAlert(response);
+      dataPromise.catch((e: Error) => {
+        this.uiAlertsService.createErrorAlert(e.message);
       });
       dataPromise.finally(() => {
         this.spinnerStatus.active = false;
@@ -305,6 +360,8 @@
     }
 
     private validateScenario(): boolean {
+      this.validationService.setFormDirty(this.outcomeScenarioForm);
+      this.outcomeScenarioForm.$setDirty();
       let valid = true;
       const errors: string[] = [];
       this.uiAlertsService.clearAlerts();
@@ -338,14 +395,12 @@
       return valid;
     }
 
-    private async createScenario() {
-      const result = await this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
-      return result;
+    private createScenario() {
+      return this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
     }
 
-    private async updateScenario() {
-      const result = await this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
-      return result;
+    private updateScenario() {
+      return this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
     }
 
     private onSaved(result: ISaveResult) {
@@ -367,6 +422,18 @@
       }
     }
 
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+        controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'small',
+        resolve: {...resolve}
+      })
+    }
+
     //#endregion
 
   }
@@ -374,20 +441,6 @@
   (function () {
     angular.module("admin.analytics")
       .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenarioDetailController.$inject = [
-      "analyticsSvc",
-      "analyticsGatewaySvc",
-      "$scope",
-      "$state",
-      "$uibModal",
-      "$localStorage",
-      "uiAlertsService",
-      "uiGridConstants",
-      "$q"
-    ];
-
   })();
 
 }

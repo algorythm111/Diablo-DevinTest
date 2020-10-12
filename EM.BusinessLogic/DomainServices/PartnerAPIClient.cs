@@ -16,7 +16,7 @@ using Polly.Retry;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -31,13 +31,13 @@ namespace EM.BusinessLogic.DomainServices
         private const string BearerTokenPollyCtxKey = "bearer_token";
 
         private readonly HttpClient _httpClient;
-        private log4net.ILog _logger;
+        private ILogger<PartnerAPIClient> _logger;
 
         private Dictionary<string, string> _partnerDictionary { get; set; }
         private readonly ConcurrentDictionary<string, PartnerApiTokenCache> _tokenCache;
         private string _baseUrl { get; set; }
 
-        public PartnerAPIClient(HttpClient httpClient, ILog<PartnerAPIClient> logger,
+        public PartnerAPIClient(HttpClient httpClient, ILogger<PartnerAPIClient> logger,
             ConcurrentDictionary<string, PartnerApiTokenCache> tokenCache, Dictionary<string, string> partnerDictionary)
         {
             _logger = logger;
@@ -279,7 +279,7 @@ namespace EM.BusinessLogic.DomainServices
             }
 
             // execute request then capture results and unhandled exceptions
-            _logger.Warn($"{logHeader} Starting request");
+            _logger.LogWarning($"{logHeader} Starting request");
             var pollyResponse = await apiRetryPolicy
                 .ExecuteAndCaptureAsync(
                     action: async (ctx, cToken) =>
@@ -325,7 +325,7 @@ namespace EM.BusinessLogic.DomainServices
             {
                 if (pollyResponse.FinalException != null)
                 {
-                    _logger.Error($"{logHeader} Failed to send message. Exception:", pollyResponse.FinalException);
+                    _logger.LogError(pollyResponse.FinalException, $"{logHeader} Failed to send message.");
                     throw pollyResponse.FinalException;
                 }
                 LogErrorResponse(pollyResponse.Result, pollyResponse.FinalHandledResult, "Failed to send message", true);
@@ -366,11 +366,11 @@ namespace EM.BusinessLogic.DomainServices
                         strContent.Wait();
                         logMsg = $"{logMsg}. {strContent.Result}";
                     }
-                    _logger.Error(logMsg);
+                    _logger.LogError(logMsg);
                 }
                 else
                 {
-                    _logger.Warn(logMsg);
+                    _logger.LogWarning(logMsg);
                 }
             }
         }

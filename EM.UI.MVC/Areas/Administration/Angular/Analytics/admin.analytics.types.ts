@@ -8,9 +8,9 @@ declare namespace admin.analytics {
 
     export interface OutcomeScenario {
         scenarioId?: number;
-        name?: string;
-        exitDate?: Date;
-        enterpriseValue?: number;
+        name: string;
+        exitDate: Date;
+        enterpriseValue: number;
         scenarioAdjustmentList?: ScenarioAdjustment[];
     }
 
@@ -29,14 +29,21 @@ declare namespace admin.analytics {
         payoutBasis: PayoutBasis,
         carveOutBasis: CarveOutBasis,
         amount: number,
-        details: Array<IEquityDetail>,
+        details: Array<ICarveOutValueDetail>,
     }
 
-    export interface IEquityDetail {
+    export interface ICarveOutValueDetail {
         startValue: number,
         endValue: number,
         range: number,
-        endLimitRequired: boolean
+    }
+    
+    
+    export interface IAnalyticsReportModal {
+        title: string;
+        reportCode: string;
+        filterCodes: string[];
+        isInteractive: boolean;
     }
 
     const enum CarveOutBasis {

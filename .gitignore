@@ -297,3 +297,4 @@ serilog.local.json
 # Administration - Analytics
 /EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js

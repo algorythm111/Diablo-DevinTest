@@ -1,21 +1,16 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Reflection;
-using System.Security.Claims;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web;
-using EM.BusinessLogic.Logging;
-using EM.Services.Enums.CurrencyRates;
+﻿using EM.Services.Enums.CurrencyRates;
 using EM.Services.Models;
 using log4net;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Linq;
+using System.Net.Http;
+using System.Reflection;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace EM.Services.Providers.CurrencyRates
 {
@@ -24,15 +19,21 @@ namespace EM.Services.Providers.CurrencyRates
     /// </summary>
     public class CurrencyRatesProvider : ICurrencyRatesProvider
     {
+        private readonly IHttpClientFactory _httpClientFactory;
         public string BaseCurrencyCode { get; protected set; } = "USD";
 
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
-        private static HttpClient httpClient = new HttpClient(new HttpClientHandler() { MaxConnectionsPerServer = 5 });
 
         private string CurrencyProvider = string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider"))
                 ? ProviderType.XIgnite.ToString()
                 : ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider");
         private string CurrencyRateServiceUrl = ConfigurationManager.AppSettings.Get("CurrencyRateServiceUrl");
+
+        public CurrencyRatesProvider(IHttpClientFactory httpClientFactory)
+        {
+            _httpClientFactory = httpClientFactory;
+        }
+
         private IEnumerable<Currency> AvailableCurrencies { get; set; }
 
         /// <summary>
@@ -76,7 +77,9 @@ namespace EM.Services.Providers.CurrencyRates
 
                 var request = GetCurrencyRateByDateRangeRequest(currency, startDate, endDate);
 
-                var apiResponse = httpClient.PostAsJsonAsync(url, request).GetAwaiter().GetResult();
+                var apiResponse = _httpClientFactory
+                    .CreateClient("WithConnectionPerServer")
+                    .PostAsJsonAsync(url, request).GetAwaiter().GetResult();
 
                 var contractResolver = new CamelCasePropertyNamesContractResolver();
                 var apiResponseBodyString = await apiResponse.Content.ReadAsStringAsync();
@@ -168,7 +171,12 @@ namespace EM.Services.Providers.CurrencyRates
             try
             {
                 var url = $"{baseUrl}/supportedTargetCurrencies";
-                var apiResponseBodyString = httpClient.GetStringAsync(url).GetAwaiter().GetResult();
+                var apiResponseBodyString = _httpClientFactory
+                    .CreateClient("WithConnectionPerServer")
+                    .GetStringAsync(url)
+                    .GetAwaiter()
+                    .GetResult();
+
                 var contractResolver = new CamelCasePropertyNamesContractResolver();
                 var currencies = JsonConvert.DeserializeObject<IEnumerable<Currency>>(apiResponseBodyString, new JsonSerializerSettings()
                 {
@@ -182,8 +190,6 @@ namespace EM.Services.Providers.CurrencyRates
                 log.Error("Error while fetching currency rates: " + ex.Message, ex);
                 throw ex;
             }
-
         }
-
     }
 }

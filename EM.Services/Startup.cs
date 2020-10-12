@@ -54,6 +54,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
@@ -219,6 +220,14 @@ namespace EM.Services
             _logger.Debug("Registering IOC");
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+
+            collection.AddHttpClient();
+
+            collection.AddHttpClient("WithConnectionPerServer")
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                MaxConnectionsPerServer = 5
+            });
 
             // logging
             collection.AddLogging(options =>
