@@ -69,7 +69,7 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents">
-              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
                 {{row.entity.adjustmentName}}
               </b>
               <b ng-if="row.entity.adjustmentId === -1">
@@ -93,7 +93,7 @@
           headerCellClass: 'grid-align-left',
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
                 {{row.entity.adjustmentAmount}}
               </b>
               <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
@@ -102,7 +102,7 @@
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
               <span>{{ col.getAggregationValue() }}</span>
             </div>
           `
