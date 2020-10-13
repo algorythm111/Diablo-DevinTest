@@ -54,7 +54,7 @@ namespace EM.Services.Controllers
         #region Outcome Scenario
 
         /// <summary>
-        /// Get management Outcome Scenario list
+        /// Get Outcome Scenario list
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -64,14 +64,14 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
         public HttpResponseMessage GetOutcomeScenarioList()
         {
-            var scenario = analyticsRepository.GetOutcomeScenarioList(CompanyId);
-            var dtos = Mapper.Map<List<OutcomeScenarioDTO>>(scenario);
+            var scenarios = analyticsRepository.GetOutcomeScenarioList(CompanyId);
+            var dtos = Mapper.Map<List<OutcomeScenarioDTO>>(scenarios);
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
 
         /// <summary>
-        /// Get Management Outcome Scenario details
+        /// Get Outcome Scenario details
         /// </summary>
         /// <returns></returns>
         /// <param name="scenarioId">Outcome Scenario Id</param>
@@ -256,18 +256,41 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
+        #endregion
+
+        #region Cerve-Outs Allocation
+
         /// <summary>
         /// Get flag if User has any Carve-Out
         /// </summary>
         /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("carveouts/hasCarveOut")]
+        [Route("carveoutallocations/hasCarveOutManagement")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
-        public HttpResponseMessage HasCarveOut()
+        public HttpResponseMessage HasCarveOutManagement()
         {
-            var hasCarveOut = analyticsRepository.HasCarveOut(CompanyId, UserId);
-            var dto = new HasCarveOutDTO(hasCarveOut);
+            var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId, UserId);
+            var dto = new HasManagmentCarveOutDTO(hasCarveOutManagement);
             var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get management Carve-Out Allocation list
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("carveoutallocations")]
+        [ResponseType(typeof(MetaData<List<CarveOutAllocationDTO>>))]
+        public HttpResponseMessage GetCarveOutAllocationList()
+        {
+            var carveOutAllocations = analyticsRepository.GetCarveOutAllocationList(CompanyId, UserId);
+            var dtos = Mapper.Map<List<CarveOutAllocationDTO>>(carveOutAllocations);
+            var response = Request.CreateResponseMessage(dtos);
             return response;
         }
 

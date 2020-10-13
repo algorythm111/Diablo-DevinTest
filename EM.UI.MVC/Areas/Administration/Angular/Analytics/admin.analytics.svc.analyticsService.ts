@@ -18,6 +18,23 @@ namespace admin.analytics {
             { value: 'Variable Rates (%)', type: 'VariableRates' },
         ];
 
+        get isValidNewCarveOutAllocation() {
+            return true;
+        }
+
+        get isLoading() {
+            return this.isInitialized.initialized
+        }
+
+        public static readonly $inject = [
+            'analyticsGatewaySvc',
+            'gatewaySvc',
+            '$q',
+            '$localStorage',
+            'roleEnum',
+            '$state'
+        ];
+
         constructor(
             private analyticsGatewaySvc: AnalyticsGatewayService,
             private gatewaySvc,
@@ -79,14 +96,19 @@ namespace admin.analytics {
         }
         // #endregion
 
+        // #region  Carve-Out Allocation
+        validateAndCreateCarveOutAllocation() {}
+        getCarveOutAllocations() {
+            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        // #endregion
     }
 
     (function () {
         angular.module('admin.analytics')
             .service('analyticsSvc', AdminAnalyticsService);
-
-        //Injection notation needed for proper minification
-        AdminAnalyticsService.$inject = ['analyticsGatewaySvc', 'gatewaySvc', '$q', '$localStorage', 'roleEnum', '$state'];
 
     })();
 }

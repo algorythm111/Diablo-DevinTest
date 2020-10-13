@@ -4,25 +4,47 @@ namespace admin.analytics {
 
     localStorage: UserProfileLocalStorage;
     accessibleMenus: string[];
-    hasCarveOut: boolean;
+    
+    private _hasCarveOutManagement: boolean;
+    get hasCarveOutManagement() {
+      return this._hasCarveOutManagement;
+    }
+
+    get currentState() {
+      return this.$state;
+    }
+
+    get valService() {
+      return this.analyticsValidationService;
+    }
+
+    get analyticsService() {
+      return this.analyticsSvc;
+    }
 
     //Injection notation needed for proper minification
     static readonly $inject = [
       'analyticsSvc',
       'analyticsGatewaySvc',
       '$scope',
+      '$state',
       '$localStorage',
       'uiAlertsService',
-      '$q'
+      '$q',
+      'validationService',
+      'analyticsValidationService'
     ];
 
     constructor(
       private analyticsSvc: AdminAnalyticsService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
       private $scope: ng.IScope,
+      private $state: ng.ui.IStateService,
       private $localStorage: LocalStorageService,
       private uiAlertsService,
-      private $q: ng.IQService
+      private $q: ng.IQService,
+      public validationService: ValidationService,
+      public analyticsValidationService: AdminAnalyticsValidationService
     ) {
       uiAlertsService.clearAlerts();
 
@@ -31,12 +53,35 @@ namespace admin.analytics {
       this.loadHasCarveOut();
     }
 
-    loadHasCarveOut() {
-      this.analyticsGatewaySvc.hasCarveOut()
+    //#region Methods: Public
+    nextStep() {
+      if (this.currentState.includes('ParticipantSelection')) {
+        this.$state.go('AllocationDetails');
+      } else if (this.currentState.includes('AllocationDetails')) {
+        const params: any = this.persistCarveOutAllocation(false);
+        this.$state.go('AllocationConfirmation', params);
+      }
+    }
+
+    previousStep() {
+      if (this.currentState.includes('AllocationConfirmation')) {
+        this.$state.go('AllocationDetails');
+      } else if (this.currentState.includes('AllocationDetails')) {
+        this.$state.go('ParticipantSelection');
+      }
+    }
+    //#endregion
+
+    //#region Methods: Private
+    private loadHasCarveOut() {
+      this.analyticsGatewaySvc.hasCarveOutManagement()
         .then(res => {
-          this.hasCarveOut = res.data.hasCarveOut
+          this._hasCarveOutManagement = res.data.hasCarveOutManagement
         });
     }
+
+    private persistCarveOutAllocation(shouldExitAfterwards: boolean) {}
+    //#endregion
   }
 
   (function () {

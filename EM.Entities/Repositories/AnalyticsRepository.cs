@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Outcome Scenario
-        public IEnumerable<OutcomeScenario> GetOutcomeScenarioList(int companyId)
+        public IList<OutcomeScenario> GetOutcomeScenarioList(int companyId)
         {
             var query = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
                 .Include(x => x.CREATEDBYUSER)
@@ -235,9 +235,40 @@ namespace EM.Entities.Repositories
             var saveResult = new SaveResult();
             return saveResult;
         }
-        public bool HasCarveOut(int companyId, int userId)
+        #endregion
+
+        #region Cerve-Outs Allocation
+        public bool HasCarveOutManagement(int companyId, int userId)
         {
             return true;
+        }
+
+        public IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId, int userId)
+        {
+            System.Threading.Thread.Sleep(800);
+            return new List<CarveOutAllocation>()
+            {
+                new CarveOutAllocation()
+                {
+                    Allocation = 20,
+                    AllocationDate = new DateTime(2021,5,12),
+                    AllocationId = 1,
+                    AllocationName = "Test Allocation Name",
+                    CarveOutName = "CarveOutName",
+                    CarveOutId = 1,
+                    Comment = "Comment",
+                    CompanyId = 1,
+                    CreateDateTime = DateTime.Now,
+                    CreatedByUser = "CreatedByUser",
+                    CreatedByUserId = 1,
+                    LastModDateTime = DateTime.Now,
+                    LastModUser = "LastModUser",
+                    LastModUserId = 2,
+                    EquityHolderId = "EquityHolderId",
+                    RelationShip = "Non-Employee",
+                    PercentAllocated = 50.5m
+                }
+            };
         }
         #endregion
 

@@ -56,11 +56,18 @@ namespace admin.analytics {
             return resource.delete().$promise;
         }
 
-        hasCarveOut(): ng.IPromise<any> {
-            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveouts/hasCarveOut');
+        hasCarveOutManagement(): ng.IPromise<any> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/hasCarveOutManagement');
             return resource.query().$promise;
         }
         //#endregion
+
+        // #region  Carve-Out Allocation
+        getCarveOutAllocations() {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
+            return resource.query().$promise;
+        }
+        // #endregion
     }
     (function () {
         angular.module("admin.analytics")
