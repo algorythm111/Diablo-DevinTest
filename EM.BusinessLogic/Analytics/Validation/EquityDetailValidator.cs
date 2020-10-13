@@ -6,7 +6,7 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class EquityDetailValidator : AbstractValidator<ManagementCarveOutDetail>
     {
-        public EquityDetailValidator(ManagementCarveOutSecurity managementCarveOutSecurity)
+        public EquityDetailValidator(ManagementCarveOut managementCarveOut)
         {
             RuleFor(x => x.StartValue).InclusiveBetween(0, 999999999)
                 .WithMessage("StartEquity must be greater than 0 and less than 999,999,999");
@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.Range).GreaterThan(0);
 
             RuleFor(x => x.Range).LessThanOrEqualTo(100)
-                .When(x => managementCarveOutSecurity.PayoutBasis == PayoutBasis.EnterpriseValue && managementCarveOutSecurity.CarveOutBasis == CarveOutBasis.VariableRates);
+                .When(x => managementCarveOut.PayoutBasis == PayoutBasis.EnterpriseValue && managementCarveOut.CarveOutBasis == CarveOutBasis.VariableRates);
         }
     }
 }

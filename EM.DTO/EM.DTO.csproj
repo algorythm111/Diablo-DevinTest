@@ -60,7 +60,6 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValuesDTO.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetailsDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetailDTO.cs" />
-    <Compile Include="Analytics\ManagementCarveOutSecurityDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutDTO.cs" />
     <Compile Include="Analytics\OutcomeScenarioDTO.cs" />
     <Compile Include="Analytics\ScenarioAdjustmentDTO.cs" />

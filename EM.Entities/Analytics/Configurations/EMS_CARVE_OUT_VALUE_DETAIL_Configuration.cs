@@ -27,14 +27,9 @@ namespace EM.Entities.Analytics.Configurations
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(e => e.CREATEDATETIME)
-                .IsRequired();
-
-            Property(e => e.LASTMODUSERID)
-                .IsOptional();
-
-            Property(e => e.LASTMODDATETIME)
-                .IsOptional();
+            HasRequired(x => x.EMS_CARVE_OUT)
+                .WithMany()
+                .HasForeignKey(c => c.CARVEOUTID);
         }
     }
 }

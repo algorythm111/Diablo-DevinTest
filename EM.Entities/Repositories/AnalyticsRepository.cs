@@ -6,6 +6,7 @@ using EM.Entities.Analytics;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -141,7 +142,7 @@ namespace EM.Entities.Repositories
             }
 
             var itemsToRemove = scenario.SCENARIO_ADJUSTMENTS.Where(i => !newScenario.ScenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID));
-            foreach(var itemToRemove in itemsToRemove)
+            foreach (var itemToRemove in itemsToRemove)
             {
                 context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
             }
@@ -155,7 +156,8 @@ namespace EM.Entities.Repositories
             }
 
             var newItems = newScenario.ScenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
-            foreach (var newItem in newItems) {
+            foreach (var newItem in newItems)
+            {
                 var adjustmentId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_SCENARIO_ADJUSTMENT.NEXTVAL FROM DUAL").FirstOrDefault();
                 context.EMS_SCENARIO_ADJUSTMENTS.Add(new EMS_SCENARIO_ADJUSTMENT()
                 {
@@ -195,72 +197,131 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Management Carve-Out
+
         public List<ManagementCarveOut> GetManagementCarveOutList(int companyId)
         {
-            return new List<ManagementCarveOut>() { 
-                new ManagementCarveOut() {
-                    Id = 0,
-                    CarveOutName = "Carve-Out Variable #1",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.VariableAmount,
-                    TotalAllocated = 68.58m,
-                    CreatedBy = "ADMIN123",
-                    CreateDate = new DateTime(2019, 4, 1)
-                },
-                new ManagementCarveOut() {
-                    Id = 1,
-                    CarveOutName = "Carve-Out Fix #1",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
-                    TotalAllocated = 29.65m,
-                    CreatedBy = "ADMIN9876",
-                    CreateDate = new DateTime(2019, 9, 30)
-                },
-                new ManagementCarveOut() {
-                    Id = 2,
-                    CarveOutName = "Carve-Out Fix #2",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                    TotalAllocated = 72.36m,
-                    CreatedBy = "CEO9998",
-                    CreateDate = new DateTime(2019, 3, 31)
-                },
-                new ManagementCarveOut() {
-                    Id = 3,
-                    CarveOutName = "Carve-Out Fix #3",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
-                    TotalAllocated = 0m,
-                    CreatedBy = "ADMIN9876",
-                    CreateDate = new DateTime(2019, 9, 30)
-                },
-                new ManagementCarveOut() {
-                    Id = 4,
-                    CarveOutName = "Carve-Out Fix #4",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                    TotalAllocated = 0m,
-                    CreatedBy = "CEO9998",
-                    CreateDate = new DateTime(2019, 3, 31)
-                },
-            };
+            var entities = context.EMS_CARVE_OUT.Where(x => x.BS__EMS_COMPANY.COMPANYID == companyId).ToList();
+
+            var models = entities.Select(x => new ManagementCarveOut()
+            {
+                CarveOutBasis = new AnalyticsEnumTranslator().TranslateCarveOutBasis(x.CARVEOUTBASIS),
+                CarveOutName = x.CARVEOUTNAME,
+                CreateDate = x.CREATEDATETIME,
+                CreatedBy = x.BS__EMS_USER?.LOGINID,
+                Id = x.CARVEOUTID.ToInt(),
+                TotalAllocated = 0, // TODO find out how to calculate the total
+            }).ToList();
+
+            return models;
         }
 
-        public ManagementCarveOutSecurity GetManagementCarveOut(int managementCarveOutId)
+        public ManagementCarveOut GetManagementCarveOut(int managementCarveOutId)
         {
-            return new ManagementCarveOutSecurity()
+            ManagementCarveOut result = null;
+            var entity = context.EMS_CARVE_OUT.AsNoTracking()
+                .Include(x => x.BS__EMS_USER)
+                .Single(x => x.CARVEOUTID == managementCarveOutId);
+
+            var loginId = entity.BS__EMS_USER?.LOGINID;
+            var details = entity.EMS_CARVE_OUT_VALUE_DETAIL.ToList();
+
+            if (entity != null)
             {
-                Id = managementCarveOutId,
-                CarveOutName = "Carve-Out Fix #2",
-                CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                CreatedBy = "CEO9998",
-                CreateDate = new DateTime(2019, 31, 3),
-                Amount = 100,
-                IssueDate = new DateTime(2019, 31, 3),
-                PayoutBasis = BusinessLogic.Analytics.Enums.PayoutBasis.DistributableEquity
-            };
+                result = new ManagementCarveOut()
+                {
+                    PayoutBasis = new AnalyticsEnumTranslator().TranslatePayoutBasis(entity.PAYOUTBASIS),
+                    CarveOutBasis = new AnalyticsEnumTranslator().TranslateCarveOutBasis(entity.CARVEOUTBASIS),
+                    CarveOutName = entity.CARVEOUTNAME,
+                    CreateDate = entity.CREATEDATETIME,
+                    CreatedBy = loginId,
+                    Id = entity.CARVEOUTID.ToInt(),
+                    Amount = entity.RATEORAMOUNT,
+                    IssueDate = entity.ISSUEDATE,
+                    Details = details.Select(x => new ManagementCarveOutDetail
+                    {
+                        Id = x.CARVEOUTVALUEDETAILID.ToInt(),
+                        EndValue = x.ENDVALUE,
+                        StartValue = x.STARTVALUE,
+                        Range = x.WITHINVALUERANGE,
+                    }).ToList()
+                };
+            }
+
+            return result;
+        }
+
+        public ISaveResult CreateManagementCarveOut(ManagementCarveOut model, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+            var entity = new EMS_CARVE_OUT();
+            var carveOutId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT.NEXTVAL FROM DUAL").FirstOrDefault();
+
+            entity.CARVEOUTID = carveOutId;
+            entity.COMPANYID = companyId;
+            entity.CARVEOUTNAME = model.CarveOutName;
+            entity.CARVEOUTBASIS = new AnalyticsEnumTranslator().TranslateCarveOutBasis(model.CarveOutBasis);
+            entity.PAYOUTBASIS = new AnalyticsEnumTranslator().TranslatePayoutBasis(model.PayoutBasis);
+            entity.CREATEDATETIME = DateTime.Now;
+            entity.CREATEDBYUSERID = userId;
+            entity.ISSUEDATE = model.IssueDate;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.RATEORAMOUNT = model.Amount;
+            entity.LASTMODUSERID = userId;
+
+            var details = model.Details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
+            {
+                CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
+                CARVEOUTID = entity.CARVEOUTID,
+                COMPANYID = companyId,
+                ENDVALUE = x.EndValue,
+                STARTVALUE = x.StartValue,
+                WITHINVALUERANGE = x.Range,
+            });
+
+            entity.EMS_CARVE_OUT_VALUE_DETAIL.AddRange(details);
+            context.EMS_CARVE_OUT.Add(entity);
+
+            try
+            {
+                saveResult.RecordsChanged += context.SaveChanges();
+                saveResult.CreatedIds.Add(carveOutId.ToInt());
+            }
+            catch (Exception e)
+            {
+                Log.Error("Falied to save Management Carve-Out: " + e.Message);
+                saveResult.Errors.Add("Error during save operations");
+            }
+
+            return saveResult;
         }
 
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)
         {
-            var saveResult = new SaveResult();
-            return saveResult;
+            var result = new SaveResult();
+
+            var entity = context.EMS_CARVE_OUT
+                .FirstOrDefault(x => x.CARVEOUTID == managementCarveOutId && x.COMPANYID == companyId);
+
+            if (entity == null)
+            {
+                result.Errors.Add($"Management Carve-Out not found");
+                return result;
+            }
+
+            context.EMS_CARVE_OUT.Remove(entity);
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception e)
+            {
+                Log.Error("Management Carve-Out delete failed", e);
+                result.Errors.Add("Database error during Management Carve-Out delete.");
+            }
+
+            return result;
         }
+
         #endregion
     }
 }

@@ -21,25 +21,38 @@ namespace EM.Entities.Analytics.Configurations
             Property(e => e.CREATEDBYUSERID)
                 .IsRequired();
 
-            Property(e => e.CARVEOUTID)
-                .IsRequired();
-
-            Property(e => e.COMPANYID)
-                .IsRequired();
+            //Property(e => e.COMPANYID)
+            //    .IsRequired();
 
             Property(e => e.CARVEOUTBASIS)
+                .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
             Property(e => e.CARVEOUTNAME)
+                .HasMaxLength(255)
                 .IsUnicode(false);
 
             Property(e => e.PAYOUTBASIS)
+                .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
             Property(e => e.RATEORAMOUNT)
                 .HasPrecision(38, 0);
+
+            HasRequired(x => x.BS__EMS_COMPANY)
+                .WithMany()
+                .HasForeignKey(c => c.COMPANYID)
+                .WillCascadeOnDelete();
+
+            HasRequired(x => x.BS__EMS_USER)
+                .WithMany()
+                .HasForeignKey(c => c.CREATEDBYUSERID);
+
+            HasMany(e => e.EMS_CARVE_OUT_VALUE_DETAIL)
+                .WithRequired(e => e.EMS_CARVE_OUT)
+                .WillCascadeOnDelete();
         }
     }
 }

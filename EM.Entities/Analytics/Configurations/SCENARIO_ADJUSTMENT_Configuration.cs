@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.Analytics.Configuration
+namespace EM.Entities.Analytics.Configurations
 {
     public class SCENARIO_ADJUSTMENT_Configuration : EntityTypeConfiguration<EMS_SCENARIO_ADJUSTMENT>
     {

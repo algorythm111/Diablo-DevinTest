@@ -216,12 +216,10 @@
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetail.cs" />
-    <Compile Include="Analytics\ManagementCarveOutSecurity.cs" />
     <Compile Include="Analytics\ManagementCarveOut.cs" />
     <Compile Include="Analytics\OutcomeScenario.cs" />
     <Compile Include="Analytics\ScenarioAdjustment.cs" />
     <Compile Include="Analytics\Validation\EquityDetailValidator.cs" />
-    <Compile Include="Analytics\Validation\ManagementCarveOutSecurityValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
