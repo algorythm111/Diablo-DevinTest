@@ -4,16 +4,16 @@
 
     // Injection notation needed for proper minification
     public static $inject: string[] = [
-      "$localStorage",
-      "$scope",
-      "$state",
-      "$stateParams",
-      "$uibModal",
-      "$window",
-      "analyticsSvc",
-      "uiAlertsService",
-      "validationService",
-      "$timeout",
+      '$localStorage',
+      '$scope',
+      '$state',
+      '$stateParams',
+      '$uibModal',
+      '$window',
+      'analyticsSvc',
+      'uiAlertsService',
+      'validationService',
+      '$timeout',
     ];
 
     constructor(
@@ -34,7 +34,7 @@
   }
 
   (function () {
-    angular.module("admin.analytics")
-      .controller("AdminAnalyticsAllocationConfirmationController", AdminAnalyticsAllocationConfirmationController);
+    angular.module('admin.analytics')
+      .controller('AdminAnalyticsAllocationConfirmationController', AdminAnalyticsAllocationConfirmationController);
   })();
 }

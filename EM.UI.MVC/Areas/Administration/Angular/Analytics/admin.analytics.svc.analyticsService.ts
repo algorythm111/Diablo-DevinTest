@@ -5,6 +5,7 @@ namespace admin.analytics {
         isInitialized: { initialized: boolean } = {
             initialized: false
         }
+        isLoadingGrid = { active: true };
 
         availablePayoutBases = [
             { value: 'Enterprise Value', type: 'EnterpriseValue' },
@@ -17,6 +18,13 @@ namespace admin.analytics {
             { value: 'Variable Amount ($)', type: 'VariableAmount' },
             { value: 'Variable Rates (%)', type: 'VariableRates' },
         ];
+
+        preselectedParticipants = {
+            rows: []
+        }
+
+        currentDisplayedRows: number;
+        totalAvailableRows: number;
 
         get isValidNewCarveOutAllocation() {
             return true;
@@ -98,8 +106,14 @@ namespace admin.analytics {
 
         // #region  Carve-Out Allocation
         validateAndCreateCarveOutAllocation() {}
+
         getCarveOutAllocations() {
             var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
 

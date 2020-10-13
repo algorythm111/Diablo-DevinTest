@@ -67,6 +67,16 @@ namespace admin.analytics {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
         }
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            const parsedDate = asOfDate.toJSON().slice(0, 10);
+            const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
+            const deferredValue = this.$q.defer();
+            const actualPromise = participantListResource.query().$promise;
+            actualPromise.then(function (result) {
+                deferredValue.resolve(result); // not using .data as we want the metadata
+            });
+            return deferredValue.promise;
+        }
         // #endregion
     }
     (function () {
