@@ -124,12 +124,13 @@
                     if (warningArray.length > 0) {
                         this.uiAlertsService.createWarningAlerts(warningArray);
                     }
+
+                    this.refreshAfterDelDirFn();
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 }).finally(() => {
                     this.spinnerStatus.active = false;
-                    this.refreshAfterDelDirFn();
                 });
             });
         }

@@ -91,7 +91,7 @@ namespace EM.Entities.Repositories
             var scenarioId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_OUTCOME_SCENARIO.NEXTVAL FROM DUAL").FirstOrDefault();
             var entity = new EMS_OUTCOME_SCENARIO();
 
-            
+
 
             entity.SCENARIOID = scenarioId;
             entity.COMPANYID = companyId;
@@ -197,7 +197,7 @@ namespace EM.Entities.Repositories
             var entity = context.EMS_CARVE_OUT
                 .Include(x => x.BS__EMS_USER)
                 .Include(x => x.EMS_CARVE_OUT_VALUE_DETAIL)
-                .Single(x => x.CARVEOUTID == managementCarveOutId);
+                .FirstOrDefault(x => x.CARVEOUTID == managementCarveOutId);
 
             if (entity != null)
             {
@@ -217,7 +217,7 @@ namespace EM.Entities.Repositories
                         EndValue = x.ENDVALUE,
                         StartValue = x.STARTVALUE,
                         Range = x.WITHINVALUERANGE,
-                    }).ToList()
+                    }).OrderBy(x => x.StartValue).ToList()
                 };
             }
 
@@ -324,7 +324,7 @@ namespace EM.Entities.Repositories
         private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
         {
             var ids = idsToRemove.ToArray();
-            for(int i = 0; i < ids.Length; i++ )
+            for (int i = 0; i < ids.Length; i++)
             {
                 var id = ids[i];
                 var itemToRemove = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
@@ -349,7 +349,7 @@ namespace EM.Entities.Repositories
 
         private void MergeScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
         {
- 
+
             var idsToRemove = scenario.SCENARIO_ADJUSTMENTS
                 .Where(i => !scenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID))
                 .Select(x => x.ADJUSTMENTID);
