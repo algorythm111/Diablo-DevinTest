@@ -2,6 +2,8 @@
 using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.InboundLogistics;
 using EM.BusinessLogic.Interfaces.Results;
+using System;
+
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -28,5 +30,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<VestingScheduleObjectData> GetVestingScheduleObjects(int companyId);
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
+        List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate);
+        List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
+        OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId);
+        List<WaterfallAnalysis> GetWaterfalAnalysis();
     }
 }

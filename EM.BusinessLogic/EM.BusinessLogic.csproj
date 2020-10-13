@@ -297,11 +297,37 @@
     <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
+    <Compile Include="CapControls\Adjustment.cs" />
+    <Compile Include="CapControls\Adjustments.cs" />
+    <Compile Include="CapControls\BreakpointReport.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
     <Compile Include="CapControls\CapTableUtility.cs" />
+    <Compile Include="CapControls\CarveoutRange.cs" />
+    <Compile Include="CapControls\DebtDetail.cs" />
     <Compile Include="CapControls\DownloadDataResult.cs" />
     <Compile Include="CapControls\DownloadDataResultExtensions.cs" />
+    <Compile Include="CapControls\Enum\AdjustmentTypes.cs" />
+    <Compile Include="CapControls\Enum\CalcChoice.cs" />
+    <Compile Include="CapControls\Enum\CapChoice.cs" />
+    <Compile Include="CapControls\Enum\CarveoutType.cs" />
+    <Compile Include="CapControls\Enum\CarveoutVariesType.cs" />
+    <Compile Include="CapControls\Enum\DebtCalcType.cs" />
+    <Compile Include="CapControls\Enum\DebtPaymentType.cs" />
+    <Compile Include="CapControls\Enum\ExerciseTypes.cs" />
+    <Compile Include="CapControls\Enum\OptDecision.cs" />
+    <Compile Include="CapControls\Outcome.cs" />
+    <Compile Include="CapControls\Enum\SecurityIssueTypes.cs" />
+    <Compile Include="CapControls\Exercise.cs" />
+    <Compile Include="CapControls\Exercises.cs" />
     <Compile Include="CapControls\ITransferDataResult.cs" />
+    <Compile Include="CapControls\OutcomeAnalysisReturn.cs" />
+    <Compile Include="CapControls\OutcomeAnalysisSelection.cs" />
+    <Compile Include="CapControls\Outcomes.cs" />
+    <Compile Include="CapControls\OutcomeScenarioCarveOut.cs" />
+    <Compile Include="CapControls\OutcomeScenario.cs" />
+    <Compile Include="CapControls\OutcomeScenarioID.cs" />
+    <Compile Include="CapControls\ProposedSeries.cs" />
+    <Compile Include="CapControls\SecuritySeriesOverride.cs" />
     <Compile Include="CapControls\SharesNotSent.cs" />
     <Compile Include="CapControls\InboundLogistics.cs" />
     <Compile Include="CapControls\CommonOwnershipData.cs" />
@@ -319,6 +345,7 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis.cs" />
     <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
@@ -1441,6 +1468,8 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
+    <None Include="CapControls\outcomeanalysisreturn.json" />
+    <None Include="CapControls\waterfallanalysis.json" />
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

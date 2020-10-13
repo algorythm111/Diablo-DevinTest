@@ -21,13 +21,13 @@ using EM.BusinessLogic.Interfaces;
 using EM.Entities.LongShares;
 using LinqKit;
 using Hangfire;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Entities.BackgroundJobs
 {
     public class LongSharesBackgroundJobs : ILongSharesBackgroundJobs
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
+        private readonly ILogger<LongSharesBackgroundJobs> logger;
         private readonly IOracleContext dbContext;
         private readonly ILongSharesRepository longSharesRepository;
         private readonly ILongSharesLotUpdateManagerFactory lsLotUpdateFactory;
@@ -51,7 +51,8 @@ namespace EM.Entities.BackgroundJobs
             ICompanyRepository companyRepository,
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
             LongSharesEnumTranslator longSharesEnumTranslator,
-            FeatureCodeEnumTranslator featureCodeEnumTranslator)
+            FeatureCodeEnumTranslator featureCodeEnumTranslator,
+            ILogger<LongSharesBackgroundJobs> logger)
         {
             this.dbContext = dbContext;
             this.longSharesRepository = longSharesRepository;
@@ -64,6 +65,7 @@ namespace EM.Entities.BackgroundJobs
             this.longSharesLotRepository = longSharesLotRepository;
             this.brokerRepository = brokerRepository;
             this.companyRepository = companyRepository;
+            this.logger = logger;
         }
 
         /// <summary>
@@ -71,7 +73,7 @@ namespace EM.Entities.BackgroundJobs
         /// </summary>
         public void CancelPendingBlackoutOrders()
         {
-            Log.Warn($"Triggered {nameof(CancelPendingBlackoutOrders)} background job.");
+            this.logger.LogWarning($"Triggered {nameof(CancelPendingBlackoutOrders)} background job.");
 
             // get pending ls sale orders in blackout
             string lsBlackoutElection = this.blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares).ToUpper();
@@ -107,7 +109,7 @@ namespace EM.Entities.BackgroundJobs
         /// <param name="companyId"></param>
         public void CancelPendingBlackoutOrdersForSecurity(int securityId)
         {
-            Log.Warn($"Triggered {nameof(CancelPendingBlackoutOrdersForSecurity)} background job.");
+            this.logger.LogWarning($"Triggered {nameof(CancelPendingBlackoutOrdersForSecurity)} background job.");
 
             var pendingLsOrdersInBlackout = GetPendingBlackoutLsSaleOrdersQry()
                 .Where(o => o.SecurityId == securityId)
@@ -235,7 +237,7 @@ namespace EM.Entities.BackgroundJobs
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(string.Format("Hangfire: Unable to Process Queued Lot Transactions for partner {0}", partner.partnerId), ex);
+                    this.logger.LogError(ex, $"Hangfire: Unable to Process Queued Lot Transactions for partner {partner.partnerId}");
                 }
             }
         }
@@ -353,7 +355,7 @@ namespace EM.Entities.BackgroundJobs
                     }
                     catch (Exception ex)
                     {
-                        Log.Error($"Failed to send BeginProcessingNotification for {tickerSymbol}", ex);
+                        this.logger.LogError(ex, $"Failed to send BeginProcessingNotification for {tickerSymbol}");
                         HandleErrorResult(events, maxRetries);
                     }
                     this.dbContext.SaveChanges();
@@ -419,7 +421,7 @@ namespace EM.Entities.BackgroundJobs
         {
             if (pendingLsOrdersInBlackout == null || !pendingLsOrdersInBlackout.Any())
             {
-                return false;
+                return true;
             }
 
             bool hasErrors = false;
@@ -447,7 +449,7 @@ namespace EM.Entities.BackgroundJobs
                         {
                             hasErrors = true;
                             var errors = string.Join(", ", cancelResult.Errors.Any() ? cancelResult.Errors : new[] { "UnknownError" });
-                            Log.Warn($"Failed to cancel Lot Sale order {lsOrder.OrderId}: {errors}");
+                            this.logger.LogWarning("Failed to cancel Lot Sale order {orderId}: {errors}", lsOrder.OrderId, errors);
                             continue;
                         }
                         foreach (var lotInfo in lotsToUpdate)
@@ -458,7 +460,7 @@ namespace EM.Entities.BackgroundJobs
                     catch (Exception ex)
                     {
                         hasErrors = true;
-                        Log.Error($"Failed to cancel Lot Sale order {lsOrder.OrderId}. Encountered exception", ex);
+                        this.logger.LogError(ex, "Failed to cancel Lot Sale order {orderId}. Encoutered exception.", lsOrder.OrderId);
                     }
                 }
                 else if (lsOrder.TransactionStatus == createdSaleStatus)
@@ -594,7 +596,7 @@ namespace EM.Entities.BackgroundJobs
 
             if (depositRequests == null || !depositRequests.Any() || eventLogLkp == null || !eventLogLkp.Any())
             {
-                Log.Warn("Unable to send shares deposit request. depositRequests is null or empty");
+                this.logger.LogWarning("Unable to send shares deposit request. depositRequests is null or empty");
                 return successfulDepositLotIds;
             }
 
@@ -617,13 +619,13 @@ namespace EM.Entities.BackgroundJobs
                 }
                 catch (Exception exception)
                 {
-                    Log.Error("An error occurred attempting to send share deposit request", exception);
+                    this.logger.LogError(exception, "An error occurred attempting to send share deposit request");
                     continue;
                 }
 
                 if (depositResponses == null)
                 {
-                    Log.Warn("Unable to send shares deposit request. Bad API response");
+                    this.logger.LogError("Unable to send shares deposit request. Bad API response");
                     continue;
                 }
 
@@ -748,7 +750,7 @@ namespace EM.Entities.BackgroundJobs
 
             if (rsSaleRequests == null || !rsSaleRequests.releases.Any())
             {
-                Log.Warn("Unable to send RS Sale request. rsSaleRequests is null or empty");
+                this.logger.LogWarning("Unable to send RS Sale request. rsSaleRequests is null or empty");
                 return successfulLotSaleRequests;
             }
 
@@ -772,13 +774,13 @@ namespace EM.Entities.BackgroundJobs
                 }
                 catch (Exception exception)
                 {
-                    Log.Error("An error occurred attempting to send RS Sale request", exception);
+                    this.logger.LogError(exception, "An error occurred attempting to send RS Sale request");
                     continue;
                 }
 
                 if (rsSaleResponses == null)
                 {
-                    Log.Warn("Unable to send RS Sale request. Bad API response");
+                    this.logger.LogError("Unable to send RS Sale request. Bad API response");
                     continue;
                 }
 

@@ -53,6 +53,12 @@
         disabled: false,
       },
       {
+        displayName: 'Execute Outcome Scenario',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false,
+        disabled: false
+      },
+      {
         displayName: "Exit without Saving",
         action: () => this.exit(),
         safeForReadOnly: false,
@@ -191,6 +197,8 @@
         .then(res => {
           if (res.successful && this.isNew && this.scenarioId) {
             window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+          } else {
+            this.loadData();
           }
         });
     }
@@ -274,6 +282,17 @@
     formatDecimal(number: number, fractionalDigits: number): number {
       const val = number.toFixed(fractionalDigits);
       return +val;
+    }
+
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
     }
 
     //#endregion
@@ -401,6 +420,18 @@
       if (result.errors && result.errors.length) {
         result.warnings.forEach(e => this.uiAlertsService.createErrorAlert(e));
       }
+    }
+
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+        controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'small',
+        resolve: {...resolve}
+      })
     }
 
     //#endregion

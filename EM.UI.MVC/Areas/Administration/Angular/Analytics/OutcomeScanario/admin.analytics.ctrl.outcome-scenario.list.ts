@@ -13,13 +13,18 @@
         safeForReadOnly: false
       },
       {
+        displayName: 'Execute',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false
+      },
+      {
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
         safeForReadOnly: false
       },
       {
-        displayName: 'Execute',
-        action: () => this.modalOutcomeScenarios(),
+        displayName: 'Terms & Conditions',
+        action: () => this.modalTermsConditions(),
         safeForReadOnly: false
       }
     ];
@@ -77,7 +82,6 @@
       });
     };
 
-
     modalOutcomeScenarios() {
       var uibModalInstance = this.openReportModal({
         data: () => ({
@@ -88,6 +92,17 @@
         } as IAnalyticsReportModal)
       });
     }
+
+    modalTermsConditions() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Terms & Conditions',
+          reportCode: 'OutcomeScen_Terms',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    };
 
     private openReportModal(resolve: any) {
       return this.$uibModal.open({

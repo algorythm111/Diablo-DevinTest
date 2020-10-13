@@ -482,6 +482,7 @@
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToBreakPointDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonOwnershipDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonSeriesDTOProfile.cs" />
