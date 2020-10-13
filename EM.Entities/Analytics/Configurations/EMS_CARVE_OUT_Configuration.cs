@@ -21,8 +21,8 @@ namespace EM.Entities.Analytics.Configurations
             Property(e => e.CREATEDBYUSERID)
                 .IsRequired();
 
-            //Property(e => e.COMPANYID)
-            //    .IsRequired();
+            Property(e => e.COMPANYID)
+                .IsRequired();
 
             Property(e => e.CARVEOUTBASIS)
                 .HasMaxLength(1)
