@@ -10,7 +10,7 @@
         public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
 
-        public carveOut: IManagementCarveOutSecurity;
+        public carveOut: IManagementCarveOut;
         public detail: ICarveOutValueDetail;
         public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
@@ -146,10 +146,8 @@
         }
 
         private initNewCarveOut(): void {
-            this.carveOut = {
-                amount: undefined,
+            this.carveOut = <IManagementCarveOut>{
                 carveOutBasis: CarveOutBasis.FixedAmount,
-                carveOutName: undefined,
                 details: [],
                 issueDate: new Date(),
                 payoutBasis: PayoutBasis.DistributableEquity,
@@ -157,17 +155,9 @@
         }
 
         private initNewDetail(): void {
-            this.detail = {
-                startValue: null,
-                endValue: null,
-                range: null,
-            };
+            this.detail = <ICarveOutValueDetail>{};
         }
 
-        /**
-         * 
-         * @param {boolean} shouldExit
-         */
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
             this.validationService.setFormDirty(this.carveOutForm);
