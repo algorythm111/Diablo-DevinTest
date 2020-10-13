@@ -4,15 +4,15 @@ using FluentValidation;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
-    public class EquityDetailValidator : AbstractValidator<ManagementCarveOutDetail>
+    public class ManagementCarveOutDetailValidator : AbstractValidator<ManagementCarveOutDetail>
     {
-        public EquityDetailValidator(ManagementCarveOut managementCarveOut)
+        public ManagementCarveOutDetailValidator(ManagementCarveOut managementCarveOut)
         {
             RuleFor(x => x.StartValue).InclusiveBetween(0, 999999999)
-                .WithMessage("StartEquity must be greater than 0 and less than 999,999,999");
+                .WithMessage("StartValue must be greater than 0 and less than 999,999,999");
 
-            RuleFor(x => x.EndValue).GreaterThan(x => x.StartValue)
-                .WithMessage("EndEquity must be greater then StartEquity");
+            RuleFor(x => x.EndValue).GreaterThan(x => x.StartValue).LessThan(999999999)
+                .WithMessage("EndValue must be greater then StartValue and less than 999,999,999");
 
             RuleFor(x => x.Range).GreaterThan(0);
 

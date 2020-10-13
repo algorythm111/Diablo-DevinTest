@@ -35,7 +35,7 @@ namespace EM.Tests.RepositoryTests
         public void CreateAndGetManagementCarveOutTest(PayoutBasis payoutBasis, CarveOutBasis carveOutBasis)
         {
             var model = CreateCarveOut(payoutBasis, carveOutBasis);
-            var saveResult = AnalyticsRepository.CreateManagementCarveOut(model, companyId, userId);
+            var saveResult = model.Save(AnalyticsRepository, companyId, userId);
             Assert.True(saveResult.Successful);
             Assert.True(saveResult.RecordsChanged >= 1);
             Assert.NotEmpty(saveResult.CreatedIds);
@@ -64,7 +64,7 @@ namespace EM.Tests.RepositoryTests
         public void CreateAndListManagementCarveOutTest()
         {
             var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
-            var result = AnalyticsRepository.CreateManagementCarveOut(model, companyId, userId);
+            var result = model.Save(AnalyticsRepository, companyId, userId);
             var id = result.CreatedIds.Single();
 
             var list = AnalyticsRepository.GetManagementCarveOutList(companyId);
@@ -81,7 +81,7 @@ namespace EM.Tests.RepositoryTests
         public void CreateAndDeleteManagementCarveOutTest()
         {
             var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
-            var id = AnalyticsRepository.CreateManagementCarveOut(model, companyId, userId).CreatedIds.Single();
+            var id = model.Save(AnalyticsRepository, companyId, userId).CreatedIds.Single();
 
             var result = AnalyticsRepository.DeleteManagementCarveOut(id, companyId);
 

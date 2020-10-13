@@ -10,8 +10,23 @@ namespace EM.BusinessLogic.Awards.Validation
     {
         public ManagementCarveOutValidator()
         {
-            RuleFor(x => x.CarveOutName).Length(1, 60).Matches(@"^[0-9a-zA-Z ]+$");
+            RuleFor(x => x.CarveOutName).Length(1, 60)/*.Matches(@"^[0-9a-zA-Z ]+$")*/;
+            RuleFor(x => x.IssueDate).NotEmpty();
             RuleFor(x => x.TotalAllocated).InclusiveBetween(0, 100);
+
+            RuleFor(x => x.Amount).GreaterThan(0);
+            RuleFor(x => x.Amount).LessThanOrEqualTo(100).When(x => x.CarveOutBasis == CarveOutBasis.FixedRate);
+            RuleFor(x => x.Amount).Empty().When(x => x.CarveOutBasis == CarveOutBasis.VariableAmount && x.CarveOutBasis == CarveOutBasis.VariableRates);
+
+            RuleFor(x => x.Details).Must(Must)
+                .WithMessage("Ending value on the row prior cannot be greater than the starting value on the next row");
+            RuleFor(x => x.Details).Empty().When(x => x.CarveOutBasis == CarveOutBasis.FixedAmount && x.CarveOutBasis == CarveOutBasis.FixedRate);
+            RuleForEach(x => x.Details).SetValidator(x => new ManagementCarveOutDetailValidator(x));
+        }
+
+        private bool Must(IList<ManagementCarveOutDetail> x)
+        {
+            return x.Zip(x.Skip(1), (a, b) => new { a, b }).All(p => p.a.EndValue < p.b.StartValue);
         }
     }
 }

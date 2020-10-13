@@ -173,7 +173,10 @@ namespace EM.Entities.Repositories
 
         public List<ManagementCarveOut> GetManagementCarveOutList(int companyId)
         {
-            var entities = context.EMS_CARVE_OUT.Where(x => x.BS__EMS_COMPANY.COMPANYID == companyId).ToList();
+            var entities = context.EMS_CARVE_OUT
+                .Include(x => x.BS__EMS_USER)
+                .Where(x => x.COMPANYID == companyId)
+                .ToList();
 
             var models = entities.Select(x => new ManagementCarveOut()
             {
@@ -191,7 +194,7 @@ namespace EM.Entities.Repositories
         public ManagementCarveOut GetManagementCarveOut(int managementCarveOutId)
         {
             ManagementCarveOut result = null;
-            var entity = context.EMS_CARVE_OUT.AsNoTracking()
+            var entity = context.EMS_CARVE_OUT
                 .Include(x => x.BS__EMS_USER)
                 .Include(x => x.EMS_CARVE_OUT_VALUE_DETAIL)
                 .Single(x => x.CARVEOUTID == managementCarveOutId);

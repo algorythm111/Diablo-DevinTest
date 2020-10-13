@@ -216,7 +216,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<ManagementCarveOut>(model);
             try
             {
-                var result = analyticsRepository.CreateManagementCarveOut(bo, SessionVars.CompanyID, SessionVars.UserID);
+                var result = bo.Save(analyticsRepository, SessionVars.CompanyID, SessionVars.UserID);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
