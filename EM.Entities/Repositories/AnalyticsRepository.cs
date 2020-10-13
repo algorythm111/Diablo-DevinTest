@@ -193,10 +193,8 @@ namespace EM.Entities.Repositories
             ManagementCarveOut result = null;
             var entity = context.EMS_CARVE_OUT.AsNoTracking()
                 .Include(x => x.BS__EMS_USER)
+                .Include(x => x.EMS_CARVE_OUT_VALUE_DETAIL)
                 .Single(x => x.CARVEOUTID == managementCarveOutId);
-
-            var loginId = entity.BS__EMS_USER?.LOGINID;
-            var details = entity.EMS_CARVE_OUT_VALUE_DETAIL.ToList();
 
             if (entity != null)
             {
@@ -206,11 +204,11 @@ namespace EM.Entities.Repositories
                     CarveOutBasis = new AnalyticsEnumTranslator().TranslateCarveOutBasis(entity.CARVEOUTBASIS),
                     CarveOutName = entity.CARVEOUTNAME,
                     CreateDate = entity.CREATEDATETIME,
-                    CreatedBy = loginId,
+                    CreatedBy = entity.BS__EMS_USER?.LOGINID,
                     Id = entity.CARVEOUTID.ToInt(),
                     Amount = entity.RATEORAMOUNT,
                     IssueDate = entity.ISSUEDATE,
-                    Details = details.Select(x => new ManagementCarveOutDetail
+                    Details = entity.EMS_CARVE_OUT_VALUE_DETAIL.Select(x => new ManagementCarveOutDetail
                     {
                         Id = x.CARVEOUTVALUEDETAILID.ToInt(),
                         EndValue = x.ENDVALUE,
