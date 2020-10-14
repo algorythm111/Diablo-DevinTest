@@ -493,6 +493,49 @@ namespace EM.Services.Controllers
         /// <param name="filterGraph"></param>
         /// <returns></returns>
         [HttpPost]
+        [Route("interactivestandard")]
+        [ResponseType(typeof(ReportResultDTO))]
+        [SkipReadOnlyCheck]
+        public HttpResponseMessage RunInteractiveStandardReport(ReportFilterGraphDTO filterGraph)
+        {
+            var filters = Mapper.Map<ReportFilterGraph>(filterGraph);
+
+            var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
+                filterGraph.ReportCode);
+
+            var customReportCode = _reportRepository.GenerateCustomReportCode(report.ReportCode);
+
+            var customReport = new CustomInteractiveReport {
+                ReportTitle = report.Name,
+                ReportCode = report.ReportCode,
+                IsCreateNew = true,
+                UserCode = customReportCode,
+                ReportCategory = report.CategoryId.HasValue ? report.CategoryId.ToString() : string.Empty,
+                ReportSubCategory = report.SubCategoryId.HasValue ? report.SubCategoryId.Value : default,
+                CapAnalyticsRelative = true
+            };
+
+            var saveCustomResult = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            if (!saveCustomResult.Successful)
+            {
+                return Request.CreateResponse(saveCustomResult);
+            }
+
+            filters.ReportCode = customReportCode;
+
+            var runReport = _reportRepository.RunStandardReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                SessionVars.CompanyID, ReportType.Standard, filters, "html");
+
+            var response = Request.CreateResponse(runReport);
+            return response;
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="filterGraph"></param>
+        /// <returns></returns>
+        [HttpPost]
         [Route("standardv1")]
         [ResponseType(typeof(ReportResultDTO))]
         [SkipReadOnlyCheck]

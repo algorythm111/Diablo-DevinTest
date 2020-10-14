@@ -20,6 +20,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.LongShares.Enums;
 using System.Net;
 using EM.Entities.LongShares;
+using Castle.Core.Logging;
+using Microsoft.Extensions.Logging;
 
 namespace EM.Tests.BackgroundJobsTests
 {
@@ -672,6 +674,7 @@ namespace EM.Tests.BackgroundJobsTests
             IBrokerRepository brokerRepo = null,
             ICompanyRepository companyRepo = null)
         {
+            ILogger<LongSharesBackgroundJobs> logger = Substitute.For<ILogger<LongSharesBackgroundJobs>>();
             return Substitute.ForPartsOf<LongSharesBackgroundJobs>(
                 dbContext,
                 longSharesRepo,
@@ -683,7 +686,8 @@ namespace EM.Tests.BackgroundJobsTests
                 companyRepo,
                 new BlackoutPeriodElectionTranslator(),
                 new LongSharesEnumTranslator(),
-                new FeatureCodeEnumTranslator());
+                new FeatureCodeEnumTranslator(),
+                logger);
         }
     }
 }

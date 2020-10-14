@@ -285,5 +285,33 @@ namespace EM.Services.Controllers
             }
         }
         #endregion
+
+        /// <summary>
+        /// launches cap controls application
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("breakpointReport")]
+        [ResponseType(typeof(BreakpointReportDTO))]
+        public HttpResponseMessage BreakpointReport()
+        {
+            try
+            {
+                var breakPoint = _capControlsRepository.GetBreakpointReport(1, 1, System.DateTime.Now);
+
+                var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
+
+                var response = Request.CreateResponseMessage(dtos);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning Breakpoint data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+
+        }
+
+
     }
 }

@@ -124,8 +124,8 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitNewExercise(ExerciseSubmissionDTO exerciseSubmission)
         {
             var bo = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
-            var result = bo.CreateExercise(
-                _transactionRepository, _transValRepository, _eqHolderRepo, SessionVars.CompanyID, SessionVars.UserID,SessionVars.RoleID);
+            var result = bo.CreateExercise(_transactionRepository, _transValRepository, _eqHolderRepo,
+                _longsharesRepository, SessionVars.CompanyID, SessionVars.UserID,SessionVars.RoleID);
 
             if (!result.Successful)
             {

@@ -77,7 +77,6 @@ namespace EM.BusinessLogic.Services
         private readonly IAwardEnumTranslator _grantEnumTranslator;
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
-        private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
         private readonly ICompanyRepository _companyRepository;
         private readonly INotificationRepository _notificationRepository;
@@ -109,7 +108,6 @@ namespace EM.BusinessLogic.Services
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
-            IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
             IEnvironmentService environmentService,
@@ -136,7 +134,6 @@ namespace EM.BusinessLogic.Services
             _signatureUpdateValidator = signatureUpdateValidator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _grantEnumTranslator = awardEnumTranslator;
-            _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
@@ -575,13 +572,6 @@ namespace EM.BusinessLogic.Services
             }
 
             return results;
-        }
-
-        public (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
-        {
-            Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
-            Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
-            return (mergedDoc.Data, "application/pdf");
         }
 
         public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
@@ -1049,8 +1039,8 @@ namespace EM.BusinessLogic.Services
                 {
                     if (userId.HasValue)
                     {
-                        var user = _userManagementRepository.GetUser(userId.Value.ToInt());
-                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(user?.FirstName, user?.LastName) ?? user?.LoginId;
+                        var (firstName, lastName, loginId) = _documentManagementRepository.GetUserName(userId.Value, companyId);
+                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(firstName, lastName) ?? loginId;
                     }
                     else
                     {

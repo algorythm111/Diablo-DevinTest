@@ -76,6 +76,8 @@ using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
 using System.Data;
 using System;
+using EM.Entities.Analytics;
+using EM.Entities.Analytics.Configuration;
 
 namespace EM.Entities
 {
@@ -722,6 +724,12 @@ namespace EM.Entities
         public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
         public DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
 
+        // Outcome Scenario
+        #region Outcome Scenarrio
+        public DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
+        public DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        #endregion
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1360,6 +1368,10 @@ namespace EM.Entities
             // Preclearance
             modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
             modelBuilder.Configurations.Add(new EMS_ATTESTATION_MESSAGE_Configuration());
+
+            // Outcome Scenario
+            modelBuilder.Configurations.Add(new OUTCOME_SCENARIO_Configuration());
+            modelBuilder.Configurations.Add(new SCENARIO_ADJUSTMENT_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)
