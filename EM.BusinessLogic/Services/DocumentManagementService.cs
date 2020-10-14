@@ -574,6 +574,13 @@ namespace EM.BusinessLogic.Services
             return results;
         }
 
+        public (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
+        {
+            Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
+            Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
+            return (mergedDoc.Data, "application/pdf");
+        }
+
         public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
         {
             var results = new DocumentManagementSaveResult()

@@ -796,6 +796,24 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        public Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId)
+        {
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCID == documentPackageDocumentId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+
+            PackageType packageType = packageTypeSelector.Invoke(entity.DOCUMENT_PACKAGE);
+
+            Document document = null;
+            if (packageType == PackageType.Distribution || packageType == PackageType.StandAlone)
+            {
+                document = GetDocuments(companyId, (int)entity.DOCUMENTPACKAGEID).FirstOrDefault(x => x.DocId == entity.DOCID);
+            }
+
+            return document;
+        }
+
         public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
         {
             if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));

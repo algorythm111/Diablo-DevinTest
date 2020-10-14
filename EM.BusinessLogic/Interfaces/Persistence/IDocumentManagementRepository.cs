@@ -61,6 +61,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         void DeleteDocument(int id, int companyId);
+        Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId);
         Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
