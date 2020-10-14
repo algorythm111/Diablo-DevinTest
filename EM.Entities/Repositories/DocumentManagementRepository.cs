@@ -2727,6 +2727,32 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId)
+        {
+            var entities = context.BS__EMS_USERS
+                .Where(x => x.USERID == userId)
+                .LeftJoin(context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId && (x.FIRSTNAME != null || x.LASTNAME != null)),
+                    u => u.USERID,
+                    e => e.USERID,
+                    (u, e) => new
+                    {
+                        u.LOGINID,
+                        u.BS__EMS_CONTACT_INFO.FIRSTNAME,
+                        u.BS__EMS_CONTACT_INFO.LASTNAME,
+                        EquityHolderFirstName = e.FIRSTNAME,
+                        EquityHolderLastName = e.LASTNAME
+                    })
+                .Distinct()
+                .ToList();
+
+            if (entities.Count <= 0) return (null, null, null); //Not found
+
+            if ((entities.Count == 1) && string.IsNullOrWhiteSpace(entities[0].FIRSTNAME) && string.IsNullOrWhiteSpace(entities[0].LASTNAME))
+                return (entities[0].EquityHolderFirstName, entities[0].EquityHolderLastName, entities[0].LOGINID); //Only one record and no contact info name so return equity holder name
+
+            return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
+        }
+
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
