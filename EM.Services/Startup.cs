@@ -372,6 +372,7 @@ namespace EM.Services
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

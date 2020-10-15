@@ -1,7 +1,7 @@
 ﻿namespace admin.analytics {
 
-    const saveErrorMessage = "There are missing fields or wrong values required for save. See the fields indicated below.";
-    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must increase monotonically.";
+    const saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
+    const carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
@@ -9,6 +9,7 @@
         public detailsStartValueLabel: string;
         public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
+        public rateOrAmountLabel: string;
 
         public carveOut: IManagementCarveOut;
         public detail: ICarveOutValueDetail;
@@ -20,9 +21,9 @@
         public detailsForm: IFormController;
 
         public actions: uic.types.ICallbackAction[] = [
-            { displayName: "Save", action: () => this.save(), safeForReadOnly: false, disabled: false },
-            { displayName: "Save and Exit", action: () => this.saveAndExit(), safeForReadOnly: false, disabled: false },
-            { displayName: "Exit without Saving", action: () => this.exit(), safeForReadOnly: true, disabled: false },
+            { displayName: 'Save', action: () => this.save(), safeForReadOnly: false, disabled: false },
+            { displayName: 'Save and Exit', action: () => this.saveAndExit(), safeForReadOnly: false, disabled: false },
+            { displayName: 'Exit without Saving', action: () => this.exit(), safeForReadOnly: true, disabled: false },
         ];
 
         public YNValues = [
@@ -48,21 +49,37 @@
             return this.$localStorage.userProfileLocal.securityLevel >= 2;
         }
 
+        public get minRateOrAmount(): number {
+            return this.isRate ? 0 : 0.01;
+        }
+
+        public get maxRateOrAmount(): number {
+            return this.isRate ? 100 : Number.MAX_SAFE_INTEGER;
+        }
+
+        public get minDetailEndValue(): number {
+            return Number((this.detail.startValue + 0.01).toFixed(2));
+        }
+
+        public get maxDetailRange(): number {
+            return this.isRate ? 100 : 999999999;
+        }
+
         private carveOutId: number;
         private carveOutJson: string;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
-            "$localStorage",
-            "$scope",
-            "$state",
-            "$stateParams",
-            "$uibModal",
-            "$window",
-            "analyticsSvc",
-            "uiAlertsService",
-            "validationService",
-            "$timeout",
+            '$localStorage',
+            '$scope',
+            '$state',
+            '$stateParams',
+            '$uibModal',
+            '$window',
+            'analyticsSvc',
+            'uiAlertsService',
+            'validationService',
+            '$timeout',
         ];
 
         constructor(
@@ -108,7 +125,7 @@
         }
 
         public exit(): void {
-            window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
+            window.location.href = '/em/Administration/Analytics/Index#/ManagementCarveOut';
         }
 
         public addNew(): void {
@@ -227,22 +244,25 @@
                 (newValues, oldValues, scope) => {
                     let payoutBasis: PayoutBasis = newValues[0];
                     let carveOutBasis: CarveOutBasis = newValues[1];
+
+                    this.rateOrAmountLabel = this.isRate ? 'FIXED RATE (%)' : 'FIXED AMOUNT ($)';
+
                     switch (payoutBasis) {
                         case PayoutBasis.EnterpriseValue:
-                            this.detailsTitle = "Variable Enterprise Value Details";
-                            this.detailsStartValueLabel = "START ENTERPRISE VALUE";
-                            this.detailsEndValueLabel = "END ENTERPRISE VALUE";
+                            this.detailsTitle = 'Variable Enterprise Value Details';
+                            this.detailsStartValueLabel = 'START ENTERPRISE VALUE';
+                            this.detailsEndValueLabel = 'END ENTERPRISE VALUE';
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN ENTERPRISE VALUE RANGE" :
-                                "(%) WITHIN ENTERPRISE VALUE RANGE";
+                                '($) WITHIN ENTERPRISE VALUE RANGE' :
+                                '(%) WITHIN ENTERPRISE VALUE RANGE';
                             break;
                         case PayoutBasis.DistributableEquity:
-                            this.detailsTitle = "Variable Distributable Equity Details";
-                            this.detailsStartValueLabel = "START DISTRIBUTABLE EQUITY";
-                            this.detailsEndValueLabel = "END DISTRIBUTABLE EQUITY";
+                            this.detailsTitle = 'Variable Distributable Equity Details';
+                            this.detailsStartValueLabel = 'START DISTRIBUTABLE EQUITY';
+                            this.detailsEndValueLabel = 'END DISTRIBUTABLE EQUITY';
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
-                                "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
+                                '($) WITHIN DISTRIBUTABLE VALUE RANGE' :
+                                '(%) WITHIN DISTRIBUTABLE VALUE RANGE';
                             break;
                     }
 
@@ -292,7 +312,7 @@
     }
 
     (function () {
-        angular.module("admin.analytics")
-            .controller("AdminAnalyticsCarveOutDetailController", AdminAnalyticsCarveOutDetailController);
+        angular.module('admin.analytics')
+            .controller('AdminAnalyticsCarveOutDetailController', AdminAnalyticsCarveOutDetailController);
     })();
 }

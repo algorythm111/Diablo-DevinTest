@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
                     CreateDate = entity.CREATEDATETIME,
                     CreatedBy = entity.BS__EMS_USER?.LOGINID,
                     Id = entity.CARVEOUTID.ToInt(),
-                    Amount = entity.RATEORAMOUNT,
+                    RateOrAmount = entity.RATEORAMOUNT,
                     IssueDate = entity.ISSUEDATE,
                     Details = entity.EMS_CARVE_OUT_VALUE_DETAIL.Select(x => new ManagementCarveOutDetail
                     {
@@ -239,7 +239,7 @@ namespace EM.Entities.Repositories
             entity.CREATEDBYUSERID = userId;
             entity.ISSUEDATE = model.IssueDate;
             entity.LASTMODDATETIME = DateTime.Now;
-            entity.RATEORAMOUNT = model.Amount;
+            entity.RATEORAMOUNT = model.RateOrAmount;
             entity.LASTMODUSERID = userId;
 
             var details = model.Details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()

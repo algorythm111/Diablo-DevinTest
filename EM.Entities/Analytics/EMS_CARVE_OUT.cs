@@ -21,7 +21,7 @@ namespace EM.Entities.Analytics
         [Key]
         public decimal CARVEOUTID { get; set; }
 
-        public decimal RATEORAMOUNT { get; set; }
+        public decimal? RATEORAMOUNT { get; set; }
 
         public decimal CREATEDBYUSERID { get; set; }
 
