@@ -14,6 +14,7 @@
 	    me.options = {};
 	    me.security = {};
         me.securities = [];
+        me.fixLimitOrderChangesSupported = false;
         me.exerciseAgreementTypes = {
             "Plan": "Plan",
             "Grant Package Code": "Grant Package Code"
@@ -65,8 +66,14 @@
         };
 
         me.updateCompany = function (company) {
-            if (me.security != undefined)
+            if (me.security != undefined) {
                 company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = me.security.id;
+            }
+            if (me.fixLimitOrderChangesSupported != undefined) {
+                me.fLimitOrderChangesSupported = {};
+                me.fLimitOrderChangesSupported[me.fixLimitOrderChangesSupported] = "Limit Price Change";
+                company.companybrokers[0].limitPriceChange = me.fLimitOrderChangesSupported;
+            }
             var updatePromise = me.companyGatewaySvc.updateCompany(company);
             return updatePromise;
         };
@@ -256,6 +263,12 @@
 
         me.changeSelectedBroker = function () {
             me.selectedBroker = getSelectedBroker();
+            //change the object to return a bool value.
+            if (me.selectedBroker.limitPriceChange != null) {
+                if (Object.values(me.selectedBroker.limitPriceChange)[0] === "Limit Price Change") {
+                    me.fixLimitOrderChangesSupported = JSON.parse(Object.keys(me.selectedBroker.limitPriceChange)[0]);
+                }
+            }
         };
 
 

@@ -1377,6 +1377,15 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
+                var limiPriceChangeEntity = context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.FirstOrDefault(x => x.COMPANYBROKERID == entity.COMPANYBROKERID);
+                if(companyBrokerSettings.LimitPriceChange.ContainsKey(true) && limiPriceChangeEntity == null)
+                {
+                    this.UpdateLimitOrder(entity.COMPANYBROKERID, companyBrokerSettings);
+                }
+                else if(companyBrokerSettings.LimitPriceChange.ContainsKey(false) && limiPriceChangeEntity != null) 
+                {
+                    context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Remove(limiPriceChangeEntity);
+                }
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
@@ -1771,7 +1780,7 @@ namespace EM.Entities.Repositories
                 entity.REQUIRESAMEPAYMENTMETHOD = cb.RequireSamePaymentMethod ? "Y" : "N";
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
-                //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
+                UpdateLimitOrder(entity.COMPANYBROKERID, cb);
                 if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
@@ -1799,6 +1808,7 @@ namespace EM.Entities.Repositories
                 entity.LIMITORDERCHANGETYPEID = 1;
                 entity.COMPANYBROKERID = companyBrokerId;
             }
+            context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Add(entity);
         }
 
         /// <summary>
