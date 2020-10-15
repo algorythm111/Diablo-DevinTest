@@ -424,7 +424,7 @@
                                 .then(p => (distributionGroupSigner.firstName = p.data.value));
                         }
                         this.vm.package.recipients.forEach(r => {
-                            r.isParticipantContact = r.isEquityHolder || r.authentication === admin.documentManagement.recipients.AuthenticationType.Portal ;
+                            r.isParticipantContact = r.isEquityHolder;
                         });
                     }
                 }
@@ -432,7 +432,7 @@
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.recipients.forEach(r => {
-                        r.isParticipantContact = r.isEquityHolder || r.authentication === admin.documentManagement.recipients.AuthenticationType.Portal;
+                        r.isParticipantContact = r.isEquityHolder;
                     });
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
