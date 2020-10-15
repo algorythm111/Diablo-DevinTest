@@ -3570,7 +3570,8 @@ namespace EM.BusinessLogic.Services
                 RecipientIndex = (ushort)r.RecipientIndex,
                 Role = r.RecipientRole.ToString(),
                 SignOrder = (ushort)r.SignOrder,
-                Type = r.RecipientType.ToString()
+                Type = r.RecipientType.ToString(),
+                IsEquityHolder = r.IsEquityHolder
             }).OrderBy(r => r.RecipientIndex).ToList();
 
             return packageDetailDto;
@@ -4380,6 +4381,7 @@ namespace EM.BusinessLogic.Services
                     Cell = null,
                     FistName = "PARTICIPANT SIGNER",
                     LastName = null,
+                    IsEquityHolder = false,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
@@ -4395,6 +4397,7 @@ namespace EM.BusinessLogic.Services
                    Cell = eqh.EquityHolder.HomeCellPhone,
                    FistName = eqh.EquityHolder.FirstName,
                    LastName = eqh.EquityHolder.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = eqh.RecipientIndex,
                    SignOrder = eqh.SignOrder,
                    LinkedType = null,
@@ -4410,6 +4413,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = ccEqh.RecipientIndex,
                    SignOrder = ccEqh.SignOrder,
                    LinkedType = null,
@@ -4426,6 +4430,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                   IsEquityHolder = false,
                    RecipientIndex = ccCi.RecipientIndex,
                    SignOrder = ccCi.SignOrder,
                    LinkedType = null,
@@ -4979,6 +4984,7 @@ namespace EM.BusinessLogic.Services
             public string LastName { get; internal set; }
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
+            public bool IsEquityHolder { get; set; }
             public RecipientDynamicType? LinkedType { get; set; }
             public decimal? EntityId { get; set; }
             public decimal Id { get; set; }
