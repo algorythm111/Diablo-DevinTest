@@ -41,12 +41,12 @@ namespace EM.Entities.Repositories
                 {
                     CompanyId = x.COMPANYID,
                     CreateDate = x.CREATEDATETIME,
-                    CreateUser = x.CREATEDBYUSER == null ? x.CREATEDBYUSER.LOGINID : null,
+                    CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
                     CreateUserId = x.CREATEDBYUSERID,
                     EnterpriseValue = x.ENTERPRISEVALUE,
                     ExitDate = x.EXITDATE,
                     ModifyDate = x.LASTMODDATETIME,
-                    ModifyUser = x.LASTMODUSER == null ? x.LASTMODUSER.LOGINID : null,
+                    ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
                     ModifyUserId = x.LASTMODUSERID,
                     Name = x.SCENARIONAME,
                     ScenarioId = x.SCENARIOID
