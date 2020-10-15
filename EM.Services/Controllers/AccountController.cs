@@ -923,7 +923,7 @@ namespace EM.Services.Controllers
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
             dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             dto.SecurityLevel = SessionVars.SecurityLevel;
-            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID));
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID, SessionVars.UserID));
             dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(companyId, SessionVars.RoleID);
             dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
             dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);
