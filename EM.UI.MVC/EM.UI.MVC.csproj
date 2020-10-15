@@ -1917,6 +1917,7 @@
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
+    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.companyGateway.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.configpptportal.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.brokerlist.html" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.tmpl.general.html" />
