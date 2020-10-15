@@ -32,6 +32,8 @@
 
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
+        public refreshAfterDelDirFn: Function;
+
         public static $inject: string[] = [
             "$confirm",
             "$q",
@@ -54,6 +56,14 @@
                     this.actionList.filter(x => x.displayName === 'DELETE SELECTED')
                         .forEach(item => item.disabled = newValue === 0);
                 });
+        }
+
+        public setRefreshAfterDelFn(directiveFn: Function) {
+            this.refreshAfterDelDirFn = directiveFn;
+        }
+
+        public onclickfunc() {
+            // open details?
         }
 
         public transformData(data: IManagementCarveOut[]) {
@@ -114,12 +124,14 @@
                     if (warningArray.length > 0) {
                         this.uiAlertsService.createWarningAlerts(warningArray);
                     }
+
+                    this.refreshAfterDelDirFn();
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                }).finally(() =>
-                    this.spinnerStatus.active = false
-                );
+                }).finally(() => {
+                    this.spinnerStatus.active = false;
+                });
             });
         }
     }
