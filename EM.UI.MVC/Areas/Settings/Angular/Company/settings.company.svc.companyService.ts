@@ -312,23 +312,5 @@
                 possibleMinPriceIncrement: []
             }
         }
-
-        interface options {
-            dateformats: [],
-            transferagents: [],
-            states: [],
-            statesofincorporation: [],
-            countriesofincorporation: [],
-            currencies: [],
-            fmvbasis: [],
-            priceDays: [],
-            exchangeclosedrules: [],
-            fixtickers: [],
-            participanttaxlocations: [],
-            companybrokers: [],
-            possiblebrokers: [],
-            reportParametersOnCsv: [],
-            possibleMinPriceIncrement: []
-        }
     }
 })();
