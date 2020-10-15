@@ -1,6 +1,6 @@
 <!-- bulk edit header -->
 <div class="modal-header">
-    <h3 class="modal-title">{{ ctrl.title }}</h3>
+    <h3 class="modal-title">{{ ctrl.data.title }}</h3>
     <div ng-repeat="alert in ctrl.uiAlertsService.alerts" role="alert" class="ng-cloak">
         <div class="alert alert-{{alert.type}}">
             <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
@@ -10,7 +10,7 @@
 </div>
 
 <!-- bulk edit body -->
-<div class="modal-body" ng-form="launchReportForm">
+<div class="modal-body" ng-form="launchReportForm" style="min-height: 200px;">
     <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
         <div class="row">
             <div class="col-md-12" ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
