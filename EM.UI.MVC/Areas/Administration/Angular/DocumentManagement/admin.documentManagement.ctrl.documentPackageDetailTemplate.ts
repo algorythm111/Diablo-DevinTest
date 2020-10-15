@@ -156,8 +156,8 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["doc", "docx", "pdf", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["doc", "docx", "DOC", "DOCX"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTML", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
