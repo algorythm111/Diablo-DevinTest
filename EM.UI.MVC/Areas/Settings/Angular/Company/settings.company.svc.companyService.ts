@@ -200,8 +200,7 @@
         me.removeSelectedBrokers = function () {
             // get brokers to remove
             var toRemove = _.filter(me.options.companybrokers,
-                function (obj: any
-                ) {
+                function (obj: any) {
                     return obj.toDelete == true;
                 });
             // add to list of removal
