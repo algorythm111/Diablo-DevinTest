@@ -281,7 +281,7 @@
             _.each(me.options.companybrokers,
                 function (broker: any) {
                     if (broker.brokerId != brokerId) {
-                        broker.attributeToChange = false;
+                        broker[attributeToChange] = false;
                     }
                 });
         };
