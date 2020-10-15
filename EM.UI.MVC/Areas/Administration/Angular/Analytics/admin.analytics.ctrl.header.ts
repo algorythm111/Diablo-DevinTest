@@ -80,7 +80,18 @@ namespace admin.analytics {
         });
     }
 
-    private persistCarveOutAllocation(shouldExitAfterwards: boolean) {}
+    private persistCarveOutAllocation(shouldExitAfterwards: boolean) {
+      const ppts = this.analyticsSvc.preselectedParticipants.rows || [];
+      const carveOutAllocation = this.analyticsSvc.carveOutAllocation;
+      const carveOut = this.analyticsService.carveOutOptions.carveOuts.find(x => x.id == carveOutAllocation.carveOutId);
+      this.analyticsSvc.newCarveOutAllocations = ppts.map((ppt: EquityHolder) => ({
+        isSelectedToCreate: true,
+        equityHolder: ppt,
+        allocationDate: carveOutAllocation.allocationDate,
+        carveOut,
+        percentAllocated: carveOutAllocation.percentAllocated
+      }))
+    }
     //#endregion
   }
 

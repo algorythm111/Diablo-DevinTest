@@ -1,3 +1,85 @@
-﻿<div>
-    Allocation Details
+﻿<div class="card card-default" ng-form="ctrl.allocationDetailsForm">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+
+        <div class="card-heading">
+            BASIC ALLOCATION INFO
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <!-- #region Allocation Date -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="allocationDate">ALLOCATION DATE</label>
+                        <date-picker-input 
+                            input-id="allocationDate"
+                            input-name="allocationDate"
+                            date-model="ctrl.analyticsService.carveOutAllocation.allocationDate"
+                            is-required="true"">
+                        </date-picker-input>
+                    </div>
+                </div>
+                <!-- #endregion -->
+
+                <!-- #region Carve-Out Name -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="carveOut">CARVE OUT NAME</label>
+                        <select
+                            id="carveOut"
+                            class="form-control input-sm"
+                            name="carveOut"
+                            element-modifier="inputValModifier"
+                            required
+                            ng-model="ctrl.analyticsService.carveOutAllocation.carveOutId"
+                            ng-options="item.id as item.carveOutName for item in ctrl.analyticsService.carveOutOptions.carveOuts">
+                            <option value=""></option>
+                        </select>
+                    </div>
+                </div>
+                <!-- #endregion -->
+
+
+                <!-- #region Percent Allocated -->
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label" for="percentAllocated">PERCENT ALLOCATED (%)</label>
+                        <input
+                            id="percentAllocated"
+                            type="number"
+                            min="0"
+                            max="100"
+                            element-modifier="inputValModifier"
+                            ng-model="ctrl.analyticsService.carveOutAllocation.percentAllocated"
+                            class="form-control input-sm"
+                            required />
+                    </div>
+                </div>
+                <!-- #endregion -->
+
+            </div>
+
+            <div class="row">
+
+                <!-- #region Comment -->
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label" for="comment">COMMENT</label>
+                        <input
+                            id="comment"
+                            type="text"
+                            element-modifier="inputValModifier"
+                            ng-model="ctrl.analyticsService.carveOutAllocation.comment"
+                            class="form-control input-sm"
+                            required />
+                    </div>
+
+                </div>
+                <!-- #endregion -->
+            </div>
+
+        </div>
+    </treasure-overlay-spinner>
 </div>

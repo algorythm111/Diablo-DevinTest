@@ -19,9 +19,23 @@ namespace admin.analytics {
             { value: 'Variable Rates (%)', type: 'VariableRates' },
         ];
 
-        preselectedParticipants = {
+        carveOutAllocation: CarveOutAllocation;
+        newCarveOutAllocations: Array<{
+            isSelectedToCreate: boolean;
+            equityHolder: EquityHolder;
+            allocationDate: Date;
+            carveOut: IManagementCarveOut;
+            percentAllocated: number;
+            validationMessage?: string;
+        }>;
+
+        preselectedParticipants: {
+            rows: EquityHolder[]
+        } = {
             rows: []
         }
+
+        carveOutOptions: {carveOuts?: IManagementCarveOut[]} = {}
 
         currentDisplayedRows: number;
         totalAvailableRows: number;
@@ -115,6 +129,20 @@ namespace admin.analytics {
         getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
             var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
             return promise;
+        }
+
+        initNewCarveOutAllocation() {
+            this.carveOutAllocation = {};
+        }
+
+        initCarveOutOptions(): ng.IPromise<void> {
+            if (this.carveOutOptions.carveOuts) {
+                return Promise.resolve();
+            }
+            return this.analyticsGatewaySvc.getCarveOuts()
+                .then((res: any) => {
+                    this.carveOutOptions.carveOuts = res.data;
+                });
         }
 
         // #endregion

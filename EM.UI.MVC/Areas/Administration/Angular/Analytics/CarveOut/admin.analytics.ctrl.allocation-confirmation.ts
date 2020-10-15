@@ -2,6 +2,10 @@
 
   class AdminAnalyticsAllocationConfirmationController {
 
+    get analyticsService() {
+      return this.analyticsSvc;
+    }
+
     // Injection notation needed for proper minification
     public static $inject: string[] = [
       '$localStorage',
