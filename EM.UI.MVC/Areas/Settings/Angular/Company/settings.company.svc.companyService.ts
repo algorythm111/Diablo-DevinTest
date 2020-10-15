@@ -285,9 +285,13 @@
         me.updateDefaultBrokerSelection = function(brokerId, value, attributeToChange) {
             if (!value) return;
             _.each(me.options.companybrokers,
-                function (broker) {
-                    if (broker[brokerId] != brokerId) {
-                        broker[attributeToChange] = false;
+                function (broker:
+                    {
+                        brokerId: number,
+                        attributeToChange: boolean
+                    }) {
+                    if (broker.brokerId != brokerId) {
+                        broker.attributeToChange = false;
                     }
                 });
         };
