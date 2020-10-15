@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Awards.Validation
 
             RuleFor(x => x.Amount).LessThanOrEqualTo(100).When(x => x.CarveOutBasis == CarveOutBasis.FixedRate);
             RuleFor(x => x.Amount).Empty().When(x => !IsFixedCarveOutBasis(x));
-            RuleFor(x => x.Amount).GreaterThan(0).When(IsFixedCarveOutBasis);
+            RuleFor(x => x.Amount).GreaterThanOrEqualTo(0).When(IsFixedCarveOutBasis);
 
             RuleFor(x => x.Details).Must(IsMonotonicallyIncreasing)
                 .WithMessage("Ending value on the row prior cannot be greater than the starting value on the next row");
