@@ -39,6 +39,7 @@ namespace EM.BusinessLogic.Users
         }
 
         public UserAccountsYesNo AccountDisabled { get; set; }
+        public UserAccountsYesNo AccountPermanentDisabled { get; set; }
         public DateTime? PasswordModifiedDate { get; set; }
         public UserAccountsYesNo PasswordNeverExpires { get; set; }
         public UserAccountsYesNo PasswordMustChange { get; set; }
@@ -48,6 +49,9 @@ namespace EM.BusinessLogic.Users
         {
             get
             {
+                if (AccountPermanentDisabled == UserAccountsYesNo.Yes)
+                    return UserAccountStatus.Disabled;
+
                 if (AccountDisabled == UserAccountsYesNo.Yes)
                     return UserAccountStatus.Locked;
 

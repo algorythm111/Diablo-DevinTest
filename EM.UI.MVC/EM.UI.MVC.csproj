@@ -378,6 +378,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\setting.util.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -1719,7 +1721,6 @@
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountService.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.js" />
     <Content Include="Areas\Administration\Content\grants.css" />
     <Content Include="Areas\Administration\Content\participants.css" />
     <Content Include="Areas\Reports\Angular\reports.dir.searchAndAdd.js" />
