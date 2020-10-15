@@ -14,19 +14,25 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.IssueDate).NotEmpty();
             RuleFor(x => x.TotalAllocated).InclusiveBetween(0, 100);
 
-            RuleFor(x => x.Amount).GreaterThan(0);
             RuleFor(x => x.Amount).LessThanOrEqualTo(100).When(x => x.CarveOutBasis == CarveOutBasis.FixedRate);
-            RuleFor(x => x.Amount).Empty().When(x => x.CarveOutBasis == CarveOutBasis.VariableAmount && x.CarveOutBasis == CarveOutBasis.VariableRates);
+            RuleFor(x => x.Amount).Empty().When(x => !IsFixedCarveOutBasis(x));
+            RuleFor(x => x.Amount).GreaterThanOrEqualTo(0).When(IsFixedCarveOutBasis);
 
             RuleFor(x => x.Details).Must(IsMonotonicallyIncreasing)
                 .WithMessage("Ending value on the row prior cannot be greater than the starting value on the next row");
-            RuleFor(x => x.Details).Empty().When(x => x.CarveOutBasis == CarveOutBasis.FixedAmount && x.CarveOutBasis == CarveOutBasis.FixedRate);
+            RuleFor(x => x.Details).Empty().When(IsFixedCarveOutBasis);
             RuleForEach(x => x.Details).SetValidator(x => new ManagementCarveOutDetailValidator(x));
         }
 
         private bool IsMonotonicallyIncreasing(IList<ManagementCarveOutDetail> x)
         {
             return x.Zip(x.Skip(1), (a, b) => new { a, b }).All(p => p.a.EndValue < p.b.StartValue);
+        }
+
+        private bool IsFixedCarveOutBasis(ManagementCarveOut x)
+        {
+            return x.CarveOutBasis == CarveOutBasis.FixedAmount ||
+                x.CarveOutBasis == CarveOutBasis.FixedRate;
         }
     }
 }
