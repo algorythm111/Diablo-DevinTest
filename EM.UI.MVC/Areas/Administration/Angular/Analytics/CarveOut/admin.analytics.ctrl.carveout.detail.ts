@@ -1,7 +1,7 @@
 ﻿namespace admin.analytics {
 
     const saveErrorMessage = "There are missing fields or wrong values required for save. See the fields indicated below.";
-    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must not overlap.";
+    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must increase monotonically.";
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
