@@ -75,7 +75,7 @@
       var uibModalInstance = this.openReportModal({
         data: () => ({
           title: 'Fully Diluted Capitalization Table - Detail',
-          reportCode: 'CapTbl_Details',
+          reportCode: 'CAP_TAB_FUL_DTL',
           filterCodes: ['ReportDateRange', 'ReportType'],
           isInteractive: false
         } as IAnalyticsReportModal)
@@ -111,7 +111,7 @@
         controllerAs: 'ctrl',
         backdrop: 'static',
         keyboard: false,
-        size: 'small',
+        size: 'sm',
         resolve: {...resolve}
       })
     }
