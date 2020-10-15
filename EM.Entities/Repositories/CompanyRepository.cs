@@ -1780,7 +1780,7 @@ namespace EM.Entities.Repositories
                 entity.REQUIRESAMEPAYMENTMETHOD = cb.RequireSamePaymentMethod ? "Y" : "N";
 
                 UpdateBrokerRelations(entity.COMPANYBROKERID, cb, userId);
-                UpdateLimitOrder(entity.COMPANYBROKERID, cb);
+                //UpdateLimitOrder(entity.COMPANYBROKERID, cb);
                 if (EntityAddedOrHasChanges(entity))
                 {
                     entity.LASTMODDATETIME = DateTime.Now;
