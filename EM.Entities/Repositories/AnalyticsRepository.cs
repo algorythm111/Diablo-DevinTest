@@ -262,7 +262,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception e)
             {
-                Log.Error("Falied to save Management Carve-Out: " + e.Message);
+                Log.Error("Falied to save Management Carve-Out", e);
                 saveResult.Errors.Add("Error during save operations");
             }
 
