@@ -163,21 +163,18 @@
 
         me.getBrokerDetails = function (brokerId, brokerSettings) {
             // check if broker information is available in me.companySvc.options.possiblebrokers, if not, getBrokerDetails
-            var brokerFromRemoved: {
-                toDelete: boolean,
-                brokerId: number
-            } = _.find(me.removedBrokers,
+            var brokerFromRemoved = _.find(me.removedBrokers,
                 function(obj) {
-                    return obj.brokerId == brokerId;
+                    return obj["brokerId"] == brokerId;
                 });
             if (brokerFromRemoved != undefined) {
                 // reinsert in companybrokers
-                brokerFromRemoved.toDelete = false;
+                brokerFromRemoved["toDelete"] = false;
                 me.options.companybrokers.push(brokerFromRemoved);
                 //remove from possiblebrokers
                 me.options.possiblebrokers = _.without(me.options.possiblebrokers,
                     _.find(me.options.possiblebrokers,
-                        function(obj) {
+                        function (obj) {
                             return obj["id"] == brokerId;
                         }));
             } else {
@@ -190,7 +187,7 @@
                         var broker = result[0];
                         me.options.companybrokers.push(broker);
 
-                        var index = _.findIndex(me.options.possiblebrokers, function (obj: { id: number }) { return obj.id === brokerId });
+                        var index = _.findIndex(me.options.possiblebrokers, function (obj) { return obj["id"] === brokerId });
                         me.options.possiblebrokers.splice(index, 1);
                         me.isInitialized.initialized = true;
                     });
@@ -200,8 +197,8 @@
         me.removeSelectedBrokers = function () {
             // get brokers to remove
             var toRemove = _.filter(me.options.companybrokers,
-                function (obj: any) {
-                    return obj.toDelete == true;
+                function (obj) {
+                    return obj["toDelete"] == true;
                 });
             // add to list of removal
             if (_.findWhere(me.removedBrokers, toRemove) == null) {
@@ -215,12 +212,9 @@
             // add to possiblebrokers
             _.each(toRemove,
                 function (value) {
-                    var newPossible = {
-                        id: null,
-                        value: null
-                    };
-                    newPossible.id = value.brokerId;
-                    newPossible.value = value.brokerName;
+                    var newPossible = {};
+                    newPossible["id"] = value["brokerId"];
+                    newPossible["value"] = value["brokerName"];
                     me.options.possiblebrokers.push(newPossible);
                 });
         };
@@ -279,19 +273,15 @@
 
 
         function getSelectedBroker() {
-            return $.grep(me.options.companybrokers, function (e: { brokerId: number }) { return e.brokerId == me.company.brokerId; })[0];
+            return $.grep(me.options.companybrokers, function (e) { return e["brokerId"] == me.company.brokerId; })[0];
         }
 
         me.updateDefaultBrokerSelection = function(brokerId, value, attributeToChange) {
             if (!value) return;
             _.each(me.options.companybrokers,
-                function (broker:
-                    {
-                        brokerId: number,
-                        attributeToChange: boolean
-                    }) {
-                    if (broker.brokerId != brokerId) {
-                        broker.attributeToChange = false;
+                function (broker) {
+                    if (broker["brokerId"] != brokerId) {
+                        broker["attributeToChange"] = false;
                     }
                 });
         };
