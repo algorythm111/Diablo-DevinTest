@@ -27,7 +27,7 @@ namespace EM.Entities.Helpers
         /// Translate the Carve-Out Basis
         /// A = Fixed Amount ($), R = Fixed Rate (%), M = Variable Amount ($), T = Variable Rates (%)
         /// </summary>
-        /// <param name="frequency"></param>
+        /// <param name="carveOutBasis"></param>
         /// <returns></returns>
         public string TranslateCarveOutBasis(CarveOutBasis carveOutBasis)
         {
@@ -61,7 +61,7 @@ namespace EM.Entities.Helpers
         /// Translate the Payout Basis
         /// E = Enterprise Value, D = Distributable Equity
         /// </summary>
-        /// <param name="frequency"></param>
+        /// <param name="payoutBasis"></param>
         /// <returns></returns>
         public string TranslatePayoutBasis(PayoutBasis payoutBasis)
         {
