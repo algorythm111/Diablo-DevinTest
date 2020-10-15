@@ -190,8 +190,10 @@
                         stop: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
                             if (!this.vm.package.setSigningOrder) {
-                                this.vm.package.setSigningOrder = true;
-                                this.actions.autoAssignSigningOrder();
+                                if (!this.vm.isPackageReleased) {
+                                    this.vm.package.setSigningOrder = true;
+                                    this.actions.autoAssignSigningOrder();
+                                }
                             } else {
                                 if (dropindex !== undefined) {
                                     // if dropped in last index
