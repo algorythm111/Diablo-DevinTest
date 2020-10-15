@@ -33,10 +33,8 @@
       { field: 'name', displayName: 'SCENARIO NAME', visible: true },
       { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
-      { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
-      { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
-      { field: 'modifyUser', displayName: 'LAST MOD USER', visible: false },
-      { field: 'modifyDate', displayName: 'LAST MOD DATE', visible: false },
+      { field: 'createUser', displayName: 'CREATED BY', visible: true },
+      { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
     ];
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
