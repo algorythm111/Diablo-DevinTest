@@ -1,18 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Reflection;
-using System.Text;
-using System.Web;
-using Certent.EM.Logging;
+﻿using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Exceptions;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Text;
+using System.Web;
 
 namespace EM.UI.MVC.Security
 {
@@ -33,9 +32,11 @@ namespace EM.UI.MVC.Security
             var handler = new HttpClientHandler { CookieContainer = cookieContainer };
             
             string baseUrl = _httpContext.GetAPIPath();
-            var client = new HttpClient(handler) { BaseAddress = new Uri(baseUrl) };
+
+            var httpClient = HttpClientFactory.Create(handler);
+            httpClient.BaseAddress = new Uri(baseUrl);
             
-            client.DefaultRequestHeaders.Accept.Clear();
+            httpClient.DefaultRequestHeaders.Accept.Clear();
 
             string clientIp = _httpContext.Request.ServerVariables["REMOTE_ADDR"];
 
@@ -56,7 +57,7 @@ namespace EM.UI.MVC.Security
 
             
             var postContent = new StringContent(parameters.ToString());
-            var response = client.PostAsync("token", postContent).Result;
+            var response = httpClient.PostAsync("token", postContent).Result;
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
@@ -66,15 +67,15 @@ namespace EM.UI.MVC.Security
             IList<HttpCookie> returnedCookies = new List<HttpCookie>();
             try
             {
-            var responseString = response.Content.ReadAsStringAsync().Result;
-            var returnValues = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseString);
+                var responseString = response.Content.ReadAsStringAsync().Result;
+                var returnValues = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseString);
 
-            // there should be a cookie that came back with SUID. If so, we got a good response.
-            var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[0];
-            
-            var accessToken = returnValues["access_token"] ?? "";
-            var expiresIn = returnValues["expires_in"] ?? "2700";
-            var refreshToken = returnValues["refresh_token"] ?? "";
+                // there should be a cookie that came back with SUID. If so, we got a good response.
+                var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[0];
+                
+                var accessToken = returnValues["access_token"] ?? "";
+                var expiresIn = returnValues["expires_in"] ?? "2700";
+                var refreshToken = returnValues["refresh_token"] ?? "";
 
                 returnedCookies = GenerateCookies(accessToken, refreshToken, expiresIn, suidCookie);
             }
@@ -93,16 +94,19 @@ namespace EM.UI.MVC.Security
             var handler = new HttpClientHandler { CookieContainer = cookieContainer };
 
             string baseUrl = _httpContext.GetAPIPath();
-            var client = new HttpClient(handler) { BaseAddress = new Uri(baseUrl) };
-            client.DefaultRequestHeaders.Accept.Clear();
-            client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+            var httpClient = HttpClientFactory.Create(handler);
+            httpClient.BaseAddress = new Uri(baseUrl);
+            
+            httpClient.DefaultRequestHeaders.Accept.Clear();
+            httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
 
             var parameters = new StringBuilder();
             parameters.Append("refresh_token=");
             parameters.Append(refreshToken);
             parameters.Append("&grant_type=refresh_token");
             var postContent = new StringContent(parameters.ToString());
-            var response = client.PostAsync("token", postContent).Result;
+            var response = httpClient.PostAsync("token", postContent).Result;
 
             if (response.StatusCode != HttpStatusCode.OK)
             {

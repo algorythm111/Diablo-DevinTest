@@ -1,6 +1,8 @@
 ﻿declare namespace admin.documentManagement.recipients {
 
     interface ISigner {
+        isEquityHolder: boolean;
+        id?: number;
         firstName: string,
         lastName: string,
         role: recipients.SignerRole,

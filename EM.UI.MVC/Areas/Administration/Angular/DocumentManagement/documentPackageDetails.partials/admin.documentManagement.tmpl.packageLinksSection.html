@@ -9,7 +9,7 @@
         <div class="row" ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
             <div class="col-sm-8">
                 <span class="form form-group card-body-element-pad">
-                    Does the documents need to be attached? (grants, plan, etc.)
+                    Link documents to grants, plan, etc.?
                     <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
                         <input type="radio" id="hasDocumentAttachmentsTrue" name="hasDocumentAttachmentsTrue" ng-model="ctrl.vm.hasDocumentAttachments" ng-value="true" ng-change='ctrl.actions.onHasAttachmentsChanged()' ng-disabled="ctrl.vm.isPackageReleased">
                         <label class="control-label" for="hasDocumentAttachmentsTrue">Yes</label>
@@ -26,7 +26,9 @@
             <hr class="documentManagement-divider" />
             <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
                 <div ng-if="ctrl.vm.addLinkDesriptionMessage " class="row">
-                    <div class="col-sm-8"><div class="documentManagement-display-inline-block-left-pad"><span class="icon icon-med icon-circle-loop"></span></div><div class="documentManagement-display-inline-block">{{ctrl.vm.addLinkDesriptionMessage}}</div></div>
+                    <div class="col-sm-8">
+                        <div class="card-body-element-pad">{{ctrl.vm.addLinkDesriptionMessage}}</div>
+                    </div>
                 </div>
                 <hr />
             </div>

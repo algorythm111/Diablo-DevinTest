@@ -63,6 +63,7 @@ namespace EM.BusinessLogic.Companies
         public string PPT_PC_PAGRANTNUM { get; set; }
         public string PPT_PC_PAACTION { get; set; }
         public string PPT_PC_PAEARNABLESHARES { get; set; }
+        public string PPT_PC_PAEARNABLESHARESVALUE { get; set; }
         public string PPT_PC_PAVALUEATGRANTPERSHARE { get; set; }
         public string PPT_PC_PACURRENTMARKETPRICE { get; set; }
         public string PPT_PC_PATOTAL { get; set; }

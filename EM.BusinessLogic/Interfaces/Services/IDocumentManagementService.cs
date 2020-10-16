@@ -45,6 +45,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult CreatePackage(StandAlonePackage package, decimal userId, decimal companyId);
         ISaveResult DeletePackage(decimal id, decimal companyId);
         ISaveResult DeleteDocument(int id, int companyId);
+        (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId);
         ISaveResult DeleteRecipient(int id, bool removeAll, int companyId);
         ISaveResult DeleteLinks(List<int> id, bool removeAll, int companyId);
         List<EquityHolderDetailLinkDTO> GetPackageLinkedEquityHolders(int companyId, int packageId);
@@ -82,6 +83,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> ReleaseDistributionGroupEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
+        ISaveResult ProcessEnvelopeRecipientStatus(decimal companyId, decimal envelopeRecipientId, RecipientStatus recipientStatus, decimal? userId, decimal? roleId);
         void ProcessEnvelopeWebhook(string requestBody);
         void ProcessEnvelopeEvents();
         EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envleopeId);

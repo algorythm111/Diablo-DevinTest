@@ -118,5 +118,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                            Boolean? PostSuccess = null);
 
         bool IsUserSA(int userId);
+        bool IsCapTableAnalyticsEnabled(int userId);
     }
 }

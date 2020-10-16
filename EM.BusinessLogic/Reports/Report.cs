@@ -12,7 +12,9 @@ namespace EM.BusinessLogic.Reports
     {
         public string ReportCode { get; set; }
         public string Category { get; set; }
+        public int? CategoryId { get; set; }
         public string SubCategory { get; set; }
+        public int? SubCategoryId { get; set; }
         public string Title { get; set; }
         public string Description { get; set; }
         public string Name { get; set; }

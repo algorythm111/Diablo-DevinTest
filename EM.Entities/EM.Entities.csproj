@@ -269,6 +269,14 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
+    <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
+    <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
+    <Compile Include="Analytics\Configurations\OUTCOME_SCENARIO_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\SCENARIO_ADJUSTMENT_Configuration.cs" />
     <Compile Include="Audits\AH_AUDIT_JOIN_INFO.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE.cs" />
     <Compile Include="Audits\AH_AUDIT_TYPE_NODE.cs" />
@@ -588,6 +596,7 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
     <Compile Include="Helpers\ConnectorEnumTranslator.cs" />
@@ -1085,6 +1094,7 @@
     <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
+    <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />

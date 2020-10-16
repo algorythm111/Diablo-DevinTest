@@ -8,6 +8,7 @@
         distributionGroupIds: number[];
         email: string;
         phone: string;
+        cellPhone: string;
         active: boolean;
         companyName: string;
         firstName: string;
@@ -50,6 +51,7 @@
 
     export interface IAddress {
         phone: string;
+        cellPhone: string;
     }
 
     export interface ICompanyDto {
