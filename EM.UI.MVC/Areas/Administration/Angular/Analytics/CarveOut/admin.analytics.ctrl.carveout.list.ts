@@ -67,7 +67,9 @@
         }
 
         public transformData(data: IManagementCarveOut[]) {
-            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
+            return data.map(x => {
+                return { ...x, isCheckboxRemoved: x.totalAllocated > 0 };
+            });
         }
 
         public createCarveOut(): void {
