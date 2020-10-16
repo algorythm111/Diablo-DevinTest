@@ -4,7 +4,7 @@
       <h1>
         <a class="disabled-gray" href="Index#/OutcomeScenarios">Outcome Scenarios</a>
         <i class="fa fa-angle-right disabled-gray"></i>
-        <span ng-if="ctrl.isNew" class="ng-cloak">New Scenario</span>
+        <span ng-if="ctrl.isNew" class="ng-cloak">Create Outcome Scenario</span>
         <span ng-if="!ctrl.isNew" class="ng-cloak">{{ctrl.outcomeScenario.name}}</span>
       </h1>
     </div>
@@ -52,9 +52,15 @@
                 <div class="col-sm-4">
                   <div class="form-group">
                     <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
-                    <input type="number" ng-model="ctrl.outcomeScenario.enterpriseValue"
-                      ng-disabled="!ctrl.outcomeScenario.name" class="form-control input-sm" id="enterpriseValue" min="0"
-                      ng-min="0" ng-blur="ctrl.formatEnterpriseValue()" ng-required="true"
+                    <input type="text"
+                      ng-model="ctrl.outcomeScenario.enterpriseValue"
+                      ng-disabled="!ctrl.outcomeScenario.name"
+                      class="form-control input-sm"
+                      id="enterpriseValue"
+                      min="0" ng-min="0"
+                      max="{{ctrl.MaxAllowedValue}}" ng-max="{{ctrl.MaxAllowedValue}}"
+                      ui-number-mask
+                      ng-required="true"
                       element-modifier="inputValModifier" />
                   </div>
                 </div>
@@ -65,7 +71,7 @@
       </div>
       <div class="card">
         <div class="card-header">
-          Scenario Adjustment
+          Scenario Adjustments
         </div>
         <div class="card-body">
           <div ng-form="ctrl.scenarioAdjustmentsForm">
@@ -84,9 +90,13 @@
                 <div class="col-sm-3">
                   <div class="form-group">
                     <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
-                    <input id="adjustmentAmount" ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
-                      class="form-control input-sm text-right" type="number" element-modifier="inputValModifier"
-                      ng-blur="ctrl.formatAdjustmentAmount()" />
+                    <input id="adjustmentAmount"
+                      type="text"
+                      ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
+                      class="form-control input-sm text-right"
+                      element-modifier="inputValModifier"
+                      max="{{ctrl.MaxAllowedValue}}" ng-max="{{ctrl.MaxAllowedValue}}"
+                      ui-number-mask />
                   </div>
                 </div>
 
@@ -117,7 +127,8 @@
 
               <list-view
                 options="ctrl.scenarioAdjustmentsGridOptions"
-                selectedrows="ctrl.selectedScenarioAdjustments">
+                selectedrows="ctrl.selectedScenarioAdjustments"
+                validationfailed="ctrl.getValidationFailedHandler">
               </list-view>
 
             </fieldset>

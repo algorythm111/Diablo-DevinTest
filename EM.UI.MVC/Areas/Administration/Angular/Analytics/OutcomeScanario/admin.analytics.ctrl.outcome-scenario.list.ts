@@ -1,15 +1,23 @@
 ﻿namespace admin.analytics {
 
   class AdminAnalyticsOutcomeScenariosController implements ng.IController {
+
+    //#region Fields: Public
     isLoaded: boolean = true;
     pageName: string = 'Outcome Scenarios';
-    spinnerStatus = {active: true};
-    selectedItems = [];
+    spinnerStatus = { active: true };
+    selectedItems: OutcomeScenario[] = [];
 
     actionList = [
       {
         displayName: 'New Scenario',
         action: () => this.newScenario(),
+        safeForReadOnly: false
+      },
+      {
+        displayName: "Modify Scenario",
+        action: () => this.modifyScenario(),
+        disabled: true,
         safeForReadOnly: false
       },
       {
@@ -39,11 +47,33 @@
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
 
-    get onclickFunc(){
+    //#endregion
+
+    //#region Properties: Public
+    get onclickFunc() {
       return (scenario: OutcomeScenario) => {
         this.editScenario(scenario.scenarioId);
       }
     }
+    //#endregion
+
+    //#region Properties: Private
+    get modifyScenarioAction() {
+      return this.actionList[1];
+    }
+    //#endregion
+
+    public static readonly $inject = [
+      'analyticsSvc',
+      'analyticsGatewaySvc',
+      '$scope',
+      '$location',
+      '$uibModal',
+      '$log',
+      '$localStorage',
+      'uiAlertsService',
+      '$q'
+    ];
 
     constructor(
       private analyticsSvc: AdminAnalyticsService,
@@ -58,13 +88,21 @@
     ) {
 
       uiAlertsService.clearAlerts();
+      this.setScopeWatcherForModifyScenario();
     }
 
-
+    //#region Methods: Prublic
     newScenario() {
       window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
     };
-  
+
+    modifyScenario() {
+      const scenario = this.selectedItems[0];
+      if (scenario) {
+        this.editScenario(scenario.scenarioId);
+      }
+    }
+
     editScenario(scenarioId) {
       window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
     };
@@ -101,7 +139,15 @@
         } as IAnalyticsReportModal)
       });
     };
+    //#endregion
 
+    //#region Methods: Private
+    private setScopeWatcherForModifyScenario() {
+      this.$scope.$watch(
+        () => this.selectedItems,
+        () => this.modifyScenarioAction.disabled = this.selectedItems.length !== 1
+      )
+    }
     private openReportModal(resolve: any) {
       return this.$uibModal.open({
         templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
@@ -110,28 +156,16 @@
         backdrop: 'static',
         keyboard: false,
         size: 'sm',
-        resolve: {...resolve}
+        resolve: { ...resolve }
       })
     }
+    //#endregion
   }
 
 
   (function () {
     angular.module('admin.analytics')
       .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenariosController.$inject = [
-      'analyticsSvc',
-      'analyticsGatewaySvc',
-      '$scope',
-      '$location',
-      '$uibModal',
-      '$log',
-      '$localStorage',
-      'uiAlertsService',
-      '$q'
-    ];
 
   })();
 

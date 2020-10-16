@@ -1377,6 +1377,7 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
+                this.UpdateLimitOrder(entity.COMPANYBROKERID, companyBrokerSettings);
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
@@ -1793,12 +1794,17 @@ namespace EM.Entities.Repositories
         {
             EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD entity =
                 context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.FirstOrDefault(x => x.COMPANYBROKERID == companyBrokerId);
-            if (entity == null)
+            if (companyBroker.LimitPriceChange.ContainsKey(true) && entity == null)
             {
                 entity = new EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD();
                 entity.LIMITORDERCHANGETYPEID = 1;
                 entity.COMPANYBROKERID = companyBrokerId;
+                context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Add(entity);
             }
+            else if(companyBroker.LimitPriceChange.ContainsKey(false) && entity != null)
+            {
+                context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Remove(entity);
+            }   
         }
 
         /// <summary>

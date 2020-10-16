@@ -190,8 +190,10 @@
                         stop: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
                             if (!this.vm.package.setSigningOrder) {
-                                this.vm.package.setSigningOrder = true;
-                                this.actions.autoAssignSigningOrder();
+                                if (!this.vm.isPackageReleased) {
+                                    this.vm.package.setSigningOrder = true;
+                                    this.actions.autoAssignSigningOrder();
+                                }
                             } else {
                                 if (dropindex !== undefined) {
                                     // if dropped in last index
@@ -421,11 +423,17 @@
                             this.docMgmtSvc.getLinkedDistributionGroup(this.vm.package.id)
                                 .then(p => (distributionGroupSigner.firstName = p.data.value));
                         }
+                        this.vm.package.recipients.forEach(r => {
+                            r.isParticipantContact = r.isEquityHolder;
+                        });
                     }
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
+                    this.vm.package.recipients.forEach(r => {
+                        r.isParticipantContact = r.isEquityHolder;
+                    });
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
@@ -580,6 +588,7 @@
                         isPlaceHolderSigner: true,
                         isDistributionGroupSigner: false,
                         isParticipantContact: false,
+                        isEquityHolder: false,
                         authentication: recipients.AuthenticationType.Portal,
                         phone: null,
                         email: null,
@@ -670,6 +679,7 @@
                                         isPlaceHolderSigner: false,
                                         isDistributionGroupSigner: false,
                                         isParticipantContact: false,
+                                        isEquityHolder: false,
                                         authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
                                         phone: addressResult.cellPhone,
                                         email: value.emailAddress,
@@ -695,6 +705,7 @@
                                     isPlaceHolderSigner: false,
                                     isDistributionGroupSigner: false,
                                     isParticipantContact: value.equityHolderId ? true : false,
+                                    isEquityHolder: value.equityHolderId ? true : false,
                                     authentication: this.recipientsEnumDetailProvider.AuthenticationLookup[value.authType].enum,
                                     phone: value.phone,
                                     email: value.email,
@@ -742,6 +753,7 @@
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: true,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: admin.documentManagement.recipients.AuthenticationType.None,
                                 phone: null,
                                 email: null,
@@ -768,6 +780,7 @@
                                 isPlaceHolderSigner: false,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: this.recipientsEnumDetailProvider.AuthenticationLookup[result.newContact.authType].enum,
                                 phone: result.newContact.phone,
                                 email: result.newContact.email,
@@ -855,6 +868,7 @@
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
@@ -922,6 +936,7 @@
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
@@ -991,6 +1006,7 @@
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
@@ -1058,6 +1074,7 @@
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
@@ -1118,6 +1135,7 @@
                                 isPlaceHolderSigner: true,
                                 isDistributionGroupSigner: false,
                                 isParticipantContact: false,
+                                isEquityHolder: false,
                                 authentication: recipients.AuthenticationType.Portal,
                                 phone: null,
                                 email: null,
@@ -1261,6 +1279,7 @@
                     isPlaceHolderSigner: true,
                     isDistributionGroupSigner: false,
                     isParticipantContact: false,
+                    isEquityHolder: false,
                     authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
                     phone: null,
                     email: null,
