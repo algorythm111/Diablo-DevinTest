@@ -189,11 +189,12 @@
                         },
                         stop: (e, ui) => {
                             let dropindex = ui.item.sortable.dropindex;
+                            if (this.vm.isPackageReleased) {
+                                return;
+                            }
                             if (!this.vm.package.setSigningOrder) {
-                                if (!this.vm.isPackageReleased) {
-                                    this.vm.package.setSigningOrder = true;
-                                    this.actions.autoAssignSigningOrder();
-                                }
+                                this.vm.package.setSigningOrder = true;
+                                this.actions.autoAssignSigningOrder();
                             } else {
                                 if (dropindex !== undefined) {
                                     // if dropped in last index
