@@ -120,7 +120,7 @@
             }
             else {
                 this.uiAlertsService.clearAlerts();
-                this.carveOut.details.push(Object.assign({}, this.detail));
+                this.carveOut.details.push({ ...this.detail });
                 this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
                 this.initNewDetail();
                 this.detailsForm.$setPristine();
@@ -254,7 +254,7 @@
                             column.type = x.type;
                             column.cellFilter = x.cellFilter;
                             column.enableCellEdit = x.enableCellEdit;
-                            this.columnDefs[index] = Object.assign({}, column);
+                            this.columnDefs[index] = { ...column };
                         } else {
                             this.columnDefs.push(x);
                         }
