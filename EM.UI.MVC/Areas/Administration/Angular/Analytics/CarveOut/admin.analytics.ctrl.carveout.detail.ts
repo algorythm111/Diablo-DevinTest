@@ -100,7 +100,7 @@
 
             if (this.isNew) {
                 this.initNewCarveOut();
-                this.initNewDetail();
+                this.clearDetail();
             } else {
                 this.loadData();
             }
@@ -139,7 +139,8 @@
                 this.uiAlertsService.clearAlerts();
                 this.carveOut.details.push({ ...this.detail });
                 this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
-                this.initNewDetail();
+                this.clearDetail();
+                this.initNextDetail();
                 this.detailsForm.$setPristine();
             }
         }
@@ -171,8 +172,17 @@
             };
         }
 
-        private initNewDetail(): void {
+        private clearDetail(): void {
             this.detail = <ICarveOutValueDetail>{};
+        }
+
+        private initNextDetail(): void {
+            var endValues = this.carveOut.details
+                .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
+            var maxValue = Math.max(...endValues);
+            if (maxValue !== Number.POSITIVE_INFINITY) {
+                this.detail.startValue = maxValue++;
+            }
         }
 
         private persistCarveOut(shouldExit: boolean): void {
@@ -280,7 +290,7 @@
                         }
                     });
 
-                    this.initNewDetail();
+                    this.clearDetail();
                 });
         }
 
