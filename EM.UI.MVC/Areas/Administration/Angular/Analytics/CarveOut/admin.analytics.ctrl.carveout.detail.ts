@@ -167,7 +167,7 @@
                 carveOutBasis: CarveOutBasis.FixedAmount,
                 details: [],
                 issueDate: new Date(),
-                payoutBasis: PayoutBasis.DistributableEquity,
+                payoutBasis: PayoutBasis.EnterpriseValue,
             };
         }
 
