@@ -3,8 +3,8 @@
 
     angular.module("settings.company").service("companySvc", companySvcFunction);
 
-    companySvcFunction.$inject = ["companyGatewaySvc", "gatewaySvc", "$q", "profileState"];
-    function companySvcFunction(companyGatewaySvc, gatewaySvc, $q, profileState) {
+    companySvcFunction.$inject = ["companyGatewaySvc", "gatewaySvc", "$localStorage", "$q", "profileState", "roleEnum"];
+    function companySvcFunction(companyGatewaySvc, gatewaySvc, $localStorage, $q, profileState, roleEnum) {
         var me = this;
 
 	    me.companyGatewaySvc = companyGatewaySvc;
@@ -15,6 +15,7 @@
 	    me.security = {};
         me.securities = [];
         me.fixLimitOrderChangesSupported = false;
+        var _isNewAdvisorRole = $localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
         me.exerciseAgreementTypes = {
             "Plan": "Plan",
             "Grant Package Code": "Grant Package Code"
@@ -33,7 +34,6 @@
             fail: false,
             message : ""
         };
-
         me.validationContext = {};
         me.validationContext.activeForm = "General"; //default form
         me.validationContext.persistTabErrors = false;
@@ -69,10 +69,12 @@
             if (me.security != undefined) {
                 company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = me.security.id;
             }
-            if (me.fixLimitOrderChangesSupported != undefined) {
-                me.fLimitOrderChangesSupported = {};
-                me.fLimitOrderChangesSupported[me.fixLimitOrderChangesSupported] = "Limit Price Change";
-                company.companybrokers[0].limitPriceChange = me.fLimitOrderChangesSupported;
+            if (this.isNewAdvisorRole()) {
+                if (me.fixLimitOrderChangesSupported != undefined) {
+                    me.fLimitOrderChangesSupported = {} as any;
+                    me.fLimitOrderChangesSupported[me.fixLimitOrderChangesSupported] = "Limit Price Change";
+                    company.companybrokers[0].limitPriceChange = me.fLimitOrderChangesSupported;
+                }
             }
             var updatePromise = me.companyGatewaySvc.updateCompany(company);
             return updatePromise;
@@ -284,6 +286,10 @@
                         broker[attributeToChange] = false;
                     }
                 });
+        };
+
+        this.isNewAdvisorRole = function () {
+            return _isNewAdvisorRole;
         };
 
         function clearOptions() {
