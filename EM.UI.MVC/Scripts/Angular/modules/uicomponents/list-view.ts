@@ -1,11 +1,11 @@
 ﻿class ListViewDirectiveController {
-  
+
   //#region Inputs
   options: any;
   selectedrows: any;
   selectionRowHeaderWidth?: number;
-  enableRowSelection?: boolean ;
-  enableSelectAll?: boolean 
+  enableRowSelection?: boolean;
+  enableSelectAll?: boolean
   selectedRows: any[];
   higherFixedHeight?: any;
   saveChanges: Function;
@@ -14,13 +14,14 @@
   useExtraLargeHeight?: number;
   filteredRows?: any;
   dirFunctionExporter: any
+  validationFailed: Function;
   //#endregion
 
   gridOptions: any;
   grid: any;
 
   get filterSelected() {
-    return (term, value, row, column) =>term == value;
+    return (term, value, row, column) => term == value;
   }
 
   get checkStart() {
@@ -35,23 +36,23 @@
       }
       return true;
     }
-}
-
-get checkEnd() {
-  return (term, value, row, column) => {
-  term = term.replace(/\\/g, "");
-    var now = moment(value);
-    if (!value) {
-      return false;
-    }
-    if (term) {
-      if (moment(term).isBefore(now, 'day')) return false;;
-    }
-    return true;
   }
-}
 
-  constructor(private $scope, private uiGridConstants, ) {
+  get checkEnd() {
+    return (term, value, row, column) => {
+      term = term.replace(/\\/g, "");
+      var now = moment(value);
+      if (!value) {
+        return false;
+      }
+      if (term) {
+        if (moment(term).isBefore(now, 'day')) return false;;
+      }
+      return true;
+    }
+  }
+
+  constructor(private $scope, private uiGridConstants,) {
     this.init();
   }
 
@@ -81,8 +82,6 @@ get checkEnd() {
     this.gridOptions.rowHeight = 40;
     this.gridOptions.enableFiltering = false;
 
-    this.$scope.onClick = (row) => this.onClick1(row);
-
     // setting up grid api
     this.gridOptions.onRegisterApi = gridApi => this.onRegisterApi(gridApi);
 
@@ -94,7 +93,7 @@ get checkEnd() {
     this.initTemplates();
 
     // wire up the link to the detail page
-    this.$scope.onClick = (row, $event) => this.onClick2(row, $event); 
+    this.$scope.onClick = (row, $event) => this.onClick(row, $event);
   }
 
   initTemplates() {
@@ -160,23 +159,13 @@ get checkEnd() {
                 type="text" ng-model="col.filters[1].term"/>
             </div>
           `,
-          columnDef.filters = [{ condition: this.checkStart }, { condition: this.checkEnd }];
+            columnDef.filters = [{ condition: this.checkStart }, { condition: this.checkEnd }];
         }
       }
     });
   }
 
-  onClick1(row) {
-    if (angular.isDefined(this.onClickFunc)) {
-      const pathArray = window.location.pathname.split('/');
-      pathArray.pop();
-      const grantType = pathArray.pop();
-      row.entity.grantType = grantType;
-      this.onClickFunc()(row.entity);
-    }
-  }
-
-  onClick2(row, $event) {
+  onClick(row, $event) {
     if (angular.isDefined(this.onClickFunc)) {
       this.onClickFunc()(row.entity);
     }
@@ -198,13 +187,19 @@ get checkEnd() {
       (rowEntity, colDef, newValue, oldValue) => this.saveChanges
         ? this.saveChanges(rowEntity, oldValue, colDef)
         : null
-      );
+    );
 
     this.$scope.gridApi.core.on.rowsRendered(this.$scope, () => this.onRowsRendered());
 
     this.$scope.gridApi.core.on.filterChanged(this.$scope, () => {
       if (angular.isDefined(this.onfilterchangedfunc)) {
         this.onfilterchangedfunc();
+      }
+    });
+
+    this.$scope.gridApi.validate.on.validationFailed(this.$scope, (rowEntity, colDef, newValue, oldValue) => {
+      if (angular.isDefined(this.validationFailed)) {
+        this.validationFailed(rowEntity, colDef, newValue, oldValue);
       }
     });
 
@@ -284,7 +279,8 @@ get checkEnd() {
         onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
         useExtraLargeHeight: '=?useextralargeheight', // optional, extra large height, which is greater than higherFixedHeight. This is a workaround since class="{{expression}}" binding is not working
         filteredRows: '=?filteredrows', //optional, used to pass back the filtered rows number
-        dirFunctionExporter: '=?dirfunctionexporter'
+        dirFunctionExporter: '=?dirfunctionexporter',
+        validationFailed: '&?validationfailed'
       },
       controller: ['$scope', 'uiGridConstants', ListViewDirectiveController],
       controllerAs: 'vm',
