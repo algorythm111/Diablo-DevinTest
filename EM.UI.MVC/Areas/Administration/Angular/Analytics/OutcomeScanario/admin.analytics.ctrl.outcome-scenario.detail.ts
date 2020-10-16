@@ -10,16 +10,16 @@
     { adjustmentName: 'Escrow Agent Fee\'s', adjustmentAmount: 0 },
     { adjustmentName: 'Payment Agent Fee\'s', adjustmentAmount: 0 },
     { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
-  ]
+  ];
 
   const BAMLColors = {
     blue: '#012169',
     red: '#e31837'
-  }
+  };
   const CertentColors = {
     primary: '#e34700',
     red: '#FEB0AE'
-  }
+  };
   //#endregion
 
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
@@ -29,7 +29,7 @@
     outcomeScenario: OutcomeScenario;
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
-    spinnerStatus = { active: false }
+    spinnerStatus = { active: false };
     outcomeScenarioForm: IFormController;
     scenarioAdjustmentsForm: IFormController;
 
@@ -115,7 +115,7 @@
         }
       ],
       data: [] as ScenarioAdjustment[]
-    }
+    };
     isNew = false;
     //#endregion
 
@@ -429,7 +429,7 @@
         controllerAs: 'ctrl',
         backdrop: 'static',
         keyboard: false,
-        size: 'small',
+        size: 'sm',
         resolve: {...resolve}
       })
     }
