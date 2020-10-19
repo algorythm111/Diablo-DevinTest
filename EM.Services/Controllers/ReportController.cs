@@ -503,7 +503,7 @@ namespace EM.Services.Controllers
             var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
                 filterGraph.ReportCode);
 
-            var customReportCode = _reportRepository.GenerateCustomReportCode(report.ReportCode);
+            var customReportCode = _reportRepository.GenerateCapAnalyticsReportCode(report.ReportCode);
 
             var customReport = new CustomInteractiveReport {
                 ReportTitle = report.Name,
