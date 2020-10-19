@@ -2,6 +2,12 @@ namespace admin.analytics {
 
     export class AnalyticsGatewayService {
 
+        static readonly $inject = [
+            '$resource',
+            'gatewaySvc',
+            '$q'
+        ];
+
         constructor(
             private $resource: ng.resource.IResourceService,
             private gatewaySvc,
@@ -72,18 +78,14 @@ namespace admin.analytics {
             const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
             const deferredValue = this.$q.defer();
             const actualPromise = participantListResource.query().$promise;
-            actualPromise.then(function (result) {
-                deferredValue.resolve(result); // not using .data as we want the metadata
-            });
+            actualPromise.then(result => deferredValue.resolve(result));
             return deferredValue.promise;
         }
         // #endregion
     }
     (function () {
-        angular.module("admin.analytics")
-            .service("analyticsGatewaySvc", AnalyticsGatewayService);
-
-        AnalyticsGatewayService.$inject = ["$resource", "gatewaySvc", "$q"];
+        angular.module('admin.analytics')
+            .service('analyticsGatewaySvc', AnalyticsGatewayService);
 
     })();
 }

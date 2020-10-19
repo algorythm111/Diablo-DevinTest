@@ -3,17 +3,29 @@
   export class AdminAnalyticsValidationService {
 
     public validationContext = {
-      isValidAllocationTab: true,
-      persistTabErrors: false
+      isValidPptsTab: false,
+      persistTabErrors: false,
+      carveOutAllocationDetailsFormValid: false,
+      carveOutAllocationConfirmationFormValid: false
     }
 
-    public newCarveOutAllocationDetailsForm: IFormController;
-    public carveOutAllocationConfirmationForm: IFormController;
+    private get participants() {
+      return this.analyticsSvc.preselectedParticipants.rows || [];
+    }
 
-    static readonly $inject = ['analyticsGatewaySvc', 'gatewaySvc', '$q', '$localStorage', 'roleEnum', '$state'];
+    static readonly $inject = [
+      'analyticsGatewaySvc',
+      'analyticsSvc',
+      'gatewaySvc',
+      '$q',
+      '$localStorage',
+      'roleEnum',
+      '$state'
+    ];
 
     constructor(
       private analyticsGatewaySvc: AnalyticsGatewayService,
+      private analyticsSvc: AdminAnalyticsService,
       private gatewaySvc,
       private $q: ng.IQService,
       private $localStorage: LocalStorageService,
@@ -22,6 +34,17 @@
     ) { }
 
     //#region Methods: Public
+    updateIsValidPptsTab() {
+      this.validationContext.isValidPptsTab = this.participants.length > 0;
+    }
+
+    updateCarveOutAllocationDetailsFormValid(valid) {
+      this.validationContext.carveOutAllocationDetailsFormValid = valid;
+    }
+
+    updateCarveOutAllocationConfirmationFormValid(valid) {
+      this.validationContext.carveOutAllocationConfirmationFormValid = valid;
+    }
     //#endregion
 
     //#region Methods: Private

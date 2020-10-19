@@ -2,6 +2,7 @@
 
   class AdminAnalyticsParticipantSelectionController {
 
+    //#region Fields: Public
     pageName = 'Participant Selection';
     isLoaded = true;
     serverFilters: any;
@@ -54,106 +55,93 @@
       { field: 'equityHolderCompanyInfo.suspendAwardVestUponTerm', displayName: 'SUSPEND VESTING ON TERM', visible: false, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true, filter: { type: 'select' }, name: 'equityHolderCompanyInfo.suspendAwardVestUponTerm' },
       { field: 'equityHolderCompanyInfo.ownershipPercent', displayName: 'OWNERSHIP PERCENT', type: 'number', visible: false, name: 'equityHolderCompanyInfo.ownershipPercent' }
     ];
+    //#endregion
 
-    get storage() {
-      return this.$sessionStorage;
-    }
+    //#region Properties: Public
 
     get dataPager() {
       return this.getDataPager();
     }
 
     get dataTransformer() {
-      return data => this.transformData(data)
+      return data => this.transformData(data);
     }
 
     get analyticsService() {
       return this.analyticsSvc;
     }
+    //#endregion
 
     // Injection notation needed for proper minification
     public static $inject: string[] = [
-      '$localStorage',
-      '$sessionStorage',
       '$scope',
       '$state',
       '$stateParams',
       '$uibModal',
       '$window',
       'analyticsSvc',
+      'analyticsValidationService',
       'uiAlertsService',
       'validationService',
       '$timeout',
     ];
 
     constructor(
-      private $localStorage: LocalStorageService,
-      private $sessionStorage: WindowSessionStorage,
       private $scope: ng.IScope,
       private $state: ng.ui.IState,
       private $stateParams: ng.ui.IStateService,
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $window: ng.IWindowService,
       private analyticsSvc: AdminAnalyticsService,
+      private analyticsValidationSvc: AdminAnalyticsValidationService,
       private uiAlertsService: IUiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
     ) {
       analyticsSvc.isInitialized.initialized = true;
       uiAlertsService.clearAlerts();
-      window.onbeforeprint = () => this.clearStorage();
-
+      this.setScopeWatcher();
     }
 
+    //#region Methods: Public
     getDataPager() {
-      return (pageSize, pageNum, theDate, filters, sort) => {
-        if (angular.isUndefined(theDate)) {
-          if (angular.isUndefined(this.asOfDate)) {
-            theDate = new Date();
-          } else {
-            theDate = this.asOfDate;
-          }
+      return (pageSize, pageNum, asOfDate, filters) => {
+        if (angular.isUndefined(asOfDate)) {
+          asOfDate = new Date();
         }
         if (!filters) {
           filters = {};
         }
         filters['status'] = ['A'];
 
-        var equityHolderIds = this.storage['participant_ids'];
-        if (equityHolderIds && equityHolderIds.length > 0) {
-          filters['id'] = equityHolderIds;
-        }
-        var promise = this.analyticsSvc.getParticipants(pageSize, pageNum, theDate, filters);
+        var promise = this.analyticsSvc.getParticipants(pageSize, pageNum, asOfDate, filters);
 
         return promise;
       };
     }
 
-    transformData(origData) {
-      const newData = [];
-      const equityHolderIds = this.storage['participant_ids'];
-      origData.forEach((item) => {
-        // modify data here
-        newData.push(item);
-        if (equityHolderIds) {
-          this.$timeout(() => {
-            equityHolderIds.forEach((equityHolderId) => {
-              if (item.id === equityHolderId) {
-                this.analyticsSvc.preselectedParticipants.rows.push(item);
-              }
-            });
-
-          });
-        }
+    transformData(data) {
+      const preselectedPpts = this.analyticsSvc.preselectedParticipants.rows.splice(0, this.analyticsSvc.preselectedParticipants.rows.length);
+      data.forEach(a => {
+        preselectedPpts.forEach(b => {
+          if (a.id === b.id) {
+            this.analyticsSvc.preselectedParticipants.rows.push(a);
+          }
+        })
       });
-
-      return newData;
+      return data;
     }
 
-    clearStorage() {
-      this.$sessionStorage['participant_ids'] = null;
-      // this.$sessionStorage.$apply();
+    //#endregion
+
+    //#region Methods: Private
+    private setScopeWatcher() {
+      this.$scope.$watch(
+        () => this.analyticsService.preselectedParticipants.rows,
+        () => this.analyticsValidationSvc.updateIsValidPptsTab()
+      )
     }
+    //#endregion
   }
 
   (function () {

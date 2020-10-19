@@ -1,4 +1,4 @@
-﻿<div class="card card-default" ng-form="ctrl.allocationDetailsForm">
+﻿<div class="card card-default" ng-form="carveOutAllocationDetailsForm">
     <treasure-overlay-spinner active="ctrl.isLoading">
 
         <div class="card-heading">
@@ -17,7 +17,7 @@
                             input-id="allocationDate"
                             input-name="allocationDate"
                             date-model="ctrl.analyticsService.carveOutAllocation.allocationDate"
-                            is-required="true"">
+                            is-required="true">
                         </date-picker-input>
                     </div>
                 </div>
@@ -54,6 +54,8 @@
                             element-modifier="inputValModifier"
                             ng-model="ctrl.analyticsService.carveOutAllocation.percentAllocated"
                             class="form-control input-sm"
+                            ng-blur="ctrl.formatPercentAllocated()"
+                            ng-disabled="ctrl.percentAllocatedDisabled"
                             required />
                     </div>
                 </div>
@@ -72,8 +74,7 @@
                             type="text"
                             element-modifier="inputValModifier"
                             ng-model="ctrl.analyticsService.carveOutAllocation.comment"
-                            class="form-control input-sm"
-                            required />
+                            class="form-control input-sm" />
                     </div>
 
                 </div>

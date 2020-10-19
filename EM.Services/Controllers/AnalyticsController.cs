@@ -271,7 +271,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
         public HttpResponseMessage HasCarveOutManagement()
         {
-            var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId, UserId);
+            var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId);
             var dto = new HasManagmentCarveOutDTO(hasCarveOutManagement);
             var response = Request.CreateResponseMessage(dto);
             return response;

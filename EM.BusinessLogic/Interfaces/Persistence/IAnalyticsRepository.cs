@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ManagementCarveOut GetManagementCarveOut(int managementCarveOutId);
         List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
         
-        bool HasCarveOutManagement(int companyId, int userId);
+        bool HasCarveOutManagement(int companyId);
         IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId, int userId);
     }
 }

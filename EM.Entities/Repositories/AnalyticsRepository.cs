@@ -299,9 +299,10 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Cerve-Outs Allocation
-        public bool HasCarveOutManagement(int companyId, int userId)
+        public bool HasCarveOutManagement(int companyId)
         {
-            return true;
+            var hasCarveOut = context.EMS_CARVE_OUT.Any(x => x.COMPANYID == companyId);
+            return hasCarveOut;
         }
 
         public IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId, int userId)

@@ -25,15 +25,14 @@
                 <div class="col-sm-8">
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.isValidAllocationTab ||
-                            !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <li role="presentation" ng-class="headerCtrl.isValidParticipantSelectionTab ? '' : 'tab-title-error'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('ParticipantSelection') ? 'tab-title-active': ''">1. SELECT PARTICIPANT</a>
                         </li>
 
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.newCarveOutAllocationDetailsForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                        <li role="presentation" ng-class="headerCtrl.isValidAllocationDetailsTab ? '' : 'tab-title-error'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('AllocationDetails') ? 'tab-title-active': ''">2. ALLOCATION DETAILS</a>
                         </li>
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.carveOutAllocationConfirmationForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
+                        <li role="presentation" ng-class="headerCtrl.isValidAllocationConfirmTab ? '' : 'tab-title-erro'">
                             <a role="tab" ng-class="headerCtrl.currentState.includes('AllocationConfirmation') ? 'tab-title-active': ''">3. CONFIRM ALLOCATIONS</a>
                         </li>
                     </ul>
