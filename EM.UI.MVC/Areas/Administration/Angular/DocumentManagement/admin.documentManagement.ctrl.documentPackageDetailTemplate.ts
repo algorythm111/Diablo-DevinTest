@@ -117,9 +117,9 @@
 
                 uiAlertsService.clearAlerts();
 
-                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
+                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL");
 
-                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL") < 0) {
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
 
@@ -355,6 +355,9 @@
 
                 if (existingPackage === null) {
                     setActions(this.vm.actionList);
+                    if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                    }
                     this.vm.loading = false;
                 }
                 else {
@@ -368,6 +371,9 @@
                         .finally(() => {
                             this.actions.initiateExistingPackage();
                             this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution;
+                            if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                            }
                             setActions(this.vm.actionList);
                         });
                 }
