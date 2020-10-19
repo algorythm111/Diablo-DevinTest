@@ -37,6 +37,12 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT') > -1" ng-cloak>
                             <a href="#" role="tab" ui-sref="ManagementCarveOut" ui-sref-active="tab-title-active">Management Carve-Out</a>
                         </li>
+
+                        <li role="presentation"
+                            ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION') > -1 && headerCtrl.hasCarveOutManagement"
+                        ng-cloak>
+                            <a href="#" role="tab" ui-sref="CarveOutAllocation" ui-sref-active="tab-title-active">Carve-Out Allocation</a>
+                        </li>
                     </ul>
 
                 </div>

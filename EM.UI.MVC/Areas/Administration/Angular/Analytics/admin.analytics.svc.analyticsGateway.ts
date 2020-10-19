@@ -2,6 +2,12 @@ namespace admin.analytics {
 
     export class AnalyticsGatewayService {
 
+        static readonly $inject = [
+            '$resource',
+            'gatewaySvc',
+            '$q'
+        ];
+
         constructor(
             private $resource: ng.resource.IResourceService,
             private gatewaySvc,
@@ -55,13 +61,31 @@ namespace admin.analytics {
             var resource = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resource.delete().$promise;
         }
+
+        hasCarveOutManagement(): ng.IPromise<any> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/hasCarveOutManagement');
+            return resource.query().$promise;
+        }
         //#endregion
+
+        // #region  Carve-Out Allocation
+        getCarveOutAllocations() {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
+            return resource.query().$promise;
+        }
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            const parsedDate = asOfDate.toJSON().slice(0, 10);
+            const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
+            const deferredValue = this.$q.defer();
+            const actualPromise = participantListResource.query().$promise;
+            actualPromise.then(result => deferredValue.resolve(result));
+            return deferredValue.promise;
+        }
+        // #endregion
     }
     (function () {
-        angular.module("admin.analytics")
-            .service("analyticsGatewaySvc", AnalyticsGatewayService);
-
-        AnalyticsGatewayService.$inject = ["$resource", "gatewaySvc", "$q"];
+        angular.module('admin.analytics')
+            .service('analyticsGatewaySvc', AnalyticsGatewayService);
 
     })();
 }

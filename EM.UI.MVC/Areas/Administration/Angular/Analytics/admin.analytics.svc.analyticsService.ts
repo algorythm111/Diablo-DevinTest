@@ -5,6 +5,7 @@ namespace admin.analytics {
         isInitialized: { initialized: boolean } = {
             initialized: false
         }
+        isLoadingGrid = { active: true };
 
         availablePayoutBases = [
             { value: 'Enterprise Value', type: 'EnterpriseValue' },
@@ -16,6 +17,44 @@ namespace admin.analytics {
             { value: 'Fixed Rate (%)', type: 'FixedRate' },
             { value: 'Variable Amount ($)', type: 'VariableAmount' },
             { value: 'Variable Rates (%)', type: 'VariableRates' },
+        ];
+
+        carveOutAllocation: CarveOutAllocation;
+        newCarveOutAllocations: Array<{
+            isSelectedToCreate: boolean;
+            equityHolder: EquityHolder;
+            allocationDate: Date;
+            carveOut: IManagementCarveOut;
+            percentAllocated: number;
+            validationMessage?: string;
+        }>;
+
+        preselectedParticipants: {
+            rows: EquityHolder[]
+        } = {
+            rows: []
+        }
+
+        carveOutOptions: {carveOuts?: IManagementCarveOut[]} = {}
+
+        currentDisplayedRows: number;
+        totalAvailableRows: number;
+
+        get isValidNewCarveOutAllocation() {
+            return true;
+        }
+
+        get isLoading() {
+            return this.isInitialized.initialized
+        }
+
+        public static readonly $inject = [
+            'analyticsGatewaySvc',
+            'gatewaySvc',
+            '$q',
+            '$localStorage',
+            'roleEnum',
+            '$state'
         ];
 
         constructor(
@@ -79,14 +118,39 @@ namespace admin.analytics {
         }
         // #endregion
 
+        // #region  Carve-Out Allocation
+        validateAndCreateCarveOutAllocation() {}
+
+        getCarveOutAllocations() {
+            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            return promise;
+        }
+
+        initNewCarveOutAllocation() {
+            this.carveOutAllocation = {};
+        }
+
+        initCarveOutOptions(): ng.IPromise<void> {
+            if (this.carveOutOptions.carveOuts) {
+                return Promise.resolve();
+            }
+            return this.analyticsGatewaySvc.getCarveOuts()
+                .then((res: any) => {
+                    this.carveOutOptions.carveOuts = res.data;
+                });
+        }
+
+        // #endregion
     }
 
     (function () {
         angular.module('admin.analytics')
             .service('analyticsSvc', AdminAnalyticsService);
-
-        //Injection notation needed for proper minification
-        AdminAnalyticsService.$inject = ['analyticsGatewaySvc', 'gatewaySvc', '$q', '$localStorage', 'roleEnum', '$state'];
 
     })();
 }

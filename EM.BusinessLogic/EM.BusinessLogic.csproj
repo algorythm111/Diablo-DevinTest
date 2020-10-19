@@ -213,6 +213,7 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Analytics\CarveOutAllocation.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetail.cs" />

@@ -166,7 +166,6 @@
   (function () {
     angular.module('admin.analytics')
       .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
-
   })();
 
 }

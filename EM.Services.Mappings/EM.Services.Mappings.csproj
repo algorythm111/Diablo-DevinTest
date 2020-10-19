@@ -71,6 +71,7 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Analytics\FromCarveOutAllocationDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
@@ -393,6 +394,7 @@
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToCarveOutAllocationDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
