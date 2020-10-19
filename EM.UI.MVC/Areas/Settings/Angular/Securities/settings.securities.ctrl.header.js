@@ -3,7 +3,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["securitySvc", "$scope", "uiAlertsService", "$localStorage", "$state", "$window", "roleEnum"];
-    
+
     function ctrlFn(securitySvc, $scope, uiAlertsService, $localStorage, $state, $window, roleEnum) {
         var vm = this;
 

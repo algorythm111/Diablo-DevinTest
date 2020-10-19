@@ -299,4 +299,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
+
+# Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
