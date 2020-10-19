@@ -1950,7 +1950,7 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.general.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />
