@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
         private ILogger _logger;
 
         private ILogger Logger
-        { 
+        {
             get
             {
                 if (_logger == null)
@@ -95,8 +95,7 @@ namespace EM.Entities.Repositories
 
             if (!capTableAnalyticsFeature)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.ANALYTICS");
-                paths.Remove(itemToRemove);
+                paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS");
             }
 
             return paths;
@@ -119,11 +118,11 @@ namespace EM.Entities.Repositories
         {
             var today = DateTime.Now;
             var entities = (from hm in context.EMS_HOMEPAGE_MESSAGES
-                            where hm.FIRSTDISPLAYDATE <= today 
+                            where hm.FIRSTDISPLAYDATE <= today
                             && today <= hm.LASTDISPLAYDATE
                             && hm.ROLEID == roleId
                             && (hm.WIDGET != "LGY" && hm.WIDGET != null)
-                            orderby hm.FIRSTDISPLAYDATE ascending 
+                            orderby hm.FIRSTDISPLAYDATE ascending
                             select new
                             {
                                 Id = hm.HOMEPAGEMSGID,
@@ -227,18 +226,18 @@ namespace EM.Entities.Repositories
         {
             var today = DateTime.Now;
             var entities = (from hm in context.EMS_HOMEPAGE_MESSAGES
-                join rl in context.BS__EMS_ROLES on hm.ROLEID equals rl.ROLEID
-                select new
-                {
-                    Id = hm.HOMEPAGEMSGID,
-                    Role = hm.ROLEID,
-                    RoleName = rl.ROLENAME,
-                    FirstDisplayDate = hm.FIRSTDISPLAYDATE,
-                    LastDisplayDate = hm.LASTDISPLAYDATE,
-                    MessageTitle = hm.MESSAGETITLE,
-                    Message = hm.MESSAGE,
-                    Widget = hm.WIDGET
-                }).ToList();
+                            join rl in context.BS__EMS_ROLES on hm.ROLEID equals rl.ROLEID
+                            select new
+                            {
+                                Id = hm.HOMEPAGEMSGID,
+                                Role = hm.ROLEID,
+                                RoleName = rl.ROLENAME,
+                                FirstDisplayDate = hm.FIRSTDISPLAYDATE,
+                                LastDisplayDate = hm.LASTDISPLAYDATE,
+                                MessageTitle = hm.MESSAGETITLE,
+                                Message = hm.MESSAGE,
+                                Widget = hm.WIDGET
+                            }).ToList();
             var dashboardMessages = new List<DashboardMessage>();
             foreach (var item in entities)
             {
@@ -297,7 +296,7 @@ namespace EM.Entities.Repositories
             var today = DateTime.Now.Date;
             var enddate = today.AddDays(365);
             var OpBegin = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGBEGINDATE >= today && x.OFFERINGBEGINDATE <= enddate)
-                .Select(x=> new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.RESETDATE }).ToList();
+                .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGBEGINDATE, x.RESETDATE }).ToList();
             var dashboardMessages = new List<ESPPMilestone>();
             foreach (var item in OpBegin)
             {
@@ -311,8 +310,8 @@ namespace EM.Entities.Repositories
                 {
                     dashboardMessages.Add(dm);
                 }
-                
-            }           
+
+            }
             var OpEnd = context.ESPP_OFFERING_PERIODS.Where(x => x.COMPANYID == companyId && x.OFFERINGENDDATE >= today && x.OFFERINGENDDATE <= enddate)
                 .Select(x => new { x.OFFERINGPERIODID, x.OFFERINGPERIODNUM, x.OFFERINGENDDATE, x.RESETDATE }).ToList();
             foreach (var item in OpEnd)
@@ -328,15 +327,15 @@ namespace EM.Entities.Repositories
                     dashboardMessages.Add(dm);
                 }
             }
-            var PpBegin= context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PERIODBEGINDATE >= today && x.PERIODBEGINDATE <= enddate)
+            var PpBegin = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PERIODBEGINDATE >= today && x.PERIODBEGINDATE <= enddate)
             .Select(x => new { x.OFFERINGPERIODID, x.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM, x.PURCHASEPERIODID, x.PURCHASEPERIODNUM, x.PERIODBEGINDATE, x.RESETDATE }).ToList();
             foreach (var item in PpBegin)
             {
                 var dm = new ESPPMilestone();
                 dm.Category = "P";
-                dm.Name = "Begin date for OP " + item.OFFERINGPERIODNUM + ", PP " + item.PURCHASEPERIODNUM  ;
+                dm.Name = "Begin date for OP " + item.OFFERINGPERIODNUM + ", PP " + item.PURCHASEPERIODNUM;
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
-                dm.PPEPId = (int) item.PURCHASEPERIODID;
+                dm.PPEPId = (int)item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PERIODBEGINDATE;
                 if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
@@ -396,9 +395,9 @@ namespace EM.Entities.Repositories
             {
                 var dm = new ESPPMilestone();
                 dm.Category = "E";
-                dm.Name = "Enrollment Period End date for OP " + item.OFFERINGPERIODNUM ;
+                dm.Name = "Enrollment Period End date for OP " + item.OFFERINGPERIODNUM;
                 if (item.PURCHASEPERIODNUM != null)
-                    dm.Name = dm.Name+ ", PP " + item.PURCHASEPERIODNUM;
+                    dm.Name = dm.Name + ", PP " + item.PURCHASEPERIODNUM;
                 dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                 dm.PPEPId = (int)item.ENROLLMENTPERIODID;
                 dm.MilestoneDate = item.ENROLLMENTENDDATE;
@@ -418,8 +417,8 @@ namespace EM.Entities.Repositories
                     dm.Category = "P";
                     dm.Name = "Reminder to set PP begin date FMV for OP " + item.OFFERINGPERIODNUM + ", PP " +
                               item.PURCHASEPERIODNUM;
-                    dm.OfferingPeriodId = (int) item.OFFERINGPERIODID;
-                    dm.PPEPId = (int) item.PURCHASEPERIODID;
+                    dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
+                    dm.PPEPId = (int)item.PURCHASEPERIODID;
                     dm.MilestoneDate = item.PERIODBEGINDATE;
                     if (dm.MilestoneDate >= today && item.RESETDATE == null)
                     {
@@ -445,7 +444,7 @@ namespace EM.Entities.Repositories
                         dashboardMessages.Add(dm);
                     }
                 }
-                
+
             }
 
             var PpPurchaseFmv = context.ESPP_PURCHASE_PERIODS.Where(x => x.ESPP_OFFERING_PERIOD.COMPANYID == companyId && x.PURCHASEDATE >= today && x.PURCHASEDATE <= enddate)
@@ -456,8 +455,8 @@ namespace EM.Entities.Repositories
                 dm.Category = "P";
                 dm.Name = "Reminder to set purchase date FMV for OP " + item.OFFERINGPERIODNUM + ", PP " +
                             item.PURCHASEPERIODNUM;
-                dm.OfferingPeriodId = (int) item.OFFERINGPERIODID;
-                dm.PPEPId = (int) item.PURCHASEPERIODID;
+                dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
+                dm.PPEPId = (int)item.PURCHASEPERIODID;
                 dm.MilestoneDate = item.PURCHASEDATE;
                 if (dm.MilestoneDate >= today && item.RESETDATE == null)
                 {
@@ -492,7 +491,7 @@ namespace EM.Entities.Repositories
                     {
                         var dm = new ESPPMilestone();
                         dm.Category = "O";
-                        dm.Name = "Reminder to create enrollment period in OP " + nextOP.OFFERINGPERIODNUM +" to roll forward enrollments from OP " + item.OFFERINGPERIODNUM;
+                        dm.Name = "Reminder to create enrollment period in OP " + nextOP.OFFERINGPERIODNUM + " to roll forward enrollments from OP " + item.OFFERINGPERIODNUM;
                         dm.OfferingPeriodId = (int)item.OFFERINGPERIODID;
                         dm.PPEPId = null;
                         dm.MilestoneDate = item.OFFERINGENDDATE;
@@ -504,7 +503,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            return dashboardMessages.OrderBy(x=> x.MilestoneDate).ToList();
+            return dashboardMessages.OrderBy(x => x.MilestoneDate).ToList();
         }
 
         public byte[] DownloadImage(int imageType)
@@ -693,7 +692,7 @@ namespace EM.Entities.Repositories
             // heat up a temp table with a sproc. need to use a raw connection due to Oracle temp table handling.
             using (var conn = new OracleConnection(context.Database.Connection.ConnectionString))
             {
-             conn.Open();
+                conn.Open();
 
                 var p1 = new OracleParameter("in_companyid", OracleDbType.Decimal);
                 var p2 = new OracleParameter("in_query", OracleDbType.Varchar2);
@@ -701,14 +700,14 @@ namespace EM.Entities.Repositories
                 p2.Value = prefixText;
                 var parameters = new object[] { p1, p2 };
                 string cmdtext = "pkg_ems_navigation.sp_get_nav_search_results";
-                var cmd = new OracleCommand(cmdtext,conn) {CommandType = CommandType.StoredProcedure};
+                var cmd = new OracleCommand(cmdtext, conn) { CommandType = CommandType.StoredProcedure };
                 cmd.Parameters.AddRange(parameters);
                 cmd.ExecuteNonQuery();
 
                 // need to raw query since oracle temp tables don't have models
                 List<MenuSearchResult> results = new List<MenuSearchResult>();
                 cmdtext = "select n.pagecode, pageid, navigationtext from ems_temp_nav_search_results n";
-                cmd = new OracleCommand(cmdtext,conn);
+                cmd = new OracleCommand(cmdtext, conn);
                 var reader = cmd.ExecuteReader();
                 while (reader.Read())
                 {
@@ -758,7 +757,7 @@ namespace EM.Entities.Repositories
 
                 return results;
             }
-            
+
         }
 
         public string GetHomePageText(int roleId, string suid)
@@ -790,7 +789,7 @@ namespace EM.Entities.Repositories
 
         public IEnumerable<int> GetCustomCSSIds(string suid = "", int companyId = 0)
         {
-            var companyIds = context.EMS_COMPANY_FILES.Where(x => x.COMPANYID == companyId && x.CONTENTTYPE == "text/css").Select(x => (int) x.COMPANYID).Distinct();
+            var companyIds = context.EMS_COMPANY_FILES.Where(x => x.COMPANYID == companyId && x.CONTENTTYPE == "text/css").Select(x => (int)x.COMPANYID).Distinct();
             var channelPartnerIds =
                 context.BS__EMS_COMPANIES.Where(
                     x => x.COMPANYID == companyId && x.CHANNELPARTNERID.HasValue && x.CHANNELPARTNERID != 0)
@@ -839,7 +838,7 @@ namespace EM.Entities.Repositories
 
         public SiteSessionConfig GetSiteSessionConfiguration(Uri request, string suid = "")
         {
-            var config = new SiteSessionConfig(this,_userRepository,request,suid);
+            var config = new SiteSessionConfig(this, _userRepository, request, suid);
             var cssIds = GetCustomCSSIds(suid, config.CompanyId);
             var css = new List<string>();
             foreach (var item in cssIds)
@@ -874,6 +873,6 @@ namespace EM.Entities.Repositories
             return environmentFlag == "ON" && companyLevelFlag == "Y";
         }
 
-       
+
     }
 }

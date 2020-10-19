@@ -3,7 +3,7 @@
 
     //Injection notation needed for proper minification
     ctrlFn.$inject = ["securitySvc", "$scope", "uiAlertsService", "$localStorage", "$state", "$window", "roleEnum"];
-    
+
     function ctrlFn(securitySvc, $scope, uiAlertsService, $localStorage, $state, $window, roleEnum) {
         var vm = this;
 
@@ -62,6 +62,10 @@
             splits: function() {
                 return (!enableSeedCapitalView || !isSeedCapitalTypeSelected()) &&
                     isSplitsTabAllowed();
+            },
+            rights: function() {
+                return (!enableSeedCapitalView || !isSeedCapitalTypeSelected()) &&
+                    isPreferredStockTypeSelected() && isRightsTabAllowed();
             }
         };
 
@@ -243,6 +247,15 @@
             }
         }
 
+        function isPreferredStockTypeSelected() {
+            try {
+                return getCurrentSecurityType().toLowerCase().trim() === "preferred stock - nonconvertible" ||
+                    getCurrentSecurityType().toLowerCase().trim() === "preferred stock - convertible";
+            } catch (error) {
+                return false;
+            }
+        }
+
         function isGeneralTabAllowed() {
             return accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL") > 0;
         }
@@ -257,6 +270,10 @@
 
         function isSplitsTabAllowed() {
             return accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS") > 0;
+        }
+
+        function isRightsTabAllowed() {
+            return accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS") > 0;
         }
 
         function onCurrentStateNameChange(newValue, oldValue) {
