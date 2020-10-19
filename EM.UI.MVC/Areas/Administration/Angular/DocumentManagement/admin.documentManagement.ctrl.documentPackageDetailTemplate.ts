@@ -156,8 +156,8 @@
                 };
 
                 this.vm = {
-                    acceptedTypes: ["doc", "docx", "pdf", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["doc", "docx", "DOC", "DOCX"],
+                    acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTM" ,"HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
@@ -336,13 +336,13 @@
                     if (mergeTypesAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "doc, docx only are merge types."
+                            message: "doc, docx, html, htm only are merge types."
                         });
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addNewAlert({
                             type: "warning",
-                            message: "Some files were not accepted. Allowed file types: doc, docx, pdf files."
+                            message: "Some files were not accepted. Allowed file types: doc, docx, html, htm, pdf files."
                         });
                     }
                     $scope.$apply();
