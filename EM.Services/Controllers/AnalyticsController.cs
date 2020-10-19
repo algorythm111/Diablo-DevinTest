@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Analytics;
 using EM.Entities.Results;
@@ -22,6 +23,7 @@ namespace EM.Services.Controllers
     public class AnalyticsController : BaseController
     {
         private readonly IAnalyticsRepository analyticsRepository;
+        private readonly IAnalyticsValidationRepository validationRepo;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
 
@@ -38,9 +40,11 @@ namespace EM.Services.Controllers
         /// Default controller with dependency injection
         /// </summary>
         /// <param name="analyticsRepository"></param>
-        public AnalyticsController(IAnalyticsRepository analyticsRepository)
+        /// <param name="validationRepo"></param>
+        public AnalyticsController(IAnalyticsRepository analyticsRepository, IAnalyticsValidationRepository validationRepo)
         {
             this.analyticsRepository = analyticsRepository;
+            this.validationRepo = validationRepo;
         }
 
         #region Outcome Scenario
@@ -149,7 +153,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete the Outcome Scenario
         /// </summary>
-        /// <param name="scenarioId">Carve-Out Id</param>
+        /// <param name="scenarioIds">Carve-Out Id</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -216,7 +220,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<ManagementCarveOut>(model);
             try
             {
-                var result = bo.Save(analyticsRepository, SessionVars.CompanyID, SessionVars.UserID);
+                var result = bo.Save(analyticsRepository, validationRepo, SessionVars.CompanyID, SessionVars.UserID);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
