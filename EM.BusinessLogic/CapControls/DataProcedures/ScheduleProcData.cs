@@ -1,0 +1,114 @@
+﻿using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
+using EM.BusinessLogic.CapControls.ClientData;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web;
+using EM.BusinessLogic.CapControls.Enum;
+
+namespace EM.BusinessLogic.CapControls.DataProcedures
+{
+	public class ScheduleProcData : DataProceduresBase
+	{
+		public ScheduleProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
+		public ScheduleProcData(int clientId, AllClientData clientData, int capTableVersionId) : base(clientId, clientData, capTableVersionId) { }
+		public List<ScheduleInfo> spGetSchedule(int? securitySeriesId = null)
+		{
+			ClientData.PullData(ProcedureNames.spGetSchedule);
+
+			var data = ClientData.ScheduleData
+				.Where(s => s.IsPublic)
+				.Join(
+					ClientData.vSecuritySeriesScheduleWithProposedData
+						.Where(sss => securitySeriesId == null || sss.SecuritySeriesID == securitySeriesId),
+					s => s.ScheduleID,
+					sss => sss.ScheduleID,
+					(s, sss) => new ScheduleInfo()
+					{
+						ScheduleID = s.ScheduleID,
+						ScheduleTypeID = s.ScheduleTypeID,
+						ScheduleDesc = s.ScheduleDesc,
+						IsPublic = s.IsPublic,
+						UsedScheduleWizard = s.UsedScheduleWizard,
+						IsAssigned =
+							ClientData.SeriesIssueScheduleData
+								.Join(
+									ClientData.SeriesIssueData,
+									sis => sis.IssueID,
+									ss => ss.IssueID,
+									(sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
+								.Any(sq => sq.SecuritySeriesID == sss.SecuritySeriesID && sq.ScheduleID == sss.ScheduleID),
+
+						IsAssignedGrants = ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
+					})
+				.ToList();
+			return data;
+		}
+		public List<ScheduleDetail> spGetScheduleDetail(int? scheduleId = null, Guid? scheduleGuid = null)
+		{
+			ClientData.PullData(ProcedureNames.spGetScheduleDetail);
+
+			var data = ClientData.ScheduleData
+				.Where(s => (scheduleId == null || s.ScheduleID == scheduleId) && (scheduleGuid == null || s.ScheduleGUID == scheduleGuid))
+				.Join(
+					ClientData.SecuritySeriesScheduleData,
+					s => s.ScheduleID,
+					sss => sss.ScheduleID,
+					(s, sss) => new ScheduleDetail()
+					{
+						ScheduleID = s.ScheduleID,
+						ScheduleGUID = s.ScheduleGUID,
+						ScheduleTypeID = s.ScheduleTypeID,
+						ScheduleDesc = s.ScheduleDesc,
+						IsPublic = s.IsPublic,
+						UsedScheduleWizard = s.UsedScheduleWizard,
+						IsAssigned = ClientData.SeriesIssueScheduleData
+							.Join(ClientData.SeriesIssueData,
+								sis => sis.IssueID, ss => ss.IssueID, (sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
+							.Any(sq => sq.SecuritySeriesID == sss.SecuritySeriesID && sq.ScheduleID == sss.ScheduleID),
+						IsAssignedGrants = ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
+					})
+				.ToList();
+
+			return data;
+		}
+	}
+
+	public class ScheduleDetail
+	{
+		public int ScheduleID { get; set; } // 0
+		public Guid ScheduleGUID { get; set; }  // 1
+		public byte ScheduleTypeID { get; set; }    // 2
+		public string ScheduleDesc { get; set; }    // 3
+		public bool IsPublic { get; set; }  // 4
+		public bool UsedScheduleWizard { get; set; }    // 5
+		public bool IsAssigned { get; set; }    // 6
+		public bool IsAssignedGrants { get; set; }  // 7
+		public override string ToString()
+		{
+			//	Build format string
+			string format = Utility.BuildFormatString(8);
+			return string.Format(format,
+				ScheduleID, ScheduleGUID, ScheduleTypeID, ScheduleDesc, IsPublic, UsedScheduleWizard, IsAssigned, IsAssignedGrants);
+		}
+	}
+
+	public class ScheduleInfo
+	{
+		public int ScheduleID { get; set; } // 0
+		public byte ScheduleTypeID { get; set; }    // 1
+		public string ScheduleDesc { get; set; }    // 2
+		public bool IsPublic { get; set; }  // 3
+		public bool UsedScheduleWizard { get; set; }    // 4
+		public bool IsAssigned { get; set; }    // 5
+		public bool IsAssignedGrants { get; set; }  // 6
+		public override string ToString()
+		{
+			//	Build format string
+			string format = Utility.BuildFormatString(7);
+			return string.Format(format,
+				ScheduleID, ScheduleTypeID, ScheduleDesc, IsPublic, UsedScheduleWizard, IsAssigned, IsAssignedGrants);
+		}
+
+	}
+}
