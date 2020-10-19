@@ -23,7 +23,7 @@ declare namespace admin.analytics {
         createDate: Date,
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        amount: number,
+        rateOrAmount: number,
         details: Array<ICarveOutValueDetail>,
     }
 
@@ -51,5 +51,25 @@ declare namespace admin.analytics {
     const enum PayoutBasis {
         EnterpriseValue = "Enterprise Value",
         DistributableEquity = "Distributable Equity"
+    }
+
+    export interface CarveOutAllocation {
+        allocationId?: number;
+        companyId?: number;
+        carveOutId?: number;
+        carveOutName?: string;
+        allocation?: number;
+        allocationDate?: Date;
+        allocationName?: string;
+        equityHolderId?: string;
+        relationShip?: string;
+        percentAllocated?: number;
+        comment?: string;
+        createdByUserId?: number;
+        createdByUser?: string;
+        createDateTime?: Date;
+        lastModeUserId?: number;
+        lastModeUser?: string;
+        lastModDateTime?: Date;
     }
 }

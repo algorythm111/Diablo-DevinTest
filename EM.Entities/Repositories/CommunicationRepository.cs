@@ -457,7 +457,7 @@ namespace EM.Entities.Repositories
             var p1 = new OracleParameter("InCompanyID", companyId);
             var p2 = new OracleParameter("InAwardType", grantType);
             var p3 = new OracleParameter("InGrantID", grantId);
-            var p4 = returnType == "HTML" ? new OracleParameter("InDocumentType", "H") : new OracleParameter("InDocumentType", "T");
+            var p4 = (returnType == "HTML" || returnType == "HTM") ? new OracleParameter("InDocumentType", "H") : new OracleParameter("InDocumentType", "T");
             var parameters = new object[] {p1, p2, p3, p4};
 
             // call proc to generate the Name-Value Pair (NVP) list of sql columns with corresponding data 

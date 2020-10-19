@@ -35,12 +35,12 @@
         public refreshAfterDelDirFn: Function;
 
         public static $inject: string[] = [
-            "$confirm",
-            "$q",
-            "$scope",
-            "$state",
-            "analyticsSvc",
-            "uiAlertsService",
+            '$confirm',
+            '$q',
+            '$scope',
+            '$state',
+            'analyticsSvc',
+            'uiAlertsService',
         ];
 
         constructor(
@@ -67,11 +67,13 @@
         }
 
         public transformData(data: IManagementCarveOut[]) {
-            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
+            return data.map(x => {
+                return { ...x, isCheckboxRemoved: x.totalAllocated > 0 };
+            });
         }
 
         public createCarveOut(): void {
-            window.location.href = "/em/Administration/Analytics/CarveOut#/NewCarveOut";
+            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
         }
 
         public deleteCarveOut(): void {

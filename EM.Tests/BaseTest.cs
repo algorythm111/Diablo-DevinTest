@@ -151,6 +151,7 @@ namespace EM.Tests
         public IEquityHolderGroupRepository EquityHolderGroupRepository => _scope.ServiceProvider.GetService<IEquityHolderGroupRepository>();
         public IEquityHolderQueryFactory EquityHolderQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderQueryFactory>();
         public IAnalyticsRepository AnalyticsRepository => _scope.ServiceProvider.GetService<IAnalyticsRepository>();
+        public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -303,6 +304,7 @@ namespace EM.Tests
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 

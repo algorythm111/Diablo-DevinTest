@@ -32,7 +32,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Outcome Scenario
-        public IEnumerable<OutcomeScenario> GetOutcomeScenarioList(int companyId)
+        public IList<OutcomeScenario> GetOutcomeScenarioList(int companyId)
         {
             var query = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
                 .Include(x => x.CREATEDBYUSER)
@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
                     CreateDate = entity.CREATEDATETIME,
                     CreatedBy = entity.BS__EMS_USER?.LOGINID,
                     Id = entity.CARVEOUTID.ToInt(),
-                    Amount = entity.RATEORAMOUNT,
+                    RateOrAmount = entity.RATEORAMOUNT,
                     IssueDate = entity.ISSUEDATE,
                     Details = entity.EMS_CARVE_OUT_VALUE_DETAIL.Select(x => new ManagementCarveOutDetail
                     {
@@ -239,7 +239,7 @@ namespace EM.Entities.Repositories
             entity.CREATEDBYUSERID = userId;
             entity.ISSUEDATE = model.IssueDate;
             entity.LASTMODDATETIME = DateTime.Now;
-            entity.RATEORAMOUNT = model.Amount;
+            entity.RATEORAMOUNT = model.RateOrAmount;
             entity.LASTMODUSERID = userId;
 
             var details = model.Details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
@@ -296,6 +296,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        #endregion
+
+        #region Cerve-Outs Allocation
+        public bool HasCarveOutManagement(int companyId)
+        {
+            var hasCarveOut = context.EMS_CARVE_OUT.Any(x => x.COMPANYID == companyId);
+            return hasCarveOut;
+        }
+
+        public IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId, int userId)
+        {
+            System.Threading.Thread.Sleep(800);
+            return new List<CarveOutAllocation>()
+            {
+                new CarveOutAllocation()
+                {
+                    Allocation = 20,
+                    AllocationDate = new DateTime(2021,5,12),
+                    AllocationId = 1,
+                    AllocationName = "Test Allocation Name",
+                    CarveOutName = "CarveOutName",
+                    CarveOutId = 1,
+                    Comment = "Comment",
+                    CompanyId = 1,
+                    CreateDateTime = DateTime.Now,
+                    CreatedByUser = "CreatedByUser",
+                    CreatedByUserId = 1,
+                    LastModDateTime = DateTime.Now,
+                    LastModUser = "LastModUser",
+                    LastModUserId = 2,
+                    EquityHolderId = "EquityHolderId",
+                    RelationShip = "Non-Employee",
+                    PercentAllocated = 50.5m
+                }
+            };
+        }
         #endregion
 
         #region Methods: Private

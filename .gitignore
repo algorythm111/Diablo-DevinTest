@@ -221,6 +221,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/help_espp/*
 /EM.UI.MVC/help_sec16/*
 
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyService.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js
@@ -298,3 +299,6 @@ serilog.local.json
 /EM.UI.MVC/Areas/Administration/Angular/Analytics/**/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
+
+# Settings - Securities 
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js

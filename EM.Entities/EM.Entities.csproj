@@ -1106,6 +1106,7 @@
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Sequence.cs" />

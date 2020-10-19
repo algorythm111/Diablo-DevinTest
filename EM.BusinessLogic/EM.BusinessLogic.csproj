@@ -156,6 +156,7 @@
       <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Runtime.Caching" />
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.7.1\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
@@ -213,6 +214,7 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Analytics\CarveOutAllocation.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetail.cs" />
@@ -290,6 +292,7 @@
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
@@ -297,13 +300,60 @@
     <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
-    <Compile Include="CapControls\Adjustment.cs" />
-    <Compile Include="CapControls\Adjustments.cs" />
-    <Compile Include="CapControls\BreakpointReport.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Adjustment.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Adjustments.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\WICalc.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLog.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogData.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogDetail.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogHelper.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakpointReport.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
+    <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
+    <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
+    <Compile Include="CapControls\Common\Seniority.cs" />
+    <Compile Include="CapControls\DataProcedures\CalcProcedures.cs" />
+    <Compile Include="CapControls\Common\CapControlState.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
+    <Compile Include="CapControls\Common\Services\CapTablesSeriesBase.cs" />
     <Compile Include="CapControls\CapTableUtility.cs" />
-    <Compile Include="CapControls\CarveoutRange.cs" />
-    <Compile Include="CapControls\DebtDetail.cs" />
+    <Compile Include="CapControls\Common\CarveoutRange.cs" />
+    <Compile Include="CapControls\Common\ClientApplicationService.cs" />
+    <Compile Include="CapControls\Common\ClientBillingInformation.cs" />
+    <Compile Include="CapControls\Common\Currency\ClientCurrency.cs" />
+    <Compile Include="CapControls\Common\ClientInformation.cs" />
+    <Compile Include="CapControls\Common\ClientService.cs" />
+    <Compile Include="CapControls\Common\ClientSettings.cs" />
+    <Compile Include="CapControls\Common\ClientUser.cs" />
+    <Compile Include="CapControls\DataProcedures\DataProceduresBase.cs" />
+    <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
+    <Compile Include="CapControls\DataAccess\DataAccess.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureMap.Designer.cs" />
+    <Compile Include="CapControls\Schedules\ScheduleRow.cs" />
+    <Compile Include="CapControls\Common\Debt.cs" />
+    <Compile Include="CapControls\Common\Debts.cs" />
+    <Compile Include="CapControls\Common\DebtSchedule.cs" />
+    <Compile Include="CapControls\Enum\DebtDaysYears.cs" />
+    <Compile Include="CapControls\Enum\DebtDivType.cs" />
+    <Compile Include="CapControls\Enum\DebtFrequency.cs" />
+    <Compile Include="CapControls\Enum\DividendPaymentTypes.cs" />
+    <Compile Include="CapControls\Enum\DividendPaysInStockTypes.cs" />
+    <Compile Include="CapControls\Enum\DividendPaysInType.cs" />
+    <Compile Include="CapControls\Enum\ExpireTypes.cs" />
+    <Compile Include="CapControls\Enum\Frequency.cs" />
+    <Compile Include="CapControls\Enum\LegalTypes.cs" />
+    <Compile Include="CapControls\Enum\OptionGrantType.cs" />
+    <Compile Include="CapControls\Enum\SARsExerciseTypes.cs" />
+    <Compile Include="CapControls\Enum\SARsExpireTypes.cs" />
+    <Compile Include="CapControls\Enum\ScheduleType.cs" />
+    <Compile Include="CapControls\Enum\TransactionTypes.cs" />
+    <Compile Include="CapControls\Common\EventLogs.cs" />
+    <Compile Include="CapControls\Extentions\DataExtensions.cs" />
+    <Compile Include="CapControls\Extentions\SystemExtensions.cs" />
+    <Compile Include="CapControls\DataProcedures\TableClasses.cs" />
+    <Compile Include="CapControls\Common\DebtDetail.cs" />
     <Compile Include="CapControls\DownloadDataResult.cs" />
     <Compile Include="CapControls\DownloadDataResultExtensions.cs" />
     <Compile Include="CapControls\Enum\AdjustmentTypes.cs" />
@@ -313,21 +363,46 @@
     <Compile Include="CapControls\Enum\CarveoutVariesType.cs" />
     <Compile Include="CapControls\Enum\DebtCalcType.cs" />
     <Compile Include="CapControls\Enum\DebtPaymentType.cs" />
+    <Compile Include="CapControls\Enum\ExerciseConvertType.cs" />
     <Compile Include="CapControls\Enum\ExerciseTypes.cs" />
     <Compile Include="CapControls\Enum\OptDecision.cs" />
-    <Compile Include="CapControls\Outcome.cs" />
+    <Compile Include="CapControls\Enum\ProcedureNames.cs" />
+    <Compile Include="CapControls\Enum\ReportMode.cs" />
+    <Compile Include="CapControls\Enum\SecurityMacTypes.cs" />
+    <Compile Include="CapControls\Enum\SeriesIssueStatus.cs" />
+    <Compile Include="CapControls\Enum\TableNames.cs" />
+    <Compile Include="CapControls\Extentions\JoinExtensions.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapEnumHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapWebHelper.cs" />
+    <Compile Include="CapControls\Common\Reports\ReportHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\SerlializerHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\StepTimer.cs" />
+    <Compile Include="CapControls\Common\Interfaces\ICapReportParams.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\InvestorInformation.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\IssueOwner.cs" />
+    <Compile Include="CapControls\DataProcedures\LegalDetailsProcData.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Outcome.cs" />
     <Compile Include="CapControls\Enum\SecurityIssueTypes.cs" />
-    <Compile Include="CapControls\Exercise.cs" />
-    <Compile Include="CapControls\Exercises.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Exercise.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Exercises.cs" />
     <Compile Include="CapControls\ITransferDataResult.cs" />
-    <Compile Include="CapControls\OutcomeAnalysisReturn.cs" />
-    <Compile Include="CapControls\OutcomeAnalysisSelection.cs" />
-    <Compile Include="CapControls\Outcomes.cs" />
-    <Compile Include="CapControls\OutcomeScenarioCarveOut.cs" />
-    <Compile Include="CapControls\OutcomeScenario.cs" />
-    <Compile Include="CapControls\OutcomeScenarioID.cs" />
-    <Compile Include="CapControls\ProposedSeries.cs" />
-    <Compile Include="CapControls\SecuritySeriesOverride.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisReturn.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisSelection.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Outcomes.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioCarveOut.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenario.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioID.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureDependency.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\ProcReturnTablesandTypes.cs" />
+    <Compile Include="CapControls\Common\ProposedSeries.cs" />
+    <Compile Include="CapControls\Schedules\Schedule.cs" />
+    <Compile Include="CapControls\Schedules\ScheduleList.cs" />
+    <Compile Include="CapControls\DataProcedures\ScheduleProcData.cs" />
+    <Compile Include="CapControls\Common\SecuritySeriesInformation.cs" />
+    <Compile Include="CapControls\Common\SecuritySeriesOverride.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\SeriesLeadInvestorMapping.cs" />
+    <Compile Include="CapControls\DataProcedures\SeriesProcData.cs" />
     <Compile Include="CapControls\SharesNotSent.cs" />
     <Compile Include="CapControls\InboundLogistics.cs" />
     <Compile Include="CapControls\CommonOwnershipData.cs" />
@@ -339,13 +414,16 @@
     <Compile Include="CapControls\PreferredConvertibleSeriesData.cs" />
     <Compile Include="CapControls\PreferredNonConvertibleSeriesData.cs" />
     <Compile Include="CapControls\PreferredOwnershipData.cs" />
+    <Compile Include="CapControls\Common\SiteExceptionDetail.cs" />
     <Compile Include="CapControls\TransferDataResult.cs" />
     <Compile Include="CapControls\TransferDataResultExtensions.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Utility.cs" />
     <Compile Include="CapControls\VestingScheduleObjectData.cs" />
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
-    <Compile Include="CapControls\WaterfallAnalysis.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\WaterfallAnalysis.cs" />
+    <Compile Include="CapControls\DataProcedures\WfaProcData.cs" />
     <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
@@ -536,6 +614,7 @@
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
+    <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
@@ -1468,8 +1547,8 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
-    <None Include="CapControls\outcomeanalysisreturn.json" />
-    <None Include="CapControls\waterfallanalysis.json" />
+    <None Include="CapControls\OutcomeAnalysis\outcomeanalysisreturn.json" />
+    <None Include="CapControls\WaterfallAnalysis\waterfallanalysis.json" />
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -1764,6 +1843,7 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="CapControls\Resources\calls.xml" />
     <Content Include="Libs\Rebex.Common.dll" />
     <Content Include="Libs\Rebex.Ftp.dll" />
     <Content Include="Libs\Rebex.Networking.dll" />
@@ -1790,7 +1870,11 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <EmbeddedResource Include="CapControls\ProcedureMapping\ProcedureMap.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

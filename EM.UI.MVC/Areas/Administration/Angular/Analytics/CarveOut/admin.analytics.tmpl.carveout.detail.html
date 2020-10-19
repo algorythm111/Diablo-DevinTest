@@ -82,20 +82,12 @@
                                             </div>
                                         </div>
                                         <div class="col-sm-4" ng-if="!ctrl.isVariable">
-                                            <div class="form-group" ng-if="!ctrl.isRate">
-                                                <label class="form-label" for="fixedAmount">FIXED AMOUNT ($)</label>
-                                                <input type="number" min="0"
+                                            <div class="form-group">
+                                                <label class="form-label" for="fixedRateOrAmount">{{ctrl.rateOrAmountLabel}}</label>
+                                                <input type="number" min="{{ctrl.minRateOrAmount}}" max="{{ctrl.maxRateOrAmount}}"
                                                        element-modifier="inputValModifier"
-                                                       ng-model="ctrl.carveOut.amount"
-                                                       class="form-control input-sm" id="fixedAmount"
-                                                       required />
-                                            </div>
-                                            <div class="form-group" ng-if="ctrl.isRate">
-                                                <label class="form-label" for="fixedRate">FIXED RATE (%)</label>
-                                                <input type="number" min="0" max="100"
-                                                       element-modifier="inputValModifier"
-                                                       ng-model="ctrl.carveOut.amount"
-                                                       class="form-control input-sm" id="fixedRate"
+                                                       ng-model="ctrl.carveOut.rateOrAmount"
+                                                       class="form-control input-sm" id="fixedRateOrAmount"
                                                        required />
                                             </div>
                                         </div>
@@ -126,24 +118,16 @@
                                             <div class="form-group">
                                                 <label class="form-label" for="endValue">{{ctrl.detailsEndValueLabel}}</label>
                                                 <input class="form-control input-sm" type="number" id="endValue"
-                                                       min="{{(ctrl.detail.startValue + 0.01).toFixed(2)}}" max="999999999"
+                                                       min="{{ctrl.minDetailEndValue}}" max="999999999"
                                                        ng-model="ctrl.detail.endValue"
                                                        element-modifier="inputValModifier" />
                                             </div>
                                         </div>
                                         <div class="col-sm-3">
-                                            <div class="form-group" ng-if="!ctrl.isRate">
-                                                <label class="form-label" for="rangeAmount">{{ctrl.detailsRangeLabel}}</label>
-                                                <input class="form-control input-sm" id="rangeAmount"
-                                                       type="number" min="0" max="999999999"
-                                                       element-modifier="inputValModifier"
-                                                       ng-model="ctrl.detail.range"
-                                                       required />
-                                            </div>
-                                            <div class="form-group" ng-if="ctrl.isRate">
-                                                <label class="form-label" for="rangeRate">{{ctrl.detailsRangeLabel}}</label>
-                                                <input class="form-control input-sm" id="rangeRate"
-                                                       type="number" min="0" max="100"
+                                            <div class="form-group">
+                                                <label class="form-label" for="rangeRateOrAmount">{{ctrl.detailsRangeLabel}}</label>
+                                                <input class="form-control input-sm" id="rangeRateOrAmount"
+                                                       type="number" min="0" max="{{ctrl.maxDetailRange}}"
                                                        element-modifier="inputValModifier"
                                                        ng-model="ctrl.detail.range"
                                                        required />
