@@ -87,8 +87,8 @@ namespace EM.Entities.Repositories
 
             if (!pleclearanceRequestFeature.Enabled)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
-                paths.Remove(itemToRemove);
+                paths.RemoveAll(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS"
+                                  || p == "ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION");
             }
 
             var capTableAnalyticsFeature = _companyRepository.IsCapTableAnalyticsEnabled(companyId) && _userRepository.IsCapTableAnalyticsEnabled(userId);
