@@ -153,6 +153,7 @@
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
                                ng-if="!(contactDetailControl.contact.participant)"
+                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
                                ng-disabled="false"
                                ui-us-phone-number-mask />
                         <input type="tel" class="form-control input-sm"
@@ -160,6 +161,7 @@
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
                                ng-if="contactDetailControl.contact.participant"
+                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
                                ng-disabled="true" />
                     </div>
                 </div>
