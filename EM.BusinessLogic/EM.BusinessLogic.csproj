@@ -537,6 +537,7 @@
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
+    <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />

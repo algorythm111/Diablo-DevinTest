@@ -23,7 +23,7 @@ declare namespace admin.analytics {
         createDate: Date,
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        amount: number,
+        rateOrAmount: number,
         details: Array<ICarveOutValueDetail>,
     }
 

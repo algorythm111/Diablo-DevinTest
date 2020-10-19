@@ -380,6 +380,8 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
+    <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
