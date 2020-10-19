@@ -58,6 +58,10 @@
                         ng-class="headerCtrl.getTabCssClass('blackoutPeriodsForm')">
                       <a role="tab" ui-sref="BlackoutPeriods" ui-sref-active="tab-title-active">Blackout Periods</a>
                     </li>
+                    <li role="presentation" ng-if="headerCtrl.tabVisibility.rights()"
+                        ng-class="headerCtrl.getTabCssClass('rightsForm')">
+                      <a role="tab" ui-sref="Rights" ui-sref-active="tab-title-active">Rights</a>
+                    </li>
                   </ul>
 
                 </div>

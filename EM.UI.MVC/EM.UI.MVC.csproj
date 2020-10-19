@@ -378,6 +378,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
+    <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />

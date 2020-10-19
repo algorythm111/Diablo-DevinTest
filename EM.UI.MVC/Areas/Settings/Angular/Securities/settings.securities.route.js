@@ -76,5 +76,14 @@
                 currentContext.set("SETTINGS.SECURITIES.SECURITYDETAIL.DEU");
             }
         });
+
+        $stateProvider.state("Rights", {
+            url: "/Rights",
+            templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.rights.html",
+            controller: "SettingsSecuritiesRightsController as ctrl",
+            onEnter: function () {
+                currentContext.set("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS");
+            }
+        });
     }
 })();
