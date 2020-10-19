@@ -1,15 +1,23 @@
-﻿namespace settings.utilities {
-    (() => {
-        "use strict";
-        angular.module("settings.util").controller("settingsUserAccountDetailsListController", SettingsUserAccountDetailsListController)
-    })();
 
-
+namespace settings.utilities {
     class SettingsUserAccountDetailsListController implements ng.IController {
         public pageName: string = "User Accounts";
 
         public spinnerStatus = { active: true };
         public selectedItems = <UserAccount[]>[];
+        public usersDataPager = this.dataPager.bind(this);
+
+        public static $inject: string[] = [
+            "utilitiesMainSvc",
+            "userAccountSvc",
+            "uiAlertsService",
+            "$uibModal",
+            "$scope",
+            "$timeout",
+            "$q",
+            "$state",
+            "$localStorage"
+        ];
 
         public columnDefs: uiGrid.IColumnDef[] = [
             {
@@ -71,7 +79,7 @@
                 filter: { type: 'select' }
             },
             {
-                field: nameof<UserAccount>("accountDisabled"),
+                field: nameof<UserAccount>("accountDisabledStatus"),
                 displayName: 'ACCOUNT DISABLED',
                 visible: true,
                 filter: { type: 'select' }
@@ -129,36 +137,23 @@
             }
         ];
 
-
-        public static $inject: string[] = [
-            "utilitiesMainSvc",
-            "userAccountSvc",
-            "uiAlertsService",
-            "$uibModal",
-            "$scope",
-            "$timeout",
-            "$q",
-            "$state",
-            "$localStorage"
-        ];
         localStorage: UserProfileLocalStorage;
         serverFilters: IPromise<unknown>;
 
         constructor(private utilitiesMainService: settings.utilities.MainUtilitiesService,
-                    private userAccountService: any,
-                    private uiAlertsService: any,
-                    private $uibModal: ng.ui.bootstrap.IModalService,
-                    private $scope: ng.IScope,
-                    private $timeout: ng.ITimeoutService,
-                    private $q: IQService,
-                    private $state: ng.ui.IStateService,
-                    private $localStorage: LocalStorageService)
-        {
+            private userAccountService: any,
+            private uiAlertsService: any,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $scope: ng.IScope,
+            private $timeout: ng.ITimeoutService,
+            private $q: IQService,
+            private $state: ng.ui.IStateService,
+            private $localStorage: LocalStorageService) {
 
             this.uiAlertsService.clearAlerts();
 
             if (this.$localStorage["userProfileLocal"] == null) {
-                this.$localStorage.set("userProfileLocal", { });
+                this.$localStorage.set("userProfileLocal", {});
             }
             this.localStorage = $localStorage["userProfileLocal"];
 
@@ -190,12 +185,12 @@
             defer.resolve(filterOptionsObj);
             this.serverFilters = defer.promise;
 
-            $scope.$watch('selectedItems', () => {
+            this.$scope.$watch(() => this.selectedItems.length, () => {
                 if (this.selectedItems.length) {
                     for (let i = 0; i < this.actionList.length - 2; i++) {
                         this.actionList[i].disabled = false;
                     }
-                   
+
                 } else {
                     for (let i = 0; i < this.actionList.length - 2; i++) {
                         this.actionList[i].disabled = true;
@@ -208,7 +203,7 @@
         }
 
         public closeAlert = (index): void => this.uiAlertsService.closeAlert(index);
-        
+
 
         // functions MUST appear above the action list due to hoisting issues
 
@@ -343,7 +338,7 @@
 
         };
 
-        public revealPasswords () {
+        public revealPasswords() {
             this.selectedItems.forEach((user) => {
                 if (user.passwordMustChange === "Yes" && user.actualPassword) {
                     user.password = user.actualPassword;
@@ -360,18 +355,31 @@
             return this.userAccountService.getuserAccountDetailList(pageSize, pageNum, filters, sort);
         }
 
-        public datatransformer (users) {
+
+        public datatransformer(users) {
             users.forEach((user) => {
+                user.accountDisabledStatus = user.accountDisabled;
+
                 if (user.passwordMustChange === "Yes") {
                     const password = user.password;
                     user.password = "********";
                     user.actualPassword = password;
                 }
-                if (user.accountPermanentDisabled == "YES")
-                    user.accountDisabled = "YES";
+                if (user.accountPermanentDisabled == "Yes")
+                    user.accountDisabledStatus = "Yes";
             });
             return users;
         }
     }
-    angular.module('settings.util').service('utilitiesMainSvc', MainUtilitiesService);
+
+    (() => {     
+        "use strict";
+
+        angular.module("settings.util")
+            .controller("settingsUserAccountDetailsListController", SettingsUserAccountDetailsListController);
+    })();
 }
+
+
+
+

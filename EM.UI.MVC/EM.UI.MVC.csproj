@@ -379,7 +379,6 @@
   </ItemGroup>
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\setting.util.types.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -1674,6 +1673,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />

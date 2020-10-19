@@ -22,6 +22,8 @@
         accountPermanentDisabled: string;
 
         actualPassword: string;
+        accountDisabledStatus: string;
+
     }
 
 }

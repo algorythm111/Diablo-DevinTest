@@ -1,9 +1,9 @@
 ﻿    <div ng-if="ctrl.userAccountService.isInitialized.initialized" class="tabbedList">
         <list-page name="{{ctrl.pageName}}"
-                   datapager="ctrl.dataPager"
+                   datapager="ctrl.usersDataPager"
                    actionlist="ctrl.actionList"
                    columndefs="ctrl.columnDefs"
-                   selectedrows="selectedItems"
+                   selectedrows="ctrl.selectedItems"
                    datatransformer="ctrl.datatransformer"
                    preventrowclick="true"
                    enableserverfiltering="'true'"
