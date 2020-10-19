@@ -1,0 +1,86 @@
+﻿using System;
+using EM.BusinessLogic.CapControls.Enum;
+namespace EM.BusinessLogic.CapControls.Common
+
+{
+
+    [Serializable]
+    public class Exercise
+    {
+        public decimal Price { get; set; }
+        public decimal Shares { get; set; }
+        public decimal Amount { get; set; }
+        public decimal Rights { get; set; }
+        public decimal SARTotalCash { get; set; }
+        public decimal SARAmount { get; set; }
+        public bool Include { get; set; }
+        public ExerciseTypes ExType { get; set; } //ExerciseTypes enum
+        public decimal ConShares { get; set; }
+        public decimal ConProceeds { get; set; }
+        public decimal ConAvailableToConvert { get; set; }
+        public decimal ConUnconverted { get; set; }
+        public int? ConvertsInto { get; set; }
+        public bool ConvertsToCommon { get; set; }
+        public int ConvertsSeniority { get; set; }
+        public string ConvertsSeriesName { get; set; }
+        public decimal TotalConDebtToPay { get; set; }
+        public decimal ConAsIfConvertetal { get; set; }
+        public DateTime IssueDate { get; set; }
+        public decimal Issued { get; set; }
+        public int InvestorID { get; set; }
+        public int SeriesID { get; set; }
+        public string SeriesName { get; set; }
+        public string ID { get; set; }
+        public decimal ExPrevious { get; set; }
+        public Guid UniqueID { get; set; }
+        public decimal CostBasis { get; set; }
+        public Exercise()
+        {
+            Include = false;
+        }
+        public Exercise(decimal curPrice, decimal curShares, ExerciseTypes curExType, decimal curRights,
+                            decimal conShares, decimal conConverted, decimal conUnconverted,
+                            int? convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
+                            DateTime issueDate, int investorID, int securitySeriesID, string seriesName, string id,
+                            decimal issued, decimal exPrev)
+        {
+            Include = false;
+            Price = curPrice;
+            Shares = curShares;
+            ExType = curExType;
+            Rights = curRights;
+            ConShares = conShares;
+            ConAvailableToConvert = conConverted;
+            ConUnconverted = conUnconverted;
+            ConvertsInto = convertsInto;
+            ConvertsToCommon = convertsCommon;
+            ExPrevious = exPrev;
+
+            if (ConvertsInto == null)
+                ConvertsToCommon = true;
+
+            ConvertsSeniority = warSeniority;
+            ConvertsSeriesName = convertSeriesName;
+            IssueDate = issueDate;
+            InvestorID = investorID;
+            SeriesID = securitySeriesID;
+            SeriesName = seriesName;
+            ID = id;
+            Issued = issued;
+
+            CalculateTotals(0);
+        }
+        public void CalculateTotals(decimal curPPS)
+        {
+            Amount = Price * Shares;
+            ConProceeds = curPPS * ConShares;
+
+            SARTotalCash = (curPPS - Price) * Rights;
+            //			SARTotalCash = (Price) * Rights;
+            SARAmount = Price * Rights;
+
+            if (SARTotalCash < 0)
+                SARTotalCash = 0;
+        }
+    }
+}
