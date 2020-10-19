@@ -221,6 +221,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/help_espp/*
 /EM.UI.MVC/help_sec16/*
 
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.companyService.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/dtos/CreateCompanyContactDto.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.svc.contactService.js

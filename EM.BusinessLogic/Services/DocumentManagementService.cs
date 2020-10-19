@@ -77,7 +77,6 @@ namespace EM.BusinessLogic.Services
         private readonly IAwardEnumTranslator _grantEnumTranslator;
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
-        private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
         private readonly ICompanyRepository _companyRepository;
         private readonly INotificationRepository _notificationRepository;
@@ -109,7 +108,6 @@ namespace EM.BusinessLogic.Services
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
-            IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
             IEnvironmentService environmentService,
@@ -136,7 +134,6 @@ namespace EM.BusinessLogic.Services
             _signatureUpdateValidator = signatureUpdateValidator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _grantEnumTranslator = awardEnumTranslator;
-            _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
@@ -575,6 +572,13 @@ namespace EM.BusinessLogic.Services
             }
 
             return results;
+        }
+
+        public (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
+        {
+            Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
+            Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
+            return (mergedDoc.Data, "application/pdf");
         }
 
         public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
@@ -1042,8 +1046,8 @@ namespace EM.BusinessLogic.Services
                 {
                     if (userId.HasValue)
                     {
-                        var user = _userManagementRepository.GetUser(userId.Value.ToInt());
-                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(user?.FirstName, user?.LastName) ?? user?.LoginId;
+                        var (firstName, lastName, loginId) = _documentManagementRepository.GetUserName(userId.Value, companyId);
+                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(firstName, lastName) ?? loginId;
                     }
                     else
                     {
@@ -3566,7 +3570,8 @@ namespace EM.BusinessLogic.Services
                 RecipientIndex = (ushort)r.RecipientIndex,
                 Role = r.RecipientRole.ToString(),
                 SignOrder = (ushort)r.SignOrder,
-                Type = r.RecipientType.ToString()
+                Type = r.RecipientType.ToString(),
+                IsEquityHolder = r.IsEquityHolder
             }).OrderBy(r => r.RecipientIndex).ToList();
 
             return packageDetailDto;
@@ -4376,6 +4381,7 @@ namespace EM.BusinessLogic.Services
                     Cell = null,
                     FistName = "PARTICIPANT SIGNER",
                     LastName = null,
+                    IsEquityHolder = false,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
@@ -4391,6 +4397,7 @@ namespace EM.BusinessLogic.Services
                    Cell = eqh.EquityHolder.HomeCellPhone,
                    FistName = eqh.EquityHolder.FirstName,
                    LastName = eqh.EquityHolder.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = eqh.RecipientIndex,
                    SignOrder = eqh.SignOrder,
                    LinkedType = null,
@@ -4406,6 +4413,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = ccEqh.RecipientIndex,
                    SignOrder = ccEqh.SignOrder,
                    LinkedType = null,
@@ -4422,6 +4430,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                   IsEquityHolder = false,
                    RecipientIndex = ccCi.RecipientIndex,
                    SignOrder = ccCi.SignOrder,
                    LinkedType = null,
@@ -4975,6 +4984,7 @@ namespace EM.BusinessLogic.Services
             public string LastName { get; internal set; }
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
+            public bool IsEquityHolder { get; set; }
             public RecipientDynamicType? LinkedType { get; set; }
             public decimal? EntityId { get; set; }
             public decimal Id { get; set; }

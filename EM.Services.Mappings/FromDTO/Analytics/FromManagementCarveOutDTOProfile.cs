@@ -19,6 +19,10 @@ namespace EM.Services.Mappings.FromDTO.Analytics
             Mapper.CreateMap<ManagementCarveOutDTO, ManagementCarveOut>()
                 .ForMember(dest => dest.CarveOutBasis,
                     src => src.ResolveUsing(x => EnumExtensions.GetValueFromDescription<CarveOutBasis>(x.CarveOutBasis)));
+
+            Mapper.CreateMap<ManagementCarveOutDTO, ManagementCarveOut>()
+                .ForMember(dest => dest.PayoutBasis,
+                    src => src.ResolveUsing(x => EnumExtensions.GetValueFromDescription<PayoutBasis>(x.PayoutBasis)));
         }
     }
 }

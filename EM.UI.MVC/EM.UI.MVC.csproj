@@ -3033,7 +3033,7 @@
     <Content Include="Content\bower_components\angular-ui-grid\less\ui-grid.ttf" />
     <Content Include="Content\bower_components\angular-ui-grid\less\ui-grid.woff" />
     <Content Include="Areas\Settings\Views\Utilities\Index.cshtml" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.ts" />
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
     <Content Include="Content\Styles\Areas\navs.scss" />

@@ -32,6 +32,8 @@
 
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
+        public refreshAfterDelDirFn: Function;
+
         public static $inject: string[] = [
             '$confirm',
             '$q',
@@ -56,8 +58,18 @@
                 });
         }
 
+        public setRefreshAfterDelFn(directiveFn: Function) {
+            this.refreshAfterDelDirFn = directiveFn;
+        }
+
+        public onclickfunc() {
+            // open details?
+        }
+
         public transformData(data: IManagementCarveOut[]) {
-            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
+            return data.map(x => {
+                return { ...x, isCheckboxRemoved: x.totalAllocated > 0 };
+            });
         }
 
         public createCarveOut(): void {
@@ -114,12 +126,14 @@
                     if (warningArray.length > 0) {
                         this.uiAlertsService.createWarningAlerts(warningArray);
                     }
+
+                    this.refreshAfterDelDirFn();
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                }).finally(() =>
-                    this.spinnerStatus.active = false
-                );
+                }).finally(() => {
+                    this.spinnerStatus.active = false;
+                });
             });
         }
     }

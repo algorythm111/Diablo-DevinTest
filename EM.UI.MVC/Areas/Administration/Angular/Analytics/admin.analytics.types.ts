@@ -21,13 +21,8 @@ declare namespace admin.analytics {
         totalAllocated: number,
         createdBy: string,
         createDate: Date,
-    }
-
-    export interface IManagementCarveOutSecurity {
-        carveOutName: string,
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        carveOutBasis: CarveOutBasis,
         amount: number,
         details: Array<ICarveOutValueDetail>,
     }

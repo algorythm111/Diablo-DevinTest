@@ -131,6 +131,12 @@
                 abstract: "Used to assign a broker to a participant"
             },
             {
+                type: "Participant",
+                templateName: "PIU Tax Distributions",
+                fileName: "piutaxdistributions.txt",
+                abstract: "Used to load individual cash distributions to grantees of PIUs for tax payments of the LLC."
+            },
+            {
                 type: "Transaction",
                 templateName: "Option Grants",
                 fileName: "Newawards.txt",
@@ -176,7 +182,7 @@
                 templateName: "RS Taxes",
                 fileName: "rstax.txt",
                 abstract:
-                    "Used to override the taxes calculated by the system on a tax event for a restricted stock award."
+                    "Used to override the taxes calculated by the system on a tax event for a restricted stock award or PIU."
             },
             {
                 type: "Transaction",
@@ -222,7 +228,7 @@
                 type: "Transaction",
                 templateName: "Award Exchange",
                 fileName: "awardexchange.txt",
-                abstract: "Used to bulk enter award exchanges such as option repricings"
+                abstract: "Used to bulk enter award exchanges such as option, RS, or PIU repricing's."
             },
             {
                 type: "Transaction",
@@ -236,21 +242,21 @@
                 templateName: "EVF/EPF",
                 fileName: "evfepf.txt",
                 abstract:
-                    "Used to enter the expected vest factor (EVF) and the expected performance factor (EPF) for performance-based restricted awards"
+                    "Used to enter the expected vest factor (EVF) and the expected performance factor (EPF) for performance-based restricted awards and PIUs"
             },
             {
                 type: "Transaction",
                 templateName: "Historical Tax Event",
                 fileName: "historicaltaxevent.txt",
                 abstract:
-                    "Used to load restricted award tax events where all information is known and the system is to calculate nothing. The design assumes that an RSTaxes template will be used afterwards to upload the tax items."
+                    "Used to load restricted award and PIU tax events where all information is known and the system is to calculate nothing.The design assumes that an RSTaxes template will be used afterwards to upload the tax items."
             },
             {
                 type: "Transaction",
                 templateName: "Grant Acceptance",
                 fileName: "grantacceptinfo.txt",
                 abstract:
-                    "Used to upload grant package information and acceptance status for awards already in the system."
+                    "Used to upload grant package information and acceptance status for awards and PIUs already in the system."
             },
 	        {
                 type: "Transaction",
@@ -262,7 +268,7 @@
                 type: "Transaction",
                 templateName: "Award Labels",
                 fileName: "awardlabels.txt",
-                abstract: "Used to add award labels to existing option and restricted stock awards"
+                abstract: "Used to add award labels to existing option grants, restricted stock awards, and PIUs."
             },
             {
                 type: "Transaction",
@@ -288,6 +294,18 @@
                 templateName: "Seed Capital Conversion",
                 fileName: "seedcapconversion.txt",
                 abstract: "Used to convert Convertible Debt or SAFE agreements to stock issuances in the system"
+            },
+            {
+                type: "Transaction",
+                templateName: "PIU Awards",
+                fileName: "newpiuawards.txt",
+                abstract: "Used to add new Profit Interest Unit records to the system."
+            },
+            {
+                type: "Transaction",
+                templateName: "PIU Performance True-up",
+                fileName: "piuperformancetrueup.txt",
+                abstract: " Used to true-up performance banking PIU incremental shares prior to distribution date."
             },
             {
                 type: "Other",

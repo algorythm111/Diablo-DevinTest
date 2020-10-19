@@ -41,12 +41,12 @@ namespace admin.analytics {
             return resource.query().$promise;
         }
 
-        getCarveOut(carveOutId: number): ng.IPromise<IManagementCarveOutSecurity> {
+        getCarveOut(carveOutId: number): ng.IPromise<IManagementCarveOut> {
             var resource = this.gatewaySvc.createResourceWithParams('/EM/analytics/carveout/:id', { id: carveOutId });
             return resource.query().$promise;
         }
 
-        createCarveOut(carveOut: IManagementCarveOutSecurity): ng.IPromise<util.interfaces.ISaveResult> {
+        createCarveOut(carveOut: IManagementCarveOut): ng.IPromise<util.interfaces.ISaveResult> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveout');
             return resource.set(carveOut).$promise;
         }

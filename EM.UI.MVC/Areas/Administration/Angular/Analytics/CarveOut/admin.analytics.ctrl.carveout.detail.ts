@@ -1,7 +1,7 @@
 ﻿namespace admin.analytics {
 
     const saveErrorMessage = "There are missing fields or wrong values required for save. See the fields indicated below.";
-    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must not overlap.";
+    const carveOutSegmentsMustNotOverlapMessage = "Carve-Out detail segments must increase monotonically.";
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
@@ -10,7 +10,7 @@
         public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
 
-        public carveOut: IManagementCarveOutSecurity;
+        public carveOut: IManagementCarveOut;
         public detail: ICarveOutValueDetail;
         public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
@@ -120,7 +120,7 @@
             }
             else {
                 this.uiAlertsService.clearAlerts();
-                this.carveOut.details.push(Object.assign({}, this.detail));
+                this.carveOut.details.push({ ...this.detail });
                 this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
                 this.initNewDetail();
                 this.detailsForm.$setPristine();
@@ -146,10 +146,8 @@
         }
 
         private initNewCarveOut(): void {
-            this.carveOut = {
-                amount: undefined,
+            this.carveOut = <IManagementCarveOut>{
                 carveOutBasis: CarveOutBasis.FixedAmount,
-                carveOutName: undefined,
                 details: [],
                 issueDate: new Date(),
                 payoutBasis: PayoutBasis.DistributableEquity,
@@ -157,17 +155,9 @@
         }
 
         private initNewDetail(): void {
-            this.detail = {
-                startValue: null,
-                endValue: null,
-                range: null,
-            };
+            this.detail = <ICarveOutValueDetail>{};
         }
 
-        /**
-         * 
-         * @param {boolean} shouldExit
-         */
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
             this.validationService.setFormDirty(this.carveOutForm);
@@ -264,7 +254,7 @@
                             column.type = x.type;
                             column.cellFilter = x.cellFilter;
                             column.enableCellEdit = x.enableCellEdit;
-                            this.columnDefs[index] = Object.assign({}, column);
+                            this.columnDefs[index] = { ...column };
                         } else {
                             this.columnDefs.push(x);
                         }

@@ -26,7 +26,9 @@ namespace EM.Entities.Repositories
     public class SiteRepository : SessionInfoRepository, ISiteRepository
     {
         private readonly IUserRepository _userRepository;
-        private readonly IFeatureRepository _featureRepository;        
+        private readonly IFeatureRepository _featureRepository;
+        private readonly ICompanyRepository _companyRepository;
+
         private static readonly log4net.ILog Log =
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
@@ -44,14 +46,18 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public SiteRepository(IOracleContext databaseContext, IUserRepository userRepository, IFeatureRepository featureRepository)
+        public SiteRepository(IOracleContext databaseContext
+            , IUserRepository userRepository
+            , IFeatureRepository featureRepository
+            , ICompanyRepository companyRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
-            _featureRepository = featureRepository;            
+            _featureRepository = featureRepository;
+            _companyRepository = companyRepository;
         }
 
-        public List<string> GetAccessibleMenus(int roleId, int companyId)
+        public List<string> GetAccessibleMenus(int roleId, int companyId, int userId)
         {
             var paths = context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N").Select(x => x.ROUTE).ToList();
             var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
@@ -85,9 +91,9 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            var capTableAnalyticsFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
+            var capTableAnalyticsFeature = _companyRepository.IsCapTableAnalyticsEnabled(companyId) && _userRepository.IsCapTableAnalyticsEnabled(userId);
 
-            if (!capTableAnalyticsFeature.Enabled)
+            if (!capTableAnalyticsFeature)
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "ADMINISTRATION.ANALYTICS");
                 paths.Remove(itemToRemove);

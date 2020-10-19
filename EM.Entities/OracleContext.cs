@@ -77,7 +77,7 @@ using EM.Entities.Preclearance.Configurations;
 using System.Data;
 using System;
 using EM.Entities.Analytics;
-using EM.Entities.Analytics.Configuration;
+using EM.Entities.Analytics.Configurations;
 
 namespace EM.Entities
 {
@@ -728,6 +728,8 @@ namespace EM.Entities
         #region Outcome Scenarrio
         public DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
         public DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        public DbSet<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
+        public DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAIL { get; set; }
         #endregion
 
         /// <summary>
@@ -1369,9 +1371,11 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
             modelBuilder.Configurations.Add(new EMS_ATTESTATION_MESSAGE_Configuration());
 
-            // Outcome Scenario
+            // Analytics
             modelBuilder.Configurations.Add(new OUTCOME_SCENARIO_Configuration());
             modelBuilder.Configurations.Add(new SCENARIO_ADJUSTMENT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CARVE_OUT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

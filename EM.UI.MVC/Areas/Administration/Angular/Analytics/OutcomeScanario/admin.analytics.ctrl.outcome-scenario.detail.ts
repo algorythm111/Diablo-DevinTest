@@ -10,26 +10,27 @@
     { adjustmentName: 'Escrow Agent Fee\'s', adjustmentAmount: 0 },
     { adjustmentName: 'Payment Agent Fee\'s', adjustmentAmount: 0 },
     { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
-  ]
+  ];
 
   const BAMLColors = {
     blue: '#012169',
     red: '#e31837'
-  }
+  };
   const CertentColors = {
     primary: '#e34700',
     red: '#FEB0AE'
-  }
+  };
   //#endregion
 
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
     //#region Fields: Public
+    readonly MaxAllowedValue = 999999999999;
     scenarioId: number;
     outcomeScenario: OutcomeScenario;
     scenarioAdjustment: ScenarioAdjustment = {};
     selectedScenarioAdjustments: ScenarioAdjustment[] = [];
-    spinnerStatus = { active: false }
+    spinnerStatus = { active: false };
     outcomeScenarioForm: IFormController;
     scenarioAdjustmentsForm: IFormController;
 
@@ -53,6 +54,12 @@
         disabled: false,
       },
       {
+        displayName: 'Execute Outcome Scenario',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false,
+        disabled: false
+      },
+      {
         displayName: "Exit without Saving",
         action: () => this.exit(),
         safeForReadOnly: false,
@@ -60,7 +67,7 @@
       },
     ];
 
-    scenarioAdjustmentsGridOptions: uiGrid.IGridOptions = {
+    scenarioAdjustmentsGridOptions = {
       showColumnFooter: true,
       columnDefs: [
         {
@@ -68,16 +75,16 @@
           displayName: 'Adjustment to Total Consideration',
           enableColumnMenu: false,
           cellTemplate: `
-            <div class="ui-grid-cell-contents">
-              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
                 {{row.entity.adjustmentName}}
               </b>
-              <b ng-if="row.entity.adjustmentId === -1">
-                {{row.entity.adjustmentName}}
-              </b>
+              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              Edit
+              </a>
             </div>
           `,
-          footerCellTemplate: `
+         footerCellTemplate: `
             <div>Total Adjustments<div>
           `
         },
@@ -93,7 +100,7 @@
           headerCellClass: 'grid-align-left',
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
                 {{row.entity.adjustmentAmount}}
               </b>
               <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
@@ -102,15 +109,21 @@
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${CertentColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
               <span>{{ col.getAggregationValue() }}</span>
             </div>
-          `
+          `,
+          validators: {
+            maxAllowedValue: this.MaxAllowedValue
+          }
         }
       ],
-      data: [] as ScenarioAdjustment[]
-    }
+      data: [] as ScenarioAdjustment[],
+    };
     isNew = false;
+    //#endregion
+
+    //#region Fields: Private
     //#endregion
 
     //#region Properties: Public
@@ -125,6 +138,10 @@
 
     get safeForReadOnly(): boolean {
       return this.$localStorage.userProfileLocal.securityLevel >= 2;
+    }
+
+    getValidationFailedHandler() {
+      return (oldValue, newValue, rowEntity, colDef) => this.onValidationFailed(oldValue, newValue, rowEntity, colDef)
     }
     //#endregion 
 
@@ -152,7 +169,7 @@
     }
     //#endregion
 
-    // Injection notation needed for proper minification
+    //#region Injection notation needed for proper minification
     public static $inject: string[] = [
       "analyticsSvc",
       "analyticsGatewaySvc",
@@ -162,9 +179,11 @@
       "$localStorage",
       "uiAlertsService",
       "uiGridConstants",
+      "uiGridValidateService",
       "validationService",
       "$q"
     ];
+    //#endregion
 
     constructor(
       public analyticsSvc: AdminAnalyticsService,
@@ -174,7 +193,8 @@
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $localStorage: LocalStorageService,
       private uiAlertsService,
-      private uiGridConstants,
+      private uiGridConstants: uiGrid.IUiGridConstants,
+      private uiGridValidateService,
       private validationService: ValidationService,
       private $q: IQService
     ) {
@@ -183,6 +203,8 @@
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
+      this.setUIGridValidators();
+      
     }
 
     // #region Actions
@@ -191,7 +213,7 @@
         .then(res => {
           if (res.successful && this.isNew && this.scenarioId) {
             window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
-          } else {
+          } else if (res.successful) {
             this.loadData();
           }
         });
@@ -240,6 +262,10 @@
         val.adjustmentAmount = 0;
       }
 
+      if (val.adjustmentAmount > this.MaxAllowedValue) {
+        errors.push('\"Adjustment Amount\" maximum value allowed is $999,999,999,999');
+      }
+
       if (errors.length > 0) {
         errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
         valid = false;
@@ -276,6 +302,17 @@
     formatDecimal(number: number, fractionalDigits: number): number {
       const val = number.toFixed(fractionalDigits);
       return +val;
+    }
+
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
     }
 
     //#endregion
@@ -342,6 +379,22 @@
 
     }
 
+    private onValidationFailed(oldValue, newValue, rowEntity, colDef) {
+      console.log('Validation Failed', rowEntity, colDef);
+    }
+
+    private setUIGridValidators() {
+      this.setMaxAllowedValueValidator();
+    }
+
+    private setMaxAllowedValueValidator() {
+      this.uiGridValidateService.setValidator(
+        'maxAllowedValue',
+        (argument: number) => (oldValue: number, newValue: number, rowEntity, colDef) => newValue <= argument,
+        (argument: number) => `maximum value allowed is ${argument}`
+      );
+    }
+
     private validateScenario(): boolean {
       this.validationService.setFormDirty(this.outcomeScenarioForm);
       this.outcomeScenarioForm.$setDirty();
@@ -364,10 +417,20 @@
 
       if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {
         errors.push('Enterprise Value must be positive');
+      } else if (this.outcomeScenario.enterpriseValue > this.MaxAllowedValue) {
+        errors.push('\"Enterprise Value\" maximum value allowed is $999,999,999,999');
       }
 
       if (this.outcomeScenario.enterpriseValue < (-1 * this.totalAdjustments)) {
         errors.push('The negative amount of the Total Adjustments should not be greater than the positive amount of the Enterprise Value');
+      }
+
+      const hasInvalidScenarioAdjustment = _.any(this.scenarioAdjustmentList, scenarioAdjustment => {
+        return scenarioAdjustment.adjustmentAmount > this.MaxAllowedValue;
+      });
+
+      if (hasInvalidScenarioAdjustment) {
+        errors.push('"\Scenario Adjustments\" has invalid \"Adjustment Amount\" (maximum value allowed is $999,999,999,999)');
       }
 
       if (errors.length > 0) {
@@ -403,6 +466,18 @@
       if (result.errors && result.errors.length) {
         result.warnings.forEach(e => this.uiAlertsService.createErrorAlert(e));
       }
+    }
+
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+        controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'sm',
+        resolve: {...resolve}
+      })
     }
 
     //#endregion

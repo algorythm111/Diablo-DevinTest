@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.Analytics.Configuration
+namespace EM.Entities.Analytics.Configurations
 {
     public class OUTCOME_SCENARIO_Configuration : EntityTypeConfiguration<EMS_OUTCOME_SCENARIO>
     {

@@ -332,10 +332,15 @@ namespace EM.Services.Providers
                 {
                     using (var oracleContext = new OracleContext())
                     {
-                        using (var siteRepo = new SiteRepository(oracleContext, new UserRepository(oracleContext, new CompanyRepository(oracleContext,
-                            new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                            new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext)),
-                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext)), new FeatureRepository(oracleContext)))
+                        var companyRepository = new CompanyRepository(oracleContext,
+                            new BrokerRepository(oracleContext), new SchemaPropertiesRepository(oracleContext),
+                            new FeatureRepository(oracleContext));
+                        var userRepository = new UserRepository(oracleContext, companyRepository,
+                            new EquityHolderRepository(oracleContext,
+                                new EquityHolderValidationRepository(oracleContext),
+                                new BrokerRepository(oracleContext), new FeatureRepository(oracleContext)),
+                            new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext));
+                        using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext), companyRepository))
                         {
                             if (!siteRepo.IsNameReserved(vanityUrl))
                             {
