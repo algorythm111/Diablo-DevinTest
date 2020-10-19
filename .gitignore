@@ -302,4 +302,3 @@ serilog.local.json
 
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
