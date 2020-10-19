@@ -75,19 +75,6 @@
       '$q'
     ];
 
-    //Injection notation needed for proper minification
-    static readonly $inject = [
-      'analyticsSvc',
-      'analyticsGatewaySvc',
-      '$scope',
-      '$location',
-      '$uibModal',
-      '$log',
-      '$localStorage',
-      'uiAlertsService',
-      '$q'
-    ];
-
     constructor(
       private analyticsSvc: AdminAnalyticsService,
       private analyticsGatewaySvc: AnalyticsGatewayService,
