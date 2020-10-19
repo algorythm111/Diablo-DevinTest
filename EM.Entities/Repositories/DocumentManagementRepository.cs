@@ -2857,7 +2857,7 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            else if (extension == "html")
+            else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
                 string MergeDoc = string.Concat(document.Data);
@@ -2880,7 +2880,7 @@ namespace EM.Entities.Repositories
                     MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
                 }
 
-                if (returnFormat == DocumentFormat.HTML)
+                if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                 }
@@ -2941,7 +2941,9 @@ namespace EM.Entities.Repositories
         private bool ValidateReturnFormatType(DocumentFormat returnFormat, string docFormat)
         {
             if (docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.HTML ||
+                docFormat.ToUpper() == "HTM" && returnFormat == DocumentFormat.HTM ||
                 docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "HTM" && returnFormat == DocumentFormat.PDF ||
                 docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.Word ||
                 docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.Word ||
                 docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.Word ||
@@ -2991,6 +2993,10 @@ namespace EM.Entities.Repositories
             if (documentFormat == DocumentFormat.HTML)
             {
                 return "HTML";
+            }
+            if (documentFormat == DocumentFormat.HTM)
+            {
+                return "HTM";
             }
             if (documentFormat == DocumentFormat.PDF)
             {
