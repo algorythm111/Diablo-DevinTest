@@ -305,6 +305,8 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
+            collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
+            collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 

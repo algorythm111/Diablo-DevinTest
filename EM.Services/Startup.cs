@@ -51,6 +51,7 @@ using Polly;
 using Serilog;
 using Snork.FluentNHibernateTools;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -170,11 +171,12 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
+                    RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
                 }
                 else
                 {
@@ -225,9 +227,9 @@ namespace EM.Services
 
             collection.AddHttpClient("WithConnectionPerServer")
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-            {
-                MaxConnectionsPerServer = 5
-            });
+                {
+                    MaxConnectionsPerServer = 5
+                });
 
             // logging
             collection.AddLogging(options =>
@@ -373,6 +375,8 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
+            collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
+            collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

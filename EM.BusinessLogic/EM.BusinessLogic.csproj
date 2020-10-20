@@ -531,6 +531,7 @@
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
@@ -539,6 +540,10 @@
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Migrations\MigrationDataType.cs" />
+    <Compile Include="Migrations\MigrationScheduleType.cs" />
+    <Compile Include="Migrations\MigrationStatus.cs" />
+    <Compile Include="Migrations\MigrationType.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />

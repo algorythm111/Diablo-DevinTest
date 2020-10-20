@@ -78,6 +78,8 @@ using System.Data;
 using System;
 using EM.Entities.Analytics;
 using EM.Entities.Analytics.Configurations;
+using EM.Entities.Migrations;
+using EM.Entities.Migrations.Configurations;
 
 namespace EM.Entities
 {
@@ -732,6 +734,10 @@ namespace EM.Entities
         public DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAIL { get; set; }
         #endregion
 
+        // Migration
+        //public DbSet<MIG_MIGRATION_SCHEDULE> MIG_MIGRATION_SCHEDULES { get; set;  }
+        //public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1376,6 +1382,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new SCENARIO_ADJUSTMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_Configuration());
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
+
+            // Migration
+            //modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
+            //modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

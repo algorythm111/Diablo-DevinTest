@@ -423,9 +423,11 @@
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IMigrationScheduleDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
+    <Compile Include="DataAccess\MigrationScheduleDal.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
@@ -987,6 +989,10 @@
     <Compile Include="Metrics\METRICS_BDBI_DAILYDETAILS.cs" />
     <Compile Include="Metrics\METRICS_BDBI_DAILYSUMMARY.cs" />
     <Compile Include="Metrics\METRICS_BDBI_FILETRANSFERS.cs" />
+    <Compile Include="Migrations\Configurations\MIG_MIGRATED_DATA_Configuration.cs" />
+    <Compile Include="Migrations\Configurations\MIG_MIGRATION_SCHEDULE_Configuration.cs" />
+    <Compile Include="Migrations\MIG_MIGRATED_DATA.cs" />
+    <Compile Include="Migrations\MIG_MIGRATION_SCHEDULE.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_EMAILSANDBOX_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_NAME_Configuration.cs" />
@@ -1098,6 +1104,7 @@
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
+    <Compile Include="Repositories\DocumentManagementMigrationRepository.cs" />
     <Compile Include="Repositories\DocumentManagementRepository.cs" />
     <Compile Include="Repositories\EquityHolderGroupRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
