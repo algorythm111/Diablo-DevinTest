@@ -1,5 +1,6 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.AppMonitoring.NewRelic.Interfaces;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -31,6 +32,7 @@ using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
+using EM.Services.Adatpers;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
@@ -381,8 +383,11 @@ namespace EM.Services
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
             collection.AddScoped<EventServiceFactory>();
-            collection.AddScoped<IEventService<DiabloEvent>>(isp => isp.GetService<EventServiceFactory>();
-            //.CreateNewRelicEventService()) ;
+            collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<INewRelicConfiguration>(),
+                    isp.GetService<IEventServiceLoggerAdapter>(),
+                    isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
@@ -410,6 +415,7 @@ namespace EM.Services
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
+            collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             //conditional registration

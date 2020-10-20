@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.AppMonitoring
         public abstract DiabloEventCategory DiabloEventCategory { get; }
     }
 
-    public class DiabloEvent : BaseEvent
+    public class DocumentManagementMigrationEvent : BaseEvent
     {
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementDataMigration;
         public decimal MigrationId { get; set; }
