@@ -18,6 +18,8 @@ using EM.DTO.Documents.Envelopes;
 using System.Net;
 using System.Net.Http.Headers;
 using EM.BusinessLogic.Documents.Enums;
+using EM.Services.Helpers;
+using EM.DTO;
 
 namespace EM.Services.Controllers
 {
@@ -658,6 +660,28 @@ namespace EM.Services.Controllers
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
             return response;
+        }
+
+        /// <summary>
+        /// Void list of envelopes for a package.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="voidDto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("voidEnvelopes")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage VoidEnvelopes(VoidDto voidDto)
+        {
+            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(voidDto.packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(saveResult);
+        }
+
+        public class VoidDto
+        {
+            public int packageId { get; set; }
+            public List<int> EnvelopeIds { get; set; }
+            public string UserMessage { get; set; }
         }
         #endregion
     }
