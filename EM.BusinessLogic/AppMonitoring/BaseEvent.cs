@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.AppMonitoring
 
     public abstract class BaseEvent : INewRelicEvent
     {
-        public virtual DateTimeOffset Timestamp { get; }
+        public virtual DateTimeOffset Timestamp { get; internal set; }
         public string EventType { get; } = "DiabloEvent";
         public abstract DiabloEventCategory DiabloEventCategory { get; }
     }

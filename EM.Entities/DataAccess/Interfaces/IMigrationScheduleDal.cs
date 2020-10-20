@@ -12,8 +12,8 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface IMigrationScheduleDal
     {
-        IQueryable<MIG_MIGRATION_SCHEDULE> GetActiveMigrations(MigrationType documentManagement);
-        IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal cOMPANYID);
+        IQueryable<MIG_MIGRATION_SCHEDULE> GetActiveMigrations(MigrationType migrationType);
+        IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId);
         IQueryable<DOCUMENT_PACKAGE> GetMigratedPackages(decimal companyId);
         IQueryable<DOCUMENT_PACKAGE_DOCUMENT> GetMigratedPackageDocuments(decimal companyId);
         IQueryable<DOCUMENT_ENVELOPE> GetMigratedPackageEnvelopes(decimal companyId);

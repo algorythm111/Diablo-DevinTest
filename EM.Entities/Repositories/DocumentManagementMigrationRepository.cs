@@ -51,6 +51,7 @@ namespace EM.Entities.Repositories
             List<MIG_MIGRATION_SCHEDULE> activeMigrations = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
                 .AsNoTracking()
                 .ToList();
+
             _logger.LogInformation("Processing {migrationCount} migrations", activeMigrations.Count);
 
             foreach (MIG_MIGRATION_SCHEDULE migration in activeMigrations)

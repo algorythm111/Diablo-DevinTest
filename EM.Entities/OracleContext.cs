@@ -735,8 +735,8 @@ namespace EM.Entities
         #endregion
 
         // Migration
-        //public DbSet<MIG_MIGRATION_SCHEDULE> MIG_MIGRATION_SCHEDULES { get; set;  }
-        //public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
+        public DbSet<MIG_MIGRATION_SCHEDULE> MIG_MIGRATION_SCHEDULES { get; set; }
+        public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -1384,8 +1384,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
 
             // Migration
-            //modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
-            //modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
+            modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
+            modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
         }
 
         public ISequence GetSequence(string sequenceName)

@@ -39,6 +39,7 @@ using System.Collections.Generic;
 using EM.Entities.Preclearance;
 using System.Data;
 using EM.Entities.Analytics;
+using EM.Entities.Migrations;
 
 namespace EM.Entities
 {
@@ -513,6 +514,10 @@ namespace EM.Entities
         // Preclearance
         DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
         DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
+
+        // Migration
+        DbSet<MIG_MIGRATION_SCHEDULE> MIG_MIGRATION_SCHEDULES { get; set; }
+        DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
         #region Outcome Scenario
         DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
