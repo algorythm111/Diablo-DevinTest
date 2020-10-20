@@ -127,11 +127,14 @@ namespace admin.analytics {
 
         // #region  Carve-Out Allocation
         validateAndCreateCarveOutAllocation(onlyValidate: boolean) {
+            this.uiAlertsService.clearAlerts();
             let valid = true;
             const allocations = this.newCarveOutAllocations;
             if (this.totalPercentAllocation > this.MaxAllocationPct) {
                 allocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
                 valid = false;
+            } else {
+                allocations.forEach(a => a.validationMessage = null);
             }
 
             this.isValidNewCarveOutAllocation = valid;
@@ -154,6 +157,7 @@ namespace admin.analytics {
                             message: `${allocations.length} allocation(s) have been created`,
                             type: 'success'
                         });
+                        setTimeout(() => this.goToCarveOutAllocationList(), 200);
                     } else {
                         this.uiAlertsService.clearAndErrors('Create Allocations', r.errors);
                     }
@@ -162,7 +166,12 @@ namespace admin.analytics {
                     console.error(e);
                     this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations', );
                 })
-                .finally(() => this.isLoading = false);
+                // .finally(() => this.isLoading = false);
+            } else if (!onlyValidate) {
+                this.uiAlertsService.addNewAlert({
+                    type: 'warning',
+                    message: 'Allocations cannot be saved due to validation errors'
+                });
             }
         }
 
@@ -188,6 +197,10 @@ namespace admin.analytics {
                 .then((res: any) => {
                     this.carveOutOptions.carveOuts = res.data;
                 });
+        }
+
+        goToCarveOutAllocationList() {
+            window.location.href = '/em/Administration/Analytics/Index#/CarveOutAllocation';
         }
 
         // #endregion

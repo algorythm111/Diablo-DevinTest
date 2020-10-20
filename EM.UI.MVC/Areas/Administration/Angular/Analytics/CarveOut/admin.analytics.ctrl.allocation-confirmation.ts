@@ -47,6 +47,7 @@
     private init() {
       this.analyticsSvc.isInitialized.initialized = true;
       this.uiAlertsService.clearAlerts();
+      this.analyticsSvc.validateAndCreateCarveOutAllocation(true);
     }
     //#endregion
   }
