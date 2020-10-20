@@ -14,8 +14,19 @@ namespace admin.analytics {
             private $q: IQService,
         ) { }
 
+        //#region Common
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            const parsedDate = asOfDate.toJSON().slice(0, 10);
+            const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
+            const deferredValue = this.$q.defer();
+            const actualPromise = participantListResource.query().$promise;
+            actualPromise.then(result => deferredValue.resolve(result));
+            return deferredValue.promise;
+        }
+        //#endregion
+
         // #region Outcome Scenarios
-        getOutcomeScenarios(): ng.IPromise<OutcomeScenario[]> {
+        getOutcomeScenarios(): ng.IPromise<{data: OutcomeScenario[]}> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resource.query().$promise;
         }
@@ -69,17 +80,13 @@ namespace admin.analytics {
         //#endregion
 
         // #region  Carve-Out Allocation
-        getCarveOutAllocations() {
+        getCarveOutAllocations(): ng.IPromise<{data: CarveOutAllocation[]}> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
         }
-        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
-            const parsedDate = asOfDate.toJSON().slice(0, 10);
-            const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
-            const deferredValue = this.$q.defer();
-            const actualPromise = participantListResource.query().$promise;
-            actualPromise.then(result => deferredValue.resolve(result));
-            return deferredValue.promise;
+        createCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.ISaveResult> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
+            return resource.set(allocations).$promise;
         }
         // #endregion
     }

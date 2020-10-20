@@ -126,7 +126,8 @@ namespace admin.analytics {
           equityHolder: ppt,
           allocationDate: carveOutAllocation.allocationDate,
           carveOut,
-          percentAllocated: carveOutAllocation.percentAllocated
+          percentAllocated: carveOutAllocation.percentAllocated,
+          comment: carveOutAllocation.comment
         }));
       } else {
         this.$scope.$broadcast('manualValidation', true);

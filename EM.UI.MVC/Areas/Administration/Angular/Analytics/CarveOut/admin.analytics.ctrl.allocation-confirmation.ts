@@ -2,9 +2,14 @@
 
   class AdminAnalyticsAllocationConfirmationController {
 
+    //#region Properties: Public
     get analyticsService() {
       return this.analyticsSvc;
     }
+    //#endregion
+
+    //#region Properties: Public
+    //#endregion
 
     // Injection notation needed for proper minification
     public static $inject: string[] = [
@@ -32,9 +37,18 @@
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
     ) {
-      analyticsSvc.isInitialized.initialized = true;
-      uiAlertsService.clearAlerts();
+      this.init();
     }
+
+    //#region Methods: Public
+    //#endregion
+
+    //#region Methods: Private
+    private init() {
+      this.analyticsSvc.isInitialized.initialized = true;
+      this.uiAlertsService.clearAlerts();
+    }
+    //#endregion
   }
 
   (function () {

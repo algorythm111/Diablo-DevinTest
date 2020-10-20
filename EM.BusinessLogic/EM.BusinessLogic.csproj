@@ -220,6 +220,7 @@
     <Compile Include="Analytics\ManagementCarveOut.cs" />
     <Compile Include="Analytics\OutcomeScenario.cs" />
     <Compile Include="Analytics\ScenarioAdjustment.cs" />
+    <Compile Include="Analytics\Validation\CarveOutAllocationsValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />

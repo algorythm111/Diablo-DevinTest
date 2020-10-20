@@ -269,8 +269,10 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
+    <Compile Include="Analytics\EMS_CARVE_OUT_ALLOCATION.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
     <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
