@@ -76,10 +76,9 @@ namespace EM.Entities.Repositories
                     DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA);
                     if (documentManagementMigrationData.MigrationDate > DateTimeOffset.Now)
                     {
-                        _logger.LogDebug("Migration ");
+                        _logger.LogDebug("Migration not in time frame.");
                         return;
                     }
-
 
                     // Lock migration for processing
                     _logger.LogInformation("Locking migration");
@@ -93,6 +92,8 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error processing migration");
+                        migration.MIGRATIONSTATUS = MigrationStatus.Error;
+                        _oracleContext.SaveChanges();
                     }
                 }
             }
@@ -141,7 +142,6 @@ namespace EM.Entities.Repositories
 
                 if (aggExecption.Any())
                 {
-                    migration.MIGRATIONSTATUS = MigrationStatus.Error;
                     transaction.Rollback();
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
@@ -311,43 +311,43 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
         private bool IsStandAloneDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            return false;
+            throw new NotImplementedException();
         }
 
         [Trace]
@@ -412,7 +412,7 @@ namespace EM.Entities.Repositories
             StandAlone = 128
         }
 
-        private class DocumentManagementMigrationData
+        internal class DocumentManagementMigrationData
         {
             public bool AllowRemigration { get; set; }
             public DateTimeOffset MigrationDate { get; set; }

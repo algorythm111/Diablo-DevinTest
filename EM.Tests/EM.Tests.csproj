@@ -484,6 +484,7 @@
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
+    <Compile Include="EntityTests\Repositories\DocumentManagementMigrationRepositoryTests.cs" />
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />
     <Compile Include="ExtensionTests\HttpResponseExtensionsTests.cs" />
@@ -497,6 +498,7 @@
     <Compile Include="Helpers\ContextGenerator.cs" />
     <Compile Include="Helpers\FilterData.cs" />
     <Compile Include="Helpers\SortData.cs" />
+    <Compile Include="Helpers\TestLogger.cs" />
     <Compile Include="Helpers\TestMiddleware.cs" />
     <Compile Include="Helpers\SAMLHelper.cs" />
     <Compile Include="Helpers\PlanSampleData.cs" />

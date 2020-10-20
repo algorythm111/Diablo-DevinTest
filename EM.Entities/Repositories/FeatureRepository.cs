@@ -21,10 +21,10 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         { }
 
-        public void EnableFeatureForCompany(FeatureCode documentManagement, decimal companyId)
+        public void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId)
         {
-            string docManagementFeatureCode = FeatureCode.DocumentManagement.ToString().ToUpper();
-            EMS_FEATURE docManagementFeature = context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == docManagementFeatureCode);
+            string featureCodeString = featureCode.ToString().ToUpper();
+            EMS_FEATURE docManagementFeature = context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
             context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
             {
                 COMPANYID = companyId,
