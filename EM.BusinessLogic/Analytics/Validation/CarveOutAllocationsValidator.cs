@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Analytics.Validation
     {
         public CarveOutAllocationsValidator()
         {
-            RuleFor(x => x.Sum(x => x.PercentAllocated)).LessThanOrEqualTo(100)
+            RuleFor(x => x.Sum(c => c.PercentAllocated)).LessThanOrEqualTo(100)
                 .WithMessage("Total Carve-Out Allocation Greater than 100%");
         }
     }
