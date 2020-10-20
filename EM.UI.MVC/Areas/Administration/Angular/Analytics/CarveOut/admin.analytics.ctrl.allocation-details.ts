@@ -18,10 +18,6 @@
       return this.analyticsSvc;
     }
 
-    get percentAllocatedDisabled() {
-      return this.onlyOneParticipantSelected;
-    }
-
     private get onlyOneParticipantSelected() {
       return this.analyticsSvc.preselectedParticipants.rows.length === 1;
     }
