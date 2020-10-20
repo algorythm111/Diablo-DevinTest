@@ -5,8 +5,8 @@
     public pageName: string = 'Carve-Out Allocation';
 
     public columnDefs: uiGrid.IColumnDef[] = [
-      { field: 'allocationName', displayName: 'NAME', visible: true },
-      { field: 'equityHolderId', displayName: 'PARTICIPANT ID', visible: true },
+      { field: 'equityHolderName', displayName: 'NAME', visible: true },
+      { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
       { field: 'relationShip', displayName: 'RELATIONSHIP', visible: true },
       { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
       { field: 'percentAllocated', displayName: 'PERCENT ALLOCATED', visible: true },

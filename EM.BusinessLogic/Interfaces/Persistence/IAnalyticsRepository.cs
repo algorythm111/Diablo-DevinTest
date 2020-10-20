@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId);
         ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId);
         ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId);
-        ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId);
+        ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId, int userId);
 
         ISaveResult CreateManagementCarveOut(ManagementCarveOut model, int companyId, int userId);
         ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId);
@@ -18,6 +18,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
         
         bool HasCarveOutManagement(int companyId);
-        IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId, int userId);
+        IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId);
+        ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId);
     }
 }

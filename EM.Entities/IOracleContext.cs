@@ -505,22 +505,29 @@ namespace EM.Entities
         #endregion
 
         // Company Contact related properties
+        #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
-
-        // brought over from IdentityDbContext
+        #endregion
 
         // Preclearance
+        #region Preclearance
         DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
         DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
+        #endregion
 
         #region Outcome Scenario
         DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
         DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
-        DbSet<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
-        DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAIL { get; set; }
         #endregion
 
+        #region Carve-Out
+        DbSet<EMS_CARVE_OUT> EMS_CARVE_OUTS { get; set; }
+        DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAILS { get; set; }
+        DbSet<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATIONS { get; set; }
+        #endregion
+
+        // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
