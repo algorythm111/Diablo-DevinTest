@@ -273,12 +273,15 @@ EM.Services/EM.Services.XML
 #Settings - Utilities
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.svc.utilMainService.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.ctrl.useraccounts.main.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/settings.util.types.js
 
 # Settings - Utilities - User Groups
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/UserGroups/*.js
 
 # Settings - Utilities - Foreign Exchange Rates
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ForeignExchangeRates/*.js
+
 
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
