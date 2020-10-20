@@ -95,6 +95,7 @@
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
                                     <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
                                            ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
+
                                 </div>
                             </div>
 
@@ -299,6 +300,17 @@
                                             id="deu" ng-options="item as item for item in ctrl.grantService.awardOptions.divEquivalentConfigs">
                                         <option></option>
                                     </select>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="exitVestTriggerMultiple">EXIT VEST TRIGGER MULTIPLE</label>
+                                    <input type="number" class="form-control input-sm text-right" id="exitVestTriggerMultiple"
+                                           name="exitVestTriggerMultiple" element-modifier="inputValModifier"
+                                           ng-model="ctrl.grantService.grant.exitVestTriggerMultiple"
+                                           min="0" max="4000"/>
+
                                 </div>
                             </div>
 
@@ -935,4 +947,4 @@
             </uib-accordion>
         </div>
     </div>
-</div> 
+</div>
