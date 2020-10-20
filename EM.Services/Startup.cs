@@ -1,6 +1,9 @@
-﻿using Certent.EM.DocumentManagement.Abstractions;
+﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
@@ -377,6 +380,9 @@ namespace EM.Services
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
+            collection.AddScoped<EventServiceFactory>();
+            collection.AddScoped<IEventService<DiabloEvent>>(isp => isp.GetService<EventServiceFactory>();
+            //.CreateNewRelicEventService()) ;
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
@@ -395,6 +401,7 @@ namespace EM.Services
             {
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
