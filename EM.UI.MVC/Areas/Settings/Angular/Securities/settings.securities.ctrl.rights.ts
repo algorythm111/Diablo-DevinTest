@@ -13,7 +13,6 @@
         ];
 
         public safeForReadOnly: boolean;
-        public isNew: boolean;
 
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice ?
@@ -52,7 +51,6 @@
         ) {
             this.securitySvc.validationContext.activeForm = "Rights";
             this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;;
-            this.isNew = !this.securitySvc.securityDetail.id || this.securitySvc.securityDetail.id <= 0;
         }
 
         public onParticipationChange(): void {
