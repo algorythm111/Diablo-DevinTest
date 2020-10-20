@@ -230,7 +230,8 @@
                 marketPrices: [],
                 securityType: "Common Stock",
                 stockExchange: {},
-                stockSplits: []
+                stockSplits: [],
+                participation: false,
             };
 
             // load seed capital, convertible security/debt/SAFE defaults
