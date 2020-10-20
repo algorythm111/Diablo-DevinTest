@@ -23,6 +23,6 @@ namespace EM.DTO.Users
         public string ChangeSecurityLevel { get; set; }
         public string PasswordMustChange { get; set; }
         public string AccountDisabled { get; set; }
-
+        public string AccountPermanentDisabled { get; set; }
     }
 }

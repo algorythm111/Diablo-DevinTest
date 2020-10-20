@@ -6,6 +6,7 @@
         LockedOut,
         Success,
         PasswordMustChange,
-        TemporaryPasswordExpired
+        TemporaryPasswordExpired,
+        PermanentDisabled
     }
 }
