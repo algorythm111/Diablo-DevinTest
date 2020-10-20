@@ -56,7 +56,7 @@
                         <button class="btn btn-primary" type="button"
                                 ng-click="headerCtrl.analyticsService.validateAndCreateCarveOutAllocation(true)"
                                 ng-show="headerCtrl.currentState.includes('AllocationConfirmation')"
-                                ng-disabled="headerCtrl.analyticsService.isLoading">
+                                ng-disabled="headerCtrl.analyticsService.isValidNewCarveOutAllocation || headerCtrl.analyticsService.isLoading">
                             VALIDATE
                         </button>
                     </div>
