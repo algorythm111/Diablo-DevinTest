@@ -397,6 +397,7 @@ namespace EM.Entities.Repositories
                 var allocationId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CARVE_OUT_ALLOCATION.NEXTVAL FROM DUAL").FirstOrDefault();
                 var entity = new EMS_CARVE_OUT_ALLOCATION()
                 {
+                    COMPANYID = companyId,
                     ALLOCATIONID = allocationId,
                     ALLOCATION = 0,
                     ALLOCATIONNAME = $"{carveOut.CARVEOUTNAME} Allocation",
