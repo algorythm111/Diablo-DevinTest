@@ -22,6 +22,6 @@ namespace EM.BusinessLogic.AppMonitoring
     public class DocumentManagementMigrationEvent : BaseEvent
     {
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementDataMigration;
-        public decimal MigrationId { get; set; }
+        public decimal MigrationScheduleId { get; set; }
     }
 }

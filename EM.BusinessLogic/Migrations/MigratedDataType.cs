@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Migrations
 {
-    public enum MigrationDataType
+    public enum MigratedDataType
     {
         DocumentPackage = 1,
         DocumentPackageDocument = 2,

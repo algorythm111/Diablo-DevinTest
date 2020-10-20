@@ -1,16 +1,20 @@
 ﻿using Certent.EM.Logging;
+using EM.BusinessLogic.AppMonitoring;
+using EM.BusinessLogic.Documents.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Migrations;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Documents;
+using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
-using log4net.Core;
 using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -19,17 +23,21 @@ namespace EM.Entities.Repositories
         private readonly ILogger<DocumentManagementMigrationRepository> _logger;
         private readonly IMigrationScheduleDal _migrationScheduleDal;
         private readonly IOracleContext _oracleContext;
+        private readonly IAppMonitoringEventService _appMonitoringEventService;
 
         public DocumentManagementMigrationRepository(
             ILogger<DocumentManagementMigrationRepository> logger,
             IMigrationScheduleDal migrationScheduleDal,
-            IOracleContext oracleContext)
+            IOracleContext oracleContext,
+            IAppMonitoringEventService appMonitoringEventService)
         {
             _logger = logger;
             _migrationScheduleDal = migrationScheduleDal;
             _oracleContext = oracleContext;
+            _appMonitoringEventService = appMonitoringEventService;
         }
 
+        [Transaction]
         public void MigrateCompanies()
         {
             _logger.LogDebug($"Processing {nameof(this.MigrateCompanies)}");
@@ -38,14 +46,16 @@ namespace EM.Entities.Repositories
             List<MIG_MIGRATION_SCHEDULE> activeMigrations = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
                 .AsNoTracking()
                 .ToList();
-            _logger.LogInformation("Processing {migrationCount} migrations.", activeMigrations.Count);
+            _logger.LogInformation("Processing {migrationCount} migrations", activeMigrations.Count);
 
             foreach (MIG_MIGRATION_SCHEDULE migration in activeMigrations)
             {
-                using (_logger.CreateContext(b => b.WithProperty("MigrationId", migration.MIGMIGRATIONSCHEDULEID)))
+                using (_logger.CreateContext(b => b
+                    .WithProperty("MigrationId", migration.MIGMIGRATIONSCHEDULEID)
+                    .WithProperty("CompanyId", migration.COMPANYID)))
                 {
-                    _logger.LogInformation("Reviewing migration.");
-                    // Reget migration as it might have changed during processing (only possible in multi-server scenario)
+                    _logger.LogInformation("Reviewing migration");
+                    // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
                     MIG_MIGRATION_SCHEDULE currentMigration = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
                         .AsNoTracking()
                         .FirstOrDefault(m => m.MIGMIGRATIONSCHEDULEID == migration.MIGMIGRATIONSCHEDULEID);
@@ -53,22 +63,331 @@ namespace EM.Entities.Repositories
                     // If no longer active, continue on to next
                     if (currentMigration == null)
                     {
-                        _logger.LogInformation("Migration already processed.");
+                        _logger.LogInformation("Migration already processed");
                         continue;
                     }
 
-                    _logger.LogInformation("Locking migration.");
+                    // Lock migration for processing
+                    _logger.LogInformation("Locking migration");
                     currentMigration.MIGRATIONSTATUS = MigrationStatus.Processing;
                     _oracleContext.SaveChanges();
 
-                    this.ProcessMigration(currentMigration);
+                    try
+                    {
+                        this.ProcessMigration(currentMigration);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error processing migration");
+                    }
                 }
             }
         }
 
+        [Trace]
         private void ProcessMigration(MIG_MIGRATION_SCHEDULE migration)
         {
             _logger.LogInformation("Processing migration");
+            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
+            {
+                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID
+            });
+
+            _logger.LogInformation("Loading existing documents");
+            List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
+                .AsNoTracking()
+                .ToList();
+
+            _logger.LogInformation("Discovered {count} documents", documents.Count);
+
+            _logger.LogInformation("Mapping documents to package");
+
+            List<Exception> aggExecption = new List<Exception>();
+            using (System.Data.IDbTransaction transaction = _oracleContext.BeginTransaction())
+            {
+                _logger.LogInformation("Deleting existing packages");
+                this.RemoveExistingPackages(migration.COMPANYID);
+
+                foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
+                {
+                    using (_logger.CreateContext(lb => lb.WithProperty("DocId", document.DOCID)))
+                    {
+                        try
+                        {
+                            this.ProcessDocument(document);
+                        }
+                        catch (Exception ex)
+                        {
+                            _logger.LogError(ex, "Error migrating document");
+                            aggExecption.Add(ex);
+                        }
+                    }
+                }
+
+                if (aggExecption.Any())
+                {
+                    this.FinishMigration(MigrationStatus.Error);
+                    transaction.Rollback();
+                    throw new AggregateException("Errors migrating migration", aggExecption);
+                }
+                else
+                {
+                    transaction.Commit();
+                }
+            }
+
+            _logger.LogInformation("Enabling document management");
+            this.EnableDocumentManagementFeature();
+
+            _logger.LogInformation("Migration complete");
+            this.FinishMigration(MigrationStatus.Completed);
+        }
+
+        [Trace]
+        private void RemoveExistingPackages(decimal companyId)
+        {
+            // TODO: Fail when trying to delete invalid packages
+            List<DOCUMENT_PACKAGE> packages = _migrationScheduleDal.GetMigratedPackages(companyId)
+                .AsNoTracking()
+                .Include(p => p.DOCUMENT_PACKAGE_DOCUMENTS)
+                .Include(p => p.DOCUMENT_ENVELOPES)
+                .ToList();
+
+            var migratedDocuments = _migrationScheduleDal.GetMigratedPackageDocuments(companyId)
+                .AsNoTracking()
+                .ToList();
+            var migratedEnvelopes = _migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
+                .AsNoTracking()
+                .ToList();
+
+            var newDocs = packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS
+                    .GroupJoin(migratedDocuments,
+                    d1 => new { d1.DOCUMENTPACKAGEID, d1.DOCID },
+                    d2 => new { d2.DOCUMENTPACKAGEID, d2.DOCID },
+                    (d1, d2) => new { d1, d2 = d2.FirstOrDefault() })
+                )
+                .Where(d => d.d2 == null)
+                .ToList();
+
+            if (newDocs.Any())
+            {
+                _logger.LogError("Cannot migrate a company that contains a new document for a migrated package. {packageDocuments}",
+                    newDocs.Select(d => new { d.d1.DOCUMENTPACKAGEID, d.d1.DOCID }));
+                throw new Exception("Cannot migrate company due to new docuemnts.");
+            }
+
+            var newEnvelopes = packages.SelectMany(p => p.DOCUMENT_ENVELOPES
+                    .GroupJoin(migratedEnvelopes,
+                    e1 => e1.DOCUMENTENVELOPEID,
+                    e2 => e2.DOCUMENTENVELOPEID,
+                    (e1, e2) => new { e1, e2 = e2.FirstOrDefault() })
+                )
+                .Where(e => e.e2 == null)
+                .Where(e => e.e1.EnvelopeStatus != EnvelopeStatus.Voided)
+                .ToList();
+            if (newEnvelopes.Any())
+            {
+                _logger.LogError("Cannot migrate a company that contains a new non-voided envelope for a migrated package. {packageEnvelopes",
+                    newEnvelopes.Select(e => e.e1.DOCUMENTENVELOPEID));
+                throw new Exception("Cannot migrate company due to new envelopes.");
+            }
+
+            _logger.LogInformation("Deleting {count} projects: {packageIds}", packages.Count, packages.Select(p => p.DOCUMENTPACKAGEID));
+            _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
+        }
+
+        [Trace]
+        private bool ProcessDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            _logger.LogInformation("Processing document");
+            MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document);
+            _logger.LogInformation("Migration package type: {migrationPackageType}", migrationPackageType);
+
+            if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
+            {
+                this.ProcessDocumentAsCertificateRepresentation(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
+            {
+                this.ProcessDocumentAsDistribution(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.ExerciseAgreement))
+            {
+                this.ProcessDocumentAsExerciseAgreement(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
+            {
+                this.ProcessDocumentAsGrantAcceptance(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
+            {
+                this.ProcessDocumentAsSeedCapitalAcceptance(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.Signature))
+            {
+                this.ProcessDocumentAsSignature(document);
+            }
+            else if (this.Compare(migrationPackageType, MigrationPackageType.StandAlone))
+            {
+                this.ProcessDocumentAsStandAlone(document);
+            }
+
+            _logger.LogError("Document was not mappable to a package type");
+            throw new Exception($"Document {document.DOCID} was not mappable to a package type");
+        }
+
+        [Trace]
+        private MigrationPackageType GetMigrationPackageType(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return GetTypes(document).DefaultIfEmpty(MigrationPackageType.Unknown).Aggregate((mpt1, mpt2) => mpt1 & mpt2);
+
+            IEnumerable<MigrationPackageType> GetTypes(EMS_PARTICIPANT_DOCUMENT d)
+            {
+                if (this.IsCertificateRepresentationDocument(d))
+                {
+                    yield return MigrationPackageType.CertificateRepresentation;
+                }
+                if (this.IsDistributionDocument(document))
+                {
+                    yield return MigrationPackageType.Distribution;
+                }
+                if (this.IsExerciseAgreementDocument(document))
+                {
+                    yield return MigrationPackageType.ExerciseAgreement;
+                }
+                if (this.IsGrantAcceptanceDocument(document))
+                {
+                    yield return MigrationPackageType.GrantAcceptance;
+                }
+                if (this.IsSeedCapitalAcceptanceDocument(document))
+                {
+                    yield return MigrationPackageType.SeedCapitalAcceptance;
+                }
+                if (this.IsSignatureDocument(document))
+                {
+                    yield return MigrationPackageType.Signature;
+                }
+                if (this.IsStandAloneDocument(document))
+                {
+                    yield return MigrationPackageType.StandAlone;
+                }
+            }
+        }
+
+        [Trace]
+        private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool IsStandAloneDocument(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return false;
+        }
+
+        [Trace]
+        private bool Compare(MigrationPackageType migrationPackageType, MigrationPackageType expected)
+        {
+            // Use bitwise comparison to check if migration type is exactly a type
+            return (migrationPackageType & (expected - 1)) == 0;
+        }
+
+        [Trace]
+        private void ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Trace]
+        private void EnableDocumentManagementFeature()
+        {
+            _oracleContext.EMS_FEATURES.FirstOrDefault(ef => ef.FEATURECODE == FeatureCode.DocumentManagement.ToString().ToUpper());
+        }
+
+        [Trace]
+        private void FinishMigration(MigrationStatus completed)
+        {
+            throw new NotImplementedException();
+        }
+
+        [Flags]
+        private enum MigrationPackageType
+        {
+            Unknown = 1,
+            Distribution = 2,
+            ExerciseAgreement = 4,
+            GrantAcceptance = 8,
+            CertificateRepresentation = 16,
+            SeedCapitalAcceptance = 32,
+            Signature = 64,
+            StandAlone = 128
         }
     }
 }

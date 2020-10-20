@@ -12,7 +12,7 @@ namespace EM.Entities.Migrations
     {
         public decimal MIGMIGRATEDDATAID { get; set; }
         public decimal MIGMIGRATIONSCHEDULEID { get; set; }
-        public MigrationDataType MIGRATIONDATATYPE { get; set; }
+        public MigratedDataType MIGRATIONDATATYPE { get; set; }
         public decimal? DOCUMENTPACKAGEID { get; set; }
         public decimal? DOCUMENTPACKAGEDOCUMENTID { get; set; }
         public decimal? DOCUMENTENVELOPEID { get; set; }

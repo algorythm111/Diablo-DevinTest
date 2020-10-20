@@ -547,7 +547,7 @@
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
-    <Compile Include="Migrations\MigrationDataType.cs" />
+    <Compile Include="Migrations\MigratedDataType.cs" />
     <Compile Include="Migrations\MigrationScheduleType.cs" />
     <Compile Include="Migrations\MigrationStatus.cs" />
     <Compile Include="Migrations\MigrationType.cs" />
@@ -737,12 +737,14 @@
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
     <Compile Include="Services\EnvironmentService.cs" />
     <Compile Include="Services\FileService.cs" />
+    <Compile Include="Services\Interfaces\IAppMonitoringEventService.cs" />
     <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />

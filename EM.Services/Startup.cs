@@ -23,6 +23,7 @@ using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -388,6 +389,7 @@ namespace EM.Services
                 .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<INewRelicConfiguration>(),
                     isp.GetService<IEventServiceLoggerAdapter>(),
                     isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
