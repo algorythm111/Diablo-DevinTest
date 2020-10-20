@@ -11,9 +11,11 @@ using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
 
 namespace EM.Entities.Repositories
@@ -24,17 +26,20 @@ namespace EM.Entities.Repositories
         private readonly IMigrationScheduleDal _migrationScheduleDal;
         private readonly IOracleContext _oracleContext;
         private readonly IAppMonitoringEventService _appMonitoringEventService;
+        private readonly IFeatureRepository _featureRepository;
 
         public DocumentManagementMigrationRepository(
             ILogger<DocumentManagementMigrationRepository> logger,
             IMigrationScheduleDal migrationScheduleDal,
             IOracleContext oracleContext,
-            IAppMonitoringEventService appMonitoringEventService)
+            IAppMonitoringEventService appMonitoringEventService,
+            IFeatureRepository featureRepository)
         {
             _logger = logger;
             _migrationScheduleDal = migrationScheduleDal;
             _oracleContext = oracleContext;
             _appMonitoringEventService = appMonitoringEventService;
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -54,7 +59,7 @@ namespace EM.Entities.Repositories
                     .WithProperty("MigrationId", migration.MIGMIGRATIONSCHEDULEID)
                     .WithProperty("CompanyId", migration.COMPANYID)))
                 {
-                    _logger.LogInformation("Reviewing migration");
+                    _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
                     MIG_MIGRATION_SCHEDULE currentMigration = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
                         .AsNoTracking()
@@ -63,9 +68,17 @@ namespace EM.Entities.Repositories
                     // If no longer active, continue on to next
                     if (currentMigration == null)
                     {
-                        _logger.LogInformation("Migration already processed");
+                        _logger.LogDebug("Migration already processed");
                         continue;
                     }
+
+                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA);
+                    if (documentManagementMigrationData.MigrationDate > DateTimeOffset.Now)
+                    {
+                        _logger.LogDebug("Migration ");
+                        return;
+                    }
+
 
                     // Lock migration for processing
                     _logger.LogInformation("Locking migration");
@@ -74,7 +87,7 @@ namespace EM.Entities.Repositories
 
                     try
                     {
-                        this.ProcessMigration(currentMigration);
+                        this.ProcessMigration(documentManagementMigrationData, currentMigration);
                     }
                     catch (Exception ex)
                     {
@@ -85,13 +98,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void ProcessMigration(MIG_MIGRATION_SCHEDULE migration)
+        private void ProcessMigration(DocumentManagementMigrationData documentManagementMigrationData, MIG_MIGRATION_SCHEDULE migration)
         {
             _logger.LogInformation("Processing migration");
-            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
-            {
-                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID
-            });
 
             _logger.LogInformation("Loading existing documents");
             List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
@@ -102,11 +111,14 @@ namespace EM.Entities.Repositories
 
             _logger.LogInformation("Mapping documents to package");
 
-            List<Exception> aggExecption = new List<Exception>();
+            var aggExecption = new List<Exception>();
+            var newPackages = new List<DOCUMENT_PACKAGE>();
+            var stopWatch = new Stopwatch();
+            stopWatch.Start();
             using (System.Data.IDbTransaction transaction = _oracleContext.BeginTransaction())
             {
                 _logger.LogInformation("Deleting existing packages");
-                this.RemoveExistingPackages(migration.COMPANYID);
+                this.RemoveExistingPackages(documentManagementMigrationData, migration.COMPANYID);
 
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
@@ -114,7 +126,8 @@ namespace EM.Entities.Repositories
                     {
                         try
                         {
-                            this.ProcessDocument(document);
+                            List<DOCUMENT_PACKAGE> packages = this.ProcessDocument(document);
+                            newPackages.AddRange(packages);
                         }
                         catch (Exception ex)
                         {
@@ -126,25 +139,33 @@ namespace EM.Entities.Repositories
 
                 if (aggExecption.Any())
                 {
-                    this.FinishMigration(MigrationStatus.Error);
+                    migration.MIGRATIONSTATUS = MigrationStatus.Error;
                     transaction.Rollback();
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
                 else
                 {
+                    _logger.LogInformation("Enabling document management");
+                    _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
+
+                    _logger.LogInformation("Migration complete");
+                    migration.MIGRATIONSTATUS = MigrationStatus.Completed;
+
                     transaction.Commit();
                 }
             }
 
-            _logger.LogInformation("Enabling document management");
-            this.EnableDocumentManagementFeature();
-
-            _logger.LogInformation("Migration complete");
-            this.FinishMigration(MigrationStatus.Completed);
+            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
+            {
+                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
+                PackagesGenerated = newPackages.Count,
+                PackagesByType = newPackages.GroupBy(p => p.PackageType).ToDictionary(p => p.Key, p => p.Count()),
+                DurationMs = stopWatch.ElapsedMilliseconds
+            });
         }
 
         [Trace]
-        private void RemoveExistingPackages(decimal companyId)
+        private void RemoveExistingPackages(DocumentManagementMigrationData documentManagementMigrationData, decimal companyId)
         {
             // TODO: Fail when trying to delete invalid packages
             List<DOCUMENT_PACKAGE> packages = _migrationScheduleDal.GetMigratedPackages(companyId)
@@ -160,6 +181,12 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .ToList();
 
+            if ((packages.Any() || migratedDocuments.Any() || migratedEnvelopes.Any()) && !documentManagementMigrationData.AllowRemigration)
+            {
+                _logger.LogWarning($"Company is already migrated. Set {nameof(documentManagementMigrationData.AllowRemigration)} to true to allow re-migration");
+                throw new Exception($"Company {companyId} already migrated");
+            }
+
             var newDocs = packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS
                     .GroupJoin(migratedDocuments,
                     d1 => new { d1.DOCUMENTPACKAGEID, d1.DOCID },
@@ -173,7 +200,7 @@ namespace EM.Entities.Repositories
             {
                 _logger.LogError("Cannot migrate a company that contains a new document for a migrated package. {packageDocuments}",
                     newDocs.Select(d => new { d.d1.DOCUMENTPACKAGEID, d.d1.DOCID }));
-                throw new Exception("Cannot migrate company due to new docuemnts.");
+                throw new Exception($"Cannot migrate company {companyId} due to new docuemnts.");
             }
 
             var newEnvelopes = packages.SelectMany(p => p.DOCUMENT_ENVELOPES
@@ -189,7 +216,7 @@ namespace EM.Entities.Repositories
             {
                 _logger.LogError("Cannot migrate a company that contains a new non-voided envelope for a migrated package. {packageEnvelopes",
                     newEnvelopes.Select(e => e.e1.DOCUMENTENVELOPEID));
-                throw new Exception("Cannot migrate company due to new envelopes.");
+                throw new Exception($"Cannot migrate company {companyId} due to new envelopes.");
             }
 
             _logger.LogInformation("Deleting {count} projects: {packageIds}", packages.Count, packages.Select(p => p.DOCUMENTPACKAGEID));
@@ -197,43 +224,48 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool ProcessDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
             _logger.LogInformation("Processing document");
             MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document);
             _logger.LogInformation("Migration package type: {migrationPackageType}", migrationPackageType);
 
-            if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
-            {
-                this.ProcessDocumentAsCertificateRepresentation(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
-            {
-                this.ProcessDocumentAsDistribution(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.ExerciseAgreement))
-            {
-                this.ProcessDocumentAsExerciseAgreement(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
-            {
-                this.ProcessDocumentAsGrantAcceptance(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
-            {
-                this.ProcessDocumentAsSeedCapitalAcceptance(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.Signature))
-            {
-                this.ProcessDocumentAsSignature(document);
-            }
-            else if (this.Compare(migrationPackageType, MigrationPackageType.StandAlone))
-            {
-                this.ProcessDocumentAsStandAlone(document);
-            }
+            return GetPackages().ToList();
 
-            _logger.LogError("Document was not mappable to a package type");
-            throw new Exception($"Document {document.DOCID} was not mappable to a package type");
+            IEnumerable<DOCUMENT_PACKAGE> GetPackages()
+            {
+                if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
+                {
+                    yield return this.ProcessDocumentAsCertificateRepresentation(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
+                {
+                    yield return this.ProcessDocumentAsDistribution(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.ExerciseAgreement))
+                {
+                    yield return this.ProcessDocumentAsExerciseAgreement(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
+                {
+                    yield return this.ProcessDocumentAsGrantAcceptance(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
+                {
+                    yield return this.ProcessDocumentAsSeedCapitalAcceptance(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.Signature))
+                {
+                    yield return this.ProcessDocumentAsSignature(document);
+                }
+                else if (this.Compare(migrationPackageType, MigrationPackageType.StandAlone))
+                {
+                    yield return this.ProcessDocumentAsStandAlone(document);
+                }
+
+                _logger.LogError("Document was not mappable to a package type");
+                throw new Exception($"Document {document.DOCID} was not mappable to a package type");
+            }
         }
 
         [Trace]
@@ -324,55 +356,43 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private void ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document)
-        {
-            throw new NotImplementedException();
-        }
-
-        [Trace]
-        private void EnableDocumentManagementFeature()
-        {
-            _oracleContext.EMS_FEATURES.FirstOrDefault(ef => ef.FEATURECODE == FeatureCode.DocumentManagement.ToString().ToUpper());
-        }
-
-        [Trace]
-        private void FinishMigration(MigrationStatus completed)
+        private DOCUMENT_PACKAGE ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document)
         {
             throw new NotImplementedException();
         }
@@ -388,6 +408,12 @@ namespace EM.Entities.Repositories
             SeedCapitalAcceptance = 32,
             Signature = 64,
             StandAlone = 128
+        }
+
+        private class DocumentManagementMigrationData
+        {
+            public bool AllowRemigration { get; set; }
+            public DateTimeOffset MigrationDate { get; set; }
         }
     }
 }

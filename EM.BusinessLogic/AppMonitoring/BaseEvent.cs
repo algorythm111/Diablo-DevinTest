@@ -1,4 +1,5 @@
 ﻿using Certent.EM.AppMonitoring.NewRelic.Interfaces;
+using EM.BusinessLogic.Documents.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,5 +24,8 @@ namespace EM.BusinessLogic.AppMonitoring
     {
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementDataMigration;
         public decimal MigrationScheduleId { get; set; }
+        public int PackagesGenerated { get; set; }
+        public Dictionary<PackageType, int> PackagesByType { get; set; }
+        public long DurationMs { get; set; }
     }
 }
