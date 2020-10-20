@@ -106,6 +106,7 @@ namespace EM.Entities.Repositories
             _logger.LogInformation("Loading existing documents");
             List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
                 .AsNoTracking()
+                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
                 .ToList();
 
             _logger.LogInformation("Discovered {count} documents", documents.Count);
