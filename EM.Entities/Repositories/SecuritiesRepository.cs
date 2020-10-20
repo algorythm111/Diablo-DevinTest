@@ -178,7 +178,7 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("highprice") && filters["highprice"].Count > 0)
             {
                 decimal price;
-                if(decimal.TryParse(filters["highprice"].FirstOrDefault(), out price))
+                if (decimal.TryParse(filters["highprice"].FirstOrDefault(), out price))
                     predicate = predicate.And(x => x.HIGHPRICE == price);
 
             }
@@ -248,7 +248,7 @@ namespace EM.Entities.Repositories
 
                 }).Sort(GetPriceSort(sortColumn), sortDescending);
 
-            var materialized = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
+            var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             var prices = new List<MarketPrice>();
             foreach (var entity in materialized)
             {
@@ -378,7 +378,7 @@ namespace EM.Entities.Repositories
                 period.Name = entity.blackoutPeriodName;
                 period.BlackoutStart = entity.beginDate;
                 period.BlackoutEnd = entity.endDate;
-                period.IgnoreTerminationNonSection16Insiders = 
+                period.IgnoreTerminationNonSection16Insiders =
                     entity.IgnoreTerminationNonSection16Insiders?.ToUpper() == "Y";
                 period.BlackoutAssignment = GetBlackoutAssignment(entity.blackoutPeriodId.ToInt());
                 periods.Add(period);
@@ -725,7 +725,7 @@ namespace EM.Entities.Repositories
             predicateForShares = predicateForShares.And(x => x.COMPANYID == companyId);
             if (securityId.HasValue) predicateForShares = predicateForShares.And(x => x.SECURITYID == securityId.Value);
 
-            var issueTypeCodes = new [] {"S", "N"};
+            var issueTypeCodes = new[] { "S", "N" };
             var entities = context.BS__EMS_SECURITIES.AsExpandable().Where(predicate).Select(x => new
             {
                 SecurityId = x.SECURITYID,
@@ -775,14 +775,17 @@ namespace EM.Entities.Repositories
                 DividendsPaidNonConvertible = x.DIVIDENDSPAIDNONCONVERTIBLE,
                 Seniority = x.SENIORITY,
                 DividendCompounding = x.DIVIDENDCOMPOUNDING,
-                Participation = x.PARTICIPATION,
+                Participation = x.PARTICIPATION == "Y",
                 DividendsAccrualFrequency = x.DIVIDENDCOMPOUNDINGFREQUENCY,
                 LiquidationPrefMultiple = x.LIQUIDATIONPREFMULTIPLIER,
                 DividendYield = x.DIVIDENDYIELD,
                 ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
                 PreMoneyValuation = x.PREMONEYVALUATION,
                 PostMoneyValuation = x.POSTMONEYVALUATION,
-                IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID
+                IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID,
+                VotingMultiple = x.VOTINGMULTIPLE,
+                ParticipationCap = x.PARTICIPATIONCAP == "Y",
+                ParticipationCapBasis = x.PARTICIPATIONCAPBASIS,
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -834,6 +837,9 @@ namespace EM.Entities.Repositories
                 security.ParticipationCapMultiple = entity.ParticipationCapMultiple;
                 security.PreMoneyValuation = entity.PreMoneyValuation;
                 security.PostMoneyValuation = entity.PostMoneyValuation;
+                security.VotingMultiple = entity.VotingMultiple;
+                security.ParticipationCap = entity.ParticipationCap;
+                security.ParticipationCapBasis = _securityEnumTranslator.TranslateParticipationCapBasis(entity.ParticipationCapBasis);
 
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
@@ -907,7 +913,7 @@ namespace EM.Entities.Repositories
                     entity.CLOSEDDATE = security.ClosedDate;
                     entity.SENIORITY = security.Seniority;
                     entity.LIQUIDATIONPREFMULTIPLIER = security.LiquidationPrefMultiple;
-                    entity.PARTICIPATION = security.Participation;
+                    entity.PARTICIPATION = security.Participation ? "Y" : "N";
                     entity.PARTICIPATIONCAPMULTIPLE = security.ParticipationCapMultiple;
                     entity.PREMONEYVALUATION = security.PreMoneyValuation;
                     entity.POSTMONEYVALUATION = security.PostMoneyValuation;
@@ -920,6 +926,9 @@ namespace EM.Entities.Repositories
                     entity.LASTMODEMPSALESREPID = empSRepId;
                     entity.LASTMODCOMPANYFIRMID = companyFirmId;
                     entity.DATECREATED = security.DateCreated;
+                    entity.VOTINGMULTIPLE = security.VotingMultiple;
+                    entity.PARTICIPATIONCAP = security.ParticipationCap ? "Y" : "N";
+                    entity.PARTICIPATIONCAPBASIS = _securityEnumTranslator.TranslateParticipationCapBasis(security.ParticipationCapBasis);
 
                     SetSecurityDividendPropertyValues(security, entity);
                 }
@@ -995,7 +1004,7 @@ namespace EM.Entities.Repositories
         {
             var usePascalCase = security.DividendsAccrualFrequency == DividendsAccrualFrequencyType.Annually &&
                                 security.DividendsPaidConvertible == DividendsPaidUponType.Both;
-            
+
             entity.DIVIDENDCOMPOUNDINGFREQUENCY = security.DividendsAccrualFrequency.ToDbString(usePascalCase);
             entity.DIVIDENDSPAIDCONVERTIBLE = security.DividendsPaidConvertible.ToDbString(usePascalCase);
         }

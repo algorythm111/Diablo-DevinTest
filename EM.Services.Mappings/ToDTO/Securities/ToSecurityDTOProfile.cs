@@ -18,7 +18,9 @@ namespace EM.Services.Mappings.ToDTO.Securities
                 .ForMember(dest => dest.DividendsAccrualFrequency,
                     src => src.ResolveUsing(security => security.DividendsAccrualFrequency.GetDescription()))
                 .ForMember(dest => dest.DividendsPaidConvertible,
-                    src=>src.ResolveUsing(security => security.DividendsPaidConvertible.GetDescription()));
+                    src => src.ResolveUsing(security => security.DividendsPaidConvertible.GetDescription()))
+                .ForMember(dest => dest.ParticipationCapBasis,
+                    src => src.ResolveUsing(security => security.ParticipationCapBasis.HasValue ? security.ParticipationCapBasis.GetDescription() : null));
         }
     }
 }

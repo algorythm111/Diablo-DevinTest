@@ -137,7 +137,6 @@
         svc.createSecurity = function (security) {
             uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
-            security.participation = security.participation ? "Y" : "N";
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
             security.dividendCompounding = security.dividendCompounding ? "Y" : "N";
             if (security.securityType === "Preferred Stock - Convertible") {
@@ -249,7 +248,6 @@
         svc.updateSecurity = function (security) {
             uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
-            security.participation = security.participation ? "Y" : "N";
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
             security.dividendCompounding = security.dividendCompounding ? "Y" : "N";
             if (security.securityType === "Preferred Stock - Convertible") {
@@ -315,7 +313,6 @@
                         }
                     });
                     // convert db YN values to JS true false
-                    result.data.participation = (result.data.participation === "Y") ? true : false;
                     result.data.dividendsPaidNonConvertible =
                         (result.data.dividendsPaidNonConvertible === "Y") ? true : false;
                     result.data.dividendCompounding = (result.data.dividendCompounding === "Y") ? true : false;

@@ -2,13 +2,27 @@
 
     class SettingsSecuritiesRightsController implements ng.IController {
 
-        public security: ISecurity;
+        public YNValues = [
+            { value: false, label: 'No' },
+            { value: true, label: 'Yes' },
+        ];
 
-        public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2;
+        public availableParticipationCapBasisOptions = [
+            { value: ParticipationCapBasis.FixedPricePerShare },
+            { value: ParticipationCapBasis.PercentageOfOriginalPrice },
+        ];
+
+        public safeForReadOnly: boolean;
+        public isNew: boolean;
+
+        public get participationCapBasisAmountMax(): number {
+            return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice ?
+                10 : Number.MAX_SAFE_INTEGER;
         }
 
-        private securityId: number;
+        public get isParticipationCapBasisAmountRequired(): boolean {
+            return this.securitySvc.securityDetail.participation && this.securitySvc.securityDetail.participationCap;
+        }
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
@@ -16,12 +30,12 @@
             "$scope",
             "$state",
             "$stateParams",
+            "$timeout",
             "$uibModal",
             "$window",
             "securitySvc",
             "uiAlertsService",
             "validationService",
-            "$timeout",
         ];
 
         constructor(
@@ -29,16 +43,29 @@
             private $scope: ng.IScope,
             private $state: ng.ui.IState,
             private $stateParams: ng.ui.IStateService,
+            private $timeout: ng.ITimeoutService,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $window: ng.IWindowService,
             private securitySvc: any,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
-            private $timeout: ng.ITimeoutService,
         ) {
             this.securitySvc.validationContext.activeForm = "Rights";
+            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;;
+            this.isNew = !this.securitySvc.securityDetail.id || this.securitySvc.securityDetail.id <= 0;
         }
 
+        public onParticipationChange(): void {
+            if (!this.securitySvc.securityDetail.participation) {
+                this.securitySvc.securityDetail.participationCap = false;
+            }
+
+            if (!this.securitySvc.securityDetail.participationCap) {
+                this.securitySvc.securityDetail.participationCapBasis = null;
+            } else {
+                this.securitySvc.securityDetail.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
+            }
+        }
     }
 
     (function () {

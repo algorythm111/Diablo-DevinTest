@@ -1153,7 +1153,7 @@
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
                                 let link: recipients.ILink = {
-                                    security: {
+                                    security: <settings.securities.ISecurity> {
                                         id: value.id,
                                         sequenceNumber: value.sequenceNumber,
                                         tickerSymbol: value.tickerSymbol,
