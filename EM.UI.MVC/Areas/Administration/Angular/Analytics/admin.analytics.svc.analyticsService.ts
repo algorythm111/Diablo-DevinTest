@@ -149,6 +149,7 @@ namespace admin.analytics {
                 this.analyticsGatewaySvc.createCarveOutAllocations(allocationsDto)
                 .then(r => {
                     if (r.successful) {
+                        this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             message: `${allocations.length} allocation(s) have been created`,
                             type: 'success'
