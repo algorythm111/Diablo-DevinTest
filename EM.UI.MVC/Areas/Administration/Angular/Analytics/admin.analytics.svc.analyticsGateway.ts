@@ -80,12 +80,20 @@ namespace admin.analytics {
         //#endregion
 
         // #region  Carve-Out Allocation
+        getCarveOutsForAllocation(): ng.IPromise<{data: IManagementCarveOut[]}> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/carveouts');
+            return resource.query().$promise;
+        }
         getCarveOutAllocations(): ng.IPromise<{data: CarveOutAllocation[]}> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
         }
         createCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.ISaveResult> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
+            return resource.set(allocations).$promise;
+        }
+        validateCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.IValidationResult> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/validate');
             return resource.set(allocations).$promise;
         }
         // #endregion
