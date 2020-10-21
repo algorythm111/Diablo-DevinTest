@@ -76,12 +76,14 @@
                 return svc.validationContext.activeForm === "SeedCapital"
                     ? svc.validationContext.seedCapitalForm
                     : svc.validationContext.generalForm && svc.validationContext.authsharesForm &&
-                      svc.validationContext.splitsForm && svc.validationContext.blackoutPeriodsForm;
+                    svc.validationContext.splitsForm && svc.validationContext.blackoutPeriodsForm &&
+                    svc.validationContext.rightsForm;
             },
             newVariableInterestRateForm: true,
             persistTabErrors: false,    // should the tabs stay an ugly red due to errors?
             seedCapitalForm: true,
-            splitsForm: true
+            splitsForm: true,
+            rightsForm: true,
         };
 
         svc.securitiesTypes = 
