@@ -9,6 +9,7 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -157,10 +158,21 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteOutcomeScenarios(decimal[] scenarioIds)
+        public HttpResponseMessage DeleteOutcomeScenarios(string scenarioIds)
         {
-            var result = analyticsRepository.DeleteOutcomeScenarios(scenarioIds, CompanyId, UserId);
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            try
+            {
+                var scenarioDecimalIds = scenarioIds.Split(',').Select(scenarioId => Convert.ToDecimal(scenarioId)).ToArray();
+                var result = analyticsRepository.DeleteOutcomeScenarios(scenarioDecimalIds, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while deleting a Outcome Scenarios", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Outcome Scenarios.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
         }
 
         #endregion
