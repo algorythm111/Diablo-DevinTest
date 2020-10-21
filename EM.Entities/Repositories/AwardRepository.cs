@@ -8271,6 +8271,7 @@ namespace EM.Entities.Repositories
                                             FinalPerformanceFactor = (int) banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int) banking.CANCELLEDSHARES,
                                             IncrementalShares = (int) banking.INCREMENTALSHARES,
+                                            DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
                                                          segments.DATEPERFORMANCEFACTORAPPLIED == null
                                         };
@@ -8308,7 +8309,19 @@ namespace EM.Entities.Repositories
                     DeleteFlag = entity.DeleteFlag,
                     GrantNumberWithPrefixAndSuffix = entity.AwardNumber
                 };
+                if (awardType == AwardType.PIU && entity.DeleteFlag == true)
+                {
+                    if (entity.DatePerfTrueUpProcessing == null )
+                    {
+                        bankingEvent.DeleteFlag = true;
+                    }
+                    else
+                    {
+                        bankingEvent.DeleteFlag = false;
+                    }
 
+                }
+               
                 bankingEvents.Add(bankingEvent);
             });
 
