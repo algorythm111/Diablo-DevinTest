@@ -15,12 +15,17 @@
         public safeForReadOnly: boolean;
 
         public get participationCapBasisAmountMax(): number {
-            return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice ?
-                10 : Number.MAX_SAFE_INTEGER;
+            return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
+                ? 10
+                : Number.MAX_SAFE_INTEGER;
         }
 
         public get isParticipationCapBasisAmountRequired(): boolean {
             return this.securitySvc.securityDetail.participation && this.securitySvc.securityDetail.participationCap;
+        }
+
+        public get isParticipationCapBasisDisabled(): boolean {
+            return !this.securitySvc.securityDetail.participation || !this.securitySvc.securityDetail.participationCap;
         }
 
         // Injection notation needed for proper minification
