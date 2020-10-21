@@ -19,7 +19,10 @@
                     controller: 'settingsCompanyGeneral as ctrl',
                     onEnter: function () {
                         var localStorageProfile = JSON.parse(window.localStorage["ngStorage-userProfileLocal"]);
-                        if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf("SETTINGS.COMPANY.GENERAL") >= 0) {
+                        if (window.location.pathname.indexOf("CompanyContactDetails") > 0) {
+                            currentContext.set('SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL');
+                        }
+                        else if (localStorageProfile && localStorageProfile.accessibleMenus.indexOf("SETTINGS.COMPANY.GENERAL") >= 0) {
                             currentContext.set('SETTINGS.COMPANY.GENERAL');
                         } /// we have to do this for ESPP roles.                        
                     }
