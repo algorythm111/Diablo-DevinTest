@@ -665,7 +665,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Void list of envelopes for a package.
         /// </summary>
-        /// <param name="packageId"></param>
         /// <param name="voidDto"></param>
         /// <returns></returns>
         [HttpPost]
