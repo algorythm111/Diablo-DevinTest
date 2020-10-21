@@ -2,8 +2,8 @@
 
     angular.module("reports").service("reportSvc", svcFn);
 
-    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location","$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc"];
-    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc) {
+    svcFn.$inject = ["reportGatewaySvc", "$q", "$uibModal", "gatewaySvc", "uiGridConstants", "uiAlertsService", "$http", "$location", "$window", "profileState", "$localStorage", "tokenSvc", "reportPopupSvc", "$sessionStorage"];
+    function svcFn(reportGatewaySvc, $q, $uibModal, gatewaySvc, uiGridConstants, uiAlertsService, $http, $location, $window, profileState, $localStorage, tokenSvc, reportPopupSvc, $sessionStorage) {
         var windowOnload = window.onload || function () { };
         window.onload = function () { windowOnload(); };
         var me = this;
@@ -167,6 +167,23 @@
                     if (results[1].isCustomizable && !me.hideInteractive) {
                         var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "ReportType"; });
                         reportTypeFilter.reportFilterItems.push({ id: "custom", value: "Customize Report", isSelected: false });
+                    }
+                    if (reportCode == "futureClosingStatement") {
+                        me.storage = $sessionStorage;
+                        if (angular.isDefined(me.storage["fromParticipantRecord"]) && me.storage["fromParticipantRecord"]) {
+                            var eqhid = me.storage["equityHolderId"];
+                            var eqhcode = me.storage["equityHolderCode"];
+                            var reportTypeFilter = _.find(results[0].filters, function (x) { return x.filterCode === "Grantee"; });
+                            $sessionStorage["equityHolderId"] = null;
+                            $sessionStorage["equityHolderCode"] = null;
+                            $sessionStorage["fromParticipantRecord"] = null;
+                            $sessionStorage.$apply();
+                            if(reportTypeFilter.reportFilterItems.length == 0){
+                                reportTypeFilter.reportFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
+                                reportTypeFilter.selectedFilterItems.push({ id: eqhid, value: eqhcode, isSelected: true });
+                            }
+                        }
+                
                     }
                     if (results[1][0] == "D") {
                         uiAlertsService.clearAlerts();
