@@ -63,7 +63,6 @@ namespace EM.Entities.Repositories
                     _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
                     MIG_MIGRATION_SCHEDULE currentMigration = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
-                        .AsNoTracking()
                         .FirstOrDefault(m => m.MIGMIGRATIONSCHEDULEID == migration.MIGMIGRATIONSCHEDULEID);
 
                     // If no longer active, continue on to next
@@ -73,7 +72,10 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA);
+                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA, new JsonSerializerSettings()
+                    {
+                        DateFormatString = "yyyy-mm-dd HH:mm:ss zzz"
+                    });
                     if (documentManagementMigrationData.MigrationDate > DateTimeOffset.Now)
                     {
                         _logger.LogDebug("Migration not in time frame.");
@@ -83,6 +85,7 @@ namespace EM.Entities.Repositories
                     // Lock migration for processing
                     _logger.LogInformation("Locking migration");
                     currentMigration.MIGSTATUS = MigrationStatus.Processing;
+                    currentMigration.MIGSTATUSDATETIME = DateTime.Now;
                     _oracleContext.SaveChanges();
 
                     try
@@ -93,6 +96,7 @@ namespace EM.Entities.Repositories
                     {
                         _logger.LogError(ex, "Error processing migration");
                         migration.MIGSTATUS = MigrationStatus.Error;
+                        currentMigration.MIGSTATUSDATETIME = DateTime.Now;
                         _oracleContext.SaveChanges();
                     }
                 }
@@ -170,11 +174,16 @@ namespace EM.Entities.Repositories
                 else
                 {
                     _logger.LogInformation("Enabling document management");
-                    _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
+                    if (!_featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, migration.COMPANYID).Enabled)
+                    {
+                        _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
+                    }
 
                     _logger.LogInformation("Migration complete");
                     migration.MIGSTATUS = MigrationStatus.Completed;
+                    migration.MIGSTATUSDATETIME = DateTimeOffset.Now;
 
+                    _oracleContext.SaveChanges();
                     transaction.Commit();
                 }
             }
