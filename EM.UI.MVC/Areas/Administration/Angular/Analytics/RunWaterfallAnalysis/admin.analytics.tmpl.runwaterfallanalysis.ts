@@ -30,7 +30,7 @@
         }
         async getWaterfallAnalysisOptions() {
             this.analyticsSvc.isInitialized.initialized = false;
-            const value = await this.analyticsSvc.getWaterfallAnalysisOptions()
+            const value = await this.analyticsSvc.getWaterfallAnalysisOptions();
             this.waterfallAnalysisOptions = this.massageOptionsData(value.data);
             this.initializeSecuritiesAndParticipants();
             this.selectedwaterfallAnalysis.securities = this.waterfallAnalysisOptions.securities[0];
@@ -42,8 +42,8 @@
                 var optionsArr = data[typeOfOption];
                 var optionValues = [];
                 optionsArr.forEach(function (option) {
-                    var key = Object.keys(option)[0];
-                    var value = option[key];
+                    var key = option.key;
+                    var value = option.value;
                     optionValues.push({
                         id: key,
                         value: value
