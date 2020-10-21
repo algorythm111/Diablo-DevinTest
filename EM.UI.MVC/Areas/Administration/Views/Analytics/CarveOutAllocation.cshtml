@@ -50,13 +50,13 @@
                         <button class="btn btn-primary" type="button"
                                 ng-click="headerCtrl.analyticsService.validateAndCreateCarveOutAllocation(false)"
                                 ng-show="headerCtrl.currentState.includes('AllocationConfirmation')"
-                                ng-disabled="!headerCtrl.analyticsService.isValidNewCarveOutAllocation || headerCtrl.analyticsService.isLoading">
+                                ng-disabled="headerCtrl.carveOutAllocationCreateButtonDisabled">
                             CREATE
                         </button>
                         <button class="btn btn-primary" type="button"
                                 ng-click="headerCtrl.analyticsService.validateAndCreateCarveOutAllocation(true)"
                                 ng-show="headerCtrl.currentState.includes('AllocationConfirmation')"
-                                ng-disabled="headerCtrl.analyticsService.isValidNewCarveOutAllocation || headerCtrl.analyticsService.isLoading">
+                        ng-disabled="headerCtrl.carveOutAllocationValidateButtonDisabled">
                             VALIDATE
                         </button>
                     </div>

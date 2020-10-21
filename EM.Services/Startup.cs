@@ -381,6 +381,9 @@ namespace EM.Services
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();
 
+            //Enum Translators
+            collection.AddScoped<AnalyticsEnumTranslator>();
+
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
             {
