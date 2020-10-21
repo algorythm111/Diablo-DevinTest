@@ -380,6 +380,7 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout-allocation.list.html" />
@@ -786,7 +787,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.printTransactionSummary.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.exerciseStatusEnum.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.lookupService.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.printTransactionSummary.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newSecurityTransaction.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.repurchaseShares.js" />
