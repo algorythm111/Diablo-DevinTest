@@ -490,6 +490,7 @@
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
+    <Compile Include="EntityTests\Repositories\DocumentManagementMigrationRepositoryIntegrationTests.cs" />
     <Compile Include="EntityTests\Repositories\DocumentManagementMigrationRepositoryTests.cs" />
     <Compile Include="ExtensionTests\ComparisonTests.cs" />
     <Compile Include="ExtensionTests\ConversionTests.cs" />

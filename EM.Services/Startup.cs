@@ -389,7 +389,7 @@ namespace EM.Services
             collection.AddScoped<EventServiceFactory>();
             collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
             collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<INewRelicConfiguration>(),
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<NewRelicConfigurationProvider>(),
                     isp.GetService<IEventServiceLoggerAdapter>(),
                     isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();

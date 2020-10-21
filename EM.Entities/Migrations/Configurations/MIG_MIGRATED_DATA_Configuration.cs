@@ -15,13 +15,9 @@ namespace EM.Entities.Migrations.Configurations
             this.Property(md => md.DOCUMENTENVELOPEID).HasPrecision(38, 0);
 
             this.HasRequired(md => md.MIG_MIGRATION_SCHEDULE).WithMany(s => s.MIG_MIGRATED_DATAS).HasForeignKey(md => md.MIGMIGRATIONSCHEDULEID);
-            this.HasOptional(md => md.DOCUMENT_PACKAGE).WithMany();
-            this.HasOptional(md => md.DOCUMENT_PACKAGE_DOCUMENT).WithMany();
-            this.HasOptional(md => md.DOCUMENT_ENVELOPE).WithMany();
-
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCUMENTPACKAGEID });
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCMGMT_DOCID });
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCUMENTENVELOPEID });
+            this.HasOptional(md => md.DOCUMENT_PACKAGE).WithMany().HasForeignKey(md => md.DOCUMENTPACKAGEID);
+            this.HasOptional(md => md.DOCUMENT_PACKAGE_DOCUMENT).WithMany().HasForeignKey(md => new { md.DOCUMENTPACKAGEID, md.DOCMGMT_DOCID });
+            this.HasOptional(md => md.DOCUMENT_ENVELOPE).WithMany().HasForeignKey(md => md.DOCUMENTENVELOPEID);
         }
     }
 }

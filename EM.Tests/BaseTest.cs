@@ -159,6 +159,7 @@ namespace EM.Tests
         public IEquityHolderQueryFactory EquityHolderQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderQueryFactory>();
         public IAnalyticsRepository AnalyticsRepository => _scope.ServiceProvider.GetService<IAnalyticsRepository>();
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
+        public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -316,10 +317,10 @@ namespace EM.Tests
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
             collection.AddScoped<EventServiceFactory>();
             collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
-            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<INewRelicConfiguration>(),
-                    isp.GetService<IEventServiceLoggerAdapter>(),
-                    isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));

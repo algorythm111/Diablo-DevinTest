@@ -13,6 +13,8 @@ namespace EM.Entities.Migrations.Configurations
             this.Property(s => s.MIGSCHEDULETYPE).HasColumnName("MIGSCHEDULETYPEID").IsRequired();
             this.Property(s => s.MIGSTATUS).HasColumnName("MIGSTATUSID").IsRequired();
             this.Property(s => s.MIGMIGRATIONTYPE).HasColumnName("MIGMIGRATIONTYPEID").IsRequired();
+
+            this.HasRequired(s => s.BS__EMS_COMPANY).WithMany().HasForeignKey(s => s.COMPANYID);
         }
     }
 }
