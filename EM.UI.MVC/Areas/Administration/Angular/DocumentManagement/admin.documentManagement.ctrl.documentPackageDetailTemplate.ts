@@ -1,4 +1,5 @@
-﻿namespace admin.documentManagement {
+﻿
+namespace admin.documentManagement {
     (function () {
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailTemplateController", [
             "$scope",
@@ -157,7 +158,7 @@
 
                 this.vm = {
                     acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
-                    mergeTypes: ["htm", "html", "doc", "docx", "HTM" ,"HTML", "DOC", "DOCX"],
+                    mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     documentLinkingCardTitle: "DOCUMENT LINKING",
@@ -621,7 +622,7 @@
                     this.vm.hasSigners = false;
                     this.vm.hasDocumentAttachments = true;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
-                } 
+                }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.StandAlone) {
                     this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.package.effectiveDate = new Date();
@@ -633,7 +634,7 @@
 
             private onPackageTypeChanged(packageTypeSelectedOption, packageTypeSelectedOptionOld) {
                 let changeAccepted = false;
-                
+
                 if (this.packageHasChange()) {
                     var confirmResult = this.$confirm({ text: 'Changing the Package Type will clear all data.  Continue?' }, { size: 'sm' }).then(() => {
                         changeAccepted = true;
@@ -648,7 +649,7 @@
                 } else {
                     this.resetDataOnPackageTypeChange(packageTypeSelectedOption);
                 }
-                
+
             }
 
             private addSignerModal() {
@@ -1162,7 +1163,7 @@
                                         currentAuthorizedShared: value.currentAuthorizedShared,
                                         totalOutstandingShares: value.totalOutstandingShares,
                                         securityName: value.securityName
-                                    },
+                                    } as settings.securities.ISecurity,
                                     entityId: value.id,
                                     id: null,
                                     type: recipients.RecipientLinkType.Security
@@ -1346,14 +1347,14 @@
                 }
             }
 
-            private packageHasChange() : boolean {
+            private packageHasChange(): boolean {
                 if (
                     this.vm.package.name === "" &&
                     this.vm.package.description === "" &&
                     this.vm.package.effectiveDate === null &&
                     this.vm.package.documents.length === 0 &&
                     this.vm.package.recipients.length === 0 &&
-                    !this.vm.package.setSigningOrder && 
+                    !this.vm.package.setSigningOrder &&
                     (this.vm.participantListGridOptions.data == null || this.vm.participantListGridOptions.data.length === 0) &&
                     (this.vm.grantListGridOptions.data === null || this.vm.grantListGridOptions.data.length === 0) &&
                     (this.vm.planListGridOptions.data === null || this.vm.planListGridOptions.data.length === 0) &&

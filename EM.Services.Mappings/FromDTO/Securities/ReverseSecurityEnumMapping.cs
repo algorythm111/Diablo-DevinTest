@@ -33,6 +33,16 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return generalBasis.GetValueFromDescription<GeneralBasis>();
         }
 
+        public static ParticipationCapBasis? MapParticipationCapBasis(string participationCapBasisCode)
+        {
+            if (string.IsNullOrEmpty(participationCapBasisCode))
+            {
+                return null;
+            }
+
+            return participationCapBasisCode.GetValueFromDescription<ParticipationCapBasis>();
+        }
+
         /// <summary>
         /// 
         /// </summary>
