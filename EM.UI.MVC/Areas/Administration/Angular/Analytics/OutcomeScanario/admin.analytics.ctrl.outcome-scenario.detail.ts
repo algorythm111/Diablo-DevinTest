@@ -192,7 +192,7 @@
       private $state: ng.ui.IState,
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $localStorage: LocalStorageService,
-      private uiAlertsService,
+      private uiAlertsService: IUiAlertsService,
       private uiGridConstants: uiGrid.IUiGridConstants,
       private uiGridValidateService,
       private validationService: ValidationService,
@@ -455,16 +455,16 @@
   
       if (result.successful) {
         const hasWarns = result.warnings && result.warnings.length;
-        this.uiAlertsService.createSavedAlert(alert);
+        this.uiAlertsService.createSavedAlert();
   
         if (hasWarns) {
-          result.warnings.forEach(w => this.uiAlertsService.createWarningAlerts(w));
+          this.uiAlertsService.createWarningAlerts(result.warnings);
         }
         return;
       }
 
       if (result.errors && result.errors.length) {
-        result.warnings.forEach(e => this.uiAlertsService.createErrorAlert(e));
+        result.errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
       }
     }
 

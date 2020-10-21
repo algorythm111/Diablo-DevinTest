@@ -8796,7 +8796,7 @@ namespace EM.Entities.Repositories
 
         public string GenerateCapAnalyticsReportCode(string reportCode)
         {
-            var seqNumber = context.Database.SqlQuery<long>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL");
+            var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
             return reportCode + "_" + seqNumber.ToString();
         }
     }

@@ -59,13 +59,16 @@ namespace EM.DTO.Securities
         public string DividendsPaidNonConvertible { get; set; } = "N";
         public int Seniority { get; set; } = 1;
         public string DividendCompounding { get; set; } = "N";
-        public string Participation { get; set; } = "N";
+        public bool Participation { get; set; }
         public string DividendsAccrualFrequency { get; set; } = "NA";
         public int LiquidationPrefMultiple { get; set; } = 1;
         public decimal DividendYield { get; set; } = 0;
         public decimal ParticipationCapMultiple { get; set; } = 1;
         public decimal? PostMoneyValuation { get; set; }
         public decimal? PreMoneyValuation { get; set; }
+        public decimal? VotingMultiple { get; set; }
+        public bool ParticipationCap { get; set; }
+        public string ParticipationCapBasis { get; set; } // enum
 
         public SecurityDTO()
         {

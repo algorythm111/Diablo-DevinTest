@@ -4,6 +4,7 @@ using Certent.EM.AppMonitoring.NewRelic.Interfaces;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
@@ -251,6 +252,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            #region database mappings
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -372,6 +374,7 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
+            #endregion
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -390,6 +393,13 @@ namespace EM.Services
                     isp.GetService<IEventServiceLoggerAdapter>(),
                     isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
+
+            // Validators
+            collection.AddScoped<OutcomeScenarioValidator>();
+            collection.AddScoped<CarveOutAllocationsValidator>();
+
+            //Enum Translators
+            collection.AddScoped<AnalyticsEnumTranslator>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

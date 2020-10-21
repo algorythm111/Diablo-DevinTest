@@ -58,6 +58,10 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string ACCOUNTDISABLED { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string ACCOUNTPERMANENTDISABLED { get; set; }
+
         public DateTime? PASSWORDMODIFIEDDATE { get; set; }
 
         public decimal? UNSUCCESSFULLOGINATTEMPTS { get; set; }

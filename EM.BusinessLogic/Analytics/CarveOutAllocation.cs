@@ -14,7 +14,9 @@ namespace EM.BusinessLogic.Analytics
         public string CarveOutName { get; set; }
         public decimal Allocation { get; set; }
         public string AllocationName { get; set; }
-        public string EquityHolderId { get; set; }
+        public decimal EquityHolderId { get; set; }
+        public string EquityHolderCode { get; set; }
+        public string EquityHolderName { get; set; }
         public string RelationShip { get; set; }
         public decimal PercentAllocated { get; set; }
         public DateTime AllocationDate { get; set; }

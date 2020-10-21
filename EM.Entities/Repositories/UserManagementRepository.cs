@@ -800,6 +800,7 @@ namespace EM.Entities.Repositories
                     emsUser.PASSWORDNEVEREXPIRES = "Y";
                     emsUser.PASSWORDVALIDFORDAYS = 90;
                     emsUser.ACCOUNTDISABLED = "N";
+                    emsUser.ACCOUNTPERMANENTDISABLED = "N";
                     emsUser.PASSWORDRESTRICTEDFLAG = "N";
                     emsUser.SSOENABLED = "Y";
                     emsUser.NEWDEVICELOGINCHALLENGE = "N";

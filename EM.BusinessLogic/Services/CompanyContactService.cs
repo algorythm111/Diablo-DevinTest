@@ -310,6 +310,11 @@ namespace EM.Services.Services
                 yield return "Phone number invalid.";
             }
 
+            if (companyContact.AuthType == RecipientAuth.SmsTwoFactor && string.IsNullOrWhiteSpace(companyContact.Phone))
+            {
+                yield return "Phone number is required when SMS Two-Factor is selected.";
+            }
+
             switch (companyContact.AuthType)
             {
                 case RecipientAuth.Portal:

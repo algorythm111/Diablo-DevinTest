@@ -41,6 +41,10 @@ namespace EM.Entities.Users.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            Property(e => e.ACCOUNTPERMANENTDISABLED)
+                .IsFixedLength()
+                .IsUnicode(false);
+
 
             Property(e => e.UNSUCCESSFULLOGINATTEMPTS)
                 .HasPrecision(38, 0);

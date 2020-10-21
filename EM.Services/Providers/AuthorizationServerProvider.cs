@@ -73,7 +73,7 @@ namespace EM.Services.Providers
                 return;
             }
 
-            if (status == SignInStatusExtended.LockedOut)
+            if (status == SignInStatusExtended.LockedOut || status == SignInStatusExtended.PermanentDisabled)
             {
                 context.SetError(SignInError.Disabled, "Account is disabled. Contact your administrator.");
                 return;

@@ -22,6 +22,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
                     src => src.ResolveUsing(x => x.DividendsPaidConvertible.ToDividendsPaidUponType()))
                 .ForMember(dest => dest.SecurityType, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapSecurityType(x.SecurityType)))
                 .ForMember(dest => dest.GeneralBasis, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapGeneralBasis(x.GeneralBasis)))
+                .ForMember(dest => dest.ParticipationCapBasis, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapParticipationCapBasis(x.ParticipationCapBasis)))
                 .IgnoreAllNonExisting();
         }
     }

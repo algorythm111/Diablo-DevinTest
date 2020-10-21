@@ -23,6 +23,12 @@ namespace EM.BusinessLogic.Securities.Validation
                 .NotEmpty()
                 .When(x => string.IsNullOrEmpty(x.TickerSymbol))
                 .GreaterThan(0).LessThanOrEqualTo(50).WithMessage("Security Name cannot be empty or more than 50 characters long.");
+
+            RuleFor(x => x.VotingMultiple).InclusiveBetween(0, 1000).When(x => x.VotingMultiple != null);
+            RuleFor(x => x.Seniority).LessThanOrEqualTo(50);
+            RuleFor(x => x.ParticipationCapBasis).NotEmpty().When(x => x.ParticipationCap);
+            RuleFor(x => x.ParticipationCapMultiple).InclusiveBetween(0, 10)
+                .When(x => x.ParticipationCap && x.ParticipationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice);
         }
     }
 }

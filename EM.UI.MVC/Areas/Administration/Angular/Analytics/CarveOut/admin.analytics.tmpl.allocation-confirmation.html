@@ -42,20 +42,22 @@
                     
                     <!-- ALLOCATION DATE -->
                     <div class="form-group col-sm-1">
-                        <date-picker-input input-name="allocationDate-{{::$index}}" input-id="allocationDate-{{::$index}}" date-model="allocation.allocationDate" is-required="true">
+                        <date-picker-input input-name="allocationDate-{{::$index}}" input-id="allocationDate-{{::$index}}"
+                            date-model="allocation.allocationDate" is-required="true">
                         </date-picker-input>
                     </div>
                     
                     <!-- CARVE-OUT NAME -->
                     <div class="form-group col-sm-1">
-                        <input type="text" name="carve-out-name-{{::$index}}" class="form-control input-sm" ng-model="allocation.carveOut.carveOutName"
-                            readonly />
+                        <input type="text" name="carve-out-name-{{::$index}}" class="form-control input-sm"
+                            ng-model="allocation.carveOut.carveOutName" readonly />
                     </div>
                     
                     <!-- PERCENT ALLOCATED -->
                     <div class="form-group col-sm-2">
                         <input type="number" name="percent-allocated-{{::$index}}" class="form-control input-sm text-right"
-                            ng-model="allocation.percentAllocated" required element-modifier="inputValModifier" />
+                            ng-model="allocation.percentAllocated"
+                            required element-modifier="inputValModifier" />
                     </div>
                     
                     <!-- ERROR MESSAGE -->

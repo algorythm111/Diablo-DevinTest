@@ -413,6 +413,10 @@
                     activeForm = "Splits";
                     break;
                 }
+                case "rights": {
+                    activeForm = "Rights";
+                    break;
+                }
                 default: {
                     activeForm = "General";
                     break;

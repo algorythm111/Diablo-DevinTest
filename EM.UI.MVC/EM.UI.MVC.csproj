@@ -1687,7 +1687,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
@@ -1734,7 +1736,6 @@
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountService.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.js" />
     <Content Include="Areas\Administration\Content\grants.css" />
     <Content Include="Areas\Administration\Content\participants.css" />
     <Content Include="Areas\Reports\Angular\reports.dir.searchAndAdd.js" />

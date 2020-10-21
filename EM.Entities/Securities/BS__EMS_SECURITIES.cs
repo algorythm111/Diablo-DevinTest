@@ -146,6 +146,14 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string INCLUDEINBROKERINTERFACE { get; set; }
 
+        public decimal? VOTINGMULTIPLE { get; set; }
+
+        [StringLength(1)]
+        public string PARTICIPATIONCAP { get; set; } // Y = "Yes" or N = "No", default No
+        
+        [StringLength(1)]
+        public string PARTICIPATIONCAPBASIS { get; set; } // F = "Fixed Price Per Share" or P = "Percentage of Original Price'
+
         public virtual ICollection<BS__EMS_BLACKOUT_PERIOD> BS__EMS_BLACKOUT_PERIOD { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
