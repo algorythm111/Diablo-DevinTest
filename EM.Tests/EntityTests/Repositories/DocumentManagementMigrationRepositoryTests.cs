@@ -118,7 +118,29 @@ namespace EM.Tests.EntityTests.Repositories
 
         [Fact]
         // When we add support for stand alone package migration, add/update unit tests appropriately
-        public void MigrateCompanies_Should_Throw_If_StandAlonePackage()
+        public void MigrateCompanies_Should_Throw_If_StandAlonePackage_EquityHolder()
+            => this.MigrateCompanies_Should_Throw_If_NotSupported(new EMS_PARTICIPANT_DOCUMENT_LINK()
+            {
+                EQUITYHOLDERID = 1112
+            });
+
+        [Fact]
+        // When we add support for stand alone package migration, add/update unit tests appropriately
+        public void MigrateCompanies_Should_Throw_If_StandAlonePackage_Grant()
+            => this.MigrateCompanies_Should_Throw_If_NotSupported(new EMS_PARTICIPANT_DOCUMENT_LINK()
+            {
+                GRANTID = 1112
+            });
+
+        [Fact]
+        // When we add support for stand alone package migration, add/update unit tests appropriately
+        public void MigrateCompanies_Should_Throw_If_StandAlonePackage_RSAward()
+            => this.MigrateCompanies_Should_Throw_If_NotSupported(new EMS_PARTICIPANT_DOCUMENT_LINK()
+            {
+                RSAWARDID = 1112
+            });
+
+        private void MigrateCompanies_Should_Throw_If_NotSupported(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link)
         {
             // Arrange
             decimal companyId = 12;
@@ -144,10 +166,7 @@ namespace EM.Tests.EntityTests.Repositories
                 {
                     EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
                     {
-                        new EMS_PARTICIPANT_DOCUMENT_LINK()
-                        {
-                            EQUITYHOLDERID = 1112
-                        }
+                        ems_participant_document_link
                     }
                 }
             };
