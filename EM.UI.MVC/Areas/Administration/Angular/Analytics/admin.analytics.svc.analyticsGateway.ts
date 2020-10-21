@@ -97,6 +97,11 @@ namespace admin.analytics {
             return resource.set(allocations).$promise;
         }
         // #endregion
+
+        getPPTOptions () {
+            var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
+            return getOptionsResource.query().$promise;
+        }
     }
     (function () {
         angular.module('admin.analytics')
