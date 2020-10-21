@@ -9,6 +9,7 @@ using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -23,12 +24,14 @@ namespace EM.Entities.Repositories
 
         private readonly OutcomeScenarioValidator _outcomeScenarioValidator;
         private readonly CarveOutAllocationsValidator _carveOutAllocationsValidator;
+        private readonly AnalyticsEnumTranslator _analyticsEnumTranslator;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
 
         public AnalyticsRepository(
             IOracleContext databaseContext,
             OutcomeScenarioValidator outcomeScenarioValidator,
             CarveOutAllocationsValidator carveOutAllocationsValidator,
+            AnalyticsEnumTranslator analyticsEnumTranslator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator
          )
             : base(databaseContext)
@@ -36,6 +39,7 @@ namespace EM.Entities.Repositories
             _reverseLookup = new ReverseLookup(databaseContext);
             _outcomeScenarioValidator = outcomeScenarioValidator;
             _carveOutAllocationsValidator = carveOutAllocationsValidator;
+            _analyticsEnumTranslator = analyticsEnumTranslator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
 
@@ -197,17 +201,18 @@ namespace EM.Entities.Repositories
         {
             var entities = context.EMS_CARVE_OUTS
                 .Include(x => x.BS__EMS_USER)
+                .Include(x => x.EMS_CARVE_OUT_ALLOCATIONS)
                 .Where(x => x.COMPANYID == companyId)
                 .ToList();
 
             var models = entities.Select(x => new ManagementCarveOut()
             {
-                CarveOutBasis = new AnalyticsEnumTranslator().TranslateCarveOutBasis(x.CARVEOUTBASIS),
+                CarveOutBasis = _analyticsEnumTranslator.TranslateCarveOutBasis(x.CARVEOUTBASIS),
                 CarveOutName = x.CARVEOUTNAME,
                 CreateDate = x.CREATEDATETIME,
                 CreatedBy = x.BS__EMS_USER?.LOGINID,
                 Id = x.CARVEOUTID.ToInt(),
-                TotalAllocated = 0, // TODO find out how to calculate the total
+                TotalAllocated = x.EMS_CARVE_OUT_ALLOCATIONS.Sum(a => a.PERCENTALLOCATED)
             }).ToList();
 
             return models;
@@ -362,7 +367,9 @@ namespace EM.Entities.Repositories
                             .RELATIONSHIPTOCOMPANYCODE
                         : null,
                     PercentAllocated = x.PERCENTALLOCATED
-                }); ;
+                })
+                .OrderBy(x => x.CarveOutId)
+                .ThenBy(x => x.EquityHolderId);
             var entities = query.ToList();
             entities.ForEach(e =>
             {
@@ -374,26 +381,23 @@ namespace EM.Entities.Repositories
         public ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId)
         {
             CheckCaptableAnalyticsEnabled(userId);
-            var validateResult = _carveOutAllocationsValidator.Validate(allocations);
+            var validateResult = validateCarveOutAllocations(allocations, companyId);
             if (!validateResult.IsValid)
             {
-                return new SaveResult() { Errors = validateResult.Errors.Select(x => x.ErrorMessage).ToList() };
+                return new SaveResult() { Errors = validateResult.Errors.Select(x => $"\"{x.PropertyName}\": {x.ErrorMessage}").ToList() };
             }
 
-            var carveOutIds = allocations.Select(x => x.CarveOutId).Distinct();
-            var carveOuts = context.EMS_CARVE_OUTS
-                .Where(x => carveOutIds.Contains(x.CARVEOUTID))
-                .ToDictionary(x => x.CARVEOUTID);
+            var carveOutId = allocations.FirstOrDefault().CarveOutId;
+            var carveOut = context.EMS_CARVE_OUTS.FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId);
+            if (carveOut == null)
+            {
+                return new SaveResult() { Errors = new string[] { "Cannot find some Carve-Out for this Allocations" } };
+            }
 
             var entities = new List<EMS_CARVE_OUT_ALLOCATION>(allocations.Count);
 
             foreach (var allocation in allocations)   
             {
-                var carveOut = carveOuts.ContainsKey(allocation.CarveOutId) ? carveOuts[allocation.CarveOutId] : null;
-                if (carveOut == null)
-                {
-                    return new SaveResult() { Errors = new string[] { "Cannot find some Carve-Out for this Allocations" } };
-                }
                 var allocationId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CARVE_OUT_ALLOCATION.NEXTVAL FROM DUAL").FirstOrDefault();
                 var entity = new EMS_CARVE_OUT_ALLOCATION()
                 {
@@ -496,6 +500,33 @@ namespace EM.Entities.Repositories
 
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
+        }
+
+        private ValidationResult validateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
+        {
+            var validateResult = _carveOutAllocationsValidator.Validate(allocations);
+            var totalAllocationValid = validateTotalAllocated(allocations, companyId);
+            if (!totalAllocationValid)
+            {
+                validateResult.Errors.Add(new ValidationFailure("TotalAllocated", "Total Allocated cannot be greater then 100%"));
+            }
+            return validateResult;
+        }
+        private bool validateTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId)
+        {
+            var carveOutId = allocationList.FirstOrDefault().CarveOutId;
+
+            var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
+                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
+                .Select(x => x.PERCENTALLOCATED);
+            var allocated = allocatedQry.ToList();
+            var totalAllocated = allocated.Sum();
+
+            var totalAllocating = allocationList.Sum(x => x.PercentAllocated);
+
+            var total = totalAllocated + totalAllocating;
+
+            return total <= 100;
         }
         #endregion
     }

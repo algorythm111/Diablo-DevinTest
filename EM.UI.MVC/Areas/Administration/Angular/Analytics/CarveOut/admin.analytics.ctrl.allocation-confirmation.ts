@@ -46,6 +46,7 @@
     //#region Methods: Private
     private init() {
       this.analyticsSvc.isInitialized.initialized = true;
+      this.analyticsSvc.submitted = false;
       this.uiAlertsService.clearAlerts();
       this.analyticsSvc.validateAndCreateCarveOutAllocation(true);
     }

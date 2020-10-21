@@ -47,6 +47,7 @@ namespace admin.analytics {
         isValidNewCarveOutAllocation = false;
 
         isLoading = false;
+        submitted = false;
 
         get totalPercentAllocation() {
             return this.newCarveOutAllocations && this.newCarveOutAllocations
@@ -152,6 +153,7 @@ namespace admin.analytics {
                 this.analyticsGatewaySvc.createCarveOutAllocations(allocationsDto)
                 .then(r => {
                     if (r.successful) {
+                        this.submitted = true;
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             message: `${allocations.length} allocation(s) have been created`,
@@ -166,7 +168,7 @@ namespace admin.analytics {
                     console.error(e);
                     this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations', );
                 })
-                // .finally(() => this.isLoading = false);
+                .finally(() => this.isLoading = false);
             } else if (!onlyValidate) {
                 this.uiAlertsService.addNewAlert({
                     type: 'warning',
