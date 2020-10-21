@@ -9,9 +9,9 @@ namespace EM.Entities.Migrations.Configurations
             this.HasKey(md => md.MIGMIGRATEDDATAID);
             this.Property(md => md.MIGMIGRATEDDATAID).HasPrecision(38, 0);
             this.Property(md => md.MIGMIGRATIONSCHEDULEID).HasPrecision(38, 0).IsRequired();
-            this.Property(md => md.MIGRATIONDATATYPE).HasColumnName("MIGRATIONDATATYPEID").IsRequired();
+            this.Property(md => md.MIGMIGRATEDDATATYPE).HasColumnName("MIGMIGRATEDDATATYPEID").IsRequired();
             this.Property(md => md.DOCUMENTPACKAGEID).HasPrecision(38, 0);
-            this.Property(md => md.DOCUMENTPACKAGEDOCUMENTID).HasPrecision(38, 0);
+            this.Property(md => md.DOCMGMT_DOCID).HasPrecision(38, 0);
             this.Property(md => md.DOCUMENTENVELOPEID).HasPrecision(38, 0);
 
             this.HasRequired(md => md.MIG_MIGRATION_SCHEDULE).WithMany(s => s.MIG_MIGRATED_DATAS).HasForeignKey(md => md.MIGMIGRATIONSCHEDULEID);
@@ -19,9 +19,9 @@ namespace EM.Entities.Migrations.Configurations
             this.HasOptional(md => md.DOCUMENT_PACKAGE_DOCUMENT).WithMany();
             this.HasOptional(md => md.DOCUMENT_ENVELOPE).WithMany();
 
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGRATIONDATATYPE, md.DOCUMENTPACKAGEID });
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGRATIONDATATYPE, md.DOCUMENTPACKAGEDOCUMENTID });
-            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGRATIONDATATYPE, md.DOCUMENTENVELOPEID });
+            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCUMENTPACKAGEID });
+            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCMGMT_DOCID });
+            this.HasRequired(md => new { md.MIGMIGRATIONSCHEDULEID, md.MIGMIGRATEDDATATYPE, md.DOCUMENTENVELOPEID });
         }
     }
 }

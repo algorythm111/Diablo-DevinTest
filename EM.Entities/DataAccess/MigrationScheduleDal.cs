@@ -20,19 +20,20 @@ namespace EM.Entities.DataAccess
         public IQueryable<MIG_MIGRATION_SCHEDULE> GetActiveMigrations(MigrationType migrationType)
         {
             return _oracleContext.MIG_MIGRATION_SCHEDULES
-                .Where(s => s.MIGRATIONTYPE == migrationType)
-                .Where(s => s.MIGRATIONSTATUS == MigrationStatus.Waiting || s.MIGRATIONSCHEDULETYPE == MigrationScheduleType.Recurring);
+                .Where(s => s.MIGMIGRATIONTYPE == migrationType)
+                .Where(s => s.MIGSTATUS == MigrationStatus.Waiting || s.MIGSCHEDULETYPE == MigrationScheduleType.Recurring);
         }
 
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId)
         {
-            throw new NotImplementedException();
+            return _oracleContext.EMS_PARTICIPANT_DOCUMENTS
+                .Where(d => d.COMPANYID == companyId);
         }
 
         public IQueryable<DOCUMENT_PACKAGE_DOCUMENT> GetMigratedPackageDocuments(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
-                .Where(d => d.MIGRATIONDATATYPE == MigratedDataType.DocumentPackageDocument)
+                .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentPackageDocument)
                 .Where(d => d.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Select(d => d.DOCUMENT_PACKAGE_DOCUMENT);
         }
@@ -40,7 +41,7 @@ namespace EM.Entities.DataAccess
         public IQueryable<DOCUMENT_ENVELOPE> GetMigratedPackageEnvelopes(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
-                .Where(d => d.MIGRATIONDATATYPE == MigratedDataType.DocumentEnvelope)
+                .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentEnvelope)
                 .Where(d => d.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Select(d => d.DOCUMENT_ENVELOPE);
         }
@@ -48,7 +49,7 @@ namespace EM.Entities.DataAccess
         public IQueryable<DOCUMENT_PACKAGE> GetMigratedPackages(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
-                .Where(d => d.MIGRATIONDATATYPE == MigratedDataType.DocumentPackage)
+                .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentPackage)
                 .Where(d => d.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Select(d => d.DOCUMENT_PACKAGE);
         }

@@ -64,9 +64,9 @@ namespace EM.Tests.EntityTests.Repositories
                        AllowRemigration = false,
                        MigrationDate = DateTimeOffset.Now.AddDays(-1)
                    }),
-                   MIGRATIONSCHEDULETYPE = MigrationScheduleType.OneTime,
-                   MIGRATIONSTATUS = MigrationStatus.Processing,
-                   MIGRATIONTYPE = MigrationType.DocumentManagement,
+                   MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                   MIGSTATUS = MigrationStatus.Processing,
+                   MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
                }
             };
             var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
@@ -155,9 +155,9 @@ namespace EM.Tests.EntityTests.Repositories
                        AllowRemigration = false,
                        MigrationDate = DateTimeOffset.Now.AddDays(-1)
                    }),
-                   MIGRATIONSCHEDULETYPE = MigrationScheduleType.OneTime,
-                   MIGRATIONSTATUS = MigrationStatus.Processing,
-                   MIGRATIONTYPE = MigrationType.DocumentManagement,
+                   MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                   MIGSTATUS = MigrationStatus.Processing,
+                   MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
                }
             };
             var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
@@ -210,7 +210,7 @@ namespace EM.Tests.EntityTests.Repositories
             uut.MigrateCompanies();
 
             // Assert
-            migrationSchedules[0].MIGRATIONSTATUS.Should().Be(MigrationStatus.Error);
+            migrationSchedules[0].MIGSTATUS.Should().Be(MigrationStatus.Error);
             logger.Logs
                 .Last()
                 .exception

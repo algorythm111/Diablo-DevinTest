@@ -82,7 +82,7 @@ namespace EM.Entities.Repositories
 
                     // Lock migration for processing
                     _logger.LogInformation("Locking migration");
-                    currentMigration.MIGRATIONSTATUS = MigrationStatus.Processing;
+                    currentMigration.MIGSTATUS = MigrationStatus.Processing;
                     _oracleContext.SaveChanges();
 
                     try
@@ -92,7 +92,7 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error processing migration");
-                        migration.MIGRATIONSTATUS = MigrationStatus.Error;
+                        migration.MIGSTATUS = MigrationStatus.Error;
                         _oracleContext.SaveChanges();
                     }
                 }
@@ -151,7 +151,7 @@ namespace EM.Entities.Repositories
                     _featureRepository.EnableFeatureForCompany(FeatureCode.DocumentManagement, migration.COMPANYID);
 
                     _logger.LogInformation("Migration complete");
-                    migration.MIGRATIONSTATUS = MigrationStatus.Completed;
+                    migration.MIGSTATUS = MigrationStatus.Completed;
 
                     transaction.Commit();
                 }
@@ -169,7 +169,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void RemoveExistingPackages(DocumentManagementMigrationData documentManagementMigrationData, decimal companyId)
         {
-            // TODO: Fail when trying to delete invalid packages
             List<DOCUMENT_PACKAGE> packages = _migrationScheduleDal.GetMigratedPackages(companyId)
                 .AsNoTracking()
                 .Include(p => p.DOCUMENT_PACKAGE_DOCUMENTS)

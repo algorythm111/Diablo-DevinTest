@@ -1,6 +1,10 @@
-﻿using Certent.EM.DocumentManagement.Abstractions;
+﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.AppMonitoring.NewRelic.Interfaces;
+using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
@@ -18,6 +22,7 @@ using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -27,6 +32,7 @@ using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
 using EM.Services;
+using EM.Services.Adatpers;
 using EM.Services.Controllers;
 using EM.Services.Providers;
 using EM.Tests.Helpers;
@@ -39,6 +45,7 @@ using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Http;
 
 namespace EM.Tests
 {
@@ -307,6 +314,13 @@ namespace EM.Tests
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
+            collection.AddScoped<EventServiceFactory>();
+            collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetService<INewRelicConfiguration>(),
+                    isp.GetService<IEventServiceLoggerAdapter>(),
+                    isp.GetService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
@@ -326,6 +340,8 @@ namespace EM.Tests
             {
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
+
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
@@ -334,6 +350,7 @@ namespace EM.Tests
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
+            collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             // non-db dependency injection

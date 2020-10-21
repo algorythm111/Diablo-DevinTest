@@ -5,11 +5,12 @@ namespace EM.Entities.Migrations
 {
     public class MIG_MIGRATED_DATA
     {
+
         public decimal MIGMIGRATEDDATAID { get; set; }
         public decimal MIGMIGRATIONSCHEDULEID { get; set; }
-        public MigratedDataType MIGRATIONDATATYPE { get; set; }
+        public MigratedDataType MIGMIGRATEDDATATYPE { get; set; }
         public decimal? DOCUMENTPACKAGEID { get; set; }
-        public decimal? DOCUMENTPACKAGEDOCUMENTID { get; set; }
+        public decimal? DOCMGMT_DOCID { get; set; }
         public decimal? DOCUMENTENVELOPEID { get; set; }
 
         public MIG_MIGRATION_SCHEDULE MIG_MIGRATION_SCHEDULE { get; set; }
