@@ -131,6 +131,28 @@ namespace EM.Entities.Repositories
                         {
                             List<DOCUMENT_PACKAGE> packages = this.ProcessDocument(document);
                             newPackages.AddRange(packages);
+                            _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
+                            {
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
+                                MIGMIGRATEDDATATYPE = MigratedDataType.DocumentPackage,
+                                DOCUMENTPACKAGEID = p.DOCUMENTPACKAGEID,
+                            }));
+                            _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS).Select(d => new MIG_MIGRATED_DATA()
+                            {
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
+                                MIGMIGRATEDDATATYPE = MigratedDataType.DocumentPackageDocument,
+                                DOCUMENTPACKAGEID = d.DOCUMENTPACKAGEID,
+                                DOCMGMT_DOCID = d.DOCID
+                            }));
+                            _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES).Select(e => new MIG_MIGRATED_DATA()
+                            {
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
+                                MIGMIGRATEDDATATYPE = MigratedDataType.DocumentEnvelope,
+                                DOCUMENTENVELOPEID = e.DOCUMENTENVELOPEID,
+                            }));
                         }
                         catch (Exception ex)
                         {
