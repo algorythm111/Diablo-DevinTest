@@ -50,7 +50,7 @@ namespace EM.Services.Controllers
         private readonly IEquityHolderGroupRepository _equityHolderGroupRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly ILogger<EquityHolderController> _logger;
-
+        private readonly ILongSharesRepository _lsRepo;
 
         /// <summary>
         /// Default ctor with DI 
@@ -66,7 +66,8 @@ namespace EM.Services.Controllers
         /// <param name="logger"></param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
-            IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger)
+            IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
+            ILongSharesRepository lsRepo)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -77,6 +78,7 @@ namespace EM.Services.Controllers
             _equityHolderGroupRepository = equityHolderGroupRepository;
             _featureRepository = featureRepository;
             _logger = logger;
+            _lsRepo = lsRepo;
         }
 
 
@@ -586,6 +588,8 @@ namespace EM.Services.Controllers
         {
             var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
             bool is10b51Eligible = _equityHolderRepository.GetLatestAsOf10b51(equityHolderId, SessionVars.CompanyID, DateTime.Now).Value;
+            bool isLsCreateLotEligible = SessionVars.RoleID == (int)RoleEnum.NewAdvisor &&
+                _lsRepo.EquityHolderCreateLotEligible(SessionVars.CompanyID, equityHolderId, BusinessLogic.LongShares.Enums.LotSource.OptionExercise);
 
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var item in options)
@@ -594,6 +598,7 @@ namespace EM.Services.Controllers
                 {
                     var optionDto = Mapper.Map<ISODTO>(item);
                     optionDto.Is10b51Eligible = is10b51Eligible;
+                    optionDto.CanCreateLot = isLsCreateLotEligible;
                     awardDtos.Add(optionDto);
                 }
                 else if (item.AwardType == AwardType.NQSO ||
@@ -601,6 +606,7 @@ namespace EM.Services.Controllers
                 {
                     var optionDto = Mapper.Map<StockOptionDTO>(item);
                     optionDto.Is10b51Eligible = is10b51Eligible;
+                    optionDto.CanCreateLot = isLsCreateLotEligible;
                     awardDtos.Add(optionDto);
                 }
                 else if (item.AwardType == AwardType.PSSB || item.AwardType == AwardType.PSSM ||
@@ -614,6 +620,7 @@ namespace EM.Services.Controllers
                 {
                     var perfOption = Mapper.Map<PerformanceStockOptionDTO>(item);
                     perfOption.Is10b51Eligible = is10b51Eligible;
+                    perfOption.CanCreateLot = isLsCreateLotEligible;
                     awardDtos.Add(perfOption);
                 }
                 else
@@ -625,7 +632,6 @@ namespace EM.Services.Controllers
 
             var response = Request.CreateResponseMessage(awardDtos);
             return response;
-
         }
 
         /// <summary>

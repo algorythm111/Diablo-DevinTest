@@ -32,13 +32,15 @@
 
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
+        public refreshAfterDelDirFn: Function;
+
         public static $inject: string[] = [
-            "$confirm",
-            "$q",
-            "$scope",
-            "$state",
-            "analyticsSvc",
-            "uiAlertsService",
+            '$confirm',
+            '$q',
+            '$scope',
+            '$state',
+            'analyticsSvc',
+            'uiAlertsService',
         ];
 
         constructor(
@@ -56,12 +58,22 @@
                 });
         }
 
+        public setRefreshAfterDelFn(directiveFn: Function) {
+            this.refreshAfterDelDirFn = directiveFn;
+        }
+
+        public onclickfunc() {
+            // open details?
+        }
+
         public transformData(data: IManagementCarveOut[]) {
-            return data.map(x => Object.assign({ isCheckboxRemoved: x.totalAllocated > 0 }, x));
+            return data.map(x => {
+                return { ...x, isCheckboxRemoved: x.totalAllocated > 0 };
+            });
         }
 
         public createCarveOut(): void {
-            window.location.href = "/em/Administration/Analytics/CarveOut#/NewCarveOut";
+            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
         }
 
         public deleteCarveOut(): void {
@@ -114,12 +126,14 @@
                     if (warningArray.length > 0) {
                         this.uiAlertsService.createWarningAlerts(warningArray);
                     }
+
+                    this.refreshAfterDelDirFn();
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
-                }).finally(() =>
-                    this.spinnerStatus.active = false
-                );
+                }).finally(() => {
+                    this.spinnerStatus.active = false;
+                });
             });
         }
     }

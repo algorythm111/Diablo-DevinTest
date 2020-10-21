@@ -25,7 +25,8 @@ namespace EM.Tests.SecurityTests
             //var suid = setup.DirectSessionGeneration(DefaultUser);
 
             //// use http pipeline to call something to activate the filter
-            //var client = new HttpClient { BaseAddress = new Uri(ConfigurationManager.AppSettings["RestClientURL"]) };
+            //var client = HttpClientFactory.Create();
+            //client.BaseAddress = new Uri(ConfigurationManager.AppSettings["RestClientURL"]);
             //client.DefaultRequestHeaders.Accept.Clear();
             //client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             //client.DefaultRequestHeaders.Add("Authorization", "Bearer " + loginData["access_token"]);

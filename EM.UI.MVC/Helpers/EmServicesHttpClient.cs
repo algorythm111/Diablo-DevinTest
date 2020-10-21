@@ -1,16 +1,12 @@
 ﻿using EM.DTO;
 using Newtonsoft.Json;
 using System;
-using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -18,7 +14,8 @@ namespace EM.UI.MVC.Helpers
     {
         private static HttpClient GetSingletonHttpClient()
         {
-            var client = new HttpClient();
+            var client = HttpClientFactory.Create();
+
             client.DefaultRequestHeaders.Accept.Clear();
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             return client;
@@ -87,7 +84,7 @@ namespace EM.UI.MVC.Helpers
                     request.Content = requestContent;
                 }
                 return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
-                    .ConfigureAwait(false);
+                    .ConfigureAwait(false);    
             }
         }
     }

@@ -38,6 +38,7 @@ using EM.Entities.CompanyContacts;
 using System.Collections.Generic;
 using EM.Entities.Preclearance;
 using System.Data;
+using EM.Entities.Analytics;
 
 namespace EM.Entities
 {
@@ -49,6 +50,7 @@ namespace EM.Entities
 
         void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress);
 
+        #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
@@ -500,17 +502,32 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
 
+        #endregion
+
         // Company Contact related properties
+        #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
-
-        // brought over from IdentityDbContext
+        #endregion
 
         // Preclearance
+        #region Preclearance
         DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
         DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
+        #endregion
 
+        #region Outcome Scenario
+        DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
+        DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        #endregion
 
+        #region Carve-Out
+        DbSet<EMS_CARVE_OUT> EMS_CARVE_OUTS { get; set; }
+        DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAILS { get; set; }
+        DbSet<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATIONS { get; set; }
+        #endregion
+
+        // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

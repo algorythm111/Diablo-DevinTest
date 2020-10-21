@@ -796,6 +796,24 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        public Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId)
+        {
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCID == documentPackageDocumentId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+
+            PackageType packageType = packageTypeSelector.Invoke(entity.DOCUMENT_PACKAGE);
+
+            Document document = null;
+            if (packageType == PackageType.Distribution || packageType == PackageType.StandAlone)
+            {
+                document = GetDocuments(companyId, (int)entity.DOCUMENTPACKAGEID).FirstOrDefault(x => x.DocId == entity.DOCID);
+            }
+
+            return document;
+        }
+
         public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
         {
             if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
@@ -2727,6 +2745,32 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId)
+        {
+            var entities = context.BS__EMS_USERS
+                .Where(x => x.USERID == userId)
+                .LeftJoin(context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId && (x.FIRSTNAME != null || x.LASTNAME != null)),
+                    u => u.USERID,
+                    e => e.USERID,
+                    (u, e) => new
+                    {
+                        u.LOGINID,
+                        u.BS__EMS_CONTACT_INFO.FIRSTNAME,
+                        u.BS__EMS_CONTACT_INFO.LASTNAME,
+                        EquityHolderFirstName = e.FIRSTNAME,
+                        EquityHolderLastName = e.LASTNAME
+                    })
+                .Distinct()
+                .ToList();
+
+            if (entities.Count <= 0) return (null, null, null); //Not found
+
+            if ((entities.Count == 1) && string.IsNullOrWhiteSpace(entities[0].FIRSTNAME) && string.IsNullOrWhiteSpace(entities[0].LASTNAME))
+                return (entities[0].EquityHolderFirstName, entities[0].EquityHolderLastName, entities[0].LOGINID); //Only one record and no contact info name so return equity holder name
+
+            return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
+        }
+
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 
@@ -2813,7 +2857,7 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            else if (extension == "html")
+            else if (extension == "html" || extension == "htm")
             {
                 // create merged document with HTML 
                 string MergeDoc = string.Concat(document.Data);
@@ -2836,7 +2880,7 @@ namespace EM.Entities.Repositories
                     MergeDoc = MergeDoc.Replace(searchTag, replaceValue);
                 }
 
-                if (returnFormat == DocumentFormat.HTML)
+                if (returnFormat == DocumentFormat.HTML || returnFormat == DocumentFormat.HTM)
                 {
                     document.Data = System.Text.Encoding.Default.GetBytes(MergeDoc);
                 }
@@ -2897,7 +2941,9 @@ namespace EM.Entities.Repositories
         private bool ValidateReturnFormatType(DocumentFormat returnFormat, string docFormat)
         {
             if (docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.HTML ||
+                docFormat.ToUpper() == "HTM" && returnFormat == DocumentFormat.HTM ||
                 docFormat.ToUpper() == "HTML" && returnFormat == DocumentFormat.PDF ||
+                docFormat.ToUpper() == "HTM" && returnFormat == DocumentFormat.PDF ||
                 docFormat.ToUpper() == "DOC" && returnFormat == DocumentFormat.Word ||
                 docFormat.ToUpper() == "DOCX" && returnFormat == DocumentFormat.Word ||
                 docFormat.ToUpper() == "MSWORD" && returnFormat == DocumentFormat.Word ||
@@ -2947,6 +2993,10 @@ namespace EM.Entities.Repositories
             if (documentFormat == DocumentFormat.HTML)
             {
                 return "HTML";
+            }
+            if (documentFormat == DocumentFormat.HTM)
+            {
+                return "HTM";
             }
             if (documentFormat == DocumentFormat.PDF)
             {

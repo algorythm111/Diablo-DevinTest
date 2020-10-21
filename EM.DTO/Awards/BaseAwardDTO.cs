@@ -61,7 +61,7 @@ namespace EM.DTO.Awards
         public bool ShowSuffix { get; set; }
         public string GrantNumberWithPrefixAndSuffix { get; set; }
         public bool? Is10b51Eligible { get; set; }
-
+        public bool CanCreateLot { get; set; }
 
         public BrokerDataDTO BrokerData { get; set; }
         public List<GeneralCodesDTO> GrantCodes { get; set; }

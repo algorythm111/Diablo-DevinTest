@@ -18,6 +18,7 @@
             { field: 'awardType', displayName: 'GRANT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'awardDate', displayName: 'GRANT DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'vestDate', displayName: 'VEST DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+            { field: 'trueUpProcessedDate', displayName: 'TRUE UP PROCESSED DATE', visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'eventTargetShares', displayName: 'TOTAL EVENT TARGET SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.performanceTrueUpService.formatShareNumber() },
             { field: 'finalPerformanceFactor', displayName: 'FINAL PERF FACTOR', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'cancelledShares', displayName: 'TOTAL CANCELLED SHARES', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.performanceTrueUpService.formatShareNumber() },

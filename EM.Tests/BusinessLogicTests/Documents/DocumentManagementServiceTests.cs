@@ -2505,7 +2505,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
-                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
                 var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedEquityHolderRecipientQuery()
@@ -2592,7 +2591,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
                 environmentService.GetEnvironmentUrl().Returns("www.certent.com");
@@ -2670,7 +2668,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userId)
                     .Returns(envelope2);
 
-                userManagementRepository.GetUser(userId).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("first", "the last", null));
 
                 documentManagementRepository.CreateEnvelopeRecipient(
                     envelope1.Id,
@@ -2739,7 +2737,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseEquityHolderEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedEquityHolderEnvelopeDTO>() {
@@ -3042,7 +3039,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
@@ -3091,7 +3087,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(user.Id).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -3150,7 +3146,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
                     envelopeEventValidator: envelopeEventValidator,
@@ -4181,7 +4176,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
-                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
                 var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
@@ -4272,7 +4266,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
                 environmentService.GetEnvironmentUrl().Returns("www.certent.com");
@@ -4350,7 +4343,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userId)
                     .Returns(envelope2);
 
-                userManagementRepository.GetUser(userId).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("first", "the last", null));
 
                 documentManagementRepository.CreateEnvelopeRecipient(
                     envelope1.Id,
@@ -4419,7 +4412,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseAwardEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantEnvelopeDTO>() {
@@ -4724,7 +4716,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
@@ -4774,7 +4765,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(user.Id).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -4833,7 +4824,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
                     awardEnumTranslator: awardEnumTranslator,
@@ -6639,7 +6629,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
-                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
                 var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
@@ -6730,7 +6719,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
                 environmentService.GetEnvironmentUrl().Returns("www.certent.com");
@@ -6808,7 +6796,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userId)
                     .Returns(envelope2);
 
-                userManagementRepository.GetUser(userId).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("first", "the last", null));
 
                 documentManagementRepository.CreateEnvelopeRecipient(
                     envelope1.Id,
@@ -6877,7 +6865,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService);
                 ISaveResult result = await uut.ReleasePlanEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedPlanEnvelopeDTO>() {
@@ -7182,7 +7169,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
@@ -7232,7 +7218,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(user.Id).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -7291,7 +7277,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
                     awardEnumTranslator: awardEnumTranslator,
@@ -9078,7 +9063,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
-                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
                 var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseLinkedAwardRecipientQuery()
@@ -9169,7 +9153,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
                 environmentService.GetEnvironmentUrl().Returns("www.certent.com");
@@ -9247,7 +9230,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userId)
                     .Returns(envelope2);
 
-                userManagementRepository.GetUser(userId).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("first", "the last", null));
 
                 documentManagementRepository.CreateEnvelopeRecipient(
                     envelope1.Id,
@@ -9316,7 +9299,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseGrantPackageCodeEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedGrantPackageCodeEnvelopeDTO>() {
@@ -9621,7 +9603,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
@@ -9671,7 +9652,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(user.Id).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -9730,7 +9711,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository, docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
                     awardEnumTranslator: awardEnumTranslator,
@@ -11253,7 +11233,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 };
                 var release1 = new PackageRelease() { Id = 20 };
                 var release2 = new PackageRelease() { Id = 21 };
-                var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
+                //var user = new BusinessLogic.Users.User() { Id = userId, FirstName = "first", LastName = "the last" };
                 var envelope1 = new Envelope() { Id = 200, PackageId = packageId, ReleaseId = release1.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var envelope2 = new Envelope() { Id = 201, PackageId = packageId, ReleaseId = release2.Id, Status = EnvelopeStatus.Created, ExternalId = null, VendorUrl = null };
                 var linkedRecipient1 = new DocumentManagementService.ReleaseCompanyContactRecipientQuery()
@@ -11340,7 +11320,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IAwardEnumTranslator awardEnumTranslator = Substitute.For<IAwardEnumTranslator>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
                 environmentService.GetEnvironmentUrl().Returns("www.certent.com");
@@ -11418,7 +11397,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     userId)
                     .Returns(envelope2);
 
-                userManagementRepository.GetUser(userId).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("first", "the last", null));
 
                 documentManagementRepository.CreateEnvelopeRecipient(
                     envelope1.Id,
@@ -11487,7 +11466,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     awardEnumTranslator: awardEnumTranslator,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService);
                 ISaveResult result = await uut.ReleaseDistributionGroupEnvelopes(companyId, userId, roleId, packageId,
                     new List<LinkedDistributionGroupEnvelopeDTO>() {
@@ -11790,7 +11768,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
@@ -11839,7 +11816,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 documentManagementRepository.CreateEnvelope(packageId, Arg.Any<Envelope>(), userId)
                     .Returns(envelope);
 
-                userManagementRepository.GetUser(user.Id).Returns(user);
+                documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
                     .Returns(new SaveResult());
@@ -11899,7 +11876,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     persistenceHelper: persistenceHelper,
                     environmentService: environmentService,
                     envelopeEventValidator: envelopeEventValidator,
@@ -12095,7 +12071,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
 
@@ -12146,8 +12121,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
                     .Returns(new FluentValidation.Results.ValidationResult());
 
-                userManagementRepository.GetUser(userId)
-                    .Returns(new User() { FirstName = "fname", LastName = "lname" });
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("fname", "lname", null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.PerformedBy == "fname, lname"), userId, roleId)
                     .Returns(new SaveResult());
@@ -12174,7 +12148,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     companyRepository: companyRepository,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService,
                     persistenceHelper: persistenceHelper);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
@@ -12204,7 +12177,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 ICompanyRepository companyRepository = Substitute.For<ICompanyRepository>();
                 IDocMgmtEnvelopeService docMgmtEnvelopeService = Substitute.For<IDocMgmtEnvelopeService>();
                 IEnvelopeEventValidator envelopeEventValidator = Substitute.For<IEnvelopeEventValidator>();
-                IUserManagementRepository userManagementRepository = Substitute.For<IUserManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
 
@@ -12255,8 +12227,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 envelopeEventValidator.Validate(Arg.Any<EnvelopeEvent>())
                     .Returns(new FluentValidation.Results.ValidationResult());
 
-                userManagementRepository.GetUser(userId)
-                    .Returns(new User() { FirstName = "fname", LastName = "lname" });
+                documentManagementRepository.GetUserName(userId, companyId).Returns(("fname", "lname", null));
 
                 documentManagementRepository.AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.PerformedBy == "fname, lname"), userId, roleId)
                     .Returns(new SaveResult());
@@ -12282,7 +12253,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IDocumentManagementService uut = CreateUUT(documentManagementRepository: documentManagementRepository,
                     companyRepository: companyRepository,
                     docMgmtEnvelopeService: docMgmtEnvelopeService,
-                    userManagementRepository: userManagementRepository,
                     environmentService: environmentService,
                     persistenceHelper: persistenceHelper);
                 ISaveResult result = await uut.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
@@ -14641,13 +14611,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator = null,
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IAwardEnumTranslator awardEnumTranslator = null,
-            IUserManagementRepository userManagementRepository = null,
             IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
             IPersistenceHelper persistenceHelper = null,
             IEnvironmentService environmentService = null,
             ICompanyRepository companyRepository = null,
             INotificationRepository notificationRepository = null,
-            ILogger<DocumentManagementService> logger = null)
+            ILogger<DocumentManagementService> logger = null,
+            IAwardRepository awardRepository = null,
+            ICommunicationRepository communicationRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -14667,13 +14638,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 standAlonePackageCreateValidator,
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
-                userManagementRepository,
                 docMgmtEnvelopeService,
                 persistenceHelper,
                 environmentService,
                 companyRepository,
                 notificationRepository,
-                logger);
+                logger,
+                awardRepository,
+                communicationRepository);
         }
     }
 }

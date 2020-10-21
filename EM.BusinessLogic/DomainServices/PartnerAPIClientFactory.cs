@@ -1,12 +1,8 @@
 ﻿using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Logging;
-using System;
+using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -14,9 +10,9 @@ namespace EM.BusinessLogic.DomainServices
     {
         private static readonly ConcurrentDictionary<string, PartnerApiTokenCache> tokenCache = new ConcurrentDictionary<string, PartnerApiTokenCache>();
         private readonly HttpClient httpClient;
-        private readonly ILog<PartnerAPIClient> _log;
+        private readonly ILogger<PartnerAPIClient> _log;
 
-        public PartnerAPIClientFactory(PartnerApiHttpClient httpClient, ILog<PartnerAPIClient> log)
+        public PartnerAPIClientFactory(PartnerApiHttpClient httpClient, ILogger<PartnerAPIClient> log)
         {
             this.httpClient = httpClient;
             _log = log;

@@ -76,6 +76,8 @@ using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
 using System.Data;
 using System;
+using EM.Entities.Analytics;
+using EM.Entities.Analytics.Configurations;
 
 namespace EM.Entities
 {
@@ -219,6 +221,7 @@ namespace EM.Entities
         public DbSet<EMS_TAXABLE_GAIN_RULE> EMS_TAXABLE_GAIN_RULE { get; set; }
 
         // users
+        #region Users
         public DbSet<BS__EMS_USER> BS__EMS_USERS { get; set; }
         public DbSet<BS__EMS_ROLE> BS__EMS_ROLES { get; set; }
         public DbSet<BS__EMS_USER_ROLE> BS__EMS_USER_ROLES { get; set; }
@@ -238,8 +241,10 @@ namespace EM.Entities
         public DbSet<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }
         public DbSet<EMS_CERTENT_INTERNAL_USER> EMS_CERTENT_INTERNAL_USERS { get; set; }
         public DbSet<EMS_VIEW_ROUTE_SECURITY> EMS_VIEW_ROUTE_SECURITY { get; set; }
+        #endregion
 
         // menus
+        #region Menus
         public DbSet<BS__EMS_ROLE_MENU_ITEM> BS__EMS_ROLE_MENU_ITEMS { get; set; }
         public DbSet<BS__EMS_MENU_ITEM> BS__EMS_MENU_ITEMS { get; set; }
         public DbSet<BS__EMS_MENU_ITEM_SECURITY> BS__EMS_MENU_ITEM_SECURITY { get; set; }
@@ -247,8 +252,10 @@ namespace EM.Entities
         public DbSet<EMS_APP_DEPLOYMENT> EMS_APP_DEPLOYMENTS { get; set; }
         public DbSet<EMS_SCHEMA_PROPERTY> EMS_SCHEMA_PROPERTIES { get; set; }
         public DbSet<EMS_API_ROUTE_SECURITY> EMS_API_ROUTE_SECURITY { get; set; }
+        #endregion
 
         // management
+        #region Management
         public DbSet<EASIMGT_PRODUCT_ITEM> EASIMGT_PRODUCT_ITEMS { get; set; }
         public DbSet<EASIMGT_COMPANY_PRODUCT> EASIMGT_COMPANY_PRODUCTS { get; set; }
         public DbSet<EASIMGT_BROKER_REP> EASIMGT_BROKER_REPS { get; set; }
@@ -258,9 +265,10 @@ namespace EM.Entities
         public DbSet<EASIMGT_INVOICE_DETAIL> EASIMGT_INVOICE_DETAILS { get; set; }
         public DbSet<EASIMGT_COMPANY_TYPE> EASIMGT_COMPANY_TYPES { get; set; }
         public DbSet<EASIMGT_COMPANY_BILLING_EVENT> EASIMGT_COMPANY_BILLING_EVENTS { get; set; }
-
+        #endregion
 
         // broker
+        #region Broker
         public DbSet<EMS_AUTOEXSVC> EMS_AUTOEXSVC { get; set; }
         public DbSet<EMS_AUTOEX_UPLOAD_ERROR> EMS_AUTOEX_UPLOAD_ERRORS { get; set; }
         public DbSet<EMS_AUTOEX_COMPANY_LIST> EMS_AUTOEX_COMPANY_LISTS { get; set; }
@@ -315,9 +323,10 @@ namespace EM.Entities
         public DbSet<EMS_CONNECTOR_RELATIONSHIP> EMS_CONNECTOR_RELATIONSHIPS { get; set; }
         public DbSet<CDI_CACHE_CONTROL> CDI_CACHE_CONTROL { get; set; }
         public DbSet<CDI_CACHE_TABLE> CDI_CACHE_TABLE { get; set; }
-
+        #endregion
 
         // company
+        #region Company
         public DbSet<BS__EMS_COMPANY> BS__EMS_COMPANIES { get; set; }
         public DbSet<BS__EMS_COMPANY_ROLE> BS__EMS_COMPANY_ROLES { get; set; }
         public DbSet<BS__EMS_COMPANY_ROLE_USER> BS__EMS_COMPANY_ROLE_USERS { get; set; }
@@ -352,13 +361,16 @@ namespace EM.Entities
         public DbSet<BS__EMS_WEB_SITE_SESSION_SSO> BS__EMS_WEB_SITE_SESSION_SSO { get; set; }
         public DbSet<EMS_PARTICIPANT_HOME_PAGE_MSG> EMS_PARTICIPANT_HOME_PAGE_MSGS { get; set; }
         public DbSet<EMS_COMPANY_FILE_FILTER> EMS_COMPANY_FILE_FILTERS { get; set; }
+        #endregion
 
         // communication
+        #region Communication
         public DbSet<EMS_DOCUMENT_MERGE_SQL> EMS_DOCUMENT_MERGE_SQL { get; set; }
         public DbSet<EMS_DOCUMENT_MERGE_FIELDS> EMS_DOCUMENT_MERGE_FIELDS { get; set; }
-
+        #endregion
 
         // awards
+        #region Awards
         public DbSet<BS__EMS_SAR> BS__EMS_SARS { get; set; }
         public DbSet<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANTS { get; set; }
         public DbSet<BS__EMS_WARRANT> BS__EMS_WARRANTS { get; set; }
@@ -403,10 +415,10 @@ namespace EM.Entities
         public DbSet<EMS_PERFORMANCE_TREATMENT_TYPE> EMS_PERFORMANCE_TREATMENT_TYPES { get; set; }
         public DbSet<EMS_PLAN_AWARD_TYPE> EMS_PLAN_AWARD_TYPES { get; set; }
         public DbSet<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
-
-
+        #endregion
 
         // securities
+        #region Securities
         public DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
         public DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
         public DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
@@ -419,8 +431,10 @@ namespace EM.Entities
         public DbSet<BS__EMS_DIVIDEND> BS__EMS_DIVIDENDS { get; set; }
         public DbSet<EMS_DIVIDEND> EMS_DIVIDENDS { get; set; }
         public DbSet<EMS_DIVIDEND_TRANSACT> EMS_DIVIDEND_TRANSACTS { get; set; }
+        #endregion
 
         // exercises
+        #region Exercises
         public DbSet<EMS_EXERCISE_ORDER_CANC_REASON> EMS_EXERCISE_ORDER_CANC_REASONS { get; set; }
         public DbSet<EMS_EXERCISE_ACTION> EMS_EXERCISE_ACTIONS { get; set; }
         public DbSet<EMS_EXERCISE_ACTION_TYPE> EMS_EXERCISE_ACTION_TYPES { get; set; }
@@ -438,9 +452,10 @@ namespace EM.Entities
         public DbSet<EMS_FIX_ORDER> EMS_FIX_ORDERS { get; set; }
         public DbSet<EMS_FIX_ORDER_LOG> EMS_FIX_ORDER_LOG { get; set; }
         public DbSet<EMS_EXERCISE_TRANSACTION> EMS_EXERCISE_TRANSACTIONS { get; set; }
-
+        #endregion
 
         // plans
+        #region Plans
         public DbSet<EMS_LTEIP_PLAN> EMS_LTEIP_PLANS { get; set; }
         public DbSet<EMS_LTEIP_PERF_PERIOD> EMS_LTEIP_PERF_PERIODS { get; set; }
         public DbSet<EMS_LTEIP_PLAN_PAYOUT> EMS_LTEIP_PLAN_PAYOUTS { get; set; }
@@ -470,9 +485,10 @@ namespace EM.Entities
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
-
+        #endregion
 
         // equityholders
+        #region Equityholders
         public DbSet<EMS_EQUITYHOLDER> EMS_EQUITYHOLDERS { get; set; }
         public DbSet<EMS_EQUITYHOLDER_ADVISOR> EMS_EQUITYHOLDER_ADVISORS { get; set; }
         public DbSet<EMS_EQUITYHOLDER_DATA> EMS_EQUITYHOLDER_DATA { get; set; }
@@ -492,9 +508,10 @@ namespace EM.Entities
         public DbSet<EMS_EQUITYHOLDER_YTD_COMP> EMS_EQUITYHOLDER_YTD_COMP { get; set; }
         public DbSet<EMS_OPTIONEE_USER_CODES> EMS_OPTIONEE_USER_CODES { get; set; }
         public DbSet<EMS_EQH_TAX_DISTRIBUTION> EMS_EQH_TAX_DISTRIBUTIONS { get; set; }
-
+        #endregion
 
         // espp
+        #region ESPP
         public DbSet<ESPP_PLAN> ESPP_PLANS { get; set; }
         public DbSet<ESPP_VOLATILITY_RATE> ESPP_VOLATILITY_RATES { get; set; }
         public DbSet<ESPP_PLAN_FMV_DEFINITION> ESPP_PLAN_FMV_DEFINITIONS { get; set; }
@@ -521,9 +538,10 @@ namespace EM.Entities
         public DbSet<ESPP_EQUITYHOLDER_PAYROLL_DATA> ESPP_EQUITYHOLDER_PAYROLL_DATA { get; set; }
         public DbSet<ESPP_NOTIFICATION_PREFERENCE> ESPP_NOTIFICATION_PREFERENCE { get; set; }
         public DbSet<ESPP_ACTIVATION> ESPP_ACTIVATION { get; set; }
-
+        #endregion
 
         // lookups
+        #region Lookups
         public DbSet<BS__LOOKUP_CATEGORY> BS__LOOKUP_CATEGORIES { get; set; }
         public DbSet<BS__LOOKUP_VALUE> BS__LOOKUP_VALUES { get; set; }
         public DbSet<BS__LOOKUP_VALUE_CATALOG> BS__LOOKUP_VALUE_CATALOGS { get; set; }
@@ -531,9 +549,10 @@ namespace EM.Entities
         public DbSet<BS__EMS_STATUS_CODE_LOOKUP> BS__EMS_STATUS_CODE_LOOKUPS { get; set; }
         public DbSet<EMS_APP_VERSION> EMS_APP_VERSIONS { get; set; }
         public DbSet<EMS_CURRENCY_EXCHANGE_RATE> EMS_CURRENCY_EXCHANGE_RATES { get; set; }
-
+        #endregion
 
         // workflow
+        #region Workflow
         public DbSet<EMS_WORKFLOW_STEP> EMS_WORKFLOW_STEPS { get; set; }
         public DbSet<EMS_WORKFLOW_TYPE> EMS_WORKFLOW_TYPES { get; set; }
         public DbSet<EMS_WORKFLOW_QUEUE> EMS_WORKFLOW_QUEUES { get; set; }
@@ -561,9 +580,10 @@ namespace EM.Entities
         public DbSet<EMS_COMPANY_NOTIFICATION> EMS_COMPANY_NOTIFICATIONS { get; set; }
         public DbSet<EMS_WEB_SITE_OBJECT> EMS_WEB_SITE_OBJECTS { get; set; }
         public DbSet<EMS_WEB_SITE_OBJECT_CTL> EMS_WEB_SITE_OBJECT_CTLS { get; set; }
-
+        #endregion
 
         // reports
+        #region Reports
         public DbSet<EMS_REPORT_BATCH_SCHEDULE> EMS_REPORT_BATCH_SCHEDULES { get; set; }
         public DbSet<EMS_REPORT_BATCH_PARM> EMS_REPORT_BATCH_PARMS { get; set; }
         public DbSet<EMS_REPORT_BATCH> EMS_REPORT_BATCH { get; set; }
@@ -596,27 +616,34 @@ namespace EM.Entities
         public DbSet<EMS_REPORT_ERROR_LOG> EMS_REPORT_ERROR_LOGS { get; set; }
         public DbSet<EMS_EMPLOYEE_FORM> EMS_EMPLOYEE_FORMS { get; set; }
         public DbSet<EMS_EMPLOYEE_FORM_TO_ROLE> EMS_EMPLOYEE_FORM_TO_ROLES { get; set; }
+        #endregion
 
         // importer
+        #region Importer
         public DbSet<IMP_IMPORTERPARAMETERTABLE> IMP_IMPORTERPARAMETERTABLE { get; set; }
         public DbSet<IMP_RUNLOG> IMP_RUNLOG { get; set; }
         public DbSet<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
         public DbSet<EMS_IMP_ERROR_CODES> EMS_IMP_ERROR_CODES { get; set; }
         public DbSet<EMS_IMPORT_SECURITY> EMS_IMPORT_SECURITY { get; set; }
         public DbSet<IMP_ERRORLOG_CACHE> IMP_ERRORLOG_CACHE { get; set; }
+        #endregion
 
         // taxes
+        #region Taxes
         public DbSet<EMS_TAX_ITEM> EMS_TAX_ITEMS { get; set; }
         public DbSet<EMS_TRANSACTION_TAX_LIST> EMS_TRANSACTION_TAX_LISTS { get; set; }
         public DbSet<EMS_TAX_ITEM_DETAIL> EMS_TAX_ITEM_DETAILS { get; set; }
         public DbSet<EMS_TAX_ITEM_TRANSACTIONS> EMS_TAX_ITEM_TRANSACTIONS { get; set; }
         public DbSet<EMS_TAX_ITEM_WITHHOLDING> EMS_TAX_ITEM_WITHHOLDINGS { get; set; }
         public DbSet<EMS_RS_TAXABLE_EVENT> EMS_RS_TAXABLE_EVENTS { get; set; }
-
+        #endregion
         // section 16
+        #region Section 16
         public DbSet<EMS_SECTION16_EVENT_LOG> EMS_SECTION16_EVENT_LOG { get; set; }
+        #endregion
 
         // integrations
+        #region Integrations
         public DbSet<EMS_INTG> EMS_INTG { get; set; }
         public DbSet<EMS_INTG_PROVIDER> EMS_INTG_PROVIDERS { get; set; }
         public DbSet<EMS_INTG_TYPE> EMS_INTG_TYPES { get; set; }
@@ -628,30 +655,40 @@ namespace EM.Entities
         public DbSet<EMS_INTG_DATASET_TYPE> EMS_INTG_DATASET_TYPES { get; set; }
         public DbSet<EMS_INTG_DATASET_FILE> EMS_INTG_DATASET_FILES { get; set; }
         public DbSet<EMS_INTG_FILE_TYPE> EMS_INTG_FILE_TYPES { get; set; }
+        #endregion
 
         // views
+        #region Views
         public DbSet<V_EMS_P_DOC_LINK> V_EMS_P_DOC_LINK { get; set; }
         public DbSet<V_EMS_ALL_AWARDS> V_EMS_ALL_AWARDS { get; set; }
         public DbSet<V_EMS_ALL_AWARDS_CALCS> V_EMS_ALL_AWARDS_CALCS { get; set; }
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
+        #endregion
 
         //home
+        #region Home
         public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
+        #endregion
 
         //features
+        #region Features
         public DbSet<EMS_FEATURE> EMS_FEATURES { get; set; }
         public DbSet<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANIES { get; set; }
         public DbSet<EMS_FEATURE_PARTNER> EMS_FEATURE_PARTNERS { get; set; }
         public DbSet<EMS_FEATURE_PARTNER_ISSUER> EMS_FEATURE_PARTNER_ISSUERS { get; set; }
         public DbSet<FEATURE_FILTER> FEATURE_FILTERS { get; set; }
+        #endregion
 
-        //metrics 
+        //metrics
+        #region Metrics
         public DbSet<METRICS_BDBI_CACHELOADS> METRICS_BDBI_CACHELOADS { get; set; }
         public DbSet<METRICS_BDBI_DAILYDETAIL> METRICS_BDBI_DAILYDETAIL { get; set; }
         public DbSet<METRICS_BDBI_DAILYSUMMARY> METRICS_BDBI_DAILYSUMMARY { get; set; }
         public DbSet<METRICS_BDBI_FILETRANSFERS> METRICS_BDBI_FILETRANSFERS { get; set; }
+        #endregion
 
         //notifications
+        #region Notifications
         public DbSet<NOTIFICATION_AUTOMATION> NOTIFICATION_AUTOMATIONS { get; set; }
         public DbSet<NOTIFICATION_CONFIG> NOTIFICATION_CONFIGS { get; set; }
         public DbSet<NOTIFICATION_CONFIG_NAME> NOTIFICATION_CONFIG_NAMES { get; set; }
@@ -666,42 +703,56 @@ namespace EM.Entities
         public DbSet<NOTIFICATION_TYPE_GROUP> NOTIFICATION_TYPE_GROUPS { get; set; }
         public DbSet<NOTIFICATION_TYPE_TEMPLATE> NOTIFICATION_TYPE_TEMPLATES { get; set; }
         public DbSet<NOTIFICATION_EMAILSANDBOX> NOTIFICATION_EMAILSANDBOX { get; set; }
+        #endregion
 
         //partner integrations
+        #region Partner integrations
         public DbSet<PARTINT_DICTIONARY_KEY> PARTINT_DICTIONARY_KEYS { get; set; }
         public DbSet<PARTINT_DICTIONARY_VALUE> PARTINT_DICTIONARY_VALUES { get; set; }
         public DbSet<PARTINT_ISSUER> PARTINT_ISSUERS { get; set; }
         public DbSet<PARTINT_NOTIFICATION> PARTINT_NOTIFICATIONS { get; set; }
         public DbSet<PARTINT_NOTIFICATION_SCHEDULE> PARTINT_NOTIFICATION_SCHEDULES { get; set; }
         public DbSet<PARTINT_PARTNER> PARTINT_PARTNERS { get; set; }
+        #endregion
 
         //long shares
+        #region Long Shares
         public DbSet<EMS_LONG_SHARES_LOT> EMS_LONG_SHARES_LOTS { get; set; }
         public DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }
+        #endregion
 
         //schema properties
+        #region Schema properties
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_NAME> EMS_SCHEMA_PROPERTY_MAST_NAME { get; set; }
         public DbSet<EMS_SCHEMA_PROPERTY_MAST_VALUE> EMS_SCHEMA_PROPERTY_MAST_VALUE { get; set; }
+        #endregion
 
         //seed capital
+        #region Seed capital
         public DbSet<EmsSeedCapital> SeedCapital { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
         public DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
+        #endregion
 
         //token store
+        #region Token store
         public DbSet<TOKEN_STORE> TOKEN_STORE { get; set; }
         public DbSet<TOKEN_VALIDITY> TOKEN_VALIDITY { get; set; }
+        #endregion
 
         //audit
+        #region Audit
         public DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         public DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         public DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
+        #endregion
 
         //document management
+        #region Document management
         public DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_DOCUMENT> DOCUMENT_ENVELOPE_DOCUMENTS { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
@@ -710,17 +761,34 @@ namespace EM.Entities
         public DbSet<DOCUMENT_PACKAGE_DOCUMENT> DOCUMENT_PACKAGE_DOCUMENTS { get; set; }
         public DbSet<DOCUMENT_PKG_RCPT_LINK> DOCUMENT_PKG_RCPT_LINKS { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RECIPIENT> DOCUMENT_PACKAGE_RECIPIENTS { get; set; }
+        #endregion
 
         // Company Contact 2
+        #region Company Contact 2
         public DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
         public DbSet<COMPANY_CONTACT_DISTGROUP> COMPANY_CONTACT_DISTGROUP { get; set; }
         public DbSet<DOCUMENT_PACKAGE_RELEASE> DOCUMENT_PACKAGE_RELEASES { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         public DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
+        #endregion
 
         // Preclearance
+        #region Preclearance
         public DbSet<PRECLEARANCE_REQUEST> PRECLEARANCE_REQUESTS { get; set; }
         public DbSet<EMS_ATTESTATION_MESSAGE> EMS_ATTESTATION_MESSAGES { get; set; }
+        #endregion
+
+        // Outcome Scenario
+        #region Outcome Scenarrio
+        public DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
+        public DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        #endregion
+
+        #region Carve-out
+        public DbSet<EMS_CARVE_OUT> EMS_CARVE_OUTS { get; set; }
+        public DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAILS { get; set; }
+        public DbSet<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATIONS { get; set; }
+        #endregion
 
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -732,11 +800,14 @@ namespace EM.Entities
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
             // Wrapper functions
+            #region Wrapper functions
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
             modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
+            #endregion
 
             // load function conventions
+            #region load function conventions
             modelBuilder.Conventions.Add(new F_WRAP_PAYROLL_SITE_ID_Convention());
             modelBuilder.Conventions.Add(new F_BS__EMS_GRANT_SHARE_BALANCE_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_SHARES_CANCELLED_Convention());
@@ -810,13 +881,17 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_PART_BROKERAGE_ACCT_COUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
+            #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
+            #region Identity specific entities.
             modelBuilder.Configurations.Add(new IdentityUserLoginConfiguration());
             modelBuilder.Configurations.Add(new IdentityUserRoleConfiguration());
             modelBuilder.Configurations.Add(new IdentityRoleConfiguration());
+            #endregion
 
             // Accounting
+            #region Accounting
             modelBuilder.Configurations.Add(new EMS_FISCAL_PERIOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_VOLATILITY_RATE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_VOLATILITY_Configuration());
@@ -839,9 +914,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_RECHARGE_ALLOC_RULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RECHARGE_COUNTRY_RULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAXABLE_GAIN_RULE_Configuration());
-
+            #endregion
 
             // users
+            #region users
             modelBuilder.Configurations.Add(new BS__EMS_USER_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_ROLE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_USER_ROLE_Configuration());
@@ -863,8 +939,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_VIEW_ROUTE_SECURITY_Configuration());
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_Configuration());
             modelBuilder.Configurations.Add(new EMS_EMPLOYEE_FORM_TO_ROLE_Configuration());
+            #endregion
 
             // menus
+            #region menus
             modelBuilder.Configurations.Add(new BS__EMS_ROLE_MENU_ITEM_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_MENU_ITEM_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_MENU_ITEM_SECURITY_Configuration());
@@ -872,9 +950,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_APP_DEPLOYMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_Configuration());
             modelBuilder.Configurations.Add(new EMS_API_ROUTE_SECURITY_Configuration());
-
+            #endregion
 
             // management
+            #region management
             modelBuilder.Configurations.Add(new EASIMGT_PRODUCT_ITEM_Configuration());
             modelBuilder.Configurations.Add(new EASIMGT_COMPANY_PRODUCT_Configuration());
             modelBuilder.Configurations.Add(new EASIMGT_BROKER_REP_Configuration());
@@ -884,10 +963,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EASIMGT_INVOICE_DETAIL_Configuration());
             modelBuilder.Configurations.Add(new EASIMGT_COMPANY_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EASIMGT_COMPANY_BILLING_EVENT_Configuration());
-
-
+            #endregion
 
             // broker
+            #region broker
             modelBuilder.Configurations.Add(new EMS_AUTOEXSVC_Configuration());
             modelBuilder.Configurations.Add(new EMS_AUTOEX_UPLOAD_ERROR_Configuration());
             modelBuilder.Configurations.Add(new EMS_AUTOEX_COMPANY_LIST_Configuration());
@@ -942,10 +1021,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CONNECTOR_RELATIONSHIP_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_CONTROL_Configuration());
             modelBuilder.Configurations.Add(new CDI_CACHE_TABLE_Configuration());
-
-
+            #endregion
 
             // company
+            #region company
             modelBuilder.Configurations.Add(new BS__EMS_COMPANY_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_COMPANY_ROLE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_COMPANY_ROLE_USER_Configuration());
@@ -978,12 +1057,14 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_WEB_SITE_SESSION_SSO_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_HOME_PAGE_MSG_Configuration());
             modelBuilder.Configurations.Add(new EMS_COMPANY_FILE_FILTER_Configuration());
-
-            // communicatino
+            #endregion
+            // communication
+            #region communication
             modelBuilder.Configurations.Add(new EMS_DOCUMENT_MERGE_SQL_Configuration());
-
+            #endregion
 
             // awards
+            #region awards
             modelBuilder.Configurations.Add(new BS__EMS_SAR_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_OPTION_GRANT_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_WARRANT_Configuration());
@@ -1028,10 +1109,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_SERVICE_PERIOD_OVERRIDE_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTION_GRANT_BROKER_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_BROKER_CODES_Configuration());
-
-
+            #endregion
 
             // securities
+            #region securities
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_AUTH_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_ISSUE_Configuration());
@@ -1044,8 +1125,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_DIVIDEND_Configuration());
             modelBuilder.Configurations.Add(new EMS_DIVIDEND_Configuration());
             modelBuilder.Configurations.Add(new EMS_DIVIDEND_TRANSACT_Configuration());
+            #endregion
 
             // exercises
+            #region exercises
             modelBuilder.Configurations.Add(new EMS_EXERCISE_ORDER_CANC_REASON_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXERCISE_ACTION_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXERCISE_ACTION_TYPE_Configuration());
@@ -1063,9 +1146,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_FIX_ORDER_LOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXERCISE_TRANSACTION_Configuration());
-
+            #endregion
 
             // plans
+            #region plans
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PERF_PERIOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LTEIP_PLAN_PAYOUT_Configuration());
@@ -1093,9 +1177,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_DEU_CANCELLATION_Configuration());
             modelBuilder.Configurations.Add(new EMS_FORFEITURE_EXP_PERCENTAGE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXPECTED_VEST_FACTOR_Configuration());
-
+            #endregion
 
             // equityholders
+            #region equityholders
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_ADVISOR_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_DATA_Configuration());
@@ -1115,9 +1200,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_EQH_TAX_DISTRIBUTION_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_Configuration());
             modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration());
-
+            #endregion
 
             // espp
+            #region espp
             modelBuilder.Configurations.Add(new ESPP_PLAN_Configuration());
             modelBuilder.Configurations.Add(new ESPP_VOLATILITY_RATE_Configuration());
             modelBuilder.Configurations.Add(new ESPP_PLAN_FMV_DEFINITION_Configuration());
@@ -1144,11 +1230,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new ESPP_EQUITYHOLDER_PAYROLL_DATA_Configuration());
             modelBuilder.Configurations.Add(new ESPP_NOTIFICATION_PREFERENCE_Configuration());
             modelBuilder.Configurations.Add(new ESPP_ACTIVATION_Configuration());
-
-
-
+            #endregion
 
             // lookups
+            #region lookups
             modelBuilder.Configurations.Add(new BS__LOOKUP_CATEGORY_Configuration());
             modelBuilder.Configurations.Add(new BS__LOOKUP_VALUE_Configuration());
             modelBuilder.Configurations.Add(new BS__LOOKUP_VALUE_CATALOG_Configuration());
@@ -1156,9 +1241,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_STATUS_CODE_LOOKUP_Configuration());
             modelBuilder.Configurations.Add(new EMS_APP_VERSION_Configuration());
             modelBuilder.Configurations.Add(new EMS_CURRENCY_EXCHANGE_RATE_Configuration());
-
+            #endregion
 
             // workflow
+            #region workflow
             modelBuilder.Configurations.Add(new EMS_WORKFLOW_STEP_Configuration());
             modelBuilder.Configurations.Add(new EMS_WORKFLOW_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_WORKFLOW_QUEUE_Configuration());
@@ -1186,8 +1272,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_WEB_SITE_OBJECT_Configuration());
             modelBuilder.Configurations.Add(new EMS_WEB_SITE_OBJECT_CTL_Configuration());
             modelBuilder.Configurations.Add(new EMS_COMPANY_NOTIFICATION_Configuration());
+            #endregion
 
             // reports
+            #region reports
             modelBuilder.Configurations.Add(new EMS_REPORT_BATCH_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new EMS_REPORT_BATCH_PARM_Configuration());
             modelBuilder.Configurations.Add(new EMS_REPORT_BATCH_Configuration());
@@ -1217,29 +1305,35 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_REPORT_FREQUENCY_Configuration());
             modelBuilder.Configurations.Add(new EMS_EVENT_PERFORMANCE_MONITOR_Configuration());
             modelBuilder.Configurations.Add(new EMS_REPORT_FILTERS_Configuration());
-
+            #endregion
 
             // importer
+            #region importer
             modelBuilder.Configurations.Add(new IMP_IMPORTERPARAMETERTABLE_Configuration());
             modelBuilder.Configurations.Add(new IMP_RUNLOG_Configuration());
             modelBuilder.Configurations.Add(new IMP_ERRORLOG_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMP_ERROR_CODES_Configuration());
             modelBuilder.Configurations.Add(new EMS_IMPORT_SECURITY_Configuration());
             modelBuilder.Configurations.Add(new IMP_ERRORLOG_CACHE_Configuration());
-
+            #endregion
 
             // taxes
+            #region taxes
             modelBuilder.Configurations.Add(new EMS_TAX_ITEM_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSACTION_TAX_LIST_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAX_ITEM_DETAIL_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAX_ITEM_TRANSACTIONS_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAX_ITEM_WITHHOLDING_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_TAXABLE_EVENT_Configuration());
+            #endregion
 
             // section 16
+            #region section 16
             modelBuilder.Configurations.Add(new EMS_SECTION16_EVENT_LOG_Configuration());
+            #endregion
 
             // integrations
+            #region integrations
             modelBuilder.Configurations.Add(new EMS_INTG_Configuration());
             modelBuilder.Configurations.Add(new EMS_INTG_PROVIDER_Configuration());
             modelBuilder.Configurations.Add(new EMS_INTG_TYPE_Configuration());
@@ -1251,30 +1345,40 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_INTG_DATASET_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_INTG_DATASET_FILE_Configuration());
             modelBuilder.Configurations.Add(new EMS_INTG_FILE_TYPE_Configuration());
+            #endregion
 
             // views
+            #region views
             modelBuilder.Configurations.Add(new V_EMS_P_DOC_LINK_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_STATUS_AWARDS_Configuration());
             modelBuilder.Configurations.Add(new V_EMS_ALL_AWARDS_CALC_Configuration());
+            #endregion
 
             //home
+            #region home
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());
+            #endregion
 
             //features
+            #region features
             modelBuilder.Configurations.Add(new EMS_FEATURE_COMPANY_Configuration());
             modelBuilder.Configurations.Add(new EMS_FEATURE_Configuration());
             modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_Configuration());
             modelBuilder.Configurations.Add(new EMS_FEATURE_PARTNER_ISSUER_Configuration());
             modelBuilder.Configurations.Add(new FEATUREFILTER_Configuration());
+            #endregion
 
             //metrics
+            #region metrics
             modelBuilder.Configurations.Add(new METRICS_BDBI_DAILYDETAILS_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_DAILYSUMMARY_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_CACHELOADS_Configuration());
             modelBuilder.Configurations.Add(new METRICS_BDBI_FILETRANSFERS_Configuration());
+            #endregion
 
             //notifications
+            #region notifications
             modelBuilder.Configurations.Add(new NOTIFICATION_AUTOMATION_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_CONFIG_NAME_Configuration());
@@ -1288,41 +1392,55 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
+            #endregion
 
             //partner integrations
+            #region partner integrations
             modelBuilder.Configurations.Add(new PARTINT_DICTIONARY_KEY_Configuration());
             modelBuilder.Configurations.Add(new PARTINT_DICTIONARY_VALUE_Configuration());
             modelBuilder.Configurations.Add(new PARTINT_ISSUER_Configuration());
             modelBuilder.Configurations.Add(new PARTINT_NOTIFICATION_Configuration());
             modelBuilder.Configurations.Add(new PARTINT_NOTIFICATION_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new PARTINT_PARTNER_Configuration());
+            #endregion
 
             //long shares
+            #region long shares
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_EVENT_LOG_Configuration());
+            #endregion
 
             //schema properties
+            #region schema properties
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_NAME_Configuration());
             modelBuilder.Configurations.Add(new EMS_SCHEMA_PROPERTY_MAST_VALUE_Configuration());
+            #endregion
 
             //seed capital
+            #region seed capital
             modelBuilder.Configurations.Add(new EmsSeedCapitalConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_PAYMENT_Configuration());
+            #endregion
 
             //token store
+            #region token store
             modelBuilder.Configurations.Add(new TOKEN_STORE_Configuration());
             modelBuilder.Configurations.Add(new TOKEN_VALIDITY_Configuration());
+            #endregion
 
             //audit
+            #region audit
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_TYPE_NODE_Configuration());
             modelBuilder.Configurations.Add(new AH_AUDIT_JOIN_INFO_Configuration());
+            #endregion
 
             //document management
+            #region document management
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new DOCUMENT_ENVELOPE_EVENT_Configuration());
@@ -1352,14 +1470,31 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
+            #endregion
 
             // Company Contact 2
+            #region Company Contact 2
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_Configuration());
             modelBuilder.Configurations.Add(new COMPANY_CONTACT_DISTGROUP_Configuration());
+            #endregion
 
             // Preclearance
+            #region Preclearance
             modelBuilder.Configurations.Add(new PRECLEARANCE_REQUEST_Configuration());
             modelBuilder.Configurations.Add(new EMS_ATTESTATION_MESSAGE_Configuration());
+            #endregion
+
+            // Analytics
+            #region Outcome Scenario
+            modelBuilder.Configurations.Add(new OUTCOME_SCENARIO_Configuration());
+            modelBuilder.Configurations.Add(new SCENARIO_ADJUSTMENT_Configuration());
+            #endregion
+
+            #region Carve-out
+            modelBuilder.Configurations.Add(new EMS_CARVE_OUT_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
+            modelBuilder.Configurations.Add(new EMS_CARVE_OUT_ALLOCATION_Configuration());
+            #endregion
         }
 
         public ISequence GetSequence(string sequenceName)

@@ -4396,6 +4396,8 @@ namespace EM.Entities.Repositories
                         entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
                     }
 
+                    entity.EXITVESTTRIGGERMULTIPLE = piuModelDistributionMethod.ExitVestTriggerMultiple;
+
                 }
 
                 // update vesting release, deferral, tax payment processing defaults
@@ -5669,6 +5671,7 @@ namespace EM.Entities.Repositories
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
+                ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
                 PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).FirstOrDefault().DATEPERFORMANCETRUEUPPROCESSED
             }).Sort(sortColumn, sortDescending);
 
@@ -5790,7 +5793,8 @@ namespace EM.Entities.Repositories
                     ((IProfitInterest)award).GrantPrice = entity.GrantPrice;
                     ((IProfitInterest)award).PiuDistributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
-                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";                    
+                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
+                    ((IProfitInterest)award).ExitVestTriggerMultiple = entity.ExitVestTriggerMultiple;
                 }
 
                 if(award is IPerformanceProfitInterest)
@@ -8645,7 +8649,8 @@ namespace EM.Entities.Repositories
                                           FinalPerformanceFactor = (int)segment.PERFORMANCEFACTOR,
                                           IncrementalShares = (int)segment.INCREMENTALSHARES,
                                           CancelledShares = (int)segment.SHARESCANCELLED,
-                                          DeletedFlag = segment.DATEPERFORMANCETRUEUPPROCESSED != null && segment.DATEPERFORMANCEFACTORAPPLIED == null && r == null
+                                          DeletedFlag = segment.DATEPERFORMANCETRUEUPPROCESSED != null && segment.DATEPERFORMANCEFACTORAPPLIED == null && r == null,
+                                          TrueUpProcessedDate = segment.DATEPERFORMANCETRUEUPPROCESSED
                                       };
 
             var trueUpEvents = new List<ProcessedPerformanceTrueUpEvent>();
@@ -8670,7 +8675,8 @@ namespace EM.Entities.Repositories
                     FinalPerformanceFactor = entity.FinalPerformanceFactor,
                     CancelledShares = entity.CancelledShares,
                     IncrementalShares = entity.IncrementalShares,
-                    DeleteFlag = entity.DeletedFlag
+                    DeleteFlag = entity.DeletedFlag,
+                    TrueUpProcessedDate = entity.TrueUpProcessedDate.ToDateTime().Date
                 };
 
                 trueUpEvents.Add(trueUpEvent);

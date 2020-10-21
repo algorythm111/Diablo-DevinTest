@@ -1,10 +1,12 @@
 ﻿namespace admin.analytics {
 
   class AdminAnalyticsOutcomeScenariosController implements ng.IController {
+
+    //#region Fields: Public
     isLoaded: boolean = true;
     pageName: string = 'Outcome Scenarios';
-    spinnerStatus = {active: true};
-    selectedItems = [];
+    spinnerStatus = { active: true };
+    selectedItems: OutcomeScenario[] = [];
 
     actionList = [
       {
@@ -13,8 +15,24 @@
         safeForReadOnly: false
       },
       {
+        displayName: "Modify Scenario",
+        action: () => this.modifyScenario(),
+        disabled: true,
+        safeForReadOnly: false
+      },
+      {
+        displayName: 'Execute',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false
+      },
+      {
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
+        safeForReadOnly: false
+      },
+      {
+        displayName: 'Terms & Conditions',
+        action: () => this.modalTermsConditions(),
         safeForReadOnly: false
       }
     ];
@@ -23,78 +41,29 @@
       { field: 'name', displayName: 'SCENARIO NAME', visible: true },
       { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
-      { field: 'ceratedBy', displayName: 'CREATED BY', visible: true },
-      { field: 'ceratedDate', displayName: 'CREATED DATE', visible: true },
-      { field: 'modifyUser', displayName: 'LAST MOD USER', visible: false },
-      { field: 'modifyDate', displayName: 'LAST MOD DATE', visible: false },
+      { field: 'createUser', displayName: 'CREATED BY', visible: true },
+      { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
     ];
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
 
-    get onclickFunc(){
+    //#endregion
+
+    //#region Properties: Public
+    get onclickFunc() {
       return (scenario: OutcomeScenario) => {
         this.editScenario(scenario.scenarioId);
       }
     }
+    //#endregion
 
-    constructor(
-      private analyticsSvc: AdminAnalyticsService,
-      private analyticsGatewaySvc: AnalyticsGatewayService,
-      private $scope: ng.IScope,
-      private $location: ng.ILocationService,
-      private $uibModal,
-      private $log,
-      private $localStorage: LocalStorageService,
-      private uiAlertsService,
-      private $q: ng.IQService
-    ) {
-
-      uiAlertsService.clearAlerts();
+    //#region Properties: Private
+    get modifyScenarioAction() {
+      return this.actionList[1];
     }
+    //#endregion
 
-
-    newScenario() {
-      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
-    };
-  
-    editScenario(scenarioId) {
-      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
-    };
-
-    modalFullyDiluted() {
-      // new custom notification pop up
-      var uibModalInstance = this.$uibModal.open({
-        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
-        controller: 'AdminAnalyticsReportModalController',
-        controllerAs: 'ctrl',
-        backdrop: 'static',
-        keyboard: false,
-        size: 'small',
-        resolve: {
-          title: () => {
-            return 'Fully Diluted Capitalization Table - Detail'
-          },
-          reportCode: () => {
-            return 'CapTbl_Details'
-          },
-          filterCodes: () => {
-            return ['ReportDateRange', 'ReportType'];
-          }
-        }
-      });
-
-      uibModalInstance.result.then(function (result) {
-      });
-    };
-  }
-
-
-  (function () {
-    angular.module('admin.analytics')
-      .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenariosController.$inject = [
+    public static readonly $inject = [
       'analyticsSvc',
       'analyticsGatewaySvc',
       '$scope',
@@ -106,6 +75,97 @@
       '$q'
     ];
 
+    constructor(
+      private analyticsSvc: AdminAnalyticsService,
+      private analyticsGatewaySvc: AnalyticsGatewayService,
+      private $scope: ng.IScope,
+      private $location: ng.ILocationService,
+      private $uibModal: ng.ui.bootstrap.IModalService,
+      private $log,
+      private $localStorage: LocalStorageService,
+      private uiAlertsService,
+      private $q: ng.IQService
+    ) {
+
+      uiAlertsService.clearAlerts();
+      this.setScopeWatcherForModifyScenario();
+    }
+
+    //#region Methods: Prublic
+    newScenario() {
+      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
+    };
+
+    modifyScenario() {
+      const scenario = this.selectedItems[0];
+      if (scenario) {
+        this.editScenario(scenario.scenarioId);
+      }
+    }
+
+    editScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+    };
+
+    modalFullyDiluted() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Fully Diluted Capitalization Table - Detail',
+          reportCode: 'CAP_TAB_FUL_DTL',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
+        } as IAnalyticsReportModal)
+      });
+    };
+
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    }
+
+    modalTermsConditions() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Terms & Conditions',
+          reportCode: 'OutcomeScen_Terms',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    };
+    //#endregion
+
+    //#region Methods: Private
+    private setScopeWatcherForModifyScenario() {
+      this.$scope.$watch(
+        () => this.selectedItems,
+        () => this.modifyScenarioAction.disabled = this.selectedItems.length !== 1
+      )
+    }
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+        controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'sm',
+        resolve: { ...resolve }
+      })
+    }
+    //#endregion
+  }
+
+
+  (function () {
+    angular.module('admin.analytics')
+      .controller('adminAnalyticsOutcomeScenariosController', AdminAnalyticsOutcomeScenariosController);
   })();
 
 }
