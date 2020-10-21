@@ -9,12 +9,12 @@ namespace EM.BusinessLogic.Analytics.Validation
 {
     public class OutcomeScenarioValidator : AbstractValidator<OutcomeScenario>
     {
-        public OutcomeScenarioValidator(OutcomeScenario scenario)
+        public OutcomeScenarioValidator()
         {
             RuleFor(x => x.Name.Length).LessThanOrEqualTo(55)
                 .WithMessage("\"Scenario Name\" length 55 chars");
 
-            RuleFor(x => x.ExitDate).Empty()
+            RuleFor(x => x.ExitDate).NotNull()
                 .WithMessage("\"Exit Date\" is required");
 
             RuleFor(x => x.EnterpriseValue).InclusiveBetween(0, 999999999)

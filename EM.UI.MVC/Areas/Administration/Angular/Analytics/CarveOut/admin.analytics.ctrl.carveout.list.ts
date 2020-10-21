@@ -35,12 +35,12 @@
         public refreshAfterDelDirFn: Function;
 
         public static $inject: string[] = [
-            "$confirm",
-            "$q",
-            "$scope",
-            "$state",
-            "analyticsSvc",
-            "uiAlertsService",
+            '$confirm',
+            '$q',
+            '$scope',
+            '$state',
+            'analyticsSvc',
+            'uiAlertsService',
         ];
 
         constructor(
@@ -73,7 +73,7 @@
         }
 
         public createCarveOut(): void {
-            window.location.href = "/em/Administration/Analytics/CarveOut#/NewCarveOut";
+            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
         }
 
         public deleteCarveOut(): void {

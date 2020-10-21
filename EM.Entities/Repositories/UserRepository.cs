@@ -1675,6 +1675,7 @@ namespace EM.Entities.Repositories
                                     SSOEnabled = u.SSOENABLED,
                                     SecurityLevel = s.NAME,
                                     AccountDisabled = u.ACCOUNTDISABLED,
+                                    AccountPermanentDisabled = u.ACCOUNTPERMANENTDISABLED,
                                     PasswordModifiedDate = u.PASSWORDMODIFIEDDATE,
                                     PasswordNeverExpires = u.PASSWORDNEVEREXPIRES,
                                     PasswordMustChange = u.PASSWORDMUSTCHANGE,
@@ -1706,6 +1707,7 @@ namespace EM.Entities.Repositories
                                     SSOEnabled = u.SSOENABLED,
                                     SecurityLevel = s.NAME,
                                     AccountDisabled = u.ACCOUNTDISABLED,
+                                    AccountPermanentDisabled = u.ACCOUNTPERMANENTDISABLED,
                                     PasswordModifiedDate = u.PASSWORDMODIFIEDDATE,
                                     PasswordNeverExpires = u.PASSWORDNEVEREXPIRES,
                                     PasswordMustChange = u.PASSWORDMUSTCHANGE,
@@ -1742,6 +1744,7 @@ namespace EM.Entities.Repositories
                     SSOEnabled = translator.TranslateUserAccountsYesNo(ua.SSOEnabled),
                     SecurityLevel = ua.SecurityLevel,
                     AccountDisabled = translator.TranslateUserAccountsYesNo(ua.AccountDisabled),
+                    AccountPermanentDisabled = translator.TranslateUserAccountsYesNo(ua.AccountPermanentDisabled),
                     PasswordModifiedDate = ua.PasswordModifiedDate,
                     PasswordNeverExpires = translator.TranslateUserAccountsYesNo(ua.PasswordNeverExpires),
                     PasswordMustChange = translator.TranslateUserAccountsYesNo(ua.PasswordMustChange),
@@ -1860,8 +1863,8 @@ namespace EM.Entities.Repositories
                                 orPredicate.Or(
                                     x =>
                                         context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
-                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED })
-                                            .Any(a => a.PASSWORDMUSTCHANGE == "N" && a.PASSWORDMODIFIEDDATE != null && a.ACCOUNTDISABLED == "N"));
+                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED })
+                                            .Any(a => a.PASSWORDMUSTCHANGE == "N" && a.PASSWORDMODIFIEDDATE != null && a.ACCOUNTDISABLED == "N" && a.ACCOUNTPERMANENTDISABLED == "N"));
 
                             break;
                         case UserAccountStatus.Locked:
@@ -1869,16 +1872,25 @@ namespace EM.Entities.Repositories
                                 orPredicate.Or(
                                     x =>
                                         context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
-                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED })
-                                            .Any(a => a.ACCOUNTDISABLED == "Y"));
+                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED})
+                                            .Any(a => a.ACCOUNTDISABLED == "Y" && a.ACCOUNTPERMANENTDISABLED == "N"));
                             break;
+
+                        case UserAccountStatus.Disabled:
+                            orPredicate =
+                                orPredicate.Or(
+                                    x =>
+                                        context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
+                                            .Any(a => a.ACCOUNTPERMANENTDISABLED == "Y"));
+                            break;
+
                         case UserAccountStatus.Reset:
                             orPredicate =
                                 orPredicate.Or(
                                     x =>
                                         context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
-                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDNEVEREXPIRES, a.ACCOUNTDISABLED })
-                                            .Any(a => a.PASSWORDMUSTCHANGE == "Y" && a.PASSWORDNEVEREXPIRES == "N" && a.ACCOUNTDISABLED == "N"));
+                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDNEVEREXPIRES, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED })
+                                            .Any(a => a.PASSWORDMUSTCHANGE == "Y" && a.PASSWORDNEVEREXPIRES == "N" && a.ACCOUNTDISABLED == "N" && a.ACCOUNTPERMANENTDISABLED == "N"));
 
                             break;
                         case UserAccountStatus.New:
@@ -1886,8 +1898,8 @@ namespace EM.Entities.Repositories
                                 orPredicate.Or(
                                     x =>
                                         context.BS__EMS_USERS.Where(a => x.USERID == a.USERID)
-                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED })
-                                            .Any(a => a.PASSWORDMUSTCHANGE == "Y" && a.PASSWORDMODIFIEDDATE == null && a.ACCOUNTDISABLED == "N"));
+                                            .Select(a => new { a.PASSWORDMUSTCHANGE, a.PASSWORDMODIFIEDDATE, a.ACCOUNTDISABLED, a.ACCOUNTPERMANENTDISABLED })
+                                            .Any(a => a.PASSWORDMUSTCHANGE == "Y" && a.PASSWORDMODIFIEDDATE == null && a.ACCOUNTDISABLED == "N" && a.ACCOUNTPERMANENTDISABLED == "N"));
                             break;
                         default:
                             orPredicate = orPredicate.Or(x => true);
@@ -1942,7 +1954,7 @@ namespace EM.Entities.Repositories
                     var code = translator.TranslateUserAccountsYesNo(item);
                     codes.Add(code);
                 }
-                predicate = predicate.And(x => context.BS__EMS_USERS.Where(a => x.USERID == a.USERID).Select(a => a.ACCOUNTDISABLED).Any(a => codes.Contains(a)));
+                predicate = predicate.And(x => context.BS__EMS_USERS.Where(a => x.USERID == a.USERID).Any(a => codes.Contains(a.ACCOUNTDISABLED) || codes.Contains(a.ACCOUNTPERMANENTDISABLED)));
             }
 
 
@@ -1978,11 +1990,11 @@ namespace EM.Entities.Repositories
                         if (user != null)
                         {
                             user.ACCOUNTDISABLED = translator.TranslateUserAccountsYesNo(u.AccountDisabled);
+                            user.ACCOUNTPERMANENTDISABLED = translator.TranslateUserAccountsYesNo(u.AccountPermanentDisabled);
                             user.PASSWORDMUSTCHANGE = translator.TranslateUserAccountsYesNo(u.PasswordMustChange);
                             user.SSOENABLED = translator.TranslateUserAccountsYesNo(u.SSOEnabled);
                             user.LASTMODUSERID = lastModifiedUserId;
                             user.LASTMODDATETIME = DateTime.Now;
-
                         }
                     });
 

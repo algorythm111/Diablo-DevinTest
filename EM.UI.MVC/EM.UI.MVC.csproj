@@ -378,14 +378,22 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout-allocation.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentErrorWithSession.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.reportGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.reportService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.validationService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-confirmation.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-details.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout-allocation.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
@@ -455,6 +463,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.participant-selection.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.ctrl.outcome-scenario.detail.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
@@ -1674,7 +1683,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.foreignExchangeRates.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ForeignExchangeRates\settings.util.svc.currencyExchangeRatesGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\settings.util.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.util.usergroups.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.svc.userGroupsService.ts" />
@@ -1721,7 +1732,6 @@
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountGateway.js" />
     <Content Include="Areas\Settings\Angular\Utilities\Lookups\settings.util.svc.lookupService.js" />
     <Content Include="Areas\Settings\Angular\Utilities\settings.util.svc.userAccountService.js" />
-    <Content Include="Areas\Settings\Angular\Utilities\settings.util.ctrl.useraccounts.main.js" />
     <Content Include="Areas\Administration\Content\grants.css" />
     <Content Include="Areas\Administration\Content\participants.css" />
     <Content Include="Areas\Reports\Angular\reports.dir.searchAndAdd.js" />
@@ -3147,6 +3157,7 @@
     <Content Include="Areas\Administration\Views\Analytics\Index.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

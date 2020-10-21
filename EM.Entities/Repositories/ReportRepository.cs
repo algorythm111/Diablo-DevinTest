@@ -8794,9 +8794,10 @@ namespace EM.Entities.Repositories
         #endregion New Report Builder
 
 
-        public string GenerateCustomReportCode(string reportCode)
+        public string GenerateCapAnalyticsReportCode(string reportCode)
         {
-            return reportCode + "_" + new Random().Next(1000000, 9999999).ToString();
+            var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
+            return reportCode + "_" + seqNumber.ToString();
         }
     }
 }

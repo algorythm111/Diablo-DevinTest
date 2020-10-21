@@ -152,15 +152,10 @@
                                id="contactDetailsPhone"
                                name="contactDetailsPhone"
                                ng-model="contactDetailControl.contact.phone"
-                               ng-if="!(contactDetailControl.contact.participant)"
-                               ng-disabled="false"
+                               ng-required="contactDetailControl.contact.authType === 'SmsTwoFactor'"
+                               ng-disabled="contactDetailControl.contact.participant"
+                               element-modifier="inputValModifier"
                                ui-us-phone-number-mask />
-                        <input type="tel" class="form-control input-sm"
-                               id="contactDetailsPhone"
-                               name="contactDetailsPhone"
-                               ng-model="contactDetailControl.contact.phone"
-                               ng-if="contactDetailControl.contact.participant"
-                               ng-disabled="true" />
                     </div>
                 </div>
             </div>
