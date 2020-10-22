@@ -305,3 +305,6 @@ serilog.local.json
 
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+
+# UI Components
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
