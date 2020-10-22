@@ -45,6 +45,18 @@ namespace admin.analytics {
       return this.analyticsSvc.preselectedParticipants.rows || [];
     }
 
+    get carveOutAllocationValidateButtonDisabled() {
+      return this.analyticsService.isValidNewCarveOutAllocation
+        || this.analyticsService.isLoading
+        || this.analyticsService.submitted;
+    }
+
+    get carveOutAllocationCreateButtonDisabled() {
+      return !this.analyticsService.isValidNewCarveOutAllocation
+        || this.analyticsService.isLoading
+        || this.analyticsService.submitted;
+    }
+
     //Injection notation needed for proper minification
     static readonly $inject = [
       'analyticsSvc',

@@ -803,6 +803,7 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />

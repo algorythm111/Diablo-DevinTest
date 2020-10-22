@@ -29,7 +29,7 @@ namespace EM.Entities.Analytics.Configurations
                 .IsOptional();
 
             HasRequired(x => x.CARVEOUT)
-                .WithMany()
+                .WithMany(x => x.EMS_CARVE_OUT_ALLOCATIONS)
                 .HasForeignKey(c => c.CARVEOUTID);
 
             HasRequired(x => x.COMPANY)

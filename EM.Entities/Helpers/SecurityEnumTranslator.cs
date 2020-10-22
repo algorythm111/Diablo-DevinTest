@@ -169,5 +169,27 @@ namespace EM.Entities.Helpers
             if (code == "PGRANTPRICE") return MarketPriceTransactionType.PiuGrantDateFmv;
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
         }
+
+        public ParticipationCapBasis? TranslateParticipationCapBasis(string participationCapBasis)
+        {
+            switch (participationCapBasis)
+            {
+                case null: return null;
+                case "F": return ParticipationCapBasis.FixedPricePerShare;
+                case "P": return ParticipationCapBasis.PercentageOfOriginalPrice;
+                default: throw new ArgumentException("Cannot translate " + participationCapBasis + " to a ParticipationCapBasis enum");
+            }
+        }
+
+        public string TranslateParticipationCapBasis(ParticipationCapBasis? participationCapBasis)
+        {
+            switch (participationCapBasis)
+            {
+                case null: return null;
+                case ParticipationCapBasis.FixedPricePerShare: return "F";
+                case ParticipationCapBasis.PercentageOfOriginalPrice: return "P";
+                default: throw new ArgumentException("Cannot translate ParticipationCapBasis");
+            }
+        }
     }
 }

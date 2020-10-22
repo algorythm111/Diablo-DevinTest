@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Interfaces.Results;
+using FluentValidation.Results;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -19,7 +20,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         
         bool HasCarveOutManagement(int companyId);
         IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId);
+        IList<ManagementCarveOut> GetCarveOutsForAllocationList(int companyId);
         ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId);
+        ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId);
         WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
     }
 }

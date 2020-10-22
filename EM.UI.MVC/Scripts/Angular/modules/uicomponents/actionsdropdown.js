@@ -34,6 +34,10 @@
                     }
                 });
             }
+
+            vm.isDisabled = function(actionItem) {
+                return actionItem && typeof(actionItem.disabled) === 'function' ? actionItem.disabled() : actionItem.disabled;
+            };
         };
 
         return {

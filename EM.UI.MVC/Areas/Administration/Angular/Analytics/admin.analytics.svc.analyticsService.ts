@@ -47,6 +47,7 @@ namespace admin.analytics {
         isValidNewCarveOutAllocation = false;
 
         isLoading = false;
+        submitted = false;
 
         get totalPercentAllocation() {
             return this.newCarveOutAllocations && this.newCarveOutAllocations
@@ -96,8 +97,8 @@ namespace admin.analytics {
             var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
             return promise;
         }
-        deleteOutcomeScenario(outcomeScenarioId): IPromise<util.interfaces.ISaveResult> {
-            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioId);
+        deleteOutcomeScenario(outcomeScenarioIds: number[]): IPromise<util.interfaces.ISaveResult> {
+            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioIds);
             return promise;
         }
         // #endregion
@@ -128,51 +129,23 @@ namespace admin.analytics {
         // #region  Carve-Out Allocation
         validateAndCreateCarveOutAllocation(onlyValidate: boolean) {
             this.uiAlertsService.clearAlerts();
-            let valid = true;
-            const allocations = this.newCarveOutAllocations;
-            if (this.totalPercentAllocation > this.MaxAllocationPct) {
-                allocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
-                valid = false;
+            const allocationsDto = this.newCarveOutAllocations.map(x => ({
+                allocationDate: x.allocationDate,
+                carveOutId: x.carveOut.id,
+                comment: x.comment,
+                equityHolderId: x.equityHolder.id,
+                percentAllocated: x.percentAllocated
+            } as CarveOutAllocation));
+
+            if (onlyValidate) {
+                this.validateCarveOutAllocation(allocationsDto)
+                    .then(valid => {
+                        this.isValidNewCarveOutAllocation = valid;
+                    });
             } else {
-                allocations.forEach(a => a.validationMessage = null);
+                this.createCarveOutAllocation(allocationsDto);
             }
 
-            this.isValidNewCarveOutAllocation = valid;
-
-            if (valid && !onlyValidate) {
-                this.isLoading = true;
-                this.uiAlertsService.clearAndSaving();
-                const allocationsDto = allocations.map(x => ({
-                    allocationDate: x.allocationDate,
-                    carveOutId: x.carveOut.id,
-                    comment: x.comment,
-                    equityHolderId: x.equityHolder.id,
-                    percentAllocated: x.percentAllocated
-                } as CarveOutAllocation));
-                this.analyticsGatewaySvc.createCarveOutAllocations(allocationsDto)
-                .then(r => {
-                    if (r.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.addNewAlert({
-                            message: `${allocations.length} allocation(s) have been created`,
-                            type: 'success'
-                        });
-                        setTimeout(() => this.goToCarveOutAllocationList(), 200);
-                    } else {
-                        this.uiAlertsService.clearAndErrors('Create Allocations', r.errors);
-                    }
-                })
-                .catch(e => {
-                    console.error(e);
-                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations', );
-                })
-                // .finally(() => this.isLoading = false);
-            } else if (!onlyValidate) {
-                this.uiAlertsService.addNewAlert({
-                    type: 'warning',
-                    message: 'Allocations cannot be saved due to validation errors'
-                });
-            }
         }
 
         getCarveOutAllocations() {
@@ -193,8 +166,8 @@ namespace admin.analytics {
             if (this.carveOutOptions.carveOuts) {
                 return Promise.resolve();
             }
-            return this.analyticsGatewaySvc.getCarveOuts()
-                .then((res: any) => {
+            return this.analyticsGatewaySvc.getCarveOutsForAllocation()
+                .then((res) => {
                     this.carveOutOptions.carveOuts = res.data;
                 });
         }
@@ -204,6 +177,56 @@ namespace admin.analytics {
         }
 
         // #endregion
+
+        //#region Methods: Private
+        validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
+            this.uiAlertsService.clearAlerts();
+            let valid = true;
+
+            this.uiAlertsService.addNew('info', 'Validation', 'Validation ...');
+
+            return this.analyticsGatewaySvc.validateCarveOutAllocations(allocations)
+                .then(validationResult => {
+                    valid = validationResult.isValid;
+                    this.isValidNewCarveOutAllocation = valid;
+
+                    this.uiAlertsService.clearAlerts();
+                    if (valid) {
+                        this.newCarveOutAllocations.forEach(a => a.validationMessage = null);
+                    } else {
+                        this.newCarveOutAllocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
+                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => `"${e.propertyName}": ${e.errorMessage}`));
+                    }
+
+                    return valid
+                });
+
+        }
+        createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
+            this.isLoading = true;
+            this.uiAlertsService.clearAndSaving();
+
+            this.analyticsGatewaySvc.createCarveOutAllocations(allocationsDto)
+                .then(r => {
+                    if (r.successful) {
+                        this.submitted = true;
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            message: `${this.newCarveOutAllocations.length} allocation(s) have been created`,
+                            type: 'success'
+                        });
+                        setTimeout(() => this.goToCarveOutAllocationList(), 200);
+                    } else {
+                        this.uiAlertsService.clearAndErrors('Create Allocations', r.errors);
+                    }
+                })
+                .catch(e => {
+                    console.error(e);
+                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations',);
+                })
+                .finally(() => this.isLoading = false);
+        }
+        //#endregion
 
         // #region Waterfall Analysis
         getWaterfallAnalysisOptions() {
