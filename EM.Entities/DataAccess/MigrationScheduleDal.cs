@@ -34,24 +34,24 @@ namespace EM.Entities.DataAccess
         {
             return _oracleContext.MIG_MIGRATED_DATAS
                 .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentPackageDocument)
-                .Where(d => d.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Select(d => d.DOCUMENT_PACKAGE_DOCUMENT);
+                .Where(d => d.DOCMGMT_DOC_DOC.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Select(d => d.DOCMGMT_DOC_DOC);
         }
 
         public IQueryable<DOCUMENT_ENVELOPE> GetMigratedPackageEnvelopes(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
                 .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentEnvelope)
-                .Where(d => d.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Select(d => d.DOCUMENT_ENVELOPE);
+                .Where(d => d.DOCMGMT_DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Select(d => d.DOCMGMT_DOCUMENT_ENVELOPE);
         }
 
         public IQueryable<DOCUMENT_PACKAGE> GetMigratedPackages(decimal companyId)
         {
             return _oracleContext.MIG_MIGRATED_DATAS
                 .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentPackage)
-                .Where(d => d.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Select(d => d.DOCUMENT_PACKAGE);
+                .Where(d => d.DOCMGMT_DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Select(d => d.DOCMGMT_DOCUMENT_PACKAGE);
         }
     }
 }

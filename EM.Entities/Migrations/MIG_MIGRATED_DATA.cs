@@ -9,13 +9,14 @@ namespace EM.Entities.Migrations
         public decimal MIGMIGRATEDDATAID { get; set; }
         public decimal MIGMIGRATIONSCHEDULEID { get; set; }
         public MigratedDataType MIGMIGRATEDDATATYPE { get; set; }
-        public decimal? DOCUMENTPACKAGEID { get; set; }
-        public decimal? DOCMGMT_DOCID { get; set; }
-        public decimal? DOCUMENTENVELOPEID { get; set; }
+        public decimal? DOCMGMT_DOCUMENTPACKAGEID { get; set; }
+        public decimal? DOCMGMT_DOC_DOCUMENTPACKAGEID{ get; set; }
+        public decimal? DOCMGMT_DOC_DOCID { get; set; }
+        public decimal? DOCMGMT_DOCUMENTENVELOPEID { get; set; }
 
         public MIG_MIGRATION_SCHEDULE MIG_MIGRATION_SCHEDULE { get; set; }
-        public DOCUMENT_PACKAGE DOCUMENT_PACKAGE { get; set; }
-        public DOCUMENT_PACKAGE_DOCUMENT DOCUMENT_PACKAGE_DOCUMENT { get; set; }
-        public DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
+        public DOCUMENT_PACKAGE DOCMGMT_DOCUMENT_PACKAGE { get; set; }
+        public DOCUMENT_PACKAGE_DOCUMENT DOCMGMT_DOC_DOC { get; set; }
+        public DOCUMENT_ENVELOPE DOCMGMT_DOCUMENT_ENVELOPE { get; set; }
     }
 }
