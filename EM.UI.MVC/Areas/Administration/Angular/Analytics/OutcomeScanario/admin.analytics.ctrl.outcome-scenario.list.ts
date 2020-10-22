@@ -8,7 +8,7 @@
     spinnerStatus = { active: true };
     selectedItems: OutcomeScenario[] = [];
 
-    actionList = [
+    actionList: uicomponents.IActionDropdownItem[] = [
       {
         displayName: 'New Scenario',
         action: () => this.newScenario(),
