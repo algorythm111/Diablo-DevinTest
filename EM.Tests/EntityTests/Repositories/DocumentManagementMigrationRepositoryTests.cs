@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Features.Enums;
+﻿using EM.BusinessLogic.Features;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Migrations;
 using EM.BusinessLogic.Services.Interfaces;
@@ -103,6 +104,9 @@ namespace EM.Tests.EntityTests.Repositories
                 .Returns(existingPackageDocuments.AsQueryable());
             migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
                 .Returns(existingEnvelopes.AsQueryable());
+
+            featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
+                .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
             // Act
             DocumentManagementMigrationRepository uut = this.CreateUUT(logger: logger,
