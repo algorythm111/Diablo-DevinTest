@@ -378,10 +378,24 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
+        public IList<ManagementCarveOut> GetCarveOutsForAllocationList(int companyId)
+        {
+            var models = context.EMS_CARVE_OUTS
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => new ManagementCarveOut()
+                {
+                    CarveOutName = x.CARVEOUTNAME,
+                    Id = (int)x.CARVEOUTID
+                })
+                .ToList();
+
+            return models;
+        }
+
         public ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId)
         {
             CheckCaptableAnalyticsEnabled(userId);
-            var validateResult = validateCarveOutAllocations(allocations, companyId);
+            var validateResult = ValidateCarveOutAllocations(allocations, companyId);
             if (!validateResult.IsValid)
             {
                 return new SaveResult() { Errors = validateResult.Errors.Select(x => $"\"{x.PropertyName}\": {x.ErrorMessage}").ToList() };
@@ -423,6 +437,19 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
 
             return new SaveResult() { CreatedIds = entities.Select(x => (int)x.ALLOCATIONID).ToList() };
+        }
+
+        public ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
+        {
+            var validateResult = _carveOutAllocationsValidator.Validate(allocations);
+            decimal maxPercentAllocated = 0;
+            var totalAllocationValid = ValidateCarveOutTotalAllocated(allocations, companyId, out maxPercentAllocated);
+            if (!totalAllocationValid)
+            {
+                validateResult.Errors.Add(new ValidationFailure("TotalAllocated", "Total Allocated cannot be greater then 100%"));
+                validateResult.Errors.Add(new ValidationFailure("PercentAllocated", $"Maximum allocations avilable {maxPercentAllocated}"));
+            }
+            return validateResult;
         }
         #endregion
 
@@ -501,18 +528,8 @@ namespace EM.Entities.Repositories
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
-
-        private ValidationResult validateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
-        {
-            var validateResult = _carveOutAllocationsValidator.Validate(allocations);
-            var totalAllocationValid = validateTotalAllocated(allocations, companyId);
-            if (!totalAllocationValid)
-            {
-                validateResult.Errors.Add(new ValidationFailure("TotalAllocated", "Total Allocated cannot be greater then 100%"));
-            }
-            return validateResult;
-        }
-        private bool validateTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId)
+        
+        private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
             var carveOutId = allocationList.FirstOrDefault().CarveOutId;
 
@@ -521,10 +538,11 @@ namespace EM.Entities.Repositories
                 .Select(x => x.PERCENTALLOCATED);
             var allocated = allocatedQry.ToList();
             var totalAllocated = allocated.Sum();
-
             var totalAllocating = allocationList.Sum(x => x.PercentAllocated);
-
             var total = totalAllocated + totalAllocating;
+            var alocationAvailable = 100 - totalAllocated;
+
+            maxPercentAllocated = alocationAvailable > 0 ? alocationAvailable : 0;
 
             return total <= 100;
         }

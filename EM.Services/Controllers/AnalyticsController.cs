@@ -269,6 +269,21 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get management Carve-Out list
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("carveoutallocations/carveouts")]
+        [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        public HttpResponseMessage GetCarveOutsForAllocationList()
+        {
+            var accountingOptions = analyticsRepository.GetCarveOutsForAllocationList(CompanyId);
+            var dtos = Mapper.Map<List<ManagementCarveOutDTO>>(accountingOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
         /// Get management Carve-Out Allocation list
         /// </summary>
         /// <returns></returns>
@@ -304,6 +319,37 @@ namespace EM.Services.Controllers
             try
             {
                 var result = analyticsRepository.CreateCarveOutAllocations(boList, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Carve-Out Allocations", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Carve-Out Allocation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Validate new Carve-Out Allocations
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("carveoutallocations/validate")]
+        [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
+        public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
+        {
+            var boList = new List<CarveOutAllocation>(allocations.Length);
+            foreach (var allocation in allocations)
+            {
+                var bo = Mapper.Map<CarveOutAllocation>(allocation);
+                boList.Add(bo);
+            }
+            try
+            {
+                var result = analyticsRepository.ValidateCarveOutAllocations(boList, CompanyId);
                 return Request.CreateResponse(HttpStatusCode.OK, result);
             }
             catch (Exception ex)
