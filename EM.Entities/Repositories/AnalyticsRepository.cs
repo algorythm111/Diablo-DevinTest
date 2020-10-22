@@ -461,7 +461,7 @@ namespace EM.Entities.Repositories
 
             if (!enabled)
             {
-                throw new Exception("Cap Table Analytisc not enabled for this User");
+                throw new Exception("Cap Table Analytics not enabled for this User");
             }
         }
         private void CreateScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, decimal scenarioId)

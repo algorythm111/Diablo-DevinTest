@@ -46,8 +46,8 @@ namespace admin.analytics {
             return resource.update(outcomeScenario).$promise;
         }
 
-        deleteOutcomeScenario(scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
-            var resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
+        deleteOutcomeScenario(scenarioIds: number[]): ng.IPromise<util.interfaces.ISaveResult> {
+            var resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario?scenarioIds=${scenarioIds.join(',')}`);
             return resource.delete().$promise;
         }
         // #endregion

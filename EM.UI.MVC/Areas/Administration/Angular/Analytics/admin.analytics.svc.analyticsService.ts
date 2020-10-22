@@ -97,8 +97,8 @@ namespace admin.analytics {
             var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
             return promise;
         }
-        deleteOutcomeScenario(outcomeScenarioId): IPromise<util.interfaces.ISaveResult> {
-            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioId);
+        deleteOutcomeScenario(outcomeScenarioIds: number[]): IPromise<util.interfaces.ISaveResult> {
+            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioIds);
             return promise;
         }
         // #endregion
