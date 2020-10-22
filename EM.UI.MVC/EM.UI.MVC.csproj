@@ -2994,7 +2994,7 @@
     <Content Include="Scripts\Angular\modules\account\account.svc.profileService.js" />
     <Content Include="Scripts\Angular\modules\header\nav.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.module.js" />
-    <Content Include="Scripts\Angular\modules\multiselect\multiselectDropdown.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
