@@ -314,6 +314,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
+    <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />
     <Compile Include="CapControls\Common\Seniority.cs" />
     <Compile Include="CapControls\DataProcedures\CalcProcedures.cs" />
     <Compile Include="CapControls\Common\CapControlState.cs" />
