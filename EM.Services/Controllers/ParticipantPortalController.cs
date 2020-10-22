@@ -670,7 +670,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("voidEnvelopes")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public HttpResponseMessage VoidEnvelopes(VoidEnvelopesDTO voidDto)
+        public HttpResponseMessage VoidEnvelopes(VoidPackageEnvelopesDTO voidDto)
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(voidDto.packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponseMessage(saveResult);
