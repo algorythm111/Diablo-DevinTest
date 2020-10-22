@@ -2987,9 +2987,9 @@
     <Content Include="Content\Styles\_ui-grid-variables.min.css">
       <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
-    <Content Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.profileCtrl.ts" />
     <Content Include="Scripts\Angular\modules\account\account.svc.profileGateway.js" />
-    <Content Include="Scripts\Angular\modules\account\account.svc.profileService.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\account\account.svc.profileService.ts" />
     <Content Include="Scripts\Angular\modules\header\nav.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.module.js" />
     <Content Include="Scripts\Angular\modules\multiselect\multiselectDropdown.js" />
