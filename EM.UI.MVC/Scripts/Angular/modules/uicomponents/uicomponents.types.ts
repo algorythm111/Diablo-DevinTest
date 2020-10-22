@@ -7,7 +7,7 @@
     export interface ICallbackAction {
         displayName: string;
         action: () => void;
-        disabled: boolean;
+        disabled: boolean | Function;
         safeForReadOnly?: boolean;
     }
 

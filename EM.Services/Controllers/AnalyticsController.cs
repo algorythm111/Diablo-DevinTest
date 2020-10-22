@@ -149,9 +149,9 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Delete the Outcome Scenario
+        /// Delete the Outcome Scenarios
         /// </summary>
-        /// <param name="scenarioIds">Carve-Out Id</param>
+        /// <param name="scenarioIds">Outcome Scenario Ids</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -369,6 +369,33 @@ namespace EM.Services.Controllers
                 log.Error("Error while saving a Carve-Out Allocations", ex);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Carve-Out Allocation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Delete the Carve-Out Allocations
+        /// </summary>
+        /// <param name="id">Carve-Out Id</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("carveoutallocations")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteCarveOutAllocations([FromBody] int[] id)
+        {
+            try
+            {
+                //var result = analyticsRepository.DeleteCarveOutAllocations(ids, CompanyId, UserId);
+                //return Request.CreateResponse(HttpStatusCode.OK, result);
+                return Request.CreateResponse(HttpStatusCode.OK, id);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while deleting a Outcome Scenarios", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }

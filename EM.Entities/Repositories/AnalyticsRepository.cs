@@ -21,6 +21,7 @@ namespace EM.Entities.Repositories
     {
         private readonly ReverseLookup _reverseLookup;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly decimal MaxAllowedCarvOutAllocations = 100m;
 
         private readonly OutcomeScenarioValidator _outcomeScenarioValidator;
         private readonly CarveOutAllocationsValidator _carveOutAllocationsValidator;
@@ -540,11 +541,11 @@ namespace EM.Entities.Repositories
             var totalAllocated = allocated.Sum();
             var totalAllocating = allocationList.Sum(x => x.PercentAllocated);
             var total = totalAllocated + totalAllocating;
-            var alocationAvailable = 100 - totalAllocated;
+            var alocationAvailable = MaxAllowedCarvOutAllocations - totalAllocated;
 
             maxPercentAllocated = alocationAvailable > 0 ? alocationAvailable : 0;
 
-            return total <= 100;
+            return total <= MaxAllowedCarvOutAllocations;
         }
         #endregion
     }

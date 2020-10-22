@@ -13,18 +13,32 @@
     ];
 
     public actionList: uic.types.ICallbackAction[] = [
-      { displayName: 'NEW CARVE-OUT ALLOCATION', action: () => this.createCarveOutAllocation(), safeForReadOnly: false, disabled: false },
-      { displayName: 'DELETE SELECTED', action: () => this.deleteAllocation(), disabled: true, safeForReadOnly: false },
+      {
+        displayName: 'NEW CARVE-OUT ALLOCATION',
+        action: () => this.createCarveOutAllocation(),
+        safeForReadOnly: false,
+        disabled: false
+      },
+      {
+        displayName: 'DELETE SELECTED',
+        action: () => this.deleteAllocation(),
+        disabled: () => this.deleteSelectedDisabled,
+        safeForReadOnly: false
+      },
     ];
 
     public spinnerStatus = { active: true };
 
-    public selectedItems = <IManagementCarveOut[]>[];
+    public selectedItems = <CarveOutAllocation[]>[];
 
     public dataSourcePromise = this.analyticsSvc.getCarveOutAllocations();
 
     get onclickFunc() {
       return () => null;
+    }
+
+    private get deleteSelectedDisabled() {
+      return !this.selectedItems || !this.selectedItems.length;
     }
 
     // Injection notation needed for proper minification
@@ -61,7 +75,10 @@
       window.location.href = '/em/Administration/Analytics/CarveOutAllocation#/ParticipantSelection'
     }
 
-    deleteAllocation() {}
+    deleteAllocation() {
+      const ids = this.selectedItems.map(x => x.allocationId);
+      this.analyticsSvc.deleteCarveOutAllocations(ids)
+    }
   }
 
   (function () {
