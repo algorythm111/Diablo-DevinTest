@@ -14,7 +14,7 @@ namespace EM.Entities.Preclearance
         [Key]
         public decimal MESSAGEID { get; set; }
         public int COMPANYID { get; set; }
-        public int? DOCID { get; set; }
+        public int DOCID { get; set; }
         public string CATEGORY { get; set; }
         [StringLength(500)]
         public string ATTESTATION_MESSAGE { get; set; }

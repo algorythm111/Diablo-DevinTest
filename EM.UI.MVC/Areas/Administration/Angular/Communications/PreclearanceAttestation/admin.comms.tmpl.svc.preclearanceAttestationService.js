@@ -14,7 +14,7 @@
         me.isInitialized = true;
         me.documentNameList = [];
         me.attestationMessage = {};
-        me.selectedDocumentId = null;
+        me.selectedDocumentId = 0;
         // DOC LIST
         me.getDocList = function () {
             me.isInitialized = false;

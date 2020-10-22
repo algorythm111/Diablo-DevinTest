@@ -638,8 +638,8 @@ namespace EM.Entities.Repositories
             var entity = context.EMS_ATTESTATION_MESSAGES.AsExpandable()
                 .LeftJoin(
                     context.EMS_PARTICIPANT_DOCUMENTS,
-                    msg => (int)msg.DOCID,
-                    doc => (int)doc.DOCID,
+                    msg => msg.DOCID,
+                    doc => doc.DOCID,
                     (msg, doc) => new { msg, doc }
                 )
                 .FirstOrDefault(e => e.msg.COMPANYID == companyId);
