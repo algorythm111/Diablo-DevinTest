@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -69,6 +70,7 @@ namespace EM.Entities.Repositories
                     _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
                     MIG_MIGRATION_SCHEDULE currentMigration = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
+                        .Include(m => m.BS__EMS_COMPANY)
                         .FirstOrDefault(m => m.MIGMIGRATIONSCHEDULEID == migration.MIGMIGRATIONSCHEDULEID);
 
                     // If no longer active, continue on to next
@@ -149,6 +151,7 @@ namespace EM.Entities.Repositories
                         try
                         {
                             List<DOCUMENT_PACKAGE> packages = this.ProcessDocument(document);
+                            newPackages.AddRange(packages);
                             _oracleContext.DOCUMENT_PACKAGES.AddRange(packages);
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
                             {
@@ -184,6 +187,9 @@ namespace EM.Entities.Repositories
                 if (aggExecption.Any())
                 {
                     transaction.Rollback();
+                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, false);
+                    t.ConfigureAwait(false);
+                    t.Wait();
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
                 else
@@ -200,16 +206,11 @@ namespace EM.Entities.Repositories
 
                     _oracleContext.SaveChanges();
                     transaction.Commit();
+                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, true);
+                    t.ConfigureAwait(false);
+                    t.Wait();
                 }
             }
-
-            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
-            {
-                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
-                PackagesGenerated = newPackages.Count,
-                PackagesByType = newPackages.GroupBy(p => p.PackageType).ToDictionary(p => p.Key, p => p.Count()),
-                DurationMs = stopWatch.ElapsedMilliseconds
-            });
         }
 
         [Trace]
@@ -560,6 +561,25 @@ namespace EM.Entities.Repositories
                 },
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
             };
+        }
+
+        private async Task SubmitEvent(MIG_MIGRATION_SCHEDULE migration, List<DOCUMENT_PACKAGE> newPackages, long durationMs, bool success)
+        {
+            await _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
+            {
+                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
+                CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                PackagesGenerated = newPackages.Count,
+                CertificateRepresentationPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.CertificateRepresentation),
+                DistributionPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Distribution),
+                ExerciseAgreementPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.ExerciseAgreement),
+                GrantAcceptancePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.GrantAcceptance),
+                SeedCapitalPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.SeedCapitalAcceptance),
+                SignaturePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Signature),
+                StandAlonePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.StandAlone),
+                DurationMs = durationMs,
+                MigrationSuccess = success
+            }).ConfigureAwait(false);
         }
 
         [Flags]
