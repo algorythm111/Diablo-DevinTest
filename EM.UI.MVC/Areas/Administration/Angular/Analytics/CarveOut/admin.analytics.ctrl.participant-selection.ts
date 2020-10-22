@@ -1,5 +1,5 @@
 ﻿namespace admin.analytics {
-
+ 
   class AdminAnalyticsParticipantSelectionController {
 
     //#region Fields: Public
@@ -81,9 +81,12 @@
       '$window',
       'analyticsSvc',
       'analyticsValidationService',
+      'analyticsGatewaySvc',
+      'gatewaySvc',
       'uiAlertsService',
       'validationService',
       '$timeout',
+      '$q',
     ];
 
     constructor(
@@ -94,13 +97,17 @@
       private $window: ng.IWindowService,
       private analyticsSvc: AdminAnalyticsService,
       private analyticsValidationSvc: AdminAnalyticsValidationService,
+      private analyticsGatewaySvc: AnalyticsGatewayService,
+      private gatewaySvc: GatewayService,
       private uiAlertsService: IUiAlertsService,
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
+      private $q: IQService,
     ) {
       analyticsSvc.isInitialized.initialized = true;
       uiAlertsService.clearAlerts();
       this.setScopeWatcher();
+      this.initPPTOptions();
     }
 
     //#region Methods: Public
@@ -135,6 +142,47 @@
     //#endregion
 
     //#region Methods: Private
+    private initPPTOptions() {
+      const defer = this.$q.defer();
+      const pptOptionsPromise = this.analyticsGatewaySvc.getPPTOptions();
+      pptOptionsPromise.then((result) => {
+        const filterOptionsObj = [];
+        filterOptionsObj.push({ id: 'equityHolderInfo.securityHolderCategory', value: this.mashValues(result.securityHolderCategories) });
+        filterOptionsObj.push({ id: 'equityHolderInfo.compensationSource', value: this.mashValues(result.compensationSources) });
+        filterOptionsObj.push({ id: 'equityHolderInfo.exerciseTaxTreatment', value: this.mashValues(result.exerciseTaxTreatments) });
+        filterOptionsObj.push({ id: 'equityHolderInfo.expatriateTaxStatus', value: this.mashValues(result.expatriateTaxStatuses) });
+        filterOptionsObj.push({ id: 'equityHolderInfo.homeCountry', value: this.mashValues(result.homeCountries) });
+        filterOptionsObj.push({ id: 'equityHolderInfo.hostCountry', value: this.mashValues(result.hostCountries) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.relationship', value: ['Employee', 'Non-Employee'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.status', value: ['Active', 'Terminated'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.title', value: this.mashValues(result.titles) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.department', value: this.mashValues(result.departments) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.branch', value: this.mashValues(result.branches) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.section', value: this.mashValues(result.sections) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.subsidiary', value: this.mashValues(result.subsidiaries) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.taxEntityCode', value: this.mashValues(result.taxEntities) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.experienceGroup', value: this.mashValues(result.experienceGroups) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.terminationType', value: this.mashValues(result.terminationTypes) });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isBlackoutInsider', value: ['Yes', 'No'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isSection16Insider', value: ['Yes', 'No'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOfficer', value: ['Yes', 'No'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isNamedExecutive', value: ['Yes', 'No'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isOver10PercentOwner', value: ['Yes', 'No'] });
+        filterOptionsObj.push({ id: 'equityHolderCompanyInfo.isDirector', value: ['Yes', 'No'] });
+        defer.resolve(filterOptionsObj);
+      });
+      this.serverFilters = defer.promise;
+    }
+
+    mashValues(pptOption) {
+      var retItems = [];
+      var items = this.gatewaySvc.propToArray(pptOption as any);
+      items.forEach((item) => {
+        retItems.push(item.value);
+      });
+      return retItems;
+    }
+  
     private setScopeWatcher() {
       this.$scope.$watch(
         () => this.analyticsService.preselectedParticipants.rows,

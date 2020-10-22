@@ -38,4 +38,9 @@
 	export interface IQuickViewService {
 		quickViewFile: (data: any, filename: string, isFileType?: boolean) => void;
 	}
+
+	export interface IValidationResult {
+		errors: { errorMessage: string, propertyName: string }[];
+		isValid: boolean;
+	}
 }

@@ -306,6 +306,10 @@ serilog.local.json
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
+# UI Components
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+
 # Login - Account Settings
 /EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.profileCtrl.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js

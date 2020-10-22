@@ -8,7 +8,7 @@
     spinnerStatus = { active: true };
     selectedItems: OutcomeScenario[] = [];
 
-    actionList = [
+    actionList: uicomponents.IActionDropdownItem[] = [
       {
         displayName: 'New Scenario',
         action: () => this.newScenario(),
@@ -33,6 +33,12 @@
       {
         displayName: 'Terms & Conditions',
         action: () => this.modalTermsConditions(),
+        safeForReadOnly: false
+      },
+      {
+        displayName: "Delete Selected",
+        action: () => this.deleteSelected(),
+        disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
         safeForReadOnly: false
       }
     ];
@@ -72,7 +78,9 @@
       '$log',
       '$localStorage',
       'uiAlertsService',
-      '$q'
+      '$q',
+      '$confirm',
+      '$state'
     ];
 
     constructor(
@@ -84,7 +92,9 @@
       private $log,
       private $localStorage: LocalStorageService,
       private uiAlertsService,
-      private $q: ng.IQService
+      private $q: ng.IQService,
+      private $confirm,
+      private $state
     ) {
 
       uiAlertsService.clearAlerts();
@@ -139,6 +149,37 @@
         } as IAnalyticsReportModal)
       });
     };
+
+    deleteSelected() {
+      this.$confirm({ text: "Selected Outcome Scenario(s) will be deleted. This cannot be reversed." }, { size: "sm" })
+        .then(() => {
+          var outcomeScenarioIds = this.selectedItems.map(o => o.scenarioId);
+          var deletePromise = this.analyticsSvc.deleteOutcomeScenario(outcomeScenarioIds);
+          this.uiAlertsService.clearAlerts();
+          this.spinnerStatus.active = true;
+          var alert = {
+            type: "info",
+            message: "Deleting " + this.selectedItems.length + " Outcome Scenarios."
+          };
+          this.uiAlertsService.addNewAlert(alert);
+          deletePromise.then((result) => {
+            this.uiAlertsService.clearAlerts();
+            var alert = {
+              type: "success",
+              message: "Outcome Scenarios Deleted Successfully"
+            };
+            this.uiAlertsService.addNewAlert(alert);
+            this.$state.reload();
+          });
+          deletePromise.catch((response) => {
+            this.uiAlertsService.clearAlerts();
+            this.uiAlertsService.createErrorAlert(response);
+          });
+          deletePromise.finally(() => {
+            this.spinnerStatus.active = false;
+          });
+        });
+    }
     //#endregion
 
     //#region Methods: Private
