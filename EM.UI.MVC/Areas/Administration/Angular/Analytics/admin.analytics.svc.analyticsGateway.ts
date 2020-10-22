@@ -46,8 +46,8 @@ namespace admin.analytics {
             return resource.update(outcomeScenario).$promise;
         }
 
-        deleteOutcomeScenario(scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
-            var resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
+        deleteOutcomeScenario(scenarioIds: number[]): ng.IPromise<util.interfaces.ISaveResult> {
+            var resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario?scenarioIds=${scenarioIds.join(',')}`);
             return resource.delete().$promise;
         }
         // #endregion
@@ -80,6 +80,10 @@ namespace admin.analytics {
         //#endregion
 
         // #region  Carve-Out Allocation
+        getCarveOutsForAllocation(): ng.IPromise<{data: IManagementCarveOut[]}> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/carveouts');
+            return resource.query().$promise;
+        }
         getCarveOutAllocations(): ng.IPromise<{data: CarveOutAllocation[]}> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
@@ -88,7 +92,16 @@ namespace admin.analytics {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.set(allocations).$promise;
         }
+        validateCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.IValidationResult> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/validate');
+            return resource.set(allocations).$promise;
+        }
         // #endregion
+
+        getPPTOptions () {
+            var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
+            return getOptionsResource.query().$promise;
+        }
     }
     (function () {
         angular.module('admin.analytics')
