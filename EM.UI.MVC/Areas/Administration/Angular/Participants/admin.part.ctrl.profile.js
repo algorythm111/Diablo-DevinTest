@@ -3,8 +3,8 @@
     .controller("adminParticipantProfileController", ctrlFn);
 
 	//Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q,$sessionStorage) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
@@ -141,11 +141,16 @@
         // TERMINATION PREVIEW
         vm.runTerminationPreview = function(isClosingStatement) {
             var now = new Date().toISOString().split('T')[0];
-            RunModalPromise(
-                vm.participantGateway.getEquityholderReport(vm.participantService.equityHolder.id, now),
-                '/em/Areas/Administration/Angular/Participants/admin.part.modal.closingStatementView.html',
-                'closingStatementReportCtrl',
-                isClosingStatement);
+            //RunModalPromise(
+            //    vm.participantGateway.getEquityholderReport(vm.participantService.equityHolder.id, now),
+            //    '/em/Areas/Administration/Angular/Participants/admin.part.modal.closingStatementView.html',
+            //    'closingStatementReportCtrl',
+            //    isClosingStatement);
+            vm.storage = $sessionStorage;
+            vm.storage["fromParticipantRecord"] = "1";
+            vm.storage["equityHolderId"] = vm.participantService.equityHolder.id;
+            vm.storage["equityHolderCode"] = vm.participantService.equityHolder.displayName +"("+vm.participantService.equityHolder.equityHolderCode+")";
+            window.location.href = '/EM/Reports/LaunchReport/futureClosingStatement';
         };
 
 		function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
