@@ -415,6 +415,7 @@ namespace EM.Entities.Repositories
             return session;
         }
 
+
         public ISaveResult LogLogin(SessionValues session, string url, string browserinfo, string reportCode)
         {
             var result = new SaveResult();
@@ -2136,7 +2137,7 @@ namespace EM.Entities.Repositories
 
                                 //send email
                                 status = _workflowRepository.SendEmail(u.Email, fromEmailAddress, subject, newBody, newBody,
-                                    null, 1, null, null, null);
+                                    null, 1, companyId, null, null);
 
                                 //check status
                                 if (!status.Equals("SUCCCESS"))
@@ -2505,6 +2506,12 @@ namespace EM.Entities.Repositories
             }
 
             return isUserSA;
+        }
+
+        public bool IsCapTableAnalyticsEnabled(int userId)
+        {
+            return context.BS__EMS_USERS.Where(o => o.USERID == userId)
+                .Select(o => o.ENABLECAPTABLEANALYTICS == "Y").FirstOrDefault();
         }
 
         public void LogSsoTestDiabloMessages(string message, int ssoLogId, ref int messageCount)

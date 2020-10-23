@@ -27,7 +27,7 @@ namespace EM.Tests.BusinessLogicTests.Features
 
             schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", Arg.Any<string>())
                 .Returns("off"); // Return anything but ON
-            featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<int>())
+            featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>())
                 .Returns(new IsFeatureEnabledResult(default, true, default, default));
             featureFilterRepository.GetFilteredLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable)
                 .Returns(new List<string>() { lookup1.Category });
@@ -112,7 +112,7 @@ namespace EM.Tests.BusinessLogicTests.Features
 
             schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", Arg.Any<string>())
                 .Returns("off"); // Return anything but ON
-            featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<int>())
+            featureRepository.IsFeatureEnabled(Arg.Any<FeatureCode>(), Arg.Any<decimal>())
                 .Returns(new IsFeatureEnabledResult(default, true, default, default));
             featureFilterRepository.GetFilteredAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus)
                 .Returns(new List<string>() { menu1 });

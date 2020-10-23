@@ -17,6 +17,7 @@ namespace EM.DTO.Documents
         public ushort SignOrder { get; set; }
         public string Phone { get; set; }
         public string Type { get; set; }
+        public bool IsEquityHolder { get; set; }
 
         public RecipientDTO()
         {

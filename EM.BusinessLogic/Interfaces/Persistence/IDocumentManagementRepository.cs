@@ -7,6 +7,7 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using System;
@@ -60,6 +61,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         decimal UpdateDocument(Document document, decimal companyId, decimal packageId, decimal userId);
         void DeleteDocument(int id, int companyId);
+        Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId);
         Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false);
         decimal? GetExercisePackageCodeId(decimal companyId, string value);
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
@@ -81,7 +83,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents();
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);
+        (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId);
         Task<ISaveResult> SaveTransaction(Func<Task<List<decimal>>> work);
+        Envelope GetEnvelope(decimal companyId, decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId);
         (Envelope Envelope, decimal? CompanyId) GetEnvelope(string externalId);
         void UpdateEnvelopeStatus(decimal id, decimal companyId, EnvelopeStatus status);
@@ -92,6 +96,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="envelopeId"></param>
         /// <returns></returns>
         IEnumerable<EnvelopeRecipient> GetEnvelopeRecipients(decimal envelopeId);
+        IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId);
         /// <summary>
         /// Get recipients for envelope in company. To be used when envelope id comes from 
         /// external source.
@@ -164,9 +169,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageLinkExists(int companyId);
         void UpdateEnvelope(int id, Envelope envelope);
         void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient);
+        void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType);
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
+        bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId);
         Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);

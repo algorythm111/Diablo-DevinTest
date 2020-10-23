@@ -15,10 +15,6 @@
             description: "SMS Two-Factor",
             enum: AuthenticationType.SmsTwoFactor,
         };
-        lookup[AuthenticationType.None] = {
-            description: "None",
-            enum: AuthenticationType.None,
-        };
 
         //SIGNER ROLES
         let signerRoleLookup = {};
@@ -30,10 +26,11 @@
             description: "Carbon Copy",
             enum: SignerRole.CarbonCopy,
         }
-        signerRoleLookup[SignerRole.Approver] = {
+        // Not MVP may be added back later
+        /*signerRoleLookup[SignerRole.Approver] = {
             description: "Approver",
             enum: SignerRole.Approver,
-        }
+        }*/
 
         //ATTACHMENT TYPES
         let attachmentTypeLookup = {};
@@ -67,15 +64,11 @@
             enum: AttachmentType.GrantAcceptanceCode
         }
 
-        attachmentTypeLookup[AttachmentType.Securities] = {
-            description: "Securities",
-            enum: AttachmentType.Securities
-        }
-
-        attachmentTypeLookup[AttachmentType.SecurityIssues] = {
+        // Not MVP will be added back later
+        /*attachmentTypeLookup[AttachmentType.SecurityIssues] = {
             description: "Security Issues",
             enum: AttachmentType.SecurityIssues
-        }
+        }*/
 
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,

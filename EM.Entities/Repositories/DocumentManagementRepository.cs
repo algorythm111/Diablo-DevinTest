@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Queries;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -11,6 +12,8 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Notifications.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.Entities.Awards;
@@ -26,7 +29,6 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
-using Hangfire.Logging.LogProviders;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
@@ -55,18 +57,21 @@ namespace EM.Entities.Repositories
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IEquityHolderQueryFactory _equityHolderQueryFactory;
         private readonly ILogger<DocumentManagementRepository> _logger;
+        private readonly NotificationEnumTranslator _notificationEnumTranslator;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
             ICommunicationRepository communicationRepository,
             IEquityHolderQueryFactory equityHolderQueryFactory,
-            ILogger<DocumentManagementRepository> logger) :
+            ILogger<DocumentManagementRepository> logger,
+            NotificationEnumTranslator notificationEnumTranslator) :
             base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _communicationRepository = communicationRepository;
             _equityHolderQueryFactory = equityHolderQueryFactory;
             _logger = logger;
+            _notificationEnumTranslator = notificationEnumTranslator;
         }
 
         #region link
@@ -791,6 +796,24 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        public Document GetDocumentPackageDocument(int documentPackageDocumentId, int companyId)
+        {
+            var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
+                .FirstOrDefault(x => x.DOCID == documentPackageDocumentId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+
+            PackageType packageType = packageTypeSelector.Invoke(entity.DOCUMENT_PACKAGE);
+
+            Document document = null;
+            if (packageType == PackageType.Distribution || packageType == PackageType.StandAlone)
+            {
+                document = GetDocuments(companyId, (int)entity.DOCUMENTPACKAGEID).FirstOrDefault(x => x.DocId == entity.DOCID);
+            }
+
+            return document;
+        }
+
         public Document AddNewParticipantDocument(Document sourceDoc, decimal companyId, decimal? userId = null, decimal? categoryId = null, bool isPublic = false)
         {
             if (sourceDoc == null) throw new ArgumentNullException(nameof(sourceDoc));
@@ -1385,6 +1408,22 @@ namespace EM.Entities.Repositories
                 && x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId);
         }
 
+        public Envelope GetEnvelope(decimal companyId, decimal envelopeId)
+        {
+            var entity = context.DOCUMENT_ENVELOPES
+                .FirstOrDefault(x => x.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENTENVELOPEID == envelopeId);
+            if (entity == null) return null;
+            return new Envelope()
+            {
+                ExternalId = entity.EXTERNALID,
+                Id = entity.DOCUMENTENVELOPEID.ToInt(),
+                PackageId = entity.DOCUMENTPACKAGEID.ToInt(),
+                ReleaseId = entity.DOCUMENTPACKAGERELEASEID.ToInt(),
+                Status = entity.EnvelopeStatus,
+                VendorUrl = entity.VENDORURL
+            };
+        }
+
         public (Envelope Envelope, decimal? CompanyId) GetEnvelope(decimal envelopeId)
         {
             var entity = context.DOCUMENT_ENVELOPES
@@ -1426,6 +1465,39 @@ namespace EM.Entities.Repositories
                 .Where(x => x.DOCUMENTENVELOPEID == envelopeId)
                 .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS
                         .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID == envelopeId),
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    l => l.DOCUMENTENVELOPERECIPIENTID,
+                    (r, l) => new { recipient = r, link = l })
+                .AsEnumerable();
+            foreach (var entity in entities)
+            {
+                yield return new EnvelopeRecipient()
+                {
+                    Email = entity.recipient.EMAIL,
+                    EntityId = entity.link?.ENTITYLINKID.ToInt(),
+                    EnvelopeId = entity.recipient.DOCUMENTENVELOPEID.ToInt(),
+                    ExternalId = entity.recipient.EXTERNALID,
+                    FirstName = entity.recipient.FIRSTNAME,
+                    Id = entity.recipient.DOCUMENTENVELOPERECIPIENTID.ToInt(),
+                    LastName = entity.recipient.LASTNAME,
+                    RecipientAuth = entity.recipient.RecipientAuth,
+                    RecipientIndex = entity.recipient.RECIPIENTINDEX.ToInt(),
+                    RecipientLinkType = entity.link?.RecipientLinkType,
+                    RecipientRole = entity.recipient.RecipientRole,
+                    RecipientStatus = entity.recipient.RecipientStatus,
+                    RecipientType = entity.recipient.RecipientType,
+                    SignOrder = entity.recipient.SIGNORDER.ToInt(),
+                    SmsPhone = entity.recipient.SMSPHONE
+                };
+            }
+        }
+
+        public IEnumerable<EnvelopeRecipient> GetEnvelopeRecipientsByRecipientId(decimal companyId, decimal envelopeRecipientId)
+        {
+            var entities = context.DOCUMENT_ENVELOPE_RECIPIENTS
+                .Where(x => x.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .LeftJoin(context.DOCUMENT_ENVELOPE_RCPT_LINKS,
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     l => l.DOCUMENTENVELOPERECIPIENTID,
                     (r, l) => new { recipient = r, link = l })
@@ -1603,7 +1675,8 @@ namespace EM.Entities.Repositories
             IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
                             .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y");
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic);
 
             IQueryable<DocumentPackageRecipientLinkEquityHolder> packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
@@ -2447,6 +2520,34 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
+        public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType)
+        {
+            var awardTranslator = new AwardEnumTranslator();
+
+            if (recipientLinkType == RecipientLinkType.RsAward)
+            {
+                EMS_RS_AWARD award = this.context.EMS_RS_AWARDS.FirstOrDefault(r => r.COMPANYID == companyId && r.RSAWARDID == entityLinkId);
+                if (award == null)
+                {
+                    return;
+                }
+                award.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                award.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
+                this.context.SaveChanges();
+            }
+            else if (recipientLinkType == RecipientLinkType.StockOption)
+            {
+                BS__EMS_OPTION_GRANT grant = this.context.BS__EMS_OPTION_GRANTS.FirstOrDefault(r => r.COMPANYID == companyId && r.GRANTID == entityLinkId);
+                if (grant == null)
+                {
+                    return;
+                }
+                grant.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                grant.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
+                this.context.SaveChanges();
+            }
+        }
+
         public decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
@@ -2522,6 +2623,24 @@ namespace EM.Entities.Repositories
             existing.EXTERNALID = envelopeDocument.ExternalId;
             existing.SIGNEDDOCID = envelopeDocument.SignedDocId;
             this.context.SaveChanges();
+        }
+
+        public bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId)
+        {
+            var codeExternal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedExternal);
+            var codePortal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedPortal);
+            return context.DOCUMENT_ENVELOPES
+                .Where(x => x.DOCUMENT_PACKAGE.COMPANYID == companyid && x.DOCUMENTENVELOPEID == envelopeId)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .Join(
+                    context.NOTIFICATION_QUEUE
+                        .Where(x => x.NotificationQueueType == NotificationQueueType.DocumentEnvelopeRecipientId
+                            && (x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codeExternal 
+                            || x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codePortal)),
+                    r => r.DOCUMENTENVELOPERECIPIENTID,
+                    q => q.ENTITYID,
+                    (r, q) => q)
+                .Any();
         }
         #endregion
 
@@ -2624,6 +2743,32 @@ namespace EM.Entities.Repositories
                 }
             }
             return result;
+        }
+
+        public (string firstName, string lastName, string loginId) GetUserName(decimal userId, decimal companyId)
+        {
+            var entities = context.BS__EMS_USERS
+                .Where(x => x.USERID == userId)
+                .LeftJoin(context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId && (x.FIRSTNAME != null || x.LASTNAME != null)),
+                    u => u.USERID,
+                    e => e.USERID,
+                    (u, e) => new
+                    {
+                        u.LOGINID,
+                        u.BS__EMS_CONTACT_INFO.FIRSTNAME,
+                        u.BS__EMS_CONTACT_INFO.LASTNAME,
+                        EquityHolderFirstName = e.FIRSTNAME,
+                        EquityHolderLastName = e.LASTNAME
+                    })
+                .Distinct()
+                .ToList();
+
+            if (entities.Count <= 0) return (null, null, null); //Not found
+
+            if ((entities.Count == 1) && string.IsNullOrWhiteSpace(entities[0].FIRSTNAME) && string.IsNullOrWhiteSpace(entities[0].LASTNAME))
+                return (entities[0].EquityHolderFirstName, entities[0].EquityHolderLastName, entities[0].LOGINID); //Only one record and no contact info name so return equity holder name
+
+            return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
         }
 
         #region Merge Tags
@@ -3295,7 +3440,8 @@ namespace EM.Entities.Repositories
                     Id = (int)g.GRANTID,
                     PlanName = null,
                     GrantStatus = g.STATUS,
-                    PlanId = (int)g.STOCKOPTIONPLANID
+                    PlanId = (int)g.STOCKOPTIONPLANID,
+                    GrantActionSetup = (GrantActionSetup)g.GRANTACTIONSETUPCODE
                 };
             }
             return g => g == null ? null : new GrantQuery()
@@ -3308,7 +3454,8 @@ namespace EM.Entities.Repositories
                 Id = (int)g.GRANTID,
                 PlanName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = g.STATUS,
-                PlanId = (int)g.STOCKOPTIONPLANID
+                PlanId = (int)g.STOCKOPTIONPLANID,
+                GrantActionSetup = (GrantActionSetup)g.GRANTACTIONSETUPCODE
             };
         }
 
@@ -3326,7 +3473,8 @@ namespace EM.Entities.Repositories
                     Id = (int)r.RSAWARDID,
                     PlanName = null,
                     GrantStatus = r.STATUS,
-                    PlanId = (int)r.STOCKOPTIONPLANID
+                    PlanId = (int)r.STOCKOPTIONPLANID,
+                    GrantActionSetup = (GrantActionSetup)r.GRANTACTIONSETUPCODE,
                 };
             }
             return r => r == null ? null : new GrantQuery()
@@ -3339,7 +3487,8 @@ namespace EM.Entities.Repositories
                 Id = (int)r.RSAWARDID,
                 PlanName = r.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 GrantStatus = r.STATUS,
-                PlanId = (int)r.STOCKOPTIONPLANID
+                PlanId = (int)r.STOCKOPTIONPLANID,
+                GrantActionSetup = (GrantActionSetup)r.GRANTACTIONSETUPCODE,
             };
         }
 

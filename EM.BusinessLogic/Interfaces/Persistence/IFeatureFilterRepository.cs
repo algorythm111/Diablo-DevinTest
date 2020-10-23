@@ -8,12 +8,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DocumentManagementAccessibleMenus = 2,
         DocumentManagementAccessibleMenusReplaced = 3,
         ProfitInterestUnitsAccessibleMenus = 4,
-        InvestorViewAccessibleMenus = 5
+        ParticipantUserGroupingAccessibleMenus = 5
     }
 
     public interface IFeatureFilterRepository
     {
         List<string> GetFilteredLookupTableCategories(FeatureFilterKey filterKey);
         List<string> GetFilteredAccessibleMenus(FeatureFilterKey featureFilterKey);
+        List<decimal> GetFeatureNotificationTypeIds(decimal featureId);
     }
 }

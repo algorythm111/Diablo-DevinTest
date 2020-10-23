@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         [Route("whitelist")]
         public HttpResponseMessage GetWhiteList()
         {
-            var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID));
+            var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID));
             return Request.CreateResponse(whiteList);
         }
 

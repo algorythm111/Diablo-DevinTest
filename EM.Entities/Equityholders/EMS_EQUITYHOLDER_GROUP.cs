@@ -22,6 +22,10 @@ namespace EM.Entities.Equityholders
         public DateTime LASTMODDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string GROUPMEMBERMANAGEMENTENABLED { get; set; }
+
         public virtual EMS_EQUITYHOLDER HEADEQUITYHOLDER { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP_MEMBER> GROUP_MEMBERS { get; set; }
         public virtual BS__EMS_USER CREATEDBY { get; set; }

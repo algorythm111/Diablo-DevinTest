@@ -415,6 +415,9 @@ namespace EM.Entities.Companies
         public string PPT_PC_PAEARNABLESHARES { get; set; }
 
         [StringLength(1)]
+        public string PPT_PC_PAEARNABLESHARESVALUE { get; set; }
+
+        [StringLength(1)]
         public string PPT_PC_PAVESTED { get; set; }
 
         [StringLength(1)]
@@ -491,6 +494,9 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string PPT_PC_PO_EARNABLESHARES { get; set; }
+
+        [StringLength(1)]
+        public string PPT_PC_PO_EARNABLESHARESVALUE { get; set; }
 
         [StringLength(1)]
         public string PPT_PC_PO_VESTED { get; set; }

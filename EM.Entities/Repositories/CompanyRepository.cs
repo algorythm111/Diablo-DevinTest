@@ -241,6 +241,7 @@ namespace EM.Entities.Repositories
                         PAAction = string.Equals(raw.PPT_PC_PAACTION ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAValueAtGrantPerShare = string.Equals(raw.PPT_PC_PAVALUEATGRANTPERSHARE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PAEarnableShares = string.Equals(raw.PPT_PC_PAEARNABLESHARES ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        PAEarnableSharesValue = string.Equals(raw.PPT_PC_PAEARNABLESHARESVALUE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PACurrentMarketPrice = string.Equals(raw.PPT_PC_PACURRENTMARKETPRICE ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PATotal = string.Equals(raw.PPT_PC_PATOTAL ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         PACancelled = string.Equals(raw.PPT_PC_PACANCELLED ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -851,6 +852,12 @@ namespace EM.Entities.Repositories
             return preClearanceFeature.Enabled;
         }
 
+        public bool IsCapTableAnalyticsEnabled(int companyId)
+        {
+            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
+            return feature.Enabled;
+        }
+
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
@@ -1370,6 +1377,7 @@ namespace EM.Entities.Repositories
                         context.EMS_TIER_SCHEDULES.Add(EmsTierScheduleEntity);
                     }
                 }
+                this.UpdateLimitOrder(entity.COMPANYBROKERID, companyBrokerSettings);
                 try
                 {
                     // saves for methods called, those with lastmoddatetime updated in method
@@ -1786,12 +1794,17 @@ namespace EM.Entities.Repositories
         {
             EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD entity =
                 context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.FirstOrDefault(x => x.COMPANYBROKERID == companyBrokerId);
-            if (entity == null)
+            if (companyBroker.LimitPriceChange.ContainsKey(true) && entity == null)
             {
                 entity = new EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD();
                 entity.LIMITORDERCHANGETYPEID = 1;
                 entity.COMPANYBROKERID = companyBrokerId;
+                context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Add(entity);
             }
+            else if(companyBroker.LimitPriceChange.ContainsKey(false) && entity != null)
+            {
+                context.EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD.Remove(entity);
+            }   
         }
 
         /// <summary>
@@ -2306,6 +2319,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PAPLAN = pc.PAPlan ? "Y" : "N";
             entity.PPT_PC_PAGRANTED = pc.PAGranted ? "Y" : "N";
             entity.PPT_PC_PAEARNABLESHARES = pc.PAEarnableShares ? "Y" : "N";
+            entity.PPT_PC_PAEARNABLESHARESVALUE = pc.PAEarnableSharesValue ? "Y" : "N";
             entity.PPT_PC_PAVESTED = pc.PAVested ? "Y" : "N";
             entity.PPT_PC_PARELEASED = pc.PAReleased ? "Y" : "N";
             entity.PPT_PC_PACANCELLED = pc.PACancelled ? "Y" : "N";
@@ -2362,6 +2376,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PC_PO_PLAN = pc.POPlan ? "Y" : "N";
             entity.PPT_PC_PO_GRANTED = pc.POGranted ? "Y" : "N";
             entity.PPT_PC_PO_EARNABLESHARES = pc.POEarnableShares ? "Y" : "N";
+            entity.PPT_PC_PO_EARNABLESHARESVALUE = pc.POEarnableSharesValue ? "Y" : "N";
             entity.PPT_PC_PO_VESTED = pc.POVestedExercisable ? "Y" : "N";
             entity.PPT_PC_PO_EXCERCISED = pc.POExcercised ? "Y" : "N";
             entity.PPT_PC_PO_EXCERCISEPENDING = pc.POExcercisePending ? "Y" : "N";
@@ -2682,6 +2697,7 @@ namespace EM.Entities.Repositories
                 PAPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAPLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAGRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAEARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PAEarnableSharesValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAEARNABLESHARESVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PAVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PAReleased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PARELEASED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PACancelled = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PACANCELLED, "Y", StringComparison.InvariantCultureIgnoreCase),
@@ -2738,6 +2754,7 @@ namespace EM.Entities.Repositories
                 POPlan = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_PLAN, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POEarnableShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EARNABLESHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                POEarnableSharesValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EARNABLESHARESVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POVestedExercisable = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercised = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 POExcercisePending = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PC_PO_EXCERCISEPENDING, "Y", StringComparison.InvariantCultureIgnoreCase),

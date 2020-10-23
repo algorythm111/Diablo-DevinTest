@@ -119,6 +119,10 @@ namespace EM.Entities.Users.Configurations
             HasMany(e => e.EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED)
                 .WithOptional(g => g.LASTMODIFIEDBY)
                 .HasForeignKey(g => g.LASTMODUSERID);
+
+            HasMany(e => e.EMS_CARVE_OUT)
+                .WithRequired(g => g.BS__EMS_USER)
+                .HasForeignKey(g => g.CREATEDBYUSERID);
         }
     }
 }

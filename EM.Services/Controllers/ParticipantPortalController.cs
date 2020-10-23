@@ -15,6 +15,9 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Preclearance.Enums;
 using EM.DTO.Documents.Envelopes;
+using System.Net;
+using System.Net.Http.Headers;
+using EM.BusinessLogic.Documents.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -624,11 +627,37 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpPost]
         [Route("updateenveloperecipientstatus")]
-        public async Task<HttpResponseMessage> UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
+        public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
         {
-            //THIS method will be implemented by Jody in #WI 57035
-            ISaveResult saveResult = new SaveResult();
+            var status =
+                dto.SigningResult == SigningResult.decline ? BusinessLogic.Documents.Enums.RecipientStatus.Declined :
+                (dto.SigningResult == SigningResult.error ? BusinessLogic.Documents.Enums.RecipientStatus.Error :
+                (dto.SigningResult == SigningResult.success ? BusinessLogic.Documents.Enums.RecipientStatus.Completed :
+                (dto.SigningResult == SigningResult.viewed ? BusinessLogic.Documents.Enums.RecipientStatus.Viewed :
+                (BusinessLogic.Documents.Enums.RecipientStatus?)null)));
+            ISaveResult saveResult = status.HasValue ? 
+                _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
+                new SaveResult();
             return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Get content of given package document, merged document without signing tags 
+        /// </summary>
+        /// <param name="documentPackageDocumentId"></param>
+        /// <param name="recipientLinkType"></param>
+        /// <param name="entityId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/document/{documentPackageDocumentId:int}")]
+        public HttpResponseMessage GetMergedPackageDocument(int documentPackageDocumentId, RecipientLinkType recipientLinkType, int entityId)
+        {
+            (byte[] data, string contentType) = _documentManagementService.GetDocumentPackageDocumentContent(documentPackageDocumentId, SessionVars.CompanyID, recipientLinkType, entityId);
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            response.Content = new ByteArrayContent(data);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            return response;
         }
         #endregion
     }

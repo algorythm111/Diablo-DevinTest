@@ -100,19 +100,24 @@
             var sumLotShares = 0;
             var sumOI = 0;
             var sumCG = 0;
+            var dec1 = 0;
+            var dec2 = 0;
             for (var i = 0; i < me.esppDispositionDetail.dispositionPurchaseLots.length; i++) {
                 var lot = me.esppDispositionDetail.dispositionPurchaseLots[i];
                 if (!isNaN(lot.lotShares) && lot.lotShares != "") {
-                     sumLotShares += lot.lotShares;
+                    lot.lotShares = Number(Number(lot.lotShares).toFixed(me.esppDispositionDetail.dispositionPurchaseLots[i].sharePrecision));
+                    me.esppDispositionDetail.dispositionPurchaseLots[i].lotShares = lot.lotShares;
+                    dec2 = lot.sharePrecision;
+                    if (dec2 > dec1) dec1 = dec2;
+                    sumLotShares += lot.lotShares;
+                    sumLotShares = Number(Number(sumLotShares).toFixed(dec1));
                 }
                 if (!isNaN(lot.ordinaryIncome)) { sumOI += lot.ordinaryIncome; }
                 if (!isNaN(lot.capitalGain)) { sumCG += lot.capitalGain; }
             }
-            me.esppDispositionDetail.totalLotShares = sumLotShares;
+            me.esppDispositionDetail.totalLotShares = Number(sumLotShares);
             me.esppDispositionDetail.totalOrdinaryIncome = sumOI;
             me.esppDispositionDetail.totalCapitalGain = sumCG;
         }
-
-        
     }
 })();

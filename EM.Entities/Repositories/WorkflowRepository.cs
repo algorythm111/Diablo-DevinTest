@@ -567,7 +567,7 @@ namespace EM.Entities.Repositories
                 var paramPort = new OracleParameter("p_smtp_portnum", OracleDbType.Varchar2, ParameterDirection.Input) { Value = 25 };
                 var paramWorkflowId = new OracleParameter("p_workflowqueueid", OracleDbType.Decimal, ParameterDirection.Input) { Value = workflowQueueId };
                 var paramMessageTypeId = new OracleParameter("p_messagetypeid", OracleDbType.Decimal, ParameterDirection.Input) { Value = messageTypeId };
-                var paramCompanyId = new OracleParameter("p_companyid", OracleDbType.Decimal, ParameterDirection.Input) { Value = null };
+                var paramCompanyId = new OracleParameter("p_companyid", OracleDbType.Decimal, ParameterDirection.Input) { Value = companyId };
                 var paramUserId = new OracleParameter("p_userid", OracleDbType.Decimal, ParameterDirection.Input) { Value = null };
                 var paramRoleId = new OracleParameter("p_roleid", OracleDbType.Decimal, ParameterDirection.Input) { Value = null };
 
