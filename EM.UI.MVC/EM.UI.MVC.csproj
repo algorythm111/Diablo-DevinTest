@@ -388,6 +388,7 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.participant-selection.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLaterWithSession.cshtml" />
@@ -478,6 +479,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.scenario-adjustment-list.dir.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentLibrary.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetailContainer.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.documentPackageDetail.ts" />
@@ -2996,7 +2998,7 @@
     <Content Include="Scripts\Angular\modules\account\account.svc.profileService.js" />
     <Content Include="Scripts\Angular\modules\header\nav.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.module.js" />
-    <Content Include="Scripts\Angular\modules\multiselect\multiselectDropdown.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
