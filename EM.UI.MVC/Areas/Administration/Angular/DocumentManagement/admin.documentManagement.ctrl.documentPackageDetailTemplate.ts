@@ -561,6 +561,7 @@ namespace admin.documentManagement {
                     this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.hasSigners = true;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
+                    this.vm.hasDocumentAttachments = true;
 
                     //set signer defaults
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
@@ -581,11 +582,13 @@ namespace admin.documentManagement {
                         this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
                         dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
+                        this.vm.hasDocumentAttachments = true;
                     } else {
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant";
                         dynamicType = recipients.RecipientDynamicType.LinkedPlans;
+                        this.vm.hasDocumentAttachments = true;
                     }
 
                     this.vm.newPlaceHolderSigner = {
