@@ -176,10 +176,15 @@ namespace admin.analytics {
             window.location.href = '/em/Administration/Analytics/Index#/CarveOutAllocation';
         }
 
+        deleteCarveOutAllocations(ids: number[]) {
+            var promise = this.analyticsGatewaySvc.deleteCarveOutAllocation(ids);
+            return promise;
+        }
+
         // #endregion
 
         //#region Methods: Private
-        validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
+        private validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
             this.uiAlertsService.clearAlerts();
             let valid = true;
 
@@ -202,7 +207,7 @@ namespace admin.analytics {
                 });
 
         }
-        createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
+        private createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
 
