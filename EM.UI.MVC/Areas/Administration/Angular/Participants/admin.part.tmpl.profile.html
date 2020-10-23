@@ -140,6 +140,16 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
+                                <label class="control-label" for="isFinancialSupport">FINANCIAL SUPPORT ?</label>
+                                <select name="isFinancialSupport" id="isFinancialSupport" class="form-control input-sm" element-modifier="inputValModifier"
+                                    ng-model="ctrl.participantService.equityHolder.isFinancialSupport">
+                                    <option value="Y">Yes</option>
+                                    <option value="N">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form form-group">
                                 <label class="control-label" for="referenceField">REFERENCE FIELD</label>
                                 <input type="text" class="form-control input-sm" name="referenceField" id="referenceField" element-modifier="inputValModifier"
                                        ng-disabled="ctrl.particiantInfoDisabled"
