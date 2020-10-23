@@ -104,9 +104,14 @@ namespace admin.analytics {
         deleteCarveOutAllocation(ids: number[]): ng.IPromise<util.interfaces.ISaveResult> {
             const deferredValue = this.$q.defer<ISaveResult>();
             const prom = this.gatewaySvc.createDeleteWithBody(`/EM/api/analytics/carveoutallocations`, ids);
-            prom.then(r => {
-                console.log(r);
-                deferredValue.resolve(r.data);
+            prom
+            .then(res => deferredValue.resolve(res))
+            .catch(error => {
+                console.error(error);
+                deferredValue.resolve({
+                    successful: false,
+                    errors: [error]
+                } as ISaveResult);
             })
             return deferredValue.promise;
         }

@@ -206,6 +206,13 @@ class GatewayService {
     return this.$http.delete<ISaveResult>(endpointUrl, {
       headers,
       data
+    }).then(res => {
+      const ok = res.status >= 200 && res.status < 300;
+      if (ok) {
+        return res.data;
+      } else {
+        throw new Error(res.statusText || 'Bad request');
+      }
     });
   }
   //#endregion

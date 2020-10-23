@@ -452,6 +452,30 @@ namespace EM.Entities.Repositories
             }
             return validateResult;
         }
+        
+        public ISaveResult DeleteCarveOutAllocations(decimal[] ids, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var result = new SaveResult();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var entity = context.EMS_CARVE_OUT_ALLOCATIONS.FirstOrDefault(x => x.ALLOCATIONID == id && x.COMPANYID == companyId);
+
+                if (entity == null)
+                {
+                    result.Errors = new List<string>() { $"Carve-Out Allocation with ID {id} and Company ID {companyId} not found" };
+                    return result;
+                }
+
+                context.Entry(entity).State = EntityState.Deleted;
+                context.EMS_CARVE_OUT_ALLOCATIONS.Remove(entity);
+            }
+
+            result.RecordsChanged = context.SaveChanges();
+
+            return result;
+        }
         #endregion
 
         #region Methods: Private

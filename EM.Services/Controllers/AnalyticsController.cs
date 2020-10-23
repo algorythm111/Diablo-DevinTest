@@ -383,13 +383,12 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveoutallocations")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteCarveOutAllocations([FromBody] int[] id)
+        public HttpResponseMessage DeleteCarveOutAllocations([FromBody] decimal[] id)
         {
             try
             {
-                //var result = analyticsRepository.DeleteCarveOutAllocations(ids, CompanyId, UserId);
-                //return Request.CreateResponse(HttpStatusCode.OK, result);
-                return Request.CreateResponse(HttpStatusCode.OK, id);
+                var result = analyticsRepository.DeleteCarveOutAllocations(id, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
             }
             catch (Exception ex)
             {

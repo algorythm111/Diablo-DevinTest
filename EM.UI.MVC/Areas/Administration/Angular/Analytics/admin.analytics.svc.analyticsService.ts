@@ -184,7 +184,7 @@ namespace admin.analytics {
         // #endregion
 
         //#region Methods: Private
-        validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
+        private validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
             this.uiAlertsService.clearAlerts();
             let valid = true;
 
@@ -207,7 +207,7 @@ namespace admin.analytics {
                 });
 
         }
-        createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
+        private createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
 
