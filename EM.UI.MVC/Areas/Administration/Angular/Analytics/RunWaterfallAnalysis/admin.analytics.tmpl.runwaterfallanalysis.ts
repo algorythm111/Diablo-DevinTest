@@ -36,7 +36,7 @@
             public analyticsSvc: AdminAnalyticsService,
             private analyticsGatewaySvc: AnalyticsGatewayService,
             private $scope: ng.IScope,
-            private $state: ng.ui.IState,
+            private $state: ng.ui.IStateService,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: IUiAlertsService,
