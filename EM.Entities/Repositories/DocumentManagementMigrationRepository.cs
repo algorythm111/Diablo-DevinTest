@@ -80,7 +80,7 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA, new JsonSerializerSettings()
+                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(currentMigration.MIGRATIONDATA, new JsonSerializerSettings()
                     {
                         DateFormatString = "yyyy-mm-dd HH:mm:ss zzz"
                     });
@@ -103,7 +103,7 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error processing migration");
-                        migration.MIGSTATUS = MigrationStatus.Error;
+                        currentMigration.MIGSTATUS = MigrationStatus.Error;
                         currentMigration.MIGSTATUSDATETIME = DateTime.Now;
                         _oracleContext.SaveChanges();
                     }
