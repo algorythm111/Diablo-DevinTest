@@ -45,8 +45,11 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.1.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.2.0.3\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    </Reference>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.2.0.3\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -100,8 +103,11 @@
     <Reference Include="Microsoft.Extensions.Primitives, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Primitives.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
     </Reference>
+    <Reference Include="NewRelic.Api.Agent, Version=8.25.214.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
+      <HintPath>..\packages\NewRelic.Agent.Api.8.25.214\lib\net45\NewRelic.Api.Agent.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Polly, Version=7.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
       <HintPath>..\packages\Polly.7.1.0\lib\netstandard2.0\Polly.dll</HintPath>
@@ -225,6 +231,7 @@
     <Compile Include="Analytics\Validation\ManagementCarveOutDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
+    <Compile Include="AppMonitoring\BaseEvent.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
@@ -315,6 +322,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
+    <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />
     <Compile Include="CapControls\Common\Seniority.cs" />
     <Compile Include="CapControls\DataProcedures\CalcProcedures.cs" />
     <Compile Include="CapControls\Common\CapControlState.cs" />
@@ -610,6 +618,7 @@
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
@@ -618,6 +627,10 @@
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Migrations\MigratedDataType.cs" />
+    <Compile Include="Migrations\MigrationScheduleType.cs" />
+    <Compile Include="Migrations\MigrationStatus.cs" />
+    <Compile Include="Migrations\MigrationType.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
@@ -805,12 +818,14 @@
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
     <Compile Include="Services\EnvironmentService.cs" />
     <Compile Include="Services\FileService.cs" />
+    <Compile Include="Services\Interfaces\IAppMonitoringEventService.cs" />
     <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
