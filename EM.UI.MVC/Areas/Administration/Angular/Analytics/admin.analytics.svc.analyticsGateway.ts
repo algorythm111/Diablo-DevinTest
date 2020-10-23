@@ -117,14 +117,9 @@ namespace admin.analytics {
         }
         // #endregion
 
-        getPPTOptions () {
-            var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
-            return getOptionsResource.query().$promise;
-        }
-
         //#region Waterfall Analysis
         getWaterfallAnalysisOptions(): ng.IPromise<{ data: WaterfallanalysOptions }> {
-            var resource = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/waterfallanalysisoptions');
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/waterfallanalysisoptions');
             return resource.query().$promise;
         }
         //#endregion
