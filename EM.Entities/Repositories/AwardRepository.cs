@@ -5672,7 +5672,7 @@ namespace EM.Entities.Repositories
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
                 ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
-                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).FirstOrDefault().DATEPERFORMANCETRUEUPPROCESSED
+                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED)
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();

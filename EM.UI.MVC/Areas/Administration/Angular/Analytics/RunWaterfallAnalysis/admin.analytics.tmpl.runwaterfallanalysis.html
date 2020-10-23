@@ -1,0 +1,118 @@
+﻿<div id="admin.analytics">
+    <div ng-controller="adminAnalyticsWaterfallAnalysisController as ctrl">
+        <div class="container-fluid" ng-cloak>
+            <div class="row title-bar row static-first-row" style="top:76px; left:15px;">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="Index#/WaterfallAnalysis">Waterfall Analysis</a>
+                    </h1>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+        <div class="container ng-cloak">
+            <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized">
+                <div class="row">
+                    <div class="col-sm-12" ng-click="ctrl.keepAlive(false)">
+                        <div class="card card-default">
+                            <div class="card-heading">Run Waterfall Analysis</div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="exitDate">EXIT DATE:</label>
+                                            <date-picker-input input-id="exitDate" 
+                                                               input-name="ctrl.selectedwaterfallAnalysis.exitDate"
+                                                               is-readonly="ctrl.selectedwaterfallAnalysis.outcomeScenarios" 
+                                                               date-model="ctrl.selectedwaterfallAnalysis.exitDate" 
+                                                               is-required="true"></date-picker-input>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="enterpriseValue">ENTERPRICE VALUE:</label>
+                                            <div class="row">
+                                                <div class="col-sm-1">From:</div>
+                                                <div class="col-sm-5">
+                                                    <input type="number" min="0" max="999999999" 
+                                                           ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueFrom" 
+                                                           class="form-control input-sm" 
+                                                           id="enterpriseValueFrom" 
+                                                           ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenarios" />
+                                                </div>
+                                                <div class="col-sm-1">To:</div>
+                                                <div class="col-sm-5 pull-left">
+                                                    <input type="number" min="0" max="999999999" 
+                                                           ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueTo" 
+                                                           class="form-control input-sm" 
+                                                           id="enterpriseValueTo" 
+                                                           ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenarios" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <div class="form form-group">
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" id="showgrossProceeds" 
+                                                       ng-checked="ctrl.selectedwaterfallAnalysis.showGrossProceeds" 
+                                                       ng-click="ctrl.showgrossProceedsClick()">
+                                                <label class="control-label" for="showgrossProceeds">SHOW GROSS PROCEEDS</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <div class="form form-group" ng-cloak>
+                                            <label class="control-label">SECURITY</label>
+                                            <multiselect class="multiselect" ng-model="ctrl.selectedwaterfallAnalysis.securities"
+                                                         options="security.id as security.value for security in ctrl.waterfallAnalysisOptions.securities"
+                                                         header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
+                                                         enable-filter="true" filter-placeholder="Filter.." aria-invalid="false">
+                                            </multiselect>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group" ng-cloak>
+                                            <label class="control-label">PARTICIPANTS:</label>
+                                            <multiselect class="multiselect" ng-model="ctrl.selectedwaterfallAnalysis.participants"
+                                                         options="participant.id as participant.value for participant in ctrl.waterfallAnalysisOptions.participants"
+                                                         show-all="ctrl.waterfallAnalysisOptions.participants[0].isSelected !== true"
+                                                         header="-- None --" selected-header="options selected" multiple="true" complex-models="true"
+                                                         enable-filter="true" filter-placeholder="Filter.." aria-invalid="false">
+                                            </multiselect>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO:</label>
+                                            <select name="outcomeScenario" ng-model="ctrl.selectedwaterfallAnalysis.outcomeScenarios" class="form-control input-sm"
+                                                    id="outcomeScenario" element-modifier="inputValModifier" ng-change="ctrl.outcomeScenarioChanged()"
+                                                    ng-options="outcomeScenario.id as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-sm-1 pull-right">
+                                        <div class="form form-group">
+                                            <label for="cancelBtn"></label>
+                                            <button class="form-control input-sm btn btn-default" id="cancelBtn" 
+                                                    ng-if="!ctrl.readOnlyUser" ng-click="ctrl.cancelClick()">CANCEL</button>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-1 pull-right">
+                                        <div class="form form-group">
+                                            <label for="runBtn"></label>
+                                            <button class="form-control input-sm btn btn-primary" id="runBtn" 
+                                                    ng-if="!ctrl.readOnlyUser" ng-click="ctrl.runClick()">RUN</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+    </div>
+</div>

@@ -232,6 +232,7 @@
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
     <Compile Include="AppMonitoring\BaseEvent.cs" />
+    <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
     <Compile Include="Audits\AuditNode.cs" />
