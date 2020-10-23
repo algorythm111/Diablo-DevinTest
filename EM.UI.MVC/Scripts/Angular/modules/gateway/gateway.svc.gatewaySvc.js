@@ -156,6 +156,14 @@ var GatewayService = /** @class */ (function () {
         return this.$http.delete(endpointUrl, {
             headers: headers,
             data: data
+        }).then(function (res) {
+            var ok = res.status >= 200 && res.status < 300;
+            if (ok) {
+                return res.data;
+            }
+            else {
+                throw new Error(res.statusText || 'Bad request');
+            }
         });
     };
     //#endregion
