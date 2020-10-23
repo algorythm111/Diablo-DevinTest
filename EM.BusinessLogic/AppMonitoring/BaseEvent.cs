@@ -38,5 +38,7 @@ namespace EM.BusinessLogic.AppMonitoring
         public long DurationMs { get; set; }
         public bool MigrationSuccess { get; set; }
         public string CCID { get; set; }
+        public decimal CompanyId { get; set; }
+        public string CompanyName { get; set; }
     }
 }

@@ -568,7 +568,9 @@ namespace EM.Entities.Repositories
             await _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
             {
                 MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
+                CompanyId = migration.COMPANYID,
                 CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
                 PackagesGenerated = newPackages.Count,
                 CertificateRepresentationPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.CertificateRepresentation),
                 DistributionPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Distribution),
