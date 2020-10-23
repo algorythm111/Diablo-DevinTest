@@ -18,10 +18,10 @@ namespace EM.BusinessLogic.Services
             _documentManagementMigrationEventService = documentManagementMigrationEventService;
         }
 
-        public void SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent documentManagementMigrationEvent)
+        public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent documentManagementMigrationEvent)
         {
             documentManagementMigrationEvent.Timestamp = DateTimeOffset.Now;
-            _documentManagementMigrationEventService.SubmitEvent(documentManagementMigrationEvent);
+            await _documentManagementMigrationEventService.SubmitEvent(documentManagementMigrationEvent).ConfigureAwait(false);
         }
     }
 }

@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Services.Interfaces
 {
     public interface IAppMonitoringEventService
     {
-        void SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent documentManagementMigrationEvent);
+        Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent documentManagementMigrationEvent);
     }
 }

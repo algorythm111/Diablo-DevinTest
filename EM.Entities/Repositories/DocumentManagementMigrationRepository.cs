@@ -17,11 +17,18 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class DocumentManagementMigrationRepository : IDocumentManagementMigrationRepository
     {
+        private const string _ems_participant_document_source_exercise = "exercise";
+        private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
+        private const string _seq_document_package = "seq_document_package";
+        private const string _seq_document_package_recipient = "seq_document_package_recipient";
+        private const string _seq_mig_migrated_data = "seq_mig_migrated_data";
+
         private readonly ILogger<DocumentManagementMigrationRepository> _logger;
         private readonly IMigrationScheduleDal _migrationScheduleDal;
         private readonly IOracleContext _oracleContext;
@@ -63,6 +70,7 @@ namespace EM.Entities.Repositories
                     _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
                     MIG_MIGRATION_SCHEDULE currentMigration = _migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
+                        .Include(m => m.BS__EMS_COMPANY)
                         .FirstOrDefault(m => m.MIGMIGRATIONSCHEDULEID == migration.MIGMIGRATIONSCHEDULEID);
 
                     // If no longer active, continue on to next
@@ -72,7 +80,7 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(migration.MIGRATIONDATA, new JsonSerializerSettings()
+                    DocumentManagementMigrationData documentManagementMigrationData = JsonConvert.DeserializeObject<DocumentManagementMigrationData>(currentMigration.MIGRATIONDATA, new JsonSerializerSettings()
                     {
                         DateFormatString = "yyyy-mm-dd HH:mm:ss zzz"
                     });
@@ -95,7 +103,7 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         _logger.LogError(ex, "Error processing migration");
-                        migration.MIGSTATUS = MigrationStatus.Error;
+                        currentMigration.MIGSTATUS = MigrationStatus.Error;
                         currentMigration.MIGSTATUSDATETIME = DateTime.Now;
                         _oracleContext.SaveChanges();
                     }
@@ -129,22 +137,32 @@ namespace EM.Entities.Repositories
 
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
+                    if (documentManagementMigrationData.IncludedDocuments != null && !documentManagementMigrationData.IncludedDocuments.Contains(document.DOCID))
+                    {
+                        continue;
+                    }
+                    if (documentManagementMigrationData.ExcludedDocuments != null && documentManagementMigrationData.ExcludedDocuments.Contains(document.DOCID))
+                    {
+                        continue;
+                    }
+
                     using (_logger.CreateContext(lb => lb.WithProperty("DocId", document.DOCID)))
                     {
                         try
                         {
                             List<DOCUMENT_PACKAGE> packages = this.ProcessDocument(document);
                             newPackages.AddRange(packages);
+                            _oracleContext.DOCUMENT_PACKAGES.AddRange(packages);
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
                             {
-                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence(_seq_mig_migrated_data).GetNextVal(),
                                 MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
                                 MIGMIGRATEDDATATYPE = MigratedDataType.DocumentPackage,
                                 DOCMGMT_DOCUMENTPACKAGEID = p.DOCUMENTPACKAGEID,
                             }));
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS).Select(d => new MIG_MIGRATED_DATA()
                             {
-                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence(_seq_mig_migrated_data).GetNextVal(),
                                 MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
                                 MIGMIGRATEDDATATYPE = MigratedDataType.DocumentPackageDocument,
                                 DOCMGMT_DOC_DOCUMENTPACKAGEID = d.DOCUMENTPACKAGEID,
@@ -152,7 +170,7 @@ namespace EM.Entities.Repositories
                             }));
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES).Select(e => new MIG_MIGRATED_DATA()
                             {
-                                MIGMIGRATEDDATAID = _oracleContext.GetSequence("seq_mig_migrated_data").GetNextVal(),
+                                MIGMIGRATEDDATAID = _oracleContext.GetSequence(_seq_mig_migrated_data).GetNextVal(),
                                 MIGMIGRATIONSCHEDULEID = migration.MIGMIGRATIONSCHEDULEID,
                                 MIGMIGRATEDDATATYPE = MigratedDataType.DocumentEnvelope,
                                 DOCMGMT_DOCUMENTENVELOPEID = e.DOCUMENTENVELOPEID,
@@ -169,6 +187,9 @@ namespace EM.Entities.Repositories
                 if (aggExecption.Any())
                 {
                     transaction.Rollback();
+                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, false);
+                    t.ConfigureAwait(false);
+                    t.Wait();
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
                 else
@@ -185,23 +206,17 @@ namespace EM.Entities.Repositories
 
                     _oracleContext.SaveChanges();
                     transaction.Commit();
+                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, true);
+                    t.ConfigureAwait(false);
+                    t.Wait();
                 }
             }
-
-            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
-            {
-                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
-                PackagesGenerated = newPackages.Count,
-                PackagesByType = newPackages.GroupBy(p => p.PackageType).ToDictionary(p => p.Key, p => p.Count()),
-                DurationMs = stopWatch.ElapsedMilliseconds
-            });
         }
 
         [Trace]
         private void RemoveExistingPackages(DocumentManagementMigrationData documentManagementMigrationData, decimal companyId)
         {
             List<DOCUMENT_PACKAGE> packages = _migrationScheduleDal.GetMigratedPackages(companyId)
-                .AsNoTracking()
                 .Include(p => p.DOCUMENT_PACKAGE_DOCUMENTS)
                 .Include(p => p.DOCUMENT_ENVELOPES)
                 .ToList();
@@ -294,9 +309,11 @@ namespace EM.Entities.Repositories
                 {
                     yield return this.ProcessDocumentAsStandAlone(document);
                 }
-
-                _logger.LogError("Document was not mappable to a package type");
-                throw new Exception($"Document {document.DOCID} was not mappable to a package type");
+                else
+                {
+                    _logger.LogError("Document was not mappable to a package type");
+                    throw new Exception($"Document {document.DOCID} was not mappable to a package type");
+                }
             }
         }
 
@@ -341,50 +358,82 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            return false;
         }
 
         [Trace]
         private bool IsStandAloneDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            // 1 link and it's only to an equity holder, grant, award, or exercise
+            if (document.EMS_PARTICIPANT_DOCUMENT_LINK.Count != 1)
+            {
+                return false;
+            }
+
+            EMS_PARTICIPANT_DOCUMENT_LINK link = document.EMS_PARTICIPANT_DOCUMENT_LINK.First();
+            if (new List<decimal?>()
+            {
+                    link.EQUITYHOLDERID,
+                    link.GRANTID,
+                    link.RSAWARDID,
+                    link.EXERCISEPACKAGECODEID,
+                    link.GRANTPACKAGECODEID,
+                    link.PLANID,
+                    link.SOURCEID,
+
+            }.Count(d => d.HasValue) != 1)
+            {
+                return false;
+            }
+
+            if (link.EQUITYHOLDERID.HasValue ||
+                link.GRANTID.HasValue ||
+                link.RSAWARDID.HasValue ||
+                (link.SOURCEID.HasValue && link.SOURCETYPE.ToLower() == _ems_participant_document_source_exercise))
+            {
+                return true;
+            }
+
+            return false;
         }
 
         [Trace]
         private bool Compare(MigrationPackageType migrationPackageType, MigrationPackageType expected)
         {
             // Use bitwise comparison to check if migration type is exactly a type
-            return (migrationPackageType & (expected - 1)) == 0;
+            return migrationPackageType != 0 &&
+                (migrationPackageType & (migrationPackageType - 1)) == 0 &&
+                migrationPackageType == expected;
         }
 
         [Trace]
@@ -426,7 +475,113 @@ namespace EM.Entities.Repositories
         [Trace]
         private DOCUMENT_PACKAGE ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            RecipientDynamicType recipientDynamicType = default;
+            DOCUMENT_PKG_RCPT_LINK link = null;
+            var docLink = document.EMS_PARTICIPANT_DOCUMENT_LINK.FirstOrDefault();
+
+            if (docLink.EQUITYHOLDERID.HasValue)
+            {
+                recipientDynamicType = RecipientDynamicType.LinkedEquityHolders;
+                link = new DocumentPackageRecipientLinkEquityHolder()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    EQUITYHOLDERID = docLink.EQUITYHOLDERID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                };
+            }
+            else if (docLink.GRANTID.HasValue)
+            {
+                recipientDynamicType = RecipientDynamicType.LinkedGrants;
+                link = new DocumentPackageRecipientLinkStockOption()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    GRANTID = docLink.GRANTID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                };
+            }
+            else if (docLink.RSAWARDID.HasValue)
+            {
+                recipientDynamicType = RecipientDynamicType.LinkedGrants;
+                link = new DocumentPackageRecipientLinkRsAward()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    RSAWARDID = docLink.RSAWARDID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                };
+            }
+            else if (docLink.SOURCEID.HasValue && docLink.SOURCETYPE.ToLower() == _ems_participant_document_source_exercise)
+            {
+                throw new NotImplementedException("Document management does not support exercise links.");
+            }
+            else
+            {
+                throw new ArgumentOutOfRangeException("Invalid link type for Stand Alone package");
+            }
+
+            return new DocumentPackageStandAlone()
+            {
+                COMPANYID = document.COMPANYID,
+                DESCRIPTION = null,
+                DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
+                EFFECTIVEDATE = DateTimeOffset.Now,
+                ISDELETED = null,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = 0,
+                NAME = "Stand Alone",
+                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+                    new DOCUMENT_PACKAGE_DOCUMENT()
+                    {
+                        DOCID = document.DOCID,
+                        DOCUMENTINDEX = 1,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    }
+                },
+                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                {
+                    new DocumentPackageRecipientDynamic()
+                    {
+                        DOCUMENTPACKAGERECIPIENTID = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal(),
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                        RecipientAuth = RecipientAuth.Portal,
+                        RecipientDynamicType = recipientDynamicType,
+                        RECIPIENTINDEX = 1,
+                        RecipientRole = RecipientRole.CarbonCopy,
+                        SIGNORDER = 1,
+                        DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                        {
+                            link
+                        },
+                    }
+                },
+                DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
+            };
+        }
+
+        private async Task SubmitEvent(MIG_MIGRATION_SCHEDULE migration, List<DOCUMENT_PACKAGE> newPackages, long durationMs, bool success)
+        {
+            await _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
+            {
+                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
+                CompanyId = migration.COMPANYID,
+                CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
+                PackagesGenerated = newPackages.Count,
+                CertificateRepresentationPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.CertificateRepresentation),
+                DistributionPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Distribution),
+                ExerciseAgreementPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.ExerciseAgreement),
+                GrantAcceptancePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.GrantAcceptance),
+                SeedCapitalPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.SeedCapitalAcceptance),
+                SignaturePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Signature),
+                StandAlonePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.StandAlone),
+                DurationMs = durationMs,
+                MigrationSuccess = success
+            }).ConfigureAwait(false);
         }
 
         [Flags]
@@ -446,6 +601,8 @@ namespace EM.Entities.Repositories
         {
             public bool AllowRemigration { get; set; }
             public DateTimeOffset MigrationDate { get; set; }
+            public List<decimal> ExcludedDocuments { get; set; }
+            public List<decimal> IncludedDocuments { get; set; }
         }
     }
 }
