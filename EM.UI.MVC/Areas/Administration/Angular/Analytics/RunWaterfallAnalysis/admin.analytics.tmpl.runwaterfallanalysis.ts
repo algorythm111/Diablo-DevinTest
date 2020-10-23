@@ -1,4 +1,5 @@
 ﻿namespace admin.analytics {
+
     class adminAnalyticsWaterfallAnalysisController {
         isLoaded: boolean = true;
         pageName: string = 'Waterfall Analysis';
@@ -12,36 +13,65 @@
             showGrossProceeds: true,
             securities: null,
             participants: null,
-            outcomeScenario: null
+            outcomeScenarios: null
         };
+
+        //#region Injection notation needed for proper minification
+        public static readonly $inject = [
+            "analyticsSvc",
+            "analyticsGatewaySvc",
+            "$scope",
+            "$state",
+            "$uibModal",
+            "$localStorage",
+            "uiAlertsService",
+            "uiGridConstants",
+            "uiGridValidateService",
+            "validationService",
+            "$q"
+        ];
+        //#endregion
+
         constructor(
-            private analyticsSvc,
-            private analyticsGatewaySvc,
-            private $scope,
-            private $location,
-            private $uibModal,
-            private $log,
-            private $localStorage,
-            private uiAlertsService,
-            private $q
+            public analyticsSvc: AdminAnalyticsService,
+            private analyticsGatewaySvc: AnalyticsGatewayService,
+            private $scope: ng.IScope,
+            private $state: ng.ui.IState,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $localStorage: LocalStorageService,
+            private uiAlertsService: IUiAlertsService,
+            private uiGridConstants: uiGrid.IUiGridConstants,
+            private uiGridValidateService,
+            private validationService: ValidationService,
+            private $q: IQService
         ) {
             uiAlertsService.clearAlerts();
             this.getWaterfallAnalysisOptions();
         }
-        async getWaterfallAnalysisOptions() {
+
+        getWaterfallAnalysisOptions() {
             this.analyticsSvc.isInitialized.initialized = false;
-            const value = await this.analyticsSvc.getWaterfallAnalysisOptions();
-            this.waterfallAnalysisOptions = this.massageOptionsData(value.data);
-            this.initializeSecuritiesAndParticipants();
-            this.selectedwaterfallAnalysis.securities = this.waterfallAnalysisOptions.securities[0];
-            this.selectedwaterfallAnalysis.participants = this.waterfallAnalysisOptions.participants[0];
-            this.analyticsSvc.isInitialized.initialized = true;
+            const dataPromise = this.analyticsSvc.getWaterfallAnalysisOptions();
+            dataPromise.then(result => {
+                this.waterfallAnalysisOptions = this.massageOptionsData(result.data);
+                this.initializeSecuritiesAndParticipants();
+                this.selectedwaterfallAnalysis.securities = this.waterfallAnalysisOptions.securities[0];
+                this.selectedwaterfallAnalysis.participants = this.waterfallAnalysisOptions.participants[0];
+                this.analyticsSvc.isInitialized.initialized = true;
+            });
+            dataPromise.catch((e: Error) => {
+                this.uiAlertsService.createErrorAlert(e.message);
+            });
+            dataPromise.finally(() => {
+                this.spinnerStatus.active = false;
+            });
         }
+
         massageOptionsData(data) {
-            Object.keys(data).forEach(function (typeOfOption) {
+            Object.keys(data).forEach((typeOfOption) => {
                 var optionsArr = data[typeOfOption];
                 var optionValues = [];
-                optionsArr.forEach(function (option) {
+                optionsArr.forEach((option) => {
                     var key = option.key;
                     var value = option.value;
                     optionValues.push({
@@ -53,7 +83,8 @@
             });
             return data;
         }
-        initializeSecuritiesAndParticipants = function () {
+
+        initializeSecuritiesAndParticipants () {
             this.waterfallAnalysisOptions.securities.unshift({ id: "-1", value: "-- All --" });
             this.waterfallAnalysisOptions.securities[0].isSelected = true;
             this.waterfallAnalysisOptions.participants.unshift({ id: "-2", value: "-- All --" });
@@ -61,16 +92,19 @@
             this.waterfallAnalysisOptions.participants[0].isSelected = true;
             this.waterfallAnalysisOptions.participants[1].isSelected = true;
         }
+
         showgrossProceedsClick() {
             this.selectedwaterfallAnalysis.showGrossProceeds = !this.selectedwaterfallAnalysis.showGrossProceeds;
         }
+
         outcomeScenarioChanged() {
-            if (this.selectedwaterfallAnalysis.outcomeScenario) {
+            if (this.selectedwaterfallAnalysis.outcomeScenarios) {
                 this.selectedwaterfallAnalysis.exitDate = null;
                 this.selectedwaterfallAnalysis.enterpriceValueFrom = null;
                 this.selectedwaterfallAnalysis.enterpriceValueTo = null;
             }
         }
+
         cancelClick() {
             this.selectedwaterfallAnalysis = {
                 exitDate: null,
@@ -79,27 +113,17 @@
                 showGrossProceeds: true,
                 securities: null,
                 participants: null,
-                outcomeScenario: null
+                outcomeScenarios: null
             };
         }
+
         runClick() {
             // TODO
         }
     }
+
     (function () {
         angular.module('admin.analytics')
             .controller('adminAnalyticsWaterfallAnalysisController', adminAnalyticsWaterfallAnalysisController);
-        //Injection notation needed for proper minification
-        adminAnalyticsWaterfallAnalysisController.$inject = [
-            'analyticsSvc',
-            'analyticsGatewaySvc',
-            '$scope',
-            '$location',
-            '$uibModal',
-            '$log',
-            '$localStorage',
-            'uiAlertsService',
-            '$q'
-        ];
     })();
 }

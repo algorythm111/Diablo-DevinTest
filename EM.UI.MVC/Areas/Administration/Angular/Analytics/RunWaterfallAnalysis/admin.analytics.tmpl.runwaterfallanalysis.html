@@ -20,8 +20,11 @@
                                     <div class="col-sm-3">
                                         <div class="form form-group">
                                             <label class="control-label" for="exitDate">EXIT DATE:</label>
-                                            <date-picker-input input-id="exitDate" input-name="ctrl.selectedwaterfallAnalysis.exitDate"
-                                                               is-readonly="ctrl.selectedwaterfallAnalysis.outcomeScenario" date-model="ctrl.selectedwaterfallAnalysis.exitDate" is-required="true"></date-picker-input>
+                                            <date-picker-input input-id="exitDate" 
+                                                               input-name="ctrl.selectedwaterfallAnalysis.exitDate"
+                                                               is-readonly="ctrl.selectedwaterfallAnalysis.outcomeScenarios" 
+                                                               date-model="ctrl.selectedwaterfallAnalysis.exitDate" 
+                                                               is-required="true"></date-picker-input>
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
@@ -30,11 +33,19 @@
                                             <div class="row">
                                                 <div class="col-sm-1">From:</div>
                                                 <div class="col-sm-5">
-                                                    <input type="number" min="0" max="999999999" ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueFrom" class="form-control input-sm" id="enterpriseValueFrom" ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenario" />
+                                                    <input type="number" min="0" max="999999999" 
+                                                           ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueFrom" 
+                                                           class="form-control input-sm" 
+                                                           id="enterpriseValueFrom" 
+                                                           ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenarios" />
                                                 </div>
                                                 <div class="col-sm-1">To:</div>
                                                 <div class="col-sm-5 pull-left">
-                                                    <input type="number" min="0" max="999999999" ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueTo" class="form-control input-sm" id="enterpriseValueTo" ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenario" />
+                                                    <input type="number" min="0" max="999999999" 
+                                                           ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueTo" 
+                                                           class="form-control input-sm" 
+                                                           id="enterpriseValueTo" 
+                                                           ng-disabled="ctrl.selectedwaterfallAnalysis.outcomeScenarios" />
                                                 </div>
                                             </div>
                                         </div>
@@ -42,7 +53,9 @@
                                     <div class="col-sm-3">
                                         <div class="form form-group">
                                             <div class="checkbox checkbox-primary">
-                                                <input type="checkbox" id="showgrossProceeds" ng-checked="ctrl.selectedwaterfallAnalysis.showGrossProceeds" ng-click="ctrl.showgrossProceedsClick()">
+                                                <input type="checkbox" id="showgrossProceeds" 
+                                                       ng-checked="ctrl.selectedwaterfallAnalysis.showGrossProceeds" 
+                                                       ng-click="ctrl.showgrossProceedsClick()">
                                                 <label class="control-label" for="showgrossProceeds">SHOW GROSS PROCEEDS</label>
                                             </div>
                                         </div>
@@ -73,9 +86,9 @@
                                     <div class="col-sm-4">
                                         <div class="form form-group">
                                             <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO:</label>
-                                            <select name="outcomeScenario" ng-model="ctrl.selectedwaterfallAnalysis.outcomeScenario" class="form-control input-sm"
+                                            <select name="outcomeScenario" ng-model="ctrl.selectedwaterfallAnalysis.outcomeScenarios" class="form-control input-sm"
                                                     id="outcomeScenario" element-modifier="inputValModifier" ng-change="ctrl.outcomeScenarioChanged()"
-                                                    ng-options="outcomeScenario.id as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenario"></select>
+                                                    ng-options="outcomeScenario.id as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios"></select>
                                         </div>
                                     </div>
                                 </div>
@@ -84,14 +97,16 @@
                                         <label></label>
                                         <div class="form form-group">
                                             <label for="cancelBtn"></label>
-                                            <button class="form-control input-sm btn btn-default" id="cancelBtn" ng-if="!ctrl.readOnlyUser" ng-click="ctrl.cancelClick()">CANCEL</button>
+                                            <button class="form-control input-sm btn btn-default" id="cancelBtn" 
+                                                    ng-if="!ctrl.readOnlyUser" ng-click="ctrl.cancelClick()">CANCEL</button>
                                         </div>
                                     </div>
                                     <div class="col-sm-1 pull-right">
                                         <label></label>
                                         <div class="form form-group">
                                             <label for="runBtn"></label>
-                                            <button class="form-control input-sm btn btn-primary" id="runBtn" ng-if="!ctrl.readOnlyUser" ng-click="ctrl.runClick()">RUN</button>
+                                            <button class="form-control input-sm btn btn-primary" id="runBtn" 
+                                                    ng-if="!ctrl.readOnlyUser" ng-click="ctrl.runClick()">RUN</button>
                                         </div>
                                     </div>
                                 </div>

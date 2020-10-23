@@ -286,6 +286,11 @@ EM.Services/EM.Services.XML
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
 
+
+# Multiselect area
+/EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
+
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 

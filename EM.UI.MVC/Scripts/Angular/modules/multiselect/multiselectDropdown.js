@@ -229,8 +229,8 @@
                         });
                     }
                     else {
-                        scope.items = _.each(scope.items, function (item) {
-                            var selected = _.find(newVal, function (val) {
+                        scope.items.forEach(function (item) {
+                            var selected = newVal.find(function (val) {
                                 if (val.id != null) {
                                     return val.id === item.model.id;
                                 }

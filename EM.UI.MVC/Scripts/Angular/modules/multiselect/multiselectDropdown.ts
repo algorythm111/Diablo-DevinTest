@@ -266,19 +266,18 @@
                                     }
                                 });
                         } else {
-                            scope.items = _.each(scope.items,
-                                function (item: any) {
-                                    let selected = _.find(newVal, function (val) {
-                                        if (val.id != null) {
-                                            return val.id === item.model.id;
-                                        } else if (val.identifier != null) {
-                                            return val.identifier === item.model.identifier;
-                                        }  else {
-                                            return val === item.model;
-                                        }
-                                    });
-                                    item.checked = selected != null;
+                            scope.items.forEach((item) => {
+                                let selected = newVal.find((val) => {
+                                    if (val.id != null) {
+                                        return val.id === item.model.id;
+                                    } else if (val.identifier != null) {
+                                        return val.identifier === item.model.identifier;
+                                    } else {
+                                        return val === item.model;
+                                    }
                                 });
+                                item.checked = selected != null;
+                            });
                         }
                     },
 

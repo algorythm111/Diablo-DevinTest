@@ -565,6 +565,7 @@ namespace EM.Entities.Repositories
                 securities.Add(new KeyValuePair<int, string>(security.securityID.ToInt(), security.name));
             }
             waterfallAnalysisOptions.Securities = securities;
+
             var participants = new List<KeyValuePair<int, string>>();
             var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => new
             {
@@ -577,11 +578,18 @@ namespace EM.Entities.Repositories
                 participants.Add(new KeyValuePair<int, string>(participant.participantID.ToInt(), participant.lastname + ", " + participant.firstname));
             }
             waterfallAnalysisOptions.Participants = participants;
-            var outcomeScenario = new List<KeyValuePair<int, string>>();
-            outcomeScenario.Add(new KeyValuePair<int, string> (1, "Carve-Out Variable #1" ));
-            outcomeScenario.Add(new KeyValuePair<int, string> (2, "Carve-Out Fix #1" ));
-            outcomeScenario.Add(new KeyValuePair<int, string> (3, "Carve-Out Fix #2" ));
-            waterfallAnalysisOptions.OutcomeScenario = outcomeScenario;
+
+            var outcomeScenarios = new List<KeyValuePair<int, string>>();
+            var outcomeScenarioEntities = context.EMS_OUTCOME_SCENARIOS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                scenarioId = x.SCENARIOID,
+                scenarioDescription = x.SCENARIODESCRIPTION
+            });
+            foreach(var outcomeScenario in outcomeScenarioEntities)
+            {
+                outcomeScenarios.Add(new KeyValuePair<int, string>(outcomeScenario.scenarioId.ToInt(), outcomeScenario.scenarioDescription));
+            }
+            waterfallAnalysisOptions.OutcomeScenarios = outcomeScenarios;
             return waterfallAnalysisOptions;
         }
         #endregion
