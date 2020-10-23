@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IList<ManagementCarveOut> GetCarveOutsForAllocationList(int companyId);
         ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId);
         ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId);
+        ISaveResult DeleteCarveOutAllocations(decimal[] ids, int companyId, int userId);
         WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
     }
 }
