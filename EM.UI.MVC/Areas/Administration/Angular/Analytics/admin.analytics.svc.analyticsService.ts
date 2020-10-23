@@ -176,10 +176,15 @@ namespace admin.analytics {
             window.location.href = '/em/Administration/Analytics/Index#/CarveOutAllocation';
         }
 
+        deleteCarveOutAllocations(ids: number[]) {
+            var promise = this.analyticsGatewaySvc.deleteCarveOutAllocation(ids);
+            return promise;
+        }
+
         // #endregion
 
         //#region Methods: Private
-        validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
+        private validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
             this.uiAlertsService.clearAlerts();
             let valid = true;
 
@@ -195,14 +200,14 @@ namespace admin.analytics {
                         this.newCarveOutAllocations.forEach(a => a.validationMessage = null);
                     } else {
                         this.newCarveOutAllocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
-                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => `"${e.propertyName}": ${e.errorMessage}`));
+                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => e.errorMessage));
                     }
 
                     return valid
                 });
 
         }
-        createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
+        private createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
 
@@ -227,6 +232,13 @@ namespace admin.analytics {
                 .finally(() => this.isLoading = false);
         }
         //#endregion
+
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
+        // #endregion
     }
 
     (function () {

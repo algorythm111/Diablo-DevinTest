@@ -286,6 +286,11 @@ EM.Services/EM.Services.XML
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
 
+
+# Multiselect area
+/EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
+
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 
@@ -305,6 +310,8 @@ serilog.local.json
 
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+
+/EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
