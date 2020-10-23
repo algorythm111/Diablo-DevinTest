@@ -200,7 +200,7 @@ namespace admin.analytics {
                         this.newCarveOutAllocations.forEach(a => a.validationMessage = null);
                     } else {
                         this.newCarveOutAllocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
-                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => `"${e.propertyName}": ${e.errorMessage}`));
+                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => e.errorMessage));
                     }
 
                     return valid

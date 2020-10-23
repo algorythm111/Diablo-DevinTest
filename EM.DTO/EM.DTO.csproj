@@ -180,6 +180,8 @@
     <Compile Include="Documents\Envelopes\EnvelopeRecipientStatusDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
+    <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />
