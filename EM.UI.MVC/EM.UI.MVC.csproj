@@ -384,6 +384,10 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />

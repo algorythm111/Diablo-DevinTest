@@ -1,5 +1,4 @@
-﻿
-namespace admin.documentManagement {
+﻿namespace admin.documentManagement {
     (function () {
         angular.module("admin.documentManagement").controller("adminDocumentPackageDetailTemplateController", [
             "$scope",
@@ -1186,6 +1185,62 @@ namespace admin.documentManagement {
                 });
             }
 
+            private addTransactionsLinkModal() {
+
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addTransactionDocumentLinks.html',
+                    controller: 'adminDocMgmtAddTransactionLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    resolve: {
+                        maxNumber: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null
+                    }
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Transactions) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                isEquityHolder: false,
+                                authentication: recipients.AuthenticationType.Portal,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedTransactions,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    equityHolder: null,
+                                    transaction: value,
+                                    grant: null,
+                                    entityId: value.id,
+                                    id: null,
+                                    type: value.isEvent ? admin.documentManagement.recipients.RecipientLinkType.Transaction : admin.documentManagement.recipients.RecipientLinkType.Exercise,
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
+                    }
+                });
+            }
+
             private addLinks() {
                 this.uiAlertsService.clearAlerts();
                 let maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
@@ -1203,6 +1258,9 @@ namespace admin.documentManagement {
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
+                }
+                else if (this.vm.attachmentType === admin.documentManagement.recipients.AttachmentType.Transactions) {
+                    this.addTransactionsLinkModal();
                 }
             }
 
