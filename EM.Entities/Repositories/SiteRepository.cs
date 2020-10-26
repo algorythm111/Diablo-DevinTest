@@ -95,7 +95,7 @@ namespace EM.Entities.Repositories
 
             if (!capTableAnalyticsFeature)
             {
-                paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS");
+                paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS" || p == "SETTINGS.PLANS.PLANDETAILS.RIGHTS");
             }
 
             return paths;

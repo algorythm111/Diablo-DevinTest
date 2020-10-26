@@ -171,6 +171,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Plans/*profitinterest*.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.types.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/rights/settings.plans.ctrl.rights.js
 
 # Grant area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.details.js
