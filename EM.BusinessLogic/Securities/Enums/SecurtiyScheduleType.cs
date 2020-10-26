@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.Securities.Enums
 {
-    public enum SecurtiyRightsScheduleType
+    public enum SecurtiyScheduleType
     {
         Liquidation,
         Dividend,

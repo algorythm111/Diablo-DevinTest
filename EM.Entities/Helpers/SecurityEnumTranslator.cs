@@ -192,24 +192,24 @@ namespace EM.Entities.Helpers
             }
         }
 
-        public SecurtiyRightsScheduleType TranslateSecurityScheduleType(string securtiyRightsScheduleTypeCode)
+        public SecurtiyScheduleType TranslateSecurityScheduleType(string securtiyRightsScheduleTypeCode)
         {
             switch (securtiyRightsScheduleTypeCode)
             {
-                case "L": return SecurtiyRightsScheduleType.Liquidation;
-                case "R": return SecurtiyRightsScheduleType.Redemption;
-                case "D": return SecurtiyRightsScheduleType.Dividend;
+                case "L": return SecurtiyScheduleType.Liquidation;
+                case "R": return SecurtiyScheduleType.Redemption;
+                case "D": return SecurtiyScheduleType.Dividend;
                 default: throw new ArgumentException("Cannot translate " + securtiyRightsScheduleTypeCode + " to a SecurtiyRightsScheduleType enum");
             }
         }
 
-        public string TranslateSecurityScheduleType(SecurtiyRightsScheduleType securtiyRightsScheduleType)
+        public string TranslateSecurityScheduleType(SecurtiyScheduleType securtiyRightsScheduleType)
         {
             switch (securtiyRightsScheduleType)
             {
-                case SecurtiyRightsScheduleType.Liquidation: return "L";
-                case SecurtiyRightsScheduleType.Redemption: return "R";
-                case SecurtiyRightsScheduleType.Dividend: return "D";
+                case SecurtiyScheduleType.Liquidation: return "L";
+                case SecurtiyScheduleType.Redemption: return "R";
+                case SecurtiyScheduleType.Dividend: return "D";
                 default: throw new ArgumentException("Cannot translate SecurtiyRightsScheduleType");
             }
         }

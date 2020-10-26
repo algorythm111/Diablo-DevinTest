@@ -426,9 +426,9 @@ namespace EM.Entities.Repositories
                     Value = x.VALUE
                 }).ToList();
 
-            security.LiquidationRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyRightsScheduleType.Liquidation).ToList();
-            security.RedemptionRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyRightsScheduleType.Redemption).ToList();
-            security.DividendRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyRightsScheduleType.Dividend).ToList();
+            security.LiquidationRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Liquidation).ToList();
+            security.RedemptionRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Redemption).ToList();
+            security.DividendRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Dividend).ToList();
         }
 
         public List<StockSplit> GetStockSplits(int securityId)
