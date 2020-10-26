@@ -118,9 +118,9 @@ namespace admin.documentManagement {
 
                 uiAlertsService.clearAlerts();
 
-                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL");
+                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL");
 
-                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL") < 0) {
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
 
@@ -356,6 +356,9 @@ namespace admin.documentManagement {
 
                 if (existingPackage === null) {
                     setActions(this.vm.actionList);
+                    if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                        currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                    }
                     this.vm.loading = false;
                 }
                 else {
@@ -369,6 +372,9 @@ namespace admin.documentManagement {
                         .finally(() => {
                             this.actions.initiateExistingPackage();
                             this.vm.signatureWorkflowSection.show = this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.Distribution;
+                            if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
+                                currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
+                            }
                             setActions(this.vm.actionList);
                         });
                 }
@@ -555,6 +561,7 @@ namespace admin.documentManagement {
                     this.vm.package = this.actions.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.hasSigners = true;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
+                    this.vm.hasDocumentAttachments = true;
 
                     //set signer defaults
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
@@ -575,11 +582,13 @@ namespace admin.documentManagement {
                         this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
                         dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
+                        this.vm.hasDocumentAttachments = true;
                     } else {
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
                         this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant";
                         dynamicType = recipients.RecipientDynamicType.LinkedPlans;
+                        this.vm.hasDocumentAttachments = true;
                     }
 
                     this.vm.newPlaceHolderSigner = {

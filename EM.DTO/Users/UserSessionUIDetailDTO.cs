@@ -11,5 +11,6 @@
         public bool IsUXFlagSet { get; set; }
         public bool HasMultipleRoles { get; set; }
         public bool HasMultipleCompanies { get; set; }
+        public string InvestorViewUrl { get; set; }
     }
 }

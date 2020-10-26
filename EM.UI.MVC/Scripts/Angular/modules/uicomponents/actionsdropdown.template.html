@@ -1,23 +1,24 @@
-﻿<div ng-if="vm.actions.length > 0">
+﻿<div ng-if="vm.actionList.length > 0">
     <div class="pull-right text-right">
-        <button ng-show="vm.actions.length == 1"
-                ng-if="!vm.actions[0].hide"
+        <button ng-show="vm.actionList.length == 1"
+                ng-if="!isHide(vm.actionList[0])"
                 class="btn btn-primary"
-                ng-click="vm.actions[0].action()"
-                ng-disabled="vm.actions[0].disabled">
-            {{vm.actions[0].displayName}}
+                ng-click="vm.actionList[0].action()"
+                ng-disabled="vm.actionList[0].disabled">
+            {{vm.actionList[0].displayName}}
         </button>
-        <div class="dropdown" ng-show="vm.actions.length != 1">
-            <button type="button" ng-class="[vm.actionMenuBtnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" >
+        <div class="dropdown" ng-show="vm.actionList.length != 1">
+            <button type="button" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown" >
                 {{vm.actionMenuName || 'Actions'}}               
                 <span class="caret"></span>
             </button>
             <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">
-                <li ng-repeat="(i,actionObj) in vm.actions">
-                    <a ng-if="!actionObj.hide && !actionObj.disabled" class="pull-left" ng-click="actionObj.action()">
+                <li ng-repeat="(i,actionObj) in vm.actionList">
+                    <a ng-if="!isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" ng-click="actionObj.action()">
                         {{actionObj.displayName}}
                     </a>
-                    <a ng-if="actionObj.disabled && !actionObj.hide" class="pull-left"  title="{{actionObj.title}}" ng-style="actionObj.disabled ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
+                    <a ng-if="vm.isDisabled(actionObj) && !isHide(actionObj)" class="pull-left"
+                       title="{{actionObj.title}}" ng-style="vm.isDisabled(actionObj) ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
                         {{actionObj.displayName}}
                     </a>
                 </li>

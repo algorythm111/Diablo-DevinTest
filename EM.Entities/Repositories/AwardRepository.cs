@@ -5672,7 +5672,7 @@ namespace EM.Entities.Repositories
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
                 ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
-                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).FirstOrDefault().DATEPERFORMANCETRUEUPPROCESSED
+                PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED)
             }).Sort(sortColumn, sortDescending);
 
             var awards = new List<T>();
@@ -8275,6 +8275,7 @@ namespace EM.Entities.Repositories
                                             FinalPerformanceFactor = (int) banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int) banking.CANCELLEDSHARES,
                                             IncrementalShares = (int) banking.INCREMENTALSHARES,
+                                            DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
                                                          segments.DATEPERFORMANCEFACTORAPPLIED == null
                                         };
@@ -8312,7 +8313,19 @@ namespace EM.Entities.Repositories
                     DeleteFlag = entity.DeleteFlag,
                     GrantNumberWithPrefixAndSuffix = entity.AwardNumber
                 };
+                if (awardType == AwardType.PIU && entity.DeleteFlag == true)
+                {
+                    if (entity.DatePerfTrueUpProcessing == null )
+                    {
+                        bankingEvent.DeleteFlag = true;
+                    }
+                    else
+                    {
+                        bankingEvent.DeleteFlag = false;
+                    }
 
+                }
+               
                 bankingEvents.Add(bankingEvent);
             });
 

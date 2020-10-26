@@ -400,6 +400,7 @@
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToWaterfallAnalysisOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />

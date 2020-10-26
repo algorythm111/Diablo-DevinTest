@@ -738,7 +738,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("packages/{packageId:int}/envelopes/void")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public HttpResponseMessage VoidEnvelopes(int packageId, [FromBody] VoidDto voidDto)
+        public HttpResponseMessage VoidEnvelopes(int packageId, [FromBody] VoidEnvelopesDTO voidDto)
         {
             ISaveResult saveResult = _documentManagementService.VoidEnvelopes(packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponseMessage(saveResult);
@@ -763,12 +763,6 @@ namespace EM.Services.Controllers
                 page, pageSize);
 
             return Request.CreateResponseMessage(data, count);
-        }
-
-        public class VoidDto
-        {
-            public List<int> EnvelopeIds { get; set; }
-            public string UserMessage { get; set; }
         }
     }
 }

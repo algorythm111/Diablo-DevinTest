@@ -65,6 +65,7 @@
     <Compile Include="Analytics\ManagementCarveOutDTO.cs" />
     <Compile Include="Analytics\OutcomeScenarioDTO.cs" />
     <Compile Include="Analytics\ScenarioAdjustmentDTO.cs" />
+    <Compile Include="Analytics\WaterfallAnalysisOptionDTO.cs" />
     <Compile Include="Audits\AuditJoinInfoDTO.cs" />
     <Compile Include="Audits\AuditParamDTO.cs" />
     <Compile Include="Audits\AuditNodeDTO.cs" />
@@ -180,6 +181,8 @@
     <Compile Include="Documents\Envelopes\EnvelopeRecipientStatusDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
+    <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />

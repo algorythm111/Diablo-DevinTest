@@ -2662,7 +2662,7 @@ namespace EM.Entities.Repositories
             var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7 };
 
             var sql = @"BEGIN 
-                            PKG_EMS_RS_TAXABLE_EVENT.SP_EMS_PROCESS_PERFORMANCETRUEUP(
+                            PKG_EMS_RS_TAXABLE_EVENT.SP_EMS_PROCESS_PERFTRUEUP(
                                    in_companyid => :in_companyid,
                                    in_awardid => :in_awardid,
                                    in_performance_factor => :in_performance_factor,

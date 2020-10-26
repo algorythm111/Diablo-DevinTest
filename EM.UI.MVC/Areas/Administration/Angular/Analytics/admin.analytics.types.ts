@@ -73,4 +73,9 @@ declare namespace admin.analytics {
         lastModeUser?: string;
         lastModDateTime?: Date;
     }
+    export interface WaterfallanalysOptions {
+        securities: Array<Map<number,string>>;
+        participants: Array<Map<number, string>>;
+        outcomeScenarios: Array<Map<number, string>>;
+    }
 }

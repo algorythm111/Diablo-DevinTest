@@ -9,6 +9,7 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -148,19 +149,29 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Delete the Outcome Scenario
+        /// Delete the Outcome Scenarios
         /// </summary>
-        /// <param name="scenarioIds">Carve-Out Id</param>
+        /// <param name="id">Outcome Scenario Ids</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteOutcomeScenarios(decimal[] scenarioIds)
+        public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
-            var result = analyticsRepository.DeleteOutcomeScenarios(scenarioIds, CompanyId, UserId);
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            try
+            {
+                var result = analyticsRepository.DeleteOutcomeScenarios(id, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while deleting a Outcome Scenarios", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error deleting Outcome Scenarios.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
         }
 
         #endregion
@@ -249,7 +260,7 @@ namespace EM.Services.Controllers
 
         #endregion
 
-        #region Cerve-Outs Allocation
+        #region Carve-Outs Allocation
 
         /// <summary>
         /// Get flag if User has any Carve-Out
@@ -265,6 +276,21 @@ namespace EM.Services.Controllers
             var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId);
             var dto = new HasManagmentCarveOutDTO(hasCarveOutManagement);
             var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get management Carve-Out list
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("carveoutallocations/carveouts")]
+        [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        public HttpResponseMessage GetCarveOutsForAllocationList()
+        {
+            var accountingOptions = analyticsRepository.GetCarveOutsForAllocationList(CompanyId);
+            var dtos = Mapper.Map<List<ManagementCarveOutDTO>>(accountingOptions);
+            var response = Request.CreateResponseMessage(dtos);
             return response;
         }
 
@@ -315,6 +341,80 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Validate new Carve-Out Allocations
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("carveoutallocations/validate")]
+        [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
+        public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
+        {
+            var boList = new List<CarveOutAllocation>(allocations.Length);
+            foreach (var allocation in allocations)
+            {
+                var bo = Mapper.Map<CarveOutAllocation>(allocation);
+                boList.Add(bo);
+            }
+            try
+            {
+                var result = analyticsRepository.ValidateCarveOutAllocations(boList, CompanyId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Carve-Out Allocations", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error creating Carve-Out Allocation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Delete the Carve-Out Allocations
+        /// </summary>
+        /// <param name="id">Carve-Out Id</param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("carveoutallocations")]
+        [ResponseType(typeof(SaveResult))]
+        public HttpResponseMessage DeleteCarveOutAllocations([FromBody] decimal[] id)
+        {
+            try
+            {
+                var result = analyticsRepository.DeleteCarveOutAllocations(id, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while deleting a Outcome Scenarios", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Outcome Scenarios.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        #endregion
+
+        #region Waterfall Analysis
+        /// <summary>
+        /// Get dropdown options for Run Waterfall Analysis
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("waterfallanalysisoptions")]
+        [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
+        public HttpResponseMessage GetWaterfallAnalysisOptions()
+        {
+            var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<WaterfallAnalysisOptionsDTO>(waterfallAnalysisOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
         #endregion
     }
 }
