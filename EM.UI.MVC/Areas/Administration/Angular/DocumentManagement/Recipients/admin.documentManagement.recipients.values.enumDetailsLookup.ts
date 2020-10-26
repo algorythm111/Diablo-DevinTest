@@ -70,6 +70,11 @@
             enum: AttachmentType.SecurityIssues
         }*/
 
+        attachmentTypeLookup[AttachmentType.Transactions] = {
+            description: "Transactions",
+            enum: AttachmentType.Transactions
+        }
+
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,
             SignerRoleLookup: signerRoleLookup,
@@ -111,6 +116,10 @@
                     description: "Linked SeedCapital Issues",
                     enum: RecipientDynamicType.LinkedSeedCapitalIssues
                 },
+                [RecipientDynamicType.LinkedTransactions]: {
+                    description: "Linked Transasctions",
+                    enum: RecipientDynamicType.LinkedTransactions
+                }
             },
             RecipientLinkType: {
                 [RecipientLinkType.CompanyContact]: {
@@ -124,6 +133,10 @@
                 [RecipientLinkType.EquityHolder]: {
                     description: "Equity Holder",
                     enum: RecipientLinkType.EquityHolder
+                },
+                [RecipientLinkType.RsEvent]: {
+                    description: "RsEvent",
+                    enum: RecipientLinkType.RsEvent
                 },
                 [RecipientLinkType.Exercise]: {
                     description: "Exercise",

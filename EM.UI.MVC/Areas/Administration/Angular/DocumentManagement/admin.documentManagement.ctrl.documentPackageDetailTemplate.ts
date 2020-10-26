@@ -1188,12 +1188,12 @@
             private addTransactionsLinkModal() {
 
                 var modalInstance = this.$uibModal.open({
-                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addTransactionDocumentLinks.html',
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addTransactionDocumentLink.html',
                     controller: 'adminDocMgmtAddTransactionLinkController',
                     controllerAs: 'ctrl',
                     size: 'bulk-edit',
                     resolve: {
-                        maxNumber: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null
+                        maxCount: this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone ? 1 : null
                     }
                 });
 
@@ -1230,7 +1230,7 @@
                                     grant: null,
                                     entityId: value.id,
                                     id: null,
-                                    type: value.isEvent ? admin.documentManagement.recipients.RecipientLinkType.Transaction : admin.documentManagement.recipients.RecipientLinkType.Exercise,
+                                    type: value.isEvent ? admin.documentManagement.recipients.RecipientLinkType.RsEvent : admin.documentManagement.recipients.RecipientLinkType.Exercise,
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
                             }

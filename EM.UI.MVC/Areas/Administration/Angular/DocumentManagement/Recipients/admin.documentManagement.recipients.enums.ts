@@ -44,7 +44,7 @@
         SecurityIssue = "SecurityIssue",
         SeedCapitalIssue = "SeedCapitalIssue",
         StockOption = "StockOption",
-        Transaction = "Transaction"
+        RsEvent = "RsEvent"
     }
 
     const enum RecipientDynamicType {
