@@ -1121,6 +1121,7 @@ namespace EM.Entities
             // securities
             #region securities
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_AUTH_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_MARKET_PRICE_Configuration());

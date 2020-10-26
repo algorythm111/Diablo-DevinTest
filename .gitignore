@@ -312,6 +312,7 @@ serilog.local.json
 
 # Settings - Securities 
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
@@ -324,3 +325,4 @@ serilog.local.json
 # Login - Account Settings
 /EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.profileCtrl.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js
+

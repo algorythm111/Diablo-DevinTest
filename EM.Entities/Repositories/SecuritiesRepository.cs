@@ -413,7 +413,7 @@ namespace EM.Entities.Repositories
             return period;
         }
 
-        private void GetSchedules(Security security)
+        private void GetSecuritySchedules(Security security)
         {
             var schedules = context.BS__EMS_SECURITIES
                 .Single(x => x.SECURITYID == security.Id)
@@ -426,9 +426,17 @@ namespace EM.Entities.Repositories
                     Value = x.VALUE
                 }).ToList();
 
-            security.LiquidationRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Liquidation).ToList();
-            security.RedemptionRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Redemption).ToList();
-            security.DividendRightsSchedule = schedules.Where(x => x.ScheduleType == SecurtiyScheduleType.Dividend).ToList();
+            security.LiquidationRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Liquidation);
+            security.RedemptionRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Redemption);
+            security.DividendRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Dividend);
+        }
+
+        private IList<SecuritySchedule> GetSecuritySchedule(IList<SecuritySchedule> schedules, SecurtiyScheduleType securtiyScheduleType)
+        {
+            return schedules
+                .Where(x => x.ScheduleType == securtiyScheduleType)
+                .OrderBy(x => x.StartDate)
+                .ToList();
         }
 
         public List<StockSplit> GetStockSplits(int securityId)
@@ -917,7 +925,7 @@ namespace EM.Entities.Repositories
                     security.BlackoutPeriods = GetBlackoutPeriods(securityId.Value);
                     security.StockSplits = GetStockSplits(securityId.Value);
 
-                    GetSchedules(security);
+                    GetSecuritySchedules(security);
                 }
 
                 securities.Add(security);
