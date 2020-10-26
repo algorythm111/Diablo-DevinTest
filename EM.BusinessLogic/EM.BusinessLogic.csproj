@@ -802,8 +802,12 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Securities\Enums\DividendPayout.cs" />
+    <Compile Include="Securities\Enums\SecurtiyRightsScheduleType.cs" />
+    <Compile Include="Securities\SecurityRightsSchedule.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />

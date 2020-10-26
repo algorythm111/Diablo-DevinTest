@@ -420,6 +420,7 @@ namespace EM.Entities
         // securities
         #region Securities
         public DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        public DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
         public DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
         public DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
         public DbSet<BS__EMS_SECURITY_MARKET_PRICE> BS__EMS_SECURITY_MARKET_PRICES { get; set; }

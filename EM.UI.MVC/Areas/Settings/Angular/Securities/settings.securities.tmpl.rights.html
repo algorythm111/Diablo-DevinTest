@@ -15,8 +15,7 @@
                                 <date-picker-input id="closedDate"
                                                    input-name="closedDate"
                                                    is-required="false"
-                                                   date-model="ctrl.securitySvc.securityDetail.closedDate">
-                                </date-picker-input>
+                                                   date-model="ctrl.securitySvc.securityDetail.closedDate" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -165,7 +164,7 @@
                                        min="0"
                                        max="100"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
-                                       date-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" />
+                                       ng-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -175,7 +174,7 @@
                                 </label>
                                 <date-picker-input id="liquidationPrefBeginDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
-                                                   ng-model="ctrl.securitySvc.securityDetail.liquidationPrefBeginDate" />
+                                                   date-model="ctrl.securitySvc.securityDetail.liquidationPrefBeginDate" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -186,7 +185,7 @@
                                 <date-picker-input type="number"
                                                    id="liquidationPrefExpirationDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
-                                                   ng-model="ctrl.securitySvc.securityDetail.liquidationPrefExpirationDate" />
+                                                   date-model="ctrl.securitySvc.securityDetail.liquidationPrefExpirationDate" />
                             </div>
                         </div>
                     </div>
@@ -202,7 +201,7 @@
                                        is-required="false"
                                        type="number"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
-                                       date-model="ctrl.securitySvc.securityDetail.liquidationPrefPricePerShare" />
+                                       ng-model="ctrl.securitySvc.securityDetail.liquidationPrefPricePerShare" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -237,8 +236,7 @@
                                         <date-picker-input input-name="seriesCloseDate"
                                                            element-modifier="inputValModifier"
                                                            is-required="true"
-                                                           date-model="ctrl.liquidationRightsSchedule.startDate">
-                                        </date-picker-input>
+                                                           date-model="ctrl.liquidationRightsSchedule.startDate" />
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
@@ -249,8 +247,7 @@
                                         <date-picker-input input-name="seriesCloseDate"
                                                            is-required="false"
                                                            element-modifier="inputValModifier"
-                                                           date-model="ctrl.liquidationRightsSchedule.expirationDate">
-                                        </date-picker-input>
+                                                           date-model="ctrl.liquidationRightsSchedule.expirationDate" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
@@ -542,8 +539,8 @@
                                        class="form-control input-sm"
                                        input-name="currentDividendRate"
                                        is-required="false"
-                                       ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                       date-model="ctrl.securitySvc.securityDetail.currentDividendRate" />
+                                       ng-1disabled1="!ctrl.securitySvc.securityDetail.dividendRights"
+                                       ng-model="ctrl.securitySvc.securityDetail.currentDividendRate" disabled/>
                             </div>
                         </div>
                     </div>
@@ -562,14 +559,14 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="form-label" for="accuralDays">
+                                <label class="form-label" for="dividendAccuralDays">
                                     ACCURAL DAYS
                                 </label>
-                                <select id="accuralDays"
+                                <select id="dividendAccuralDays"
                                         class="form-control input-sm"
                                         ng-options="type.value as type.value for type in ctrl.availableAccuralDaysOptions"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.accuralDays" />
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendAccuralDays" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -612,20 +609,6 @@
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="form-label">
-                                    DIVIDEND RATE VARIES OVER TIME
-                                </label>
-                                <select id="dividendRateVariesoverTime"
-                                        class="form-control input-sm"
-                                        ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendCompounding"
-                                        is-required="false"
-                                        ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
-                                        ng-model="ctrl.securitySvc.securityDetail.dividendRateVariesOverTime" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
                                 <label class="form-label" for="dividendPaidUponLiquidation">
                                     PAID UPON LIQUIDATION
                                 </label>
@@ -652,8 +635,6 @@
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion" />
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="form-label" for="dividendPaidUponRedemption">
@@ -666,6 +647,22 @@
                                         is-required="false"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponRedemption" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    DIVIDEND RATE VARIES OVER TIME
+                                </label>
+                                <select id="dividendRateVariesoverTime"
+                                        class="form-control input-sm"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        input-name="dividendCompounding"
+                                        is-required="false"
+                                        ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
+                                        ng-model="ctrl.securitySvc.securityDetail.dividendRateVariesOverTime" />
                             </div>
                         </div>
                     </div>

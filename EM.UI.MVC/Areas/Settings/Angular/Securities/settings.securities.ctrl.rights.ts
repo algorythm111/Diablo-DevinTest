@@ -31,8 +31,8 @@
         ];
 
         public availableAccuralDaysOptions = [
-            { value: 360 },
-            { value: 365 },
+            { value: AccrualDaysType.ThreeSixty },
+            { value: AccrualDaysType.ThreeSixtyFive },
         ];
 
         public safeForReadOnly: boolean;
@@ -94,56 +94,79 @@
             this.securitySvc.validationContext.activeForm = "Rights";
             this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
 
-            this.initNewSchedule(SecurtiyRightsScheduleType.Liquidation);
-            this.initNewSchedule(SecurtiyRightsScheduleType.Dividend);
-            this.initNewSchedule(SecurtiyRightsScheduleType.Redemption);
+            this.initSchedule(SecurtiyRightsScheduleType.Liquidation);
+            this.initSchedule(SecurtiyRightsScheduleType.Dividend);
+            this.initSchedule(SecurtiyRightsScheduleType.Redemption);
         }
 
         public onParticipationChange(): void {
-            if (!this.securitySvc.securityDetail.participation) {
-                this.securitySvc.securityDetail.participationCap = false;
+            var security = this.securitySvc.securityDetail as ISecurity;
+
+            if (!security.participation) {
+                security.participationCap = undefined;
+            } else if (security.participationCap === undefined) {
+                security.participationCap = false;
             }
 
-            if (!this.securitySvc.securityDetail.participationCap) {
-                this.securitySvc.securityDetail.participationCapBasis = null;
+            if (!security.participationCap) {
+                security.participationCapBasis = undefined;
+                security.participationCapMultiple = undefined;
             } else {
-                this.securitySvc.securityDetail.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
+                security.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
             }
         }
 
         public onLiquidationPreferenceChange(): void {
-            if (!this.securitySvc.securityDetail.liquidationPreference) {
-                this.securitySvc.securityDetail.liquidationPrefMultiple = null;
-                this.securitySvc.securityDetail.liquidationPrefBeginDate = null;
-                this.securitySvc.securityDetail.liquidationPrefExpirationDate = null;
-                this.securitySvc.securityDetail.liquidationPrefPricePerShare = null;
-                this.securitySvc.securityDetail.liquidationPrefVariesOverTime = false;
+            var security = this.securitySvc.securityDetail as ISecurity;
+
+            if (!security.liquidationPreference) {
+                security.liquidationPrefMultiple = undefined;
+                security.liquidationPrefBeginDate = undefined;
+                security.liquidationPrefExpirationDate = undefined;
+                security.liquidationPrefPricePerShare = undefined;
+                security.liquidationPrefVariesOverTime = undefined;
+            } else {
+                security.liquidationPrefVariesOverTime = false;
             }
         }
 
         public onRedemptionRightsChange(): void {
-            if (!this.securitySvc.securityDetail.redemptionRights) {
-                this.securitySvc.securityDetail.redemptionMultiple = null;
-                this.securitySvc.securityDetail.redemptionBeginDate = null;
-                this.securitySvc.securityDetail.redemptionExpirationDate = null;
-                this.securitySvc.securityDetail.redemptionVariesOverTime = false;
+            var security = this.securitySvc.securityDetail as ISecurity;
+
+            if (!security.redemptionRights) {
+                security.redemptionMultiple = undefined;
+                security.redemptionBeginDate = undefined;
+                security.redemptionExpirationDate = undefined;
+                security.redemptionVariesOverTime = undefined;
+            } else {
+                security.redemptionVariesOverTime = false;
             }
         }
 
         public onDividendRightsChange(): void {
+            var security = this.securitySvc.securityDetail as ISecurity;
+
             if (!this.securitySvc.securityDetail.dividendRights) {
-                this.securitySvc.securityDetail.dividendPayout = null;
-                this.securitySvc.securityDetail.dividendCompounding = null;
-                this.securitySvc.securityDetail.currentDividendRate = null;
-                this.securitySvc.securityDetail.dividendsAccrualFrequency = null;
-                this.securitySvc.securityDetail.accuralDays = null;
-                this.securitySvc.securityDetail.dividendStartDate = null;
-                this.securitySvc.securityDetail.dividendExpirationDate = null;
-                this.securitySvc.securityDetail.dividendsPaidIn = null;
-                this.securitySvc.securityDetail.dividendRateVariesOverTime = false;
-                this.securitySvc.securityDetail.dividendPaidUponLiquidation = null;
-                this.securitySvc.securityDetail.dividendPaidUponConversion = null;
-                this.securitySvc.securityDetail.dividendPaidUponRedemption = null;
+                security.dividendPayout = undefined;
+                security.dividendCompounding = undefined;
+                // security.currentDividendRate = undefined;
+                security.dividendsAccrualFrequency = undefined;
+                security.dividendAccuralDays = undefined;
+                security.dividendStartDate = undefined;
+                security.dividendExpirationDate = undefined;
+                security.dividendsPaidIn = undefined;
+                security.dividendPaidUponLiquidation = undefined;
+                security.dividendPaidUponConversion = undefined;
+                security.dividendPaidUponRedemption = undefined;
+                security.dividendRateVariesOverTime = undefined;
+            } else {
+                security.dividendPayout = DividendPayout.InterestAccrues;
+                security.dividendCompounding = false;
+                security.dividendsAccrualFrequency = DividendsAccrualFrequencyType.Annually;
+                security.dividendPaidUponRedemption = false;
+                security.dividendPaidUponLiquidation = false;
+                security.dividendPaidUponConversion = false;
+                security.dividendRateVariesOverTime = false;
             }
         }
 
@@ -178,20 +201,20 @@
             else {
                 this.uiAlertsService.clearAlerts();
 
-                var list = this.getSecurtiyRightsSchedule(schedule.scheduleType);
+                var list = this.getSchedule(schedule.scheduleType);
                 list.push({ ...schedule });
-                this.initNewSchedule(schedule.scheduleType);
+                this.initSchedule(schedule.scheduleType);
                 form.$setPristine();
             }
         }
 
         private deleteSchedule(scheduleType: SecurtiyRightsScheduleType, index: number): void {
             const message = 'Delete the selected schedule?';
-            var list = this.getSecurtiyRightsSchedule(scheduleType);
+            var list = this.getSchedule(scheduleType);
             this.deleteService.spliceConfirmAndDelete(message, 'sm', list, index, 1);
         }
 
-        private getSecurtiyRightsSchedule(scheduleType: SecurtiyRightsScheduleType): ISecurtiyRightsSchedule[] {
+        private getSchedule(scheduleType: SecurtiyRightsScheduleType): ISecurtiyRightsSchedule[] {
             var security = this.securitySvc.securityDetail as ISecurity;
 
             switch (scheduleType) {
@@ -210,7 +233,7 @@
             }
         }
 
-        private initNewSchedule(scheduleType: SecurtiyRightsScheduleType): void {
+        private initSchedule(scheduleType: SecurtiyRightsScheduleType): void {
             switch (scheduleType) {
                 case SecurtiyRightsScheduleType.Liquidation:
                     this.liquidationRightsSchedule = { scheduleType: scheduleType } as ISecurtiyRightsSchedule;

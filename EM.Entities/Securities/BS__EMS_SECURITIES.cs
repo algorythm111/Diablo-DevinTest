@@ -36,6 +36,7 @@ namespace EM.Entities.Securities
             ESPP_PLAN = new HashSet<ESPP_PLAN>();
             ESPP_VOLATILITY_RATE = new HashSet<ESPP_VOLATILITY_RATE>();
             EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
+            BS__EMS_SECURITY_SCHEDULE = new HashSet<BS__EMS_SECURITY_SCHEDULE>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -112,13 +113,13 @@ namespace EM.Entities.Securities
 
         public decimal SENIORITY { get; set; }
 
-        public decimal LIQUIDATIONPREFMULTIPLIER { get; set; }
+        public decimal? LIQUIDATIONPREFMULTIPLIER { get; set; }
 
         [Required]
         [StringLength(1)]
         public string PARTICIPATION { get; set; }
 
-        public decimal PARTICIPATIONCAPMULTIPLE { get; set; }
+        public decimal? PARTICIPATIONCAPMULTIPLE { get; set; }
 
         public DateTime? CLOSEDDATE { get; set; }
 
@@ -150,9 +151,68 @@ namespace EM.Entities.Securities
 
         [StringLength(1)]
         public string PARTICIPATIONCAP { get; set; } // Y = "Yes" or N = "No", default No
-        
+
+        /// <summary>
+        /// </summary>
+        /// <remarks>F = Fixed Price Per Share (default), P = Percentage of Original Price</remarks>
         [StringLength(1)]
-        public string PARTICIPATIONCAPBASIS { get; set; } // F = "Fixed Price Per Share" or P = "Percentage of Original Price'
+        public string PARTICIPATIONCAPBASIS { get; set; }
+
+        [StringLength(1)]
+        public string LIQUIDATIONPREFERENCE { get; set; } // Y = Yes, N = No
+
+        //public decimal LiquidationPrefMultiple { get; set; }
+
+        public DateTime? LIQUIDATIONPREFBEGINDATE { get; set; }
+
+        public DateTime? LIQUIDATIONPREFEXPIRATIONDATE { get; set; }
+
+        public decimal? LIQUIDATIONPREFPRICEPERSHARE { get; set; }
+
+        [StringLength(1)]
+        public string LIQUIDATIONPREFVARIESOVERTIME { get; set; } // Y = Yes, N = No
+
+        [StringLength(1)]
+        public string REDEMPTIONRIGHTS { get; set; } // Y = Yes, N = No
+
+        public decimal? REDEMPTIONMULTIPLE { get; set; }
+
+        public DateTime? REDEMPTIONBEGINDATE { get; set; }
+
+        public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string REDEMPTIONVARIESOVERTIME { get; set; } // Y = Yes, N = No
+
+
+        [StringLength(1)]
+        public string DIVIDENDRIGHTS { get; set; } // Y = Yes, N = No
+
+        public string DIVIDENDPAYOUT { get; set; }
+
+        public string DIVIDENDACCURALDAYS { get; set; }
+
+        public DateTime? DIVIDENDSTARTDATE { get; set; }
+
+        public DateTime? DIVIDENDEXPIRATIONDATE { get; set; }
+
+        [StringLength(1)]
+        public string DIVIDENDSPAIDIN { get; set; } // enum
+
+        [StringLength(1)]
+        public string DIVIDENDRATEVARIESOVERTIME { get; set; } // Y = Yes, N = No, NULL = Unspecified
+
+        [StringLength(1)]
+        public string DIVIDENDPAIDUPONLIQUIDATION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+
+        [StringLength(1)]
+        public string DIVIDENDPAIDUPONCONVERSION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+
+        [StringLength(1)]
+        public string DIVIDENDPAIDUPONREDEMPTION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+
+
+        public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
 
         public virtual ICollection<BS__EMS_BLACKOUT_PERIOD> BS__EMS_BLACKOUT_PERIOD { get; set; }
 

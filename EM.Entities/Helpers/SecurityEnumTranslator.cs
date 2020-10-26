@@ -191,5 +191,71 @@ namespace EM.Entities.Helpers
                 default: throw new ArgumentException("Cannot translate ParticipationCapBasis");
             }
         }
+
+        public SecurtiyRightsScheduleType TranslateSecurityScheduleType(string securtiyRightsScheduleTypeCode)
+        {
+            switch (securtiyRightsScheduleTypeCode)
+            {
+                case "L": return SecurtiyRightsScheduleType.Liquidation;
+                case "R": return SecurtiyRightsScheduleType.Redemption;
+                case "D": return SecurtiyRightsScheduleType.Dividend;
+                default: throw new ArgumentException("Cannot translate " + securtiyRightsScheduleTypeCode + " to a SecurtiyRightsScheduleType enum");
+            }
+        }
+
+        public string TranslateSecurityScheduleType(SecurtiyRightsScheduleType securtiyRightsScheduleType)
+        {
+            switch (securtiyRightsScheduleType)
+            {
+                case SecurtiyRightsScheduleType.Liquidation: return "L";
+                case SecurtiyRightsScheduleType.Redemption: return "R";
+                case SecurtiyRightsScheduleType.Dividend: return "D";
+                default: throw new ArgumentException("Cannot translate SecurtiyRightsScheduleType");
+            }
+        }
+
+        public DividendPayout? TranslateDividendPayout(string dividendPayoutCode)
+        {
+            switch (dividendPayoutCode)
+            {
+                case null: return null;
+                case "A": return DividendPayout.InterestAccrues;
+                case "P": return DividendPayout.InterestPaid;
+                default: throw new ArgumentException("Cannot translate " + dividendPayoutCode + " to a DividendPayout enum");
+            }
+        }
+
+        public string TranslateDividendPayout(DividendPayout? dividendPayout)
+        {
+            switch (dividendPayout)
+            {
+                case null: return null;
+                case DividendPayout.InterestAccrues: return "A";
+                case DividendPayout.InterestPaid: return "P";
+                default: throw new ArgumentException("Cannot translate DividendPayout");
+            }
+        }
+
+        public DividendsPaidIn? TranslateDividendsPaidIn(string dividendsPaidInCode)
+        {
+            switch (dividendsPaidInCode)
+            {
+                case null: return null;
+                case "C": return DividendsPaidIn.Cash;
+                case "S": return DividendsPaidIn.Stock;
+                default: throw new ArgumentException("Cannot translate " + dividendsPaidInCode + " to a DividendsPaidIn enum");
+            }
+        }
+
+        public string TranslateDividendsPaidIn(DividendsPaidIn? dividendsPaidIn)
+        {
+            switch (dividendsPaidIn)
+            {
+                case null: return null;
+                case DividendsPaidIn.Cash: return "C";
+                case DividendsPaidIn.Stock: return "S";
+                default: throw new ArgumentException("Cannot translate DividendsPaidIn");
+            }
+        }
     }
 }

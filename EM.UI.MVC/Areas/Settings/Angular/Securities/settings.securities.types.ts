@@ -18,9 +18,49 @@ declare namespace settings.securities {
         participationCapBasis: ParticipationCapBasis;
         participationCapMultiple: number;
 
+        series: string;
+        isin: string;
+        nextCertificateNumber: number;
+        originalPrice: number
+        certificatePrefix: number
+
+        authorizedShares: [];
+        blackoutPeriods: [];
+        marketPrices: [];
+        stockSplits: [];
+        securityType: SecurityType;
+        stockExchange: any;
+
         liquidationRightsSchedule: ISecurtiyRightsSchedule[];
-        dividendRightsSchedule: ISecurtiyRightsSchedule[];
         redemptionRightsSchedule: ISecurtiyRightsSchedule[];
+        dividendRightsSchedule: ISecurtiyRightsSchedule[];
+
+        liquidationPreference: boolean;
+        liquidationPrefMultiple: number;
+        liquidationPrefBeginDate: Date;
+        liquidationPrefExpirationDate: Date;
+        liquidationPrefPricePerShare: number;
+        liquidationPrefVariesOverTime: boolean;
+
+        redemptionRights: boolean;
+        redemptionMultiple: number;
+        redemptionBeginDate: Date;
+        redemptionExpirationDate: Date;
+        redemptionVariesOverTime: boolean;
+
+        dividendRights: boolean;
+        dividendPayout: DividendPayout;
+        dividendCompounding: any;
+        currentDividendRate: any;
+        dividendsAccrualFrequency: DividendsAccrualFrequencyType;
+        dividendAccuralDays: any;
+        dividendStartDate: Date;
+        dividendExpirationDate: Date;
+        dividendsPaidIn: DividendsPaidIn;
+        dividendRateVariesOverTime: boolean;
+        dividendPaidUponLiquidation: boolean;
+        dividendPaidUponConversion: boolean;
+        dividendPaidUponRedemption: boolean;
     }
 
     export interface ISecurtiyRightsSchedule {
@@ -37,7 +77,7 @@ declare namespace settings.securities {
     }
 
     const enum ParticipationCapBasis {
-        FixedPricePerShare = "Fixed Price Per Share",
+        FixedPricePerShare = "Fixed Price Per Share", // default
         PercentageOfOriginalPrice = "Percentage of Original Price",
     }
 
@@ -66,5 +106,11 @@ declare namespace settings.securities {
         Safe = "SAFE",
         PreferredStockConvertible = "Preferred Stock - Convertible",
         PreferredStockNonConvertible = "Preferred Stock - Nonconvertible",
+    }
+
+    const enum AccrualDaysType {
+        ThreeSixty = "360",
+        ThreeSixtyFive = "365",
+        //Unknown = null,
     }
 }

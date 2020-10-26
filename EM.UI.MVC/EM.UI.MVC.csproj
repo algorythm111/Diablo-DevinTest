@@ -1983,7 +1983,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.termination.html" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.accounting.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.svc.securityGateway.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.svc.securityService.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.svc.securityService.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.deu.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.blackoutperiods.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.splits.html" />

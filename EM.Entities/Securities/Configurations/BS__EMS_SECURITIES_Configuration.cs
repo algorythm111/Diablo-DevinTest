@@ -166,6 +166,11 @@ namespace EM.Entities.Securities.Configurations
                 .IsUnicode(false);
 
             
+                HasMany(e => e.BS__EMS_SECURITY_SCHEDULE)
+                .WithOptional(e => e.BS__EMS_SECURITIES)
+                .HasForeignKey(e => e.SECURITYID)
+                .WillCascadeOnDelete();
+            
                 HasMany(e => e.BS__EMS_BLACKOUT_PERIOD)
                 .WithOptional(e => e.BS__EMS_SECURITIES)
                 .WillCascadeOnDelete();
