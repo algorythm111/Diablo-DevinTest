@@ -1010,6 +1010,10 @@ namespace EM.Entities.Repositories
                 entity.PIUSTOCKDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuStockDistAccountingType);
                 entity.PIUSTOCKDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuStockDistAccountingMethod);
                 entity.PIUINCLUDEREPURCHASEDSHARES = plan.PiuIncludeRepurchaseInReserveSharesCalculations ? "Y" : "N";
+                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
+                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
+                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
+                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1681,7 +1685,11 @@ namespace EM.Entities.Repositories
                     PiuStockDistAccountingType = x.PIUSTOCKDISTACCOUNTINGTYPE,
                     PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD,
                     PiuIncludeRepurchaseInReserveSharesCalculations = x.PIUINCLUDEREPURCHASEDSHARES ?? "N",
-                    UseCalculateVolatilityDynamic = x.USE_CALCVOLATILITYDYNAMIC ?? "N"
+                    UseCalculateVolatilityDynamic = x.USE_CALCVOLATILITYDYNAMIC ?? "N",
+                    CacheExercisePermitted = x.CASHEXERCISEPERMITTED,
+                    VestingOccurs = x.VESTINGOCCURS,
+                    VestingAccelerates = x.VESTINGACCELERATES,
+                    AccelerationPercent = x.ACCELERATIONPERCENT
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -1737,7 +1745,10 @@ namespace EM.Entities.Repositories
                 plan.PiuIncludeRepurchaseInReserveSharesCalculations =
                     entity.PiuIncludeRepurchaseInReserveSharesCalculations.ToBoolean();
                 plan.UseCalculateVolatilityDynamic = entity.UseCalculateVolatilityDynamic.ToBoolean();
-
+                plan.CashExercisePermitted = entity.CacheExercisePermitted.ToBoolean();
+                plan.VestingOccurs = entity.VestingOccurs.ToBoolean();
+                plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
+                plan.AccelerationPercent = entity.AccelerationPercent;
 
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)

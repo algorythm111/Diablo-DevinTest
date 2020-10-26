@@ -167,3 +167,5 @@ interface ValidationService {
     setFormDirty: (form: angular.IFormController) => void;
     setFormPristine: (form: angular.IFormController) => void;
 }
+
+declare var $uibModalInstance;
