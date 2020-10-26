@@ -310,3 +310,4 @@ serilog.local.json
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
