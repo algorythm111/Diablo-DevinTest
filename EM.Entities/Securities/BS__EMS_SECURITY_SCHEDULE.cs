@@ -14,7 +14,6 @@ namespace EM.Entities.Securities
         /// <summary>
         /// </summary>
         /// <remarks>enum: L = Liquidation, D = Dividend, R = Redemption</remarks>
-
         [Key]
         [Column(Order = 1)]
         public string SCHEDULETYPE { get; set; }
