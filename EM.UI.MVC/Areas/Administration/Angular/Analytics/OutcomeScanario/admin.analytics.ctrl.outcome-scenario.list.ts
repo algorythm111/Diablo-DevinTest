@@ -15,9 +15,15 @@
         safeForReadOnly: false
       },
       {
-        displayName: "Modify Scenario",
-        action: () => this.modifyScenario(),
-        disabled: true,
+        displayName: 'New PIU Scenario',
+        action: () => this.newPIUScenario(),
+        hide: () => !this.piuScenarioAvailable,
+        safeForReadOnly: false
+      },
+      {
+        displayName: 'Modify Scenario',
+        disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
+        action: () => this.onModifyScenario(),
         safeForReadOnly: false
       },
       {
@@ -36,7 +42,7 @@
         safeForReadOnly: false
       },
       {
-        displayName: "Delete Selected",
+        displayName: 'Delete Selected',
         action: () => this.deleteSelected(),
         disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
         safeForReadOnly: false
@@ -46,6 +52,7 @@
     columnDefs = [
       { field: 'name', displayName: 'SCENARIO NAME', visible: true },
       { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
+      { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: false },
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
       { field: 'createUser', displayName: 'CREATED BY', visible: true },
       { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
@@ -58,14 +65,15 @@
     //#region Properties: Public
     get onclickFunc() {
       return (scenario: OutcomeScenario) => {
-        this.editScenario(scenario.scenarioId);
+        this.modifyScenario(scenario);
       }
     }
     //#endregion
 
     //#region Properties: Private
-    get modifyScenarioAction() {
-      return this.actionList[1];
+
+    get piuScenarioAvailable() {
+      return this.$localStorage['userProfileLocal'].showPIU;
     }
     //#endregion
 
@@ -98,24 +106,23 @@
     ) {
 
       uiAlertsService.clearAlerts();
-      this.setScopeWatcherForModifyScenario();
     }
 
     //#region Methods: Prublic
     newScenario() {
       window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
-    };
-
-    modifyScenario() {
-      const scenario = this.selectedItems[0];
-      if (scenario) {
-        this.editScenario(scenario.scenarioId);
-      }
     }
 
-    editScenario(scenarioId) {
-      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
-    };
+    newPIUScenario() {
+      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
+    }
+
+    onModifyScenario() {
+      const scenario = this.selectedItems[0];
+      if (scenario) {
+        this.modifyScenario(scenario);
+      }
+    }
 
     modalFullyDiluted() {
       var uibModalInstance = this.openReportModal({
@@ -183,12 +190,6 @@
     //#endregion
 
     //#region Methods: Private
-    private setScopeWatcherForModifyScenario() {
-      this.$scope.$watch(
-        () => this.selectedItems,
-        () => this.modifyScenarioAction.disabled = this.selectedItems.length !== 1
-      )
-    }
     private openReportModal(resolve: any) {
       return this.$uibModal.open({
         templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
@@ -199,6 +200,27 @@
         size: 'sm',
         resolve: { ...resolve }
       })
+    }
+
+    private modifyScenario(scenario: OutcomeScenario) {
+      if (scenario) {
+        switch (scenario.scenarioType) {
+          case OutcomeScenarioType.PIU:
+            this.editPIUScenario(scenario.scenarioId);
+            break;
+          case OutcomeScenarioType.Standard:
+          default:
+            this.editScenario(scenario.scenarioId);
+        }
+      }
+    }
+
+    private editScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+    }
+
+    private editPIUScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
     }
     //#endregion
   }

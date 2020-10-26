@@ -34,14 +34,15 @@
           <fieldset ng-disabled="!ctrl.safeForReadOnly">
             <div class="card-body">
               <div class="row">
-                <div class="col-sm-4">
+
+                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}">
                   <div class="form-group">
                     <label class="form-label" for="scenarioName">SCENARIO NAME</label>
                     <input type="text" ng-model="ctrl.outcomeScenario.name" class="form-control input-sm" id="scenarioName"
                       element-modifier="inputValModifier" maxlength="55" ng-maxlength="55" required ng-required="true" />
                   </div>
                 </div>
-                <div class="col-sm-4">
+                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}">
                   <div class="form-group">
                     <label class="form-label" for="exitDate">EXIT DATE</label>
                     <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.outcomeScenario.exitDate"
@@ -49,7 +50,7 @@
                     </date-picker-input>
                   </div>
                 </div>
-                <div class="col-sm-4">
+                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}">
                   <div class="form-group">
                     <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
                     <input type="text"
@@ -64,6 +65,15 @@
                       element-modifier="inputValModifier" />
                   </div>
                 </div>
+                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}"" ng-if="ctrl.isPIU">
+                  <div class="form-group">
+                    <label class="form-label" for="enterpriseValue">INVESTOR BUY-IN VALUE</label>
+                    <input type="text" ng-model="ctrl.outcomeScenario.investorBuyInValue" ng-disabled="!ctrl.outcomeScenario.name"
+                      class="form-control input-sm" id="investorBuyInValue" min="0" ng-min="0" ui-number-mask ng-required="ctrl.isPIU"
+                      element-modifier="inputValModifier" />
+                  </div>
+                </div>
+                
               </div>
             </div>
           </fieldset>
