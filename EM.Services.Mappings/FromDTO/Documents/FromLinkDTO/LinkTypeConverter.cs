@@ -44,6 +44,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
                     return Mapper.Map<SecurityIssueLink>(source);
                 case RecipientLinkType.SeedCapitalIssue:
                     return Mapper.Map<SeedCapitalIssueLink>(source);
+                case RecipientLinkType.RsEvent:
+                    return Mapper.Map<RsEventLink>(source);
                 default:
                     throw new NotImplementedException();
             }

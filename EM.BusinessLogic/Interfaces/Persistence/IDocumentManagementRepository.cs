@@ -157,6 +157,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Expression<Func<CompanyContactRecipientQuery, T>> companyContactEquityHolder,
                     Expression<Func<CompanyContactRecipientQuery, T>> ciSelector,
                     Func<IQueryable<T>, IQueryable<T>> filterAndSort);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
         PackageRelease CreateRelease(int companyId);
         Envelope CreateEnvelope(int packageId, Envelope envelope, int userId);
         EnvelopeDocument CreateEnvelopeDocument(int companyId, int userId, int envelopeId, EnvelopeDocument envelopeDocument, Document documentData);

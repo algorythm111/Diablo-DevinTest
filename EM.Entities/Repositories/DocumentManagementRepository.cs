@@ -180,6 +180,21 @@ namespace EM.Entities.Repositories
             return link.Id.Value;
         }
 
+        public decimal AddNewLink(RsEventLink link, decimal recipientId, decimal userId)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            link.Id = context.GetSequence("seq_document_pkg_rcpt_link").GetNextVal();
+            context.DOCUMENT_PKG_RCPT_LINKS.Add(new DocumentPackageRecipientLinkRsAward()
+            {
+                DOCUMENTPACKAGERECIPIENTID = recipientId,
+                DOCUMENTPKGRCPTLINKID = link.Id.Value,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = userId,
+                RSAWARDID = link.RsTaxableEventId
+            });
+            return link.Id.Value;
+        }
+
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             if (link == null) throw new ArgumentNullException(nameof(link));
@@ -2635,7 +2650,7 @@ namespace EM.Entities.Repositories
                 .Join(
                     context.NOTIFICATION_QUEUE
                         .Where(x => x.NotificationQueueType == NotificationQueueType.DocumentEnvelopeRecipientId
-                            && (x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codeExternal 
+                            && (x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codeExternal
                             || x.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TYPE.TYPECODE == codePortal)),
                     r => r.DOCUMENTENVELOPERECIPIENTID,
                     q => q.ENTITYID,

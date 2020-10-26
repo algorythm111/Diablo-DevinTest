@@ -452,6 +452,7 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkRsEvent_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSeedCapitalIssue_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSecurityIssue_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSecurity_Configuration.cs" />
@@ -477,6 +478,7 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
     <Compile Include="Documents\DocumentPackageCertificateRepresentation.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkRsEvent.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />

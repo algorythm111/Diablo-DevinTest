@@ -191,6 +191,11 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
+        public decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(rsEventLink, recipientId, userId);
+        }
+
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);

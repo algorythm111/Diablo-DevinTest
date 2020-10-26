@@ -996,6 +996,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToGrantPackageCodeLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPlanLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsAwardLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsEventLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityIssueLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSeedCapitalIssueLinkProfile());

@@ -192,6 +192,7 @@
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToCompanyContactLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToDistributionGroupLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToEquityHolderLinkProfile.cs" />
+    <Compile Include="FromDTO\Documents\FromLinkDTO\ToRsEventLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToGrantPackageCodeLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToExerciseLinkProfile.cs" />
     <Compile Include="FromDTO\Documents\FromLinkDTO\ToSecurityIssueLinkProfile.cs" />

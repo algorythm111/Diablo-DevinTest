@@ -101,5 +101,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
     }
 }

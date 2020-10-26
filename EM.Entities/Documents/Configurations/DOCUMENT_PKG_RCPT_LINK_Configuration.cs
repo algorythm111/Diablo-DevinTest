@@ -52,6 +52,11 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
                 x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.RsAward).HasColumnType("int");
             });
+            Map<DocumentPackageRecipientLinkRsEvent>(x =>
+            {
+                x.ToTable("DOCUMENT_PKG_RCPT_LINK");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.RsEvent).HasColumnType("int");
+            });
             Map<DocumentPackageRecipientLinkSecurity>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
