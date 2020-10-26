@@ -5,16 +5,16 @@ using EM.DTO.Securities;
 namespace EM.Services.Mappings.ToDTO.Securities
 {
     /// <summary>
-    /// <see cref="SecurityRightsSchedule"/> to <see cref="SecurityRightsScheduleDTO"/>
+    /// <see cref="SecuritySchedule"/> to <see cref="SecurityScheduleDTO"/>
     /// </summary>
-    public class ToSecurityRightsScheduleDTOProfile : Profile
+    public class ToSecurityScheduleDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<SecurityRightsSchedule, SecurityRightsScheduleDTO>();
+            Mapper.CreateMap<SecuritySchedule, SecurityScheduleDTO>();
         }
     }
 }

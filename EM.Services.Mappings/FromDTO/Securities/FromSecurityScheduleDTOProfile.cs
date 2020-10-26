@@ -6,16 +6,16 @@ using EM.Utilities.Extensions;
 namespace EM.Services.Mappings.FromDTO.Securities
 {
     /// <summary>
-    /// <see cref="SecurityRightsScheduleDTO"/> to <see cref="SecurityRightsSchedule"/>
+    /// <see cref="SecurityScheduleDTO"/> to <see cref="SecuritySchedule"/>
     /// </summary>
-    public class FromSecurityRightsScheduleDTOProfile : Profile
+    public class FromSecurityScheduleDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<SecurityRightsScheduleDTO, SecurityRightsSchedule>()
+            Mapper.CreateMap<SecurityScheduleDTO, SecuritySchedule>()
                 .IgnoreAllNonExisting();
         }
     }

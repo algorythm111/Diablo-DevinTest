@@ -418,7 +418,7 @@ namespace EM.Entities.Repositories
             var schedules = context.BS__EMS_SECURITIES
                 .Single(x => x.SECURITYID == security.Id)
                 .BS__EMS_SECURITY_SCHEDULE
-                .Select(x => new SecurityRightsSchedule()
+                .Select(x => new SecuritySchedule()
                 {
                     ExpirationDate = x.EXPIRATIONDATE,
                     ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),

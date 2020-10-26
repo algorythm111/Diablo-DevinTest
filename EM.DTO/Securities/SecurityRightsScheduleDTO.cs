@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Securities
 {
-    public class SecurityRightsScheduleDTO
+    public class SecurityScheduleDTO
     {
         public string ScheduleType { get; set; }  // enum
         public DateTime StartDate { get; set; }

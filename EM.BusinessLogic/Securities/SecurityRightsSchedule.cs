@@ -3,7 +3,7 @@ using System;
 
 namespace EM.BusinessLogic.Securities
 {
-    public class SecurityRightsSchedule
+    public class SecuritySchedule
     {
         public SecurtiyRightsScheduleType ScheduleType { get; set; }
         public DateTime StartDate { get; set; }

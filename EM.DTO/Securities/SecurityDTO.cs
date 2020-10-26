@@ -69,9 +69,9 @@ namespace EM.DTO.Securities
         public bool ParticipationCap { get; set; }
         public string ParticipationCapBasis { get; set; } // enum
 
-        public IList<SecurityRightsScheduleDTO> LiquidationRightsSchedule { get; set; } = new List<SecurityRightsScheduleDTO>();
-        public IList<SecurityRightsScheduleDTO> RedemptionRightsSchedule { get; set; } = new List<SecurityRightsScheduleDTO>();
-        public IList<SecurityRightsScheduleDTO> DividendRightsSchedule { get; set; } = new List<SecurityRightsScheduleDTO>();
+        public IList<SecurityScheduleDTO> LiquidationRightsSchedule { get; set; } = new List<SecurityScheduleDTO>();
+        public IList<SecurityScheduleDTO> RedemptionRightsSchedule { get; set; } = new List<SecurityScheduleDTO>();
+        public IList<SecurityScheduleDTO> DividendRightsSchedule { get; set; } = new List<SecurityScheduleDTO>();
 
         public bool LiquidationPreference { get; set; }
         public decimal? LiquidationPrefMultiple { get; set; }
