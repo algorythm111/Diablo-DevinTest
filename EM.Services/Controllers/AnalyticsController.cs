@@ -151,26 +151,25 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete the Outcome Scenarios
         /// </summary>
-        /// <param name="scenarioIds">Outcome Scenario Ids</param>
+        /// <param name="id">Outcome Scenario Ids</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
-        public HttpResponseMessage DeleteOutcomeScenarios(string scenarioIds)
+        public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
             try
             {
-                var scenarioDecimalIds = scenarioIds.Split(',').Select(scenarioId => Convert.ToDecimal(scenarioId)).ToArray();
-                var result = analyticsRepository.DeleteOutcomeScenarios(scenarioDecimalIds, CompanyId, UserId);
+                var result = analyticsRepository.DeleteOutcomeScenarios(id, CompanyId, UserId);
                 return Request.CreateResponse(HttpStatusCode.OK, result);
             }
             catch (Exception ex)
             {
                 log.Error("Error while deleting a Outcome Scenarios", ex);
                 var errResult = new SaveResult();
-                errResult.Errors.Add("Error updating Outcome Scenarios.");
+                errResult.Errors.Add("Error deleting Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
@@ -261,7 +260,7 @@ namespace EM.Services.Controllers
 
         #endregion
 
-        #region Cerve-Outs Allocation
+        #region Carve-Outs Allocation
 
         /// <summary>
         /// Get flag if User has any Carve-Out
@@ -399,6 +398,23 @@ namespace EM.Services.Controllers
             }
         }
 
+        #endregion
+
+        #region Waterfall Analysis
+        /// <summary>
+        /// Get dropdown options for Run Waterfall Analysis
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("waterfallanalysisoptions")]
+        [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
+        public HttpResponseMessage GetWaterfallAnalysisOptions()
+        {
+            var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);
+            var dtos = Mapper.Map<WaterfallAnalysisOptionsDTO>(waterfallAnalysisOptions);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
         #endregion
     }
 }

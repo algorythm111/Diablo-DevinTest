@@ -51,9 +51,18 @@ namespace admin.analytics {
             return resource.update(outcomeScenario).$promise;
         }
 
-        deleteOutcomeScenario(scenarioIds: number[]): ng.IPromise<util.interfaces.ISaveResult> {
-            const resource = this.gatewaySvc.createResource(`/EM/api/analytics/outcomeScenario?scenarioIds=${scenarioIds.join(',')}`);
-            return resource.delete().$promise;
+        deleteOutcomeScenario(ids: number[]): ng.IPromise<util.interfaces.ISaveResult> {
+            const deferredValue = this.$q.defer<ISaveResult>();
+            const prom = this.gatewaySvc.createDeleteWithBody(`/EM/api/analytics/outcomeScenario`, ids);
+            prom.then(res => deferredValue.resolve(res))
+              .catch(error => {
+                  console.error(error);
+                  deferredValue.resolve({
+                      successful: false,
+                      errors: [error]
+                  } as ISaveResult);
+              });
+            return deferredValue.promise;
         }
         // #endregion
 
@@ -104,8 +113,7 @@ namespace admin.analytics {
         deleteCarveOutAllocation(ids: number[]): ng.IPromise<util.interfaces.ISaveResult> {
             const deferredValue = this.$q.defer<ISaveResult>();
             const prom = this.gatewaySvc.createDeleteWithBody(`/EM/api/analytics/carveoutallocations`, ids);
-            prom
-            .then(res => deferredValue.resolve(res))
+            prom.then(res => deferredValue.resolve(res))
             .catch(error => {
                 console.error(error);
                 deferredValue.resolve({
@@ -116,6 +124,13 @@ namespace admin.analytics {
             return deferredValue.promise;
         }
         // #endregion
+
+        //#region Waterfall Analysis
+        getWaterfallAnalysisOptions(): ng.IPromise<{ data: WaterfallanalysOptions }> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/waterfallanalysisoptions');
+            return resource.query().$promise;
+        }
+        //#endregion
     }
     (function () {
         angular.module('admin.analytics')

@@ -196,6 +196,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.transactionsService.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.equitytransactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.newtransaction.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longshares.js
 
 # Participant files converted to TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.route.js
@@ -286,6 +287,11 @@ EM.Services/EM.Services.XML
 # Util area
 /EM.UI.MVC/Scripts/Angular/modules/util/util.quickViewFileSvc.js
 
+
+# Multiselect area
+/EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
+
+
 # Global ignores
 /EM.UI.MVC/Areas/Globals/*.js
 
@@ -310,4 +316,10 @@ serilog.local.json
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
+
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
+
+# Login - Account Settings
+/EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.profileCtrl.js
+/EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js

@@ -14,6 +14,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using EM.Utilities.Extensions;
 
 namespace EM.Entities.Repositories
 {
@@ -570,6 +571,51 @@ namespace EM.Entities.Repositories
             maxPercentAllocated = alocationAvailable > 0 ? alocationAvailable : 0;
 
             return total <= MaxAllowedCarvOutAllocations;
+        }
+        #endregion
+
+         #region Waterfall Analysis
+
+        public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
+        {
+            var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
+            var securities = new List<KeyValuePair<int, string>>();
+            var securityEntities = context.BS__EMS_SECURITIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                securityID = x.SECURITYID,
+                name = x.SECURITYNAME
+            });
+            foreach (var security in securityEntities)
+            {
+                securities.Add(new KeyValuePair<int, string>(security.securityID.ToInt(), security.name));
+            }
+            waterfallAnalysisOptions.Securities = securities;
+
+            var participants = new List<KeyValuePair<int, string>>();
+            var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                participantID = x.EQUITYHOLDERID,
+                lastname = x.LASTNAME,
+                firstname = x.FIRSTNAME
+            });
+            foreach (var participant in participantEntities)
+            {
+                participants.Add(new KeyValuePair<int, string>(participant.participantID.ToInt(), participant.lastname + ", " + participant.firstname));
+            }
+            waterfallAnalysisOptions.Participants = participants;
+
+            var outcomeScenarios = new List<KeyValuePair<int, string>>();
+            var outcomeScenarioEntities = context.EMS_OUTCOME_SCENARIOS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                scenarioId = x.SCENARIOID,
+                scenarioDescription = x.SCENARIODESCRIPTION
+            });
+            foreach(var outcomeScenario in outcomeScenarioEntities)
+            {
+                outcomeScenarios.Add(new KeyValuePair<int, string>(outcomeScenario.scenarioId.ToInt(), outcomeScenario.scenarioDescription));
+            }
+            waterfallAnalysisOptions.OutcomeScenarios = outcomeScenarios;
+            return waterfallAnalysisOptions;
         }
         #endregion
     }

@@ -19,21 +19,21 @@
         vm.transactionSvc.isInitialized.initialized = false;
 
         vm.columnDefs = [
-            { field: "id",                      displayName: "LOT ID",               visible: false },
-            { field: "equityholdercode",        displayName: "PARTICIPANT ID",       visible: true },
-            { field: "name",                    displayName: "NAME",                 visible: true },
-            { field: "numberofshares",          displayName: "SHARES HELD",          visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "sharessold",              displayName: "SHARES SOLD",          visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "availableshares",         displayName: "SHARES OUTSTANDING",   visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "costbasis",               displayName: "COST BASIS",           visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
-            { field: "lotdate",                 displayName: "ISSUE DATE",           visible: true, cellClass: 'grid-align-center',       headerCellClass: 'grid-align-center',              cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date' },
-            { field: "status",                  displayName: "STATUS",               visible: true, filter: { type: 'select' } },
-            { field: "sourceevent",             displayName: "SOURCE TYPE",          visible: true, filter: { type: 'select' } },
-            { field: "sourceid",                displayName: "SOURCE ID",            visible: true },
-            { field: "granttype",               displayName: "GRANT TYPE",           visible: true, filter: { type: 'select' } },
-            { field: "taxpaymentmethod",        displayName: "TAX PAYMENT METHOD",   visible: true, filter: { type: 'select' } },
+            { field: "id", displayName: "LOT ID", visible: false },
+            { field: "equityholdercode", displayName: "PARTICIPANT ID", visible: true },
+            { field: "name", displayName: "NAME", visible: true },
+            { field: "numberofshares", displayName: "SHARES HELD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
+            { field: "sharessold", displayName: "SHARES SOLD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
+            { field: "availableshares", displayName: "SHARES OUTSTANDING", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
+            { field: "costbasis", displayName: "COST BASIS", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
+            { field: "lotdate", displayName: "ISSUE DATE", visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date' },
+            { field: "status", displayName: "STATUS", visible: true, filter: { type: 'select' } },
+            { field: "sourceevent", displayName: "SOURCE TYPE", visible: true, filter: { type: 'select' } },
+            { field: "sourceid", displayName: "SOURCE ID", visible: true },
+            { field: "granttype", displayName: "GRANT TYPE", visible: true, filter: { type: 'select' } },
+            { field: "taxpaymentmethod", displayName: "TAX PAYMENT METHOD", visible: true, filter: { type: 'select' } },
             { field: "grantpricepaymentmethod", displayName: "GRANT PAYMENT METHOD", visible: true, filter: { type: 'select' } },
-            { field: "securityname",            displayName: "UNDERLYING SECURITY",  visible: false }
+            { field: "securityname", displayName: "UNDERLYING SECURITY", visible: false }
         ];
 
         vm.deleteSelected = function () {
@@ -79,7 +79,7 @@
                 });
         };
 
-        this.isNewAdvisorRole = function() {
+        this.isNewAdvisorRole = function () {
             return _isNewAdvisorRole;
         };
 
@@ -141,7 +141,7 @@
             vm.callingDataPagerDirFn = directiveFn;
         };
 
-        this.newManualLongShareOrder = function() {
+        this.newManualLongShareOrder = function () {
             $state.go("Transactions.LongShares.NewTransaction");
         };
 
@@ -215,6 +215,11 @@
                         break;
                 }
             });
+
+            var exportIndex1 = _.findLastIndex(vm.actionList, { displayName: "EXPORT SELECTED" });
+            if (exportIndex1 > -1) {
+                  vm.actionList.splice(exportIndex1, 1);
+            }
         });
     }
 })();

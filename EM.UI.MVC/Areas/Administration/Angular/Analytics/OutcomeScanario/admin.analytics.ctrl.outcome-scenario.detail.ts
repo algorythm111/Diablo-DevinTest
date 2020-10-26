@@ -232,7 +232,7 @@
       this.saveScenario()
         .then(result => {
           if (result.successful) {
-            console.debug('EXECUTE not Implemented');
+            this.modalOutcomeScenarios();
           }
         });
     }

@@ -232,6 +232,13 @@ namespace admin.analytics {
                 .finally(() => this.isLoading = false);
         }
         //#endregion
+
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
+        // #endregion
     }
 
     (function () {
