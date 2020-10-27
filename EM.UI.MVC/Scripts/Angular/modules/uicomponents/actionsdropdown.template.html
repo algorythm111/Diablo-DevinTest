@@ -17,7 +17,7 @@
                     <a ng-if="!isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" ng-click="actionObj.action()">
                         {{actionObj.displayName}}
                     </a>
-                    <a ng-if="vm.isDisabled(actionObj) && !isHide(actionObj)" class="pull-left"
+                    <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left"
                        title="{{actionObj.title}}" ng-style="vm.isDisabled(actionObj) ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
                         {{actionObj.displayName}}
                     </a>

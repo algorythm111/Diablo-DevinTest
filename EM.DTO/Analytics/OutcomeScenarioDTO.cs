@@ -7,6 +7,7 @@ namespace EM.DTO.Analytics
     {
         public decimal ScenarioId { get; set; }
         public int ScenarioType { get; set; }
+        public string ScenarioTypeName { get; set; }
         public decimal CompanyId { get; set; }
         public decimal CreateUserId { get; set; }
         public string CreateUser { get; set; }

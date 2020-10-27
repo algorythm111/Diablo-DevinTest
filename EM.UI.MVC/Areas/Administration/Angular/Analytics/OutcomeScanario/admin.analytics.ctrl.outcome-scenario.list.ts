@@ -18,6 +18,7 @@
         displayName: 'New PIU Scenario',
         action: () => this.newPIUScenario(),
         hide: () => !this.piuScenarioAvailable,
+        disabled: () => !this.piuScenarioAvailable,
         safeForReadOnly: false
       },
       {
@@ -57,10 +58,11 @@
     columnDefs = [
       { field: 'name', displayName: 'SCENARIO NAME', visible: true },
       { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
-      { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: false },
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
       { field: 'createUser', displayName: 'CREATED BY', visible: true },
       { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
+      { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: this.piuScenarioAvailable },
+      { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: this.piuScenarioAvailable },
     ];
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
