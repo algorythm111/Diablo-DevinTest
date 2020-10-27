@@ -334,6 +334,18 @@
                             split.processingBeginDate = new Date(split.processingBeginDate);
                         }
                     });
+                    result.data.liquidationRightsSchedule.forEach(function (item) {
+                        item.startDate = new Date(item.startDate);
+                        if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
+                    });
+                    result.data.redemptionRightsSchedule.forEach(function (item) {
+                        item.startDate = new Date(item.startDate);
+                        if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
+                    });
+                    result.data.dividendRightsSchedule.forEach(function (item) {
+                        item.startDate = new Date(item.startDate);
+                        if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
+                    });
                     // convert db YN values to JS true false
                     result.data.dividendsPaidNonConvertible =
                         (result.data.dividendsPaidNonConvertible === "Y") ? true : false;

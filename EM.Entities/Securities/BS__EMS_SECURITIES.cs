@@ -131,7 +131,6 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string DIVIDENDSPAIDNONCONVERTIBLE { get; set; }
 
-        [Required]
         [StringLength(1)]
         public string DIVIDENDCOMPOUNDING { get; set; }
 
