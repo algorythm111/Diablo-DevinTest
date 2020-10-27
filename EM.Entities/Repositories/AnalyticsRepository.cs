@@ -51,23 +51,27 @@ namespace EM.Entities.Repositories
                 .Include(x => x.LASTMODUSER)
                 .Where(x => x.COMPANYID == companyId);
 
-            var result = query.ToList().Select(x => new OutcomeScenario()
-            {
-                CompanyId = x.COMPANYID,
-                CreateDate = x.CREATEDATETIME,
-                CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
-                CreateUserId = x.CREATEDBYUSERID,
-                EnterpriseValue = x.ENTERPRISEVALUE,
-                ExitDate = x.EXITDATE,
-                InvestorBuyInValue = x.INVESTORBUYINVALUE,
-                ModifyDate = x.LASTMODDATETIME,
-                ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
-                ModifyUserId = x.LASTMODUSERID,
-                Name = x.SCENARIONAME,
-                ScenarioId = x.SCENARIOID,
-                ScenarioType =_analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE)
+            var result = query.ToList().Select(x => {
+                var scenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE);
+                return new OutcomeScenario()
+                {
+                    CompanyId = x.COMPANYID,
+                    CreateDate = x.CREATEDATETIME,
+                    CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
+                    CreateUserId = x.CREATEDBYUSERID,
+                    EnterpriseValue = x.ENTERPRISEVALUE,
+                    ExitDate = x.EXITDATE,
+                    InvestorBuyInValue = x.INVESTORBUYINVALUE,
+                    ModifyDate = x.LASTMODDATETIME,
+                    ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
+                    ModifyUserId = x.LASTMODUSERID,
+                    Name = x.SCENARIONAME,
+                    ScenarioId = x.SCENARIOID,
+                    ScenarioType = scenarioType,
+                    ScenarioTypeName = scenarioType.GetDescription()
+                };
             }).ToList();
-
+            
             return result;
         }
 
@@ -238,8 +242,8 @@ namespace EM.Entities.Repositories
             {
                 result = new ManagementCarveOut()
                 {
-                    PayoutBasis = new AnalyticsEnumTranslator().TranslatePayoutBasis(entity.PAYOUTBASIS),
-                    CarveOutBasis = new AnalyticsEnumTranslator().TranslateCarveOutBasis(entity.CARVEOUTBASIS),
+                    PayoutBasis = _analyticsEnumTranslator.TranslatePayoutBasis(entity.PAYOUTBASIS),
+                    CarveOutBasis = _analyticsEnumTranslator.TranslateCarveOutBasis(entity.CARVEOUTBASIS),
                     CarveOutName = entity.CARVEOUTNAME,
                     CreateDate = entity.CREATEDATETIME,
                     CreatedBy = entity.BS__EMS_USER?.LOGINID,
@@ -268,8 +272,8 @@ namespace EM.Entities.Repositories
             entity.CARVEOUTID = carveOutId;
             entity.COMPANYID = companyId;
             entity.CARVEOUTNAME = model.CarveOutName;
-            entity.CARVEOUTBASIS = new AnalyticsEnumTranslator().TranslateCarveOutBasis(model.CarveOutBasis);
-            entity.PAYOUTBASIS = new AnalyticsEnumTranslator().TranslatePayoutBasis(model.PayoutBasis);
+            entity.CARVEOUTBASIS = _analyticsEnumTranslator.TranslateCarveOutBasis(model.CarveOutBasis);
+            entity.PAYOUTBASIS = _analyticsEnumTranslator.TranslatePayoutBasis(model.PayoutBasis);
             entity.CREATEDATETIME = DateTime.Now;
             entity.CREATEDBYUSERID = userId;
             entity.ISSUEDATE = model.IssueDate;

@@ -9,7 +9,9 @@ namespace EM.BusinessLogic.Analytics.Enums
 {
     public enum OutcomeScenarioType
     {
+        [Description("Standard")]
         Standard,
+        [Description("PIU")]
         PIU
     }
 }
