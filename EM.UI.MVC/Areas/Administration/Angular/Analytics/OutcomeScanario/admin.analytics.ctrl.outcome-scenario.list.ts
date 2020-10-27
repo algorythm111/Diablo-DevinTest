@@ -30,7 +30,12 @@
         displayName: 'Execute',
         action: () => this.modalOutcomeScenarios(),
         safeForReadOnly: false
-      },
+        },
+        {
+            displayName: 'Break Point Analyzer',
+            action: () => this.breakPointAnalyzer(),
+            safeForReadOnly: false
+        },
       {
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
@@ -123,6 +128,17 @@
         this.modifyScenario(scenario);
       }
     }
+
+      breakPointAnalyzer() {
+          var uibModalInstance = this.openReportModal({
+              data: () => ({
+                  title: 'Break Point Analyzer',
+                  reportCode: 'CAP_TAB_FUL_DTL', //Report code needs to be changed in the future
+                  filterCodes: ['ReportDateRange', 'ReportType'],
+                  isInteractive: false
+              } as IAnalyticsReportModal)
+          });
+      };
 
     modalFullyDiluted() {
       var uibModalInstance = this.openReportModal({
