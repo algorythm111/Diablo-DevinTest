@@ -1304,8 +1304,7 @@ namespace EM.Entities.Repositories
                                                        in_calconboth => :in_calconboth,
                                                        in_grantbegindate => :in_grantbegindate,
                                                        in_grantenddate => :in_grantenddate);
-                                end;
-                            ";
+                                end;";
 
                     context.Database.ExecuteSqlCommand(sql, parameters);
                     transactions = GetDividendEquivalentInfo(dividend, companyId, conn);
