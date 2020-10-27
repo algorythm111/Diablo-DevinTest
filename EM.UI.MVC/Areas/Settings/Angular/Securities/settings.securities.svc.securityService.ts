@@ -75,9 +75,11 @@
             isValid: function () {
                 return svc.validationContext.activeForm === "SeedCapital"
                     ? svc.validationContext.seedCapitalForm
-                    : svc.validationContext.generalForm && svc.validationContext.authsharesForm &&
-                    svc.validationContext.splitsForm && svc.validationContext.blackoutPeriodsForm &&
-                    svc.validationContext.rightsForm;
+                    : svc.validationContext.generalForm
+                    && svc.validationContext.authsharesForm
+                    && svc.validationContext.splitsForm
+                    && svc.validationContext.blackoutPeriodsForm
+                    && svc.validationContext.rightsForm;
             },
             newVariableInterestRateForm: true,
             persistTabErrors: false,    // should the tabs stay an ugly red due to errors?
@@ -334,15 +336,15 @@
                             split.processingBeginDate = new Date(split.processingBeginDate);
                         }
                     });
-                    result.data.liquidationRightsSchedule.forEach(function (item) {
+                    result.data.liquidationRightsSchedules.forEach(function (item) {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });
-                    result.data.redemptionRightsSchedule.forEach(function (item) {
+                    result.data.redemptionRightsSchedules.forEach(function (item) {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });
-                    result.data.dividendRightsSchedule.forEach(function (item) {
+                    result.data.dividendRightsSchedules.forEach(function (item) {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });

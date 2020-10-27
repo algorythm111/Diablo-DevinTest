@@ -31,9 +31,9 @@ declare namespace settings.securities {
         securityType: SecurityType;
         stockExchange: any;
 
-        liquidationRightsSchedule: ISecurtiyRightsSchedule[];
-        redemptionRightsSchedule: ISecurtiyRightsSchedule[];
-        dividendRightsSchedule: ISecurtiyRightsSchedule[];
+        liquidationRightsSchedules: ISecurtiySchedule[];
+        redemptionRightsSchedules: ISecurtiySchedule[];
+        dividendRightsSchedules: ISecurtiySchedule[];
 
         liquidationPreference: boolean;
         liquidationPrefMultiple: number;
@@ -63,14 +63,14 @@ declare namespace settings.securities {
         dividendPaidUponRedemption: boolean;
     }
 
-    export interface ISecurtiyRightsSchedule {
-        scheduleType: SecurtiyRightsScheduleType,
+    export interface ISecurtiySchedule {
+        scheduleType: SecurtiyScheduleType,
         startDate: Date;
         expirationDate: Date;
         value: number;
     }
 
-    const enum SecurtiyRightsScheduleType {
+    const enum SecurtiyScheduleType {
         Liquidation = "Liquidation",
         Dividend = "Dividend",
         Redemption = "Redemption",

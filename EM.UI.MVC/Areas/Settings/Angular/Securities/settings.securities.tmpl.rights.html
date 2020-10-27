@@ -12,7 +12,7 @@
                                 <label class="form-label" for="closedDate">
                                     SERIES CLOSE DATE
                                 </label>
-                                <date-picker-input id="closedDate"
+                                <date-picker-input input-id="closedDate"
                                                    input-name="closedDate"
                                                    is-required="false"
                                                    date-model="ctrl.securitySvc.securityDetail.closedDate" />
@@ -172,7 +172,7 @@
                                 <label class="form-label" for="liquidationPrefBeginDate">
                                     PREFERENCE BEGIN DATE
                                 </label>
-                                <date-picker-input id="liquidationPrefBeginDate"
+                                <date-picker-input input-id="liquidationPrefBeginDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                                    date-model="ctrl.securitySvc.securityDetail.liquidationPrefBeginDate" />
                             </div>
@@ -183,7 +183,7 @@
                                     PREFERENCE EXPIRATION DATE
                                 </label>
                                 <date-picker-input type="number"
-                                                   id="liquidationPrefExpirationDate"
+                                                   input-id="liquidationPrefExpirationDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                                    date-model="ctrl.securitySvc.securityDetail.liquidationPrefExpirationDate" />
                             </div>
@@ -233,7 +233,8 @@
                                         <label class="form-label">
                                             START DATE
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-id="liquidation-rights-schedule-startDate"
+                                                           input-name="liquidation-rights-schedule-startDate"
                                                            element-modifier="inputValModifier"
                                                            is-required="true"
                                                            date-model="ctrl.liquidationRightsSchedule.startDate" />
@@ -244,7 +245,8 @@
                                         <label class="form-label">
                                             EXPIRATION DATE (OPTIONAL)
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-id="liquidation-rights-schedule-expirationDate"
+                                                           input-name="liquidation-rights-schedule-expirationDate"
                                                            is-required="false"
                                                            element-modifier="inputValModifier"
                                                            date-model="ctrl.liquidationRightsSchedule.expirationDate" />
@@ -255,7 +257,7 @@
                                         <label class="form-label">
                                             % OF BASIS
                                         </label>
-                                        <input input-name="seriesCloseDate"
+                                        <input input-name="liquidation-rights-schedule-value"
                                                type="number"
                                                class="form-control input-sm"
                                                required
@@ -271,11 +273,12 @@
                                 </div>
                             </div>
                             <hr />
-                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.liquidationRightsSchedule track by $index">
+                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.liquidationRightsSchedules track by $index">
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="startDate"
+                                        <date-picker-input input-id="liquidation-rights-schedule-startDate-{{$index}}"
+                                                           input-name="liquidation-rights-schedule-startDate-{{$index}}"
                                                            is-required="true"
                                                            date-model="schedule.startDate" />
                                     </div>
@@ -283,7 +286,8 @@
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="expirationDate"
+                                        <date-picker-input input-id="liquidation-rights-schedule-expirationDate-{{$index}}"
+                                                           input-name="liquidation-rights-schedule-expirationDate-{{$index}}"
                                                            is-required="false"
                                                            date-model="schedule.expirationDate" />
                                     </div>
@@ -352,6 +356,7 @@
                                     REDEMPTION BEGIN DATE
                                 </label>
                                 <date-picker-input input-name="redemptionBeginDate"
+                                                   input-id="redemptionBeginDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
                                                    is-required="false"
                                                    date-model="ctrl.securitySvc.securityDetail.redemptionBeginDate" />
@@ -362,7 +367,7 @@
                                 <label class="form-label" for="redemptionExpirationDate">
                                     REDEMPTION EXPIRATION DATE
                                 </label>
-                                <date-picker-input id="redemptionExpirationDate"
+                                <date-picker-input input-id="redemptionExpirationDate"
                                                    input-name="redemptionExpirationDate"
                                                    is-required="false"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
@@ -401,7 +406,8 @@
                                         <label class="form-label">
                                             START DATE
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-name="redemption-rights-schedule-startDate"
+                                                           input-id="redemption-rights-schedule-startDate"
                                                            element-modifier="inputValModifier"
                                                            is-required="true"
                                                            date-model="ctrl.redemptionRightsSchedule.startDate" />
@@ -412,7 +418,8 @@
                                         <label class="form-label">
                                             EXPIRATION DATE (OPTIONAL)
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-name="redemption-rights-schedule-expirationDate"
+                                                           input-id="redemption-rights-schedule-expirationDate"
                                                            is-required="false"
                                                            element-modifier="inputValModifier"
                                                            date-model="ctrl.redemptionRightsSchedule.expirationDate" />
@@ -423,7 +430,7 @@
                                         <label class="form-label">
                                             REDEEMABLE %
                                         </label>
-                                        <input input-name="seriesCloseDate"
+                                        <input input-name="redemption-rights-schedule-value"
                                                type="number"
                                                class="form-control input-sm"
                                                is-required="false"
@@ -439,11 +446,12 @@
                                 </div>
                             </div>
                             <hr />
-                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.redemptionRightsSchedule track by $index">
+                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.redemptionRightsSchedules track by $index">
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="startDate"
+                                        <date-picker-input input-name="redemption-rights-schedule-startDate-{{$index}}"
+                                                           input-id="redemption-rights-schedule-startDate-{{$index}}"
                                                            is-required="true"
                                                            date-model="schedule.startDate" />
                                     </div>
@@ -451,7 +459,8 @@
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="expirationDate"
+                                        <date-picker-input input-name="redemption-rights-schedule-expirationDate-{{$index}}"
+                                                           input-id="redemption-rights-schedule-expirationDate-{{$index}}"
                                                            is-required="false"
                                                            date-model="schedule.expirationDate" />
                                     </div>
@@ -574,7 +583,7 @@
                                 <label class="form-label">
                                     DIVIDEND START DATE
                                 </label>
-                                <date-picker-input id="dividendStartDate"
+                                <date-picker-input input-id="dividendStartDate"
                                                    input-name="dividendStartDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                                    is-required="false"
@@ -586,7 +595,7 @@
                                 <label class="form-label" fpr="dividendExpirationDate">
                                     DIVIDEND EXPIRATION DATE
                                 </label>
-                                <date-picker-input id="dividendExpirationDate"
+                                <date-picker-input input-id="dividendExpirationDate"
                                                    input-name="dividendExpirationDate"
                                                    is-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                                    is-required="false"
@@ -681,7 +690,8 @@
                                         <label class="form-label">
                                             START DATE
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-name="dividend-rights-schedule-startDate"
+                                                           input-id="dividend-rights-schedule-startDate"
                                                            element-modifier="inputValModifier"
                                                            is-required="true"
                                                            date-model="ctrl.dividendRightsSchedule.startDate" />
@@ -692,7 +702,8 @@
                                         <label class="form-label">
                                             EXPIRATION DATE (OPTIONAL)
                                         </label>
-                                        <date-picker-input input-name="seriesCloseDate"
+                                        <date-picker-input input-name="dividend-rights-schedule-expirationDate"
+                                                           input-id="dividend-rights-schedule-expirationDate"
                                                            is-required="false"
                                                            element-modifier="inputValModifier"
                                                            date-model="ctrl.dividendRightsSchedule.expirationDate" />
@@ -720,11 +731,12 @@
                                 </div>
                             </div>
                             <hr />
-                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.dividendRightsSchedule track by $index">
+                            <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.dividendRightsSchedules track by $index">
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="startDate"
+                                        <date-picker-input input-name="dividend-rights-schedule-startDate-{{$index}}"
+                                                           input-id="dividend-rights-schedule-startDate-{{$index}}"
                                                            is-required="true"
                                                            date-model="schedule.startDate" />
                                     </div>
@@ -732,7 +744,8 @@
                                 <div class="col-sm-3">
                                     <div class="form-group">
                                         <label></label>
-                                        <date-picker-input input-name="expirationDate"
+                                        <date-picker-input input-name="dividend-rights-schedule-expirationDate-{{$index}}"
+                                                           input-id="dividend-rights-schedule-expirationDate-{{$index}}"
                                                            is-required="false"
                                                            date-model="schedule.expirationDate" />
                                     </div>

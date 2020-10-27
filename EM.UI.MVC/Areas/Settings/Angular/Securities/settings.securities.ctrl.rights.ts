@@ -40,9 +40,9 @@
 
         public safeForReadOnly: boolean;
 
-        public liquidationRightsSchedule: ISecurtiyRightsSchedule;
-        public dividendRightsSchedule: ISecurtiyRightsSchedule;
-        public redemptionRightsSchedule: ISecurtiyRightsSchedule;
+        public liquidationRightsSchedule: ISecurtiySchedule;
+        public dividendRightsSchedule: ISecurtiySchedule;
+        public redemptionRightsSchedule: ISecurtiySchedule;
 
         public liquidationRightsScheduleForm: IFormController
         public dividendRightsScheduleForm: IFormController
@@ -97,9 +97,9 @@
             this.securitySvc.validationContext.activeForm = "Rights";
             this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
 
-            this.initSchedule(SecurtiyRightsScheduleType.Liquidation);
-            this.initSchedule(SecurtiyRightsScheduleType.Dividend);
-            this.initSchedule(SecurtiyRightsScheduleType.Redemption);
+            this.initSchedule(SecurtiyScheduleType.Liquidation);
+            this.initSchedule(SecurtiyScheduleType.Dividend);
+            this.initSchedule(SecurtiyScheduleType.Redemption);
         }
 
         public onParticipationChange(): void {
@@ -186,18 +186,18 @@
         }
 
         public deleteLiquidationRightsSchedule(index: number): void {
-            this.deleteSchedule(SecurtiyRightsScheduleType.Liquidation, index);
+            this.deleteSchedule(SecurtiyScheduleType.Liquidation, index);
         }
 
         public deleteDividendRightsSchedule(index: number): void {
-            this.deleteSchedule(SecurtiyRightsScheduleType.Dividend, index);
+            this.deleteSchedule(SecurtiyScheduleType.Dividend, index);
         }
 
         public deleteRedemptionRightsSchedule(index: number): void {
-            this.deleteSchedule(SecurtiyRightsScheduleType.Redemption, index);
+            this.deleteSchedule(SecurtiyScheduleType.Redemption, index);
         }
 
-        private addSchedule(schedule: ISecurtiyRightsSchedule, form: IFormController): void {
+        private addSchedule(schedule: ISecurtiySchedule, form: IFormController): void {
             if (form.$invalid) {
                 this.validationService.setFormDirty(form);
                 return;
@@ -216,40 +216,41 @@
             form.$setPristine();
         }
 
-        private deleteSchedule(scheduleType: SecurtiyRightsScheduleType, index: number): void {
+        private deleteSchedule(scheduleType: SecurtiyScheduleType, index: number): void {
             var list = this.getSchedule(scheduleType);
             this.deleteService.spliceConfirmAndDelete(deleteScheduleMessage, 'sm', list, index, 1);
         }
 
-        private getSchedule(scheduleType: SecurtiyRightsScheduleType): ISecurtiyRightsSchedule[] {
+        private getSchedule(scheduleType: SecurtiyScheduleType): ISecurtiySchedule[] {
             var security = this.securitySvc.securityDetail as ISecurity;
 
             switch (scheduleType) {
-                case SecurtiyRightsScheduleType.Liquidation:
-                    if (!security.liquidationRightsSchedule)
-                        security.liquidationRightsSchedule = [];
-                    return security.liquidationRightsSchedule;
-                case SecurtiyRightsScheduleType.Dividend:
-                    if (!security.dividendRightsSchedule)
-                        security.dividendRightsSchedule = [];
-                    return security.dividendRightsSchedule;
-                case SecurtiyRightsScheduleType.Redemption:
-                    if (!security.redemptionRightsSchedule)
-                        security.redemptionRightsSchedule = [];
-                    return security.redemptionRightsSchedule;
+                case SecurtiyScheduleType.Liquidation:
+                    if (!security.liquidationRightsSchedules)
+                        security.liquidationRightsSchedules = [];
+                    return security.liquidationRightsSchedules;
+                case SecurtiyScheduleType.Dividend:
+                    if (!security.dividendRightsSchedules)
+                        security.dividendRightsSchedules = [];
+                    return security.dividendRightsSchedules;
+                case SecurtiyScheduleType.Redemption:
+                    if (!security.redemptionRightsSchedules)
+                        security.redemptionRightsSchedules = [];
+                    return security.redemptionRightsSchedules;
             }
         }
 
-        private initSchedule(scheduleType: SecurtiyRightsScheduleType): void {
+        private initSchedule(scheduleType: SecurtiyScheduleType): void {
+            let schedule = { scheduleType: scheduleType } as ISecurtiySchedule;
             switch (scheduleType) {
-                case SecurtiyRightsScheduleType.Liquidation:
-                    this.liquidationRightsSchedule = { scheduleType: scheduleType } as ISecurtiyRightsSchedule;
+                case SecurtiyScheduleType.Liquidation:
+                    this.liquidationRightsSchedule = schedule;
                     break;
-                case SecurtiyRightsScheduleType.Dividend:
-                    this.dividendRightsSchedule = { scheduleType: scheduleType } as ISecurtiyRightsSchedule;
+                case SecurtiyScheduleType.Dividend:
+                    this.dividendRightsSchedule = schedule;
                     break;
-                case SecurtiyRightsScheduleType.Redemption:
-                    this.redemptionRightsSchedule = { scheduleType: scheduleType } as ISecurtiyRightsSchedule;
+                case SecurtiyScheduleType.Redemption:
+                    this.redemptionRightsSchedule = schedule;
                     break;
             }
         }

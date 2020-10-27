@@ -426,12 +426,12 @@ namespace EM.Entities.Repositories
                     Value = x.VALUE
                 }).ToList();
 
-            security.LiquidationRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Liquidation);
-            security.RedemptionRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Redemption);
-            security.DividendRightsSchedule = GetSecuritySchedule(schedules, SecurtiyScheduleType.Dividend);
+            security.LiquidationRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Liquidation);
+            security.RedemptionRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Redemption);
+            security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
         }
 
-        private IList<SecuritySchedule> GetSecuritySchedule(IList<SecuritySchedule> schedules, SecurtiyScheduleType securtiyScheduleType)
+        private IList<SecuritySchedule> GetSecuritySchedules(IList<SecuritySchedule> schedules, SecurtiyScheduleType securtiyScheduleType)
         {
             return schedules
                 .Where(x => x.ScheduleType == securtiyScheduleType)
@@ -1116,9 +1116,9 @@ namespace EM.Entities.Repositories
 
         private void SetSecuritySchedules(Security security, BS__EMS_SECURITIES entity)
         {
-            var schedules = security.LiquidationRightsSchedule
-                .Concat(security.RedemptionRightsSchedule)
-                .Concat(security.DividendRightsSchedule)
+            var schedules = security.LiquidationRightsSchedules
+                .Concat(security.RedemptionRightsSchedules)
+                .Concat(security.DividendRightsSchedules)
                 .Select(x => new BS__EMS_SECURITY_SCHEDULE()
                 {
                     EXPIRATIONDATE = x.ExpirationDate,
