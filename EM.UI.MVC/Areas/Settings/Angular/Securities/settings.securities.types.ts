@@ -87,7 +87,7 @@ declare namespace settings.securities {
     }
 
     const enum DividendsPaidIn {
-        Cash = "Cash",
+        Cash = "Cash", // default
         Stock = "Stock",
     }
 
@@ -110,7 +110,7 @@ declare namespace settings.securities {
 
     const enum AccrualDaysType {
         ThreeSixty = "360",
-        ThreeSixtyFive = "365",
+        ThreeSixtyFive = "365",  // default
         //Unknown = null,
     }
 }

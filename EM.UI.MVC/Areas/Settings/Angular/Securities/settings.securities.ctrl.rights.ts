@@ -152,7 +152,7 @@
             if (!this.securitySvc.securityDetail.dividendRights) {
                 security.dividendPayout = undefined;
                 security.dividendCompounding = undefined;
-                // security.currentDividendRate = undefined;
+                // security.currentDividendRate = undefined; // calc field?
                 security.dividendsAccrualFrequency = undefined;
                 security.dividendAccuralDays = undefined;
                 security.dividendStartDate = undefined;
@@ -166,6 +166,8 @@
                 security.dividendPayout = DividendPayout.InterestAccrues;
                 security.dividendCompounding = false;
                 security.dividendsAccrualFrequency = DividendsAccrualFrequencyType.Annually;
+                security.dividendAccuralDays = AccrualDaysType.ThreeSixtyFive;
+                security.dividendsPaidIn = DividendsPaidIn.Cash;
                 security.dividendPaidUponRedemption = false;
                 security.dividendPaidUponLiquidation = false;
                 security.dividendPaidUponConversion = false;
