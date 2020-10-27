@@ -14618,7 +14618,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
             INotificationRepository notificationRepository = null,
             ILogger<DocumentManagementService> logger = null,
             IAwardRepository awardRepository = null,
-            ICommunicationRepository communicationRepository = null)
+            ICommunicationRepository communicationRepository = null,
+            IExerciseEnumTranslator exerciseEnumTranslator = null,
+            ITransactionEnumTranslator transactionEnumTranslator = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -14645,7 +14647,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 notificationRepository,
                 logger,
                 awardRepository,
-                communicationRepository);
+                communicationRepository,
+                exerciseEnumTranslator,
+                transactionEnumTranslator);
         }
     }
 }

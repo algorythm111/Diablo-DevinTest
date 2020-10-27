@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using System.Collections.Generic;
@@ -54,6 +55,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
         DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId);
+        List<LinkedTransactionDetailDTO> GetPackageLinkedTransactions(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);

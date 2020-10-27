@@ -1,35 +1,19 @@
-﻿using EM.BusinessLogic.Awards.Queries;
-using EM.BusinessLogic.CompanyContacts.Queries;
-using EM.BusinessLogic.Documents;
+﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Equityholders.Queries;
-using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Plans.Queries;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
-using EM.Entities.Awards;
-using EM.Entities.CompanyContacts;
-using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Documents;
-using EM.Entities.Equityholders;
-using EM.Entities.Exercises;
-using EM.Entities.Functions;
-using EM.Entities.Plans;
 using EM.Utilities.Extensions;
 using FluentAssertions;
-using LinqKit;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Net;
 using System.Threading.Tasks;
 using Xunit;
@@ -618,6 +602,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
             this.DocumentManagementService.ProcessEnvelopeRecipientStatus(153323, 1000043, RecipientStatus.Viewed, 4102891, 2);
         }
         
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageLinkedTransactions()
+        {
+            var transactions = this.DocumentManagementService.GetPackageLinkedTransactions(1158132, 1000275);
+        }
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));

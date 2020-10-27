@@ -522,11 +522,11 @@
                                 this.vm.attachmentType = recipients.AttachmentType.Securities));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedTransactions) {
-                        //this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
-                        //    .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                        //        this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                        //        this.vm.hasDocumentAttachments = true,
-                        //        this.vm.attachmentType = recipients.AttachmentType.Securities));
+                        this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.Transactions));
                     }
                 }
 
@@ -1258,7 +1258,7 @@
                         }
 
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id)[0];
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.awardType == value.awardType)[0];
                             if (!existingLink) {
                                 let link: recipients.ILink = {
                                     equityHolder: null,
