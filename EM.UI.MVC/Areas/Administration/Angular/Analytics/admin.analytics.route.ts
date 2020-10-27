@@ -5,12 +5,12 @@
         static readonly $inject = ['$stateProvider', '$urlRouterProvider'];
 
         constructor(
-            private $stateProvider,
-            private $urlRouterProvider
+            private $stateProvider: ng.ui.IStateProvider,
+            private $urlRouterProvider: ng.ui.IUrlRouterProvider
         ) {
             //set default state
 
-            $urlRouterProvider.when('', 'OutcomeScenarios');
+            this.$urlRouterProvider.when('', 'OutcomeScenarios');
 
             // default route
             this.setOutcomeScenarioRoutes();
@@ -38,10 +38,34 @@
                 }
             });
 
+            this.$stateProvider.state('NewPIUOutcomeScenario', {
+                url: '/NewPIUScenario',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+                resolve: {
+                    type: () => OutcomeScenarioType.PIU
+                },
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
+
             this.$stateProvider.state('EditOutcomeScenario', {
                 url: '/Scenario/:id',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
+
+            this.$stateProvider.state('EditPIUOutcomeScenario', {
+                url: '/PIUScenario/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
+                resolve: {
+                    type: () => OutcomeScenarioType.PIU
+                },
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
                 }
@@ -105,6 +129,7 @@
                 }
             });
         }
+
         private setWaterfallAnalysisRoutes() {
             this.$stateProvider.state('WaterfallAnalysis', {
                 url: '/WaterfallAnalysis',

@@ -8,9 +8,11 @@ declare namespace admin.analytics {
 
     export interface OutcomeScenario {
         scenarioId?: number;
+        scenarioType?: OutcomeScenarioType;
         name: string;
         exitDate: Date;
         enterpriseValue: number;
+        investorBuyInValue?: number;
         scenarioAdjustmentList?: ScenarioAdjustment[];
     }
 
@@ -77,5 +79,10 @@ declare namespace admin.analytics {
         securities: Array<Map<number,string>>;
         participants: Array<Map<number, string>>;
         outcomeScenarios: Array<Map<number, string>>;
+    }
+
+    const enum OutcomeScenarioType {
+        Standard,
+        PIU
     }
 }
