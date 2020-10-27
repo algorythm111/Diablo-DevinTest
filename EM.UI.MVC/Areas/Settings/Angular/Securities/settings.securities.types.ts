@@ -71,9 +71,9 @@ declare namespace settings.securities {
     }
 
     const enum SecurtiyRightsScheduleType {
-        Liquidation,
-        Dividend,
-        Redemption,
+        Liquidation = "Liquidation",
+        Dividend = "Dividend",
+        Redemption = "Redemption",
     }
 
     const enum ParticipationCapBasis {

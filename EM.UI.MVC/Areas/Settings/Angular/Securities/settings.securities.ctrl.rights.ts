@@ -1,5 +1,8 @@
 ﻿namespace settings.securities {
 
+    const deleteScheduleMessage = 'Delete the selected schedule?';
+    const scheduleExistsMessage = 'The schedule for this day already exists.';
+
     class SettingsSecuritiesRightsController implements ng.IController {
 
         public YNValues = [
@@ -197,21 +200,25 @@
         private addSchedule(schedule: ISecurtiyRightsSchedule, form: IFormController): void {
             if (form.$invalid) {
                 this.validationService.setFormDirty(form);
+                return;
             }
-            else {
-                this.uiAlertsService.clearAlerts();
 
-                var list = this.getSchedule(schedule.scheduleType);
-                list.push({ ...schedule });
-                this.initSchedule(schedule.scheduleType);
-                form.$setPristine();
+            var list = this.getSchedule(schedule.scheduleType);
+            if (list.some(x => x.startDate.getTime() === schedule.startDate.getTime())) {
+                this.uiAlertsService.clearAndError(null, scheduleExistsMessage);
+                return;
             }
+
+            this.uiAlertsService.clearAlerts();
+            list.push({ ...schedule });
+            list.sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
+            this.initSchedule(schedule.scheduleType);
+            form.$setPristine();
         }
 
         private deleteSchedule(scheduleType: SecurtiyRightsScheduleType, index: number): void {
-            const message = 'Delete the selected schedule?';
             var list = this.getSchedule(scheduleType);
-            this.deleteService.spliceConfirmAndDelete(message, 'sm', list, index, 1);
+            this.deleteService.spliceConfirmAndDelete(deleteScheduleMessage, 'sm', list, index, 1);
         }
 
         private getSchedule(scheduleType: SecurtiyRightsScheduleType): ISecurtiyRightsSchedule[] {

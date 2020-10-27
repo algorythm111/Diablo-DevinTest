@@ -962,6 +962,7 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_SECURITIES.FirstOrDefault(
                             x => x.SECURITYID == security.Id && x.COMPANYID == security.CompanyId);
                 }
+
                 if (entity != null)
                 {
                     entity.SECURITYNAME = security.SecurityName;
@@ -1035,20 +1036,20 @@ namespace EM.Entities.Repositories
                     SetSecurityDividendPropertyValues(security, entity);
                     SetSecuritySchedules(security, entity);
                 }
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
                 }
-
-
                 catch (Exception ex)
                 {
                     Log.Error("Database error saving Security", ex);
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving Security");
                     trans.Rollback();
-                    return result;
+                    return errResult;
                 }
+
                 try
                 {
                     if (createNew)
@@ -1127,6 +1128,7 @@ namespace EM.Entities.Repositories
                     SECURITYID = security.Id,
                 });
 
+            entity.BS__EMS_SECURITY_SCHEDULE.Clear();
             entity.BS__EMS_SECURITY_SCHEDULE.AddRange(schedules);
         }
 
