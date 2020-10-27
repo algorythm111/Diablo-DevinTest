@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.Analytics.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,6 +10,7 @@ namespace EM.BusinessLogic.Analytics
     public class OutcomeScenario
     {
         public decimal ScenarioId { get; set; }
+        public OutcomeScenarioType ScenarioType { get; set; }
         public decimal? CompanyId { get; set; }
         public decimal? CreateUserId { get; set; }
         public string CreateUser { get; set; }
@@ -19,6 +21,7 @@ namespace EM.BusinessLogic.Analytics
         public string Name { get; set; }
         public DateTime? ExitDate { get; set; }
         public decimal EnterpriseValue { get; set; }
+        public decimal? InvestorBuyInValue { get; set; }
         public IEnumerable<ScenarioAdjustment> ScenarioAdjustmentList { get; set; }
 
         public decimal? TotalScenarioAdjustments => ScenarioAdjustmentList?.Sum(x => x.AdjustmentAmount);

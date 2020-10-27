@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Analytics.Validation;
-using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -14,7 +13,6 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using EM.Utilities.Extensions;
 
 namespace EM.Entities.Repositories
 {
@@ -51,22 +49,25 @@ namespace EM.Entities.Repositories
             var query = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
                 .Include(x => x.CREATEDBYUSER)
                 .Include(x => x.LASTMODUSER)
-                .Where(x => x.COMPANYID == companyId)
-                .Select(x => new OutcomeScenario()
-                {
-                    CompanyId = x.COMPANYID,
-                    CreateDate = x.CREATEDATETIME,
-                    CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
-                    CreateUserId = x.CREATEDBYUSERID,
-                    EnterpriseValue = x.ENTERPRISEVALUE,
-                    ExitDate = x.EXITDATE,
-                    ModifyDate = x.LASTMODDATETIME,
-                    ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
-                    ModifyUserId = x.LASTMODUSERID,
-                    Name = x.SCENARIONAME,
-                    ScenarioId = x.SCENARIOID
-                });
-            var result = query.ToList();
+                .Where(x => x.COMPANYID == companyId);
+
+            var result = query.ToList().Select(x => new OutcomeScenario()
+            {
+                CompanyId = x.COMPANYID,
+                CreateDate = x.CREATEDATETIME,
+                CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
+                CreateUserId = x.CREATEDBYUSERID,
+                EnterpriseValue = x.ENTERPRISEVALUE,
+                ExitDate = x.EXITDATE,
+                InvestorBuyInValue = x.INVESTORBUYINVALUE,
+                ModifyDate = x.LASTMODDATETIME,
+                ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
+                ModifyUserId = x.LASTMODUSERID,
+                Name = x.SCENARIONAME,
+                ScenarioId = x.SCENARIOID,
+                ScenarioType =_analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE)
+            }).ToList();
+
             return result;
         }
 
@@ -84,12 +85,14 @@ namespace EM.Entities.Repositories
                 CreateUser = entity.CREATEDBYUSER?.LOGINID,
                 CreateUserId = entity.CREATEDBYUSERID,
                 EnterpriseValue = entity.ENTERPRISEVALUE,
+                InvestorBuyInValue = entity.INVESTORBUYINVALUE,
                 ExitDate = entity.EXITDATE,
                 ModifyDate = entity.LASTMODDATETIME,
                 ModifyUser = entity.LASTMODUSER?.LOGINID,
                 ModifyUserId = entity.LASTMODUSERID,
                 Name = entity.SCENARIONAME,
                 ScenarioId = entity.SCENARIOID,
+                ScenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(entity.SCENARIOTYPE),
                 ScenarioAdjustmentList = entity.SCENARIO_ADJUSTMENTS?.Select(a => new ScenarioAdjustment()
                 {
                     AdjustmentId = a.ADJUSTMENTID,
@@ -113,6 +116,7 @@ namespace EM.Entities.Repositories
             var entity = new EMS_OUTCOME_SCENARIO()
             {
                 SCENARIOID = scenarioId,
+                SCENARIOTYPE = _analyticsEnumTranslator.TranslateOutcomeScenarioType(scenario.ScenarioType),
                 COMPANYID = companyId,
                 CREATEDATETIME = DateTime.Now.Date,
                 LASTMODDATETIME = DateTime.Now.Date,
@@ -121,7 +125,8 @@ namespace EM.Entities.Repositories
                 SCENARIONAME = scenario.Name,
                 SCENARIODESCRIPTION = scenario.Name,
                 EXITDATE = scenario.ExitDate,
-                ENTERPRISEVALUE = scenario.EnterpriseValue
+                ENTERPRISEVALUE = scenario.EnterpriseValue,
+                INVESTORBUYINVALUE = scenario.InvestorBuyInValue
             };
 
             context.EMS_OUTCOME_SCENARIOS.Add(entity);
@@ -161,6 +166,7 @@ namespace EM.Entities.Repositories
             scenario.SCENARIONAME = newScenario.Name;
             scenario.EXITDATE = newScenario.ExitDate;
             scenario.ENTERPRISEVALUE = newScenario.EnterpriseValue;
+            scenario.INVESTORBUYINVALUE = newScenario.InvestorBuyInValue;
             scenario.LASTMODUSERID = userId;
             scenario.LASTMODDATETIME = DateTime.Now.Date;
 
@@ -574,7 +580,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-         #region Waterfall Analysis
+        #region Waterfall Analysis
 
         public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
         {

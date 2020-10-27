@@ -103,11 +103,9 @@ namespace EM.Entities.Repositories
 
                 namingRules.Add(rule);
             }
-            var namingEntities =
-                context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
-                    x =>
-                        x.STOCKOPTIONPLANID == planId &&
-                        x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+
+            
+            var namingEntities = GetPlanProvisionsQuery(companyId, planId).Select(x => new
                         {
                             OptionCode = x.OPTIONTYPECODE,
                             Prefix = x.GRANTNBRPREFIX,
@@ -135,11 +133,12 @@ namespace EM.Entities.Repositories
             return namingRules;
         }
 
+        
+
+
         public List<PlanProvision> GetPlanProvisions(int planId, int companyId)
         {
-            var entities = context.BS__EMS_STK_OPT_PLAN_PROVISIONS
-                .Where(x => x.STOCKOPTIONPLANID == planId
-                            && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+            var entities = GetPlanProvisionsQuery(companyId, planId)
                 .Select(x => new
                 {
                     OptionCode = x.OPTIONTYPECODE,
@@ -171,6 +170,17 @@ namespace EM.Entities.Repositories
 
 
             return provisions;
+        }
+
+        private IQueryable<BS__EMS_STK_OPT_PLAN_PROVISION> GetPlanProvisionsQuery(int companyId, int planId)
+        {
+            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU" };
+
+            return context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
+                     x =>
+                         x.STOCKOPTIONPLANID == planId &&
+                         x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                                                    .Where(x => !optionCodesFilter.Contains(x.OPTIONTYPECODE));
         }
 
         public List<FairMarketValueDefinition> GetFairMarketValueDefinitions(int planId, int companyId)
