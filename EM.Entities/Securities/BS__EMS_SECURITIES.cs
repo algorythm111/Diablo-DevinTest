@@ -148,8 +148,11 @@ namespace EM.Entities.Securities
 
         public decimal? VOTINGMULTIPLE { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No (default)</remarks>
         [StringLength(1)]
-        public string PARTICIPATIONCAP { get; set; } // Y = "Yes" or N = "No", default No
+        public string PARTICIPATIONCAP { get; set; }
 
         /// <summary>
         /// </summary>
@@ -157,10 +160,11 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string PARTICIPATIONCAPBASIS { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string LIQUIDATIONPREFERENCE { get; set; } // Y = Yes, N = No
-
-        //public decimal LiquidationPrefMultiple { get; set; }
+        public string LIQUIDATIONPREFERENCE { get; set; }
 
         public DateTime? LIQUIDATIONPREFBEGINDATE { get; set; }
 
@@ -168,11 +172,17 @@ namespace EM.Entities.Securities
 
         public decimal? LIQUIDATIONPREFPRICEPERSHARE { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string LIQUIDATIONPREFVARIESOVERTIME { get; set; } // Y = Yes, N = No
+        public string LIQUIDATIONPREFVARIESOVERTIME { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string REDEMPTIONRIGHTS { get; set; } // Y = Yes, N = No
+        public string REDEMPTIONRIGHTS { get; set; }
 
         public decimal? REDEMPTIONMULTIPLE { get; set; }
 
@@ -180,12 +190,17 @@ namespace EM.Entities.Securities
 
         public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string REDEMPTIONVARIESOVERTIME { get; set; } // Y = Yes, N = No
+        public string REDEMPTIONVARIESOVERTIME { get; set; }
 
-
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string DIVIDENDRIGHTS { get; set; } // Y = Yes, N = No
+        public string DIVIDENDRIGHTS { get; set; }
 
         public string DIVIDENDPAYOUT { get; set; }
 
@@ -198,17 +213,29 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string DIVIDENDSPAIDIN { get; set; } // enum
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No, NULL = Unspecified</remarks>
         [StringLength(1)]
-        public string DIVIDENDRATEVARIESOVERTIME { get; set; } // Y = Yes, N = No, NULL = Unspecified
+        public string DIVIDENDRATEVARIESOVERTIME { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No, NULL = Unspecified</remarks>
         [StringLength(1)]
-        public string DIVIDENDPAIDUPONLIQUIDATION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+        public string DIVIDENDPAIDUPONLIQUIDATION { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No, NULL = Unspecified</remarks>
         [StringLength(1)]
-        public string DIVIDENDPAIDUPONCONVERSION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+        public string DIVIDENDPAIDUPONCONVERSION { get; set; }
 
+        /// <summary>
+        /// </summary>
+        /// <remarks>Y = Yes, N = No, NULL = Unspecified</remarks>
         [StringLength(1)]
-        public string DIVIDENDPAIDUPONREDEMPTION { get; set; } // Y = Yes, N = No, NULL = Unspecified
+        public string DIVIDENDPAIDUPONREDEMPTION { get; set; }
 
 
         public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
