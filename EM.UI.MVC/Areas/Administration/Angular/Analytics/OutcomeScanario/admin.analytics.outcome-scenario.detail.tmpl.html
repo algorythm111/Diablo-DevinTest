@@ -69,11 +69,11 @@
                   <div class="form-group">
                     <label class="form-label" for="enterpriseValue">INVESTOR BUY-IN VALUE</label>
                     <input type="text" ng-model="ctrl.outcomeScenario.investorBuyInValue" ng-disabled="!ctrl.outcomeScenario.name"
-                      class="form-control input-sm" id="investorBuyInValue" min="0" ng-min="0" ui-number-mask ng-required="ctrl.isPIU"
+                      class="form-control input-sm" id="investorBuyInValue" min="0" ng-min="0" ui-number-mask="6" ng-required="ctrl.isPIU"
                       element-modifier="inputValModifier" />
                   </div>
                 </div>
-                
+
               </div>
             </div>
           </fieldset>
