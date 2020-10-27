@@ -1127,6 +1127,8 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITY_SCHEDULE.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Sequence.cs" />
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />

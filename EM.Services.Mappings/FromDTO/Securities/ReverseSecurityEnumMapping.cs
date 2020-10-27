@@ -43,6 +43,36 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return participationCapBasisCode.GetValueFromDescription<ParticipationCapBasis>();
         }
 
+        public static DividendPayout? MapDividendPayout(string dividendPayoutCode)
+        {
+            if (string.IsNullOrEmpty(dividendPayoutCode))
+            {
+                return null;
+            }
+
+            return dividendPayoutCode.GetValueFromDescription<DividendPayout>();
+        }
+
+        public static AccrualDaysType? MapAccrualDaysType(string code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return null;
+            }
+
+            return code.GetValueFromDescription<AccrualDaysType>();
+        }
+
+        public static DividendsPaidIn? MapDividendsPaidIn(string code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return null;
+            }
+
+            return code.GetValueFromDescription<DividendsPaidIn>();
+        }
+
         /// <summary>
         /// 
         /// </summary>
