@@ -35,7 +35,7 @@
                 this.uiAlertsService.clearAlerts();
                 if (this.maxCount !== null && this.vm.selectedTransactions.length > this.maxCount) {
                     this.uiAlertsService.addNewAlert({
-                        message: "Can only select " + this.maxCount + " Participant(s)",
+                        message: "Can only select " + this.maxCount + " Transaction(s)",
                         type: "warning"
                     });
                     return;

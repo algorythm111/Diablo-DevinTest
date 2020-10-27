@@ -134,10 +134,6 @@
                     description: "Equity Holder",
                     enum: RecipientLinkType.EquityHolder
                 },
-                [RecipientLinkType.RsEvent]: {
-                    description: "RsEvent",
-                    enum: RecipientLinkType.RsEvent
-                },
                 [RecipientLinkType.Exercise]: {
                     description: "Exercise",
                     enum: RecipientLinkType.Exercise
@@ -153,6 +149,10 @@
                 [RecipientLinkType.RsAward]: {
                     description: "RS Award",
                     enum: RecipientLinkType.RsAward
+                },
+                [RecipientLinkType.RsEvent]: {
+                    description: "RS Event",
+                    enum: RecipientLinkType.RsEvent
                 },
                 [RecipientLinkType.Security]: {
                     description: "Security",

@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
@@ -103,6 +104,5 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
-        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
     }
 }

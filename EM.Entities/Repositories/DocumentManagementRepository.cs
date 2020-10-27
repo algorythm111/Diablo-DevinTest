@@ -432,33 +432,6 @@ namespace EM.Entities.Repositories
             return distributionGroup;
         }
 
-        public List<PackageLinkRecipientQuery<TransactionQuery>> GetLinkedTransactionDetails(int companyId, int packageId)
-        {
-            Expression<Func<EMS_RS_TAXABLE_EVENT, TransactionQuery>> rsTaxableEventSelector = this.GetRsTaxableEventTransactionQuerySelector();
-            Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, TransactionQuery>> soExerciseSelector = this.GetStockOptionExerciseTransactionQuerySelector();
-
-            return this.context.DOCUMENT_PACKAGES
-                .AsNoTracking()
-                .Where(p => p.DOCUMENTPACKAGEID == packageId)
-                .Where(p => p.COMPANYID == companyId)
-                .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>()
-                    .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkExercise>()
-                        .Select(e => new PackageLinkRecipientQuery<TransactionQuery>()
-                        {
-                            Id = (int)e.DOCUMENTPACKAGERECIPIENTID,
-                            LinkedItemQuery = soExerciseSelector.Invoke(e.BS__EMS_STOCK_OPTION_EXERCISE)
-                        })
-                        .Concat(r.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsEvent>()
-                            .Select(e => new PackageLinkRecipientQuery<TransactionQuery>()
-                            {
-                                Id = (int)e.DOCUMENTPACKAGERECIPIENTID,
-                                LinkedItemQuery = rsTaxableEventSelector.Invoke(e.EMS_RS_TAXABLE_EVENT)
-                            }))
-                    )
-                )
-                .ToList();
-        }
-
         public bool PlanLinkExists(int companyId)
         {
             var links = context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId && x.ISDELETED != "Y").OfType<DocumentPackageExerciseAgreement>().SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS).
