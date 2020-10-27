@@ -1571,7 +1571,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" and r.companyid = c.companyid ");
             cmd.Append(" and r.companyid = :COMPANYID ");
             cmd.Append(dividend.GrantType == AwardType.ALL
-                ? " and r.restrictedstocktypecode in ('U', 'A', 'P', 'PSU', 'PSS', 'CRSU')"
+                ? " and r.restrictedstocktypecode in ('U', 'A', 'P', 'PSU', 'PSS') "
                 : " and r.restrictedstocktypecode = :RSTYPE ");
 
             if (dividend.PaymentMethod == DividendEquivalentType.Cash)
