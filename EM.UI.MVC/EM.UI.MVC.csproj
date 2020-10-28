@@ -382,8 +382,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
