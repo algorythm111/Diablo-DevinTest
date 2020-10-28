@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .ToList();
 
-            _logger.LogInformation("Processing {migrationCount} migrations", activeMigrations.Count);
+            _logger.LogDebug("Processing {migrationCount} migrations", activeMigrations.Count);
 
             foreach (MIG_MIGRATION_SCHEDULE migration in activeMigrations)
             {
@@ -577,10 +577,10 @@ namespace EM.Entities.Repositories
             _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
             {
                 CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                CompanyId = migration.COMPANYID,
+                CompanyId = (int)migration.COMPANYID,
                 CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
                 DurationMs = durationMs,
-                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
+                MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
                 MigrationSuccess = success,
                 SourceDocumentCount = results.Count,
             });
@@ -591,11 +591,11 @@ namespace EM.Entities.Repositories
                 {
                     _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
                     {
-                        MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
-                        DocId = result.Item1.DOCID,
+                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
+                        DocId = (int)result.Item1.DOCID,
                         PackageType = null,
                         CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                        CompanyId = migration.COMPANYID,
+                        CompanyId = (int)migration.COMPANYID,
                         CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
                         Success = false,
                         DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
@@ -607,11 +607,11 @@ namespace EM.Entities.Repositories
                 {
                     _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
                     {
-                        MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
-                        DocId = result.Item1.DOCID,
+                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
+                        DocId = (int)result.Item1.DOCID,
                         PackageType = package.PackageType,
                         CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                        CompanyId = migration.COMPANYID,
+                        CompanyId = (int)migration.COMPANYID,
                         CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
                         Success = result.Item3,
                         DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",

@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.AppMonitoring
     {
         [JsonConverter(typeof(StringEnumConverter))]
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementCompanyDataMigration;
-        public decimal MigrationScheduleId { get; set; }
+        public int MigrationScheduleId { get; set; }
         public int PackagesGenerated { get; set; }
         public int DistributionPackagesGenerated { get; set; }
         public int ExerciseAgreementPackagesGenerated { get; set; }
@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.AppMonitoring
         public long DurationMs { get; set; }
         public bool MigrationSuccess { get; set; }
         public string CCID { get; set; }
-        public decimal CompanyId { get; set; }
+        public int CompanyId { get; set; }
         public string CompanyName { get; set; }
         public int SourceDocumentCount { get; set; }
     }
@@ -53,13 +53,13 @@ namespace EM.BusinessLogic.AppMonitoring
     public class DocumentManagementDocumentMigrationEvent : BaseEvent
     {
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementDocumentMigration;
-        public decimal MigrationScheduleId { get; set; }
-        public decimal DocId { get; set; }
+        public int MigrationScheduleId { get; set; }
+        public int DocId { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
         public PackageType? PackageType { get; set; }
         public bool Success { get; set; }
         public string CCID { get; set; }
-        public decimal CompanyId { get; set; }
+        public int CompanyId { get; set; }
         public string CompanyName { get; set; }
         public string DocNumber { get; set; }
     }
