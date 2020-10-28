@@ -91,6 +91,10 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
+        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
+        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
@@ -120,6 +124,10 @@
         getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
+        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
+        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
@@ -263,5 +271,12 @@
     export interface ILinkedDistributionGroupSummaryFilter extends ILinkedRecipientSummaryFilterDto {
         title: string[];
         companyName: string[];
+    }
+
+    export interface ILinkedTransactionSummaryDto extends ILinkedRecipientSummaryDto {
+
+    }
+    export interface ILinkedTransactionSummaryFilterDto extends ILinkedRecipientSummaryFilterDto {
+
     }
 }

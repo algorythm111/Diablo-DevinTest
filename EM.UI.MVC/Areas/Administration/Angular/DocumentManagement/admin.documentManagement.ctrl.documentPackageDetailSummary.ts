@@ -27,6 +27,7 @@
                 linkedPlans: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedPlanSummaryDto>, listViewProps>;
                 linkedGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>, listViewProps>;
                 linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
+                linkedTransactions: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedTransactionSummaryDto>, listViewProps>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -36,6 +37,7 @@
                 callingLinkedPlansDataPagerCallback: () => void;
                 callingLinkedGrantPackageCodesDataPagerCallback: () => void;
                 callingLinkedDistributionGroupDataPagerCallback: () => void;
+                callingLinkedTransactionDataPagerCallback: () => void;
             };
 
             constructor(
@@ -72,6 +74,8 @@
                     callingLinkedGrantPackageCodesDataPagerCallback: null,
                     linkedDistributionGroups: null,
                     callingLinkedDistributionGroupDataPagerCallback: null,
+                    linkedTransactions: null,
+                    callingLinkedTransactionDataPagerCallback: null
                 };
 
                 var preResolved = $q.defer<void>();
@@ -118,6 +122,14 @@
                                 .then(r => {
                                     if (r.data.length > 0) {
                                         this.addDistributionGroupListViewModel();
+                                    }
+                                }) : preResolved.promise;
+
+                        let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
+                            this.documentEnvelopeService.getLinkedTransactionSummaries(existingPackage.id, 1, 1, null, null)
+                                .then(r => {
+                                    if (r.data.length > 0) {
+                                        this.addTransactionListViewModel();
                                     }
                                 }) : preResolved.promise;
 
@@ -660,17 +672,17 @@
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
-                
+
                 this.vm.linkedPlans.columndefs.forEach(x => {
-                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)){
+                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES", "EXERCISE SEQUENCE NUMBER"].includes(x.displayName)) {
                         if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
-                        } 
+                        }
                         else {
                             x.visible = false;
                         }
                     }
-                    
+
                     if (x.displayName === "PLAN ID" && this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                         x.visible = false;
                     }
@@ -885,12 +897,12 @@
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
-                
+
                 this.vm.linkedGrantPackageCodes.columndefs.forEach(x => {
-                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES"].includes(x.displayName)){
+                    if (["EVENT TYPE", "EVENT DATE", "EVENT STATUS", "EVENT SHARES"].includes(x.displayName)) {
                         if (this.existingPackage.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
                             x.visible = true;
-                        } 
+                        }
                         else {
                             x.visible = false;
                         }
@@ -1142,6 +1154,114 @@
             private callingLinkedDistributionGroupsDataPager(fn: () => void) {
                 this.vm.callingLinkedDistributionGroupDataPagerCallback = fn;
             }
+
+            // Transactions
+            private addTransactionListViewModel() {
+                this.vm.linkedTransactions = {
+                    actionlist: [
+                        {
+                            action: this.releaseSelectedTransactions.bind(this),
+                            disabled: false,
+                            displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedTransactions.selectedrows).then(() => this.vm.callingLinkedTransactionDataPagerCallback()),
+                            disabled: false,
+                            displayName: "VOID SELECTED ENVELOPES"
+                        }
+                    ],
+                    selectedrows: [],
+                    columndefs: [
+                    ],
+                    serverfilterpromise: null,
+                    spinnerstatus: { active: false },
+                    datapager: this.transactionDatapager.bind(this),
+                    name: "Signature Documents",
+                    callingDataPager: this.callingLinkedTransactionDataPager.bind(this),
+                    onclickfunc: e => { },
+                };
+
+                this.configureVmWatch(this.vm.linkedTransactions, this.vm.linkedTransactions.actionlist);
+            }
+
+            private transactionDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedTransactionSummaryDto[]> {
+                this.vm.linkedTransactions.spinnerstatus.active = true;
+                let promise = this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedTransactionsFilter(filters),
+                    this.getLinkedTransactionsSort(sort));
+                promise.then(r => r.data.forEach(d => {
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                }));
+                promise.finally(() => {
+                    this.vm.linkedTransactions.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private getLinkedTransactionsFilter(filters: any): documentEnvelopes.ILinkedTransactionSummaryFilterDto {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    displayName: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('displayName')],
+                    equityHolderCode: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('equityHolderCode')],
+                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
+                        let f = filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')];
+                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
+                    }).map(s => s.enum),
+                    statusDate: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate')],
+                    envelopeId: undefined,
+                    entityId: undefined,
+                    envelopeCode: undefined
+                };
+            }
+
+            private getLinkedTransactionsSort(sort: uic.types.ISort): uic.types.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+
+                if (sort.sortColumn == nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')) {
+                    return {
+                        sortColumn: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('status'),
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
+            }
+
+            private releaseSelectedTransactions() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedTransactions.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedTransactions.spinnerstatus.active = true;
+                this.documentEnvelopeService.releaseTransactionEnvelopes(this.vm.package.id, this.vm.linkedTransactions.selectedrows)
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedTransactionDataPagerCallback))
+                    .catch(() => {
+                        this.vm.linkedTransactions.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedTransactionDataPager(fn: () => void) {
+                this.vm.callingLinkedTransactionDataPagerCallback = fn;
+            }
+
 
             // Common
             private handleReleaseCallback(result: ISaveResult, fn: () => void): void {

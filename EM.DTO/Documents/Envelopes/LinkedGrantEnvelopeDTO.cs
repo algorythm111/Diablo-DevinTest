@@ -15,10 +15,5 @@ namespace EM.DTO.Documents
         public string GrantType { get; set; }
         public string PlanName { get; set; }
         public int? PlanId { get; set; }
-        public string EventType { get; set; }
-        public string EventStatus { get; set; }
-        public DateTime? EventDate { get; set; }
-        public decimal? EventShares { get; set; }
-        public int? EventSequenceNumber { get; set; }
     }
 }

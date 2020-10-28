@@ -3706,8 +3706,8 @@ namespace EM.Entities.Repositories
             {
                 AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                 EventDate = e.EVENTDATE,
-                EventShares = e.SHARESTAXED,
-                ExerciseStatusString = null,
+                TransactionShares = e.SHARESTAXED,
+                TransactionStatusString = null,
                 GrantDate = e.EMS_RS_AWARD.AWARDDATE,
                 GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
                 GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
@@ -3724,8 +3724,8 @@ namespace EM.Entities.Repositories
             {
                 AwardTypeString = e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                 EventDate = e.EXERCISEDATE,
-                EventShares = e.SHARESEXERCISED,
-                ExerciseStatusString = e.STATUS,
+                TransactionShares = e.SHARESEXERCISED,
+                TransactionStatusString = e.STATUS,
                 GrantDate = e.BS__EMS_OPTION_GRANT.GRANTDATE,
                 GrantNumber = e.BS__EMS_OPTION_GRANT.GRANTNUMBER,
                 GrantPrice = e.BS__EMS_OPTION_GRANT.GRANTPRICE,
@@ -3742,8 +3742,8 @@ namespace EM.Entities.Repositories
             {
                 AwardTypeString = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                 EventDate = x.REPURCHASEDATE,
-                EventShares = x.SHARESREPURCHASED,
-                ExerciseStatusString = null,
+                TransactionShares = x.SHARESREPURCHASED,
+                TransactionStatusString = null,
                 GrantDate = x.EMS_RS_AWARD.AWARDDATE,
                 GrantNumber = x.EMS_RS_AWARD.AWARDNUMBER,
                 GrantPrice = x.EMS_RS_AWARD.GRANTPRICE,

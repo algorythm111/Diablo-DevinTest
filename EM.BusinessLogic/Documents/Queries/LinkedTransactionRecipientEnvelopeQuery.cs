@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
-    public class LinkedTransactionRecipientEnvelopeQuery : LinkedEquityHolderRecipientEnvelopeQuery
+    public class LinkedTransactionRecipientEnvelopeQuery : LinkedAwardRecipientEnvelopeQuery
     {
         public TransactionQuery TransactionQuery { get; set; }
     }
