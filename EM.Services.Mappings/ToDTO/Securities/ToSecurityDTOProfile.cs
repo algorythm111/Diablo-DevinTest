@@ -20,7 +20,13 @@ namespace EM.Services.Mappings.ToDTO.Securities
                 .ForMember(dest => dest.DividendsPaidConvertible,
                     src => src.ResolveUsing(security => security.DividendsPaidConvertible.GetDescription()))
                 .ForMember(dest => dest.ParticipationCapBasis,
-                    src => src.ResolveUsing(security => security.ParticipationCapBasis.HasValue ? security.ParticipationCapBasis.GetDescription() : null));
+                    src => src.ResolveUsing(security => security.ParticipationCapBasis.HasValue ? security.ParticipationCapBasis.GetDescription() : null))
+                .ForMember(dest => dest.DividendPayout,
+                    src => src.ResolveUsing(security => security.DividendPayout.HasValue ? security.DividendPayout.GetDescription() : null))
+                .ForMember(dest => dest.DividendAccuralDays,
+                    src => src.ResolveUsing(security => security.DividendAccuralDays.HasValue ? security.DividendAccuralDays.GetDescription() : null))
+                .ForMember(dest => dest.DividendsPaidIn,
+                    src => src.ResolveUsing(security => security.DividendsPaidIn.HasValue ? security.DividendsPaidIn.GetDescription() : null));
         }
     }
 }

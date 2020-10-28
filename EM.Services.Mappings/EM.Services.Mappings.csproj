@@ -313,6 +313,7 @@
     <Compile Include="FromDTO\Securities\FromBlackoutPeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromInterestRateDtoProfile.cs" />
     <Compile Include="FromDTO\Securities\FromMarketPriceDTOProfile.cs" />
+    <Compile Include="FromDTO\Securities\FromSecurityScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSecurityDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSeedCapitalConversionDtoProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSeedCapitalDtoProfile.cs" />
@@ -783,6 +784,7 @@
     <Compile Include="ToDTO\Securities\ToBlackoutTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToInterestRateDtoProfile.cs" />
     <Compile Include="ToDTO\Securities\ToMarketPriceDTOProfile.cs" />
+    <Compile Include="ToDTO\Securities\ToSecurityScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSecurityDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSecurityOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSeedCapitalConversionDtoProfile.cs" />

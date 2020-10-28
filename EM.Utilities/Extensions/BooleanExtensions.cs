@@ -14,5 +14,15 @@
         {
             return value ? "y" : "n";
         }
+
+        /// <summary>
+        /// Converts the specified nullable boolean value to an Oracle-compatible flag character representation.
+        /// </summary>
+        /// <param name="value">A <see cref="bool?"/> value to convert.</param>
+        /// <returns><c>Y</c> if <c>true</c>; <c>N</c> if <c>false</c>; otherwise <c>null</c>.</returns>
+        public static string ToDbString(this bool? value)
+        {
+            return value.HasValue ? (value.Value ? "Y" : "N") : null;
+        }
     }
 }

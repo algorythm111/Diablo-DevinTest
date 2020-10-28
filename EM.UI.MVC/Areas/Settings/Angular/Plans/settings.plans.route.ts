@@ -82,5 +82,14 @@
                 currentContext.set('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST');
             }
         });
+
+        $stateProvider.state('Rights', {
+            url: "/Rights",
+            templateUrl: '/EM/Areas/Settings/Angular/Plans/rights/settings.plans.tmpl.rights.html',
+            controller: 'settingsPlansRightsController as ctrl',
+            onEnter: function() {
+                currentContext.set('SETTINGS.PLANS.PLANDETAILS.RIGHTS');
+            }
+        });
     }
 })();

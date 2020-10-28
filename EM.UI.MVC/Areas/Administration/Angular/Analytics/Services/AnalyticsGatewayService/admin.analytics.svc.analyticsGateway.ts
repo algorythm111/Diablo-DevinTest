@@ -47,7 +47,7 @@ namespace admin.analytics {
         }
 
         updateOutcomeScenario(outcomeScenario: OutcomeScenario, scenarioId: number): ng.IPromise<util.interfaces.ISaveResult> {
-            const resource = this.gatewaySvc.createResource(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
+            const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/outcomeScenario/${scenarioId}`, null);
             return resource.update(outcomeScenario).$promise;
         }
 

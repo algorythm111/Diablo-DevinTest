@@ -96,7 +96,7 @@
                                 <label class="form-label">
                                     DATE CREATED
                                 </label>
-                                <date-picker-input input-name="dateCreated" is-required="false" date-model="ctrl.securitySvc.securityDetail.dateCreated"></date-picker-input>
+                                <date-picker-input input-id="dateCreated" input-name="dateCreated" is-required="false" date-model="ctrl.securitySvc.securityDetail.dateCreated"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -358,7 +358,7 @@
                                 <label class="form-label">
                                     SERIES CLOSED DATE
                                 </label>
-                              <date-picker-input input-name="closedDate" is-disabled="ctrl.capAnalyticsParametersDisabled()" is-required="false" 
+                              <date-picker-input input-id="closedDate" input-name="closedDate" is-disabled="ctrl.capAnalyticsParametersDisabled()" is-required="false" 
                                                  date-model="ctrl.securitySvc.securityDetail.closedDate" ng-model="ctrl.securitySvc.securityDetail.closedDate" 
                                                  element-modifier="inputValModifier"></date-picker-input>
                             </div>

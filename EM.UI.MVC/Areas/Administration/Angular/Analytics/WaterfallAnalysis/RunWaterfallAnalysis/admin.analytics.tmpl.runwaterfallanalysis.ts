@@ -1,6 +1,7 @@
 ﻿namespace admin.analytics {
 
     class adminAnalyticsWaterfallAnalysisController {
+        runWaterfallAnalysisForm: IFormController;
         isLoaded: boolean = true;
         pageName: string = 'Waterfall Analysis';
         spinnerStatus = { active: true };
@@ -118,7 +119,12 @@
         }
 
         runClick() {
-            // TODO
+            if (this.runWaterfallAnalysisForm.$invalid) {
+                this.validationService.setFormDirty(this.runWaterfallAnalysisForm);
+            }
+            else {
+                // TODO
+            }
         }
     }
 
