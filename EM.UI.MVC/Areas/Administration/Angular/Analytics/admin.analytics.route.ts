@@ -95,7 +95,7 @@
         private setCarveOutAllocationRoutes() {
             this.$stateProvider.state('CarveOutAllocation', {
                 url: '/CarveOutAllocation',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout-allocation.list.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/CarveOutAllocationList/admin.analytics.tmpl.carveout-allocation.list.html',
                 controller: 'AdminAnalyticsCarveOutAllocationListController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
@@ -104,7 +104,7 @@
 
             this.$stateProvider.state('ParticipantSelection', {
                 url: '/ParticipantSelection',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.participant-selection.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/ParticipantSelection/admin.analytics.tmpl.participant-selection.html',
                 controller: 'AdminAnalyticsParticipantSelectionController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
@@ -113,7 +113,7 @@
 
             this.$stateProvider.state('AllocationDetails', {
                 url: '/AllocationDetails',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.allocation-details.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/AllocationDetails/admin.analytics.tmpl.allocation-details.html',
                 controller: 'AdminAnalyticsAllocationDetailsController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
@@ -122,7 +122,7 @@
 
             this.$stateProvider.state('AllocationConfirmation', {
                 url: '/AllocationConfirmation',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.allocation-confirmation.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/AllocationConfirmation/admin.analytics.tmpl.allocation-confirmation.html',
                 controller: 'AdminAnalyticsAllocationConfirmationController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');

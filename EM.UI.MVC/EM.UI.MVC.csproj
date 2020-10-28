@@ -382,15 +382,15 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-confirmation.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.allocation-details.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationDetails\admin.analytics.tmpl.allocation-details.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout-allocation.list.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.participant-selection.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
     <Content Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.html" />
     <Content Include="Views\DocumentResult\DocumentSuccessWithSession.cshtml" />
     <Content Include="Views\DocumentResult\DocumentDeclineWithSession.cshtml" />
@@ -399,9 +399,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.reportGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.reportService.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.validationService.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-confirmation.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-details.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout-allocation.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.ctrl.allocation-confirmation.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationDetails\admin.analytics.ctrl.allocation-details.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.ctrl.carveout-allocation.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutList\admin.analytics.ctrl.carveout.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutDetail\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutList\admin.analytics.tmpl.carveout.list.html" />
@@ -471,7 +471,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.SeedCapitalGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.participant-selection.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.ctrl.participant-selection.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioDetail\admin.analytics.outcome-scenario.detail.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
