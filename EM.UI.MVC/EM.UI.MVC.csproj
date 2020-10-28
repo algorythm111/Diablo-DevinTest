@@ -384,8 +384,6 @@
   <ItemGroup>
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
@@ -432,10 +430,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-    <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.local.json" />
-    <Content Include="serilog.production.json" />
+    <Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
