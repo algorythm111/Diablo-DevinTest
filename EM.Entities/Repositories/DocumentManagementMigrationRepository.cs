@@ -516,7 +516,14 @@ namespace EM.Entities.Repositories
             }
             else if (docLink.SOURCEID.HasValue && docLink.SOURCETYPE.ToLower() == _ems_participant_document_source_exercise)
             {
-                throw new NotImplementedException("Document management does not support exercise links.");
+                recipientDynamicType = RecipientDynamicType.LinkedTransactions;
+                link = new DocumentPackageRecipientLinkExercise()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    EXERCISEID = docLink.SOURCEID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                };
             }
             else
             {

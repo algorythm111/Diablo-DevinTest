@@ -25,6 +25,14 @@ namespace EM.Entities.Repositories
         {
             string featureCodeString = featureCode.ToString().ToUpper();
             EMS_FEATURE docManagementFeature = context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
+            EMS_FEATURE_COMPANY companyFeature = docManagementFeature.EMS_FEATURE_COMPANY.FirstOrDefault(c => c.COMPANYID == companyId);
+
+            if(companyFeature != null)
+            {
+                companyFeature.ENABLED = "Y";
+                return;
+            }
+
             context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
             {
                 COMPANYID = companyId,
