@@ -339,6 +339,7 @@
     <Compile Include="SchemaProperties\SchemaPropertyDTO.cs" />
     <Compile Include="Section16\Section16EventDTO.cs" />
     <Compile Include="Securities\NewSeedCapitalPaymentsDto.cs" />
+    <Compile Include="Securities\SecurityRightsScheduleDTO.cs" />
     <Compile Include="Securities\SeedCapitalConversionDto.cs" />
     <Compile Include="Securities\SeedCapitalDto.cs" />
     <Compile Include="Securities\InterestRateDto.cs" />

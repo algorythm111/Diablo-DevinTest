@@ -14,12 +14,14 @@ namespace EM.Entities.Analytics
     {
         [Key]
         public decimal SCENARIOID { get; set; }
+        public string SCENARIOTYPE { get; set; }
         public decimal COMPANYID { get; set; }
         public BS__EMS_COMPANY COMPANY { get; set; }
         public string SCENARIODESCRIPTION { get; set; }
         [StringLength(55)]
         public string SCENARIONAME { get; set; }
         public decimal ENTERPRISEVALUE { get; set; }
+        public decimal? INVESTORBUYINVALUE { get; set; }
         public DateTime? EXITDATE { get; set; }
         public decimal? CREATEDBYUSERID { get; set; }
         public BS__EMS_USER CREATEDBYUSER { get; set; }

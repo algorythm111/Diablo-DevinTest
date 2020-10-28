@@ -2392,6 +2392,12 @@ namespace EM.BusinessLogic.Services
                     return;
                 }
 
+                if (!string.IsNullOrWhiteSpace(_envelopeSerivce.Origin) && (string.IsNullOrWhiteSpace(envelopeInfo.Origin) || _envelopeSerivce.Origin != envelopeInfo.Origin))
+                {
+                    _logger.LogWarning("Origin of the webhook received does not match the envelope service origin (Service Origin: {ServiceOrigin}, Webhook Origin: {WebhookOrigin}, External ID: {ExternalId}).",
+                        _envelopeSerivce.Origin, envelopeInfo.Origin ?? "null", envelopeInfo.ExternalId ?? "null");
+                }
+
                 (Envelope envelope, decimal? companyId) = _documentManagementRepository.GetEnvelope(envelopeInfo.ExternalId);
                 if (envelope == null)
                 {
@@ -2407,7 +2413,8 @@ namespace EM.BusinessLogic.Services
                 int warnHours = 2;
                 if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(-warnHours))
                 {
-                    _logger.LogWarning("{StatusDateTimeLabel} ({StatusDateTime}) is older than {WarnHours} hours (Document Envelope ID: {EnvelopeId}).", nameof(envelopeInfo.StatusDateTime), envelopeInfo.StatusDateTime, envelope.Id);
+                    _logger.LogWarning("{StatusDateTimeLabel} ({StatusDateTime}) is older than {WarnHours} hours (Document Envelope ID: {EnvelopeId}).",
+                        nameof(envelopeInfo.StatusDateTime), envelopeInfo.StatusDateTime, warnHours, envelope.Id);
                 }
 
                 EnvelopeEventType? eventType;
@@ -3168,6 +3175,7 @@ namespace EM.BusinessLogic.Services
                     var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
+                    envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
                     envelope.Status = EnvelopeStatus.Released;
 
                     recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))

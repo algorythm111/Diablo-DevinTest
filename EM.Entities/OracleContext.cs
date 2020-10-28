@@ -422,6 +422,7 @@ namespace EM.Entities
         // securities
         #region Securities
         public DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        public DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
         public DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
         public DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
         public DbSet<BS__EMS_SECURITY_MARKET_PRICE> BS__EMS_SECURITY_MARKET_PRICES { get; set; }
@@ -1120,6 +1121,7 @@ namespace EM.Entities
             // securities
             #region securities
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_AUTH_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_MARKET_PRICE_Configuration());
