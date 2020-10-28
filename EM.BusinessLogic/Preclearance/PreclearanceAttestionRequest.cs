@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Preclearance
     public class PreclearanceAttestionRequest
     {
         public string AttestationMessage { get; set; }
-        public int documentId { get; set; }
+        public int? documentId { get; set; }
     }
 }
