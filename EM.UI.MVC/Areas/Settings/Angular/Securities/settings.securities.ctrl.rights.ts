@@ -48,6 +48,15 @@
         public dividendRightsScheduleForm: IFormController
         public redemptionRightsScheduleForm: IFormController
 
+        public securityDetailsForm: IFormController
+        public participationRightsForm: IFormController
+        public liquidationRightsDetailsForm: IFormController
+        public liquidationRightsSchedulesForm: IFormController
+        public redemptionRightsDetailsForm: IFormController
+        public redemptionRightsSchedulesForm: IFormController
+        public dividendRightsDetailsForm: IFormController
+        public dividendRightsSchedulesForm: IFormController
+
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
                 ? 10
@@ -100,6 +109,8 @@
             this.initSchedule(SecurtiyScheduleType.Liquidation);
             this.initSchedule(SecurtiyScheduleType.Dividend);
             this.initSchedule(SecurtiyScheduleType.Redemption);
+
+            this.initValidation();
         }
 
         public onParticipationChange(): void {
@@ -255,6 +266,34 @@
                     this.redemptionRightsSchedule = schedule;
                     break;
             }
+        }
+
+        private initValidation(): void {
+            this.$scope.$watchCollection(() => this.getValidatedForms().map(x => x.$valid), values => {
+                this.securitySvc.validationContext.rightsForm = values.every(x => x);
+
+                // Force the field validation
+                if (this.securitySvc.validationContext.persistTabErrors) {
+                    this.getValidatedForms().forEach(x => this.validationService.setFormDirty(x));
+                }
+            });
+
+            this.$scope.$on("manualValidation", (event, data) => {
+                this.getValidatedForms().forEach(x => this.validationService.setFormDirty(x));
+            });
+        }
+
+        private getValidatedForms(): IFormController[] {
+            return [
+                this.securityDetailsForm,
+                this.participationRightsForm,
+                this.liquidationRightsDetailsForm,
+                this.liquidationRightsSchedulesForm,
+                this.redemptionRightsDetailsForm,
+                this.redemptionRightsSchedulesForm,
+                this.dividendRightsDetailsForm,
+                this.dividendRightsSchedulesForm,
+            ].filter(x => x);
         }
     }
 
