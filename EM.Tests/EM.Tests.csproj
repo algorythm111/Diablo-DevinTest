@@ -408,6 +408,7 @@
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
+    <Compile Include="BusinessObjectTests\CapControls\CapControlsOutcomeScenarioReportTest.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
@@ -684,6 +685,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="BusinessObjectTests\Company\" />
+    <Folder Include="CapControlsTests\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

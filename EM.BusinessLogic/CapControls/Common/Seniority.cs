@@ -91,7 +91,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //GetSeniorityForSeries
 
-		public static Dictionary<int, Seniority> GetScenarioSeriesSeniority(int clientId, int? scenarioId, OutcomeScenario os, Dictionary<int, Seniority> seriesSeniority)
+		public static Dictionary<int, Seniority> GetScenarioSeriesSeniority(int clientId, int? scenarioId, OutcomeScenarioForReports os, Dictionary<int, Seniority> seriesSeniority)
 		{
 			if (seriesSeniority == null)
 				seriesSeniority = new Dictionary<int, Seniority>();
@@ -100,32 +100,32 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			// For each preferred security series and override in the scenario, make sure we have a
 			// record in the seniority collection
-			foreach (SecuritySeriesOverride sso in os.GetSecuritySeriesOverrideDisplayList())
-			{
-				if (sso.SecurityType == SecurityIssueTypes.PreferredStock || sso.SecurityType == SecurityIssueTypes.PreferredUnits)
-				{
-					bool isOverride = (sso.OverrideID != null);
-					int securitySeriesID = (isOverride) ? (int)sso.OverrideID : sso.OriginalID;
-					string seriesName = (isOverride && sso.OverrideName != null) ? sso.OverrideName : sso.OriginalName;
+			//foreach (SecuritySeriesOverride sso in os.GetSecuritySeriesOverrideDisplayList())
+			//{
+			//	if (sso.SecurityType == SecurityIssueTypes.PreferredStock || sso.SecurityType == SecurityIssueTypes.PreferredUnits)
+			//	{
+			//		bool isOverride = (sso.OverrideID != null);
+			//		int securitySeriesID = (isOverride) ? (int)sso.OverrideID : sso.OriginalID;
+			//		string seriesName = (isOverride && sso.OverrideName != null) ? sso.OverrideName : sso.OriginalName;
 
-					// Add a new record
-					if (!seriesSeniority.ContainsKey(securitySeriesID))
-					{
-						byte seniority = GetSeniorityForSeries(clientId, securitySeriesID, scenarioId);
+			//		// Add a new record
+			//		if (!seriesSeniority.ContainsKey(securitySeriesID))
+			//		{
+			//			byte seniority = GetSeniorityForSeries(clientId, securitySeriesID, scenarioId);
 
-						Seniority sen = new Seniority(clientId, securitySeriesID, seriesName, seniority, isOverride, false);
-						seriesSeniority.Add(sen.SecuritySeriesID, sen);
-					}
-					// Update the existing record
-					else
-					{
-						Seniority sen = seriesSeniority[securitySeriesID];
-						sen.SeriesName = seriesName;
-						sen.Overridden = isOverride;
-						sen.MarkAsDelete = false;
-					}
-				}
-			}
+			//			Seniority sen = new Seniority(clientId, securitySeriesID, seriesName, seniority, isOverride, false);
+			//			seriesSeniority.Add(sen.SecuritySeriesID, sen);
+			//		}
+			//		// Update the existing record
+			//		else
+			//		{
+			//			Seniority sen = seriesSeniority[securitySeriesID];
+			//			sen.SeriesName = seriesName;
+			//			sen.Overridden = isOverride;
+			//			sen.MarkAsDelete = false;
+			//		}
+			//	}
+			//}
 
 			// For each preferred proposed series in the scenario, make sure we have a
 			// record in the seniority collection
@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			if (inScenarioWizard)
 				// Load existing cache so we don't lose seniority values from the last
 				// time we opened the seniority window in this scenario.
-				seriesSeniority = GetScenarioSeriesSeniority(childClientId, scenarioID, (OutcomeScenario)Session["OSWizScenario"], (Dictionary<int, Seniority>)Session["SeriesSeniority"]);
+				seriesSeniority = GetScenarioSeriesSeniority(childClientId, scenarioID, (OutcomeScenarioForReports)Session["OSWizScenario"], (Dictionary<int, Seniority>)Session["SeriesSeniority"]);
 			else
 				seriesSeniority = new DataAccess().ReturnRecordset("spGetSeriesPreferredSeniority", new Dictionary<string, object>() { { "@nClientID", childClientId }, { "@capTableVersionId", capTableVersionId } }).GetRows()
 					.Select(r => new Seniority(

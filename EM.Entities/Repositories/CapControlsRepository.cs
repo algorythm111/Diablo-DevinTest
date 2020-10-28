@@ -20,8 +20,10 @@ namespace EM.Entities.Repositories
     public class CapControlsRepository : SessionInfoRepository, ICapControlsRepository
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private int _commandTimeout;
+        public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
-        {
+        {            
         }
 
         public string GetDeploymentContext(string keyName)
@@ -670,5 +672,122 @@ namespace EM.Entities.Repositories
 
             return wfAnalysis;
         }
+
+        public DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
+        {
+            DataTable dataTable = null;
+
+            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
+            using (var command = new OracleCommand(procName, dataCon))
+            using (var dataAdapt = new OracleDataAdapter(command))
+            {  
+                command.CommandType = CommandType.StoredProcedure;
+                if (_commandTimeout > 0)
+                    command.CommandTimeout = _commandTimeout;
+
+                AddParametersToCommand(command, paramList, outParams, false);
+
+                // Get the data reader
+                dataTable = new DataTable();
+
+                var qStart = DateTime.Now;
+                dataAdapt.Fill(dataTable);
+                //PrintQuery(command, DateTime.Now - qStart);
+                SetOutputParameters(command, outParams);
+                dataTable.CaseSensitive = false;
+            }
+            return dataTable;
+        }
+
+        public DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
+        {            
+            DataSet results = null;
+
+            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
+            using (var command = new OracleCommand(procName, dataCon))
+            using (var dataAdapt = new OracleDataAdapter(command))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                if (_commandTimeout > 0)
+                    command.CommandTimeout = _commandTimeout;
+                AddParametersToCommand(command, paramList, outParams, false);
+
+                results = new DataSet();
+
+                var qStart = DateTime.Now;
+                dataAdapt.Fill(results);
+                //PrintQuery(command, DateTime.Now - qStart);
+                SetOutputParameters(command, outParams);
+                results.CaseSensitive = false;
+            }
+            return results;
+        }
+
+        public int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null)
+        {
+            int retVal = 0;
+            // Get a new database connection
+            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
+            using (var command = new OracleCommand(procName, dataCon))
+            {
+                command.CommandType = CommandType.StoredProcedure;
+                if (_commandTimeout > 0)
+                    command.CommandTimeout = _commandTimeout;
+
+                AddParametersToCommand(command, paramList, outParams, hasReturn);
+                // Execute
+                var qStart = DateTime.Now;
+                command.ExecuteNonQuery();
+                //PrintQuery(command, DateTime.Now - qStart);
+
+                if (hasReturn)
+                    retVal = (int)command.Parameters[ReturnValueParameterName].Value;
+                SetOutputParameters(command, outParams);
+            }
+            return retVal;
+        }
+
+        private static void AddParametersToCommand(OracleCommand command, Dictionary<string, object> paramList, Dictionary<string, object> outParams, bool hasReturn)
+        {
+            //	Add input parameters
+            if (paramList?.Any() ?? false)
+                paramList.ToList().ForEach(kv => command.Parameters.Add(kv.Key, kv.Value));
+
+            //	Add output parameters
+            if (outParams?.Any() ?? false)
+            {
+                outParams.ToList().ForEach(kv =>
+                {
+                    var isInput = command.Parameters.Contains(kv.Key);
+                    var p = isInput ? command.Parameters[kv.Key] : command.Parameters.Add(kv.Key, kv.Value);
+                    p.Direction = isInput ? ParameterDirection.InputOutput : ParameterDirection.Output;
+                    //	Convert null to DBNull or it will fail in most cases
+                    if (p.Value == null) p.Value = DBNull.Value;
+                });
+            }
+
+            //	Add return parameters
+            if (hasReturn)
+            {
+                command.Parameters.Add(ReturnValueParameterName, SqlDbType.Int);
+                command.Parameters[ReturnValueParameterName].Direction = ParameterDirection.ReturnValue;
+            }
+
+            //	Set all variable lengths to max
+            command.Parameters.Cast<OracleParameter>().ToList().ForEach(p =>
+            {
+                if (p.OracleDbType.In(OracleDbType.Varchar2, OracleDbType.NVarchar2/*, OracleDbType.VarBinary*/))
+                    p.Size = 0;
+            });
+        }
+
+        private static void SetOutputParameters(OracleCommand command, Dictionary<string, object> outParams)
+        {
+            //	Set output values if requested
+            if (outParams?.Any() ?? false)
+                outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
+        }
+
+
     }
 }

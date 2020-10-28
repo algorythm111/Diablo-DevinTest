@@ -32,62 +32,62 @@
 	-->
 
 	<!-- Classes start here (Procedures are listed after classes) -->
-	<class name="CapControls.Analytics.OSAMWiz03">
+	<!--<class name="CapControls.Analytics.OSAMWiz03">
 		<dataSources>
 			<dataSource name="vSecuritySeriesWithProposed" />
 		</dataSources>
-	</class>
-	<class name="CapControls.Analytics.OutcomeAnalysis">
+	</class>-->
+	<!--<class name="CapControls.Analytics.OutcomeAnalysis">
 		<dependency class="CapControls.Common.WICalc" />
-	</class>
-	<class name="CapControls.CreateEditWiz04_1">
+	</class>-->
+	<!--<class name="CapControls.CreateEditWiz04_1">
 		<dataSources>
 			<dataSource name="vSecuritySeriesWithProposed" />
 		</dataSources>
-	</class>
-	<class name="CapControls.Common.Adjustments">
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Common.Adjustments">
 		<dependency procedure="spGetSeriesDebtDetail" />
-		<dependency class="CapControls.Common.DebtsDividends" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.DebtsDividends" />
 		<dataSources>
 			<dataSource name="ClientScenarioAdjustments" />
 		</dataSources>
 	</class>
-	<class name="CapControls.Common.AnalyticsCalc.BreakPoints">
-		<dependency class="CapControls.Common.OutcomeScenario" />
-		<dependency class="CapControls.Common.Adjustments" />
+	<class name="EM.BusinessLogic.CapControls.Common.AnalyticsCalc.BreakPoints">
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.Adjustments" />
 		<dependency procedure="spGetAnalyticsAll" />
 	</class>
-	<class name="CapControls.Common.WICalc">
+	<!--<class name="CapControls.Common.WICalc">
 		<dependency procedure="spGetAnalyticsAll" />
 		<dependency class="CapControls.Common.OutcomeScenario" />
 		<dependency class="CapControls.Common.Adjustments" />
-	</class>
-	<class name="CapTableBuilder">
+	</class>-->
+	<!--<class name="CapTableBuilder">
 		<dependency procedure="spGetCapTableBaseData" />
 		<dependency class="CapControls.Common.DebtsDividends" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Common.DebtsDividends">
+		<dependency class="EM.BusinessLogic.CapControls.Common.DebtScheduleList" />
 	</class>
-	<class name="CapControls.Common.DebtsDividends">
-		<dependency class="CapControls.Common.DebtScheduleList" />
+	<class name="EM.BusinessLogic.CapControls.Common.DebtScheduleList">
+		<dependency class="EM.BusinessLogic.CapControls.Schedules.ScheduleList" />
 	</class>
-	<class name="CapControls.Common.DebtScheduleList">
-		<dependency class="CapControls.Schedules.ScheduleList" />
-	</class>
-	<class name="CapControls.Common.IssueOwner">
+	<class name="EM.BusinessLogic.CapControls.Common.IssueOwner">
 		<dependency procedure="spGetLedgerDetails" />
 	</class>
-	<class name="CapControls.Common.OutcomeScenario">
-		<dependency class="CapControls.Common.OutcomeScenarioCarveOut" />
+	<class name="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports">
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioCarveOut" />
 		<dependency procedure="spGetClientOutcomeScenario" />
 		<dependency procedure="spGetClientOutcomeScenarioCarveOut" />
 		<dependency procedure="spGetOutcomeScenarioOverrides" />
 		<dependency procedure="spGetOutcomeScenarioSeries" />
 	</class>
-	<class name="CapControls.Common.OutcomeScenarioCarveOut">
+	<class name="EM.BusinessLogic.CapControls.Common.OutcomeScenarioCarveOut">
 		<dataSources>
 			<dataSource name="vCarveoutRangesWithProposed" />
 		</dataSources>
 	</class>
-	<class name="CapControls.Common.SecuritySeriesInformation">
+	<class name="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation">
 		<dependency procedure="spGetSeries" />
 		<dependency procedure="spGetSeriesCarveOutAllocation" />
 		<dependency procedure="spGetSeriesDebt" />
@@ -106,15 +106,15 @@
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</class>
-	<class name="CapControls.IssueOwnership.CancelOwnership">
+	<!--<class name="CapControls.IssueOwnership.CancelOwnership">
 		<dataSources>
 			<dataSource name="spGetLedgerDetails" />
 		</dataSources>
 	</class>
-	<class name="CapControls.IssueOwnership.ExerciseWiz01">
+  <class name="CapControls.IssueOwnership.ExerciseWiz01">
 		<dependency procedure="spGetLedgerDetails" />
 	</class>
-	<class name="CapControls.IssueOwnership.ReviewGrantOption">
+  <class name="CapControls.IssueOwnership.ReviewGrantOption">
 		<dependency procedure="spGetLedgerDetails" />
 	</class>
 	<class name="CapControls.IssueOwnership.ReviewOwnership">
@@ -128,11 +128,11 @@
 	</class>
 	<class name="CapControls.Ledger.Ledger">
 		<dependency procedure="spGetLedgerInformation" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.BreakPointsData">
+		<dependency class="EM.BusinessLogic.CapControls.Common.AnalyticsCalc.BreakPoints" />
 	</class>
-	<class name="CapControls.Reports.BreakPointsData">
-		<dependency class="CapControls.Common.AnalyticsCalc.BreakPoints" />
-	</class>
-	<class name="CapControls.Reports.CapitalizationScorecardData">
+	<!--<class name="CapControls.Reports.CapitalizationScorecardData">
 		<dependency procedure="spGetCapTableSummaryData" />
 		<dependency procedure="spGetCascadeOutcomeBaseData" />
 		<dependency procedure="spGetSecuritySeries" />
@@ -182,18 +182,18 @@
 	</class>
 	<class name="CapControls.Reports.SecurityDetailParamWnd">
 		<dependency procedure="spGetOutcomeScenarioOverrides" />
-	</class>
-	<class name="CapControls.Schedules.Schedule">
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Schedules.Schedule">
 		<dataSources>
 			<dataSource name="ScheduleDefinition" />
 		</dataSources>
 		<dependency procedure="spGetScheduleDetail" />
 	</class>
-	<class name="CapControls.Schedules.ScheduleList">
+	<class name="EM.BusinessLogic.CapControls.Schedules.ScheduleList">
 		<dependency procedure="spGetSchedule" />
-		<dependency class="CapControls.Schedules.Schedule" />
+		<dependency class="EM.BusinessLogic.CapControls.Schedules.Schedule" />
 	</class>
-	<class name="CapControls.SecuritySeries.SecuritySeries">
+	<!--<class name="CapControls.SecuritySeries.SecuritySeries">
 		<dependency procedure="spGetSecuritySeries" />
 		<dependency procedure="spGetSeriesDebtDetail" />
 	</class>
@@ -215,7 +215,7 @@
 	<class name="CapControls.IssueOwnership.IssueOwn">
 		<dependency class="CapControls.Common.IssueOwner" />
 		<dependency class="CapControls.Common.SecuritySeriesInformation" />
-	</class>
+	</class>-->
 
 	
 	<!-- Procedures -->
