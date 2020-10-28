@@ -92,7 +92,7 @@ namespace EM.Services.Controllers
             var awardDtos = new List<BaseAwardDTO>();
             foreach (var awardsAndOption in awardsAndOptions)
             {
-                if (awardsAndOption.AwardType == AwardType.ISO)
+                    if (awardsAndOption.AwardType == AwardType.ISO)
                 {
                     var optionDto = Mapper.Map<ISODTO>(awardsAndOption);
                     awardDtos.Add(optionDto);
@@ -105,7 +105,7 @@ namespace EM.Services.Controllers
                 }
                 else if (awardsAndOption.AwardType == AwardType.PSSB || awardsAndOption.AwardType == AwardType.PSSM || 
                     awardsAndOption.AwardType == AwardType.CPSUM || awardsAndOption.AwardType == AwardType.CPSUB ||
-                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB || awardsAndOption is IPerformanceProfitInterest)
+                    awardsAndOption.AwardType == AwardType.PSUM || awardsAndOption.AwardType == AwardType.PSUB )
                 {
                     var perfAwardDto = Mapper.Map<PerformanceRestrictedAwardDTO>(awardsAndOption);
                     awardDtos.Add(perfAwardDto);
@@ -114,6 +114,16 @@ namespace EM.Services.Controllers
                 {
                     var perfOption = Mapper.Map<PerformanceStockOptionDTO>(awardsAndOption);
                     awardDtos.Add(perfOption);
+                }
+                else if (awardsAndOption.AwardType == AwardType.PIU && awardsAndOption is IPerformanceProfitInterest)
+                {
+                    var ppiuOption = Mapper.Map<PerformanceProfitInterestDTO>(awardsAndOption);
+                    awardDtos.Add(ppiuOption);
+                }
+                else if (awardsAndOption.AwardType == AwardType.PIU )
+                {
+                    var piuOption = Mapper.Map<ProfitInterestDTO>(awardsAndOption);
+                    awardDtos.Add(piuOption);
                 }
                 else
                 {
