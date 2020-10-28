@@ -575,6 +575,7 @@
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_DIV_EQ_TOTAL_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_PIU_SHARES_REPURCHASED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />

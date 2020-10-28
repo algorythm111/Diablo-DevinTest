@@ -821,6 +821,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_BALANCE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_OUTSTANDING_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARES_VESTED_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_PIU_SHARES_REPURCHASED_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_GET_SHARES_FORF_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EMS_SERV_U_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_DEU_CANCELLED_Convention());
