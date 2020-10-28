@@ -19,7 +19,7 @@ namespace EM.Entities.BackgroundJobs
             try
             {
                 Log.Info("Start deleting modeled exercises");
-                var date = DateTime.Now.AddHours(-1);
+                var date = DateTime.Now.AddMinutes(-30);
 
                 var exercises = _dbContext.BS__EMS_STOCK_OPTION_EXERCISES.Where(_ => _.STATUS == "M"
                                                                                && _.LASTMODDATETIME <= date);
