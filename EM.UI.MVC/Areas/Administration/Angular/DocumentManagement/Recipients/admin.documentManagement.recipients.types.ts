@@ -26,6 +26,7 @@
         grant?: admin.grants.IGrant,
         grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto,
         security?: settings.securities.ISecurity,
+        securityIssue?: admin.Transactions.ISecurityIssue,
         entityId: number,
         id?: number,
         type: recipients.RecipientLinkType

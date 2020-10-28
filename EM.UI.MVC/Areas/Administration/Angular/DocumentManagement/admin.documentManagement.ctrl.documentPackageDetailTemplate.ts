@@ -57,6 +57,7 @@ namespace admin.documentManagement {
                 planListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
                 grantPackageCodeGridOptions: uic.types.ISimpleListPageVIewModel<any>,
                 securityListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
+                securityIssueListGridOptions: uic.types.ISimpleListPageVIewModel<any>,
 
                 selectedRows: recipients.ILink[],
                 loading: boolean,
@@ -292,6 +293,14 @@ namespace admin.documentManagement {
                         ],
                         data: null
                     },
+                    securityIssueListGridOptions: {
+                        columnDefs: [
+                            { field: "securityIssue.registeredOwner.displayName", displayName: "NAME", enableColumnMenu: false},
+                            { field: "securityIssue.registeredOwner.equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false },
+                            { field: "securityIssue.certificateNumber", displayName: "CERTIFICATE NUMBER", enableColumnMenu: false }
+                        ],
+                        data: null
+                    },
                     selectedRows: [],
                     loading: true,
                     isPackageReleased: false
@@ -492,6 +501,14 @@ namespace admin.documentManagement {
                                 this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
                                 this.vm.hasDocumentAttachments = true,
                                 this.vm.attachmentType = recipients.AttachmentType.Securities));
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
+                        //    this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
+                        //        .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                        //            this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                        //            this.vm.hasDocumentAttachments = true,
+                        //            this.vm.attachmentType = recipients.AttachmentType.Securities));
+                        //}
                     }
                 }
 
@@ -1202,7 +1219,7 @@ namespace admin.documentManagement {
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Securities) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.SecurityIssues) {
                             this.vm.newPlaceHolderSigner = {
                                 firstName: "PARTICIPANT SIGNER",
                                 lastName: null,
@@ -1224,28 +1241,35 @@ namespace admin.documentManagement {
                             this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                         }
 
-                        //angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
-                        //    var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
-                        //    if (!existingLink) {
-                        //        let link: recipients.ILink = {
-                        //            security: {
-                        //                id: value.id,
-                        //                sequenceNumber: value.sequenceNumber,
-                        //                tickerSymbol: value.tickerSymbol,
-                        //                dateCreated: value.dateCreated,
-                        //                displaySecurityName: value.displaySecurityName,
-                        //                currentAuthorizedShared: value.currentAuthorizedShared,
-                        //                totalOutstandingShares: value.totalOutstandingShares,
-                        //                securityName: value.securityName
-                        //            } as admin.Transactions.ISecurityIssue,
-                        //            entityId: value.id,
-                        //            id: null,
-                        //            type: recipients.RecipientLinkType.Security
-                        //        };
-                        //        this.vm.newPlaceHolderSigner.links.push(link);
-                        //    }
-                        //});
-                        this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
+                            if (!existingLink) {
+                                let link: recipients.ILink = {
+                                    securityIssue: {
+                                        id: value.id,
+                                        registeredOwner: {
+                                            equityHolderCode: value.registeredOwner.equityHolderCode,
+                                            displayName: value.registeredOwner.displayName
+                                        },
+                                        security: {
+                                            displaySecurityName: value.security.displaySecurityName
+                                        },
+                                        certificateNumber: value.certificateNumber,
+                                        issueType: value.issueType,
+                                        issueDate: value.issueDate,
+                                        sharePrice: value.sharePrice,
+                                        sharesIssued: value.sharesIssued,
+                                        issueStatus: value.issueStatus,
+                                        certificateLocation: value.certificateLocation
+                                    } as admin.Transactions.ISecurityIssue,
+                                    entityId: value.id,
+                                    id: null,
+                                    type: recipients.RecipientLinkType.SecurityIssue
+                                };
+                                this.vm.newPlaceHolderSigner.links.push(link);
+                            }
+                        });
+                        this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                         this.updateRecipientsIndex();
                     }
                 });
@@ -1416,6 +1440,7 @@ namespace admin.documentManagement {
                     this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links;
                     this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                    this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links;
                 }
                 var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
                 if (placeHolderSigner) {
@@ -1436,7 +1461,8 @@ namespace admin.documentManagement {
                     (this.vm.grantListGridOptions.data === null || this.vm.grantListGridOptions.data.length === 0) &&
                     (this.vm.planListGridOptions.data === null || this.vm.planListGridOptions.data.length === 0) &&
                     (this.vm.grantPackageCodeGridOptions.data === null || this.vm.grantPackageCodeGridOptions.data.length === 0) &&
-                    (this.vm.securityListGridOptions.data === null || this.vm.securityListGridOptions.data.length === 0)
+                    (this.vm.securityListGridOptions.data === null || this.vm.securityListGridOptions.data.length === 0) &&
+                    (this.vm.securityIssueListGridOptions.data === null || this.vm.securityIssueListGridOptions.data.length === 0)
                 ) {
                     return false;
                 } else {
