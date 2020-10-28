@@ -75,7 +75,7 @@
         private setManagementCarveOutRoutes() {
             this.$stateProvider.state('ManagementCarveOut', {
                 url: '/ManagementCarveOut',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.list.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/CarveOutList/admin.analytics.tmpl.carveout.list.html',
                 controller: 'AdminAnalyticsCarveOutListController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
@@ -84,7 +84,7 @@
 
             this.$stateProvider.state('NewCarveOut', {
                 url: '/NewCarveOut',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/admin.analytics.tmpl.carveout.detail.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/CarveOutDetail/admin.analytics.tmpl.carveout.detail.html',
                 controller: 'AdminAnalyticsCarveOutDetailController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');

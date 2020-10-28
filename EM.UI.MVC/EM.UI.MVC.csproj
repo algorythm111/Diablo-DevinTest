@@ -402,10 +402,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-confirmation.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.allocation-details.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout-allocation.list.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.list.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.detail.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutList\admin.analytics.ctrl.carveout.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutDetail\admin.analytics.ctrl.carveout.detail.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutList\admin.analytics.tmpl.carveout.list.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutDetail\admin.analytics.tmpl.carveout.detail.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioDetail\admin.analytics.outcome-scenario.detail.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioList\admin.analytics.outcome-scenario.list.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.tmpl.html" />
