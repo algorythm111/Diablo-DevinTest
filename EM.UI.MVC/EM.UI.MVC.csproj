@@ -775,7 +775,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.printTransactionSummary.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.exerciseStatusEnum.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.lookupService.js" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.printTransactionSummary.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.newSecurityTransaction.js" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.repurchaseShares.js" />
@@ -1264,6 +1263,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
