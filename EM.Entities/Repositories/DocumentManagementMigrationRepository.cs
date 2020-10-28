@@ -64,8 +64,8 @@ namespace EM.Entities.Repositories
             foreach (MIG_MIGRATION_SCHEDULE migration in activeMigrations)
             {
                 using (_logger.CreateContext(b => b
-                    .WithProperty("MigrationScheduleId", migration.MIGMIGRATIONSCHEDULEID)
-                    .WithProperty("CompanyId", migration.COMPANYID)))
+                    .WithProperty("MigrationScheduleId", (int)migration.MIGMIGRATIONSCHEDULEID)
+                    .WithProperty("CompanyId", (int)migration.COMPANYID)))
                 {
                     _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
@@ -120,6 +120,7 @@ namespace EM.Entities.Repositories
             List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
                 .AsNoTracking()
                 .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
+                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
                 .ToList();
 
             _logger.LogInformation("Discovered {count} documents", documents.Count);
@@ -137,19 +138,20 @@ namespace EM.Entities.Repositories
 
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
-                    if (documentManagementMigrationData.IncludedDocuments != null && !documentManagementMigrationData.IncludedDocuments.Contains(document.DOCID))
+                    using (_logger.CreateContext(lb => lb.WithProperty("DocId", (int)document.DOCID)
+                        .WithProperty("DocNumber", $"{document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{document.DOCNUMBER:00000000}")))
                     {
-                        _logger.LogInformation("Document is not in included list");
-                        continue;
-                    }
-                    if (documentManagementMigrationData.ExcludedDocuments != null && documentManagementMigrationData.ExcludedDocuments.Contains(document.DOCID))
-                    {
-                        _logger.LogInformation("Document in excluded list");
-                        continue;
-                    }
+                        if (documentManagementMigrationData.IncludedDocuments != null && !documentManagementMigrationData.IncludedDocuments.Contains(document.DOCID))
+                        {
+                            _logger.LogInformation("Document is not in included list");
+                            continue;
+                        }
+                        if (documentManagementMigrationData.ExcludedDocuments != null && documentManagementMigrationData.ExcludedDocuments.Contains(document.DOCID))
+                        {
+                            _logger.LogInformation("Document in excluded list");
+                            continue;
+                        }
 
-                    using (_logger.CreateContext(lb => lb.WithProperty("DocId", document.DOCID)))
-                    {
                         List<DOCUMENT_PACKAGE> packages = null;
                         try
                         {
@@ -588,7 +590,8 @@ namespace EM.Entities.Repositories
                         CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
                         CompanyId = migration.COMPANYID,
                         CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                        Success = false
+                        Success = false,
+                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
                     });
                     continue;
                 }
@@ -603,7 +606,8 @@ namespace EM.Entities.Repositories
                         CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
                         CompanyId = migration.COMPANYID,
                         CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                        Success = result.Item3
+                        Success = result.Item3,
+                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
                     });
                 }
             }

@@ -61,5 +61,6 @@ namespace EM.BusinessLogic.AppMonitoring
         public string CCID { get; set; }
         public decimal CompanyId { get; set; }
         public string CompanyName { get; set; }
+        public string DocNumber { get; set; }
     }
 }
