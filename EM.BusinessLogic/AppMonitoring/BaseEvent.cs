@@ -3,11 +3,6 @@ using EM.BusinessLogic.Documents.Enums;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using System;
-using System.Collections.Generic;
-using System.EnterpriseServices.Internal;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.AppMonitoring
 {
@@ -23,10 +18,6 @@ namespace EM.BusinessLogic.AppMonitoring
         public abstract DiabloEventCategory DiabloEventCategory { get; }
         // Property required by new relic
         public virtual DateTimeOffset Timestamp { get; internal set; }
-        // Good to have properties that should be set for all events. Internal since 
-        // AppMonitoringService should be source of truth
-        public string MachineName { get; internal set; }
-        public string Environment { get; internal set; }
     }
 
     public class DocumentManagementMigrationEvent : BaseEvent
@@ -34,14 +25,6 @@ namespace EM.BusinessLogic.AppMonitoring
         [JsonConverter(typeof(StringEnumConverter))]
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementCompanyDataMigration;
         public int MigrationScheduleId { get; set; }
-        public int PackagesGenerated { get; set; }
-        public int DistributionPackagesGenerated { get; set; }
-        public int ExerciseAgreementPackagesGenerated { get; set; }
-        public int GrantAcceptancePackagesGenerated { get; set; }
-        public int CertificateRepresentationPackagesGenerated { get; set; }
-        public int SeedCapitalPackagesGenerated { get; set; }
-        public int SignaturePackagesGenerated { get; set; }
-        public int StandAlonePackagesGenerated { get; set; }
         public long DurationMs { get; set; }
         public bool MigrationSuccess { get; set; }
         public string CCID { get; set; }
