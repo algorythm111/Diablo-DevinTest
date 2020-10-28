@@ -31,6 +31,13 @@
                 });
                 return deferredValue.promise;
             }
+
+            getSecurityTransactionsList(pageSize: number, pageNum: number, filters: any, sort: any): angular.IHttpPromise<any[]>{
+                var transactionListResource = this.gatewaySvc
+                    .createResourceWithParams("/em/api/transaction/securitytransactions",
+                        { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+                return transactionListResource.query().$promise;
+            }
         }
     })();
 }

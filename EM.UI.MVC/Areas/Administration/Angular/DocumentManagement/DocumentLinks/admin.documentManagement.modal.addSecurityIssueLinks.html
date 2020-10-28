@@ -1,0 +1,22 @@
+﻿<div class="modal-header">
+    <div class="row">
+        <div class="col-sm-2">
+            <h3 class="modal-title">
+                Link Security Issue
+            </h3>
+        </div>
+        <div class="col-sm-8">
+        </div>
+        <div class="col-sm-2">
+            <h5 class="modal-title text-right">
+                <button type="button" class="btn btn-default" ng-click="ctrl.actions.closeModal()"><span>&times;</span></button>
+            </h5>
+        </div>
+    </div>
+</div>
+<div class="modal-body">
+    <div class="row">
+        <form-alert class="borderless"></form-alert>
+    </div>
+    <security-issue-selector-list selected-rows="ctrl.vm.securityIssueSelectedRows" on-add-selected="ctrl.actions.addSelectedSecurityIssues()"></security-issue-selector-list>
+</div>

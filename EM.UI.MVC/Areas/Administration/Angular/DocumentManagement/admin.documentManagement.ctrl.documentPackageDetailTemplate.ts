@@ -1186,6 +1186,71 @@ namespace admin.documentManagement {
                 });
             }
 
+            private addSecurityIssueLinkModal() {
+                var modalInstance = this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/DocumentManagement/DocumentLinks/admin.documentManagement.modal.addSecurityIssueLinks.html',
+                    controller: 'adminDocMgmtAddSecurityIssueLinkController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    resolve: {
+                        packageId: this.vm.package.id,
+                        packageType: () => {
+                            return this.vm.package.packageType
+                        }
+                    }
+                });
+
+                modalInstance.result.then((result) => {
+                    if (result && result.length > 0) {
+                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Securities) {
+                            this.vm.newPlaceHolderSigner = {
+                                firstName: "PARTICIPANT SIGNER",
+                                lastName: null,
+                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                                signOrder: 1,
+                                isPlaceHolderSigner: true,
+                                isDistributionGroupSigner: false,
+                                isParticipantContact: false,
+                                isEquityHolder: false,
+                                authentication: recipients.AuthenticationType.Portal,
+                                phone: null,
+                                email: null,
+                                type: recipients.SignerSource.Dynamic,
+                                entityId: null,
+                                dynamicType: recipients.RecipientDynamicType.LinkedSecurityIssues,
+                                links: [],
+                                recipientIndex: 0
+                            };
+                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                        }
+
+                        //angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
+                        //    var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
+                        //    if (!existingLink) {
+                        //        let link: recipients.ILink = {
+                        //            security: {
+                        //                id: value.id,
+                        //                sequenceNumber: value.sequenceNumber,
+                        //                tickerSymbol: value.tickerSymbol,
+                        //                dateCreated: value.dateCreated,
+                        //                displaySecurityName: value.displaySecurityName,
+                        //                currentAuthorizedShared: value.currentAuthorizedShared,
+                        //                totalOutstandingShares: value.totalOutstandingShares,
+                        //                securityName: value.securityName
+                        //            } as admin.Transactions.ISecurityIssue,
+                        //            entityId: value.id,
+                        //            id: null,
+                        //            type: recipients.RecipientLinkType.Security
+                        //        };
+                        //        this.vm.newPlaceHolderSigner.links.push(link);
+                        //    }
+                        //});
+                        this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links;
+                        this.updateRecipientsIndex();
+                    }
+                });
+            }
+
             private addLinks() {
                 this.uiAlertsService.clearAlerts();
                 let maxCount = this.vm.package.packageType === documentPackages.PackageType.StandAlone ? 1 : null;
@@ -1203,6 +1268,9 @@ namespace admin.documentManagement {
                 }
                 else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.Securities) {
                     this.addSecurityLinkModal();
+                }
+                else if (this.vm.attachmentType == admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
+                    this.addSecurityIssueLinkModal();
                 }
             }
 

@@ -17,6 +17,11 @@
                 var planListPromise = this.directiveGatewaySvc.getPlanListPromise();
                 return planListPromise;
             }
+
+            getSecurityTransactionsList(pageSize: number, pageNum: number, filters: any, sort: any): angular.IHttpPromise<any[]> {
+                var securityTransactionListPromise = this.directiveGatewaySvc.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
+                return securityTransactionListPromise;
+            }
         }
     })();
 }
