@@ -135,7 +135,7 @@
           var uibModalInstance = this.openReportModal({
               data: () => ({
                   title: 'Break Point Analyzer',
-                  reportCode: 'CAP_TAB_FUL_DTL', //Report code needs to be changed in the future
+                  reportCode: 'Break_Point_Analyzer',
                   filterCodes: ['ReportDateRange', 'ReportType'],
                   isInteractive: false
               } as IAnalyticsReportModal)
