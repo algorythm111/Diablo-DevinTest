@@ -92,6 +92,12 @@
                                   noRowClick="'true'"
                                   enablecheckboxremoved="true"></simple-list-page>
             </div>
+            <div ng-if="ctrl.vm.attachmentType === 'Transactions'">
+                <simple-list-page options="ctrl.vm.transactionsListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
         </div>
     </div>
 </uib-accordion-group>

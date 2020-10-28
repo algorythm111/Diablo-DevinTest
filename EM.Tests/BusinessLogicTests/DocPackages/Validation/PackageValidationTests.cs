@@ -15,11 +15,7 @@ using EM.Tests.BusinessLogicTests.Documents;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
@@ -309,7 +305,9 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                INotificationRepository notificationRepository = null,
                ILogger<DocumentManagementService> logger = null,
                IAwardRepository awardRepository = null,
-               ICommunicationRepository communicationRepository = null)
+               ICommunicationRepository communicationRepository = null,
+               IExerciseEnumTranslator exerciseEnumTranslator = null,
+               ITransactionEnumTranslator transactionEnumTranslator = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -336,7 +334,9 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 notificationRepository,
                 logger,
                 awardRepository,
-                communicationRepository);
+                communicationRepository,
+                exerciseEnumTranslator,
+                transactionEnumTranslator);
         }
     }
 }

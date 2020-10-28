@@ -1471,8 +1471,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkExercise_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkGrantPackageCode_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkOption_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPIURepurchase_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPlan_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsAward_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsEvent_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());

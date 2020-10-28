@@ -38,13 +38,14 @@
         EquityHolder = "EquityHolder",
         Exercise = "Exercise",
         GrantPackageCode = "GrantPackageCode",
+        PIURepurchase = "PIURepurchase",
         Plan = "Plan",
         RsAward = "RsAward",
+        RsEvent = "RsEvent",
         Security = "Security",
         SecurityIssue = "SecurityIssue",
         SeedCapitalIssue = "SeedCapitalIssue",
         StockOption = "StockOption",
-        Transaction = "Transaction"
     }
 
     const enum RecipientDynamicType {

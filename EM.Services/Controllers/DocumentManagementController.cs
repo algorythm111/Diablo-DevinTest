@@ -8,6 +8,7 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.Entities.Results;
@@ -502,6 +503,20 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetPackageLinkedSecurities(int id)
         {
             List<SecurityDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedSecurities(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Get list of grants linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedTransactions")]
+        [ResponseType(typeof(MetaData<List<TransactionDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedTransactions(int id)
+        {
+            List<LinkedTransactionDetailDTO> dtos = _documentManagementService.GetPackageLinkedTransactions(this.SessionVars.CompanyID, id);
             return Request.CreateResponseMessage(dtos);
         }
 
