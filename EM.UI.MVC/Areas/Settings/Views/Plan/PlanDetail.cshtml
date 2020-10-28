@@ -53,7 +53,14 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > 0"><a href="#" role="tab" ui-sref="Termination" ui-sref-active="tab-title-active">Termination</a></li>
 
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > 0"
-                            ng-class="headerCtrl.planService.validationContext.profitInterestForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="ProfitInterest" ui-sref-active="tab-title-active">Profit Interest</a></li>
+                            ng-class="headerCtrl.planService.validationContext.profitInterestForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="ProfitInterest" ui-sref-active="tab-title-active">Profit Interest</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > 0"
+                            ng-class="headerCtrl.planService.validationContext.rightsForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="Rights" ui-sref-active="tab-title-active">Rights</a>
+                        </li>
                     </ul>
 
                 </div>

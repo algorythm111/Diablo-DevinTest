@@ -3011,6 +3011,7 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
+                entity.FINANCIALSPONSOR = equityHolder.isFinancialSponsor;
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
@@ -5340,6 +5341,7 @@ namespace EM.Entities.Repositories
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
+                                isFinancialSponsor = e.FINANCIALSPONSOR,
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5456,6 +5458,7 @@ namespace EM.Entities.Repositories
                     entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
+                eqh.isFinancialSponsor = entity.isFinancialSponsor;
 
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
@@ -5698,51 +5701,51 @@ namespace EM.Entities.Repositories
                     // Default values will not have a web site object record but the user code values still need to be displayed
                     if (code.USERCODE1 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE1"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE1", ObjectValue = "PARTICIPANT UDP1", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE1 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE1", ObjectValue = "PARTICIPANT FIELD 1", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE1 });
                     }
                     if (code.USERCODE2 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE2"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE2", ObjectValue = "PARTICIPANT UDP2", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE2 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE2", ObjectValue = "PARTICIPANT FIELD 2", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE2 });
                     }
                     if (code.USERCODE3 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE3"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE3", ObjectValue = "PARTICIPANT UDP3", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE3 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE3", ObjectValue = "PARTICIPANT FIELD 3", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE3 });
                     }
                     if (code.USERCODE4 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE4"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE4", ObjectValue = "PARTICIPANT UDP4", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE4 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE4", ObjectValue = "PARTICIPANT FIELD 4", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE4 });
                     }
                     if (code.USERCODE5 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE5"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE5", ObjectValue = "PARTICIPANT UDP5", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE5 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE5", ObjectValue = "PARTICIPANT FIELD 5", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE5 });
                     }
                     if (code.USERCODE6 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE6"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE6", ObjectValue = "PARTICIPANT UDP6", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE6 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE6", ObjectValue = "PARTICIPANT FIELD 6", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE6 });
                     }
                     if (code.USERCODE7 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE7"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE7", ObjectValue = "PARTICIPANT UDP7", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE7 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE7", ObjectValue = "PARTICIPANT FIELD 7", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE7 });
                     }
                     if (code.USERCODE8 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE8"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE8", ObjectValue = "PARTICIPANT UDP8", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE8 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE8", ObjectValue = "PARTICIPANT FIELD 8", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE8 });
                     }
                     if (code.USERCODE9 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE9"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE9", ObjectValue = "PARTICIPANT UDP9", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE9 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE9", ObjectValue = "PARTICIPANT FIELD 9", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE9 });
                     }
                     if (code.USERCODE10 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE10"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE10", ObjectValue = "PARTICIPANT UDP10", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE10 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE10", ObjectValue = "PARTICIPANT FIELD 10", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE10 });
                     }
                     if (code.USERCODE11 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE11"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE11", ObjectValue = "PARTICIPANT UDP11", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE11 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE11", ObjectValue = "PARTICIPANT FIELD 11", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE11 });
                     }
                     if (code.USERCODE12 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE12"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE12", ObjectValue = "PARTICIPANT UDP12", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE12 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE12", ObjectValue = "PARTICIPANT FIELD 12", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE12 });
                     }
 
                     eqh.EquityHolderBrokerData = new EquityHolderBrokerData();

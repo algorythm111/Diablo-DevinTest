@@ -11,5 +11,6 @@
         //Below 2 properties added by Shravan 4-Sep-2018 for holding customization json
         public string InteractiveJSON { get; set; }
         public bool IsCreateNew { get; set; }
+        public bool CapAnalyticsRelative { get; set; } 
     }
 }

@@ -58,14 +58,44 @@ namespace EM.DTO.Securities
         public string DividendsPaidConvertible { get; set; } = "Neither";
         public string DividendsPaidNonConvertible { get; set; } = "N";
         public int Seniority { get; set; } = 1;
-        public string DividendCompounding { get; set; } = "N";
-        public string Participation { get; set; } = "N";
+        public bool? DividendCompounding { get; set; }
+        public bool Participation { get; set; }
         public string DividendsAccrualFrequency { get; set; } = "NA";
-        public int LiquidationPrefMultiple { get; set; } = 1;
         public decimal DividendYield { get; set; } = 0;
-        public decimal ParticipationCapMultiple { get; set; } = 1;
+        public decimal ParticipationCapMultiple { get; set; }
         public decimal? PostMoneyValuation { get; set; }
         public decimal? PreMoneyValuation { get; set; }
+        public decimal? VotingMultiple { get; set; }
+        public bool ParticipationCap { get; set; }
+        public string ParticipationCapBasis { get; set; } // enum
+
+        public IList<SecurityScheduleDTO> LiquidationRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
+        public IList<SecurityScheduleDTO> RedemptionRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
+        public IList<SecurityScheduleDTO> DividendRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
+
+        public bool LiquidationPreference { get; set; }
+        public decimal? LiquidationPrefMultiple { get; set; }
+        public DateTime? LiquidationPrefBeginDate { get; set; }
+        public DateTime? LiquidationPrefExpirationDate { get; set; }
+        public decimal? LiquidationPrefPricePerShare { get; set; }
+        public bool? LiquidationPrefVariesOverTime { get; set; }
+
+        public bool RedemptionRights { get; set; }
+        public decimal? RedemptionMultiple { get; set; }
+        public DateTime? RedemptionBeginDate { get; set; }
+        public DateTime? RedemptionExpirationDate { get; set; }
+        public bool? RedemptionVariesOverTime { get; set; }
+
+        public bool DividendRights { get; set; }
+        public string DividendPayout { get; set; } // enum
+        public string DividendAccuralDays { get; set; } // enum
+        public DateTime? DividendStartDate { get; set; }
+        public DateTime? DividendExpirationDate { get; set; }
+        public string DividendsPaidIn { get; set; } // enum
+        public bool? DividendRateVariesOverTime { get; set; }
+        public bool? DividendPaidUponLiquidation { get; set; }
+        public bool? DividendPaidUponConversion { get; set; }
+        public bool? DividendPaidUponRedemption { get; set; }
 
         public SecurityDTO()
         {

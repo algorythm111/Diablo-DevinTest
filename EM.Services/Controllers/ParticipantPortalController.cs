@@ -15,6 +15,11 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Preclearance.Enums;
 using EM.DTO.Documents.Envelopes;
+using System.Net;
+using System.Net.Http.Headers;
+using EM.BusinessLogic.Documents.Enums;
+using EM.Services.Helpers;
+using EM.DTO;
 
 namespace EM.Services.Controllers
 {
@@ -636,6 +641,39 @@ namespace EM.Services.Controllers
                 _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
                 new SaveResult();
             return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Get content of given package document, merged document without signing tags 
+        /// </summary>
+        /// <param name="documentPackageDocumentId"></param>
+        /// <param name="recipientLinkType"></param>
+        /// <param name="entityId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/document/{documentPackageDocumentId:int}")]
+        public HttpResponseMessage GetMergedPackageDocument(int documentPackageDocumentId, RecipientLinkType recipientLinkType, int entityId)
+        {
+            (byte[] data, string contentType) = _documentManagementService.GetDocumentPackageDocumentContent(documentPackageDocumentId, SessionVars.CompanyID, recipientLinkType, entityId);
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+            response.Content = new ByteArrayContent(data);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            return response;
+        }
+
+        /// <summary>
+        /// Void list of envelopes for a package.
+        /// </summary>
+        /// <param name="voidDto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("voidEnvelopes")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage VoidEnvelopes(VoidPackageEnvelopesDTO voidDto)
+        {
+            ISaveResult saveResult = _documentManagementService.VoidEnvelopes(voidDto.packageId, voidDto.EnvelopeIds, voidDto.UserMessage, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponseMessage(saveResult);
         }
         #endregion
     }

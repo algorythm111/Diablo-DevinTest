@@ -135,7 +135,25 @@ namespace admin.analytics {
             // Move Report Type to last
             var reportTypeFilterIndex = _.findIndex(results[0].filters, function (x : any) { return x.filterCode === "ReportType"; });
             if(reportTypeFilterIndex >= 0) {
-              results[0].filters.push(results[0].filters.splice(reportTypeFilterIndex, 1)[0]);
+              var reportTypeFilter = results[0].filters.splice(reportTypeFilterIndex, 1)[0];
+              reportTypeFilter.reportFilterItems = [
+                {
+                  id: 'html',
+                  value: 'Web Report (HTML)',
+                  isSelected: false
+                },
+                {
+                  id: 'xlsx',
+                  value: 'Excel File (XLSX)',
+                  isSelected: false
+                },
+                {
+                  id: 'pdf',
+                  value: 'Pdf File (PDF)',
+                  isSelected: false
+                }
+              ];
+              results[0].filters.push(reportTypeFilter);
             }
 
             if (results[1][0] == "D") {
@@ -149,7 +167,7 @@ namespace admin.analytics {
       };
 
 
-      me.runStandardReport = function () {
+      me.runStandardReport = function (isInteractive = false) {
       debugger
         var runTime = [];
         var filterObj = getCleanFilters() as any;
@@ -158,7 +176,9 @@ namespace admin.analytics {
         if (filter != undefined)
           me.reportFormat = filter.reportFilterItems[0].id;
 
-        var report = me.gateway.runReport("standard", filterObj, false);
+        var reportType = isInteractive ? "interactivestandard" : "standard";
+
+        var report = me.gateway.runReport(reportType, filterObj, false);
         report.then(function (result) {
           var script = "listenReport('" + standardReportURL + "/" + result.createdIds[0] + "/" + me.reportFormat + "','" + me.reportFormat + "','" + JSON.stringify(runTime) + "');";
           reportPopupSvc.popUpPrint("", standardLaunchUrl, me.report.name, [script]);

@@ -1,6 +1,11 @@
-﻿using Certent.EM.DocumentManagement.Abstractions;
+﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.AppMonitoring.NewRelic.Interfaces;
+using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.Analytics.Validation;
+using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
@@ -19,6 +24,7 @@ using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -28,6 +34,7 @@ using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
+using EM.Services.Adatpers;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
@@ -51,9 +58,11 @@ using Polly;
 using Serilog;
 using Snork.FluentNHibernateTools;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
+using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
@@ -171,11 +180,12 @@ namespace EM.Services
 
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
+                    RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
                 }
                 else
                 {
@@ -222,6 +232,14 @@ namespace EM.Services
 
             var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
 
+            collection.AddHttpClient();
+
+            collection.AddHttpClient("WithConnectionPerServer")
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+                {
+                    MaxConnectionsPerServer = 5
+                });
+
             // logging
             collection.AddLogging(options =>
             {
@@ -236,6 +254,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            #region database mappings
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -331,7 +350,7 @@ namespace EM.Services
             collection.AddScoped<IFeatureService, FeatureService>();
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
-            collection.AddScoped<IFeature, InvestorViewFeature>();
+            collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
@@ -357,6 +376,7 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
+            #endregion
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -366,6 +386,23 @@ namespace EM.Services
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
+            collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
+            collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
+            collection.AddScoped<EventServiceFactory>();
+            collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
+
+            // Validators
+            collection.AddScoped<OutcomeScenarioValidator>();
+            collection.AddScoped<CarveOutAllocationsValidator>();
+
+            //Enum Translators
+            collection.AddScoped<AnalyticsEnumTranslator>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
@@ -384,6 +421,7 @@ namespace EM.Services
             {
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
@@ -392,6 +430,7 @@ namespace EM.Services
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
+            collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             //conditional registration

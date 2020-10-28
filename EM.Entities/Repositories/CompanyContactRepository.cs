@@ -293,6 +293,8 @@ namespace EM.Entities.Repositories
 
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
+            var jobTitleCategoryId = (int)LookupCategory.JobTitle;
+
             var dprContactIds = _oracleContext.DOCUMENT_PACKAGE_RECIPIENTS
                 .OfType<DocumentPackageRecipientCompanyContact>()
                 .Where(p => p.COMPANY_CONTACT.COMPANYID == companyId)
@@ -335,7 +337,7 @@ namespace EM.Entities.Repositories
             IQueryable<CompanyContactQueryEntity> eqhQuery = (from cc in _oracleContext.COMPANY_CONTACT
                                                               join eqh in _oracleContext.EMS_EQUITYHOLDERS on cc.EQUITYHOLDERID equals eqh.EQUITYHOLDERID
                                                               join lc in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG on cc.EQUITYHOLDERID equals lc.EQUITYHOLDERID into lcGroup
-                                                              from lc in lcGroup.DefaultIfEmpty()
+                                                              from lc in lcGroup.Where(x => x.LOOKUPCATEGORYID == jobTitleCategoryId).DefaultIfEmpty()
                                                               join lv in _oracleContext.BS__LOOKUP_VALUES on lc.LOOKUPID equals lv.LOOKUPID into lvGroup
                                                               from lv in lvGroup.DefaultIfEmpty()
                                                               join l in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS on cc.EQUITYHOLDERID equals l.EQUITYHOLDERID into lGroup

@@ -18,7 +18,7 @@ interface TotangoContext {
 
 interface IUiAlertsService {
     alerts: any[];
-    addNew: (event: string, eventItem: string, errorMessage: string) => void;
+    addNew: (event: 'info' | 'saving' | 'saved' | 'success' | 'validation' | 'error', eventItem: string, errorMessage: string) => void;
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: string | { status: number } | { data: { errors: string[] } }) => void;
     clearAlerts: () => void;
@@ -34,14 +34,6 @@ interface IUiAlertsService {
 interface IAlert {
     type: "info" | "success" | "danger" | "warning";
     message: string;
-}
-
-interface ISaveResult {
-    successful: boolean;
-    errors: string[];
-    messages: string[],
-    recordsChanged: number;
-    createdIds: number[];
 }
 
 interface IConfirmFactoryData {
@@ -69,6 +61,7 @@ interface IUIGridConstants {
 
 interface ISaveResult {
     successful: boolean;
+    successfulWithWarnings: boolean;
     errors: string[];
     messages: string[];
     warnings: string[];
@@ -115,7 +108,7 @@ interface ListPageColumnDef {
      */
     enableSorting?: boolean;
     /**  */
-    field?: string|(() => string);
+    field?: string | (() => string);
     filter?: any;
     /**
      * False by default. When true uiGrid will apply the cellFilter before applying
@@ -174,3 +167,5 @@ interface ValidationService {
     setFormDirty: (form: angular.IFormController) => void;
     setFormPristine: (form: angular.IFormController) => void;
 }
+
+declare var $uibModalInstance;

@@ -694,12 +694,14 @@ namespace EM.Entities.Repositories
                                     y.PURCHASELOTID
 
                                 })
+                                ,shareprecision = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPPPLANID == e.ESPP_PURCHASE.ESPPPLANID).Select(x => x.PRECISION)
                             }).ToList().OrderByDescending(y => y.TRANSACTIONDATE);
 
             foreach (var entity in entities)
             {
                 var dLot = new ESPPDispositionPurchaseLot();
                 var pnum = entity.ESPPPLANNUM.ToArray();
+                var pPrecision = entity.shareprecision.ToArray();
                 var discountRate = entity.DISCOUNTRATE.ToArray();
 
                 dLot.PurchaseDate = entity.TRANSACTIONDATE;
@@ -715,7 +717,7 @@ namespace EM.Entities.Repositories
                 dLot.DiscountRate = discountRate[0];
                 dLot.InitialSharesAvailableToSell = entity.sharesAvailableToSell;
                 dLot.ChildPurchaseId = entity.CHILDPURCHASEID?.ToInt();
-
+                dLot.SharePrecision = pPrecision[0].ToInt();
                 var l = entity.displot.ToList();
                 foreach (var lot in l)
                 {

@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? DiscountRate { get; set; }
         public decimal? InitialSharesAvailableToSell { get; set; }
         public int? ChildPurchaseId { get; set; }
+        public int? SharePrecision { get; set; }
         public ESPPDispositionPurchaseLot()
         {
         }

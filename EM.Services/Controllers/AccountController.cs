@@ -861,6 +861,11 @@ namespace EM.Services.Controllers
             dto.HasMultipleRoles = roleCount > 1;
             var companies = _userRepo.GetCompanies(SessionVars.UserID);
             dto.HasMultipleCompanies = companies.Count > 1;
+            #if DEBUG
+                dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
+            #else
+                dto.InvestorViewUrl = "/investor/account/SignInWithEmToken";
+            #endif
             _logger.LogDebug("Returning UI results");
             return Request.CreateResponseMessage(dto);
         }
@@ -923,7 +928,7 @@ namespace EM.Services.Controllers
             dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
             dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             dto.SecurityLevel = SessionVars.SecurityLevel;
-            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID));
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID, SessionVars.UserID));
             dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(companyId, SessionVars.RoleID);
             dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
             dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);

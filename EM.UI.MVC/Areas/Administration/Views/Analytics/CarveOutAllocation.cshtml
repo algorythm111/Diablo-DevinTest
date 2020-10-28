@@ -1,0 +1,79 @@
+﻿@{
+    ViewBag.Title = "Carve-Out Allocation";
+    Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div id="admin.analytics">
+    <div ng-controller="adminAnalyticsHeaderController as headerCtrl" ng-init="ctrl.initNewCarveOutAllocation()">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar">
+                <div class="col-sm-6">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Analytics")">Cap Table Analytics</a>
+                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <span class="ng-cloak">Create New Allocation</span>
+                    </h1>
+                </div>
+            </div>
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-8">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation" ng-class="headerCtrl.isValidParticipantSelectionTab ? '' : 'tab-title-error'">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('ParticipantSelection') ? 'tab-title-active': ''">1. SELECT PARTICIPANT</a>
+                        </li>
+
+                        <li role="presentation" ng-class="headerCtrl.isValidAllocationDetailsTab ? '' : 'tab-title-error'">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('AllocationDetails') ? 'tab-title-active': ''">2. ALLOCATION DETAILS</a>
+                        </li>
+                        <li role="presentation" ng-class="headerCtrl.isValidAllocationConfirmTab ? '' : 'tab-title-erro'">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('AllocationConfirmation') ? 'tab-title-active': ''">3. CONFIRM ALLOCATIONS</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-sm-2 col-sm-offset-2" ng-cloak>
+                    <button type="button" class="btn btn-default" ng-disabled="headerCtrl.currentState.includes('ParticipantSelection')"
+                            ng-click="headerCtrl.previousStep()">
+                        BACK
+                    </button>
+                    <button type="button" class="btn btn-primary" ng-click="headerCtrl.nextStep()"
+                            ng-if="!headerCtrl.currentState.includes('AllocationConfirmation')">
+                        NEXT
+                    </button>
+                    <div class="d-inline">
+                        <button class="btn btn-primary" type="button"
+                                ng-click="headerCtrl.analyticsService.validateAndCreateCarveOutAllocation(false)"
+                                ng-show="headerCtrl.currentState.includes('AllocationConfirmation')"
+                                ng-disabled="headerCtrl.carveOutAllocationCreateButtonDisabled">
+                            CREATE
+                        </button>
+                        <button class="btn btn-primary" type="button"
+                                ng-click="headerCtrl.analyticsService.validateAndCreateCarveOutAllocation(true)"
+                                ng-show="headerCtrl.currentState.includes('AllocationConfirmation')"
+                        ng-disabled="headerCtrl.carveOutAllocationValidateButtonDisabled">
+                            VALIDATE
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div><!-- End title bar -->
+
+        <div class="row-spacer"></div>
+        <div class="container" ng-class="headerCtrl.currentState.includes('AllocationConfirmation') ? 'full-width' : ''">
+            <div class="row">
+                <div class="col-sm-12">
+
+                    <div ui-view></div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

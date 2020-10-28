@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.DTO.LongShares;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -54,5 +55,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         UtxLotTransaction[] GetUtxLotSaleTransactions(int equityHolderId, int companyId, int orderOrTransactionId, bool isHistoric);
         UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
         UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
+        bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource);
     }
 }

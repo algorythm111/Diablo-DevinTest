@@ -77,11 +77,12 @@ namespace EM.BusinessLogic.Services
         private readonly IAwardEnumTranslator _grantEnumTranslator;
         private readonly DocLib.IDocMgmtEnvelopeService _envelopeSerivce;
         private readonly IPersistenceHelper _persistenceHelper;
-        private readonly IUserManagementRepository _userManagementRepository;
         private readonly IEnvironmentService _environmentService;
         private readonly ICompanyRepository _companyRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly ILogger<DocumentManagementService> _logger;
+        private readonly IAwardRepository _awardRepository;
+        private readonly ICommunicationRepository _communicationRepository;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -107,13 +108,14 @@ namespace EM.BusinessLogic.Services
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
             IEquityHolderEnumTranslator equityHolderEnumTranslator,
             IAwardEnumTranslator awardEnumTranslator,
-            IUserManagementRepository userManagementRepository,
             DocLib.IDocMgmtEnvelopeService envelopeService,
             IPersistenceHelper persistenceHelper,
             IEnvironmentService environmentService,
             ICompanyRepository companyRepository,
             INotificationRepository notificationRepository,
-            ILogger<DocumentManagementService> logger)
+            ILogger<DocumentManagementService> logger,
+            IAwardRepository awardRepository,
+            ICommunicationRepository communicationRepository)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -132,13 +134,14 @@ namespace EM.BusinessLogic.Services
             _signatureUpdateValidator = signatureUpdateValidator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
             _grantEnumTranslator = awardEnumTranslator;
-            _userManagementRepository = userManagementRepository;
             _envelopeSerivce = envelopeService;
             _persistenceHelper = persistenceHelper;
             _environmentService = environmentService;
             _companyRepository = companyRepository;
             _notificationRepository = notificationRepository;
             _logger = logger;
+            _awardRepository = awardRepository;
+            _communicationRepository = communicationRepository;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -569,6 +572,13 @@ namespace EM.BusinessLogic.Services
             }
 
             return results;
+        }
+
+        public (byte[] data, string contentType) GetDocumentPackageDocumentContent(int documentPackageDocumentId, int companyId, RecipientLinkType recipientLinkType, int entityId)
+        {
+            Document document = _documentManagementRepository.GetDocumentPackageDocument(documentPackageDocumentId, companyId);
+            Document mergedDoc = _documentManagementRepository.GetMergedDocument(DocumentFormat.PDF, document, recipientLinkType, entityId, companyId, new Dictionary<string, string>());
+            return (mergedDoc.Data, "application/pdf");
         }
 
         public ISaveResult DeleteRecipient(int recId, bool removeAll, int companyId)
@@ -1036,8 +1046,8 @@ namespace EM.BusinessLogic.Services
                 {
                     if (userId.HasValue)
                     {
-                        var user = _userManagementRepository.GetUser(userId.Value.ToInt());
-                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(user?.FirstName, user?.LastName) ?? user?.LoginId;
+                        var (firstName, lastName, loginId) = _documentManagementRepository.GetUserName(userId.Value, companyId);
+                        envelopeEvent.PerformedBy = JoinFirstAndLastNames(firstName, lastName) ?? loginId;
                     }
                     else
                     {
@@ -2301,6 +2311,12 @@ namespace EM.BusinessLogic.Services
                     return;
                 }
 
+                if (!string.IsNullOrWhiteSpace(_envelopeSerivce.Origin) && (string.IsNullOrWhiteSpace(envelopeInfo.Origin) || _envelopeSerivce.Origin != envelopeInfo.Origin))
+                {
+                    _logger.LogWarning("Origin of the webhook received does not match the envelope service origin (Service Origin: {ServiceOrigin}, Webhook Origin: {WebhookOrigin}, External ID: {ExternalId}).",
+                        _envelopeSerivce.Origin, envelopeInfo.Origin ?? "null", envelopeInfo.ExternalId ?? "null");
+                }
+
                 (Envelope envelope, decimal? companyId) = _documentManagementRepository.GetEnvelope(envelopeInfo.ExternalId);
                 if (envelope == null)
                 {
@@ -2316,7 +2332,8 @@ namespace EM.BusinessLogic.Services
                 int warnHours = 2;
                 if (envelopeInfo.StatusDateTime < DateTimeOffset.Now.AddHours(-warnHours))
                 {
-                    _logger.LogWarning("{StatusDateTimeLabel} ({StatusDateTime}) is older than {WarnHours} hours (Document Envelope ID: {EnvelopeId}).", nameof(envelopeInfo.StatusDateTime), envelopeInfo.StatusDateTime, envelope.Id);
+                    _logger.LogWarning("{StatusDateTimeLabel} ({StatusDateTime}) is older than {WarnHours} hours (Document Envelope ID: {EnvelopeId}).",
+                        nameof(envelopeInfo.StatusDateTime), envelopeInfo.StatusDateTime, warnHours, envelope.Id);
                 }
 
                 EnvelopeEventType? eventType;
@@ -2408,10 +2425,11 @@ namespace EM.BusinessLogic.Services
                     return;
                 }
 
-                var envelopeStatus = envelope.Status;
+                EnvelopeStatus envelopeStatus = envelope.Status;
+                EnvelopeStatus originalStatus = envelope.Status;
                 bool documentUpdateRequired = false;
                 var packageType = new Lazy<PackageType>(() => _documentManagementRepository.GetPackageTypeByEnvelopeId(documentEnvelopeId));
-                var recipients = _documentManagementRepository.GetEnvelopeRecipients(envelope.Id).ToList();
+                List<EnvelopeRecipient> recipients = _documentManagementRepository.GetEnvelopeRecipients(envelope.Id).ToList();
                 var recipientStatus = recipients.ToDictionary(x => (decimal)x.Id, x => x.RecipientStatus);
                 EnvelopeStatus? tempEnvelopeStatus;
                 RecipientStatus? tempRecipientStatus;
@@ -2505,112 +2523,43 @@ namespace EM.BusinessLogic.Services
                 #region Update documents (if required)
                 if (documentUpdateRequired)
                 {
-                    string contentType;
-                    string fileName;
-                    var currentDocuments = _documentManagementRepository.GetEnvelopeDocuments(envelope.Id, companyId.Value);
-                    if (currentDocuments == null || !currentDocuments.Any())
+                    this.UpdateDocumentsFromEnvelopeEvents(envelope, companyId.Value);
+                }
+                #endregion
+
+                #region Update Linked Items
+                // For grant acceptance packages, when completed update grant
+                if (envelope.Status == EnvelopeStatus.Completed && originalStatus != EnvelopeStatus.Completed && packageType.Value == PackageType.GrantAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.StockOption)
                     {
-                        _logger.LogError("No existing envelope documents found (Document Envelope ID: {EnvelopeId}).", envelope.Id);
-                        return;
+                        _communicationRepository.UpdateGrantActionStatusForOption(dynRecipient.EntityId.Value, (int)companyId, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Accepted), 0);
+                        _awardRepository.ActivatePendingGrant(dynRecipient.EntityId.Value, (int)companyId, 0);
                     }
-                    var certificateDocId = currentDocuments.FirstOrDefault(x => x.CertificateDocId.HasValue && x.CertificateDocId.Value > 0)?.CertificateDocId;
-                    using (var providerDocuments = _envelopeSerivce.GetEnvelopeDocumentsAsync(envelope.ExternalId).Result)
+                    else if (dynRecipient.RecipientLinkType == RecipientLinkType.RsAward)
                     {
-                        if (!providerDocuments.HasDocuments)
-                        {
-                            _logger.LogError("No provider envelope documents found (Document Envelope ID: {EnvelopeId}).", envelope.Id);
-                            return;
-                        }
-                        _documentManagementRepository.SaveTransaction(() =>
-                        {
-                            var createdIds = new List<decimal>();
-                            byte[] documentData = null;
-                            if (providerDocuments.HasCertificate)
-                            {
-                                using (var memoryStream = new MemoryStream())
-                                {
-                                    providerDocuments.GetCertificate().CopyTo(memoryStream);
-                                    documentData = memoryStream.ToArray();
-                                }
-                                if (documentData == null || documentData.Length <= 0)
-                                {
-                                    _logger.LogWarning("Provider envelope certificate document is null or empty (Document Envelope ID: {EnvelopeId}).", envelope.Id);
-                                }
-                                else
-                                {
-                                    fileName = providerDocuments.GetCertificateFileName();
-                                    fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
-                                    contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
-                                    if (certificateDocId.HasValue)
-                                    {
-                                        _documentManagementRepository.UpdateParticipantDocument(certificateDocId.Value, companyId.Value, documentData, fileName: fileName, contentType: contentType);
-                                    }
-                                    else
-                                    {
-                                        var document = new Document()
-                                        {
-                                            CategoryId = 0,
-                                            ContentLength = documentData?.Length ?? 0,
-                                            ContentType = contentType,
-                                            Data = documentData,
-                                            Description = "Certificate issued after signing has been completed",
-                                            DocId = null,
-                                            DocumentIndex = 0,
-                                            FileName = "SignatureCertificate" + (fileName == null ? string.Empty : Path.GetExtension(fileName)),
-                                            Id = null,
-                                            Name = "Signature Certificate",
-                                            UseMergeTags = false
-                                        };
-                                        document = _documentManagementRepository.AddNewParticipantDocument(document, companyId.Value);
-                                        certificateDocId = document.DocId.ToInt();
-                                        createdIds.Add(certificateDocId.Value);
-                                    }
-                                }
-                            }
-                            foreach (var envelopeDocument in currentDocuments)
-                            {
-                                var envelopeDocumentUpdateRequired = false;
-                                if (certificateDocId.HasValue &&
-                                    (!envelopeDocument.CertificateDocId.HasValue || (envelopeDocument.CertificateDocId.Value != certificateDocId.Value)))
-                                {
-                                    envelopeDocument.CertificateDocId = certificateDocId;
-                                    envelopeDocumentUpdateRequired = true;
-                                }
-                                if (!providerDocuments.ContainsDocument(envelopeDocument.ExternalId))
-                                {
-                                    _logger.LogWarning("Provider envelope document not found (Document Envelope Document ID: {EnvelopeDocumentId}).", envelopeDocument.Id);
-                                    continue;
-                                }
-                                using (var memoryStream = new MemoryStream())
-                                {
-                                    providerDocuments.GetDocument(envelopeDocument.ExternalId).CopyTo(memoryStream);
-                                    documentData = memoryStream.ToArray();
-                                }
-                                if (documentData == null || documentData.Length <= 0)
-                                {
-                                    _logger.LogWarning("Provider envelope document is null or empty (Document Envelope Document ID: {EnvelopeDocumentId}).", envelopeDocument.Id);
-                                    continue;
-                                }
-                                fileName = providerDocuments.GetDocumentFileName(envelopeDocument.ExternalId);
-                                fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
-                                contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
-                                if (envelopeDocument.SignedDocId.HasValue)
-                                {
-                                    _documentManagementRepository.UpdateParticipantDocument(envelopeDocument.SignedDocId.Value, companyId.Value, documentData, fileName: fileName, contentType: contentType);
-                                }
-                                else
-                                {
-                                    envelopeDocument.SignedDocId = _documentManagementRepository.CloneParticipantDocument(envelopeDocument.DocId, companyId.Value, documentData, fileName: fileName, contentType: contentType).ToInt();
-                                    createdIds.Add(envelopeDocument.SignedDocId.Value);
-                                    envelopeDocumentUpdateRequired = true;
-                                }
-                                if (envelopeDocumentUpdateRequired)
-                                {
-                                    _documentManagementRepository.UpdateEnvelopeDocument(envelopeDocument.Id, envelopeDocument, companyId.Value);
-                                }
-                            }
-                            return createdIds;
-                        });
+                        _communicationRepository.UpdateGrantActionStatusForRs(dynRecipient.EntityId.Value, (int)companyId, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Accepted),
+                            0);
+                        _awardRepository.ActivatePendingRS(dynRecipient.EntityId.Value, (int)companyId, 0);
+                    }
+                }
+
+                if (events.Any(ee => ee.EnvelopeEventType == EnvelopeEventType.RecipientDeclined) && packageType.Value == PackageType.GrantAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.StockOption)
+                    {
+                        _communicationRepository.UpdateGrantActionStatusForOption(dynRecipient.EntityId.Value, (int)companyId, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Declined), 0);
+                    }
+                    else if (dynRecipient.RecipientLinkType == RecipientLinkType.RsAward)
+                    {
+                        _communicationRepository.UpdateGrantActionStatusForRs(dynRecipient.EntityId.Value, (int)companyId, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Declined),
+                            0);
                     }
                 }
                 #endregion
@@ -2618,6 +2567,117 @@ namespace EM.BusinessLogic.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
+            }
+        }
+
+        private void UpdateDocumentsFromEnvelopeEvents(Envelope envelope, decimal companyId)
+        {
+            string contentType;
+            string fileName;
+            var currentDocuments = _documentManagementRepository.GetEnvelopeDocuments(envelope.Id, companyId);
+            if (currentDocuments == null || !currentDocuments.Any())
+            {
+                _logger.LogError("No existing envelope documents found (Document Envelope ID: {EnvelopeId}).", envelope.Id);
+                return;
+            }
+            var certificateDocId = currentDocuments.FirstOrDefault(x => x.CertificateDocId.HasValue && x.CertificateDocId.Value > 0)?.CertificateDocId;
+            using (var providerDocuments = _envelopeSerivce.GetEnvelopeDocumentsAsync(envelope.ExternalId).Result)
+            {
+                if (!providerDocuments.HasDocuments)
+                {
+                    _logger.LogError("No provider envelope documents found (Document Envelope ID: {EnvelopeId}).", envelope.Id);
+                    return;
+                }
+                _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var createdIds = new List<decimal>();
+                    byte[] documentData = null;
+                    if (providerDocuments.HasCertificate)
+                    {
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            providerDocuments.GetCertificate().CopyTo(memoryStream);
+                            documentData = memoryStream.ToArray();
+                        }
+                        if (documentData == null || documentData.Length <= 0)
+                        {
+                            _logger.LogWarning("Provider envelope certificate document is null or empty (Document Envelope ID: {EnvelopeId}).", envelope.Id);
+                        }
+                        else
+                        {
+                            fileName = providerDocuments.GetCertificateFileName();
+                            fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
+                            contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
+                            if (certificateDocId.HasValue)
+                            {
+                                _documentManagementRepository.UpdateParticipantDocument(certificateDocId.Value, companyId, documentData, fileName: fileName, contentType: contentType);
+                            }
+                            else
+                            {
+                                var document = new Document()
+                                {
+                                    CategoryId = 0,
+                                    ContentLength = documentData?.Length ?? 0,
+                                    ContentType = contentType,
+                                    Data = documentData,
+                                    Description = "Certificate issued after signing has been completed",
+                                    DocId = null,
+                                    DocumentIndex = 0,
+                                    FileName = "SignatureCertificate" + (fileName == null ? string.Empty : Path.GetExtension(fileName)),
+                                    Id = null,
+                                    Name = "Signature Certificate",
+                                    UseMergeTags = false
+                                };
+                                document = _documentManagementRepository.AddNewParticipantDocument(document, companyId);
+                                certificateDocId = document.DocId.ToInt();
+                                createdIds.Add(certificateDocId.Value);
+                            }
+                        }
+                    }
+                    foreach (var envelopeDocument in currentDocuments)
+                    {
+                        var envelopeDocumentUpdateRequired = false;
+                        if (certificateDocId.HasValue &&
+                            (!envelopeDocument.CertificateDocId.HasValue || (envelopeDocument.CertificateDocId.Value != certificateDocId.Value)))
+                        {
+                            envelopeDocument.CertificateDocId = certificateDocId;
+                            envelopeDocumentUpdateRequired = true;
+                        }
+                        if (!providerDocuments.ContainsDocument(envelopeDocument.ExternalId))
+                        {
+                            _logger.LogWarning("Provider envelope document not found (Document Envelope Document ID: {EnvelopeDocumentId}).", envelopeDocument.Id);
+                            continue;
+                        }
+                        using (var memoryStream = new MemoryStream())
+                        {
+                            providerDocuments.GetDocument(envelopeDocument.ExternalId).CopyTo(memoryStream);
+                            documentData = memoryStream.ToArray();
+                        }
+                        if (documentData == null || documentData.Length <= 0)
+                        {
+                            _logger.LogWarning("Provider envelope document is null or empty (Document Envelope Document ID: {EnvelopeDocumentId}).", envelopeDocument.Id);
+                            continue;
+                        }
+                        fileName = providerDocuments.GetDocumentFileName(envelopeDocument.ExternalId);
+                        fileName = string.IsNullOrWhiteSpace(fileName) ? null : fileName;
+                        contentType = fileName == null ? null : MimeMapping.GetMimeMapping(fileName);
+                        if (envelopeDocument.SignedDocId.HasValue)
+                        {
+                            _documentManagementRepository.UpdateParticipantDocument(envelopeDocument.SignedDocId.Value, companyId, documentData, fileName: fileName, contentType: contentType);
+                        }
+                        else
+                        {
+                            envelopeDocument.SignedDocId = _documentManagementRepository.CloneParticipantDocument(envelopeDocument.DocId, companyId, documentData, fileName: fileName, contentType: contentType).ToInt();
+                            createdIds.Add(envelopeDocument.SignedDocId.Value);
+                            envelopeDocumentUpdateRequired = true;
+                        }
+                        if (envelopeDocumentUpdateRequired)
+                        {
+                            _documentManagementRepository.UpdateEnvelopeDocument(envelopeDocument.Id, envelopeDocument, companyId);
+                        }
+                    }
+                    return createdIds;
+                });
             }
         }
 
@@ -3034,6 +3094,7 @@ namespace EM.BusinessLogic.Services
                     var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
+                    envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
                     envelope.Status = EnvelopeStatus.Released;
 
                     recipients.Join(vendorEnvelopeResult.Recipients, r => r.RecipientIndex, r => r.Index, (er, vr) => (evenlopeRecipient: er, venderRecipient: vr))
@@ -3105,7 +3166,7 @@ namespace EM.BusinessLogic.Services
                     Index = d.DocumentIndex,
                     Name = d.Name
                 } as DocLib.IDocument).ToList(),
-                Name = $"{envelopeCodePrefix}-{releaseNumber}",  
+                Name = $"{envelopeCodePrefix}-{releaseNumber}",
                 Recipients = recipients.Select(r => new DocLib.Models.Recipient()
                 {
                     Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
@@ -3517,7 +3578,8 @@ namespace EM.BusinessLogic.Services
                 RecipientIndex = (ushort)r.RecipientIndex,
                 Role = r.RecipientRole.ToString(),
                 SignOrder = (ushort)r.SignOrder,
-                Type = r.RecipientType.ToString()
+                Type = r.RecipientType.ToString(),
+                IsEquityHolder = r.IsEquityHolder
             }).OrderBy(r => r.RecipientIndex).ToList();
 
             return packageDetailDto;
@@ -4327,6 +4389,7 @@ namespace EM.BusinessLogic.Services
                     Cell = null,
                     FistName = "PARTICIPANT SIGNER",
                     LastName = null,
+                    IsEquityHolder = false,
                     RecipientIndex = dyn.RecipientIndex,
                     SignOrder = dyn.SignOrder,
                     LinkedType = dyn.LinkedType,
@@ -4342,6 +4405,7 @@ namespace EM.BusinessLogic.Services
                    Cell = eqh.EquityHolder.HomeCellPhone,
                    FistName = eqh.EquityHolder.FirstName,
                    LastName = eqh.EquityHolder.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = eqh.RecipientIndex,
                    SignOrder = eqh.SignOrder,
                    LinkedType = null,
@@ -4357,6 +4421,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccEqh.CompanyContactQuery.EquityHolderQuery.HomeCellPhone,
                    FistName = ccEqh.CompanyContactQuery.EquityHolderQuery.FirstName,
                    LastName = ccEqh.CompanyContactQuery.EquityHolderQuery.LastName,
+                   IsEquityHolder = true,
                    RecipientIndex = ccEqh.RecipientIndex,
                    SignOrder = ccEqh.SignOrder,
                    LinkedType = null,
@@ -4373,6 +4438,7 @@ namespace EM.BusinessLogic.Services
                    Cell = ccCi.CompanyContactQuery.CompanyContactInfoQuery.CellPhone,
                    FistName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.FirstName,
                    LastName = ccCi.CompanyContactQuery.CompanyContactInfoQuery.LastName,
+                   IsEquityHolder = false,
                    RecipientIndex = ccCi.RecipientIndex,
                    SignOrder = ccCi.SignOrder,
                    LinkedType = null,
@@ -4926,6 +4992,7 @@ namespace EM.BusinessLogic.Services
             public string LastName { get; internal set; }
             public int RecipientIndex { get; internal set; }
             public int SignOrder { get; internal set; }
+            public bool IsEquityHolder { get; set; }
             public RecipientDynamicType? LinkedType { get; set; }
             public decimal? EntityId { get; set; }
             public decimal Id { get; set; }

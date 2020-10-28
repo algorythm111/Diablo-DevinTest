@@ -2338,7 +2338,7 @@ namespace EM.Entities.Repositories
         {
             if (HasAccess(companyId, roleId, userId, reportCode))
             {
-                var report = QueryReports(companyId, roleId, userId, false, false, reportCode);
+                var report = QueryReports(companyId, roleId, userId, false, false, reportCode, true);
                 return report.FirstOrDefault();
             }
             else return null;
@@ -2734,7 +2734,7 @@ namespace EM.Entities.Repositories
         }
 
         private List<Report> QueryReports(int companyId, int roleId, int userId, bool filterToFavorites = false,
-            bool filterToRecent = false, string reportCode = "")
+            bool filterToRecent = false, string reportCode = "", bool capAnalyticsIncluded = false)
         {
             //update the object below to include userid when userid level control is implemented for ems_report_company
             var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
@@ -2776,6 +2776,12 @@ namespace EM.Entities.Repositories
 
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
+
+            if (!capAnalyticsIncluded)
+            {
+                predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
+            }
+
             bool isReportBatchable = false;
             if (!string.IsNullOrEmpty(reportCode))
             {
@@ -2797,6 +2803,8 @@ namespace EM.Entities.Repositories
                 ReportSourceId = x.REPORTSOURCETYPEID,
                 StandardReport = x.STANDARDREPORTFLAG,
                 ComputeFvExpFlag = x.COMPUTEFVEXPFLAG,
+                CategoryId = x.CATEGORYID,
+                SubCategoryId = x.SUBCATEGORYID,
                 ParentCategory =
                         context.EMS_REPORT_CATEGORIES.Where(y => y.CATEGORYID == x.CATEGORYID)
                             .Select(y => y.CATEGORYNAME),
@@ -2854,6 +2862,8 @@ namespace EM.Entities.Repositories
                 report.IsReportBatchable = isReportBatchable;
                 report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
+                report.CategoryId = (int?)entity.CategoryId;
+                report.SubCategoryId = (int?)entity.SubCategoryId;
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -3745,7 +3755,6 @@ namespace EM.Entities.Repositories
             return result;
 
         }
-
 
         public ISaveResult RunStandardReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
@@ -5243,8 +5252,10 @@ namespace EM.Entities.Repositories
                     customReport.ReportSubCategory,
                 new OracleParameter("P_REPORTFROMCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportCode,
-                   new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value =
+                new OracleParameter("P_INTERACTIVEDATA", OracleDbType.Clob, ParameterDirection.Input).Value =
                     customReport.InteractiveJSON,
+                new OracleParameter("P_CAPANALYTICSRELATIVE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
+                    customReport.CapAnalyticsRelative ? "Y" : "N"
                 };
         }
 
@@ -6924,7 +6935,8 @@ namespace EM.Entities.Repositories
                                                         "P_CATEGORYID => :P_CATEGORYID, " +
                                                         "P_SUBCATEGORYID => :P_SUBCATEGORYID, " +
                                                         "P_REPORTFROMCODE => :P_REPORTFROMCODE, " +
-                                                        "P_INTERACTIVEDATA => :P_INTERACTIVEDATA" +
+                                                        "P_INTERACTIVEDATA => :P_INTERACTIVEDATA, " +
+                                                        "p_CAPANALYTICSRELATIVE => :P_CAPANALYTICSRELATIVE" +
                                                         ");" +
                                                         "END;", parameters);
                 }
@@ -8781,5 +8793,11 @@ namespace EM.Entities.Repositories
 
         #endregion New Report Builder
 
+
+        public string GenerateCapAnalyticsReportCode(string reportCode)
+        {
+            var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
+            return reportCode + "_" + seqNumber.ToString();
+        }
     }
 }

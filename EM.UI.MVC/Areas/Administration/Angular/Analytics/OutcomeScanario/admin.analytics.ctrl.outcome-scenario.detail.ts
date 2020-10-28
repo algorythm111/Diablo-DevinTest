@@ -1,149 +1,500 @@
 ﻿namespace admin.analytics {
 
-  class AdminAnalyticsOutcomeScenarioDetailController {
+  //#region Constants
+  const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
+    { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
+    { adjustmentName: 'Debt Repayment', adjustmentAmount: 0 },
+    { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Escrow Agent Fee\'s', adjustmentAmount: 0 },
+    { adjustmentName: 'Payment Agent Fee\'s', adjustmentAmount: 0 },
+    { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
+  ];
 
+  const BAMLColors = {
+    blue: '#012169',
+    red: '#e31837'
+  };
+  const CertentColors = {
+    primary: '#e34700',
+    red: '#FEB0AE'
+  };
+  //#endregion
+
+  class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
+
+    //#region Fields: Public
+    readonly MaxAllowedValue = 999999999999;
     scenarioId: number;
-    outcomeScenario = null;
-    scenarioAdjustment: { adjustmentName: string, adjustmentAmount: any } = {} as any;
-    selectedScenarioAdjustments = [];
+    outcomeScenario: OutcomeScenario;
+    scenarioAdjustment: ScenarioAdjustment = {};
+    selectedScenarioAdjustments: ScenarioAdjustment[] = [];
+    spinnerStatus = { active: false };
+    outcomeScenarioForm: IFormController;
+    scenarioAdjustmentsForm: IFormController;
 
-    actionList = [
+    actionList: Readonly<uic.types.ICallbackAction[]> = [
       {
         displayName: "Save",
         action: () => this.save(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
       {
         displayName: "Save and Exit",
         action: () => this.saveAndExit(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
+      },
+      {
+        displayName: "Save and Execute",
+        action: () => this.saveAndExecute(),
+        safeForReadOnly: false,
+        disabled: false,
+      },
+      {
+        displayName: 'Execute Outcome Scenario',
+        action: () => this.modalOutcomeScenarios(),
+        safeForReadOnly: false,
+        disabled: false
       },
       {
         displayName: "Exit without Saving",
         action: () => this.exit(),
-        safeForReadOnly: false
+        safeForReadOnly: false,
+        disabled: false,
       },
     ];
-  
+
     scenarioAdjustmentsGridOptions = {
+      showColumnFooter: true,
       columnDefs: [
         {
           field: 'adjustmentName',
           displayName: 'Adjustment to Total Consideration',
-          enableColumnMenu: false
+          enableColumnMenu: false,
+          cellTemplate: `
+            <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+                {{row.entity.adjustmentName}}
+              </b>
+              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              Edit
+              </a>
+            </div>
+          `,
+         footerCellTemplate: `
+            <div>Total Adjustments<div>
+          `
         },
         {
           field: 'adjustmentAmount',
           displayName: 'Adjustment Amount (+/-)',
           enableColumnMenu: false,
-          cellFilter: 'customCurrency : 2',
+          cellFilter: 'number : 2',
+          footerCellFilter: 'number : 2',
+          aggregationType: this.uiGridConstants.aggregationTypes.sum,
+          aggregationHideLabel: true,
           type: 'number',
-          cellClass: 'part-grid-align-number-right',
-          headerCellClass: 'grid-align-left'
+          headerCellClass: 'grid-align-left',
+          cellTemplate: `
+            <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
+              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+                {{row.entity.adjustmentAmount}}
+              </b>
+              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              Edit
+              </a>
+            </div>
+          `,
+          footerCellTemplate: `
+            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <span>{{ col.getAggregationValue() }}</span>
+            </div>
+          `,
+          validators: {
+            maxAllowedValue: this.MaxAllowedValue
+          }
         }
       ],
-      data: []
-    }
+      data: [] as ScenarioAdjustment[],
+    };
+    isNew = false;
+    scenarioType = OutcomeScenarioType.Standard;
+    //#endregion
 
+    //#region Fields: Private
+    //#endregion
+
+    //#region Properties: Public
     get addScenarioAdjustmentBtnDisabled() {
       return !this.scenarioAdjustment
         || !this.scenarioAdjustment.adjustmentName
-        || this.scenarioAdjustment.adjustmentAmount === undefined
     }
 
+    get saveChanges() {
+      return (rowEntity, oldValue, colDef) => this.save();
+    }
+
+    get safeForReadOnly(): boolean {
+      return this.$localStorage.userProfileLocal.securityLevel >= 2;
+    }
+
+    get isPIU() {
+      return this.scenarioType === OutcomeScenarioType.PIU;
+    }
+
+    getValidationFailedHandler() {
+      return (oldValue, newValue, rowEntity, colDef) => this.onValidationFailed(oldValue, newValue, rowEntity, colDef)
+    }
+    //#endregion 
+
+    //#region Properties: Private
+    private get totalAdjustments(): number {
+      let total = 0;
+      const data = this.scenarioAdjustmentsGridOptions.data;
+
+      for (let i = 0; i < data.length; i++) {
+        if (data[i].adjustmentId !== -1) {
+          total += data[i].adjustmentAmount;
+        }
+      }
+      return total;
+    }
+
+    private get scenarioAdjustmentList(): ScenarioAdjustment[] {
+      return this.scenarioAdjustmentsGridOptions.data as any[];
+    }
+
+    private get outcomeScenarioDto(): OutcomeScenario {
+      const dto = { ...this.outcomeScenario };
+      dto.scenarioAdjustmentList = this.scenarioAdjustmentList;
+      return dto;
+    }
+    //#endregion
+
+    //#region Injection notation needed for proper minification
+    public static $inject: string[] = [
+      "analyticsSvc",
+      "$scope",
+      "$state",
+      "$uibModal",
+      "$localStorage",
+      "uiAlertsService",
+      "uiGridConstants",
+      "uiGridValidateService",
+      "validationService",
+      "$q"
+    ];
+    //#endregion
+
     constructor(
-      private analyticsSvc,
-      private analyticsGatewaySvc,
-      private $scope,
-      private $state,
-      private $uibModal,
-      private $log,
-      private $localStorage,
-      private uiAlertsService,
-      private $q
+      public analyticsSvc: AdminAnalyticsService,
+      private $scope: ng.IScope,
+      private $state: ng.ui.IStateService,
+      private $uibModal: ng.ui.bootstrap.IModalService,
+      private $localStorage: LocalStorageService,
+      private uiAlertsService: IUiAlertsService,
+      private uiGridConstants: uiGrid.IUiGridConstants,
+      private uiGridValidateService,
+      private validationService: ValidationService,
+      private $q: IQService
     ) {
       this.scenarioId = Number($state.params.id);
+      if (this.$state.current.resolve) {
+        this.scenarioType = this.$state.current.resolve.type && this.$state.current.resolve.type();
+      }
 
-      analyticsSvc.isInitialized.initialized = true;
-      this.scenarioAdjustmentsGridOptions.data = [];
       uiAlertsService.clearAlerts();
+
+      this.initOutcomeScenario();
+      this.setUIGridValidators();
+
+      
     }
 
     // #region Actions
-    public save  () {
-      this.persistOutcomeScenario(false);
-    }
-    public saveAndExit = function () {
-      this.persistOutcomeScenario(true);
+    save() {
+      this.saveScenario()
+        .then(res => {
+          if (res.successful && this.isNew && this.scenarioId) {
+            window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+          } else if (res.successful) {
+            this.loadData();
+          }
+        });
     }
 
-    public exit () {
+    saveAndExit() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            this.exit();
+          }
+        });
+    }
+
+    saveAndExecute() {
+      this.saveScenario()
+        .then(result => {
+          if (result.successful) {
+            this.modalOutcomeScenarios();
+          }
+        });
+    }
+
+    exit() {
       window.location.href = "/em/Administration/Analytics/Index#/OutcomeScenarios";
     }
     //#endregion
 
-    public persistOutcomeScenario (shouldExit) {
-      if (shouldExit) this.exit();
-    }
+    //#region Methods: Public
 
-    public loadData() {
-      this.analyticsSvc.isInitialized.initialized = false;
-      var dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
-      dataPromise.then((result) => {
-        this.outcomeScenario = result;
-      });
-      dataPromise.catch((response) => {
-        this.uiAlertsService.createErrorAlert(response);
-      });
-      dataPromise.finally(() => {
-        this.analyticsSvc.isInitialized.initialized = true;
-      });
-    }
-
-    public setScenarioAdjustment () {
+    setScenarioAdjustment () {
       const val = this.scenarioAdjustment;
       this.uiAlertsService.clearAlerts();
+      let valid = true;
+      const errors: string[] = [];
 
       if (!val) {
-        this.uiAlertsService.createErrorAlert('Adjustment required');
-      } else if (val.adjustmentName === null) {
-        this.uiAlertsService.createErrorAlert('Adjustment Name required');
-      } else if (val.adjustmentAmount < 0 || angular.isUndefined(val.adjustmentAmount)) {
-        this.uiAlertsService.createErrorAlert('Adjustment Amount must be 0 or greater');
-      } else {
-        this.scenarioAdjustmentsGridOptions.data.push(val);
-        this.scenarioAdjustment = {} as any;
+        errors.push('Adjustment required');
+      }
+      if (!val.adjustmentName) {
+        errors.push('Adjustment Name required');
+      } else if (val.adjustmentName.length > 55) {
+        errors.push('Adjustment Name length maximum is 55 chars');
+      } 
+      if (angular.isUndefined(val.adjustmentAmount)) {
+        val.adjustmentAmount = 0;
+      }
+
+      if (val.adjustmentAmount > this.MaxAllowedValue) {
+        errors.push('\"Adjustment Amount\" maximum value allowed is $999,999,999,999');
+      }
+
+      if (errors.length > 0) {
+        errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
+        valid = false;
+      }
+
+      if (valid) {
+        this.scenarioAdjustmentList.push(val);
+        this.scenarioAdjustment = {};
       }
 
     }
 
-    deleteScenarioAdjustment() { }
+    deleteScenarioAdjustment() {
+      this.selectedScenarioAdjustments.forEach(i => {
+        const idx = this.scenarioAdjustmentList.indexOf(i);
+        if (idx > -1) {
+          this.scenarioAdjustmentList.splice(idx, 1);
+        }
+      });
+    }
 
-    formatDecimal() {
+    formatAdjustmentAmount() {
       if (angular.isNumber(this.scenarioAdjustment.adjustmentAmount)) {
-        this.scenarioAdjustment.adjustmentAmount = this.scenarioAdjustment.adjustmentAmount.toFixed(2);
+        this.scenarioAdjustment.adjustmentAmount = this.formatDecimal(this.scenarioAdjustment.adjustmentAmount, 3);
       }
     }
+
+    formatEnterpriseValue() {
+      if (angular.isNumber(this.outcomeScenario.enterpriseValue)) {
+        this.outcomeScenario.enterpriseValue = this.formatDecimal(this.outcomeScenario.enterpriseValue, 2);
+      }
+    }
+
+    formatDecimal(number: number, fractionalDigits: number): number {
+      const val = number.toFixed(fractionalDigits);
+      return +val;
+    }
+
+    modalOutcomeScenarios() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Execute Outcome Scenarios',
+          reportCode: 'Outcome_Scenarios',
+          filterCodes: ['ReportType'],
+          isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    }
+
+    //#endregion
+
+    //#region Methods: Private
+
+    private saveScenario(): IPromise<ISaveResult> {
+      const valid = this.validateScenario();
+
+      if (!valid) {
+        return Promise.resolve({ successful: false } as ISaveResult);
+      }
+
+      this.uiAlertsService.createSavingAlert();
+
+      const resultProm = this.scenarioId
+        ? this.updateScenario()
+        : this.createScenario();
+
+      return resultProm
+        .then(result => {
+          this.onSaved(result);
+          if (result.createdIds && result.createdIds[0] && !isNaN(+result.createdIds[0])) {
+            this.scenarioId = +result.createdIds[0];
+          }
+          return result;
+        })
+        .catch(e => {
+          console.error(e);
+          this.uiAlertsService.clearAlerts();
+          this.uiAlertsService.createErrorAlert(`Error while saving: ${e.message || e.statusText || ''}`);
+          return { successful: false } as ISaveResult;
+        });
+    }
+
+    private initOutcomeScenario() {
+      if (this.scenarioId) {
+        this.loadData();
+      } else {
+        this.isNew = true;
+        this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
+        this.outcomeScenario = {
+          scenarioType: this.scenarioType,
+          name: undefined,
+          enterpriseValue: undefined,
+          exitDate: undefined,
+        }
+      }
+    }
+
+    private loadData() {
+      this.spinnerStatus.active = true;
+      const dataPromise = this.analyticsSvc.getOutcomeScenario(this.scenarioId);
+  
+      dataPromise.then(result => {
+        this.outcomeScenario = result.data;
+        this.scenarioAdjustmentsGridOptions.data = result.data && result.data.scenarioAdjustmentList || [];
+      });
+      dataPromise.catch((e: Error) => {
+        this.uiAlertsService.createErrorAlert(e.message);
+      });
+      dataPromise.finally(() => {
+        this.spinnerStatus.active = false;
+      });
+
+    }
+
+    private onValidationFailed(oldValue, newValue, rowEntity, colDef) {
+      console.log('Validation Failed', rowEntity, colDef);
+    }
+
+    private setUIGridValidators() {
+      this.setMaxAllowedValueValidator();
+    }
+
+    private setMaxAllowedValueValidator() {
+      this.uiGridValidateService.setValidator(
+        'maxAllowedValue',
+        (argument: number) => (oldValue: number, newValue: number, rowEntity, colDef) => newValue <= argument,
+        (argument: number) => `maximum value allowed is ${argument}`
+      );
+    }
+
+    private validateScenario(): boolean {
+      this.validationService.setFormDirty(this.outcomeScenarioForm);
+      this.outcomeScenarioForm.$setDirty();
+      let valid = true;
+      const errors: string[] = [];
+      this.uiAlertsService.clearAlerts();
+
+      if (!this.outcomeScenario) {
+        errors.push('Outcome Scenario required');
+        return false;
+      }
+
+      if (!this.outcomeScenario.name) {
+        errors.push('Scenario Name is required');
+      }
+
+      if (!this.outcomeScenario.exitDate) {
+        errors.push('Exit Date is required');
+      }
+
+      if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {
+        errors.push('Enterprise Value must be positive');
+      } else if (this.outcomeScenario.enterpriseValue > this.MaxAllowedValue) {
+        errors.push('\"Enterprise Value\" maximum value allowed is $999,999,999,999');
+      }
+
+      if (this.outcomeScenario.enterpriseValue < (-1 * this.totalAdjustments)) {
+        errors.push('The negative amount of the Total Adjustments should not be greater than the positive amount of the Enterprise Value');
+      }
+
+      const hasInvalidScenarioAdjustment = _.any(this.scenarioAdjustmentList, scenarioAdjustment => {
+        return scenarioAdjustment.adjustmentAmount > this.MaxAllowedValue;
+      });
+
+      if (hasInvalidScenarioAdjustment) {
+        errors.push('"\Scenario Adjustments\" has invalid \"Adjustment Amount\" (maximum value allowed is $999,999,999,999)');
+      }
+
+      if (errors.length > 0) {
+        errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
+        valid = false;
+      }
+
+      return valid;
+    }
+
+    private createScenario() {
+      return this.analyticsSvc.createOutcomeScenario(this.outcomeScenarioDto);
+    }
+
+    private updateScenario() {
+      return this.analyticsSvc.updateOutcomeScenario(this.outcomeScenarioDto, this.scenarioId);
+    }
+
+    private onSaved(result: ISaveResult) {
+
+      this.uiAlertsService.clearAlerts();
+  
+      if (result.successful) {
+        const hasWarns = result.warnings && result.warnings.length;
+        this.uiAlertsService.createSavedAlert();
+  
+        if (hasWarns) {
+          this.uiAlertsService.createWarningAlerts(result.warnings);
+        }
+        return;
+      }
+
+      if (result.errors && result.errors.length) {
+        result.errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
+      }
+    }
+
+    private openReportModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
+        controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'sm',
+        resolve: {...resolve}
+      })
+    }
+
+    //#endregion
 
   }
 
   (function () {
     angular.module("admin.analytics")
       .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
-
-    //Injection notation needed for proper minification
-    AdminAnalyticsOutcomeScenarioDetailController.$inject = [
-      "analyticsSvc",
-      "analyticsGatewaySvc",
-      "$scope",
-      "$state",
-      "$uibModal",
-      "$log",
-      "$localStorage",
-      "uiAlertsService",
-      "$q"
-    ];
-
   })();
 
 }

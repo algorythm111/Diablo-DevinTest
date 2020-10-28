@@ -605,38 +605,37 @@ namespace EM.Entities.Repositories
             }
 
             ISaveResult result;
-            using (var ctx = context.Database.Connection)
+
+            this.context.Database.Connection.Open();
+
+            var originalExerciseStatus = exerSubmission.ExerciseStatus;
+
+            //set exercise status as modeled if the grant requires pending approval
+            if (award.PlanProvisionOverride.RequireExerciseApproval)
             {
-                ctx.Open();
+                exerSubmission.ExerciseStatus = ExerciseStatus.Modeled;
+            }
+            result = PersistExercise(companyId, userId, roleId, award, exerSubmission);
 
-                var originalExerciseStatus = exerSubmission.ExerciseStatus;
-
-                //set exercise status as modeled if the grant requires pending approval
-                if (award.PlanProvisionOverride.RequireExerciseApproval)
+            //if exercise requires approval and original status is not modeled save as elected
+            if (result.Successful && award.PlanProvisionOverride.RequireExerciseApproval && originalExerciseStatus != ExerciseStatus.Modeled)
+            {
+                var exer = GetExercise(companyId, result.CreatedIds[0]);
+                if (exer.ExerciseStatus == ExerciseStatus.Modeled && !exer.ApprovalDate.HasValue)
                 {
-                    exerSubmission.ExerciseStatus = ExerciseStatus.Modeled;
-                }
-                result = PersistExercise(companyId, userId, roleId, award, exerSubmission);
-
-                //if exercise requires approval and original status is not modeled save as elected
-                if (result.Successful && award.PlanProvisionOverride.RequireExerciseApproval && originalExerciseStatus != ExerciseStatus.Modeled)
-                {
-                    var exer = GetExercise(companyId, result.CreatedIds[0]);
-                    if (exer.ExerciseStatus == ExerciseStatus.Modeled && !exer.ApprovalDate.HasValue)
+                    exer.ExerciseStatus = ExerciseStatus.Elected;
+                    var updateResult = UpdateExercise(companyId, userId, roleId, exer, false, true);
+                    if (updateResult.Successful)
                     {
-                        exer.ExerciseStatus = ExerciseStatus.Elected;
-                        var updateResult = UpdateExercise(companyId, userId, roleId, exer, false, true);
-                        if (updateResult.Successful)
-                        {
-                            result.Warnings.Add("This exercise is saved in Elected status as it requires approval.");
-                        }
-                        else
-                        {
-                            updateResult.Errors.ToList().ForEach(result.Errors.Add);
-                        }
+                        result.Warnings.Add("This exercise is saved in Elected status as it requires approval.");
+                    }
+                    else
+                    {
+                        updateResult.Errors.ToList().ForEach(result.Errors.Add);
                     }
                 }
             }
+
             return result;
         }
 

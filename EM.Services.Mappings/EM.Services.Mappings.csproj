@@ -71,8 +71,11 @@
     <Compile Include="FromDTO\Accounting\FromStatisticalVolatilityRateCalculationValuesDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromVolatilityRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\ReverseAccountingEnumMapping.cs" />
+    <Compile Include="FromDTO\Analytics\FromCarveOutAllocationDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
@@ -310,6 +313,7 @@
     <Compile Include="FromDTO\Securities\FromBlackoutPeriodDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromInterestRateDtoProfile.cs" />
     <Compile Include="FromDTO\Securities\FromMarketPriceDTOProfile.cs" />
+    <Compile Include="FromDTO\Securities\FromSecurityScheduleDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSecurityDTOProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSeedCapitalConversionDtoProfile.cs" />
     <Compile Include="FromDTO\Securities\FromSeedCapitalDtoProfile.cs" />
@@ -391,8 +395,12 @@
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToCarveOutAllocationDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToWaterfallAnalysisOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditTabCountDTOProfile.cs" />
@@ -478,6 +486,7 @@
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToBreakPointDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonOwnershipDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonSeriesDTOProfile.cs" />
@@ -775,6 +784,7 @@
     <Compile Include="ToDTO\Securities\ToBlackoutTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToInterestRateDtoProfile.cs" />
     <Compile Include="ToDTO\Securities\ToMarketPriceDTOProfile.cs" />
+    <Compile Include="ToDTO\Securities\ToSecurityScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSecurityDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSecurityOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Securities\ToSeedCapitalConversionDtoProfile.cs" />

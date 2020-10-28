@@ -1,11 +1,18 @@
 ﻿using EM.BusinessLogic.Analytics;
-using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Translators;
+using EM.Entities.Analytics;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
 
 namespace EM.Entities.Repositories
 {
@@ -13,57 +20,613 @@ namespace EM.Entities.Repositories
     {
         private readonly ReverseLookup _reverseLookup;
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly decimal MaxAllowedCarvOutAllocations = 100m;
 
-        public AnalyticsRepository(IOracleContext databaseContext)
+        private readonly OutcomeScenarioValidator _outcomeScenarioValidator;
+        private readonly CarveOutAllocationsValidator _carveOutAllocationsValidator;
+        private readonly AnalyticsEnumTranslator _analyticsEnumTranslator;
+        private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
+
+        public AnalyticsRepository(
+            IOracleContext databaseContext,
+            OutcomeScenarioValidator outcomeScenarioValidator,
+            CarveOutAllocationsValidator carveOutAllocationsValidator,
+            AnalyticsEnumTranslator analyticsEnumTranslator,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator
+         )
             : base(databaseContext)
         {
             _reverseLookup = new ReverseLookup(databaseContext);
+            _outcomeScenarioValidator = outcomeScenarioValidator;
+            _carveOutAllocationsValidator = carveOutAllocationsValidator;
+            _analyticsEnumTranslator = analyticsEnumTranslator;
+            _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
+
+        #region Outcome Scenario
+        public IList<OutcomeScenario> GetOutcomeScenarioList(int companyId)
+        {
+            var query = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
+                .Include(x => x.CREATEDBYUSER)
+                .Include(x => x.LASTMODUSER)
+                .Where(x => x.COMPANYID == companyId);
+
+            var result = query.ToList().Select(x => {
+                var scenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE);
+                return new OutcomeScenario()
+                {
+                    CompanyId = x.COMPANYID,
+                    CreateDate = x.CREATEDATETIME,
+                    CreateUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
+                    CreateUserId = x.CREATEDBYUSERID,
+                    EnterpriseValue = x.ENTERPRISEVALUE,
+                    ExitDate = x.EXITDATE,
+                    InvestorBuyInValue = x.INVESTORBUYINVALUE,
+                    ModifyDate = x.LASTMODDATETIME,
+                    ModifyUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
+                    ModifyUserId = x.LASTMODUSERID,
+                    Name = x.SCENARIONAME,
+                    ScenarioId = x.SCENARIOID,
+                    ScenarioType = scenarioType,
+                    ScenarioTypeName = scenarioType.GetDescription()
+                };
+            }).ToList();
+            
+            return result;
+        }
+
+        public OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId)
+        {
+            OutcomeScenario scenario = null;
+            var entity = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
+                .Include(x => x.SCENARIO_ADJUSTMENTS)
+                .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
+
+            scenario = new OutcomeScenario()
+            {
+                CompanyId = entity.COMPANYID,
+                CreateDate = entity.CREATEDATETIME,
+                CreateUser = entity.CREATEDBYUSER?.LOGINID,
+                CreateUserId = entity.CREATEDBYUSERID,
+                EnterpriseValue = entity.ENTERPRISEVALUE,
+                InvestorBuyInValue = entity.INVESTORBUYINVALUE,
+                ExitDate = entity.EXITDATE,
+                ModifyDate = entity.LASTMODDATETIME,
+                ModifyUser = entity.LASTMODUSER?.LOGINID,
+                ModifyUserId = entity.LASTMODUSERID,
+                Name = entity.SCENARIONAME,
+                ScenarioId = entity.SCENARIOID,
+                ScenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(entity.SCENARIOTYPE),
+                ScenarioAdjustmentList = entity.SCENARIO_ADJUSTMENTS?.Select(a => new ScenarioAdjustment()
+                {
+                    AdjustmentId = a.ADJUSTMENTID,
+                    AdjustmentAmount = a.ADJUSTMENTAMOUNT,
+                    AdjustmentName = a.ADJUSTMENTNAME
+                })
+            };
+            return scenario;
+        }
+
+        public ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var validateResult = _outcomeScenarioValidator.Validate(scenario);
+            if (!validateResult.IsValid)
+            {
+                return new SaveResult() { Errors = validateResult.Errors.Select(x => x.ErrorMessage).ToList() };
+            }
+
+            var scenarioId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_OUTCOME_SCENARIO.NEXTVAL FROM DUAL").FirstOrDefault();
+            var entity = new EMS_OUTCOME_SCENARIO()
+            {
+                SCENARIOID = scenarioId,
+                SCENARIOTYPE = _analyticsEnumTranslator.TranslateOutcomeScenarioType(scenario.ScenarioType),
+                COMPANYID = companyId,
+                CREATEDATETIME = DateTime.Now.Date,
+                LASTMODDATETIME = DateTime.Now.Date,
+                CREATEDBYUSERID = userId,
+                LASTMODUSERID = userId,
+                SCENARIONAME = scenario.Name,
+                SCENARIODESCRIPTION = scenario.Name,
+                EXITDATE = scenario.ExitDate,
+                ENTERPRISEVALUE = scenario.EnterpriseValue,
+                INVESTORBUYINVALUE = scenario.InvestorBuyInValue
+            };
+
+            context.EMS_OUTCOME_SCENARIOS.Add(entity);
+
+            CreateScenarioAdjustments(scenario.ScenarioAdjustmentList, scenarioId);
+
+            context.SaveChanges();
+
+            return new SaveResult() { CreatedIds = new List<int>() { (int)scenarioId } };
+        }
+
+        public ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var saveResult = new SaveResult();
+            var scenario = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
+                .Include(x => x.SCENARIO_ADJUSTMENTS)
+                .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
+
+            var validateResult = _outcomeScenarioValidator.Validate(newScenario);
+            if (!validateResult.IsValid)
+            {
+                return new SaveResult() { Errors = validateResult.Errors.Select(x => x.ErrorMessage).ToList() };
+            }
+
+            if (scenario == null)
+            {
+                saveResult.Errors = new List<string>() { $"Outcome Scenario with ID {scenarioId} and Company ID {companyId} not found" };
+                return saveResult;
+            }
+
+            if (newScenario.ScenarioAdjustmentList == null)
+            {
+                newScenario.ScenarioAdjustmentList = new List<ScenarioAdjustment>();
+            }
+
+            scenario.SCENARIONAME = newScenario.Name;
+            scenario.EXITDATE = newScenario.ExitDate;
+            scenario.ENTERPRISEVALUE = newScenario.EnterpriseValue;
+            scenario.INVESTORBUYINVALUE = newScenario.InvestorBuyInValue;
+            scenario.LASTMODUSERID = userId;
+            scenario.LASTMODDATETIME = DateTime.Now.Date;
+
+            context.Entry(scenario).State = EntityState.Modified;
+
+            MergeScenarioAdjustments(newScenario.ScenarioAdjustmentList, scenario);
+
+            saveResult.RecordsChanged = context.SaveChanges();
+            return saveResult;
+        }
+
+        public ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var result = new SaveResult();
+            for (int i = 0; i < scenarioIds.Length; i++)
+            {
+                var scenarioId = scenarioIds[i];
+                var scenario = context.EMS_OUTCOME_SCENARIOS.FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
+
+                if (scenario == null)
+                {
+                    result.Errors = new List<string>() { $"Outcome Scenario with ID {scenarioId} and Company ID {companyId} not found" };
+                    return result;
+                }
+
+                context.Entry(scenario).State = EntityState.Deleted;
+                context.EMS_OUTCOME_SCENARIOS.Remove(scenario);
+            }
+
+            result.RecordsChanged = context.SaveChanges();
+
+            return result;
+        }
+        #endregion
+
+        #region Management Carve-Out
 
         public List<ManagementCarveOut> GetManagementCarveOutList(int companyId)
         {
-            return new List<ManagementCarveOut>() { 
-                new ManagementCarveOut() {
-                    CarveOutName = "Carve-Out Variable #1",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.VariableAmount,
-                    TotalAllocated = 68.58m,
-                    CreatedBy = "ADMIN123",
-                    CreateDate = new DateTime(2019, 4, 1)
-                },
-                new ManagementCarveOut() {
-                    CarveOutName = "Carve-Out Fix #1",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedAmount,
-                    TotalAllocated = 29.65m,
-                    CreatedBy = "ADMIN9876",
-                    CreateDate = new DateTime(2019, 9, 30)
-                },
-                new ManagementCarveOut() {
-                    CarveOutName = "Carve-Out Fix #2",
-                    CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                    TotalAllocated = 72.36m,
-                    CreatedBy = "CEO9998",
-                    CreateDate = new DateTime(2019, 3, 31)
-                },
-            };
+            var entities = context.EMS_CARVE_OUTS
+                .Include(x => x.BS__EMS_USER)
+                .Include(x => x.EMS_CARVE_OUT_ALLOCATIONS)
+                .Where(x => x.COMPANYID == companyId)
+                .ToList();
+
+            var models = entities.Select(x => new ManagementCarveOut()
+            {
+                CarveOutBasis = _analyticsEnumTranslator.TranslateCarveOutBasis(x.CARVEOUTBASIS),
+                CarveOutName = x.CARVEOUTNAME,
+                CreateDate = x.CREATEDATETIME,
+                CreatedBy = x.BS__EMS_USER?.LOGINID,
+                Id = x.CARVEOUTID.ToInt(),
+                TotalAllocated = x.EMS_CARVE_OUT_ALLOCATIONS.Sum(a => a.PERCENTALLOCATED)
+            }).ToList();
+
+            return models;
         }
 
         public ManagementCarveOut GetManagementCarveOut(int managementCarveOutId)
         {
-            return new ManagementCarveOut()
+            ManagementCarveOut result = null;
+            var entity = context.EMS_CARVE_OUTS
+                .Include(x => x.BS__EMS_USER)
+                .Include(x => x.EMS_CARVE_OUT_VALUE_DETAIL)
+                .FirstOrDefault(x => x.CARVEOUTID == managementCarveOutId);
+
+            if (entity != null)
             {
-                Id = managementCarveOutId,
-                CarveOutName = "Carve-Out Fix #2",
-                CarveOutBasis = BusinessLogic.Analytics.Enums.CarveOutBasis.FixedRate,
-                TotalAllocated = 72.36m,
-                CreatedBy = "CEO9998",
-                CreateDate = new DateTime(2019, 31, 3)
-            };
+                result = new ManagementCarveOut()
+                {
+                    PayoutBasis = _analyticsEnumTranslator.TranslatePayoutBasis(entity.PAYOUTBASIS),
+                    CarveOutBasis = _analyticsEnumTranslator.TranslateCarveOutBasis(entity.CARVEOUTBASIS),
+                    CarveOutName = entity.CARVEOUTNAME,
+                    CreateDate = entity.CREATEDATETIME,
+                    CreatedBy = entity.BS__EMS_USER?.LOGINID,
+                    Id = entity.CARVEOUTID.ToInt(),
+                    RateOrAmount = entity.RATEORAMOUNT,
+                    IssueDate = entity.ISSUEDATE,
+                    Details = entity.EMS_CARVE_OUT_VALUE_DETAIL.Select(x => new ManagementCarveOutDetail
+                    {
+                        Id = x.CARVEOUTVALUEDETAILID.ToInt(),
+                        EndValue = x.ENDVALUE,
+                        StartValue = x.STARTVALUE,
+                        Range = x.WITHINVALUERANGE,
+                    }).OrderBy(x => x.StartValue).ToList()
+                };
+            }
+
+            return result;
+        }
+
+        public ISaveResult CreateManagementCarveOut(ManagementCarveOut model, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+            var entity = new EMS_CARVE_OUT();
+            var carveOutId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT.NEXTVAL FROM DUAL").FirstOrDefault();
+
+            entity.CARVEOUTID = carveOutId;
+            entity.COMPANYID = companyId;
+            entity.CARVEOUTNAME = model.CarveOutName;
+            entity.CARVEOUTBASIS = _analyticsEnumTranslator.TranslateCarveOutBasis(model.CarveOutBasis);
+            entity.PAYOUTBASIS = _analyticsEnumTranslator.TranslatePayoutBasis(model.PayoutBasis);
+            entity.CREATEDATETIME = DateTime.Now;
+            entity.CREATEDBYUSERID = userId;
+            entity.ISSUEDATE = model.IssueDate;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.RATEORAMOUNT = model.RateOrAmount;
+            entity.LASTMODUSERID = userId;
+
+            var details = model.Details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
+            {
+                CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
+                CARVEOUTID = entity.CARVEOUTID,
+                COMPANYID = companyId,
+                ENDVALUE = x.EndValue,
+                STARTVALUE = x.StartValue,
+                WITHINVALUERANGE = x.Range,
+            });
+
+            entity.EMS_CARVE_OUT_VALUE_DETAIL.AddRange(details);
+            context.EMS_CARVE_OUTS.Add(entity);
+
+            try
+            {
+                saveResult.RecordsChanged += context.SaveChanges();
+                saveResult.CreatedIds.Add(carveOutId.ToInt());
+            }
+            catch (Exception e)
+            {
+                Log.Error("Falied to save Management Carve-Out", e);
+                saveResult.Errors.Add("Error during save operations");
+            }
+
+            return saveResult;
         }
 
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)
         {
-            var saveResult = new SaveResult();
-            return saveResult;
+            var result = new SaveResult();
+
+            var entity = context.EMS_CARVE_OUTS
+                .FirstOrDefault(x => x.CARVEOUTID == managementCarveOutId && x.COMPANYID == companyId);
+
+            if (entity == null)
+            {
+                result.Errors.Add($"Management Carve-Out not found");
+                return result;
+            }
+
+            context.EMS_CARVE_OUTS.Remove(entity);
+            try
+            {
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception e)
+            {
+                Log.Error("Management Carve-Out delete failed", e);
+                result.Errors.Add("Database error during Management Carve-Out delete.");
+            }
+
+            return result;
         }
+
+        #endregion
+
+        #region Cerve-Outs Allocation
+        public bool HasCarveOutManagement(int companyId)
+        {
+            var hasCarveOut = context.EMS_CARVE_OUTS.Any(x => x.COMPANYID == companyId);
+            return hasCarveOut;
+        }
+
+        public IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId)
+        {
+            var query = context.EMS_CARVE_OUT_ALLOCATIONS
+                .Include(x => x.CARVEOUT)
+                .Include(x => x.EQUITYHOLDER)
+                .Include(x => x.EQUITYHOLDER.EMS_EQUITYHOLDER_DATA)
+                .Include(x => x.CREATEDBYUSER)
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => new CarveOutAllocation()
+                {
+                    Allocation = x.ALLOCATION,
+                    AllocationDate = x.ALLOCATIONDATE,
+                    AllocationId = x.ALLOCATIONID,
+                    AllocationName = x.ALLOCATIONNAME,
+                    CarveOutName = x.CARVEOUT != null ? x.CARVEOUT.CARVEOUTNAME : null,
+                    CarveOutId = x.CARVEOUTID,
+                    Comment = x.COMMENTDESCR,
+                    CompanyId = x.COMPANYID,
+                    CreateDateTime = x.CREATEDATETIME,
+                    CreatedByUser = x.CREATEDBYUSER != null ? x.CREATEDBYUSER.LOGINID : null,
+                    CreatedByUserId = x.CREATEDBYUSERID,
+                    LastModDateTime = x.LASTMODDATETIME,
+                    LastModUser = x.LASTMODUSER != null ? x.LASTMODUSER.LOGINID : null,
+                    LastModUserId = x.LASTMODUSERID,
+                    EquityHolderName = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(x.EQUITYHOLDERID, "H", null, null),
+                    EquityHolderId = x.EQUITYHOLDERID,
+                    EquityHolderCode = x.EQUITYHOLDER != null ? x.EQUITYHOLDER.EQUITYHOLDERCODE : null,
+                    RelationShip = x.EQUITYHOLDER != null
+                        ? x.EQUITYHOLDER.EMS_EQUITYHOLDER_DATA
+                            .Where(d => d.STATUSCODE == "A")
+                            .OrderByDescending(d => d.ASOFDATE)
+                            .FirstOrDefault()
+                            .RELATIONSHIPTOCOMPANYCODE
+                        : null,
+                    PercentAllocated = x.PERCENTALLOCATED
+                })
+                .OrderBy(x => x.CarveOutId)
+                .ThenBy(x => x.EquityHolderId);
+            var entities = query.ToList();
+            entities.ForEach(e =>
+            {
+                e.RelationShip = _equityHolderEnumTranslator.TranslateEquityHolderRelationship(e.RelationShip).ToString();
+            });
+            return entities;
+        }
+
+        public IList<ManagementCarveOut> GetCarveOutsForAllocationList(int companyId)
+        {
+            var models = context.EMS_CARVE_OUTS
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => new ManagementCarveOut()
+                {
+                    CarveOutName = x.CARVEOUTNAME,
+                    Id = (int)x.CARVEOUTID
+                })
+                .ToList();
+
+            return models;
+        }
+
+        public ISaveResult CreateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var validateResult = ValidateCarveOutAllocations(allocations, companyId);
+            if (!validateResult.IsValid)
+            {
+                return new SaveResult() { Errors = validateResult.Errors.Select(x => $"\"{x.PropertyName}\": {x.ErrorMessage}").ToList() };
+            }
+
+            var carveOutId = allocations.FirstOrDefault().CarveOutId;
+            var carveOut = context.EMS_CARVE_OUTS.FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId);
+            if (carveOut == null)
+            {
+                return new SaveResult() { Errors = new string[] { "Cannot find some Carve-Out for this Allocations" } };
+            }
+
+            var entities = new List<EMS_CARVE_OUT_ALLOCATION>(allocations.Count);
+
+            foreach (var allocation in allocations)   
+            {
+                var allocationId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CARVE_OUT_ALLOCATION.NEXTVAL FROM DUAL").FirstOrDefault();
+                var entity = new EMS_CARVE_OUT_ALLOCATION()
+                {
+                    COMPANYID = companyId,
+                    ALLOCATIONID = allocationId,
+                    ALLOCATION = 0,
+                    ALLOCATIONNAME = $"{carveOut.CARVEOUTNAME} Allocation",
+                    ALLOCATIONDATE = allocation.AllocationDate,
+                    CARVEOUTID = allocation.CarveOutId,
+                    COMMENTDESCR = allocation.Comment,
+                    CREATEDATETIME = DateTime.Now,
+                    CREATEDBYUSERID = userId,
+                    EQUITYHOLDERID = allocation.EquityHolderId,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = userId,
+                    PERCENTALLOCATED = allocation.PercentAllocated 
+                };
+                entities.Add(entity);
+            }
+
+            context.EMS_CARVE_OUT_ALLOCATIONS.AddRange(entities);
+
+            context.SaveChanges();
+
+            return new SaveResult() { CreatedIds = entities.Select(x => (int)x.ALLOCATIONID).ToList() };
+        }
+
+        public ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
+        {
+            var validateResult = _carveOutAllocationsValidator.Validate(allocations);
+            decimal maxPercentAllocated = 0;
+            var totalAllocationValid = ValidateCarveOutTotalAllocated(allocations, companyId, out maxPercentAllocated);
+            if (!totalAllocationValid)
+            {
+                validateResult.Errors.Add(new ValidationFailure("TotalAllocated", "Total Allocated cannot be greater then 100%"));
+                validateResult.Errors.Add(new ValidationFailure("PercentAllocated", $"Maximum allocations avilable {maxPercentAllocated}%"));
+            }
+            return validateResult;
+        }
+        
+        public ISaveResult DeleteCarveOutAllocations(decimal[] ids, int companyId, int userId)
+        {
+            CheckCaptableAnalyticsEnabled(userId);
+            var result = new SaveResult();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var entity = context.EMS_CARVE_OUT_ALLOCATIONS.FirstOrDefault(x => x.ALLOCATIONID == id && x.COMPANYID == companyId);
+
+                if (entity == null)
+                {
+                    result.Errors = new List<string>() { $"Carve-Out Allocation with ID {id} and Company ID {companyId} not found" };
+                    return result;
+                }
+
+                context.Entry(entity).State = EntityState.Deleted;
+                context.EMS_CARVE_OUT_ALLOCATIONS.Remove(entity);
+            }
+
+            result.RecordsChanged = context.SaveChanges();
+
+            return result;
+        }
+        #endregion
+
+        #region Methods: Private
+        private void CheckCaptableAnalyticsEnabled(int userId)
+        {
+            var user = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId);
+            var enabled = user != null && user.ENABLECAPTABLEANALYTICS.ToBoolean();
+
+            if (!enabled)
+            {
+                throw new Exception("Cap Table Analytics not enabled for this User");
+            }
+        }
+        private void CreateScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, decimal scenarioId)
+        {
+            if (scenarioAdjustmentList == null || scenarioId < 0)
+            {
+                return;
+            }
+            var adjustments = new HashSet<EMS_SCENARIO_ADJUSTMENT>();
+            foreach (var i in scenarioAdjustmentList)
+            {
+                var adjustmentId = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_SCENARIO_ADJUSTMENT.NEXTVAL FROM DUAL").FirstOrDefault();
+                adjustments.Add(new EMS_SCENARIO_ADJUSTMENT()
+                {
+                    SCENARIOID = scenarioId,
+                    ADJUSTMENTID = adjustmentId,
+                    ADJUSTMENTAMOUNT = i.AdjustmentAmount,
+                    ADJUSTMENTNAME = i.AdjustmentName
+                });
+            }
+
+            context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
+        }
+
+        private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
+        {
+            var ids = idsToRemove.ToArray();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var itemToRemove = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
+                context.Entry(itemToRemove).State = EntityState.Deleted;
+                context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
+            }
+        }
+
+        private void UpdateScenarioAdjustments(IEnumerable<decimal> existingIds, IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
+        {
+            foreach (var id in existingIds)
+            {
+                var newAdjustment = scenarioAdjustmentList.First(x => x.AdjustmentId == id);
+                var adjustment = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
+
+                adjustment.ADJUSTMENTAMOUNT = newAdjustment.AdjustmentAmount;
+                adjustment.ADJUSTMENTNAME = newAdjustment.AdjustmentName;
+
+                context.Entry(adjustment).State = EntityState.Modified;
+            }
+        }
+
+        private void MergeScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
+        {
+
+            var idsToRemove = scenario.SCENARIO_ADJUSTMENTS
+                .Where(i => !scenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID))
+                .Select(x => x.ADJUSTMENTID);
+            RemoveScenarioAdjustments(idsToRemove, scenario);
+
+            var existingIds = scenario.SCENARIO_ADJUSTMENTS
+                .Where(i => scenarioAdjustmentList.Any(x => x.AdjustmentId == i.ADJUSTMENTID))
+                .Select(x => x.ADJUSTMENTID);
+            UpdateScenarioAdjustments(existingIds, scenarioAdjustmentList, scenario);
+
+            var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
+            CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
+        }
+        
+        private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
+        {
+            var carveOutId = allocationList.FirstOrDefault().CarveOutId;
+
+            var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
+                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
+                .Select(x => x.PERCENTALLOCATED);
+            var allocated = allocatedQry.ToList();
+            var totalAllocated = allocated.Sum();
+            var totalAllocating = allocationList.Sum(x => x.PercentAllocated);
+            var total = totalAllocated + totalAllocating;
+            var alocationAvailable = MaxAllowedCarvOutAllocations - totalAllocated;
+
+            maxPercentAllocated = alocationAvailable > 0 ? alocationAvailable : 0;
+
+            return total <= MaxAllowedCarvOutAllocations;
+        }
+        #endregion
+
+        #region Waterfall Analysis
+
+        public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
+        {
+            var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
+            var securities = new List<KeyValuePair<int, string>>();
+            var securityEntities = context.BS__EMS_SECURITIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                securityID = x.SECURITYID,
+                name = x.SECURITYNAME
+            });
+            foreach (var security in securityEntities)
+            {
+                securities.Add(new KeyValuePair<int, string>(security.securityID.ToInt(), security.name));
+            }
+            waterfallAnalysisOptions.Securities = securities;
+
+            var participants = new List<KeyValuePair<int, string>>();
+            var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                participantID = x.EQUITYHOLDERID,
+                lastname = x.LASTNAME,
+                firstname = x.FIRSTNAME
+            });
+            foreach (var participant in participantEntities)
+            {
+                participants.Add(new KeyValuePair<int, string>(participant.participantID.ToInt(), participant.lastname + ", " + participant.firstname));
+            }
+            waterfallAnalysisOptions.Participants = participants;
+
+            var outcomeScenarios = new List<KeyValuePair<int, string>>();
+            var outcomeScenarioEntities = context.EMS_OUTCOME_SCENARIOS.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                scenarioId = x.SCENARIOID,
+                scenarioDescription = x.SCENARIODESCRIPTION
+            });
+            foreach(var outcomeScenario in outcomeScenarioEntities)
+            {
+                outcomeScenarios.Add(new KeyValuePair<int, string>(outcomeScenario.scenarioId.ToInt(), outcomeScenario.scenarioDescription));
+            }
+            waterfallAnalysisOptions.OutcomeScenarios = outcomeScenarios;
+            return waterfallAnalysisOptions;
+        }
+        #endregion
     }
 }

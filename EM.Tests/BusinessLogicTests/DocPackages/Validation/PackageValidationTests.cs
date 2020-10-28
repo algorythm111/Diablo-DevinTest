@@ -302,13 +302,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IStandAlonePackageCreateValidator standAlonePackageCreateValidator = null,
                IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
                IAwardEnumTranslator awardEnumTranslator = null,
-               IUserManagementRepository userManagementRepository = null,
                IDocMgmtEnvelopeService docMgmtEnvelopeService = null,
                IPersistenceHelper persistenceHelper = null,
                IEnvironmentService environmentService = null,
                ICompanyRepository companyRepository = null,
                INotificationRepository notificationRepository = null,
-               ILogger<DocumentManagementService> logger = null)
+               ILogger<DocumentManagementService> logger = null,
+               IAwardRepository awardRepository = null,
+               ICommunicationRepository communicationRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -328,13 +329,14 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 standAlonePackageCreateValidator,
                 equityHolderEnumTranslator,
                 awardEnumTranslator,
-                userManagementRepository,
                 docMgmtEnvelopeService,
                 persistenceHelper,
                 environmentService,
                 companyRepository,
                 notificationRepository,
-                logger);
+                logger,
+                awardRepository,
+                communicationRepository);
         }
     }
 }

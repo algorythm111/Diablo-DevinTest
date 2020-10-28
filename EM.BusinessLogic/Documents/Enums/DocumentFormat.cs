@@ -4,6 +4,7 @@
     {
         PDF,
         HTML,
-        Word
+        Word,
+        HTM
     }
 }

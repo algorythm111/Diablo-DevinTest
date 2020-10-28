@@ -1,5 +1,21 @@
 declare namespace admin.analytics {
 
+    export interface ScenarioAdjustment {
+        adjustmentId?: number;
+        adjustmentName?: string;
+        adjustmentAmount?: number;
+    }
+
+    export interface OutcomeScenario {
+        scenarioId?: number;
+        scenarioType?: OutcomeScenarioType;
+        name: string;
+        exitDate: Date;
+        enterpriseValue: number;
+        investorBuyInValue?: number;
+        scenarioAdjustmentList?: ScenarioAdjustment[];
+    }
+
     export interface IManagementCarveOut {
         id: number,
         carveOutName: string,
@@ -7,20 +23,24 @@ declare namespace admin.analytics {
         totalAllocated: number,
         createdBy: string,
         createDate: Date,
-    }
-
-    export interface IManagementCarveOutSecurity extends IManagementCarveOut {
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        amount: number
-        equityDetails: Array<IEquityDetail>
+        rateOrAmount: number,
+        details: Array<ICarveOutValueDetail>,
     }
 
-    export interface IEquityDetail {
-        startEquity: number,
-        endEquity: number,
+    export interface ICarveOutValueDetail {
+        startValue: number,
+        endValue: number,
         range: number,
-        endLimitRequired: boolean
+    }
+    
+    
+    export interface IAnalyticsReportModal {
+        title: string;
+        reportCode: string;
+        filterCodes: string[];
+        isInteractive: boolean;
     }
 
     const enum CarveOutBasis {
@@ -35,4 +55,34 @@ declare namespace admin.analytics {
         DistributableEquity = "Distributable Equity"
     }
 
+    export interface CarveOutAllocation {
+        allocationId?: number;
+        companyId?: number;
+        carveOutId?: number;
+        carveOutName?: string;
+        allocation?: number;
+        allocationDate?: Date;
+        allocationName?: string;
+        equityHolderId?: number;
+        equityHolderCode?: string;
+        relationShip?: string;
+        percentAllocated?: number;
+        comment?: string;
+        createdByUserId?: number;
+        createdByUser?: string;
+        createDateTime?: Date;
+        lastModeUserId?: number;
+        lastModeUser?: string;
+        lastModDateTime?: Date;
+    }
+    export interface WaterfallanalysOptions {
+        securities: Array<Map<number,string>>;
+        participants: Array<Map<number, string>>;
+        outcomeScenarios: Array<Map<number, string>>;
+    }
+
+    const enum OutcomeScenarioType {
+        Standard,
+        PIU
+    }
 }

@@ -45,8 +45,11 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.1.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.1.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.3.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.3.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    </Reference>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.3.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.3.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -67,11 +70,44 @@
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.1.1.1\lib\net461\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Configuration, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Configuration.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Configuration.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Configuration.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Configuration.Binder, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Configuration.Binder.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Configuration.Binder.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.3.1.6\lib\net461\Microsoft.Extensions.DependencyInjection.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.DependencyInjection.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Http, Version=3.1.5.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Http.3.1.5\lib\netstandard2.0\Microsoft.Extensions.Http.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Extensions.Options, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Options.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Primitives, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Primitives.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
+    </Reference>
+    <Reference Include="NewRelic.Api.Agent, Version=8.25.214.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
+      <HintPath>..\packages\NewRelic.Agent.Api.8.25.214\lib\net45\NewRelic.Api.Agent.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=12.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>..\packages\Newtonsoft.Json.12.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
+      <HintPath>..\packages\Newtonsoft.Json.12.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Polly, Version=7.0.0.0, Culture=neutral, PublicKeyToken=c8a3ffc3f8f825cc, processorArchitecture=MSIL">
       <HintPath>..\packages\Polly.7.1.0\lib\netstandard2.0\Polly.dll</HintPath>
@@ -98,6 +134,12 @@
       <HintPath>..\packages\Sendgrid.9.10.0\lib\net452\SendGrid.dll</HintPath>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.ComponentModel.Annotations.4.7.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
     <Reference Include="System.ComponentModel.Composition" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
@@ -108,11 +150,21 @@
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
       <Private>True</Private>
     </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.5.2\lib\netstandard2.0\System.Memory.dll</HintPath>
+    </Reference>
     <Reference Include="System.Net.Http.WebRequest" />
     <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.4.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
     <Reference Include="System.Runtime, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.4.3.0\lib\net462\System.Runtime.dll</HintPath>
       <Private>True</Private>
+    </Reference>
+    <Reference Include="System.Runtime.Caching" />
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.6.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.4.7.1\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
@@ -133,6 +185,9 @@
       <Private>True</Private>
     </Reference>
     <Reference Include="System.ServiceModel" />
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Web.Services" />
     <Reference Include="System.Windows.Forms" />
@@ -165,12 +220,20 @@
     <Compile Include="Accounting\Validations\StatisticalVolatilityRateCalculationValuesValidator.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
+    <Compile Include="Analytics\CarveOutAllocation.cs" />
+    <Compile Include="Analytics\Enums\OutcomeScenarioType.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
-    <Compile Include="Analytics\EquityDetail.cs" />
+    <Compile Include="Analytics\ManagementCarveOutDetail.cs" />
     <Compile Include="Analytics\ManagementCarveOut.cs" />
-    <Compile Include="Analytics\Validation\EquityDetailValidator.cs" />
+    <Compile Include="Analytics\OutcomeScenario.cs" />
+    <Compile Include="Analytics\ScenarioAdjustment.cs" />
+    <Compile Include="Analytics\Validation\CarveOutAllocationsValidator.cs" />
+    <Compile Include="Analytics\Validation\ManagementCarveOutDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
+    <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
+    <Compile Include="AppMonitoring\BaseEvent.cs" />
+    <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
     <Compile Include="Audits\AuditNode.cs" />
@@ -240,6 +303,7 @@
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IOptionExerciseJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
     <Compile Include="Brokers\BrokerRelation.cs" />
     <Compile Include="Brokers\CompanyBrokerTierSchedule.cs" />
@@ -247,11 +311,110 @@
     <Compile Include="Brokers\EquityHolderAccountAndAdvisorId.cs" />
     <Compile Include="Brokers\Schedule.cs" />
     <Compile Include="Brokers\CompanyBrokerSettings.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Adjustment.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Adjustments.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\WICalc.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLog.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogData.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogDetail.cs" />
+    <Compile Include="CapControls\Common\Auditing\AuditLogHelper.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakpointReport.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
+    <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
+    <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
+    <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
+    <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />
+    <Compile Include="CapControls\Common\Seniority.cs" />
+    <Compile Include="CapControls\DataProcedures\CalcProcedures.cs" />
+    <Compile Include="CapControls\Common\CapControlState.cs" />
     <Compile Include="CapControls\CapTableInfo.cs" />
+    <Compile Include="CapControls\Common\Services\CapTablesSeriesBase.cs" />
     <Compile Include="CapControls\CapTableUtility.cs" />
+    <Compile Include="CapControls\Common\CarveoutRange.cs" />
+    <Compile Include="CapControls\Common\ClientApplicationService.cs" />
+    <Compile Include="CapControls\Common\ClientBillingInformation.cs" />
+    <Compile Include="CapControls\Common\Currency\ClientCurrency.cs" />
+    <Compile Include="CapControls\Common\ClientInformation.cs" />
+    <Compile Include="CapControls\Common\ClientService.cs" />
+    <Compile Include="CapControls\Common\ClientSettings.cs" />
+    <Compile Include="CapControls\Common\ClientUser.cs" />
+    <Compile Include="CapControls\DataProcedures\DataProceduresBase.cs" />
+    <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
+    <Compile Include="CapControls\DataAccess\DataAccess.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureMap.Designer.cs" />
+    <Compile Include="CapControls\Schedules\ScheduleRow.cs" />
+    <Compile Include="CapControls\Common\Debt.cs" />
+    <Compile Include="CapControls\Common\Debts.cs" />
+    <Compile Include="CapControls\Common\DebtSchedule.cs" />
+    <Compile Include="CapControls\Enum\DebtDaysYears.cs" />
+    <Compile Include="CapControls\Enum\DebtDivType.cs" />
+    <Compile Include="CapControls\Enum\DebtFrequency.cs" />
+    <Compile Include="CapControls\Enum\DividendPaymentTypes.cs" />
+    <Compile Include="CapControls\Enum\DividendPaysInStockTypes.cs" />
+    <Compile Include="CapControls\Enum\DividendPaysInType.cs" />
+    <Compile Include="CapControls\Enum\ExpireTypes.cs" />
+    <Compile Include="CapControls\Enum\Frequency.cs" />
+    <Compile Include="CapControls\Enum\LegalTypes.cs" />
+    <Compile Include="CapControls\Enum\OptionGrantType.cs" />
+    <Compile Include="CapControls\Enum\SARsExerciseTypes.cs" />
+    <Compile Include="CapControls\Enum\SARsExpireTypes.cs" />
+    <Compile Include="CapControls\Enum\ScheduleType.cs" />
+    <Compile Include="CapControls\Enum\TransactionTypes.cs" />
+    <Compile Include="CapControls\Common\EventLogs.cs" />
+    <Compile Include="CapControls\Extentions\DataExtensions.cs" />
+    <Compile Include="CapControls\Extentions\SystemExtensions.cs" />
+    <Compile Include="CapControls\DataProcedures\TableClasses.cs" />
+    <Compile Include="CapControls\Common\DebtDetail.cs" />
     <Compile Include="CapControls\DownloadDataResult.cs" />
     <Compile Include="CapControls\DownloadDataResultExtensions.cs" />
+    <Compile Include="CapControls\Enum\AdjustmentTypes.cs" />
+    <Compile Include="CapControls\Enum\CalcChoice.cs" />
+    <Compile Include="CapControls\Enum\CapChoice.cs" />
+    <Compile Include="CapControls\Enum\CarveoutType.cs" />
+    <Compile Include="CapControls\Enum\CarveoutVariesType.cs" />
+    <Compile Include="CapControls\Enum\DebtCalcType.cs" />
+    <Compile Include="CapControls\Enum\DebtPaymentType.cs" />
+    <Compile Include="CapControls\Enum\ExerciseConvertType.cs" />
+    <Compile Include="CapControls\Enum\ExerciseTypes.cs" />
+    <Compile Include="CapControls\Enum\OptDecision.cs" />
+    <Compile Include="CapControls\Enum\ProcedureNames.cs" />
+    <Compile Include="CapControls\Enum\ReportMode.cs" />
+    <Compile Include="CapControls\Enum\SecurityMacTypes.cs" />
+    <Compile Include="CapControls\Enum\SeriesIssueStatus.cs" />
+    <Compile Include="CapControls\Enum\TableNames.cs" />
+    <Compile Include="CapControls\Extentions\JoinExtensions.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapEnumHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\CapWebHelper.cs" />
+    <Compile Include="CapControls\Common\Reports\ReportHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\SerlializerHelper.cs" />
+    <Compile Include="CapControls\Common\Helpers\StepTimer.cs" />
+    <Compile Include="CapControls\Common\Interfaces\ICapReportParams.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\InvestorInformation.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\IssueOwner.cs" />
+    <Compile Include="CapControls\DataProcedures\LegalDetailsProcData.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Outcome.cs" />
+    <Compile Include="CapControls\Enum\SecurityIssueTypes.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Exercise.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Exercises.cs" />
     <Compile Include="CapControls\ITransferDataResult.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisReturn.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisSelection.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Outcomes.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioCarveOut.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenario.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioID.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureDependency.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\ProcReturnTablesandTypes.cs" />
+    <Compile Include="CapControls\Common\ProposedSeries.cs" />
+    <Compile Include="CapControls\Schedules\Schedule.cs" />
+    <Compile Include="CapControls\Schedules\ScheduleList.cs" />
+    <Compile Include="CapControls\DataProcedures\ScheduleProcData.cs" />
+    <Compile Include="CapControls\Common\SecuritySeriesInformation.cs" />
+    <Compile Include="CapControls\Common\SecuritySeriesOverride.cs" />
+    <Compile Include="CapControls\Common\IssueOwnership\SeriesLeadInvestorMapping.cs" />
+    <Compile Include="CapControls\DataProcedures\SeriesProcData.cs" />
     <Compile Include="CapControls\SharesNotSent.cs" />
     <Compile Include="CapControls\InboundLogistics.cs" />
     <Compile Include="CapControls\CommonOwnershipData.cs" />
@@ -263,12 +426,16 @@
     <Compile Include="CapControls\PreferredConvertibleSeriesData.cs" />
     <Compile Include="CapControls\PreferredNonConvertibleSeriesData.cs" />
     <Compile Include="CapControls\PreferredOwnershipData.cs" />
+    <Compile Include="CapControls\Common\SiteExceptionDetail.cs" />
     <Compile Include="CapControls\TransferDataResult.cs" />
     <Compile Include="CapControls\TransferDataResultExtensions.cs" />
+    <Compile Include="CapControls\Common\AnalysticsCalc\Utility.cs" />
     <Compile Include="CapControls\VestingScheduleObjectData.cs" />
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\WaterfallAnalysis.cs" />
+    <Compile Include="CapControls\DataProcedures\WfaProcData.cs" />
     <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
@@ -451,15 +618,21 @@
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
-    <Compile Include="Features\InvestorViewFeature.cs" />
+    <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
+    <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
+    <Compile Include="Migrations\MigratedDataType.cs" />
+    <Compile Include="Migrations\MigrationScheduleType.cs" />
+    <Compile Include="Migrations\MigrationStatus.cs" />
+    <Compile Include="Migrations\MigrationType.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
@@ -645,13 +818,20 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
+    <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Securities\Enums\DividendPayout.cs" />
+    <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
+    <Compile Include="Securities\SecuritySchedule.cs" />
+    <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
     <Compile Include="Plans\Providers\PlanRoundingProvider.cs" />
     <Compile Include="Services\DocumentManagementService.cs" />
     <Compile Include="Services\EnvironmentService.cs" />
     <Compile Include="Services\FileService.cs" />
+    <Compile Include="Services\Interfaces\IAppMonitoringEventService.cs" />
     <Compile Include="Transactions\BaseProcessPerfAwardFilters.cs" />
     <Compile Include="Transactions\Enums\ExerciseFunding.cs" />
     <Compile Include="Features\Enums\FeatureCode.cs" />
@@ -1391,6 +1571,8 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
+    <None Include="CapControls\OutcomeAnalysis\outcomeanalysisreturn.json" />
+    <None Include="CapControls\WaterfallAnalysis\waterfallanalysis.json" />
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -1685,6 +1867,7 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="CapControls\Resources\calls.xml" />
     <Content Include="Libs\Rebex.Common.dll" />
     <Content Include="Libs\Rebex.Ftp.dll" />
     <Content Include="Libs\Rebex.Networking.dll" />
@@ -1711,7 +1894,11 @@
   <ItemGroup>
     <WCFMetadataStorage Include="Service References\FIXServiceReference\" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <EmbeddedResource Include="CapControls\ProcedureMapping\ProcedureMap.resx">
+      <SubType>Designer</SubType>
+    </EmbeddedResource>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

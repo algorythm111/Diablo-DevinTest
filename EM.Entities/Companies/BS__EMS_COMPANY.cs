@@ -1,4 +1,5 @@
 ﻿using EM.Entities.Accounting;
+using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
 using EM.Entities.CompanyContacts;
@@ -118,6 +119,7 @@ namespace EM.Entities.Companies
             EMS_SECTION16_EVENT_LOG = new HashSet<EMS_SECTION16_EVENT_LOG>();
             //EMS_SECURITY_SPLIT_CHECKLIST = new HashSet<EMS_SECURITY_SPLIT_CHECKLIST>();
             EMS_SSO_PROVIDER1 = new HashSet<EMS_SSO_PROVIDER>();
+            EMS_CARVE_OUT = new HashSet<EMS_CARVE_OUT>();
         }
 
         [Key]
@@ -665,6 +667,7 @@ namespace EM.Entities.Companies
 
         public virtual ESPP_NOTIFICATION_PREFERENCE ESPP_NOTIFICATION_PREFERENCE { get; set; }
         public virtual ICollection<COMPANY_CONTACT> COMPANY_CONTACTS { get; set; }
+        public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
 
     }
 }

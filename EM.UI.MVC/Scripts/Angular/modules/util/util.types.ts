@@ -24,6 +24,8 @@
 			actions: (id: number) => ng.IHttpPromise<void>,
 			params?: any,
 			callback?: (bool) => void) => void;
+
+		spliceConfirmAndDelete: (message: string, size: 'sm', list: any[], index: number, count: number) => void;
 	}
 
 
@@ -37,5 +39,10 @@
 
 	export interface IQuickViewService {
 		quickViewFile: (data: any, filename: string, isFileType?: boolean) => void;
+	}
+
+	export interface IValidationResult {
+		errors: { errorMessage: string, propertyName: string }[];
+		isValid: boolean;
 	}
 }

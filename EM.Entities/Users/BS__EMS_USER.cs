@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Analytics;
 using EM.Entities.Companies;
 using EM.Entities.Equityholders;
 using EM.Entities.Workflow;
@@ -27,6 +28,7 @@ namespace EM.Entities.Users
             BS__EMS_USER_ROLE = new HashSet<BS__EMS_USER_ROLE>();
             EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
             //BS__EMS_USER_PASSWORDS = new HashSet<BS__EMS_USER_PASSWORDS>();
+            EMS_CARVE_OUT = new HashSet<EMS_CARVE_OUT>();
         }
 
         [Key]
@@ -55,6 +57,10 @@ namespace EM.Entities.Users
         [Required]
         [StringLength(1)]
         public string ACCOUNTDISABLED { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ACCOUNTPERMANENTDISABLED { get; set; }
 
         public DateTime? PASSWORDMODIFIEDDATE { get; set; }
 
@@ -115,5 +121,6 @@ namespace EM.Entities.Users
         //public virtual ICollection<BS__EMS_USER_PASSWORDS> BS__EMS_USER_PASSWORDS { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_CREATED { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED { get; set; }
+        public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
     }
 }

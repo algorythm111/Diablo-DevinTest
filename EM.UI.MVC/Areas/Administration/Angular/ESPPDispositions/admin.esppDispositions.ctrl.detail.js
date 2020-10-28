@@ -257,7 +257,6 @@
 
         vm.getTaxPrice = function(purchaseLot) {
             var priceA, priceB;
-            var dec;
             if (purchaseLot.taxTreatment != 'QD')
                 purchaseLot.taxPrice = purchaseLot.purchaseDateFMV - purchaseLot.purchasePrice;
             else {
@@ -268,8 +267,8 @@
             }
             if (!isNaN(purchaseLot.lotShares)) {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell - purchaseLot.lotShares;
-                dec = vm.getdecimalplaces(purchaseLot.purchasedShares);
-                purchaseLot.sharesAvailableToSell = round(purchaseLot.sharesAvailableToSell, dec);
+                purchaseLot.sharesAvailableToSell = Number(Number(purchaseLot.sharesAvailableToSell).toFixed(purchaseLot.sharePrecision));
+
             } else {
                 purchaseLot.sharesAvailableToSell = purchaseLot.initialSharesAvailableToSell; }
 

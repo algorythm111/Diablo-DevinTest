@@ -599,6 +599,10 @@ namespace EM.Entities.Companies.Configurations
             .WithOptional(e => e.BS__EMS_COMPANY)
             .WillCascadeOnDelete();
 
+            HasMany(e => e.EMS_CARVE_OUT)
+            .WithRequired(e => e.BS__EMS_COMPANY)
+            .HasForeignKey(e => e.COMPANYID)
+            .WillCascadeOnDelete();
 
             HasMany(e => e.EMS_SSO_PROVIDER1)
                 .WithMany(e => e.BS__EMS_COMPANY1)

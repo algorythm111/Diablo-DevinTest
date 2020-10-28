@@ -100,35 +100,24 @@
             var sumLotShares = 0;
             var sumOI = 0;
             var sumCG = 0;
-            var dec = 0;
-            var num = 0;
+            var dec1 = 0;
+            var dec2 = 0;
             for (var i = 0; i < me.esppDispositionDetail.dispositionPurchaseLots.length; i++) {
                 var lot = me.esppDispositionDetail.dispositionPurchaseLots[i];
                 if (!isNaN(lot.lotShares) && lot.lotShares != "") {
-                    if (sumLotShares > 0) {
-                        num = sumLotShares;
-                    }
-                    else {
-                        num =  lot.lotShares;
-                    }
-                    dec = me.getdecimalplaces(num);
+                    lot.lotShares = Number(Number(lot.lotShares).toFixed(me.esppDispositionDetail.dispositionPurchaseLots[i].sharePrecision));
+                    me.esppDispositionDetail.dispositionPurchaseLots[i].lotShares = lot.lotShares;
+                    dec2 = lot.sharePrecision;
+                    if (dec2 > dec1) dec1 = dec2;
                     sumLotShares += lot.lotShares;
-                    sumLotShares = round(sumLotShares, dec);
-                    sumLotShares = Number(sumLotShares);
+                    sumLotShares = Number(Number(sumLotShares).toFixed(dec1));
                 }
                 if (!isNaN(lot.ordinaryIncome)) { sumOI += lot.ordinaryIncome; }
                 if (!isNaN(lot.capitalGain)) { sumCG += lot.capitalGain; }
             }
-            me.esppDispositionDetail.totalLotShares = sumLotShares;
+            me.esppDispositionDetail.totalLotShares = Number(sumLotShares);
             me.esppDispositionDetail.totalOrdinaryIncome = sumOI;
             me.esppDispositionDetail.totalCapitalGain = sumCG;
         }
-        me.getdecimalplaces = function (a) {
-            return (a != Math.floor(a)) ? (a.toString()).split('.')[1].length : 0;
-        }
-        //round a number to fixed decimal places
-        function round(value, decimals) {
-            return Number(Math.round(value + 'e' + decimals) + 'e-' + decimals).toFixed(decimals);
-        }        
     }
 })();

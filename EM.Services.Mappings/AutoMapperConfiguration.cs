@@ -99,6 +99,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPayoutBasisDTOProfile());
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
+                config.AddProfile(new ToOutcomeScanarioDTOProfile());
+                config.AddProfile(new ToScenarioAdjustmentDTOProfile());
+                config.AddProfile(new ToCarveOutAllocationDTOProfile());
+                config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -422,6 +426,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToIssueStatusEnumDTOProfile());
                 config.AddProfile(new ToIssueTypeEnumDTOProfile());
                 config.AddProfile(new ToSecurityOptionsDTOProfile());
+                config.AddProfile(new ToSecurityScheduleDTOProfile());
                 config.AddProfile(new ToBlackoutAssignmentDTOProfile());
                 config.AddProfile(new ToBlackoutTransactionTypeEnumDTOProfile());
 
@@ -636,6 +641,9 @@ namespace EM.Services.Mappings
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
+                config.AddProfile(new FromOutcomeScanarioDTOProfile());
+                config.AddProfile(new FromScenarioAdjustmentDTOProfile());
+                config.AddProfile(new FromCarveOutAllocationDTOProfile());
 
                 // accounting
                 config.AddProfile(new FromFiscalPeriodDTOProfile());
@@ -796,6 +804,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromMarketPriceDTOProfile());
                 config.AddProfile(new FromBlackoutPeriodDTOProfile());
                 config.AddProfile(new FromSecurityDTOProfile());
+                config.AddProfile(new FromSecurityScheduleDTOProfile());
                 config.AddProfile(new FromSecurityTransactionDTOProfile());
                 config.AddProfile(new FromStockExchangeDTOProfile());
                 config.AddProfile(new FromVolatilityRateDTOProfile());

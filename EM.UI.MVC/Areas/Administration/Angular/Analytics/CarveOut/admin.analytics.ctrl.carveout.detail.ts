@@ -1,35 +1,29 @@
 ﻿namespace admin.analytics {
 
-    class AdminAnalyticsCarveOutDetailController {
+    const saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
+    const carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
 
-        public carveOut: IManagementCarveOutSecurity;
-        public equityDetail: IEquityDetail;
-        public selectedItems = [];
+    class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
         public detailsTitle: string;
-        public detailsStartEquityLabel: string;
-        public detailsEndEquityLabel: string;
+        public detailsStartValueLabel: string;
+        public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
+        public rateOrAmountLabel: string;
 
-        public gridOptions = {
-            columnDefs: [
-                { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-                { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
-            ],
-            data: {}
-        }
+        public carveOut: IManagementCarveOut;
+        public detail: ICarveOutValueDetail;
+        public selectedItems: ICarveOutValueDetail[] = [];
+        public columnDefs: uiGrid.IColumnDef[] = [];
+        public datasourcepromise: Promise<ICarveOutValueDetail[]>;
 
-        public columnDefs: uiGrid.IColumnDef[] = [
-            { field: 'startEquity', displayName: 'START EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-            { field: 'endEquity', displayName: 'END EQUITY', type: 'number', enableCellEdit: this.safeForReadOnly },
-            { field: 'range', displayName: 'RANGE', type: 'number', enableCellEdit: this.safeForReadOnly },
-        ];
+        public carveOutForm: IFormController;
+        public detailsForm: IFormController;
 
-        public actions = [
-            { displayName: "Save", action: () => this.save(), safeForReadOnly: false },
-            { displayName: "Save and Exit", action: () => this.saveAndExit(), safeForReadOnly: false },
-            { displayName: "Exit without Saving", action: () => this.exit() },
+        public actions: uic.types.ICallbackAction[] = [
+            { displayName: 'Save', action: () => this.save(), safeForReadOnly: false, disabled: false },
+            { displayName: 'Save and Exit', action: () => this.saveAndExit(), safeForReadOnly: false, disabled: false },
+            { displayName: 'Exit without Saving', action: () => this.exit(), safeForReadOnly: true, disabled: false },
         ];
 
         public YNValues = [
@@ -37,37 +31,68 @@
             { value: true, label: 'Yes' },
         ];
 
-        public get isNew() {
+        public get isNew(): boolean {
             return !this.carveOutId;
         }
 
-        public get safeForReadOnly() {
+        public get isVariable(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableAmount ||
+                this.carveOut.carveOutBasis === CarveOutBasis.VariableRates;
+        }
+
+        public get isRate(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ||
+                this.carveOut.carveOutBasis === CarveOutBasis.FixedRate;
+        }
+
+        public get safeForReadOnly(): boolean {
             return this.$localStorage.userProfileLocal.securityLevel >= 2;
         }
 
+        public get minRateOrAmount(): number {
+            return this.isRate ? 0 : 0.01;
+        }
+
+        public get maxRateOrAmount(): number {
+            return this.isRate ? 100 : Number.MAX_SAFE_INTEGER;
+        }
+
+        public get minDetailEndValue(): number {
+            return Number((this.detail.startValue + 0.01).toFixed(2));
+        }
+
+        public get maxDetailRange(): number {
+            return this.isRate ? 100 : 999999999;
+        }
+
         private carveOutId: number;
+        private carveOutJson: string;
 
         // Injection notation needed for proper minification
         public static $inject: string[] = [
-            "analyticsSvc",
-            "$stateParams",
-            "uiAlertsService",
-            "$scope",
-            "validationService",
-            "$state",
-            "$uibModal",
-            "$localStorage"
+            '$localStorage',
+            '$scope',
+            '$state',
+            '$stateParams',
+            '$uibModal',
+            '$window',
+            'analyticsSvc',
+            'uiAlertsService',
+            'validationService',
+            '$timeout',
         ];
 
         constructor(
-            private analyticsSvc,
-            private $stateParams: ng.ui.IStateService,
-            private uiAlertsService,
+            private $localStorage: LocalStorageService,
             private $scope: ng.IScope,
-            private validationService,
-            private $state,
-            private $uibModal,
-            private $localStorage
+            private $state: ng.ui.IState,
+            private $stateParams: ng.ui.IStateService,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $window: ng.IWindowService,
+            private analyticsSvc: AdminAnalyticsService,
+            private uiAlertsService: IUiAlertsService,
+            private validationService: ValidationService,
+            private $timeout: ng.ITimeoutService,
         ) {
             this.carveOutId = Number($state.params.id);
             analyticsSvc.isInitialized.initialized = true;
@@ -75,78 +100,119 @@
 
             if (this.isNew) {
                 this.initNewCarveOut();
+                this.clearDetail();
             } else {
                 this.loadData();
             }
 
             this.updateLabelsBasedOnSelection();
+            this.datasourcepromise = Promise.resolve(this.carveOut.details);
+
+            this.saveState();
+            this.$window.onbeforeunload = (event: BeforeUnloadEvent) => {
+                if (JSON.stringify(this.carveOut) !== this.carveOutJson) {
+                    return false; // there are unsaved changes
+                }
+            };
         }
 
-        get showDetails(): boolean {
-            return this.carveOut.carveOutBasis == CarveOutBasis.VariableAmount ||
-                this.carveOut.carveOutBasis == CarveOutBasis.VariableRates;
-        }
-
-        public save() {
+        public save(): void {
             this.persistCarveOut(false);
         }
 
-        public saveAndExit() {
+        public saveAndExit(): void {
             this.persistCarveOut(true);
         }
 
-        public exit() {
-            window.location.href = "/em/Administration/Analytics/Index#/ManagementCarveOut";
+        public exit(): void {
+            window.location.href = '/em/Administration/Analytics/Index#/ManagementCarveOut';
         }
 
-        public createEquity() {
-            let equityDetails = this.carveOut.equityDetails || [];
-            equityDetails.push(Object.assign({}, this.equityDetail));
-            this.carveOut.equityDetails = equityDetails;
-            this.gridOptions.data = equityDetails;
+        public addNew(): void {
+            if (this.detailsForm.$invalid) {
+                this.validationService.setFormDirty(this.detailsForm);
+            }
+            else if (this.isInvalidDetail()) {
+                this.uiAlertsService.clearAndError(null, carveOutSegmentsMustNotOverlapMessage);
+            }
+            else {
+                this.uiAlertsService.clearAlerts();
+                this.carveOut.details.push({ ...this.detail });
+                this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
+                this.clearDetail();
+                this.initNextDetail();
+                this.detailsForm.$setPristine();
+            }
         }
 
-        public deleteSelectedEquities() {
-            console.log('deleteEquity');
+        public deleteSelected(): void {
+            this.selectedItems.forEach(x => {
+                var index = this.carveOut.details.findIndex(y =>
+                    y.startValue === x.startValue &&
+                    y.endValue === x.endValue &&
+                    y.range === x.range
+                );
+                if (index > -1) {
+                    this.carveOut.details.splice(index, 1);
+                }
+            });
+            this.selectedItems = [];
         }
 
-        private initNewCarveOut() {
-            this.carveOut = {
-                amount: null,
+        private saveState(): void {
+            this.carveOutJson = JSON.stringify(this.carveOut);
+        }
+
+        private initNewCarveOut(): void {
+            this.carveOut = <IManagementCarveOut>{
                 carveOutBasis: CarveOutBasis.FixedAmount,
-                carveOutName: "",
-                createDate: new Date(),
-                createdBy: "",
-                equityDetails: [],
-                id: 0,
+                details: [],
                 issueDate: new Date(),
-                payoutBasis: PayoutBasis.DistributableEquity,
-                totalAllocated: 0,
-            };
-            this.equityDetail = {
-                startEquity: null,
-                endEquity: null,
-                range: null,
-                endLimitRequired: false
+                payoutBasis: PayoutBasis.EnterpriseValue,
             };
         }
 
-        private persistCarveOut(shouldExit) {
+        private clearDetail(): void {
+            this.detail = <ICarveOutValueDetail>{};
+        }
+
+        private initNextDetail(): void {
+            var endValues = this.carveOut.details
+                .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
+            var maxValue = Math.max(...endValues);
+            if (maxValue !== Number.POSITIVE_INFINITY) {
+                this.detail.startValue = maxValue++;
+            }
+        }
+
+        private persistCarveOut(shouldExit: boolean): void {
+            this.uiAlertsService.clearAlerts();
+            this.validationService.setFormDirty(this.carveOutForm);
+
+            if (this.carveOutForm.$invalid) {
+                this.uiAlertsService.createErrorAlert(saveErrorMessage);
+                return;
+            }
+
             this.analyticsSvc.isInitialized.initialized = false;
+            this.uiAlertsService.createSavingAlert();
 
             this.analyticsSvc.createCarveOut(this.carveOut)
                 .then(result => {
-                    alert(result);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                    this.saveState();
                     if (shouldExit) this.exit();
                 })
                 .catch(response => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
-                }).finally(x => {
+                }).finally(() => {
                     this.analyticsSvc.isInitialized.initialized = true;
                 });
         }
 
-        private loadData() {
+        private loadData(): void {
             this.analyticsSvc.isInitialized.initialized = false;
             var dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
             dataPromise.then(result => {
@@ -155,40 +221,108 @@
             dataPromise.catch(response => {
                 this.uiAlertsService.createErrorAlert(response);
             });
-            dataPromise.finally(x => {
+            dataPromise.finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
         }
 
-        private updateLabelsBasedOnSelection() {
-            this.$scope.$watchGroup([() => this.carveOut.payoutBasis, () => this.carveOut.carveOutBasis],
+        private isInvalidDetail(): boolean {
+            let startValue = this.detail.startValue;
+            let endValue = this.detail.endValue == null ? Infinity : this.detail.endValue;
+            let range = this.detail.range;
+
+            if (this.isRate && (range < 0 || range > 100)) {
+                return true;
+            }
+
+            return range == null ||
+                startValue == null ||
+                startValue >= endValue ||
+                this.carveOut.details.some(x => {
+                    let xEndValue = x.endValue == null ? Infinity : x.endValue;
+                    return (startValue >= x.startValue && startValue <= xEndValue) ||
+                        (endValue >= x.startValue && endValue <= xEndValue) ||
+                        (startValue <= x.startValue && endValue >= xEndValue);
+                });
+        }
+
+        private updateLabelsBasedOnSelection(): void {
+            this.$scope.$watchGroup([
+                () => this.carveOut.payoutBasis,
+                () => this.carveOut.carveOutBasis
+            ],
                 (newValues, oldValues, scope) => {
                     let payoutBasis: PayoutBasis = newValues[0];
                     let carveOutBasis: CarveOutBasis = newValues[1];
+
+                    this.rateOrAmountLabel = this.isRate ? 'FIXED RATE (%)' : 'FIXED AMOUNT ($)';
+
                     switch (payoutBasis) {
                         case PayoutBasis.EnterpriseValue:
-                            this.detailsTitle = "Variable Enterprise Value Details";
-                            this.detailsStartEquityLabel = "START ENTERPRISE VALUE";
-                            this.detailsEndEquityLabel = "END ENTERPRISE VALUE";
+                            this.detailsTitle = 'Variable Enterprise Value Details';
+                            this.detailsStartValueLabel = 'START ENTERPRISE VALUE';
+                            this.detailsEndValueLabel = 'END ENTERPRISE VALUE';
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN ENTERPRISE VALUE RANGE" :
-                                "(%) WITHIN ENTERPRISE VALUE RANGE";
+                                '($) WITHIN ENTERPRISE VALUE RANGE' :
+                                '(%) WITHIN ENTERPRISE VALUE RANGE';
                             break;
                         case PayoutBasis.DistributableEquity:
-                            this.detailsTitle = "Variable Distributable Equity Details";
-                            this.detailsStartEquityLabel = "START DISTRIBUTABLE EQUITY";
-                            this.detailsEndEquityLabel = "END DISTRIBUTABLE EQUITY";
+                            this.detailsTitle = 'Variable Distributable Equity Details';
+                            this.detailsStartValueLabel = 'START DISTRIBUTABLE EQUITY';
+                            this.detailsEndValueLabel = 'END DISTRIBUTABLE EQUITY';
                             this.detailsRangeLabel = carveOutBasis == CarveOutBasis.VariableAmount ?
-                                "($) WITHIN DISTRIBUTABLE VALUE RANGE" :
-                                "(%) WITHIN DISTRIBUTABLE VALUE RANGE";
+                                '($) WITHIN DISTRIBUTABLE VALUE RANGE' :
+                                '(%) WITHIN DISTRIBUTABLE VALUE RANGE';
                             break;
                     }
+
+                    this.getColumns().forEach(x => {
+                        let index = this.columnDefs.findIndex(c => c.field === x.field);
+                        if (index > -1) {
+                            let column = this.columnDefs[index];
+                            column.displayName = x.displayName;
+                            column.type = x.type;
+                            column.cellFilter = x.cellFilter;
+                            column.enableCellEdit = x.enableCellEdit;
+                            this.columnDefs[index] = { ...column };
+                        } else {
+                            this.columnDefs.push(x);
+                        }
+                    });
+
+                    this.clearDetail();
                 });
+        }
+
+        private getColumns(): uiGrid.IColumnDef[] {
+            return [
+                {
+                    cellFilter: 'customCurrency',
+                    displayName: this.detailsStartValueLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('startValue'),
+                    type: 'number',
+                },
+                {
+                    cellFilter: 'customCurrency',
+                    displayName: this.detailsEndValueLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('endValue'),
+                    type: 'number',
+                },
+                {
+                    cellFilter: this.isRate ? 'percentage' : null,
+                    displayName: this.detailsRangeLabel,
+                    enableCellEdit: this.safeForReadOnly,
+                    field: nameof<ICarveOutValueDetail>('range'),
+                    type: 'number',
+                },
+            ];
         }
     }
 
     (function () {
-        angular.module("admin.analytics")
-            .controller("AdminAnalyticsCarveOutDetailController", AdminAnalyticsCarveOutDetailController);
+        angular.module('admin.analytics')
+            .controller('AdminAnalyticsCarveOutDetailController', AdminAnalyticsCarveOutDetailController);
     })();
 }

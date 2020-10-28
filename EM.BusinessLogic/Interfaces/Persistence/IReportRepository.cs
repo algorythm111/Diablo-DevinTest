@@ -91,6 +91,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IEnumerable<ReportFilterItem> GetBuildableReports(int companyId, int roleId);
 
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
-
+        string GenerateCapAnalyticsReportCode(string reportCode);
     }
 }
