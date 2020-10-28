@@ -121,6 +121,7 @@
       data: [] as ScenarioAdjustment[],
     };
     isNew = false;
+    scenarioType = OutcomeScenarioType.Standard;
     //#endregion
 
     //#region Fields: Private
@@ -138,6 +139,10 @@
 
     get safeForReadOnly(): boolean {
       return this.$localStorage.userProfileLocal.securityLevel >= 2;
+    }
+
+    get isPIU() {
+      return this.scenarioType === OutcomeScenarioType.PIU;
     }
 
     getValidationFailedHandler() {
@@ -172,7 +177,6 @@
     //#region Injection notation needed for proper minification
     public static $inject: string[] = [
       "analyticsSvc",
-      "analyticsGatewaySvc",
       "$scope",
       "$state",
       "$uibModal",
@@ -187,9 +191,8 @@
 
     constructor(
       public analyticsSvc: AdminAnalyticsService,
-      private analyticsGatewaySvc: AnalyticsGatewayService,
       private $scope: ng.IScope,
-      private $state: ng.ui.IState,
+      private $state: ng.ui.IStateService,
       private $uibModal: ng.ui.bootstrap.IModalService,
       private $localStorage: LocalStorageService,
       private uiAlertsService: IUiAlertsService,
@@ -199,11 +202,15 @@
       private $q: IQService
     ) {
       this.scenarioId = Number($state.params.id);
+      if (this.$state.current.resolve) {
+        this.scenarioType = this.$state.current.resolve.type && this.$state.current.resolve.type();
+      }
 
       uiAlertsService.clearAlerts();
 
       this.initOutcomeScenario();
       this.setUIGridValidators();
+
       
     }
 
@@ -355,6 +362,7 @@
         this.isNew = true;
         this.scenarioAdjustmentsGridOptions.data = DefaultAdjustmentToTotalConsideration;
         this.outcomeScenario = {
+          scenarioType: this.scenarioType,
           name: undefined,
           enterpriseValue: undefined,
           exitDate: undefined,

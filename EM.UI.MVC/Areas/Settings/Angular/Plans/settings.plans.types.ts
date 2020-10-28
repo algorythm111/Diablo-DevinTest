@@ -61,6 +61,11 @@
         linkedAwardTypes: string[];
         exercisePackage: string;
         sharePrecision: number;
+        cashExercisePermitted: boolean;
+        vestingOccurs: boolean;
+        vestingAccelerates: boolean;
+        accelerationPercent?: number;
+
         reserveShares: ReserveSharesDTO[];
         reserveSharesParameters: ReserveSharesParameterDTO[];
         grantNamingRules: GrantNamingRuleDTO[];

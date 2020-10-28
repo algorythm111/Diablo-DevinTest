@@ -204,6 +204,17 @@ namespace EM.Entities.Plans
         [StringLength(1)]
         public string USE_CALCVOLATILITYDYNAMIC { get; set; }
 
+        [StringLength(1)]
+        public string CASHEXERCISEPERMITTED { get; set; }
+
+        [StringLength(1)]
+        public string VESTINGOCCURS { get; set; }
+
+        [StringLength(1)]
+        public string VESTINGACCELERATES { get; set; }
+
+        public decimal? ACCELERATIONPERCENT { get; set; }
+
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 

@@ -15,16 +15,28 @@
         safeForReadOnly: false
       },
       {
-        displayName: "Modify Scenario",
-        action: () => this.modifyScenario(),
-        disabled: true,
+        displayName: 'New PIU Scenario',
+        action: () => this.newPIUScenario(),
+        hide: () => !this.piuScenarioAvailable,
+        disabled: () => !this.piuScenarioAvailable,
+        safeForReadOnly: false
+      },
+      {
+        displayName: 'Modify Scenario',
+        disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
+        action: () => this.onModifyScenario(),
         safeForReadOnly: false
       },
       {
         displayName: 'Execute',
         action: () => this.modalOutcomeScenarios(),
         safeForReadOnly: false
-      },
+        },
+        {
+            displayName: 'Break Point Analyzer',
+            action: () => this.breakPointAnalyzer(),
+            safeForReadOnly: false
+        },
       {
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
@@ -36,7 +48,7 @@
         safeForReadOnly: false
       },
       {
-        displayName: "Delete Selected",
+        displayName: 'Delete Selected',
         action: () => this.deleteSelected(),
         disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
         safeForReadOnly: false
@@ -49,6 +61,8 @@
       { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
       { field: 'createUser', displayName: 'CREATED BY', visible: true },
       { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
+      { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: this.piuScenarioAvailable },
+      { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: this.piuScenarioAvailable },
     ];
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
@@ -58,14 +72,15 @@
     //#region Properties: Public
     get onclickFunc() {
       return (scenario: OutcomeScenario) => {
-        this.editScenario(scenario.scenarioId);
+        this.modifyScenario(scenario);
       }
     }
     //#endregion
 
     //#region Properties: Private
-    get modifyScenarioAction() {
-      return this.actionList[1];
+
+    get piuScenarioAvailable() {
+      return this.$localStorage['userProfileLocal'].showPIU;
     }
     //#endregion
 
@@ -98,24 +113,34 @@
     ) {
 
       uiAlertsService.clearAlerts();
-      this.setScopeWatcherForModifyScenario();
     }
 
     //#region Methods: Prublic
     newScenario() {
       window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
-    };
+    }
 
-    modifyScenario() {
+    newPIUScenario() {
+      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
+    }
+
+    onModifyScenario() {
       const scenario = this.selectedItems[0];
       if (scenario) {
-        this.editScenario(scenario.scenarioId);
+        this.modifyScenario(scenario);
       }
     }
 
-    editScenario(scenarioId) {
-      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
-    };
+      breakPointAnalyzer() {
+          var uibModalInstance = this.openReportModal({
+              data: () => ({
+                  title: 'Break Point Analyzer',
+                  reportCode: 'Break_Point_Analyzer',
+                  filterCodes: ['ReportDateRange', 'ReportType'],
+                  isInteractive: false
+              } as IAnalyticsReportModal)
+          });
+      };
 
     modalFullyDiluted() {
       var uibModalInstance = this.openReportModal({
@@ -183,12 +208,6 @@
     //#endregion
 
     //#region Methods: Private
-    private setScopeWatcherForModifyScenario() {
-      this.$scope.$watch(
-        () => this.selectedItems,
-        () => this.modifyScenarioAction.disabled = this.selectedItems.length !== 1
-      )
-    }
     private openReportModal(resolve: any) {
       return this.$uibModal.open({
         templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
@@ -199,6 +218,27 @@
         size: 'sm',
         resolve: { ...resolve }
       })
+    }
+
+    private modifyScenario(scenario: OutcomeScenario) {
+      if (scenario) {
+        switch (scenario.scenarioType) {
+          case OutcomeScenarioType.PIU:
+            this.editPIUScenario(scenario.scenarioId);
+            break;
+          case OutcomeScenarioType.Standard:
+          default:
+            this.editScenario(scenario.scenarioId);
+        }
+      }
+    }
+
+    private editScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+    }
+
+    private editPIUScenario(scenarioId) {
+      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
     }
     //#endregion
   }
