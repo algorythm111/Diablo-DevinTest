@@ -133,7 +133,7 @@
         private setWaterfallAnalysisRoutes() {
             this.$stateProvider.state('WaterfallAnalysis', {
                 url: '/WaterfallAnalysis',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/RunWaterfallAnalysis/admin.analytics.tmpl.runwaterfallanalysis.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/WaterfallAnalysis/RunWaterfallAnalysis/admin.analytics.tmpl.runwaterfallanalysis.html',
                 controller: 'adminAnalyticsWaterfallAnalysisController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.WATERFALLANALYSIS');
