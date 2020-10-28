@@ -189,6 +189,11 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
+        public decimal AddNewLink(PIURepurchaseLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
@@ -874,7 +879,7 @@ namespace EM.BusinessLogic.Services
                         GrantNumber = l.GrantNumber,
                         GrantPrice = l.GrantPrice,
                         Id = l.EntityId,
-                        IsEvent = l.LinkType == RecipientLinkType.RsEvent ? true : false,
+                        IsEvent = l.LinkType == RecipientLinkType.RsEvent,
                         SharesGranted = l.SharesGranted,
                         TransactionType = l.SequenceNumber != null && l.ExerciseStatusString != null ? TransactionType.OptionExercise.GetDescription() :
                            !string.IsNullOrEmpty(l.TransactionTypeString) ? _transactionEnumTranslator.TranslateTransactionType(this.GetTransactionCode(l.TransactionTypeString), true).GetDescription() :

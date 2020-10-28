@@ -142,6 +142,10 @@
                     description: "Grant Package Code",
                     enum: RecipientLinkType.GrantPackageCode
                 },
+                [RecipientLinkType.PIURepurchase]: {
+                    description: "PIU Repurchase",
+                    enum: RecipientLinkType.PIURepurchase
+                },
                 [RecipientLinkType.Plan]: {
                     description: "Plan",
                     enum: RecipientLinkType.Plan

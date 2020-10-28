@@ -552,6 +552,7 @@
     <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
     <Compile Include="Documents\Links\ExerciseLink.cs" />
+    <Compile Include="Documents\Links\PIURepurchaseLink.cs" />
     <Compile Include="Documents\Links\RsEventLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
     <Compile Include="Documents\Links\EquityHolderLink.cs" />

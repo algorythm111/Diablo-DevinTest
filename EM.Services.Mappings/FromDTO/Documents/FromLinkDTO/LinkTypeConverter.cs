@@ -34,6 +34,8 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
                     return Mapper.Map<GrantPackageCodeLink>(source);
                 case RecipientLinkType.StockOption:
                     return Mapper.Map<StockOptionLink>(source);
+                case RecipientLinkType.PIURepurchase:
+                    return Mapper.Map<PIURepurchaseLink>(source);
                 case RecipientLinkType.Plan:
                     return Mapper.Map<PlanLink>(source);
                 case RecipientLinkType.RsAward:

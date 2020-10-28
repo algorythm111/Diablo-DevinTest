@@ -13,6 +13,7 @@
         SecurityIssue,
         SeedCapitalIssue,
         StockOption,
-        RsEvent
+        RsEvent,
+        PIURepurchase
     }
 }

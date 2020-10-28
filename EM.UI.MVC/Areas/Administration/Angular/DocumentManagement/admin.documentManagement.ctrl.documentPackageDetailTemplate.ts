@@ -1258,7 +1258,7 @@
                         }
 
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
-                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.awardType == value.awardType)[0];
+                            var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
                                 let link: recipients.ILink = {
                                     equityHolder: null,
@@ -1266,7 +1266,10 @@
                                     grant: null,
                                     entityId: value.id,
                                     id: null,
-                                    type: value.isEvent ? admin.documentManagement.recipients.RecipientLinkType.RsEvent : admin.documentManagement.recipients.RecipientLinkType.Exercise,
+                                    type:
+                                        value.transactionType == "PIU Repurchase" ? admin.documentManagement.recipients.RecipientLinkType.PIURepurchase :
+                                            value.isEvent ? admin.documentManagement.recipients.RecipientLinkType.RsEvent
+                                                : admin.documentManagement.recipients.RecipientLinkType.Exercise,
                                 };
                                 this.vm.newPlaceHolderSigner.links.push(link);
                             }
