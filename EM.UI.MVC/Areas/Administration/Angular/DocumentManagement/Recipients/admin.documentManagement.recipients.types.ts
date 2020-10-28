@@ -21,14 +21,15 @@
     }
 
     interface ILink {
-        equityHolder?: admin.participants.IEquityHolder,
-        plan?: settings.plans.IPlan,
-        grant?: admin.grants.IGrant,
-        grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto,
-        security?: settings.securities.ISecurity,
-        entityId: number,
-        id?: number,
-        type: recipients.RecipientLinkType
+        equityHolder?: admin.participants.IEquityHolder;
+        plan?: settings.plans.IPlan;
+        grant?: admin.grants.IGrant;
+        grantPackageCode?: settings.utilities.lookups.services.ILookupValueDto;
+        security?: settings.securities.ISecurity;
+        entityId: number;
+        id?: number;
+        transaction?: admin.Transactions.ITransactionEvent;
+        type: recipients.RecipientLinkType;
     }
 
     export interface IEnumDetailsProvider {

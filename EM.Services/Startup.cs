@@ -1,6 +1,5 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.NewRelic;
-using Certent.EM.AppMonitoring.NewRelic.Interfaces;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -330,12 +329,14 @@ namespace EM.Services
             collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<IExerciseEnumTranslator, ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();

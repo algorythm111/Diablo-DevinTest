@@ -264,12 +264,14 @@ namespace EM.Tests
             collection.AddScoped<AwardEnumTranslator>();
             collection.AddScoped<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<IExerciseEnumTranslator, ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
             collection.AddScoped<LookUpCategoryTranslator>();

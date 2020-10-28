@@ -42,6 +42,11 @@ namespace EM.Entities.Documents.Configurations
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
                 x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.GrantPackageCode).HasColumnType("int");
             });
+            Map<DocumentPackageRecipientLinkPIURepurchase>(x =>
+            {
+                x.ToTable("DOCUMENT_PKG_RCPT_LINK");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.PIURepurchase).HasColumnType("int");
+            });
             Map<DocumentPackageRecipientLinkPlan>(x =>
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
@@ -51,6 +56,11 @@ namespace EM.Entities.Documents.Configurations
             {
                 x.ToTable("DOCUMENT_PKG_RCPT_LINK");
                 x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.RsAward).HasColumnType("int");
+            });
+            Map<DocumentPackageRecipientLinkRsEvent>(x =>
+            {
+                x.ToTable("DOCUMENT_PKG_RCPT_LINK");
+                x.Requires("DOCUMENTRECIPIENTLINKTYPEID").HasValue((int)RecipientLinkType.RsEvent).HasColumnType("int");
             });
             Map<DocumentPackageRecipientLinkSecurity>(x =>
             {

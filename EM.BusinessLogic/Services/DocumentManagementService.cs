@@ -18,9 +18,11 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using EM.Utilities;
@@ -83,6 +85,8 @@ namespace EM.BusinessLogic.Services
         private readonly ILogger<DocumentManagementService> _logger;
         private readonly IAwardRepository _awardRepository;
         private readonly ICommunicationRepository _communicationRepository;
+        private readonly IExerciseEnumTranslator _exerciseEnumTranslator;
+        private readonly ITransactionEnumTranslator _transactionEnumTranslator;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -115,7 +119,9 @@ namespace EM.BusinessLogic.Services
             INotificationRepository notificationRepository,
             ILogger<DocumentManagementService> logger,
             IAwardRepository awardRepository,
-            ICommunicationRepository communicationRepository)
+            ICommunicationRepository communicationRepository,
+            IExerciseEnumTranslator exerciseEnumTranslator,
+            ITransactionEnumTranslator transactionEnumTranslator)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -142,6 +148,8 @@ namespace EM.BusinessLogic.Services
             _logger = logger;
             _awardRepository = awardRepository;
             _communicationRepository = communicationRepository;
+            _exerciseEnumTranslator = exerciseEnumTranslator;
+            _transactionEnumTranslator = transactionEnumTranslator;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -181,6 +189,11 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
         }
 
+        public decimal AddNewLink(PIURepurchaseLink link, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
         public decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
@@ -189,6 +202,11 @@ namespace EM.BusinessLogic.Services
         public decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId)
         {
             return _documentManagementRepository.AddNewLink(link, recipientId, userId);
+        }
+
+        public decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId)
+        {
+            return _documentManagementRepository.AddNewLink(rsEventLink, recipientId, userId);
         }
 
         public decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId)
@@ -807,6 +825,69 @@ namespace EM.BusinessLogic.Services
                 }).ToList();
 
             return dtos;
+        }
+
+        public List<LinkedTransactionDetailDTO> GetPackageLinkedTransactions(int companyId, int packageId)
+        {
+            List<LinkedEquityHolderTransactionQuery> packageGrantQuery = _documentManagementRepository.GetPackageLinkedTransactionEnvelopes(companyId, packageId,
+                s => new LinkedEquityHolderTransactionQuery()
+                {
+                    Id = s.PackageRecipientLink.PackageRecipientLinkId,
+                    EntityId = s.TransactionQuery.Id,
+                    LinkType = s.PackageRecipientLink != null ? s.PackageRecipientLink.LinkType :
+                        s.PackageEnvelopeRecipientLink != null ? s.PackageEnvelopeRecipientLink.LinkType :
+                        ((RecipientLinkType?)null).Value,
+                    EnvelopeStatus = s.PackageEnvelope.EnvelopeStatus,
+                    GrantNumber = s.TransactionQuery.GrantNumber,
+                    GrantDate = s.TransactionQuery.GrantDate,
+                    FirstName = s.EquityHolder.FirstName,
+                    LastName = s.EquityHolder.LastName,
+                    MiddleName = s.EquityHolder.MiddleName,
+                    EquityHolderCode = s.EquityHolder.EquityHolderCode,
+                    AwardTypeString = s.TransactionQuery.AwardTypeString,
+                    EventDate = s.TransactionQuery.EventDate,
+                    EventShares = s.TransactionQuery.EventShares,
+                    ExerciseStatusString = s.TransactionQuery.ExerciseStatusString,
+                    GrantPrice = s.TransactionQuery.GrantPrice,
+                    SequenceNumber = s.TransactionQuery.SequenceNumber,
+                    SharesGranted = s.TransactionQuery.SharesGranted,
+                    TransactionTypeString = s.TransactionQuery.TransactionTypeString,
+                },
+                q => q.Where(d => d.PackageRecipient != null && d.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided).OrderBy(d => d.TransactionQuery.GrantDate),
+                1,
+                int.MaxValue).envelopes;
+
+            List<LinkedTransactionDetailDTO> packageGrants =
+                packageGrantQuery.Select(l => new LinkedTransactionDetailDTO
+                {
+                    EntityId = l.EntityId,
+                    EnvelopeStatus = l.EnvelopeStatus.ToString(),
+                    Id = l.Id,
+                    Type = l.LinkType.ToString(),
+                    Transaction = new TransactionDetailLinkDTO()
+                    {
+                        AwardType = _grantEnumTranslator.TranslateAwardType(l.AwardTypeString).ToString(),
+                        EquityHolder = new LinkedEquityHolderDetailDTO()
+                        {
+                            DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                            EquityHolderCode = l.EquityHolderCode
+                        },
+                        EventDate = l.EventDate,
+                        EventShares = l.EventShares,
+                        ExerciseStatus = string.IsNullOrEmpty(l.ExerciseStatusString) ? null : _exerciseEnumTranslator.TranslateExerciseStatus(l.ExerciseStatusString).ToString(),
+                        GrantDate = l.GrantDate,
+                        GrantNumber = l.GrantNumber,
+                        GrantPrice = l.GrantPrice,
+                        Id = l.EntityId,
+                        IsEvent = l.LinkType == RecipientLinkType.RsEvent,
+                        SharesGranted = l.SharesGranted,
+                        TransactionType = l.SequenceNumber != null && l.ExerciseStatusString != null ? TransactionType.OptionExercise.GetDescription() :
+                           !string.IsNullOrEmpty(l.TransactionTypeString) ? _transactionEnumTranslator.TranslateTransactionType(this.GetTransactionCode(l.TransactionTypeString), true).GetDescription() :
+                           null,
+                    }
+                }).ToList();
+
+            return packageGrants;
         }
 
         public List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId)
@@ -4968,6 +5049,29 @@ namespace EM.BusinessLogic.Services
             }
 
             return nameCopy;
+        }
+
+        private string GetTransactionCode(string transactionCode)
+        {
+            switch (transactionCode)
+            {
+                case "83b":
+                    return "83bElection";
+                case "NV":
+                    return "FullRSTax";
+                case "DV":
+                    return "RSTaxAtDeferral";
+                case "DR":
+                    return "RSTaxAtRelease";
+                case "RSUREDate":
+                    return "RSUREDate";
+                case "RSUREVestWRel":
+                    return "RSUREVestWRel";
+                case "RSUREVestWDef":
+                    return "RSUREVestWDef";
+                default:
+                    return transactionCode;
+            }
         }
         #endregion
 
