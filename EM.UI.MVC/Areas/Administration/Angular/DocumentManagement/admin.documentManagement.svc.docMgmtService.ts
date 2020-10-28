@@ -9,6 +9,7 @@
         getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         getLinkedSecurities: (packageId: number) => ng.IPromise<any>;
+        getLinkedTransactions: (packageId: number) => ng.IHttpPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
         getParticipantAddress: (equityHolderId: any, asOfDate: any, addressType: any) => ng.IPromise<any>;
@@ -41,7 +42,7 @@
 
             public getPackageTemplate(packageId) {
                 var promise = this.docMgmtGatewaySvc.getPackageTemplate(packageId);
-                return promise; 
+                return promise;
             }
 
             public getLinkedEquityHolders(packageId) {
@@ -63,7 +64,7 @@
                 var promise = this.docMgmtGatewaySvc.getLinkedGrantPackageCodes(packageId);
                 return promise;
             }
-    
+
             public getLinkedDistributionGroup(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedDistributionGroup(packageId);
                 return promise;
@@ -73,7 +74,28 @@
                 var promise = this.docMgmtGatewaySvc.getLinkedSecurities(packageId);
                 return promise;
             }
-            
+
+            public getLinkedTransactions(packageId: number): ng.IHttpPromise<recipients.ILink[]> {
+                let promise = this.docMgmtGatewaySvc.getLinkedTransactions(packageId);
+                promise.then(r => r.data.forEach(data => {
+                    if (data.transaction.isEvent) {
+                        data.transaction.transactionListType = data.transaction.awardType && data.transaction.awardType[0] === 'P' || data.transaction.awardType === 'CPSU'
+                            ? "Performance Event"
+                            : "RS Event";
+                        if (data.transaction.awardType === 'PIU' && data.transaction.transactionType === 'PIU Repurchase') {
+                            data.transaction.transactionListType = 'PIU Repurchase';
+                        }
+                        if (data.transaction.awardType === 'PIU' && data.transaction.transactionType !== 'PIU Repurchase') {
+                            data.transaction.transactionListType = data.transaction.isPiuPerformance ? "PPIU Event" : "PIU Event";
+                        }
+                    } else {
+                        data.transaction.transactionListType = "Stock Option Exercise";
+                    }
+                }));
+
+                return promise;
+            }
+
             public validateLinkedGrantPackageCodes(packageId, packageType, grantCodes) {
                 var promise = this.docMgmtGatewaySvc.validateLinkedGrantPackageCodes(packageId, packageType, grantCodes);
                 return promise;
@@ -94,12 +116,12 @@
                 return promise;
             }
 
-            public getPptOptions () {
+            public getPptOptions() {
                 var promise = this.docMgmtGatewaySvc.getPptOptions();
                 return promise;
             }
 
-            public getDocumentOptionDefaults () {
+            public getDocumentOptionDefaults() {
                 var optionsPromise = this.docMgmtGatewaySvc.getDocumentOptionDefaults();
                 return optionsPromise;
             };
@@ -124,7 +146,7 @@
                 return promise;
             }
 
-            public deleteLinks(ids: number[],  deleteAll: boolean) {
+            public deleteLinks(ids: number[], deleteAll: boolean) {
                 var promise = this.docMgmtGatewaySvc.deleteLinks(ids, deleteAll)
                 return promise;
             }

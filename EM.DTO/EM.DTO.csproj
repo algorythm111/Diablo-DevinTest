@@ -183,7 +183,10 @@
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\LinkedTransactionDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\TransactionDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\LinkDTO.cs" />
