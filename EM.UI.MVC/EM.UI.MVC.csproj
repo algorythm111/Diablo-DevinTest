@@ -406,8 +406,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.carveout.detail.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.tmpl.carveout.detail.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.outcome-scenario.detail.tmpl.html" />
-    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.outcome-scenario.list.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioDetail\admin.analytics.outcome-scenario.detail.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioList\admin.analytics.outcome-scenario.list.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.ctrl.preclearanceAttestation.js" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
@@ -472,14 +472,13 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.svc.SeedCapitalList.js" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\admin.analytics.ctrl.participant-selection.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.ctrl.outcome-scenario.detail.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioDetail\admin.analytics.outcome-scenario.detail.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.analyticsGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.svc.analyticsService.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.analytics.ctrl.outcome-scenario.list.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\admin.scenario-adjustment-list.dir.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScanario\OutcomeScenarioList\admin.analytics.outcome-scenario.list.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\admin.analytics.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\Reports\admin.analytics.report.modal.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\RunWaterfallAnalysis\admin.analytics.tmpl.runwaterfallanalysis.ts" />

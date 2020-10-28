@@ -22,7 +22,7 @@
         private setOutcomeScenarioRoutes() {
             this.$stateProvider.state('OutcomeScenarios', {
                 url: '/OutcomeScenarios',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.list.tmpl.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/OutcomeScenarioList/admin.analytics.outcome-scenario.list.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenariosController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
@@ -31,7 +31,7 @@
 
             this.$stateProvider.state('NewOutcomeScenario', {
                 url: '/NewScenario',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/OutcomeScenarioDetail/admin.analytics.outcome-scenario.detail.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
@@ -40,7 +40,7 @@
 
             this.$stateProvider.state('NewPIUOutcomeScenario', {
                 url: '/NewPIUScenario',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/OutcomeScenarioDetail/admin.analytics.outcome-scenario.detail.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
                 resolve: {
                     type: () => OutcomeScenarioType.PIU
@@ -52,7 +52,7 @@
 
             this.$stateProvider.state('EditOutcomeScenario', {
                 url: '/Scenario/:id',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/OutcomeScenarioDetail/admin.analytics.outcome-scenario.detail.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
@@ -61,7 +61,7 @@
 
             this.$stateProvider.state('EditPIUOutcomeScenario', {
                 url: '/PIUScenario/:id',
-                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/admin.analytics.outcome-scenario.detail.tmpl.html',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScanario/OutcomeScenarioDetail/admin.analytics.outcome-scenario.detail.tmpl.html',
                 controller: 'adminAnalyticsOutcomeScenarioDetailController as ctrl',
                 resolve: {
                     type: () => OutcomeScenarioType.PIU
