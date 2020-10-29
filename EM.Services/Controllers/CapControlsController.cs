@@ -10,6 +10,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.CapControls;
+using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.CapControls;
@@ -110,7 +111,7 @@ namespace EM.Services.Controllers
             result.AddError("Reset Data Failed");
             return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result));
         }
-            
+
 
         /// <summary>
         /// this transfers the EM data to caps control
@@ -193,7 +194,7 @@ namespace EM.Services.Controllers
                 Log.Error("There was an error running Cap Table Analytics", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
-            
+
         }
 
         #region download
@@ -312,6 +313,29 @@ namespace EM.Services.Controllers
 
         }
 
+        /// <summary>
+        /// launches cap controls application
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("outcomeScenarioReport")]
+        //[ResponseType(typeof())]
+        public HttpResponseMessage OutcomeScenarioReport()
+        {
+            try
+            {
+                AllClientData clientData = new AllClientData(_capControlsRepository);
+                var breakPoint = _capControlsRepository.GetBreakpointReport(1, 1, System.DateTime.Now);
+                var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
 
+                var response = Request.CreateResponseMessage(dtos);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning outcome scneraio report data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+        }
     }
 }
