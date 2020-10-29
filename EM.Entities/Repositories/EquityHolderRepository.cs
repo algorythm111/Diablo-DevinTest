@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             var hasLots = _longSharesQuery.GetHasLsLotsQry().Where(x => x.EQUITYHOLDERID == id).Any();
             if (hasLots)
             {
-                Log.Error("Selected EquityHolder for deletion has a active lots and cannot be deleted." + id);
+                Log.Error("Cannot delete selected equityHolder as it has active lots." + id);
                 result.Errors.Add("Cannot delete selected equityHolder as it has active lots.");
             }
             else { 
