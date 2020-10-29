@@ -72,5 +72,39 @@ namespace EM.Entities.Helpers
                 default: throw new ArgumentException("Could not translate the code to a string");
             }
         }
+
+        /// <summary>
+        /// Translate Outcome Scenario Type
+        /// </summary>
+        /// <param name="scenarioType"></param>
+        /// <returns></returns>
+        public string TranslateOutcomeScenarioType(OutcomeScenarioType scenarioType)
+        {
+            switch(scenarioType)
+            {
+                case OutcomeScenarioType.PIU:
+                    return "P";
+                case OutcomeScenarioType.Standard:
+                default:
+                    return "S";
+            }
+        }
+
+        /// <summary>
+        /// Translate Outcome Scenario Type
+        /// </summary>
+        /// <param name="scenarioTypeCode"></param>
+        /// <returns></returns>
+        public OutcomeScenarioType TranslateOutcomeScenarioType(string scenarioTypeCode)
+        {
+            switch (scenarioTypeCode)
+            {
+                case "P":
+                    return OutcomeScenarioType.PIU;
+                case "S":
+                default:
+                    return OutcomeScenarioType.Standard;
+            }
+        }
     }
 }

@@ -25,6 +25,15 @@ namespace EM.Entities.Repositories
         {
             string featureCodeString = featureCode.ToString().ToUpper();
             EMS_FEATURE docManagementFeature = context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
+            EMS_FEATURE_COMPANY companyFeature = docManagementFeature.EMS_FEATURE_COMPANY.FirstOrDefault(c => c.COMPANYID == companyId);
+
+            if (companyFeature != null)
+            {
+                companyFeature.ENABLED = "Y";
+                this.context.SaveChanges();
+                return;
+            }
+
             context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
             {
                 COMPANYID = companyId,
@@ -33,6 +42,7 @@ namespace EM.Entities.Repositories
                 FEATUREID = docManagementFeature.FEATUREID,
                 FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
             });
+            this.context.SaveChanges();
         }
 
         public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)

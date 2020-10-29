@@ -6218,6 +6218,7 @@ namespace EM.Entities.Repositories
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
                 var perfAward = award as IPerformanceRestrictedAward;
+                var piuAward = award as IProfitInterest;
                 if (stockOption != null)
                 {
                     stockOption.GrantPrice = entity.GrantPrice.ToDecimal();
@@ -6293,6 +6294,11 @@ namespace EM.Entities.Repositories
                     {
                         perfAward.GrantPrice = entity.GrantPrice.ToDecimal();
                     }
+                }
+                if(piuAward != null)
+                {
+                    piuAward.PiuDistributionMethod = planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
+                    piuAward.PiuSharesRepurchased = entity.PiuSharesRespurchased.ToDecimal();
                 }
                 awardAndOptions.Add(award);
             }
@@ -6495,7 +6501,8 @@ namespace EM.Entities.Repositories
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
                 Suffix = null
-
+                ,PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD
+                ,PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) :(decimal?) null
             });
             return entities;
         }

@@ -2,14 +2,15 @@
 {
     public enum RecipientDynamicType
     {
-        LinkedCompanyContacts = 1,
-        LinkedDistributionGroups,
+        LinkedCompanyContacts = -1, // Not in database yet
+        LinkedDistributionGroups = 1,
         LinkedEquityHolders,
         LinkedGrantPackageCodes,
         LinkedGrants,
         LinkedPlans,
         LinkedSecurities,
         LinkedSecurityIssues,
-        LinkedSeedCapitalIssues
+        LinkedSeedCapitalIssues,
+        LinkedTransactions
     }
 }

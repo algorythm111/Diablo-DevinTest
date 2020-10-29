@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
 using System.Collections.Generic;
@@ -19,12 +20,14 @@ namespace EM.BusinessLogic.Interfaces.Services
     public interface IDocumentManagementService
     {
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PIURepurchaseLink piuRepurchaseLink, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
@@ -54,6 +57,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
         DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId);
+        List<LinkedTransactionDetailDTO> GetPackageLinkedTransactions(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);

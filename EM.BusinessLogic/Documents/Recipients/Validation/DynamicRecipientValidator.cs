@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Documents.Recipients.Validation
                 .Add(new GrantPackageCodeLinkValidator())
                 .Add(new PlanLinkValidator())
                 .Add(new RsAwardLinkValidator())
+                .Add(new RsEventLinkValidator())
                 .Add(new SecurityIssueLinkValidator())
                 .Add(new SecurityLinkValidator())
                 .Add(new SeedCapitalIssueLinkValidator())

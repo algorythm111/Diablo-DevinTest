@@ -24,6 +24,8 @@
 			actions: (id: number) => ng.IHttpPromise<void>,
 			params?: any,
 			callback?: (bool) => void) => void;
+
+		spliceConfirmAndDelete: (message: string, size: 'sm', list: any[], index: number, count: number) => void;
 	}
 
 

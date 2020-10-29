@@ -1,9 +1,10 @@
-﻿using System;
+﻿using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
+using System;
 
 namespace EM.Entities.Helpers
 {
-    public class ExerciseEnumTranslator
+    public class ExerciseEnumTranslator : IExerciseEnumTranslator
     {
         public ExerciseStatus TranslateExerciseStatus(string code)
         {

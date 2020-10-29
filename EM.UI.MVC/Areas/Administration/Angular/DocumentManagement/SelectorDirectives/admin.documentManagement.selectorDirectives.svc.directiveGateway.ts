@@ -38,6 +38,11 @@
                         { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
                 return transactionListResource.query().$promise;
             }
+
+            getTransactionEvents(pageSize: number, pageNum: number, asOfDate: Date, filters: any, sort: any): angular.IHttpPromise<Transactions.ITransactionEvent[]> {
+                var resource = this.gatewaySvc.createResourceWithParams("/em/api/transaction/exercisesAndEvents", { page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
+                return resource.query().$promise;
+            }
         }
     })();
 }

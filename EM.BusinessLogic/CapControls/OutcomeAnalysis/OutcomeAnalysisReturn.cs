@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Common;
-
+//TODO:  This class might not be used. Remove at end of cap controls project
 namespace EM.BusinessLogic.CapControls
 {
     public class OutcomeAnalysisReturn
     {
         public int ClientID { get; set; }
         public int ScenarioID { get; set; }
-        public OutcomeScenario Scenario { get; set; }
-        public decimal EnterpriseValue { get; set; }
-        public decimal? OVEnterpriseValue { get; set; }
-        public DateTime CloseDate { get; set; }
+        public OutcomeScenarioForReports Scenario { get; set; }
+        public decimal EnterpriseValue { get; set; } // enterprise value saved in the scenario
+        //public decimal? OVEnterpriseValue { get; set; } -- TODO:  Do we need this?
+        public DateTime CloseDate { get; set; }  // Date of projected close saved in the scenario (Will be ExitDate from EMS_outcome_Scenario table)
 
         public Dictionary<string, Outcome> Outcomes { get { return outcomes.SeriesChoiceList; } }
         //public Dictionary<decimal, Exercise> Exercises { get { return ExercisesObj.ExerciseList; } }

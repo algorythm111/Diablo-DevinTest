@@ -219,6 +219,12 @@
             },
             {
                 type: "Transaction",
+                templateName: "Performance Cycle Schedules",
+                fileName: "perfcycltemplate.txt",
+                abstract: "Used to bulk create performance cycle schedules"
+            },
+            {
+                type: "Transaction",
                 templateName: "Termination Parameters",
                 fileName: "grantstermpara.txt",
                 abstract:
