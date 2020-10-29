@@ -158,11 +158,13 @@
                                     PREFERENCE MULTIPLE (%)
                                 </label>
                                 <input id="liquidationPrefMultiple"
+                                       type="number"
                                        class="form-control input-sm"
                                        input-name="liquidationPrefMultiple"
                                        is-required="false"
                                        min="0"
                                        max="100"
+                                       element-modifier="inputValModifier"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" />
                             </div>
@@ -200,6 +202,9 @@
                                        input-name="liquidationPrefPricePerShare"
                                        is-required="false"
                                        type="number"
+                                       element-modifier="inputValModifier"
+                                       min="0"
+                                       max="{{ctrl.maxSafeInteger}}"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPrefPricePerShare" />
                             </div>
@@ -347,7 +352,13 @@
                                 </label>
                                 <input id="redemptionMultiple"
                                        input-name="redemptionMultiple"
+                                       type="number"
                                        class="form-control input-sm"
+                                       min="0"
+                                       max="100"
+                                       step="1"
+                                       element-modifier="inputValModifier"
+                                       ng-pattern="/^[0-9]+$/"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
                                        ng-model="ctrl.securitySvc.securityDetail.redemptionMultiple" />
                             </div>

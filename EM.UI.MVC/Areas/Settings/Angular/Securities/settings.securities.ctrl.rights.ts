@@ -57,6 +57,10 @@
         public dividendRightsDetailsForm: IFormController
         public dividendRightsSchedulesForm: IFormController
 
+        public get maxSafeInteger(): number {
+            return Number.MAX_SAFE_INTEGER;
+        }
+
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
                 ? 10
