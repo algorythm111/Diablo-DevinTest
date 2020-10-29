@@ -6,14 +6,16 @@
                 "admin.part.services.enumProvider",
                 "admin.documentManagement.documentEnvelopes.enumProvider",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
-                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup) =>
-                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup)]);
+                "admin.transactions.services.enumProvider",
+                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup) =>
+                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup)]);
 
         class documentEnvelopeService implements IDocumentEnvelopeService {
             constructor(private gateway: IDocumentEnvelopeGateway,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider,
-                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider) { }
+                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
+                private transactionEnumDetailLookup: admin.transactions.services.IEnumProvider) { }
 
             getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
                 let p = this.gateway.getEnvelopeDetails(envelopeId);
@@ -103,6 +105,8 @@
                 p.then(r => r.data.forEach(d => {
                     d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
                     d.linkTypeEnumDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.linkType];
+                    d.transactionStatusDetail = this.transactionEnumDetailLookup.transactionStatuses[d.transactionStatus];
+                    d.transactionTypeDetail = this.transactionEnumDetailLookup.transactionTypes[d.transactionType];
                 }));
                 return p;
             }

@@ -1666,8 +1666,7 @@ namespace EM.BusinessLogic.Services
                     FirstName = x.EquityHolder.FirstName,
                     LastName = x.EquityHolder.LastName,
                     LinkType = x.PackageEnvelopeRecipientLink != null ? x.PackageEnvelopeRecipientLink.LinkType :
-                        x.PackageRecipientLink != null ? x.PackageRecipientLink.LinkType :
-                        (null as RecipientLinkType?).Value, // Invalid scenario
+                        x.PackageRecipientLink.LinkType,
                     MiddleName = x.EquityHolder.MiddleName,
                     Status = envelopeStatusSelector.Invoke(x),
                     StatusDate = envelopeStatusDateSelector.Invoke(x),
@@ -1700,7 +1699,7 @@ namespace EM.BusinessLogic.Services
                 TransactionDate = l.EventDate,
                 TransactionSequenceNumber = (int?)l.EventSequenceNumber,
                 TransactionShares = l.EventShares,
-                TransactionStatus = l.EventStatus,
+                TransactionStatus = _transactionEnumTranslator.TranslateTransactionType(l.EventStatus).ToString(),
                 TransactionType = l.EventType,
                 PlanId = l.PlanId,
                 FirstName = l.FirstName,

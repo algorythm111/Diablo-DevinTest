@@ -2282,6 +2282,8 @@ namespace EM.Entities.Repositories
             Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, TransactionQuery>> exerciseSelector = this.GetStockOptionExerciseTransactionQuerySelector();
             Expression<Func<EMS_RS_TAXABLE_EVENT, TransactionQuery>> rsEventSelector = this.GetRsTaxableEventTransactionQuerySelector();
             Expression<Func<EMS_STOCK_REPURCHASE, TransactionQuery>> stockRepurchaseSelector = this.GetStockRepurchaseTransactionQuerySelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
+            Expression<Func<EMS_RS_AWARD, GrantQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> exerRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.Exercise);
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsEvent);
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> piuRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.PIURepurchase);
@@ -2341,6 +2343,10 @@ namespace EM.Entities.Repositories
                             x.exercise != null ? exerciseSelector.Invoke(x.exercise) :
                             x.piuRepurchase != null ? stockRepurchaseSelector.Invoke(x.piuRepurchase) :
                             null,
+                        GrantQuery = x.rsEvent != null ? rsGrantQuerySelector.Invoke(x.rsEvent.EMS_RS_AWARD) :
+                            x.exercise != null ? soGrantQuerySelector.Invoke(x.exercise.BS__EMS_OPTION_GRANT) :
+                            x.piuRepurchase != null ? rsGrantQuerySelector.Invoke(x.piuRepurchase.EMS_RS_AWARD) :
+                            null
                     })
                 .AsExpandable();
             query = sortAndFilter(query);
@@ -3702,7 +3708,7 @@ namespace EM.Entities.Repositories
 
         private Expression<Func<EMS_RS_TAXABLE_EVENT, TransactionQuery>> GetRsTaxableEventTransactionQuerySelector()
         {
-            return e => new TransactionQuery()
+            return e => e == null ? null : new TransactionQuery()
             {
                 AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                 EventDate = e.EVENTDATE,
@@ -3720,7 +3726,7 @@ namespace EM.Entities.Repositories
 
         private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, TransactionQuery>> GetStockOptionExerciseTransactionQuerySelector()
         {
-            return e => new TransactionQuery()
+            return e => e == null ? null : new TransactionQuery()
             {
                 AwardTypeString = e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE,
                 EventDate = e.EXERCISEDATE,
@@ -3738,7 +3744,7 @@ namespace EM.Entities.Repositories
 
         private Expression<Func<EMS_STOCK_REPURCHASE, TransactionQuery>> GetStockRepurchaseTransactionQuerySelector()
         {
-            return x => new TransactionQuery()
+            return x => x == null ? null : new TransactionQuery()
             {
                 AwardTypeString = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
                 EventDate = x.REPURCHASEDATE,

@@ -37,6 +37,7 @@ namespace EM.UI.MVC.Areas.Administration
                          .Include("~/Areas/Administration/Angular/Communications/admin.comms.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Communications", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Transactions/admin.transactions.module.js")
+                         .Include("~/Areas/Administration/Angular/Transactions/Services/admin.transactions.services.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Transactions", "*.js", true)
                          .Include("~/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/ESPPOfferingPeriods", "*.js", true)

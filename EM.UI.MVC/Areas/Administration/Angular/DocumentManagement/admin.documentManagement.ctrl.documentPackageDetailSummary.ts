@@ -8,13 +8,14 @@
             "$q",
             "admin.part.services.enumProvider",
             "admin.documentManagement.documentEnvelopes.enumProvider",
+            "admin.transactions.services.enumProvider",
             "uiAlertsService",
             "$state",
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "$uibModal",
             "$scope",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope)
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope)
         ]);
 
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
@@ -48,6 +49,7 @@
                 private $q: ng.IQService,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private envelopeEnumProvider: documentEnvelopes.IEnumProvider,
+                private transactionEnumProvider: admin.transactions.services.IEnumProvider,
                 private alertService: IUiAlertsService,
                 private $state: ng.ui.IStateService,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
@@ -458,11 +460,6 @@
                                 status: undefined,
                                 statusDate: undefined,
                                 entityId: undefined,
-                                eventType: undefined,
-                                eventDate: undefined,
-                                eventStatus: undefined,
-                                eventShares: undefined,
-                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -506,11 +503,6 @@
                     planName: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('planName')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
-                    eventType: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventType')],
-                    eventDate: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventDate')],
-                    eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventStatus')],
-                    eventShares: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventShares')],
-                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('eventSequenceNumber')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -598,7 +590,7 @@
                             admin.grants.GrantStatus.Repriced,
                         ], gs => gs)
                     }
-                ])
+                ]);
 
                 this.vm.linkedPlans = {
                     actionlist: [
@@ -625,11 +617,11 @@
                         { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
-                        { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
-                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
-                        { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
-                        { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventSequenceNumber'), visible: true },
+                        //{ displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
+                        //{ displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        //{ displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
+                        //{ displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
+                        //{ displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventSequenceNumber'), visible: true },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("statusEnumDetail") + "." +
                                 nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
@@ -664,11 +656,6 @@
                                 statusDate: undefined,
                                 sequenceNumber: undefined,
                                 entityId: undefined,
-                                eventType: undefined,
-                                eventShares: undefined,
-                                eventStatus: undefined,
-                                eventDate: undefined,
-                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -728,11 +715,6 @@
                     sequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('sequenceNumber')],
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')],
-                    eventType: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventType')],
-                    eventDate: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate')],
-                    eventStatus: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus')],
-                    eventShares: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares')],
-                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventSequenceNumber')],
                     entityId: undefined,
                     envelopeId: undefined
                 };
@@ -810,11 +792,11 @@
                         { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantType'), visible: true, filter: { type: 'select' }, },
                         { displayName: 'GRANT DATE', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantStatus'), visible: true, filter: { type: 'select' }, },
-                        { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
-                        { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
-                        { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
-                        { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventSequenceNumber'), visible: true },
+                        //{ displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>("eventType"), visible: true },
+                        //{ displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        //{ displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventStatus'), visible: true },
+                        //{ displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedPlanSummaryDto>('eventShares'), visible: true },
+                        //{ displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventSequenceNumber'), visible: true },
                         { displayName: "PLAN", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("planName"), visible: false },
                         {
                             displayName: "STATUS", field: nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>("statusEnumDetail") + "." +
@@ -889,11 +871,6 @@
                                 status: undefined,
                                 statusDate: undefined,
                                 entityId: undefined,
-                                eventType: undefined,
-                                eventStatus: undefined,
-                                eventDate: undefined,
-                                eventShares: undefined,
-                                eventSequenceNumber: undefined,
                                 envelopeId: [e.envelopeId]
                             }, null))
                 };
@@ -954,11 +931,6 @@
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
                     entityId: undefined,
                     envelopeId: undefined,
-                    eventType: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventType')],
-                    eventDate: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventDate')],
-                    eventStatus: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventStatus')],
-                    eventShares: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventShares')],
-                    eventSequenceNumber: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('eventSequenceNumber')],
                 };
             }
 
@@ -1157,6 +1129,56 @@
 
             // Transactions
             private addTransactionListViewModel() {
+                let defer = this.$q.defer<uic.types.IListPageServerFilter[]>();
+                defer.resolve([
+                    {
+                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("statusEnumDetail") + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
+                        value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                    },
+                    {
+                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("grantType"),
+                        value: _.sortBy([
+                            admin.grants.AwardType.ISO,
+                            admin.grants.AwardType.NQSO,
+                            admin.grants.AwardType.PNQ,
+                            admin.grants.AwardType.CSAR,
+                            admin.grants.AwardType.SSAR,
+                            admin.grants.AwardType.RSA,
+                            admin.grants.AwardType.RSU,
+                            admin.grants.AwardType.RSP,
+                            admin.grants.AwardType.CRSU,
+                            admin.grants.AwardType.PSSM,
+                            admin.grants.AwardType.PSSB,
+                            admin.grants.AwardType.PSUM,
+                            admin.grants.AwardType.PSUB,
+                            admin.grants.AwardType.CPSUB,
+                            admin.grants.AwardType.CPSUM,
+                            admin.grants.AwardType.PIU
+                        ], at => at),
+                    },
+                    {
+                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("grantStatus"),
+                        value: _.sortBy([
+                            admin.grants.GrantStatus.Active,
+                            admin.grants.GrantStatus.Inactive,
+                            admin.grants.GrantStatus.Pending,
+                            admin.grants.GrantStatus.Repriced,
+                        ], gs => gs)
+                    },
+                    {
+                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionType'),
+                        value: _.sortBy([
+                            _.values(this.transactionEnumProvider.transactionTypes).map(x => x.description)
+                        ], x => x)
+                    },
+                    {
+                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionStatus'),
+                        value: _.sortBy([
+                            _.values(this.transactionEnumProvider.transactionStatuses).map(x => x.description)
+                        ], x => x)
+                    }
+                ]);
+
                 this.vm.linkedTransactions = {
                     actionlist: [
                         {
@@ -1172,8 +1194,28 @@
                     ],
                     selectedrows: [],
                     columndefs: [
+                        { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
+                        { displayName: "NAME", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('displayName').name, visible: true },
+                        { displayName: "PARTICIPANT ID", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("equityHolderCode").name, visible: true },
+                        { displayName: "GRANT NUMBER", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantNumber").name, visible: true },
+                        { displayName: 'GRANT TYPE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantType').name, visible: true, filter: { type: 'select' }, },
+                        { displayName: 'GRANT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantDate').name, visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: "EVENT TYPE", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name, visible: true, filter: { type: "select" } },
+                        { displayName: 'EVENT STATUS', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionStatusDetail').chain('description').name, visible: true, filter: { type: "select" } },
+                        { displayName: 'EVENT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionDate').name, visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                        { displayName: 'EVENT SHARES', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionShares').name, visible: true },
+                        { displayName: "PLAN", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("planName").name, visible: false },
+                        { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
+                        {
+                            displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
+                            visible: true, filter: { type: "select" }
+                        },
+                        {
+                            displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('statusDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
                     ],
-                    serverfilterpromise: null,
+                    serverfilterpromise: defer.promise,
                     spinnerstatus: { active: false },
                     datapager: this.transactionDatapager.bind(this),
                     name: "Signature Documents",
@@ -1213,7 +1255,19 @@
                     statusDate: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate')],
                     envelopeId: undefined,
                     entityId: undefined,
-                    envelopeCode: undefined
+                    envelopeCode: undefined,
+                    transactionDate: undefined,
+                    transactionSequenceNumber: undefined,
+                    transactionShares: undefined,
+                    transactionStatus: undefined,
+                    transactionType: undefined,
+                    grantDate: undefined,
+                    grantNumber: undefined,
+                    grantPackageCode: undefined,
+                    grantStatus: undefined,
+                    grantType: undefined,
+                    planId: undefined,
+                    planName: undefined,
                 };
             }
 
@@ -1352,6 +1406,8 @@
                     actions.forEach(a => a.disabled = vm.selectedrows.length === 0);
                 });
             }
+
+
         }
 
         class VoidReasonController implements ng.IController {

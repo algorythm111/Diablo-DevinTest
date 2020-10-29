@@ -231,11 +231,6 @@
         grantType: string;
         planId: number;
         planName: string;
-        eventType: string;
-        eventStatus: string;
-        eventDate: string | Date;
-        eventShares: number;
-        eventSequenceNumber: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -246,11 +241,6 @@
         grantType: string[];
         planId: number;
         planName: string[];
-        eventType: string[];
-        eventStatus: string[];
-        eventDate: string[];
-        eventShares: number[];
-        eventSequenceNumber: number[];
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {
@@ -273,10 +263,21 @@
         companyName: string[];
     }
 
-    export interface ILinkedTransactionSummaryDto extends ILinkedRecipientSummaryDto {
+    export interface ILinkedTransactionSummaryDto extends ILinkedGrantSummaryDto {
+        transactionType: admin.transactions.services.TransactionType;
+        transactionTypeDetail: IEnumDetail<admin.transactions.services.TransactionType>;
+        transactionStatus: admin.transactions.services.TransactionStatus;
+        transactionStatusDetail: IEnumDetail<admin.transactions.services.TransactionStatus>;
+        transactionDate: string | Date;
+        transactionShares: number;
+        transactionSequenceNumber: number;
 
     }
-    export interface ILinkedTransactionSummaryFilterDto extends ILinkedRecipientSummaryFilterDto {
-
+    export interface ILinkedTransactionSummaryFilterDto extends ILinkedGrantSummaryFilter {
+        transactionType: string[];
+        transactionStatus: string[];
+        transactionDate: string[];
+        transactionShares: number[];
+        transactionSequenceNumber: number[];
     }
 }
