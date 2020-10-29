@@ -167,7 +167,7 @@
             if (!this.securitySvc.securityDetail.dividendRights) {
                 security.dividendPayout = undefined;
                 security.dividendCompounding = undefined;
-                // security.currentDividendRate = undefined; // calc field?
+                security.dividendRate = undefined;
                 security.dividendsAccrualFrequency = undefined;
                 security.dividendAccuralDays = undefined;
                 security.dividendStartDate = undefined;

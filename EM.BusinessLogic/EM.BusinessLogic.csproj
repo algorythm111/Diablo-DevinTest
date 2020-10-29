@@ -822,6 +822,7 @@
     <Compile Include="Securities\Enums\DividendPayout.cs" />
     <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
     <Compile Include="Securities\SecuritySchedule.cs" />
+    <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />
     <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />

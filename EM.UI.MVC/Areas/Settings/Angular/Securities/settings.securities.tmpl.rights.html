@@ -538,23 +538,27 @@
                                     DIVIDEND COMPOUNDING
                                 </label>
                                 <select id="dividendCompounding"
+                                        name="dividendCompounding"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        name="dividendCompounding"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendCompounding" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="form-label" for="currentDividendRate">
+                                <label class="form-label" for="dividendRate">
                                     DIVIDEND RATE
                                 </label>
-                                <input id="currentDividendRate"
+                                <input id="dividendRate"
+                                       name="dividendRate"
+                                       type="number"
                                        class="form-control input-sm"
-                                       name="currentDividendRate"
-                                       ng-1disabled1="!ctrl.securitySvc.securityDetail.dividendRights"
-                                       ng-model="ctrl.securitySvc.securityDetail.currentDividendRate" disabled />
+                                       min="0"
+                                       max="100"
+                                       element-modifier="inputValModifier"
+                                       ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
+                                       ng-model="ctrl.securitySvc.securityDetail.dividendRate" />
                             </div>
                         </div>
                     </div>
@@ -627,9 +631,9 @@
                                     PAID UPON LIQUIDATION
                                 </label>
                                 <select id="dividendPaidUponLiquidation"
+                                        name="dividendPaidUponLiquidation"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        name="dividendPaidUponLiquidation"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponLiquidation" />
                             </div>
@@ -640,9 +644,9 @@
                                     PAID UPON CONVERSION
                                 </label>
                                 <select id="dividendPaidUponConversion"
+                                        name="dividendPaidUponConversion"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        name="dividendPaidUponConversion"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion" />
                             </div>

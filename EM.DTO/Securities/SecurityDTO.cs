@@ -88,6 +88,7 @@ namespace EM.DTO.Securities
 
         public bool DividendRights { get; set; }
         public string DividendPayout { get; set; } // enum
+        public decimal? DividendRate { get; set; }
         public string DividendAccuralDays { get; set; } // enum
         public DateTime? DividendStartDate { get; set; }
         public DateTime? DividendExpirationDate { get; set; }

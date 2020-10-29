@@ -83,6 +83,7 @@ namespace EM.BusinessLogic.Securities
 
         public bool DividendRights { get; set; }
         public DividendPayout? DividendPayout { get; set; }
+        public decimal? DividendRate { get; set; }
         public AccrualDaysType? DividendAccuralDays { get; set; }
         public DateTime? DividendStartDate { get; set; }
         public DateTime? DividendExpirationDate { get; set; }
