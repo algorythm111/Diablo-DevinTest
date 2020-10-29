@@ -10,10 +10,11 @@
                 templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/admin.documentManagement.dir.securityIssueList.html",
                 controller: [
                     "$scope",
+                    "$localStorage",
                     "$q",
                     "admin.documentManagement.selectorDirectives.directiveService",
-                    ($scope, $q, directiveService) =>
-                        new SecurityIssueSelectorListDirective($scope, $q, directiveService)],
+                    ($scope, $localStorage, $q, directiveService) =>
+                        new SecurityIssueSelectorListDirective($scope, $localStorage, $q, directiveService)],
                 controllerAs: 'ctrl',
             };
         }]);
@@ -36,21 +37,21 @@
             actions: {
                 getDataPager: () => void,
                 dataTransformer: () => void,
-                addSelectedSecurityIssues: () => void,
-                formatShareNumber: () => any
-
+                addSelectedSecurityIssues: () => void
             }
 
             constructor(
                 private $scope: ISecurityIssueSelectorListDirectiveScope,
+                $localStorage: LocalStorageService,
                 private $q: ng.IQService,
                 private directiveService: IDirectiveService) {
+
+                let formatShareNumber = 'formatNumberLocale:' + $localStorage.userProfileLocal.sharePrecision;
 
                 this.actions = {
                     getDataPager: this.getDataPager.bind(this),
                     dataTransformer: this.dataTransformer.bind(this),
                     addSelectedSecurityIssues: this.addSelectedSecurityIssues.bind(this),
-                    formatShareNumber: this.formatShareNumber.bind(this)
                 }
 
                 this.vm = {
@@ -62,10 +63,9 @@
                             { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
                             { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
                             { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
-                            { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: this.actions.formatShareNumber() },
+                            { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatShareNumber },
                             { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
-                            { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
-                            { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
+                            { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true }
                         ],
                     actionList: [
                         {
@@ -99,11 +99,6 @@
             private addSelectedSecurityIssues() {
                 this.$scope.onAddSelected();
             };
-
-            private formatShareNumber() {
-                //return 'formatNumberLocale:' + vm.sharePrecision;
-                return 'formatNumberLocale:' + 0;
-            }
 
             private dataTransformer(origData) {
                 var newData = [];
