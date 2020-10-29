@@ -34,6 +34,8 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
+using EM.Entities.LongShares;
+using EM.BusinessLogic.LongShares.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -43,7 +45,7 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
-
+        
         public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo)
             : base(databaseContext)
@@ -51,6 +53,24 @@ namespace EM.Entities.Repositories
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
+        }
+
+        public int GetLongShareLotCount(int companyId,int equityholderId)
+        {
+            //var lotStatusesToQry = new[] { LotStatus.Created, LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
+            //    .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())
+            //    .ToArray();
+
+            string[] lotStatusesToQry = { "CREATED", "QUEUED", "PENDING", "ACTIVE" };
+
+            var count = context.EMS_LONG_SHARES_LOTS
+                .AsNoTracking()
+                .Where(lot =>
+                    lotStatusesToQry.Contains(lot.STATUS.ToUpper()) &&
+                    lot.EQUITYHOLDERID == equityholderId &&
+                    lot.COMPANYID == companyId).ToList().Count();
+
+            return count;
         }
 
         /// <summary>
@@ -6470,12 +6490,12 @@ namespace EM.Entities.Repositories
             var materializedEntities = GetEquityholdersUsingProc(companyId, asOfDate, page, pageSize, sort, sortDescending);
 
             var translator = new EquityHolderEnumTranslator();
-
             var equityHolders = new List<EquityHolder>();
             foreach (var entity in materializedEntities)
             {
                 var eqh = new EquityHolder();
                 eqh.Id = entity.Id.ToInt();
+                eqh.HasLongShareLot = this.GetLongShareLotCount(entity.CompanyId.ToInt(), entity.Id.ToInt()) == 0 ? false : true;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.FirstName = entity.Firstname ?? "";
                 eqh.MiddleName = entity.MiddleName ?? "";

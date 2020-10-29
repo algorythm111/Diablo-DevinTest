@@ -754,6 +754,7 @@
                 comments: '',
                 userId: '',
                 companyId: '',
+                hasLongShareLot:false,
                 taxWithholdings: [],
                 compensationHistory: [],
                 taxDistributions: [],

@@ -2,25 +2,33 @@
     ViewBag.Title = "Participants";
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
-<div id="admin.participants">
-    <div ng-controller="adminParticipantListController as ctrl">
+    
+    <div id="admin.participants">
+        <div ng-controller="adminParticipantListController as ctrl">
+            <div class="container-fluid title-bar-container">
+                <div class="row">
+                    <!-- alerts -->
+                    <div class="col-sm-6 col-sm-offset-3 top-buffer">
+                        <form-alert class="borderless"></form-alert>
+                    </div>
+                </div>
+            </div><!-- End title bar -->
 
-        @* Directive controls list page *@
-        <list-page name="{{ctrl.pageName}}"
-                   datapager="ctrl.dataPager"
-                   actionlist="ctrl.actionList"
-                   columndefs="ctrl.columnDefs"
-                   detailrelativeurl="ctrl.detailRelativeUrl"
-                   datatransformer="ctrl.dataTransformer"
-                   enabledatepicker="true"
-                   selectedrows="selectedParticipants"
-                   spinnerstatus="ctrl.spinner"
-                   enableserverfiltering="'true'"
-                   serverfilterpromise="ctrl.serverFilters"   
-                   refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)"      
-                   >
-        </list-page>
+            @* Directive controls list page *@
+            <list-page name="{{ctrl.pageName}}"
+                       datapager="ctrl.dataPager"
+                       actionlist="ctrl.actionList"
+                       columndefs="ctrl.columnDefs"
+                       detailrelativeurl="ctrl.detailRelativeUrl"
+                       datatransformer="ctrl.dataTransformer"
+                       enabledatepicker="true"
+                       selectedrows="selectedParticipants"
+                       spinnerstatus="ctrl.spinner"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.serverFilters"
+                       refreshafterdelfn="ctrl.reloadAfterDeleteFn(theDirFn)">
+            </list-page>
 
 
+        </div>
     </div>
-</div>
