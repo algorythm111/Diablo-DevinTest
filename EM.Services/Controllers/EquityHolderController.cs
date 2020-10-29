@@ -16,6 +16,7 @@ using EM.DTO.Awards;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
 using EM.DTO.Taxes;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Attributes;

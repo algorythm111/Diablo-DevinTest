@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.LongShares
         public decimal? EQUITYHOLDERID { get; set; }
         public decimal? RSTAXABLEEVENTID { get; set; }
         public decimal? EXERCISEID { get; set; }
+        public decimal? COMPANYID { get; set; }
         public string ACQUISITIONSOURCE { get; set; }
         public decimal? EMPLOYEETRANSACTIONID { get; set; }
 

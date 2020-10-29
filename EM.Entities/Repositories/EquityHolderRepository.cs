@@ -34,8 +34,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
-using EM.Entities.LongShares;
-using EM.BusinessLogic.LongShares.Enums;
+using EM.Entities.DataAccess.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -45,33 +44,18 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
-        
+        private readonly ILongSharesQueryFactory _longSharesQuery;
+
         public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
-            IFeatureRepository featureRepo)
+            IFeatureRepository featureRepo, ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
+            _longSharesQuery = longSharesQuery;
         }
-
-        public int GetLongShareLotCount(int companyId,int equityholderId)
-        {
-            //var lotStatusesToQry = new[] { LotStatus.Created, LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
-            //    .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())
-            //    .ToArray();
-
-            string[] lotStatusesToQry = { "CREATED", "QUEUED", "PENDING", "ACTIVE" };
-
-            var count = context.EMS_LONG_SHARES_LOTS
-                .AsNoTracking()
-                .Where(lot =>
-                    lotStatusesToQry.Contains(lot.STATUS.ToUpper()) &&
-                    lot.EQUITYHOLDERID == equityholderId &&
-                    lot.COMPANYID == companyId).ToList().Count();
-
-            return count;
-        }
+              
 
         /// <summary>
         /// Equityholder counts with entity framework
@@ -619,83 +603,88 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteEquityHolder(int id, int companyId)
         {
             var result = new SaveResult();
-
-            // can't use EF due to trigger problems with this tabler
-            using (var trans = context.Database.BeginTransaction())
+            var hasLots = _longSharesQuery.GetHasLsLotsQry().Where(x => x.EQUITYHOLDERID == id).Any();
+            if (hasLots)
             {
-                try
-                {
-                    EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
-                    List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
-                    string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
-                    decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
-                            .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
-                                v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
-                                v.VALUE == title)
-                            .Select(v => v.LOOKUPID)
-                            .FirstOrDefault();
-                    string resCellPhone = context.EMS_EQUITYHOLDERS
-                        .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
-                        .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
-                        .Where(l => l.LOCATIONTYPECODE == "R")
-                        .Select(l => l.CELLPHONE)
-                        .FirstOrDefault();
-                    foreach (COMPANY_CONTACT contact in contacts)
-                    {
-                        contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
-                        {
-                            //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
-                            //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
-                            CELLPHONE = resCellPhone,
-                            //CITY = eqhContactInfo.ResidentialAddress.City,
-                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
-                            //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
-                            EMAILADDRESS = eqhContactInfo.EmailAddress,
-                            //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
-                            FIRSTNAME = eqhContactInfo.FirstName,
-                            //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
-                            LASTNAME = eqhContactInfo.LastName,
-                            MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
-                            //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
-                            //STATE = eqhContactInfo.ResidentialAddress.State,
-                            //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
-                        };
-                        contact.JOBTITLELOOKUPVALUEID = jobLookup;
-                        contact.EQUITYHOLDERID = null;
-                        contact.RecipientAuthType = (contact.RecipientAuthType == RecipientAuth.Portal) ?
-                                                     RecipientAuth.EmailTwoFactor : 
-                                                     contact.RecipientAuthType;
-                    }
-                    context.SaveChanges();
-
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
-                    // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
-                            id,
-                            companyId);
-                    trans.Commit();
-
-                }
-                catch (Exception ex)
-                {
-                    trans.Rollback();
-                    Log.Error("Failed to delete equityholder id: " + id, ex);
-                    result.Errors.Add("Database error during delete operation.");
-#if DEBUG
-                    result.Errors.Add(ex.Message);
-#endif
-                }
-
+                Log.Error("Selected EquityHolder for deletion has a active lots and cannot be deleted." + id);
+                result.Errors.Add("Cannot delete selected equityHolder as it has active lots.");
             }
+            else { 
+                // can't use EF due to trigger problems with this tabler
+                using (var trans = context.Database.BeginTransaction())
+                {
+                    try
+                    {
+                        EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
+                        List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
+                        string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
+                        decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
+                                .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
+                                    v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
+                                    v.VALUE == title)
+                                .Select(v => v.LOOKUPID)
+                                .FirstOrDefault();
+                        string resCellPhone = context.EMS_EQUITYHOLDERS
+                            .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                            .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
+                            .Where(l => l.LOCATIONTYPECODE == "R")
+                            .Select(l => l.CELLPHONE)
+                            .FirstOrDefault();
+                        foreach (COMPANY_CONTACT contact in contacts)
+                        {
+                            contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
+                            {
+                                //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
+                                //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
+                                CELLPHONE = resCellPhone,
+                                //CITY = eqhContactInfo.ResidentialAddress.City,
+                                CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                                //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
+                                EMAILADDRESS = eqhContactInfo.EmailAddress,
+                                //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
+                                FIRSTNAME = eqhContactInfo.FirstName,
+                                //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
+                                LASTNAME = eqhContactInfo.LastName,
+                                MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
+                                //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
+                                //STATE = eqhContactInfo.ResidentialAddress.State,
+                                //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
+                            };
+                            contact.JOBTITLELOOKUPVALUEID = jobLookup;
+                            contact.EQUITYHOLDERID = null;
+                            contact.RecipientAuthType = (contact.RecipientAuthType == RecipientAuth.Portal) ?
+                                                         RecipientAuth.EmailTwoFactor :
+                                                         contact.RecipientAuthType;
+                        }
+                        context.SaveChanges();
 
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                        // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
+                                id,
+                                companyId);
+                        trans.Commit();
 
+                    }
+                    catch (Exception ex)
+                    {
+                        trans.Rollback();
+                        Log.Error("Failed to delete equityholder id: " + id, ex);
+                        result.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                        result.Errors.Add(ex.Message);
+#endif
+                    }
+
+                }
+            }
             return result;
         }
 
@@ -6495,7 +6484,7 @@ namespace EM.Entities.Repositories
             {
                 var eqh = new EquityHolder();
                 eqh.Id = entity.Id.ToInt();
-                eqh.HasLongShareLot = this.GetLongShareLotCount(entity.CompanyId.ToInt(), entity.Id.ToInt()) == 0 ? false : true;
+                eqh.HasLongShareLot = _longSharesQuery.GetHasLsLotsQry().AsQueryable().Where(x => x.EQUITYHOLDERID == entity.Id && x.COMPANYID == entity.CompanyId).Any();
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.FirstName = entity.Firstname ?? "";
                 eqh.MiddleName = entity.MiddleName ?? "";
