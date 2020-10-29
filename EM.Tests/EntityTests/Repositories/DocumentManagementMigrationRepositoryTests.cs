@@ -301,6 +301,66 @@ namespace EM.Tests.EntityTests.Repositories
             });
 
         [Fact]
+        public void MigrateCompanies_Should_Migrate_StandAlonePackages_Source_Exercise()
+            => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+            {
+                SOURCEID = 1112,
+                SOURCETYPE = "EXERCISE",
+                DOCID = 11112
+            },
+                oc => oc
+                .WithMockSequence("seq_document_package", 1)
+                .WithMockSequence("seq_document_package_recipient", 100)
+                .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                .WithMockSequence("seq_mig_migrated_data", 300),
+            new DocumentPackageStandAlone()
+            {
+                COMPANYID = companyId,
+                DESCRIPTION = null,
+                DOCUMENTPACKAGEID = 1,
+                DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                EFFECTIVEDATE = DateTimeOffset.Now,
+                ISDELETED = null,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = 0,
+                NAME = "Stand Alone",
+                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+                    new DOCUMENT_PACKAGE_DOCUMENT()
+                    {
+                        DOCID = 11112,
+                        DOCUMENTINDEX = 1,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    }
+                },
+                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                {
+                    new DocumentPackageRecipientDynamic()
+                    {
+                        DOCUMENTPACKAGERECIPIENTID = 100,
+                        LASTMODUSERID = 0,
+                        LASTMODDATETIME = DateTime.Now,
+                        RecipientAuth= RecipientAuth.Portal,
+                        RecipientDynamicType = RecipientDynamicType.LinkedTransactions,
+                        RECIPIENTINDEX = 1,
+                        RecipientRole = RecipientRole.CarbonCopy,
+                        SIGNORDER = 1,
+                        DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                        {
+                            new DocumentPackageRecipientLinkExercise()
+                            {
+                                DOCUMENTPKGRCPTLINKID = 200,
+                                EXERCISEID = 1112,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
+                            }
+                        },
+                    }
+                }
+            });
+
+        [Fact]
         public void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages_GrantPackageCode()
             => this.MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
             {
@@ -341,7 +401,6 @@ namespace EM.Tests.EntityTests.Repositories
             .WithMockSequence("seq_mig_migrated_data", 300));
 
         [Theory]
-        [InlineData("exercise")]
         [InlineData("securitytype")]
         [InlineData("security")]
         [InlineData("securityissuecertificate")]
@@ -400,6 +459,10 @@ namespace EM.Tests.EntityTests.Repositories
                             EQUITYHOLDERID = 1112,
                             DOCID = 111112
                         }
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 },
                 new EMS_PARTICIPANT_DOCUMENT()
@@ -413,6 +476,10 @@ namespace EM.Tests.EntityTests.Repositories
                             EQUITYHOLDERID = 1112,
                             DOCID = docId+1
                         }
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 },
             };
@@ -521,6 +588,10 @@ namespace EM.Tests.EntityTests.Repositories
                             EQUITYHOLDERID = 1112,
                             DOCID = 111112
                         }
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 },
                 new EMS_PARTICIPANT_DOCUMENT()
@@ -534,6 +605,10 @@ namespace EM.Tests.EntityTests.Repositories
                             EQUITYHOLDERID = 1112,
                             DOCID = docId+1
                         }
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 },
             };
@@ -637,6 +712,10 @@ namespace EM.Tests.EntityTests.Repositories
                     EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
                     {
                         ems_participant_document_link
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 }
             };
@@ -735,6 +814,10 @@ namespace EM.Tests.EntityTests.Repositories
                     EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
                     {
                         ems_participant_document_link
+                    },
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
                 }
             };
