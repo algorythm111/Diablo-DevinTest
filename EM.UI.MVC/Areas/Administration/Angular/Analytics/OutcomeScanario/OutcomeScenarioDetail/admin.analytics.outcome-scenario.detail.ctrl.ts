@@ -3,7 +3,7 @@
   //#region Constants
   const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
     { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
-    { adjustmentName: 'Debt Repayment', adjustmentAmount: 0 },
+    { adjustmentName: 'Debt Repayment (Unlisted)', adjustmentAmount: 0 },
     { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
     { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
     { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
@@ -174,20 +174,19 @@
     }
     //#endregion
 
-    //#region Injection notation needed for proper minification
+    //#region Constructor
     public static $inject: string[] = [
-      "analyticsSvc",
-      "$scope",
-      "$state",
-      "$uibModal",
-      "$localStorage",
-      "uiAlertsService",
-      "uiGridConstants",
-      "uiGridValidateService",
-      "validationService",
-      "$q"
+      'analyticsSvc',
+      '$scope',
+      '$state',
+      '$uibModal',
+      '$localStorage',
+      'uiAlertsService',
+      'uiGridConstants',
+      'uiGridValidateService',
+      'validationService',
+      '$q'
     ];
-    //#endregion
 
     constructor(
       public analyticsSvc: AdminAnalyticsService,
@@ -207,19 +206,18 @@
       }
 
       uiAlertsService.clearAlerts();
-
       this.initOutcomeScenario();
       this.setUIGridValidators();
-
-      
     }
+    //#endregion
 
     // #region Actions
     save() {
       this.saveScenario()
         .then(res => {
           if (res.successful && this.isNew && this.scenarioId) {
-            window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${this.scenarioId}`;
+            this.outcomeScenario.scenarioId = this.scenarioId;
+            this.analyticsSvc.navigateToOutcomeScenarioEditPage(this.outcomeScenario);
           } else if (res.successful) {
             this.loadData();
           }
@@ -245,7 +243,7 @@
     }
 
     exit() {
-      window.location.href = "/em/Administration/Analytics/Index#/OutcomeScenarios";
+      this.analyticsSvc.navigateToOutcomeScenarioList();
     }
     //#endregion
 
@@ -270,7 +268,7 @@
       }
 
       if (val.adjustmentAmount > this.MaxAllowedValue) {
-        errors.push('\"Adjustment Amount\" maximum value allowed is $999,999,999,999');
+        errors.push('"Adjustment Amount" maximum value allowed is $999,999,999,999');
       }
 
       if (errors.length > 0) {
@@ -424,13 +422,19 @@
       }
 
       if (!this.outcomeScenario.enterpriseValue || this.outcomeScenario.enterpriseValue < 0) {
-        errors.push('Enterprise Value must be positive');
+        errors.push('"Enterprise Value" must be positive');
       } else if (this.outcomeScenario.enterpriseValue > this.MaxAllowedValue) {
-        errors.push('\"Enterprise Value\" maximum value allowed is $999,999,999,999');
+        errors.push('"Enterprise Value" maximum value allowed is $999,999,999,999');
       }
 
       if (this.outcomeScenario.enterpriseValue < (-1 * this.totalAdjustments)) {
         errors.push('The negative amount of the Total Adjustments should not be greater than the positive amount of the Enterprise Value');
+      }
+
+      if (this.outcomeScenario.scenarioType === OutcomeScenarioType.PIU) {
+        if (!this.outcomeScenario.investorBuyInValue || this.outcomeScenario.investorBuyInValue < 0) {
+          errors.push('Investor Buy-In Value must be positive');
+        }
       }
 
       const hasInvalidScenarioAdjustment = _.any(this.scenarioAdjustmentList, scenarioAdjustment => {
@@ -438,7 +442,7 @@
       });
 
       if (hasInvalidScenarioAdjustment) {
-        errors.push('"\Scenario Adjustments\" has invalid \"Adjustment Amount\" (maximum value allowed is $999,999,999,999)');
+        errors.push('"Scenario Adjustments" has invalid "Adjustment Amount" (maximum value allowed is $999,999,999,999)');
       }
 
       if (errors.length > 0) {
@@ -493,8 +497,8 @@
   }
 
   (function () {
-    angular.module("admin.analytics")
-      .controller("adminAnalyticsOutcomeScenarioDetailController", AdminAnalyticsOutcomeScenarioDetailController);
+    angular.module('admin.analytics')
+      .controller('adminAnalyticsOutcomeScenarioDetailController', AdminAnalyticsOutcomeScenarioDetailController);
   })();
 
 }
