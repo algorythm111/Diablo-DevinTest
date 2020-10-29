@@ -293,7 +293,7 @@
                 this.redemptionRightsSchedulesForm,
                 this.dividendRightsDetailsForm,
                 this.dividendRightsSchedulesForm,
-            ].filter(x => x);
+            ].filter(x => !!x);
         }
     }
 
