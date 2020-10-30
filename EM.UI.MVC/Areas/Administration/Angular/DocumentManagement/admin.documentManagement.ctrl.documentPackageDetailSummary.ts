@@ -1216,7 +1216,30 @@
                     datapager: this.transactionDatapager.bind(this),
                     name: "Signature Documents",
                     callingDataPager: this.callingLinkedTransactionDataPager.bind(this),
-                    onclickfunc: e => { },
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                grantDate: undefined,
+                                grantNumber: undefined,
+                                grantPackageCode: undefined,
+                                grantStatus: undefined,
+                                grantType: undefined,
+                                planId: undefined,
+                                planName: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId],
+                                transactionDate: undefined,
+                                transactionSequenceNumber: undefined,
+                                transactionShares: undefined,
+                                transactionStatus: undefined,
+                                transactionType: undefined
+                            }, null))
                 };
 
                 this.configureVmWatch(this.vm.linkedTransactions, this.vm.linkedTransactions.actionlist);
