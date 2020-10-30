@@ -1166,16 +1166,12 @@
                         ], gs => gs)
                     },
                     {
-                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionType'),
-                        value: _.sortBy([
-                            _.values(this.transactionEnumProvider.transactionTypes).map(x => x.description)
-                        ], x => x)
+                        id: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name,
+                        value: _.sortBy(_.values(this.transactionEnumProvider.transactionTypes).map(x => x.description), x => x)
                     },
                     {
-                        id: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionStatus'),
-                        value: _.sortBy([
-                            _.values(this.transactionEnumProvider.transactionStatuses).map(x => x.description)
-                        ], x => x)
+                        id: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionStatusDetail').chain('description').name,
+                        value: _.sortBy(_.values(this.transactionEnumProvider.transactionStatuses).map(x => x.description), x => x)
                     }
                 ]);
 
@@ -1203,7 +1199,7 @@
                         { displayName: "EVENT TYPE", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name, visible: true, filter: { type: "select" } },
                         { displayName: 'EVENT STATUS', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionStatusDetail').chain('description').name, visible: true, filter: { type: "select" } },
                         { displayName: 'EVENT DATE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionDate').name, visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: 'EVENT SHARES', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionShares').name, visible: true },
+                        { displayName: 'EVENT SHARES', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('transactionShares').name, visible: true, type: "number" },
                         { displayName: "PLAN", field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("planName").name, visible: false },
                         { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: false, filter: { type: 'select' } },
                         {
@@ -1233,6 +1229,8 @@
                     this.getLinkedTransactionsSort(sort));
                 promise.then(r => r.data.forEach(d => {
                     d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                    d.grantDate = new Date(d.grantDate);
+                    d.transactionDate = d.transactionDate == null ? null : new Date(d.transactionDate);
                 }));
                 promise.finally(() => {
                     this.vm.linkedTransactions.spinnerstatus.active = false;
@@ -1246,28 +1244,25 @@
                     return null;
                 }
                 return {
-                    displayName: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('displayName')],
-                    equityHolderCode: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('equityHolderCode')],
-                    status: _.values(this.envelopeEnumProvider.envelopeStatus).filter(s => {
-                        let f = filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')];
-                        return f !== undefined && f !== null && f.indexOf(s.description) >= 0;
-                    }).map(s => s.enum),
-                    statusDate: filters[nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusDate')],
+                    displayName: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("displayName").name],
+                    equityHolderCode: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("equityHolderCode").name],
+                    status: this.enumFilter(this.envelopeEnumProvider.envelopeStatus, filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name]),
+                    statusDate: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusDate").name],
                     envelopeId: undefined,
                     entityId: undefined,
-                    envelopeCode: undefined,
-                    transactionDate: undefined,
+                    envelopeCode: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("envelopeCode").name],
+                    transactionDate: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionDate").name],
                     transactionSequenceNumber: undefined,
-                    transactionShares: undefined,
-                    transactionStatus: undefined,
-                    transactionType: undefined,
-                    grantDate: undefined,
-                    grantNumber: undefined,
-                    grantPackageCode: undefined,
+                    transactionShares: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionShares").name],
+                    transactionStatus: this.enumFilter(this.transactionEnumProvider.transactionStatuses, filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionStatusDetail").chain('description').name]),
+                    transactionType: this.enumFilter(this.transactionEnumProvider.transactionTypes, filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name]),
+                    grantDate: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantDate").name],
+                    grantNumber: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantNumber").name],
+                    grantPackageCode: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantPackageCode").name],
                     grantStatus: undefined,
-                    grantType: undefined,
+                    grantType: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantType").name],
                     planId: undefined,
-                    planName: undefined,
+                    planName: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("planName").name],
                 };
             }
 
@@ -1276,9 +1271,21 @@
                     return null;
                 }
 
-                if (sort.sortColumn == nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('statusEnumDetail') + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>('description')) {
+                if (sort.sortColumn == nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name) {
                     return {
-                        sortColumn: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('status'),
+                        sortColumn: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("status").name,
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionStatusDetail").chain('description').name) {
+                    return {
+                        sortColumn: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionStatus").name,
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionTypeDetail").chain('description').name) {
+                    return {
+                        sortColumn: nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("transactionType").name,
                         sortDescending: sort.sortDescending
                     };
                 }
@@ -1407,7 +1414,11 @@
                 });
             }
 
-
+            private enumFilter<TEnum>(enums: { [key: string]: IEnumDetail<TEnum> }, selectedDescriptions: string[]) {
+                return _.values(enums).filter(s => {
+                    return selectedDescriptions !== undefined && selectedDescriptions !== null && selectedDescriptions.indexOf(s.description) >= 0;
+                }).map(s => s.enum)
+            }
         }
 
         class VoidReasonController implements ng.IController {
