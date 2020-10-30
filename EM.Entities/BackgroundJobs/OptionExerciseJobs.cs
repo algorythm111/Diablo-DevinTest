@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.BackgroundJobs;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Linq;
 
@@ -6,19 +7,20 @@ namespace EM.Entities.BackgroundJobs
 {
     public class OptionExerciseJobs: IOptionExerciseJobs
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        
+        private readonly ILogger<OptionExerciseJobs> _logger;
+
         private readonly IOracleContext _dbContext;
 
-        public OptionExerciseJobs(IOracleContext dbContext)
+        public OptionExerciseJobs(IOracleContext dbContext, ILogger<OptionExerciseJobs> logger)
         {
             _dbContext = dbContext;
+            _logger = logger;
         }
         public void ProcessDeletingModeledExercises()
         {
             try
             {
-                Log.Info("Start deleting modeled exercises");
+                _logger.LogInformation("Start deleting modeled exercises");
                 var date = DateTime.Now.AddMinutes(-30);
 
                 var exercises = _dbContext.BS__EMS_STOCK_OPTION_EXERCISES.Where(_ => _.STATUS == "M"
@@ -33,7 +35,7 @@ namespace EM.Entities.BackgroundJobs
                         var cmdtext = "BEGIN SP_EMS_UPDATE_SHARES_EXPIRED(:in_grantID,:in_asofdate); END;";
                         _dbContext.Database.ExecuteSqlCommand(cmdtext, exercise.GRANTID, exercise.EXERCISEDATE);
 
-                        Log.Info($"Exercise with Id={exercise.EXERCISEID} deleted and shares updated successfully");
+                        _logger.LogInformation($"Exercise with Id={exercise.EXERCISEID} deleted and shares updated successfully");
                     }
 
                     _dbContext.SaveChanges();
@@ -41,11 +43,11 @@ namespace EM.Entities.BackgroundJobs
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to delete modeled exercises", ex);
+                _logger.LogError("Unable to delete modeled exercises", ex);
             }
             finally
             {
-                Log.Info("Finish deleting modeled exercises");
+                _logger.LogInformation("Finish deleting modeled exercises");
             }
         }
     }
