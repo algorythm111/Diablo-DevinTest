@@ -2,6 +2,7 @@
 
     const deleteScheduleMessage = 'Delete the selected schedule?';
     const scheduleExistsMessage = 'The schedule for this day already exists.';
+    const scheduleExpirationDateViolationMessage = 'Schedule Expiration Date cannot be earlier than Start Date.';
 
     class SettingsSecuritiesRightsController implements ng.IController {
 
@@ -217,6 +218,11 @@
         private addSchedule(schedule: ISecurtiySchedule, form: IFormController): void {
             if (form.$invalid) {
                 this.validationService.setFormDirty(form);
+                return;
+            }
+
+            if (schedule.startDate > schedule.expirationDate) {
+                this.uiAlertsService.clearAndError(null, scheduleExpirationDateViolationMessage);
                 return;
             }
 
