@@ -57,6 +57,10 @@
         public dividendRightsDetailsForm: IFormController
         public dividendRightsSchedulesForm: IFormController
 
+        public get maxSafeInteger(): number {
+            return Number.MAX_SAFE_INTEGER;
+        }
+
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
                 ? 10
@@ -163,7 +167,7 @@
             if (!this.securitySvc.securityDetail.dividendRights) {
                 security.dividendPayout = undefined;
                 security.dividendCompounding = undefined;
-                // security.currentDividendRate = undefined; // calc field?
+                security.dividendRate = undefined;
                 security.dividendsAccrualFrequency = undefined;
                 security.dividendAccuralDays = undefined;
                 security.dividendStartDate = undefined;

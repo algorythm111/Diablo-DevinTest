@@ -50,6 +50,7 @@ declare namespace settings.securities {
 
         dividendRights: boolean;
         dividendPayout: DividendPayout;
+        dividendRate: number;
         dividendCompounding: any;
         currentDividendRate: any;
         dividendsAccrualFrequency: DividendsAccrualFrequencyType;

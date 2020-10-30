@@ -203,6 +203,8 @@ namespace EM.Entities.Securities
         public string DIVIDENDRIGHTS { get; set; }
 
         public string DIVIDENDPAYOUT { get; set; }
+        
+        public decimal? DIVIDENDRATE { get; set; }
 
         public string DIVIDENDACCURALDAYS { get; set; }
 

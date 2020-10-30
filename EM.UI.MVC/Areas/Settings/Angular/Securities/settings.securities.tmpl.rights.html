@@ -24,10 +24,9 @@
                                     VOTING RIGHTS
                                 </label>
                                 <select id="votingRights"
+                                        name="votingRights"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="votingRights"
-                                        is-required="false"
                                         ng-model="ctrl.securitySvc.securityDetail.votingRights" />
                             </div>
                         </div>
@@ -76,10 +75,9 @@
                                     PARTICIPATION RIGHTS
                                 </label>
                                 <select id="participation"
+                                        name="participation"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="participation"
-                                        is-required="false"
                                         ng-change="ctrl.onParticipationChange()"
                                         ng-model="ctrl.securitySvc.securityDetail.participation" />
                             </div>
@@ -90,10 +88,9 @@
                                     PARTICIPATION CAP
                                 </label>
                                 <select id="participationCap"
+                                        name="participationCap"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="participationCap"
-                                        is-required="false"
                                         ng-change="ctrl.onParticipationChange()"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.participation"
                                         ng-model="ctrl.securitySvc.securityDetail.participationCap" />
@@ -144,10 +141,9 @@
                                     LIQUIDATION PREFERENCE
                                 </label>
                                 <select id="liquidationPreference"
+                                        name="liquidationPreference"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="liquidationPreference"
-                                        is-required="false"
                                         ng-change="ctrl.onLiquidationPreferenceChange()"
                                         ng-model="ctrl.securitySvc.securityDetail.liquidationPreference" />
                             </div>
@@ -158,11 +154,12 @@
                                     PREFERENCE MULTIPLE (%)
                                 </label>
                                 <input id="liquidationPrefMultiple"
+                                       name="liquidationPrefMultiple"
+                                       type="number"
                                        class="form-control input-sm"
-                                       input-name="liquidationPrefMultiple"
-                                       is-required="false"
                                        min="0"
                                        max="100"
+                                       element-modifier="inputValModifier"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" />
                             </div>
@@ -196,10 +193,12 @@
                                     PREFERENCE PRICE PER SHARE
                                 </label>
                                 <input id="liquidationPrefPricePerShare"
+                                       name="liquidationPrefPricePerShare"
                                        class="form-control input-sm"
-                                       input-name="liquidationPrefPricePerShare"
-                                       is-required="false"
                                        type="number"
+                                       element-modifier="inputValModifier"
+                                       min="0"
+                                       max="{{ctrl.maxSafeInteger}}"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.liquidationPreference"
                                        ng-model="ctrl.securitySvc.securityDetail.liquidationPrefPricePerShare" />
                             </div>
@@ -347,7 +346,13 @@
                                 </label>
                                 <input id="redemptionMultiple"
                                        input-name="redemptionMultiple"
+                                       type="number"
                                        class="form-control input-sm"
+                                       min="0"
+                                       max="100"
+                                       step="1"
+                                       element-modifier="inputValModifier"
+                                       ng-pattern="/^[0-9]+$/"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
                                        ng-model="ctrl.securitySvc.securityDetail.redemptionMultiple" />
                             </div>
@@ -384,10 +389,9 @@
                                     REDEMPTION VARIES OVER TIME
                                 </label>
                                 <select id="redemptionVariesOverTime"
+                                        name="redemptionVariesOverTime"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="redemptionVariesOverTime"
-                                        is-required="false"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
                                         ng-model="ctrl.securitySvc.securityDetail.redemptionVariesOverTime" />
                             </div>
@@ -435,7 +439,7 @@
                                         <input input-name="redemption-rights-schedule-value"
                                                type="number"
                                                class="form-control input-sm"
-                                               is-required="true"
+                                               required
                                                min="0"
                                                max="999"
                                                element-modifier="inputValModifier"
@@ -507,11 +511,10 @@
                                 <label class="form-label" for="dividendRights">
                                     DIVIDEND RIGHTS
                                 </label>
-                                <select if="dividendRights"
+                                <select id="dividendRights"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendRights"
-                                        is-required="false"
+                                        name="dividendRights"
                                         ng-change="ctrl.onDividendRightsChange()"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendRights" />
                             </div>
@@ -535,25 +538,27 @@
                                     DIVIDEND COMPOUNDING
                                 </label>
                                 <select id="dividendCompounding"
+                                        name="dividendCompounding"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendCompounding"
-                                        is-required="false"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendCompounding" />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
-                                <label class="form-label" for="currentDividendRate">
+                                <label class="form-label" for="dividendRate">
                                     DIVIDEND RATE
                                 </label>
-                                <input id="currentDividendRate"
+                                <input id="dividendRate"
+                                       name="dividendRate"
+                                       type="number"
                                        class="form-control input-sm"
-                                       input-name="currentDividendRate"
-                                       is-required="false"
-                                       ng-1disabled1="!ctrl.securitySvc.securityDetail.dividendRights"
-                                       ng-model="ctrl.securitySvc.securityDetail.currentDividendRate" disabled />
+                                       min="0"
+                                       max="100"
+                                       element-modifier="inputValModifier"
+                                       ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
+                                       ng-model="ctrl.securitySvc.securityDetail.dividendRate" />
                             </div>
                         </div>
                     </div>
@@ -626,10 +631,9 @@
                                     PAID UPON LIQUIDATION
                                 </label>
                                 <select id="dividendPaidUponLiquidation"
+                                        name="dividendPaidUponLiquidation"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendPaidUponLiquidation"
-                                        is-required="false"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponLiquidation" />
                             </div>
@@ -640,10 +644,9 @@
                                     PAID UPON CONVERSION
                                 </label>
                                 <select id="dividendPaidUponConversion"
+                                        name="dividendPaidUponConversion"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendPaidUponConversion"
-                                        is-required="false"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion" />
                             </div>
@@ -656,8 +659,7 @@
                                 <select id="dividendPaidUponRedemption"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendPaidUponRedemption"
-                                        is-required="false"
+                                        name="dividendPaidUponRedemption"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponRedemption" />
                             </div>
@@ -672,8 +674,7 @@
                                 <select id="dividendRateVariesoverTime"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        input-name="dividendCompounding"
-                                        is-required="false"
+                                        name="dividendCompounding"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendRateVariesOverTime" />
                             </div>
@@ -718,10 +719,10 @@
                                         <label class="form-label">
                                             DIVIDEND YIELD %
                                         </label>
-                                        <input input-name="dividendYield"
+                                        <input id="dividendYield"
+                                               name="dividendYield"
                                                type="number"
                                                class="form-control input-sm"
-                                               is-required="false"
                                                min="0"
                                                max="999"
                                                required

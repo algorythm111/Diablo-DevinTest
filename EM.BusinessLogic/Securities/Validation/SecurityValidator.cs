@@ -29,6 +29,12 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.ParticipationCapBasis).NotEmpty().When(x => x.ParticipationCap);
             RuleFor(x => x.ParticipationCapMultiple).InclusiveBetween(0, 10)
                 .When(x => x.ParticipationCap && x.ParticipationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice);
+
+            RuleFor(x => x.DividendRate).InclusiveBetween(0, 100).When(x => x.DividendRate != null);
+
+            RuleForEach(x => x.LiquidationRightsSchedules).SetValidator(new SecurityScheduleValidator());
+            RuleForEach(x => x.RedemptionRightsSchedules).SetValidator(new SecurityScheduleValidator());
+            RuleForEach(x => x.DividendRightsSchedules).SetValidator(new SecurityScheduleValidator());
         }
     }
 }
