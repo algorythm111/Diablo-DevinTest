@@ -68,10 +68,10 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-if="row.entity.adjustmentId !== -1" ng-class="{ 'baml-red': row.entity.adjustmentAmount < 0 }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
                 {{row.entity.adjustmentName}}
               </b>
-              <a class="btn btn-small btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
+              <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
@@ -100,16 +100,16 @@
           `,
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-class="{ 'baml-red': row.entity.adjustmentAmount < 0 }">
+              <b ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
                 {{row.entity.adjustmentAmount | number:2}}
               </b>
-              <a class="btn btn-small btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
+              <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-class="{ 'baml-red': col.getAggregationValue() < 0 }">
+            <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
               <span>{{ col.getAggregationValue() | number:2 }}</span>
             </div>
           `,
