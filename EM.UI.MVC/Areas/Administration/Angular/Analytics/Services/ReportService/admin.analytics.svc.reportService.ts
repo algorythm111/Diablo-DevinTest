@@ -149,8 +149,8 @@ namespace admin.analytics {
       const reportType = isInteractive ? 'interactivestandard' : 'standard';
 
       const report = this.gateway.runReport(reportType, filterObj, false);
-      return report.then((result) => {
-        const script = "listenReport('" + this.standardReportURL + "/" + result.createdIds[0] + "/" + this.reportFormat + "','" + this.reportFormat + "','" + JSON.stringify(runTime) + "');";
+        return report.then((result) => {
+        const script = `listenReport('${this.standardReportURL}/${result.createdIds[0]}/${this.reportFormat}','${this.reportFormat}','${JSON.stringify(runTime)}');`;
         this.reportPopupSvc.popUpPrint('', this.standardLaunchUrl, this.report.name, [script]);
         this.isInitialized.initialized = true;
         return result;
