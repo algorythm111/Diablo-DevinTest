@@ -1218,7 +1218,7 @@
                     callingDataPager: this.callingLinkedTransactionDataPager.bind(this),
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
-                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
                             this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,

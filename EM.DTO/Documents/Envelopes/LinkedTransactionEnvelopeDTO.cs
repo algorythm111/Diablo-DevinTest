@@ -13,5 +13,6 @@ namespace EM.DTO.Documents.Envelopes
         public decimal? TransactionShares { get; set; }
         public string TransactionStatus { get; set; }
         public string TransactionType { get; set; }
+        public int TransactionId { get; set; }
     }
 }

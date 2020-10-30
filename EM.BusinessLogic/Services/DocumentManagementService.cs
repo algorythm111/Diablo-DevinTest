@@ -1702,6 +1702,7 @@ namespace EM.BusinessLogic.Services
                 TransactionShares = l.TransactionShares,
                 TransactionStatus = string.IsNullOrEmpty(l.TransactionStatus) ? null : _exerciseEnumTranslator.TranslateExerciseStatus(l.TransactionStatus).ToString(),
                 TransactionType = string.IsNullOrEmpty(l.TransactionType) ? null : _transactionEnumTranslator.TranslateTransactionType(this.GetTransactionCode(l.TransactionType), true).ToString(),
+                TransactionId = l.TransactionId,
                 PlanId = l.PlanId,
                 FirstName = l.FirstName,
                 GrantDate = l.GrantDate,

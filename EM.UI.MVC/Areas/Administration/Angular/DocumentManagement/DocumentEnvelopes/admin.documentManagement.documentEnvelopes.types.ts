@@ -271,6 +271,7 @@
         transactionDate: string | Date;
         transactionShares: number;
         transactionSequenceNumber: number;
+        transactionId: number;
 
     }
     export interface ILinkedTransactionSummaryFilterDto extends ILinkedGrantSummaryFilter {
