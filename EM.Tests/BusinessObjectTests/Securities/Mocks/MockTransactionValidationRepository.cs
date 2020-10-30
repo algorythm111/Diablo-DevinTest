@@ -43,5 +43,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public bool ExerciseIsAgainstVestedSharesOnly(int grantId, decimal sharesToExercise, DateTime exerciseDate)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

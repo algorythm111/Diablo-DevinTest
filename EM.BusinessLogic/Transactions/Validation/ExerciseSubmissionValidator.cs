@@ -36,6 +36,8 @@ namespace EM.BusinessLogic.Transactions.Validation
                         !x.IsSar && x.ShareElectionMethod == ShareElectionMethod.SellRemaining)
                 .WithMessage(
                     "If Share Election is Sell Remaining, Grant Price Payment Methods must be either STC, WHTC, or STOCKSWAP");
+
+            RuleFor(x => x).Must(x => NotSaleAgainstUnvestedShares(x, valRepo)).WithMessage("Cashless and Sell To Cover exercises against Unvested shares are not allowed.");
         }
 
         private bool GrantNotExpired(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
@@ -89,6 +91,20 @@ namespace EM.BusinessLogic.Transactions.Validation
 
             var latest10b51 = eqHolderRepo.GetLatestAsOf10b51(exer.EquityHolderId, exer.CompanyId, exer.ExerciseDate.GetValueOrDefault().Date);
             return latest10b51.Value;
+        }
+
+        private bool NotSaleAgainstUnvestedShares(ExerciseSubmission exer, ITransactionValidationRepository valRepo)
+        {
+            bool isSale = exer.AwardPaymentMethod == AwardPaymentMethod.SellToCover ||
+                exer.TaxPaymentMethod == TaxPaymentMethod.SellToCover ||
+                exer.ShareElectionMethod == ShareElectionMethod.SellAll;
+
+            if (!isSale)
+            {
+                return true;
+            }
+
+            return valRepo.ExerciseIsAgainstVestedSharesOnly(exer.AwardId, exer.SharesToExercise, exer.ExerciseDate.GetValueOrDefault(DateTime.Now).Date);
         }
     }
 }
