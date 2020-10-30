@@ -20,7 +20,11 @@ namespace EM.Entities.Analytics.Configurations
                 .IsRequired();
 
             Property(x => x.ENTERPRISEVALUE)
+                .HasPrecision(25,12)
                 .IsRequired();
+
+            Property(x => x.INVESTORBUYINVALUE)
+                .HasPrecision(31, 6);
 
             HasRequired(x => x.COMPANY)
                 .WithMany()
@@ -33,6 +37,7 @@ namespace EM.Entities.Analytics.Configurations
             HasRequired(x => x.LASTMODUSER)
                .WithMany()
                .HasForeignKey(c => c.LASTMODUSERID);
+
 
         }
     }

@@ -79,6 +79,7 @@ namespace admin.analytics {
             var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
+
         getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise.then(x => {
@@ -89,17 +90,49 @@ namespace admin.analytics {
                 return x;
             });
         }
+
         createOutcomeScenario(model: OutcomeScenario): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);
             return promise;
         }
+
         updateOutcomeScenario(model: OutcomeScenario, scenarioId: number): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
             return promise;
         }
+
         deleteOutcomeScenario(outcomeScenarioIds: number[]): IPromise<util.interfaces.ISaveResult> {
             var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioIds);
             return promise;
+        }
+
+        navigateToOutcomeScenarioList() {
+            window.location.href = '/em/Administration/Analytics/Index#/OutcomeScenarios';
+        }
+
+        navigateToOutcomeScenarioEditPage(scenario: OutcomeScenario) {
+            const { scenarioType, scenarioId } = scenario;
+            switch (scenarioType) {
+                case OutcomeScenarioType.PIU:
+                    window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
+                    break;
+                    case OutcomeScenarioType.Standard:
+                    default:
+                        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+                    break;
+            }
+        }
+
+        navigateToOutcomeScenarioCreatePage(scenarioType?: OutcomeScenarioType) {
+            switch(scenarioType) {
+                case OutcomeScenarioType.PIU:
+                    window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
+                    break;
+                case OutcomeScenarioType.Standard:
+                default:
+                    window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
+                    break;
+            }
         }
         // #endregion
 

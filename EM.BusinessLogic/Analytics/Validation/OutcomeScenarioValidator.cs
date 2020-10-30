@@ -20,6 +20,11 @@ namespace EM.BusinessLogic.Analytics.Validation
             RuleFor(x => x.EnterpriseValue).InclusiveBetween(0, 999999999)
                 .WithMessage("\"Enterprise Value\" must be positive and less than 999,999,999");
 
+            RuleFor(x => x.InvestorBuyInValue)
+                .Must(p => p >= 0)
+                .When(s => s.ScenarioType == Enums.OutcomeScenarioType.PIU)
+                .WithMessage("\"Investor Bu-In Value\" must be positive");
+
             RuleFor(x => -1 * x.EnterpriseValue).LessThanOrEqualTo(x => x.TotalScenarioAdjustments)
                 .WithMessage("The negative amount of the Total Adjustments should not be greater than the positive amount of the \"Enterprise Value\"");
         }
