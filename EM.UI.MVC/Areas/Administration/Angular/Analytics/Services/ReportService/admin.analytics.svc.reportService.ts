@@ -150,7 +150,7 @@ namespace admin.analytics {
 
       const report = this.gateway.runReport(reportType, filterObj, false);
       return report.then((result) => {
-        const script = `listenReport('' + standardReportURL + '/' + result.createdIds[0] + '/' + this.reportFormat + '','' + this.reportFormat + '','' + JSON.stringify(runTime) + '');`;
+        const script = "listenReport('" + this.standardReportURL + "/" + result.createdIds[0] + "/" + this.reportFormat + "','" + this.reportFormat + "','" + JSON.stringify(runTime) + "');";
         this.reportPopupSvc.popUpPrint('', this.standardLaunchUrl, this.report.name, [script]);
         this.isInitialized.initialized = true;
         return result;
