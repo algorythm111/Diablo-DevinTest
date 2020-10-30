@@ -6480,7 +6480,8 @@ namespace EM.Entities.Repositories
 
             var translator = new EquityHolderEnumTranslator();
 
-            var participantLotData = _longSharesQuery.GetHasLsLotsQry().Select(x => new
+            var equityholders = materializedEntities.Select(x => x.Id).ToList();
+            var participantLotData = _longSharesQuery.GetHasLsLotsQry().Where(x => equityholders.Contains((decimal)x.EQUITYHOLDERID)).Select(x => new
             {
                 Id = (int)x.EQUITYHOLDERID,
                 HasLots = x.HasLongSharesLots || x.HasCreatedLongSharesLots
