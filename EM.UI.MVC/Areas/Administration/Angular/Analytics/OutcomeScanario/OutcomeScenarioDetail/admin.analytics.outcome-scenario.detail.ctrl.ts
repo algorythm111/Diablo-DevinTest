@@ -12,14 +12,6 @@
     { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
   ];
 
-  const BAMLColors = {
-    blue: '#012169',
-    red: '#e31837'
-  };
-  const CertentColors = {
-    primary: '#e34700',
-    red: '#FEB0AE'
-  };
   //#endregion
 
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
@@ -76,10 +68,10 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
                 {{row.entity.adjustmentName}}
               </b>
-              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
@@ -92,29 +84,38 @@
           field: 'adjustmentAmount',
           displayName: 'Adjustment Amount (+/-)',
           enableColumnMenu: false,
-          cellFilter: 'number : 2',
+          cellFilter: 'customCurrency',
           footerCellFilter: 'number : 2',
           aggregationType: this.uiGridConstants.aggregationTypes.sum,
           aggregationHideLabel: true,
           type: 'number',
           headerCellClass: 'grid-align-left',
+          editableCellTemplate: `
+            <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
+                      type="text" ui-number-mask ui-negative-number
+                      ng-model="MODEL_COL_FIELD"
+                      class="form-control input-sm text-right"
+                      min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
+                      max="${this.MaxAllowedValue}" ng-max="${this.MaxAllowedValue}" />
+          `,
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
-                {{row.entity.adjustmentAmount}}
+              <b ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
+                {{row.entity.adjustmentAmount | number:2}}
               </b>
-              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
-              <span>{{ col.getAggregationValue() }}</span>
+            <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
+              <span>{{ col.getAggregationValue() | number:2 }}</span>
             </div>
           `,
           validators: {
-            maxAllowedValue: this.MaxAllowedValue
+            maxAllowedValue: this.MaxAllowedValue,
+            minAllowedValue: -this.MaxAllowedValue,
           }
         }
       ],
@@ -391,6 +392,7 @@
 
     private setUIGridValidators() {
       this.setMaxAllowedValueValidator();
+      this.setMinAllowedValueValidator();
     }
 
     private setMaxAllowedValueValidator() {
@@ -398,6 +400,13 @@
         'maxAllowedValue',
         (argument: number) => (oldValue: number, newValue: number, rowEntity, colDef) => newValue <= argument,
         (argument: number) => `maximum value allowed is ${argument}`
+      );
+    }
+    private setMinAllowedValueValidator() {
+      this.uiGridValidateService.setValidator(
+        'minAllowedValue',
+        (argument: number) => (oldValue: number, newValue: number, rowEntity, colDef) => newValue >= argument,
+        (argument: number) => `minimum value allowed is ${argument}`
       );
     }
 
@@ -438,11 +447,12 @@
       }
 
       const hasInvalidScenarioAdjustment = _.any(this.scenarioAdjustmentList, scenarioAdjustment => {
-        return scenarioAdjustment.adjustmentAmount > this.MaxAllowedValue;
+        return scenarioAdjustment.adjustmentAmount > this.MaxAllowedValue
+          || scenarioAdjustment.adjustmentAmount < this.MaxAllowedValue;
       });
 
       if (hasInvalidScenarioAdjustment) {
-        errors.push('"Scenario Adjustments" has invalid "Adjustment Amount" (maximum value allowed is $999,999,999,999)');
+        errors.push(`"Scenario Adjustments" has invalid "Adjustment Amount" (maximum value allowed is ${this.MaxAllowedValue} and minimum is ${-this.MaxAllowedValue})`);
       }
 
       if (errors.length > 0) {

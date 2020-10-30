@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Analytics.Validation
                 .WithMessage("\"Enterprise Value\" must be positive and less than 999,999,999");
 
             RuleFor(x => x.InvestorBuyInValue)
-                .Must(p => p >= 0)
+                .GreaterThanOrEqualTo(0)
                 .When(s => s.ScenarioType == Enums.OutcomeScenarioType.PIU)
                 .WithMessage("\"Investor Bu-In Value\" must be positive");
 

@@ -222,14 +222,14 @@
     private initColumnDefs() {
       const colDefs: uiGrid.IColumnDef[] = [
         { field: 'name', displayName: 'SCENARIO NAME', visible: true },
-        { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
+        { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', cellFilter: 'customCurrency', visible: true },
         { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
         { field: 'createUser', displayName: 'CREATED BY', visible: true },
-        { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
+        { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: 'date: MM/dd/yyyy', enableCellEdit: false, visible: true },
       ];
       if (this.piuScenarioAvailable) {
         colDefs.push(
-          { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: false } as uiGrid.IColumnDef,
+          { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', cellFilter: 'customCurrency:6', visible: false } as uiGrid.IColumnDef,
           { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: false } as uiGrid.IColumnDef,
         )
       }
