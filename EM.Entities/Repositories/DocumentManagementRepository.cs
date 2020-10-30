@@ -16,6 +16,7 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
@@ -338,6 +339,80 @@ namespace EM.Entities.Repositories
                  .ToList();
 
             return planLinks;
+        }
+
+        public List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetails(int companyId, int packageId)
+        {
+            //TODO : Inject this
+            var translator = new SecurityEnumTranslator();
+
+            var materializedSecurityIssueLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                    .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                    .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
+                    .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                    .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                    .AsExpandable()
+                    .Select(p => p).ToList();
+
+            var securityIssueLinks = materializedSecurityIssueLinks
+             .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
+             {
+                 Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                 LinkedItemQuery = new SecurityTransaction
+                 {
+                     CertificateNumber = p.securityIssue.CERTIFICATENUMBER,
+                     IssueType = translator.TranslateIssueType(p.securityIssue.ISSUETYPECODE),
+                     IssueDate = p.securityIssue.ISSUEDATE,
+                     SharePrice = p.securityIssue.SHAREPRICE ?? 0,
+                     SharesIssued = p.securityIssue.NUMBEROFSHARES ?? 0,
+                     IssueStatus = translator.TranslateIssueStatus(p.securityIssue.STATUS ?? "A"),
+                     Security = new Security
+                     {
+                         Id = (int)p.securityIssue.SECURITYID,
+                         SecurityName = p.securityIssue.BS__EMS_SECURITIES.SECURITYNAME
+                     },
+                     RegisteredOwner = new BusinessLogic.Equityholders.EquityHolder
+                     {
+                         FirstName = p.securityIssue.EMS_EQUITYHOLDER.FIRSTNAME,
+                         LastName = p.securityIssue.EMS_EQUITYHOLDER.LASTNAME,
+                         MiddleName = p.securityIssue.EMS_EQUITYHOLDER.MIDDLENAME,
+                     }
+                 }
+             }).ToList();
+
+            //var securityIssueLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+            // .OfType<DocumentPackageRecipientLinkSecurityIssue>()
+            // .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
+            // .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+            // .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+            // .AsExpandable()
+            // .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
+            // {
+            //     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+            //     LinkedItemQuery = new SecurityTransaction
+            //     {
+            //         CertificateNumber = p.securityIssue.CERTIFICATENUMBER,
+            //         //IssueType = translator.TranslateIssueType(p.securityIssue.ISSUETYPECODE),
+            //         IssueDate = p.securityIssue.ISSUEDATE,
+            //         SharePrice = p.securityIssue.SHAREPRICE ?? 0,
+            //         SharesIssued = p.securityIssue.NUMBEROFSHARES ?? 0,
+            //        // IssueStatus = /*translator.TranslateIssueStatus(p.securityIssue.STATUS ?? "A")*/,
+            //         Security =  new Security
+            //         {
+            //             Id = (int)p.securityIssue.SECURITYID,
+            //             SecurityName = p.securityIssue.BS__EMS_SECURITIES.SECURITYNAME
+            //         },
+            //         RegisteredOwner = new BusinessLogic.Equityholders.EquityHolder
+            //         {
+            //            FirstName = p.securityIssue.EMS_EQUITYHOLDER.FIRSTNAME,
+            //            LastName = p.securityIssue.EMS_EQUITYHOLDER.LASTNAME,
+            //            MiddleName = p.securityIssue.EMS_EQUITYHOLDER.MIDDLENAME,
+            //         }
+            //     }
+            // })
+            // .ToList();
+
+            return securityIssueLinks;
         }
 
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId)

@@ -544,12 +544,11 @@
                                 this.vm.attachmentType = recipients.AttachmentType.Transactions));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
-                        //    this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
-                        //        .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                        //            this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                        //            this.vm.hasDocumentAttachments = true,
-                        //            this.vm.attachmentType = recipients.AttachmentType.Securities));
-                        //}
+                        this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
+                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
+                                    this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                    this.vm.hasDocumentAttachments = true,
+                                    this.vm.attachmentType = recipients.AttachmentType.SecurityIssues));
                     }
                 }
 
