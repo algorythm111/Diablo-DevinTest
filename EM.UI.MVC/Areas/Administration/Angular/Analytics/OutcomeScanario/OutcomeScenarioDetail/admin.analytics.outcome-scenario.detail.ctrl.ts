@@ -12,15 +12,6 @@
     { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
   ];
 
-  const BAMLColors = {
-    blue: '#012169',
-    red: '#e31837',
-  };
-  const CertentColors = {
-    primary: '#e34700',
-    red: '#FEB0AE',
-    dark: '#455a64'
-  };
   //#endregion
 
   class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
@@ -77,10 +68,10 @@
           enableColumnMenu: false,
           cellTemplate: `
             <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-if="row.entity.adjustmentId !== -1" ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${CertentColors.dark}' : '${BAMLColors.red}' }">
+              <b ng-if="row.entity.adjustmentId !== -1" ng-class="{ 'baml-red': row.entity.adjustmentAmount < 0 }">
                 {{row.entity.adjustmentName}}
               </b>
-              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              <a class="btn btn-small btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
@@ -109,16 +100,16 @@
           `,
           cellTemplate: `
             <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-              <b ng-style="{ color: row.entity.adjustmentAmount >= 0 ? '${CertentColors.dark}' : '${BAMLColors.red}' }">
+              <b ng-class="{ 'baml-red': row.entity.adjustmentAmount < 0 }">
                 {{row.entity.adjustmentAmount | number:2}}
               </b>
-              <a class="btn btn-small"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline', color: '${CertentColors.primary}' } : {display: 'none'}">
+              <a class="btn btn-small btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
               Edit
               </a>
             </div>
           `,
           footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-style="{ color: col.getAggregationValue() >= 0 ? '${BAMLColors.blue}' : '${BAMLColors.red}' }">
+            <div class="ui-grid-cell-contents" ng-class="{ 'baml-red': col.getAggregationValue() < 0 }">
               <span>{{ col.getAggregationValue() | number:2 }}</span>
             </div>
           `,
