@@ -6479,12 +6479,21 @@ namespace EM.Entities.Repositories
             var materializedEntities = GetEquityholdersUsingProc(companyId, asOfDate, page, pageSize, sort, sortDescending);
 
             var translator = new EquityHolderEnumTranslator();
+
+            var participantLotData = _longSharesQuery.GetHasLsLotsQry().Select(x => new
+            {
+                Id = (int)x.EQUITYHOLDERID,
+                HasLots = x.HasLongSharesLots || x.HasCreatedLongSharesLots
+            })
+                .GroupBy(x => (int)x.Id)
+                .ToDictionary(x => x.Key, x => x.First().HasLots);
+
             var equityHolders = new List<EquityHolder>();
             foreach (var entity in materializedEntities)
             {
                 var eqh = new EquityHolder();
                 eqh.Id = entity.Id.ToInt();
-                eqh.HasLongShareLot = _longSharesQuery.GetHasLsLotsQry().AsQueryable().Where(x => x.EQUITYHOLDERID == entity.Id && x.COMPANYID == entity.CompanyId).Any();
+                eqh.HasLongShareLot = participantLotData.TryGetValue(entity.Id.ToInt(),out bool haslot) ? haslot : false;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.FirstName = entity.Firstname ?? "";
                 eqh.MiddleName = entity.MiddleName ?? "";
