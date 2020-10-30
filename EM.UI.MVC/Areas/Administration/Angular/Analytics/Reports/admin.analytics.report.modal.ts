@@ -69,7 +69,7 @@ namespace admin.analytics {
     }
 
     setReportDefaults() {
-      this.reportService.reportFilterObj.isSummary = true;
+      this.reportService.reportFilterObj.isSummary = false;
     }
 
     showFilter(filter: any) {

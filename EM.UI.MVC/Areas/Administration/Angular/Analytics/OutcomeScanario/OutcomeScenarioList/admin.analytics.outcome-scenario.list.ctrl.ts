@@ -161,9 +161,9 @@
       var uibModalInstance = this.openReportModal({
         data: () => ({
           title: 'Terms & Conditions',
-          reportCode: 'OutcomeScen_Terms',
+          reportCode: 'SEC_TERMS_CONDTS',
           filterCodes: ['ReportDateRange', 'ReportType'],
-          isInteractive: true
+          isInteractive: false
         } as IAnalyticsReportModal)
       });
     }
