@@ -1286,6 +1286,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
