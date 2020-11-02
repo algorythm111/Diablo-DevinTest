@@ -493,6 +493,7 @@
                         description: "Securities",
                         enum: admin.documentManagement.recipients.AttachmentType.Securities
                     }
+                    this.vm.hasDocumentAttachments = true;
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 }
 
