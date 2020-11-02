@@ -49,11 +49,20 @@
                             v.enum === admin.documentManagement.recipients.AttachmentType.SeedCapital || 
                             v.enum === admin.documentManagement.recipients.AttachmentType.Transactions);
                     }
+                    if (packageType === documentPackages.PackageType.CertificateRepresentation) {
+                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AttachmentType.Securities ||
+                            v.enum === admin.documentManagement.recipients.AttachmentType.SecurityIssues);
+                    }
 
                     if (hasSigners) {
-                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers);
+                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers
+                            && v.enum !== admin.documentManagement.recipients.AttachmentType.Securities &&
+                            v.enum !== admin.documentManagement.recipients.AttachmentType.SecurityIssues);
                     }
-                    return _.values(values);
+                    else {
+                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.Securities &&
+                            v.enum !== admin.documentManagement.recipients.AttachmentType.SecurityIssues);
+                    }
                 };
             })
 

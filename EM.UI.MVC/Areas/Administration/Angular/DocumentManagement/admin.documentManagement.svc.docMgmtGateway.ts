@@ -9,6 +9,7 @@
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getLinkedSecurities: (packageId: number) => ng.IPromise<any>;
+        getLinkedSecurityIssues: (packageId: number) => ng.IPromise<any>;
         getLinkedTransactions(packageId: number): ng.IHttpPromise<recipients.ILink[]>;
         getParticipantListPromise: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
@@ -64,6 +65,12 @@
 
             public getLinkedSecurities(packageId) {
                 var getLinkedSecuritiesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurities");
+                return getLinkedSecuritiesResource.query().$promise;
+            }
+
+
+            public getLinkedSecurityIssues(packageId) {
+                var getLinkedSecuritiesResource = this.gatewaySvc.createResource("/em/api/documentmanagement/packages/" + packageId + "/packageLinkedSecurityIssues");
                 return getLinkedSecuritiesResource.query().$promise;
             }
 
