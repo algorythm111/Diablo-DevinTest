@@ -448,7 +448,7 @@
 
       const hasInvalidScenarioAdjustment = _.any(this.scenarioAdjustmentList, scenarioAdjustment => {
         return scenarioAdjustment.adjustmentAmount > this.MaxAllowedValue
-          || scenarioAdjustment.adjustmentAmount < this.MaxAllowedValue;
+          || scenarioAdjustment.adjustmentAmount < -this.MaxAllowedValue;
       });
 
       if (hasInvalidScenarioAdjustment) {
