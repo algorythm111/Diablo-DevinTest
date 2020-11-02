@@ -49,7 +49,6 @@
             vm.totalUnfilteredRecords = 0;
             vm.totalAvailableRows = this.totalAvailableRows;
             vm.hideHeader = this.hideHeader;
-            vm.enableCellEdit = !!this.enableCellEdit;
             if (angular.isUndefined(vm.totalAvailableRows)) {
                 vm.totalAvailableRows = 0;
             };
@@ -480,8 +479,12 @@
             // pre-wire column defs with extra info
             if (angular.isDefined(vm.columnDefs)) {
                 vm.columnDefs.forEach(function (columnDef) {
-                    columnDef.enableCellEdit = vm.enableCellEdit;
-                    columnDef.cellClass = vm.enableCellEdit ? "ui-grid-cell-editable" : "";
+                    if (columnDef.enableCellEdit) {
+                        columnDef.cellClass = "ui-grid-cell-editable";
+                        columnDef.cellTooltip = "Double click to edit";
+                    } else {
+                        columnDef.enableCellEdit = false;
+                    }
 
                     columnDef.enableColumnMenu = false;
                     columnDef.headerCellClass = applySortStyles;
@@ -1620,7 +1623,6 @@
                 onfilterchangedfunc: '&?onfilterchangedfunc', // function to call on grid filter changed
                 forceserverfilter: '@?forceserverfilter',  // force grid to use data from data pager and use filters from server.
                 hideHeader: '@?hideheader', // hide header row
-                enableCellEdit: '=?enablecelledit', // enable cell edit
             },
             controller: ['$scope', '$element', controller],
             controllerAs: 'vm',

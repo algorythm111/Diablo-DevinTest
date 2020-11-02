@@ -100,7 +100,13 @@
 }
 
 .ui-grid-cell-editable:hover .ui-grid-cell-contents::after {
-    content: " \270E";
+    /*    content: " \270E";*/
+    content: "Edit";
+    font-size: smaller;
+    font-weight: bold;
+    padding-left: 1em;
+    color: @certent-btn-primary-hover;
+    cursor: text;
 }
 
 .ui-grid-header-cell .ui-grid-selection-row-header-buttons {
@@ -339,7 +345,7 @@ select.ui-grid-filter-select {
         }
     }
 
-    & + div .ui-grid-row:hover .ui-grid-content:not(.ui-grid-cell-editable)  .ui-grid-cell-contents {
+    & + div .ui-grid-row:hover .ui-grid-cell:not(.ui-grid-cell-editable) .ui-grid-cell-contents {
         text-decoration: underline;
     }
 }
