@@ -2746,6 +2746,7 @@ namespace EM.Entities.Repositories
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
             var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
+            var cCapTableAnalyticsFlag = CompanyData[0].CAPTABLEANALYTICSFLAG;
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2777,7 +2778,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded)
+            if (!capAnalyticsIncluded || cCapTableAnalyticsFlag == "N")
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }
