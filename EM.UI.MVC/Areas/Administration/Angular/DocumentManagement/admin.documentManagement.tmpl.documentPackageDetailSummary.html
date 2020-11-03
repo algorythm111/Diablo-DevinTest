@@ -144,5 +144,19 @@
                        callingdatapager="ctrl.vm.linkedDistributionGroups.callingDataPager(theDirFn)">
             </list-page>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedTransactions">
+            <list-page name="{{ctrl.vm.linkedTransactions.name}}"
+                       actionlist="ctrl.vm.linkedTransactions.actionlist"
+                       selectedrows="ctrl.vm.linkedTransactions.selectedrows"
+                       datapager="ctrl.vm.linkedTransactions.datapager"
+                       columndefs="ctrl.vm.linkedTransactions.columndefs"
+                       spinnerstatus="ctrl.vm.linkedTransactions.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedTransactions.serverfilterpromise"
+                       onclickfunc="ctrl.vm.linkedTransactions.onclickfunc"
+                       callingdatapager="ctrl.vm.linkedTransactions.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>

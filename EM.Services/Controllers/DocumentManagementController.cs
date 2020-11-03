@@ -15,6 +15,7 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -25,6 +26,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Web.UI.WebControls;
 
 namespace EM.Services.Controllers
 {
@@ -230,7 +232,8 @@ namespace EM.Services.Controllers
 
         // Linked grants envelopes
         /// <summary>
-        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks)
+        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks) or for
+        /// exercise acceptance packages, list of envelopes to package by exercises
         /// </summary>
         /// <param name="id"></param>
         /// <param name="pageSize"></param>
@@ -241,9 +244,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedPlans")]
         [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -279,7 +283,8 @@ namespace EM.Services.Controllers
 
         // Linked grants envelopes
         /// <summary>
-        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks) or
+        /// list of envelopes linked to exercise agreement package by exercise id
         /// </summary>
         /// <param name="id"></param>
         /// <param name="pageSize"></param>
@@ -290,9 +295,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
         [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -366,6 +372,12 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(saveResult);
         }
 
+        /// <summary>
+        /// Get validations for yet to be released envelope.
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="companyContactId"></param>
+        /// <returns></returns>
         [HttpGet]
         [Route("packages/{packageId:int}/linkedDistributionGroups/{companyContactId:int}/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
@@ -375,6 +387,60 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
+        /// <summary>
+        /// Get list of envelopes linked to package by exercise, rs taxable event, or piu repurchase
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedTransactions")]
+        [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedTransactionEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedTransactionEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of envelopes linked to package by exercise, rs event, or piu repurchase
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedTransactionEnvelopes"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseTransactions")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseTransactionEnvelopes(int id, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseTransactionEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedTransactionEnvelopes);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Get validations for yet to be released envelopes
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="transactionId"></param>
+        /// <param name="linkType"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedTransactions/{transactionId:int}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedTransactionEnvelopeValidations(int packageId, int transactionId, RecipientLinkType linkType)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedTransactionEnvelopeValidations(SessionVars.CompanyID, packageId, transactionId, linkType);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
 
         /// <summary>
         /// Validates the list of grant package codes to verify they are not attached to another package
@@ -543,7 +609,7 @@ namespace EM.Services.Controllers
         [Route("packages/{id:int}/clone")]
         [ResponseType(typeof(ISaveResult))]
         public HttpResponseMessage ClonePackage(int id)
-        { 
+        {
             var package = Mapper.Map<IPackage>(_documentManagementService.ClonePackage(id, this.SessionVars.CompanyID));
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, null);
             return Request.CreateResponse(result);

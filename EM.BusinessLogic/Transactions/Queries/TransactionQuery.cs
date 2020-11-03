@@ -15,8 +15,8 @@ namespace EM.BusinessLogic.Transactions.Queries
         public string GrantNumber { get; set; }
         public DateTime? GrantDate { get; set; }
         public DateTime? EventDate { get; set; }
-        public decimal? EventShares { get; set; }
-        public string ExerciseStatusString { get; set; }
+        public decimal? TransactionShares { get; set; }
+        public string TransactionStatusString { get; set; }
         public decimal? GrantPrice { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? SequenceNumber { get; set; }
