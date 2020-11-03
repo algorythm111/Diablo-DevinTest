@@ -277,7 +277,7 @@
                                 <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.liquidationRightsSchedules track by $index">
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">START DATE</label>
                                             <date-picker-input input-id="liquidation-rights-schedule-startDate-{{$index}}"
                                                                input-name="liquidation-rights-schedule-startDate-{{$index}}"
                                                                is-required="true"
@@ -286,7 +286,7 @@
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">EXPIRATION DATE (OPTIONAL)</label>
                                             <date-picker-input input-id="liquidation-rights-schedule-expirationDate-{{$index}}"
                                                                input-name="liquidation-rights-schedule-expirationDate-{{$index}}"
                                                                is-required="false"
@@ -295,7 +295,7 @@
                                     </div>
                                     <div class="col-sm-2">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">% OF BASIS</label>
                                             <input class="form-control input-sm"
                                                    ng-model="schedule.value"
                                                    min="0"
@@ -307,7 +307,7 @@
                                     </div>
                                     <div class="col-sm-1">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">&nbsp;</label>
                                             <button class="form-control btn btn-primary-inverse no-margin-top"
                                                     ng-click="ctrl.deleteLiquidationRightsSchedule($index)"
                                                     ng-if="ctrl.safeForReadOnly">
@@ -457,7 +457,7 @@
                                 <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.redemptionRightsSchedules track by $index">
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">START DATE</label>
                                             <date-picker-input input-name="redemption-rights-schedule-startDate-{{$index}}"
                                                                input-id="redemption-rights-schedule-startDate-{{$index}}"
                                                                is-required="true"
@@ -466,7 +466,7 @@
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">EXPIRATION DATE (OPTIONAL)</label>
                                             <date-picker-input input-name="redemption-rights-schedule-expirationDate-{{$index}}"
                                                                input-id="redemption-rights-schedule-expirationDate-{{$index}}"
                                                                is-required="false"
@@ -475,7 +475,7 @@
                                     </div>
                                     <div class="col-sm-2">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">REDEEMABLE %</label>
                                             <input class="form-control input-sm"
                                                    ng-model="schedule.value"
                                                    min="0"
@@ -487,7 +487,7 @@
                                     </div>
                                     <div class="col-sm-1">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">&nbsp;</label>
                                             <button class="form-control btn btn-primary-inverse no-margin-top"
                                                     ng-click="ctrl.deleteRedemptionRightsSchedule($index)"
                                                     ng-if="ctrl.safeForReadOnly">
@@ -741,7 +741,7 @@
                                 <div class="row" ng-repeat="schedule in ctrl.securitySvc.securityDetail.dividendRightsSchedules track by $index">
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">START DATE</label>
                                             <date-picker-input input-name="dividend-rights-schedule-startDate-{{$index}}"
                                                                input-id="dividend-rights-schedule-startDate-{{$index}}"
                                                                is-required="true"
@@ -750,7 +750,7 @@
                                     </div>
                                     <div class="col-sm-3">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">EXPIRATION DATE (OPTIONAL)</label>
                                             <date-picker-input input-name="dividend-rights-schedule-expirationDate-{{$index}}"
                                                                input-id="dividend-rights-schedule-expirationDate-{{$index}}"
                                                                is-required="false"
@@ -759,7 +759,7 @@
                                     </div>
                                     <div class="col-sm-2">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">DIVIDEND YIELD %</label>
                                             <input class="form-control input-sm"
                                                    ng-model="schedule.value"
                                                    min="0"
@@ -771,7 +771,7 @@
                                     </div>
                                     <div class="col-sm-1">
                                         <div class="form-group">
-                                            <label></label>
+                                            <label ng-if="$index === 0">&nbsp;</label>
                                             <button class="form-control btn btn-primary-inverse no-margin-top"
                                                     ng-click="ctrl.deleteDividendRightsSchedule($index)"
                                                     ng-if="ctrl.safeForReadOnly">

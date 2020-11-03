@@ -64,7 +64,7 @@
 
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
-                ? 1000
+                ? 10000
                 : Number.MAX_SAFE_INTEGER;
         }
 
