@@ -1728,6 +1728,7 @@ namespace EM.BusinessLogic.Services
                     GrantStatus = grantStatusSelector.Invoke(x.GrantQuery, x.PackageEnvelopeRecipientLink != null ? x.PackageEnvelopeRecipientLink.LinkType : x.PackageRecipientLink.LinkType).Value,
                     PlanId = x.GrantQuery.PlanId,
                     PlanName = x.GrantQuery.PlanName,
+                    PlanSequenceNumber = x.PlanQuery.SequenceNumber,
                 },
                 this.GetLinkedTransactionSortAndFilter(filters, sortDTO, t => envelopeStatusSelector.Invoke(t), g => envelopeStatusDateSelector.Invoke(g)),
                 page,
@@ -1759,6 +1760,7 @@ namespace EM.BusinessLogic.Services
                 PlanName = l.PlanName,
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
+                PlanSequenceNumber   = l.PlanSequenceNumber,
             })
                 .ToList();
 
