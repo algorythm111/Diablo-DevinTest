@@ -6012,7 +6012,7 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            if (hasAccumulators)
+            if (hasAccumulators && result.Report.ReportCode!="futureClosingStatement")
             {
                 //add one last row (the grand totals)
                 // need to copy grandTotal as new row for dt. 
