@@ -31,6 +31,18 @@ namespace EM.BusinessLogic.Securities.Validation
                 .When(x => x.ParticipationCap && x.ParticipationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice);
 
             RuleFor(x => x.DividendRate).InclusiveBetween(0, 100).When(x => x.DividendRate != null);
+            
+            RuleFor(x => x.LiquidationPrefExpirationDate).GreaterThanOrEqualTo(x => x.LiquidationPrefBeginDate)
+                .When(x => x.LiquidationPrefBeginDate != null && x.LiquidationPrefExpirationDate != null)
+                .WithMessage("Liquidation Preference Expiration Date cannot be earlier than Liquidation Preference Begin Date");
+
+            RuleFor(x => x.RedemptionExpirationDate).GreaterThanOrEqualTo(x => x.RedemptionBeginDate)
+                .When(x => x.RedemptionBeginDate != null && x.RedemptionExpirationDate != null)
+                .WithMessage("Redemption Expiration Date cannot be earlier than Redemption Begin Date");
+
+            RuleFor(x => x.DividendExpirationDate).GreaterThanOrEqualTo(x => x.DividendStartDate)
+                .When(x => x.DividendStartDate != null && x.DividendExpirationDate != null)
+                .WithMessage("Dividend Expiration Date cannot be earlier than Dividend Begin Date");
 
             RuleForEach(x => x.LiquidationRightsSchedules).SetValidator(new SecurityScheduleValidator());
             RuleForEach(x => x.RedemptionRightsSchedules).SetValidator(new SecurityScheduleValidator());
