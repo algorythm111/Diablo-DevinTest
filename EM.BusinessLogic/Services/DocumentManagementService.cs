@@ -2080,7 +2080,7 @@ namespace EM.BusinessLogic.Services
                 IsValid = true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 PackageId = arq.PackageRecipient.PackageId,
             };
-            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId && l.PackageRecipientLink.LinkType == RecipientLinkType.Exercise)
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId )
                   .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
 
             List<ReleaseLinkedTransactionRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter, 1, int.MaxValue).envelopes :

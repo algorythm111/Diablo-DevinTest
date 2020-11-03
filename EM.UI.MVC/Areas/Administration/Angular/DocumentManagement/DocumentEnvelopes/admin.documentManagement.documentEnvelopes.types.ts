@@ -231,6 +231,7 @@
         grantType: string;
         planId: number;
         planName: string;
+        planSequenceNumber: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {

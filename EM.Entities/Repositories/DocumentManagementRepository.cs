@@ -2206,18 +2206,20 @@ namespace EM.Entities.Repositories
 
             // ENTITYLINKID == an exercise id
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
-                            .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
-                            .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
-                                erl => erl.ENTITYLINKID,
-                                e => e.EXERCISEID,
-                                (erl, e) => new { erl, e });
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
+                .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+                    erl => erl.ENTITYLINKID,
+                    e => e.EXERCISEID,
+                    (erl, e) => new { erl, e });
 
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .Where(prl => packageId > 0 ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
                 .OfType<DocumentPackageRecipientLinkPlan>()
                 .SelectMany(p => p.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_OPTION_GRANT
                     .SelectMany(g => g.BS__EMS_STOCK_OPTION_EXERCISE
@@ -2273,18 +2275,20 @@ namespace EM.Entities.Repositories
 
             // ENTITYLINKID == an exercise id
             var packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                            .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
-                            .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
-                            .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
-                                erl => erl.ENTITYLINKID,
-                                e => e.EXERCISEID,
-                                (erl, e) => new { erl, e });
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(erl => packageId > 0 ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
+                .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+                    erl => erl.ENTITYLINKID,
+                    e => e.EXERCISEID,
+                    (erl, e) => new { erl, e });
 
             var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
                 .Where(prl => packageId > 0 ? prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId : true)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement)
                 .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
                 .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
                     prl => prl.GRANTPACKAGECODEID,
@@ -2332,6 +2336,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_STOCK_REPURCHASE, TransactionQuery>> stockRepurchaseSelector = this.GetStockRepurchaseTransactionQuerySelector();
             Expression<Func<BS__EMS_OPTION_GRANT, GrantQuery>> soGrantQuerySelector = this.GetOptionGrantQuerySelector();
             Expression<Func<EMS_RS_AWARD, GrantQuery>> rsGrantQuerySelector = this.GetRSGrantQuerySelector();
+            Expression<Func<BS__EMS_STOCK_OPTION_PLAN, PlanQuery>> planQuerySelector = this.GetPlanQuerySelector();
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> exerRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.Exercise);
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> rsRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.RsEvent);
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, PackageRecipientLinkQuery>> piuRecipientLinkSelector = this.GetPackageRecipientLinkSelector(RecipientLinkType.PIURepurchase);
@@ -2394,7 +2399,11 @@ namespace EM.Entities.Repositories
                         GrantQuery = x.rsEvent != null ? rsGrantQuerySelector.Invoke(x.rsEvent.EMS_RS_AWARD) :
                             x.exercise != null ? soGrantQuerySelector.Invoke(x.exercise.BS__EMS_OPTION_GRANT) :
                             x.piuRepurchase != null ? rsGrantQuerySelector.Invoke(x.piuRepurchase.EMS_RS_AWARD) :
-                            null
+                            null,
+                        PlanQuery = x.rsEvent != null ? planQuerySelector.Invoke(x.rsEvent.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN) :
+                            x.exercise != null ? planQuerySelector.Invoke(x.exercise.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN) :
+                            x.piuRepurchase != null ? planQuerySelector.Invoke(x.piuRepurchase.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN) :
+                            null,
                     })
                 .AsExpandable();
             query = sortAndFilter(query);
@@ -3584,6 +3593,7 @@ namespace EM.Entities.Repositories
                 RecipientRole = r.RecipientRole,
                 RecipientType = RecipientType.Dynamic,
                 SignOrder = (int)r.SIGNORDER,
+                PackageId = (int)r.DOCUMENTPACKAGEID
             };
         }
 
