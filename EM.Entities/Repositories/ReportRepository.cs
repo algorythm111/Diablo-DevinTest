@@ -6013,18 +6013,23 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            if (hasAccumulators && result.Report.ReportCode!="futureClosingStatement")
+            if (hasAccumulators)
             {
                 //add one last row (the grand totals)
                 // need to copy grandTotal as new row for dt. 
                 var dt_copy = new DataTable();
                 dt_copy = dt.Copy();
-                grandTotalRow[0] = "Grand Totals";
-                dt_copy.Rows.Add(grandTotalRow.ItemArray);
-
+                if (result.Report.ReportCode!="futureClosingStatement")
+                {
+                    grandTotalRow[0] = "Grand Totals";
+                    dt_copy.Rows.Add(grandTotalRow.ItemArray);
+                }
                 ds.Tables.Add(dt_copy);
                 dt.Clear();
             }
+
+            
+
 
             //this would add the grand totals as a new table, but this functionality was not liked by business :(
             //grandTotalTable.Rows.Add(grandTotalRow);
