@@ -2135,10 +2135,10 @@ namespace EM.BusinessLogic.Services
         public Task<ISaveResult> ReleaseTransactionEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
         {
             return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedTransactionEnvelopes,
-                (package, x) =>
+                (package, dto) =>
                 {
                     Expression<Func<LinkedAwardRecipientEnvelopeQuery, bool>> recipValidator = this.GetGrantLinkedRecipientValidator(companyId, package);
-                    RecipientLinkType linkType = _recipientLinkType.Value[x.LinkType.ToUpper()];
+                    RecipientLinkType linkType = _recipientLinkType.Value[dto.LinkType.ToUpper()];
 
                     //Select information for award
                     ReleaseLinkedTransactionRecipientQuery linkEnvelopeRecipient = _documentManagementRepository.GetPackageLinkedTransactionEnvelopes(companyId, packageId, x => new ReleaseLinkedTransactionRecipientQuery()
@@ -2161,7 +2161,7 @@ namespace EM.BusinessLogic.Services
                         PackageId = (int)package.Id,
                         TransactionId = x.TransactionQuery.Id
                     },
-                        q => q.Where(x1 => x1.TransactionQuery.Id == x.EntityId && linkType == x1.PackageRecipientLink.LinkType)
+                        q => q.Where(x1 => x1.TransactionQuery.Id == dto.EntityId && linkType == x1.PackageRecipientLink.LinkType)
                             .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2), // priortize non-released, then released but not voided, then voided
                         1, 1).envelopes.FirstOrDefault();
 
