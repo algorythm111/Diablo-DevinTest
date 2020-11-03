@@ -232,7 +232,8 @@ namespace EM.Services.Controllers
 
         // Linked grants envelopes
         /// <summary>
-        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks)
+        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks) or for
+        /// exercise acceptance packages, list of envelopes to package by exercises
         /// </summary>
         /// <param name="id"></param>
         /// <param name="pageSize"></param>
@@ -243,9 +244,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedPlans")]
         [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -281,7 +283,8 @@ namespace EM.Services.Controllers
 
         // Linked grants envelopes
         /// <summary>
-        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks) or
+        /// list of envelopes linked to exercise agreement package by exercise id
         /// </summary>
         /// <param name="id"></param>
         /// <param name="pageSize"></param>
@@ -292,9 +295,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("packages/{id:int}/linkedGrantPackageCodes")]
         [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
