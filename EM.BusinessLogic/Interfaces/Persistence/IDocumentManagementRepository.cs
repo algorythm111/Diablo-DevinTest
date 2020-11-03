@@ -40,6 +40,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
+        List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
