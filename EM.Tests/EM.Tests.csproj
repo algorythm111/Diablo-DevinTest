@@ -408,6 +408,7 @@
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
+    <Compile Include="BusinessObjectTests\CapControls\CapControlsOutcomeScenarioReportTest.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
@@ -665,7 +666,7 @@
       <Project>{9bd3b3e1-9d99-4b56-b806-1708a76ef9eb}</Project>
       <Name>EM.Services</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
+     <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
       <Project>{883cde04-b89a-4223-80c5-3315a91c29d1}</Project>
       <Name>EM.UI.MVC</Name>
     </ProjectReference>
@@ -684,6 +685,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="BusinessObjectTests\Company\" />
+    <Folder Include="CapControlsTests\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

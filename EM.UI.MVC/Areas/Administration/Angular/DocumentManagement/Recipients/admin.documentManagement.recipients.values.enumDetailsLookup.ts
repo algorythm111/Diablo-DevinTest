@@ -65,10 +65,10 @@
         }
 
         // Not MVP will be added back later
-        /*attachmentTypeLookup[AttachmentType.SecurityIssues] = {
+        attachmentTypeLookup[AttachmentType.SecurityIssues] = {
             description: "Security Issues",
             enum: AttachmentType.SecurityIssues
-        }*/
+        }
 
         attachmentTypeLookup[AttachmentType.Transactions] = {
             description: "Transactions",

@@ -55,15 +55,7 @@
       }
     ];
 
-    columnDefs = [
-      { field: 'name', displayName: 'SCENARIO NAME', visible: true },
-      { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', visible: true },
-      { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
-      { field: 'createUser', displayName: 'CREATED BY', visible: true },
-      { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", enableCellEdit: false, visible: true },
-      { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', visible: this.piuScenarioAvailable },
-      { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: this.piuScenarioAvailable },
-    ];
+    columnDefs: uiGrid.IColumnDef[];
 
     dataSourcePromise = this.analyticsSvc.getOutcomeScenarios();
 
@@ -82,6 +74,7 @@
     get piuScenarioAvailable() {
       return this.$localStorage['userProfileLocal'].showPIU;
     }
+ 
     //#endregion
 
     public static readonly $inject = [
@@ -111,17 +104,17 @@
       private $confirm,
       private $state
     ) {
-
+      this.initColumnDefs();
       uiAlertsService.clearAlerts();
     }
 
     //#region Methods: Prublic
     newScenario() {
-      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
+      this.analyticsSvc.navigateToOutcomeScenarioCreatePage();
     }
 
     newPIUScenario() {
-      window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
+      this.analyticsSvc.navigateToOutcomeScenarioCreatePage(OutcomeScenarioType.PIU);
     }
 
     onModifyScenario() {
@@ -131,16 +124,16 @@
       }
     }
 
-      breakPointAnalyzer() {
-          var uibModalInstance = this.openReportModal({
-              data: () => ({
-                  title: 'Break Point Analyzer',
-                  reportCode: 'Break_Point_Analyzer',
-                  filterCodes: ['ReportDateRange', 'ReportType'],
-                  isInteractive: false
-              } as IAnalyticsReportModal)
-          });
-      };
+    breakPointAnalyzer() {
+        var uibModalInstance = this.openReportModal({
+            data: () => ({
+                title: 'Break Point Analyzer',
+                reportCode: 'Break_Point_Analyzer',
+                filterCodes: ['ReportDateRange', 'ReportType'],
+                isInteractive: false
+            } as IAnalyticsReportModal)
+        });
+    }
 
     modalFullyDiluted() {
       var uibModalInstance = this.openReportModal({
@@ -151,7 +144,7 @@
           isInteractive: false
         } as IAnalyticsReportModal)
       });
-    };
+    }
 
     modalOutcomeScenarios() {
       var uibModalInstance = this.openReportModal({
@@ -168,12 +161,12 @@
       var uibModalInstance = this.openReportModal({
         data: () => ({
           title: 'Terms & Conditions',
-          reportCode: 'OutcomeScen_Terms',
+          reportCode: 'SEC_TERMS_CONDTS',
           filterCodes: ['ReportDateRange', 'ReportType'],
-          isInteractive: true
+          isInteractive: false
         } as IAnalyticsReportModal)
       });
-    };
+    }
 
     deleteSelected() {
       this.$confirm({ text: "Selected Outcome Scenario(s) will be deleted. This cannot be reversed." }, { size: "sm" })
@@ -222,23 +215,25 @@
 
     private modifyScenario(scenario: OutcomeScenario) {
       if (scenario) {
-        switch (scenario.scenarioType) {
-          case OutcomeScenarioType.PIU:
-            this.editPIUScenario(scenario.scenarioId);
-            break;
-          case OutcomeScenarioType.Standard:
-          default:
-            this.editScenario(scenario.scenarioId);
-        }
+        this.analyticsSvc.navigateToOutcomeScenarioEditPage(scenario);
       }
     }
 
-    private editScenario(scenarioId) {
-      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
-    }
-
-    private editPIUScenario(scenarioId) {
-      window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
+    private initColumnDefs() {
+      const colDefs: uiGrid.IColumnDef[] = [
+        { field: 'name', displayName: 'SCENARIO NAME', visible: true },
+        { field: 'enterpriseValue', displayName: 'ENTERPRISE VALUE', cellFilter: 'customCurrency', visible: true },
+        { field: 'exitDate', displayName: 'EXIT DATE', visible: true },
+        { field: 'createUser', displayName: 'CREATED BY', visible: true },
+        { field: 'createDate', displayName: 'CREATED DATE', enableColumnMenu: false, cellFilter: 'date: MM/dd/yyyy', enableCellEdit: false, visible: true },
+      ];
+      if (this.piuScenarioAvailable) {
+        colDefs.push(
+          { field: 'investorBuyInValue', displayName: 'INVESTOR BUY-IN VALUE', cellFilter: 'customCurrency:6', visible: false } as uiGrid.IColumnDef,
+          { field: 'scenarioTypeName', displayName: 'SCENARIO TYPE', filter: { type: 'select' }, visible: false } as uiGrid.IColumnDef,
+        )
+      }
+      this.columnDefs = colDefs;
     }
     //#endregion
   }

@@ -323,6 +323,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
+    <Compile Include="Analytics\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
     <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />
@@ -343,7 +344,12 @@
     <Compile Include="CapControls\DataProcedures\DataProceduresBase.cs" />
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
-    <Compile Include="CapControls\ProcedureMapping\ProcedureMap.Designer.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureMap1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ProcedureMap.resx</DependentUpon>
+    </Compile>
     <Compile Include="CapControls\Schedules\ScheduleRow.cs" />
     <Compile Include="CapControls\Common\Debt.cs" />
     <Compile Include="CapControls\Common\Debts.cs" />
@@ -404,7 +410,7 @@
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisSelection.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\Outcomes.cs" />
     <Compile Include="CapControls\Common\OutcomeScenarioCarveOut.cs" />
-    <Compile Include="CapControls\Common\OutcomeScenario.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioForReports.cs" />
     <Compile Include="CapControls\Common\OutcomeScenarioID.cs" />
     <Compile Include="CapControls\ProcedureMapping\ProcedureDependency.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\ProcReturnTablesandTypes.cs" />
@@ -832,6 +838,7 @@
     <Compile Include="Securities\Enums\DividendPayout.cs" />
     <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
     <Compile Include="Securities\SecuritySchedule.cs" />
+    <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />
     <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
@@ -1906,8 +1913,11 @@
   <ItemGroup>
     <EmbeddedResource Include="CapControls\ProcedureMapping\ProcedureMap.resx">
       <SubType>Designer</SubType>
+      <LastGenOutput>ProcedureMap1.Designer.cs</LastGenOutput>
+      <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

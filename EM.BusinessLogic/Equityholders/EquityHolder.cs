@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Equityholders
         public string EmailAddress { get; set; }
         public string ReferenceField { get; set; }
         public bool PreClearanceRequired { get; set; }
+        public bool HasLongShareLot { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
         public string TransferAgentAccountNumber { get; set; }

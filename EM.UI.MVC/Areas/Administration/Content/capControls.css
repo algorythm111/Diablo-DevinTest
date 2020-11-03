@@ -11,3 +11,15 @@
     /*padding-right: 40px;*/
     text-align: left;
 }
+
+.capcontrols-red {
+    color: #e31837
+}
+
+.capcontrols-blue {
+    color: #012169
+}
+
+.capcontrols-btn-edit {
+    color: #e34700
+}

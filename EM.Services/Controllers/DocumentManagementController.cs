@@ -573,6 +573,20 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get list of security Issues linked to package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/packageLinkedSecurityIssues")]
+        [ResponseType(typeof(MetaData<List<SecurityIssueDetailLinkDTO>>))]
+        public HttpResponseMessage GetPackageLinkedSecurityIssues(int id)
+        {
+            List<SecurityIssueDetailLinkDTO> dtos = _documentManagementService.GetPackageLinkedSecurityIssues(this.SessionVars.CompanyID, id);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
         /// Get list of grants linked to package
         /// </summary>
         /// <param name="id"></param>

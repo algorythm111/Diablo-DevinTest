@@ -9,6 +9,7 @@
         getLinkedDistributionGroup: (packageId: number) => ng.IPromise<any>;
         getLinkedGrantPackageCodes: (packageId: number) => ng.IPromise<any>;
         getLinkedSecurities: (packageId: number) => ng.IPromise<any>;
+        getLinkedSecurityIssues: (packageId: number) => ng.IPromise<any>;
         getLinkedTransactions: (packageId: number) => ng.IHttpPromise<any>;
         searchParticipants: (pageSize: any, pageNum: any, asOfDate: any, filters: any) => ng.IPromise<any>;
         getPptOptions: () => ng.IPromise<any>;
@@ -72,6 +73,11 @@
 
             public getLinkedSecurities(packageId) {
                 var promise = this.docMgmtGatewaySvc.getLinkedSecurities(packageId);
+                return promise;
+            }
+
+            public getLinkedSecurityIssues(packageId) {
+                var promise = this.docMgmtGatewaySvc.getLinkedSecurityIssues(packageId);
                 return promise;
             }
 

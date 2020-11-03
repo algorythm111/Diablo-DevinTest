@@ -29,6 +29,7 @@
         entityId: number;
         id?: number;
         transaction?: admin.Transactions.ITransactionEvent;
+        securityIssue?: admin.Transactions.ISecurityIssue;
         type: recipients.RecipientLinkType;
     }
 

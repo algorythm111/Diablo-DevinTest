@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Entities;
+using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Equityholders;
 using EM.Entities.Repositories;
 using FluentAssertions;
@@ -600,13 +601,15 @@ namespace EM.Tests.RepositoryTests
             IOracleContext db = null,
             IEquityHolderValidationRepository validationRepo = null,
             IBrokerRepository brokerRepo = null,
-            IFeatureRepository featureRepo = null)
+            IFeatureRepository featureRepo = null,
+            ILongSharesQueryFactory longSharesQuery = null)
         {
             return new EquityHolderRepository(
                 databaseContext: db,
                 equityHolderValidationRepo: validationRepo,
                 brokerRepository: brokerRepo,
-                featureRepo: featureRepo);
+                featureRepo: featureRepo,
+                longSharesQuery: longSharesQuery);
         }
     }
 }

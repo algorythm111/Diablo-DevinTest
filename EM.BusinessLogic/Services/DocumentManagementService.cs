@@ -18,6 +18,7 @@ using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Common;
 using EM.DTO.Documents;
@@ -823,6 +824,40 @@ namespace EM.BusinessLogic.Services
                         TickerSymbol = l.LinkedItemQuery.TickerSymbol,
                         DateCreated = l.LinkedItemQuery.DateCreated,
                         SequenceNumber = l.LinkedItemQuery.SequenceNumber
+                    }
+                }).ToList();
+
+            return dtos;
+        }
+
+        public List<SecurityIssueDetailLinkDTO> GetPackageLinkedSecurityIssues(int companyId, int packageId)
+        {
+            List<PackageLinkRecipientQuery<SecurityTransaction>> linkedPlans = _documentManagementRepository.GetLinkedSecurityIssueDetails(companyId, packageId);
+
+            List<SecurityIssueDetailLinkDTO> dtos =
+                linkedPlans.Select(l => new SecurityIssueDetailLinkDTO
+                {
+                    EntityId = l.LinkedItemQuery.Id,
+                    Id = l.Id,
+                    Type = RecipientLinkType.SecurityIssue.ToString(),
+                    SecurityIssue = new DTO.Transactions.SecurityTransactionDTO
+                    {
+                        CertificateNumber = l.LinkedItemQuery.CertificateNumber,
+                        IssueType = l.LinkedItemQuery.IssueType.ToString(),
+                        IssueDate = l.LinkedItemQuery.IssueDate,
+                        SharePrice = l.LinkedItemQuery.SharePrice,
+                        SharesIssued = l.LinkedItemQuery.SharesIssued,
+                        IssueStatus = l.LinkedItemQuery.IssueStatus.ToString(),
+                        Security = new SecurityDTO
+                        {
+                            Id = l.LinkedItemQuery.Security.Id,
+                            SecurityName = l.LinkedItemQuery.Security.SecurityName
+                        },
+                        RegisteredOwner = new DTO.Equityholders.EquityHolderDTO
+                        {
+                            DisplayName = $"{l.LinkedItemQuery.RegisteredOwner.FirstName}, {l.LinkedItemQuery.RegisteredOwner.FirstName} {l.LinkedItemQuery.RegisteredOwner.MiddleName}"
+                        }
+
                     }
                 }).ToList();
 

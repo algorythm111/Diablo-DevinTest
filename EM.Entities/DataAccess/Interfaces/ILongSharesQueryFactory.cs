@@ -11,6 +11,6 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface ILongSharesQueryFactory
     {
-        IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource lotSourceCode);
+        IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource? lotSourceCode = null);
     }
 }

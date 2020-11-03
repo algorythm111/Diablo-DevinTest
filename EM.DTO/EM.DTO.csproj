@@ -187,6 +187,7 @@
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\LinkedTransactionDetailDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\SecurityDetailLinkDTO.cs" />
+    <Compile Include="Documents\PackageLinkDetail\SecurityIssueDetailLinkDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\TransactionDetailLinkDTO.cs" />
     <Compile Include="Documents\Packages\DocumentDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\GrantDetailLinkDTO.cs" />
