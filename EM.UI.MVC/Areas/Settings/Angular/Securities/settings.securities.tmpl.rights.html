@@ -106,6 +106,7 @@
                                         class="form-control input-sm"
                                         min="0"
                                         ng-options="type.value as type.value for type in ctrl.availableParticipationCapBasisOptions"
+                                        ng-change="ctrl.onParticipationCapBasisChange()"
                                         ng-disabled="ctrl.isParticipationCapBasisDisabled"
                                         ng-model="ctrl.securitySvc.securityDetail.participationCapBasis" />
                             </div>
