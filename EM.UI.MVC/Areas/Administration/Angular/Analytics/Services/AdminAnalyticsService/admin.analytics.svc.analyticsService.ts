@@ -56,6 +56,19 @@ namespace admin.analytics {
                 );
         }
 
+        get allocationsDto() {
+            const allocationsDto = this.newCarveOutAllocations
+                .filter(x => x.isSelectedToCreate)
+                .map(x => ({
+                    allocationDate: x.allocationDate,
+                    carveOutId: x.carveOut.id,
+                    comment: x.comment,
+                    equityHolderId: x.equityHolder.id,
+                    percentAllocated: x.percentAllocated
+                } as CarveOutAllocation));
+            return allocationsDto;
+        }
+
         public static readonly $inject = [
             'analyticsGatewaySvc',
             'uiAlertsService',
@@ -162,21 +175,14 @@ namespace admin.analytics {
         // #region  Carve-Out Allocation
         validateAndCreateCarveOutAllocation(onlyValidate: boolean) {
             this.uiAlertsService.clearAlerts();
-            const allocationsDto = this.newCarveOutAllocations.map(x => ({
-                allocationDate: x.allocationDate,
-                carveOutId: x.carveOut.id,
-                comment: x.comment,
-                equityHolderId: x.equityHolder.id,
-                percentAllocated: x.percentAllocated
-            } as CarveOutAllocation));
 
             if (onlyValidate) {
-                this.validateCarveOutAllocation(allocationsDto)
+                this.validateCarveOutAllocation(this.allocationsDto)
                     .then(valid => {
                         this.isValidNewCarveOutAllocation = valid;
                     });
             } else {
-                this.createCarveOutAllocation(allocationsDto);
+                this.createCarveOutAllocation(this.allocationsDto);
             }
 
         }
