@@ -64,7 +64,7 @@
 
         public get participationCapBasisAmountMax(): number {
             return this.securitySvc.securityDetail.participationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice
-                ? 10
+                ? 10000
                 : Number.MAX_SAFE_INTEGER;
         }
 
@@ -132,6 +132,20 @@
                 security.participationCapMultiple = undefined;
             } else {
                 security.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
+                this.onParticipationCapBasisChange();
+            }
+        }
+
+        public onParticipationCapBasisChange(): void {
+            var security = this.securitySvc.securityDetail as ISecurity;
+
+            switch (security.participationCapBasis) {
+                case ParticipationCapBasis.FixedPricePerShare:
+                    security.participationCapMultiple = security.originalPrice;
+                    break;
+                case ParticipationCapBasis.PercentageOfOriginalPrice:
+                    security.participationCapMultiple = 100;
+                    break;
             }
         }
 

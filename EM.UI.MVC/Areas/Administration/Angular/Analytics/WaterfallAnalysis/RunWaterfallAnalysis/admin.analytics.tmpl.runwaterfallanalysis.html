@@ -24,8 +24,7 @@
                                                 <date-picker-input input-id="exitDate"
                                                                    input-name="ctrl.selectedwaterfallAnalysis.exitDate"
                                                                    is-readonly="ctrl.selectedwaterfallAnalysis.outcomeScenarios"
-                                                                   date-model="ctrl.selectedwaterfallAnalysis.exitDate"
-                                                                   is-required="true"></date-picker-input>
+                                                                   date-model="ctrl.selectedwaterfallAnalysis.exitDate"></date-picker-input>
                                             </div>
                                         </div>
                                         <div class="col-sm-6">
@@ -34,7 +33,7 @@
                                                 <div class="row">
                                                     <div class="col-sm-1">From:</div>
                                                     <div class="col-sm-5">
-                                                        <input type="number" min="0" max="999999999"
+                                                        <input type="number" min="0" max="999999999999"
                                                                ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueFrom"
                                                                class="form-control input-sm"
                                                                id="enterpriseValueFrom"
@@ -43,7 +42,7 @@
                                                     </div>
                                                     <div class="col-sm-1">To:</div>
                                                     <div class="col-sm-5 pull-left">
-                                                        <input type="number" min={{ctrl.selectedwaterfallAnalysis.enterpriceValueFrom}} max="999999999"
+                                                        <input type="number" min={{ctrl.selectedwaterfallAnalysis.enterpriceValueFrom}} max="999999999999"
                                                                ng-model="ctrl.selectedwaterfallAnalysis.enterpriceValueTo"
                                                                class="form-control input-sm"
                                                                id="enterpriseValueTo"
@@ -91,8 +90,8 @@
                                                 <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO:</label>
                                                 <select name="outcomeScenario" ng-model="ctrl.selectedwaterfallAnalysis.outcomeScenarios" class="form-control input-sm"
                                                         id="outcomeScenario" element-modifier="inputValModifier" ng-change="ctrl.outcomeScenarioChanged()"
-                                                        ng-options="outcomeScenario.id as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios">
-                                                    <option value="" disabled>-- Choose --</option>
+                                                        ng-options="outcomeScenario.value as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios">
+                                                    <option value="" selected>-- Choose --</option>
                                                 </select>
                                             </div>
                                         </div>

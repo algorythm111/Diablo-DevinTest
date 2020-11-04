@@ -245,6 +245,9 @@ namespace EM.Entities.Awards.Configurations
                     .IsFixedLength()
                     .IsUnicode(false);
 
+                Property(e => e.EXITVESTTRIGGERMULTIPLE)
+                .HasPrecision(38, 6);
+
 
                 HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
