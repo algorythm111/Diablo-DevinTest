@@ -4,7 +4,7 @@
       <h1>
         <a class="disabled-gray" href="Index#/OutcomeScenarios">Outcome Scenarios</a>
         <i class="fa fa-angle-right disabled-gray"></i>
-        <span ng-if="ctrl.isNew" class="ng-cloak">Create Outcome Scenario</span>
+        <span ng-if="ctrl.isNew" class="ng-cloak">{{ctrl.isPIU ? 'Create PIU Outcome Scenario' : 'Create Outcome Scenario'}}</span>
         <span ng-if="!ctrl.isNew" class="ng-cloak">{{ctrl.outcomeScenario.name}}</span>
       </h1>
     </div>
@@ -53,24 +53,26 @@
                 <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}">
                   <div class="form-group">
                     <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
-                    <input type="text"
+                    <input type="text" ui-number-mask
                       ng-model="ctrl.outcomeScenario.enterpriseValue"
-                      ng-disabled="!ctrl.outcomeScenario.name"
                       class="form-control input-sm"
                       id="enterpriseValue"
                       min="0" ng-min="0"
                       max="{{ctrl.MaxAllowedValue}}" ng-max="{{ctrl.MaxAllowedValue}}"
-                      ui-number-mask
-                      ng-required="true"
-                      element-modifier="inputValModifier" />
+                      element-modifier="inputValModifier"
+                      ng-required="true" />
                   </div>
                 </div>
-                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}"" ng-if="ctrl.isPIU">
+                <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}" ng-if="ctrl.isPIU">
                   <div class="form-group">
                     <label class="form-label" for="enterpriseValue">INVESTOR BUY-IN VALUE</label>
-                    <input type="text" ng-model="ctrl.outcomeScenario.investorBuyInValue" ng-disabled="!ctrl.outcomeScenario.name"
-                      class="form-control input-sm" id="investorBuyInValue" min="0" ng-min="0" ui-number-mask="6" ng-required="ctrl.isPIU"
-                      element-modifier="inputValModifier" />
+                    <input type="text" ui-number-mask="6"
+                      ng-model="ctrl.outcomeScenario.investorBuyInValue"
+                      class="form-control input-sm"
+                      id="investorBuyInValue"
+                      min="0" ng-min="0" 
+                      element-modifier="inputValModifier"
+                      ng-required="ctrl.isPIU" />
                   </div>
                 </div>
 
@@ -101,12 +103,12 @@
                   <div class="form-group">
                     <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
                     <input id="adjustmentAmount"
-                      type="text"
+                      type="text" ui-number-mask ui-negative-number
                       ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
                       class="form-control input-sm text-right"
                       element-modifier="inputValModifier"
-                      max="{{ctrl.MaxAllowedValue}}" ng-max="{{ctrl.MaxAllowedValue}}"
-                      ui-number-mask />
+                      min="{{-ctrl.MaxAllowedValue}}" ng-min="{{-ctrl.MaxAllowedValue}}"
+                      max="{{ctrl.MaxAllowedValue}}" ng-max="{{ctrl.MaxAllowedValue}}" />
                   </div>
                 </div>
 

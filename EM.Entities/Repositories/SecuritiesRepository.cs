@@ -828,6 +828,7 @@ namespace EM.Entities.Repositories
 
                 DividendRights = x.DIVIDENDRIGHTS == "Y",
                 DividendPayout = x.DIVIDENDPAYOUT,
+                DividendRate = x.DIVIDENDRATE,
                 DividendAccuralDays = x.DIVIDENDACCURALDAYS,
                 DividendStartDate = x.DIVIDENDSTARTDATE,
                 DividendExpirationDate = x.DIVIDENDEXPIRATIONDATE,
@@ -909,6 +910,7 @@ namespace EM.Entities.Repositories
 
                 security.DividendRights = entity.DividendRights;
                 security.DividendPayout = _securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout);
+                security.DividendRate = entity.DividendRate;
                 security.DividendAccuralDays = entity.DividendAccuralDays.ToAccrualDaysType();
                 security.DividendStartDate = entity.DividendStartDate;
                 security.DividendExpirationDate = entity.DividendExpirationDate;
@@ -1024,6 +1026,7 @@ namespace EM.Entities.Repositories
 
                     entity.DIVIDENDRIGHTS = security.DividendRights ? "Y" : "N";
                     entity.DIVIDENDPAYOUT = _securityEnumTranslator.TranslateDividendPayout(security.DividendPayout);
+                    entity.DIVIDENDRATE = security.DividendRate;
                     entity.DIVIDENDACCURALDAYS = security.DividendAccuralDays.HasValue ? security.DividendAccuralDays.Value.ToDbString() : null;
                     entity.DIVIDENDSTARTDATE = security.DividendStartDate;
                     entity.DIVIDENDEXPIRATIONDATE = security.DividendExpirationDate;

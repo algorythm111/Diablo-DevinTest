@@ -235,7 +235,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
 
         private decimal startMaxEV = 1;
-        public OutcomeScenario scenario { get; set; }
+        public OutcomeScenarioForReports scenario { get; set; }
 
         Exercises exercises;
         public Adjustments adjustments { get; set; }
@@ -951,7 +951,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
         private void LoadWiBaseData(decimal ev, int capTableVersionId, AllClientData clientData = null)
         {
-            scenario = new OutcomeScenario(ClientID, ScenarioID, false, clientData);
+            scenario = new OutcomeScenarioForReports(ClientID, ScenarioID, false, clientData);
             scenario.EnterpriseValue = ev;
 
             if (scenario.CloseDate == DateTime.MinValue)

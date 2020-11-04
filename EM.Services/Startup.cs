@@ -1,9 +1,12 @@
 ﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.Enrichment;
+using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
-using Certent.EM.AppMonitoring.NewRelic.Interfaces;
+using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
@@ -53,6 +56,8 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
@@ -332,12 +337,14 @@ namespace EM.Services
             collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<IExerciseEnumTranslator, ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
@@ -391,10 +398,31 @@ namespace EM.Services
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
             collection.AddScoped<EventServiceFactory>();
             collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
+            collection.AddScoped<IEnrichment>(isp => new Enrichment()
+                .AddKeyValueEnricher("Environment", isp.GetService<IConfigurationRoot>().GetSection("Environment").Value)
+                .AddKeyValueEnricher("MachineName", Environment.MachineName));
             collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
                 .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             // Validators

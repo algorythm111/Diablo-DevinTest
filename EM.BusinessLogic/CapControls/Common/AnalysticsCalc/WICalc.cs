@@ -6,14 +6,14 @@ using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.Enum;
-
+//TODO:  This class might not be needed
 namespace EM.BusinessLogic.CapControls.Common
 {
     public class WICalc
     {
         public int ClientID { get; set; }
         public int ScenarioID { get; set; }
-        public OutcomeScenario Scenario { get; set; }
+        public OutcomeScenarioForReports Scenario { get; set; }
         public decimal EnterpriseValue { get; set; }
         public decimal? OVEnterpriseValue { get; set; }
         public DateTime CloseDate { get; set; }
@@ -129,7 +129,7 @@ namespace EM.BusinessLogic.CapControls.Common
             // Load new scenario
             if ((ScenarioID != curScenarioID) || (Scenario == null))
             {
-                Scenario = new OutcomeScenario(ClientID, curScenarioID, false, clientData);
+                Scenario = new OutcomeScenarioForReports(ClientID, curScenarioID, false, clientData);
                 ScenarioName = Scenario.Description;
             }
 
@@ -171,7 +171,7 @@ namespace EM.BusinessLogic.CapControls.Common
             ScenarioID = curScenarioID;
             CloseDate = Scenario.CloseDate;
         }
-        public void RunCalc(int curScenarioID, Adjustments curAdjustments, Exercises curExercises, Outcomes curOutcomes, OutcomeScenario scenario, int capTableVersionId, AllClientData clientData = null)
+        public void RunCalc(int curScenarioID, Adjustments curAdjustments, Exercises curExercises, Outcomes curOutcomes, OutcomeScenarioForReports scenario, int capTableVersionId, AllClientData clientData = null)
         {
             if (ClientData == null && clientData != null)
                 ClientData = clientData;

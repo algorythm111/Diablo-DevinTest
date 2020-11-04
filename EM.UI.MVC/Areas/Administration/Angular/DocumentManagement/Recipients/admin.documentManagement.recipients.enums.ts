@@ -28,7 +28,8 @@
         SeedCapital = "SeedCapital",
         GrantAcceptanceCode = "GrantAcceptanceCode",
         Securities = "Securities",
-        SecurityIssues = "SecurityIssues"
+        SecurityIssues = "SecurityIssues",
+        Transactions = "Transactions"
     }
 
     const enum RecipientLinkType {
@@ -37,12 +38,14 @@
         EquityHolder = "EquityHolder",
         Exercise = "Exercise",
         GrantPackageCode = "GrantPackageCode",
+        PIURepurchase = "PIURepurchase",
         Plan = "Plan",
         RsAward = "RsAward",
+        RsEvent = "RsEvent",
         Security = "Security",
         SecurityIssue = "SecurityIssue",
         SeedCapitalIssue = "SeedCapitalIssue",
-        StockOption =  "StockOption"
+        StockOption = "StockOption",
     }
 
     const enum RecipientDynamicType {
@@ -54,6 +57,7 @@
         LinkedPlans = "LinkedPlans",
         LinkedSecurities = "LinkedSecurities",
         LinkedSecurityIssues = "LinkedSecurityIssues",
-        LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues"
+        LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues",
+        LinkedTransactions = "LinkedTransactions"
     }
 }

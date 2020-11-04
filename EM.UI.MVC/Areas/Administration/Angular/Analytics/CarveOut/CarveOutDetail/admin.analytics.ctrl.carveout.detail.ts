@@ -181,7 +181,7 @@
                 .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
             var maxValue = Math.max(...endValues);
             if (maxValue !== Number.POSITIVE_INFINITY) {
-                this.detail.startValue = maxValue++;
+                this.detail.startValue = maxValue + 1;
             }
         }
 
@@ -191,6 +191,11 @@
 
             if (this.carveOutForm.$invalid) {
                 this.uiAlertsService.createErrorAlert(saveErrorMessage);
+                return;
+            }
+
+            if (!this.isValidDetails(this.carveOut.details)) {
+                this.uiAlertsService.createErrorAlert(carveOutSegmentsMustNotOverlapMessage);
                 return;
             }
 
@@ -244,6 +249,16 @@
                         (endValue >= x.startValue && endValue <= xEndValue) ||
                         (startValue <= x.startValue && endValue >= xEndValue);
                 });
+        }
+
+        private isValidDetails(details: ICarveOutValueDetail[]): boolean {
+            for (let i = 0, len = details.length - 1; i < len; i++) {
+                if (details[i].endValue >= details[i + 1].startValue) {
+                    return false;
+                }
+            }
+
+            return details.every(x => x.startValue < x.endValue);
         }
 
         private updateLabelsBasedOnSelection(): void {

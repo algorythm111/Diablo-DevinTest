@@ -9,7 +9,7 @@ using EM.BusinessLogic.CapControls.Common.Auditing;
 namespace EM.BusinessLogic.CapControls.Common
 {
 
-	public class OutcomeScenario
+	public class OutcomeScenarioForReports
 	{
 		public int? ScenarioID { get; set; }
 		[JsonIgnore]
@@ -27,10 +27,10 @@ namespace EM.BusinessLogic.CapControls.Common
 		public List<OutcomeScenarioCarveOut> CarveOuts { get; set; }
 		[JsonIgnore]
 		public Dictionary<int, ProposedSeries> ProposedSeriesList { get; set; } // The key is SecuritySeriesID
-		[JsonIgnore]
-		public Dictionary<int, SecuritySeriesOverride> SecuritySeriesOverrideList { get; set; }  // The key is SecuritySeriesID
-		[JsonIgnore]
-		public Dictionary<int, bool> SecuritySeriesOverrideCreatedList { get; set; } // the key is SecuritySeriesID, the value is if we created it (true) or modified it(false). We use the true/false to determine if we should delete the override when the cancel button is pressed.
+		//[JsonIgnore]
+		//public Dictionary<int, SecuritySeriesOverride> SecuritySeriesOverrideList { get; set; }  // The key is SecuritySeriesID
+		//[JsonIgnore]
+		//public Dictionary<int, bool> SecuritySeriesOverrideCreatedList { get; set; } // the key is SecuritySeriesID, the value is if we created it (true) or modified it(false). We use the true/false to determine if we should delete the override when the cancel button is pressed.
 		[JsonIgnore]
 		public decimal? PoAuthorizedShares { get; set; }
 		[JsonIgnore]
@@ -57,19 +57,11 @@ namespace EM.BusinessLogic.CapControls.Common
 		public int ClientID { get; set; }
 		[JsonIgnore]
 		public AllClientData ClientData { get; set; }
-		public OutcomeScenario()
+		public OutcomeScenarioForReports()
 		{
 			IsInvalidScenario = false;
 		}
-		public OutcomeScenario(int curClientID, Guid? curScenarioGUID, bool WizardMode, AllClientData clientData = null)
-		{
-			IsInvalidScenario = false;
-			ClientID = curClientID;
-			ScenarioGUID = curScenarioGUID;
-			ClientData = SetClientData(curClientID, clientData);
-			Initialize(WizardMode);
-		}
-		public OutcomeScenario(int curClientID, int? curScenarioID, bool WizardMode, AllClientData clientData = null)
+		public OutcomeScenarioForReports(int curClientID, int? curScenarioID, bool WizardMode, AllClientData clientData = null)
 		{
 			IsInvalidScenario = false;
 			ClientID = curClientID;
@@ -77,12 +69,13 @@ namespace EM.BusinessLogic.CapControls.Common
 			ClientData = SetClientData(curClientID, clientData);
 			Initialize(WizardMode);
 		}
+
 		private AllClientData SetClientData(int clientId, AllClientData clientData)
 		{
 			//if (clientData == null)
-			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);
-			if (clientData == null)
-				clientData = new AllClientData(clientId, 0);
+			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);			
+			if (clientData.ScenarioId == null)
+				clientData = new AllClientData(clientId, clientData.capControlsRepository);
 			clientData.PullData(this.GetType());
 			return clientData;
 		}
@@ -91,8 +84,8 @@ namespace EM.BusinessLogic.CapControls.Common
 		{
 			CarveOuts = new List<OutcomeScenarioCarveOut>();
 			ProposedSeriesList = new Dictionary<int, ProposedSeries>();
-			SecuritySeriesOverrideList = new Dictionary<int, SecuritySeriesOverride>();
-			SecuritySeriesOverrideCreatedList = new Dictionary<int, bool>();
+			//SecuritySeriesOverrideList = new Dictionary<int, SecuritySeriesOverride>();
+			//SecuritySeriesOverrideCreatedList = new Dictionary<int, bool>();
 
 			if (ScenarioID != null || ScenarioGUID != null)
 				LoadScenario();
@@ -141,10 +134,10 @@ namespace EM.BusinessLogic.CapControls.Common
 				paramList.Add("@nPOAuthorizedShares", PoAuthorizedShares);
 			}
 
-			OutcomeScenario osOLD = new OutcomeScenario();
+			OutcomeScenarioForReports osOLD = new OutcomeScenarioForReports();
 			if (!createScenario)
 			{
-				osOLD = new OutcomeScenario(ClientID, ScenarioID, false);
+				osOLD = new OutcomeScenarioForReports(ClientID, ScenarioID, false);
 			}
 
 			ScenarioID = dt.ExecuteQuery("spEditClientOutcomeScenario", paramList, true);
@@ -178,15 +171,15 @@ namespace EM.BusinessLogic.CapControls.Common
 			dt.ExecuteQuery("spDeleteOutcomeScenarioOverride", paramList, false);
 
 			// Save each override
-			foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-			{
-				sso.ScenarioID = (int)ScenarioID;
-				sso.Save(ClientID);
-			}
+			//foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+			//{
+			//	sso.ScenarioID = (int)ScenarioID;
+			//	sso.Save(ClientID);
+			//}
 
 			// Delete the overrides we created, but didn't use.
 			//DeleteUnusedSecuritySeriesOverrides(false, SaveAsNew, CapTableVersion.DefaultVersion);
-			DeleteUnusedSecuritySeriesOverrides(false, SaveAsNew, 0);
+			//DeleteUnusedSecuritySeriesOverrides(false, SaveAsNew, 0);
 
 			foreach (OutcomeScenarioCarveOut co in CarveOuts)
 			{
@@ -204,7 +197,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
-		public void AddAuditHistory(OutcomeScenario osOLD, bool createScenario, Guid userID, bool deleted, bool execute)
+		public void AddAuditHistory(OutcomeScenarioForReports osOLD, bool createScenario, Guid userID, bool deleted, bool execute)
 		{
 			AuditLog log = new AuditLog(ClientID, userID, AuditLogTypes.ModifyOutcomeScenario, AuditLogParentTypes.OutcomeScenario) { ParentObjectDescription = Description };
 			if (deleted)
@@ -240,32 +233,32 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			AuditLogHelper.AddAuditLog(ClientID, userID, log);
 		}
-		public void DeleteUnusedSecuritySeriesOverrides(bool isCancel, bool SaveAsNew, int capTableVersionId)
-		{
-			// Build a list of override IDs that were used
-			List<int> usedOverrides = new List<int>();
-			foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-			{
-				if (sso.OverrideID != null)
-				{
-					usedOverrides.Add((int)sso.OverrideID);
-				}
-			}
+		//public void DeleteUnusedSecuritySeriesOverrides(bool isCancel, bool SaveAsNew, int capTableVersionId)
+		//{
+		//	// Build a list of override IDs that were used
+		//	List<int> usedOverrides = new List<int>();
+		//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+		//	{
+		//		if (sso.OverrideID != null)
+		//		{
+		//			usedOverrides.Add((int)sso.OverrideID);
+		//		}
+		//	}
 
-			foreach (KeyValuePair<int, bool> p in SecuritySeriesOverrideCreatedList)
-			{
-				int overrideID = p.Key;
-				bool isCreate = p.Value;
+		//	foreach (KeyValuePair<int, bool> p in SecuritySeriesOverrideCreatedList)
+		//	{
+		//		int overrideID = p.Key;
+		//		bool isCreate = p.Value;
 
-				// We remove everything we created on cancel,
-				// We remvoe everything that isn't used when it's not cancel
+		//		// We remove everything we created on cancel,
+		//		// We remvoe everything that isn't used when it's not cancel
 
-				if ((isCancel && isCreate) || (!SaveAsNew && !isCancel && !usedOverrides.Contains(overrideID)) || (SaveAsNew && isCreate && !usedOverrides.Contains(overrideID)))
-				{
-					SecuritySeriesInformation.DeleteSecuritySeries(ClientID, overrideID, capTableVersionId);
-				}
-			}
-		}
+		//		if ((isCancel && isCreate) || (!SaveAsNew && !isCancel && !usedOverrides.Contains(overrideID)) || (SaveAsNew && isCreate && !usedOverrides.Contains(overrideID)))
+		//		{
+		//			SecuritySeriesInformation.DeleteSecuritySeries(ClientID, overrideID, capTableVersionId);
+		//		}
+		//	}
+		//}
 		public void LoadScenario()
 		{
 			//var cos = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
@@ -498,7 +491,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			// If we have items in the grid, we just want to "refresh"
 			// their attributes (e.g., name). If we don't have items,
 			// we want to populate the grid.
-			bool isRefresh = (SecuritySeriesOverrideList.Count > 0) ? true : false;
+			//bool isRefresh = (SecuritySeriesOverrideList.Count > 0) ? true : false;
 
 			List<SecuritySeriesOverride> objectsFromDB = new List<SecuritySeriesOverride>();
 
@@ -545,20 +538,20 @@ namespace EM.BusinessLogic.CapControls.Common
 			});
 
 			// Using the records from the database...
-			foreach (SecuritySeriesOverride sso in objectsFromDB)
-			{
-				// Add the record to the grid if this is not a refresh
-				// [AND] we're modifying an existing outcome scenario
-				if (!isRefresh)
-				{
-					SecuritySeriesOverrideList.Add(sso.OriginalID, sso);
-				}
-				else if (isRefresh && SecuritySeriesOverrideList.ContainsKey(sso.OriginalID))
-				{
-					// Update the changeable attributes
-					SecuritySeriesOverride item = SecuritySeriesOverrideList[sso.OriginalID];
-				}
-			}
+			//foreach (SecuritySeriesOverride sso in objectsFromDB)
+			//{
+			//	// Add the record to the grid if this is not a refresh
+			//	// [AND] we're modifying an existing outcome scenario
+			//	if (!isRefresh)
+			//	{
+			//		SecuritySeriesOverrideList.Add(sso.OriginalID, sso);
+			//	}
+			//	else if (isRefresh && SecuritySeriesOverrideList.ContainsKey(sso.OriginalID))
+			//	{
+			//		// Update the changeable attributes
+			//		SecuritySeriesOverride item = SecuritySeriesOverrideList[sso.OriginalID];
+			//	}
+			//}
 		}
 		public void DeleteScenario(ClientUser user)
 		{
@@ -593,20 +586,20 @@ namespace EM.BusinessLogic.CapControls.Common
 			bool visible = true;
 
 			// Don't show if it's an override that isn't set
-			if (visible && co.IsOverride)
-			{
-				bool found = false;
+			//if (visible && co.IsOverride)
+			//{
+			//	bool found = false;
 
-				foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-				{
-					if (sso.OverrideID == co.SecuritySeriesID)
-					{
-						found = true;
-					}
-				}
+			//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+			//	{
+			//		if (sso.OverrideID == co.SecuritySeriesID)
+			//		{
+			//			found = true;
+			//		}
+			//	}
 
-				visible = found;
-			}
+			//	visible = found;
+			//}
 
 			// Don't show if it's a proposed that is marked for removal
 			if (visible && (co.IsProposed && !co.IsExisting))
@@ -615,10 +608,10 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 
 			// Don't show if it's the original, but there's an override
-			if (visible && !co.IsOverride && (!co.IsProposed || (co.IsProposed && co.IsExisting)))
-			{
-				visible = (SecuritySeriesOverrideList[co.SecuritySeriesID].OverrideID == null);
-			}
+			//if (visible && !co.IsOverride && (!co.IsProposed || (co.IsProposed && co.IsExisting)))
+			//{
+			//	visible = (SecuritySeriesOverrideList[co.SecuritySeriesID].OverrideID == null);
+			//}
 
 			return visible;
 		}
@@ -650,44 +643,44 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return displayList;
 		}
-		public List<SecuritySeriesOverride> GetSecuritySeriesOverrideDisplayList()
-		{
-			List<SecuritySeriesOverride> displayList = new List<SecuritySeriesOverride>();
+		//public List<SecuritySeriesOverride> GetSecuritySeriesOverrideDisplayList()
+		//{
+		//	List<SecuritySeriesOverride> displayList = new List<SecuritySeriesOverride>();
 
-			foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-			{
-				displayList.Add(sso);
-			}
+		//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+		//	{
+		//		displayList.Add(sso);
+		//	}
 
-			return displayList;
-		}
-		public int GetSecuritySeriesOverrideCount()
-		{
-			int count = 0;
+		//	return displayList;
+		//}
+		//public int GetSecuritySeriesOverrideCount()
+		//{
+		//	int count = 0;
 
-			foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-			{
-				if (sso.OverrideID != null)
-				{
-					count += 1;
-				}
+		//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+		//	{
+		//		if (sso.OverrideID != null)
+		//		{
+		//			count += 1;
+		//		}
 
-			}
+		//	}
 
-			return count;
-		}
+		//	return count;
+		//}
 
-		public static List<OutcomeScenario> GetScenarioListByUser(int clientID, Guid userGUID)
+		public static List<OutcomeScenarioForReports> GetScenarioListByUser(int clientID, Guid userGUID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
 			paramList.Add("@nClientID", clientID);
 			paramList.Add("@gUserID", userGUID);
 			DataTable dtOutcomes = new DataAccess().ReturnRecordset("spGetClientOutcomeScenarios", paramList);
 
-			List<OutcomeScenario> lstOutcomeScenario = new List<OutcomeScenario>();
+			List<OutcomeScenarioForReports> lstOutcomeScenario = new List<OutcomeScenarioForReports>();
 			foreach (DataRow dr in dtOutcomes.Rows)
 			{
-				OutcomeScenario outcome = new OutcomeScenario();
+				OutcomeScenarioForReports outcome = new OutcomeScenarioForReports();
 				outcome.Description = dr["scenarioDescription"].ToString();
 				outcome.ScenarioID = Convert.ToInt32(dr["scenarioID"]);
 				outcome.EnterpriseValue = Convert.ToDecimal(dr["enterpriseValue"]);

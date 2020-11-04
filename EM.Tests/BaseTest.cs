@@ -126,7 +126,7 @@ namespace EM.Tests
         public IFeatureService FeatureService => _scope.ServiceProvider.GetService<IFeatureService>();
 
         public IUserManagementRepository UserManagementRepository => _scope.ServiceProvider.GetService<UserManagementRepository>();
-        public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<CapControlsRepository>();
+        public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<ICapControlsRepository>();
         public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<SeedCapitalRepository>();
         public ISessionProvider SessionProvider => _scope.ServiceProvider.GetService<ISessionProvider>();
         public IFIXService FIXService => _scope.ServiceProvider.GetService<IFIXService>();
@@ -264,12 +264,14 @@ namespace EM.Tests
             collection.AddScoped<AwardEnumTranslator>();
             collection.AddScoped<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<IExerciseEnumTranslator, ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
             collection.AddScoped<LookUpCategoryTranslator>();

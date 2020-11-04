@@ -10,7 +10,7 @@ namespace EM.Tests.EntityTests.Repositories
     [Trait("TestCategory", "IntegrationTest")]
     public class DocumentManagementMigrationRepositoryIntegrationTests : BaseTest
     {
-        [Fact]
+        [Fact(Skip = "Dev Test")]
         public void MigrateCompanies()
         {
             this.DocumentManagementMigrationRepository.MigrateCompanies();

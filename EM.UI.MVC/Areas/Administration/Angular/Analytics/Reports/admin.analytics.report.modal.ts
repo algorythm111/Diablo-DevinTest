@@ -2,20 +2,38 @@ namespace admin.analytics {
 
   class AdminAnalyticsReportModalController {
 
+    public static readonly $inject = [
+      'reportSvc',
+      'reportGatewaySvc',
+      '$scope',
+      '$state',
+      '$uibModal',
+      '$log',
+      '$localStorage',
+      'uiAlertsService',
+      '$q',
+      '$uibModalInstance',
+      'downloadFileSvc',
+      'profileState',
+      'validationService',
+
+      'data'
+    ];
+  
     constructor(
-      private reportService,
-      private reportGateway,
+      private reportService: ReportService,
+      private reportGateway: ReportGatewayService,
       private $scope,
-      private $state,
-      private $uibModal,
-      private $log,
-      private $localStorage,
-      private uiAlertsService,
-      private $q,
-      private $uibModalInstance,
+      private $state: ng.ui.IStateProvider,
+      private $uibModal: ng.ui.bootstrap.IModalService,
+      private $log: ng.ILogProvider,
+      private $localStorage: LocalStorageService,
+      private uiAlertsService: IUiAlertsService,
+      private $q: ng.IQService,
+      private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
       private downloadFileSvc,
       private profileState,
-      private validationService,
+      private validationService: ValidationService,
 
       public readonly data : IAnalyticsReportModal,
     ) {
@@ -36,7 +54,7 @@ namespace admin.analytics {
       this.reportService.isInitialized.initialized = false;
       let self = this;
       this.setReportDefaults();
-      this.reportService.runStandardReport(self.data.isInteractive).then(function(response) {
+      this.reportService.runStandardReport(self.data.isInteractive).then((response) => {
         if (response.headers !== undefined &&
           response.headers['content-type'] === 'application/octet-stream') {
           var headers = response.headers;
@@ -51,11 +69,11 @@ namespace admin.analytics {
     }
 
     setReportDefaults() {
-      this.reportService.reportFilterObj.isSummary = true;
+      this.reportService.reportFilterObj.isSummary = false;
     }
 
     showFilter(filter: any) {
-      return filter && this.data.filterCodes && this.data.filterCodes.some(function(filterCode) { return filter.filterCode === filterCode});
+      return filter && this.data.filterCodes && this.data.filterCodes.some((filterCode) => filter.filterCode === filterCode);
     }
 
     cancel () {
@@ -96,24 +114,6 @@ namespace admin.analytics {
   (function () {
     angular.module('admin.analytics')
       .controller('AdminAnalyticsReportModalController', AdminAnalyticsReportModalController);
-
-    AdminAnalyticsReportModalController.$inject = [
-      'reportSvc',
-      'reportGatewaySvc',
-      '$scope',
-      '$state',
-      '$uibModal',
-      '$log',
-      '$localStorage',
-      'uiAlertsService',
-      '$q',
-      '$uibModalInstance',
-      'downloadFileSvc',
-      'profileState',
-      'validationService',
-
-      'data'
-    ];
 
   })();
 

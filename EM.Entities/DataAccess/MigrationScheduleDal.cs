@@ -27,7 +27,9 @@ namespace EM.Entities.DataAccess
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId)
         {
             return _oracleContext.EMS_PARTICIPANT_DOCUMENTS
-                .Where(d => d.COMPANYID == companyId);
+                .Where(d => d.COMPANYID == companyId)
+                .Where(d => d.DELETEDFLAG != "Y")
+                .Where(d => d.TYPE != "ESPP");
         }
 
         public IQueryable<DOCUMENT_PACKAGE_DOCUMENT> GetMigratedPackageDocuments(decimal companyId)

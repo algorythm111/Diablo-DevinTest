@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Awards
         PiuDistributionMethod PiuDistributionMethod { get; set; }
         bool PiuReq100PctVesting { get; set; }
         decimal? ExitVestTriggerMultiple { get; set; }
+        decimal? PiuSharesRepurchased { get; set; }
     }
 }

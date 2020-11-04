@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.DTO.Documents.PackageLinkDetail;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Policy;
@@ -7,12 +8,8 @@ using System.Threading.Tasks;
 
 namespace EM.DTO.Documents
 {
-    public class GrantDetailLinkDTO
+    public class GrantDetailLinkDTO : EntityDetailLinkDTO
     {
-        public int EntityId { get; set; }
-        public int Id { get; set; }
-        public string Type { get; set; }
-        public string EnvelopeStatus { get; set; }
         public LinkedGrantDetailDTO Grant { get; set; }
     }
 }

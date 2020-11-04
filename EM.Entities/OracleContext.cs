@@ -821,6 +821,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_BALANCE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARE_OUTSTANDING_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_SHARES_VESTED_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_PIU_SHARES_REPURCHASED_Convention());
             modelBuilder.Conventions.Add(new F_EMS_RS_GET_SHARES_FORF_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_PKG_EMS_SERV_U_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_DEU_CANCELLED_Convention());
@@ -1473,8 +1474,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkExercise_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkGrantPackageCode_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkOption_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPIURepurchase_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkPlan_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsAward_Configuration());
+            modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkRsEvent_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurity_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSecurityIssue_Configuration());
             modelBuilder.Configurations.Add(new DocumentPackageRecipientLinkSeedCapitalIssue_Configuration());
