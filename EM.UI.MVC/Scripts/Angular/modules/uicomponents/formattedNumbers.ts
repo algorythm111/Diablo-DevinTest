@@ -1,5 +1,5 @@
 (function () {
-  angular.module('uic').directive('formatNumbers', directiveFn);
+  angular.module('uic').directive('formattedNumbers', directiveFn);
 
   directiveFn.$inject = ['$filter', '$localStorage'];
 
