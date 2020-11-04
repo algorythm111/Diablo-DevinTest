@@ -879,7 +879,8 @@ namespace EM.BusinessLogic.Services
                         },
                         RegisteredOwner = new DTO.Equityholders.EquityHolderDTO
                         {
-                            DisplayName = $"{l.LinkedItemQuery.RegisteredOwner.FirstName}, {l.LinkedItemQuery.RegisteredOwner.FirstName} {l.LinkedItemQuery.RegisteredOwner.MiddleName}"
+                            EquityHolderCode = l.LinkedItemQuery.RegisteredOwner.EquityHolderCode,
+                            DisplayName = $"{l.LinkedItemQuery.RegisteredOwner.LastName}, {l.LinkedItemQuery.RegisteredOwner.FirstName} {l.LinkedItemQuery.RegisteredOwner.MiddleName}"
                         }
 
                     }

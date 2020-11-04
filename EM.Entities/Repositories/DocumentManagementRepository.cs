@@ -376,6 +376,7 @@ namespace EM.Entities.Repositories
                          FirstName = p.securityIssue.EMS_EQUITYHOLDER.FIRSTNAME,
                          LastName = p.securityIssue.EMS_EQUITYHOLDER.LASTNAME,
                          MiddleName = p.securityIssue.EMS_EQUITYHOLDER.MIDDLENAME,
+                         EquityHolderCode = p.securityIssue.EMS_EQUITYHOLDER.EQUITYHOLDERCODE
                      }
                  }
              }).ToList();
