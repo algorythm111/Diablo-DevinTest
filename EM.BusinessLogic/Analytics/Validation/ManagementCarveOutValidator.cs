@@ -23,14 +23,17 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.RateOrAmount).GreaterThan(0).When(IsFixedCarveOutBasis);
 
             RuleFor(x => x.Details).Must(IsMonotonicallyIncreasing)
-                .WithMessage("Ending value on the row prior cannot be greater than the starting value on the next row");
+                .WithMessage("Carve-Out detail segments must increase monotonically.");
             RuleFor(x => x.Details).Empty().When(IsFixedCarveOutBasis);
+            RuleFor(x => x.Details).NotEmpty().When(x => !IsFixedCarveOutBasis(x));
+
             RuleForEach(x => x.Details).SetValidator(x => new ManagementCarveOutDetailValidator(x));
         }
 
         private bool IsMonotonicallyIncreasing(IList<ManagementCarveOutDetail> x)
         {
-            return x.Zip(x.Skip(1), (a, b) => new { a, b }).All(p => p.a.EndValue < p.b.StartValue);
+            return x.Zip(x.Skip(1), (a, b) => new { a, b })
+                .All(p => p.a.EndValue < p.b.StartValue && p.b.StartValue - p.a.EndValue <= 1);
         }
 
         private bool IsFixedCarveOutBasis(ManagementCarveOut x)

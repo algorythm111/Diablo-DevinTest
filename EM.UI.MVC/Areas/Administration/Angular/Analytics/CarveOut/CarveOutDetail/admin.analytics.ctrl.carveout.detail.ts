@@ -5,6 +5,8 @@
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
+        public maxDetailValue = 999999999;
+
         public detailsTitle: string;
         public detailsStartValueLabel: string;
         public detailsEndValueLabel: string;
@@ -58,11 +60,24 @@
         }
 
         public get minDetailEndValue(): number {
-            return Number((this.detail.startValue + 0.01).toFixed(2));
+            return this.detail.startValue + 1;
         }
 
         public get maxDetailRange(): number {
-            return this.isRate ? 100 : 999999999;
+            return this.isRate ? 100 : this.maxDetailValue;
+        }
+
+        public get isDetailsFormDisabled(): boolean {
+            if (!this.carveOut.details.length || !this.isValidDetails()) {
+                return false;
+            }
+
+            let lastEndValue = this.carveOut.details[this.carveOut.details.length - 1].endValue;
+            return lastEndValue == null || lastEndValue === this.maxDetailValue;
+        }
+
+        public get isStartValueDisabled(): boolean {
+            return !this.carveOut.details.length || this.isValidDetails();
         }
 
         private carveOutId: number;
@@ -106,6 +121,7 @@
             }
 
             this.updateLabelsBasedOnSelection();
+            this.updateDetailForm();
             this.datasourcepromise = Promise.resolve(this.carveOut.details);
 
             this.saveState();
@@ -132,13 +148,13 @@
             if (this.detailsForm.$invalid) {
                 this.validationService.setFormDirty(this.detailsForm);
             }
-            else if (this.isInvalidDetail()) {
+            else if (this.isOverlapping(this.detail)) {
                 this.uiAlertsService.clearAndError(null, carveOutSegmentsMustNotOverlapMessage);
             }
             else {
                 this.uiAlertsService.clearAlerts();
                 this.carveOut.details.push({ ...this.detail });
-                this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
+                this.sortDetails();
                 this.clearDetail();
                 this.initNextDetail();
                 this.detailsForm.$setPristine();
@@ -176,25 +192,64 @@
             this.detail = <ICarveOutValueDetail>{};
         }
 
-        private initNextDetail(): void {
-            var endValues = this.carveOut.details
-                .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
-            var maxValue = Math.max(...endValues);
-            if (maxValue !== Number.POSITIVE_INFINITY) {
-                this.detail.startValue = maxValue + 1;
+        private initNextDetail(): number {
+            let details = this.getSortedDetails();
+
+            // start value is not zero
+            if (details.every(x => x.startValue !== 0)) {
+                this.detail.startValue = 0;
+                if (details.length) {
+                    let minStartValue = Math.min(...details.map(x => x.startValue));
+                    if (minStartValue > 0) {
+                        this.detail.endValue = minStartValue - 1;
+                    }
+                }
+                return;
             }
+
+            // gap
+            for (let i = 0, len = details.length; i < len - 1; i++) {
+                if (details[i + 1].startValue - details[i].endValue > 1) {
+                    this.detail.startValue = details[i].endValue + 1;
+                    this.detail.endValue = details[i + 1].startValue - 1;
+                    return;
+                }
+            }
+
+            var endValues = details.map(x => x.endValue);
+            if (endValues.every(x => x !== null)) {
+                var nextStartValue = Math.max(...endValues) + 1;
+                if (nextStartValue < this.maxDetailValue) {
+                    this.detail.startValue = nextStartValue;
+                }
+            } else {
+                this.clearDetail();
+            }
+        }
+
+        private sortDetails(): void {
+            this.sort(this.carveOut.details);
+        }
+
+        private getSortedDetails(): ICarveOutValueDetail[] {
+            return this.sort([...this.carveOut.details]);
+        }
+
+        private sort(details: ICarveOutValueDetail[]): ICarveOutValueDetail[] {
+            return details.sort((a, b) => a.startValue - b.startValue);
         }
 
         private persistCarveOut(shouldExit: boolean): void {
             this.uiAlertsService.clearAlerts();
             this.validationService.setFormDirty(this.carveOutForm);
+            this.sortDetails();
 
             if (this.carveOutForm.$invalid) {
                 this.uiAlertsService.createErrorAlert(saveErrorMessage);
                 return;
             }
 
-            if (!this.isValidDetails(this.carveOut.details)) {
+            if (!this.isValidDetails()) {
                 this.uiAlertsService.createErrorAlert(carveOutSegmentsMustNotOverlapMessage);
                 return;
             }
@@ -231,34 +286,39 @@
             });
         }
 
-        private isInvalidDetail(): boolean {
-            let startValue = this.detail.startValue;
-            let endValue = this.detail.endValue == null ? Infinity : this.detail.endValue;
-            let range = this.detail.range;
-
-            if (this.isRate && (range < 0 || range > 100)) {
-                return true;
-            }
-
-            return range == null ||
-                startValue == null ||
-                startValue >= endValue ||
-                this.carveOut.details.some(x => {
-                    let xEndValue = x.endValue == null ? Infinity : x.endValue;
-                    return (startValue >= x.startValue && startValue <= xEndValue) ||
-                        (endValue >= x.startValue && endValue <= xEndValue) ||
-                        (startValue <= x.startValue && endValue >= xEndValue);
-                });
+        private isOverlapping(detail: ICarveOutValueDetail): boolean {
+            let startValue = detail.startValue;
+            let endValue = detail.endValue == null ? Infinity : this.detail.endValue;
+            return this.carveOut.details.some(x => !(x.endValue < startValue || endValue < x.startValue));
         }
 
-        private isValidDetails(details: ICarveOutValueDetail[]): boolean {
-            for (let i = 0, len = details.length - 1; i < len; i++) {
-                if (details[i].endValue >= details[i + 1].startValue) {
+        public isValidDetails(): boolean {
+            let details = this.getSortedDetails().map(x => {
+                let d = { ...x };
+                if (d.endValue == null) d.endValue = Number.POSITIVE_INFINITY;
+                return d;
+            });
+
+            for (let i = 0, len = details.length; i < len; i++) {
+
+                // startValue of the first segment is not zero
+                if (i === 0 && details[i].startValue !== 0) {
+                    return false;
+                }
+
+                // last entry reached
+                if (i === len - 1) {
+                    break;
+                }
+
+                // gap
+                let difference = details[i + 1].startValue - details[i].endValue;
+                if (difference <= 0 || difference > 1) {
                     return false;
                 }
             }
 
-            return details.every(x => x.startValue < x.endValue);
+            return details.length && details.every(x => x.startValue < x.endValue);
         }
 
         private updateLabelsBasedOnSelection(): void {
@@ -306,7 +366,21 @@
                     });
 
                     this.clearDetail();
+                    this.initNextDetail();
                 });
+        }
+
+        private updateDetailForm(): void {
+            this.$scope.$watchCollection(
+                () => this.getDetailsAsFlattenArray(),
+                () => this.initNextDetail()
+            );
+        }
+
+        private getDetailsAsFlattenArray(): number[] {
+            return this.carveOut.details
+                .map(x => [x.startValue, x.endValue])
+                .reduce((a, x) => a.concat(x), []);
         }
 
         private getColumns(): uiGrid.IColumnDef[] {

@@ -51,7 +51,8 @@ namespace EM.Entities.Repositories
                 .Include(x => x.LASTMODUSER)
                 .Where(x => x.COMPANYID == companyId);
 
-            var result = query.ToList().Select(x => {
+            var result = query.ToList().Select(x =>
+            {
                 var scenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE);
                 return new OutcomeScenario()
                 {
@@ -71,7 +72,7 @@ namespace EM.Entities.Repositories
                     ScenarioTypeName = scenarioType.GetDescription()
                 };
             }).ToList();
-            
+
             return result;
         }
 
@@ -281,15 +282,17 @@ namespace EM.Entities.Repositories
             entity.RATEORAMOUNT = model.RateOrAmount;
             entity.LASTMODUSERID = userId;
 
-            var details = model.Details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
-            {
-                CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
-                CARVEOUTID = entity.CARVEOUTID,
-                COMPANYID = companyId,
-                ENDVALUE = x.EndValue,
-                STARTVALUE = x.StartValue,
-                WITHINVALUERANGE = x.Range,
-            });
+            var details = model.Details
+                .OrderBy(x => x.StartValue)
+                .Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
+                {
+                    CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
+                    CARVEOUTID = entity.CARVEOUTID,
+                    COMPANYID = companyId,
+                    ENDVALUE = x.EndValue,
+                    STARTVALUE = x.StartValue,
+                    WITHINVALUERANGE = x.Range,
+                });
 
             entity.EMS_CARVE_OUT_VALUE_DETAIL.AddRange(details);
             context.EMS_CARVE_OUTS.Add(entity);
@@ -422,7 +425,7 @@ namespace EM.Entities.Repositories
 
             var entities = new List<EMS_CARVE_OUT_ALLOCATION>(allocations.Count);
 
-            foreach (var allocation in allocations)   
+            foreach (var allocation in allocations)
             {
                 var allocationId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CARVE_OUT_ALLOCATION.NEXTVAL FROM DUAL").FirstOrDefault();
                 var entity = new EMS_CARVE_OUT_ALLOCATION()
@@ -439,7 +442,7 @@ namespace EM.Entities.Repositories
                     EQUITYHOLDERID = allocation.EquityHolderId,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
-                    PERCENTALLOCATED = allocation.PercentAllocated 
+                    PERCENTALLOCATED = allocation.PercentAllocated
                 };
                 entities.Add(entity);
             }
@@ -463,7 +466,7 @@ namespace EM.Entities.Repositories
             }
             return validateResult;
         }
-        
+
         public ISaveResult DeleteCarveOutAllocations(decimal[] ids, int companyId, int userId)
         {
             CheckCaptableAnalyticsEnabled(userId);
@@ -564,7 +567,7 @@ namespace EM.Entities.Repositories
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
-        
+
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
             var carveOutId = allocationList.FirstOrDefault().CarveOutId;
@@ -620,7 +623,7 @@ namespace EM.Entities.Repositories
                 scenarioId = x.SCENARIOID,
                 scenarioDescription = x.SCENARIODESCRIPTION
             });
-            foreach(var outcomeScenario in outcomeScenarioEntities)
+            foreach (var outcomeScenario in outcomeScenarioEntities)
             {
                 outcomeScenarios.Add(new KeyValuePair<int, string>(outcomeScenario.scenarioId.ToInt(), outcomeScenario.scenarioDescription));
             }
