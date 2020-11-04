@@ -50,7 +50,8 @@ namespace admin.analytics {
         || this.analyticsService.isLoading
         || this.analyticsService.submitted
         || !this.analyticsSvc.allocationsDto
-        || !this.analyticsSvc.allocationsDto.length;
+        || !this.analyticsSvc.allocationsDto.length
+        || !this.analyticsSvc.totalPercentAllocation;
     }
 
     get carveOutAllocationCreateButtonDisabled() {
@@ -58,7 +59,8 @@ namespace admin.analytics {
         || this.analyticsService.isLoading
         || this.analyticsService.submitted
         || !this.analyticsSvc.allocationsDto
-        || !this.analyticsSvc.allocationsDto.length;
+        || !this.analyticsSvc.allocationsDto.length
+        || !this.analyticsSvc.totalPercentAllocation;
     }
 
     //Injection notation needed for proper minification
