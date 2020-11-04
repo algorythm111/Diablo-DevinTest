@@ -11,6 +11,7 @@ using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
+using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
@@ -484,6 +485,21 @@ namespace EM.Services.Controllers
         public HttpResponseMessage ValidateSecurities(int id, [FromUri] string type, List<SecurityDTO> securities)
         {
             List<string> dtos = _documentManagementService.ValidateSecurityLinks(SessionVars.CompanyID, id, type, securities);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        /// <summary>
+        /// Validates the list of security Issues to verify they are not attached to another package
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="type"></param>
+        /// <param name="securityIssues"></param>
+        [HttpPost]
+        [Route("packages/{id:int}/linkedSecurityIssues/Validate")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public HttpResponseMessage ValidateSecurityIssues(int id, [FromUri] string type, List<SecurityTransactionDTO> securityIssues)
+        {
+            List<string> dtos = _documentManagementService.ValidateSecurityIssueLinks(SessionVars.CompanyID, id, type, securityIssues);
             return Request.CreateResponseMessage(dtos);
         }
 

@@ -19,6 +19,7 @@
         validateLinkedGrantPackageCodes: (packageId: number, packageType: string, grantCodes: any[]) => ng.IPromise<any>;
         validateLinkedPlans: (packageId: number, packageType: string, plans: any[]) => ng.IPromise<any>;
         validateLinkedSecurities: (packageId: number, packageType: string, securities: any[]) => ng.IPromise<any>;
+        validateLinkedSecurityIssues: (packageId: number, packageType: string, securityIssues: any[]) => ng.IPromise<any>;
         deleteDocument: (id: number) => ng.IPromise<any>;
         deleteRecipient: (id: number, deleteAll: boolean) => ng.IPromise<any>;
         deleteLinks: (id: number[], deleteAll: boolean) => ng.IPromise<any>;
@@ -114,6 +115,11 @@
 
             public validateLinkedSecurities(packageId, packageType, securities) {
                 var promise = this.docMgmtGatewaySvc.validateLinkedSecurities(packageId, packageType, securities);
+                return promise;
+            }
+
+            public validateLinkedSecurityIssues(packageId, packageType, securityIssues) {
+                var promise = this.docMgmtGatewaySvc.validateLinkedSecurityIssues(packageId, packageType, securityIssues);
                 return promise;
             }
 

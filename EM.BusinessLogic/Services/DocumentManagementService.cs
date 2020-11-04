@@ -26,6 +26,7 @@ using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
+using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
@@ -298,6 +299,29 @@ namespace EM.BusinessLogic.Services
                     if (link.LinkedItemQuery.Id == newLink.Id)
                     {
                         notAllowedLinks.Add(link.LinkedItemQuery.SecurityName);
+                    }
+                }
+            }
+
+            return notAllowedLinks;
+        }
+
+        public List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues)
+        {
+            List<PackageLinkRecipientQuery<SecurityTransaction>> usedLinksList = new List<PackageLinkRecipientQuery<SecurityTransaction>>();
+            List<string> notAllowedLinks = new List<string>();
+            if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.CertificateRepresentation)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(companyId, packageId);
+            }
+
+            foreach (var link in usedLinksList)
+            {
+                foreach (var newLink in securityIssues)
+                {
+                    if (link.LinkedItemQuery.Id == newLink.Id)
+                    {
+                        notAllowedLinks.Add(link.LinkedItemQuery.CertificateNumber.ToString());
                     }
                 }
             }
