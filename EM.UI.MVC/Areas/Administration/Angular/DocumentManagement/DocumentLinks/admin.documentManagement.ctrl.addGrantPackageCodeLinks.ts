@@ -25,7 +25,10 @@
             };
             actions: {
                 closeModal: () => void,
-                addSelectedGrantPacakgeCodes: () => void
+                addSelectedGrantPacakgeCodes: () => void,
+                selectRowsCallback: (callback: { fn: (data: any[]) => void; }) => void,
+                selectRows: (data: any[]) => void,
+                onIsNewGrantPackageCodeChange: () => void
             };
 
             constructor(
@@ -40,7 +43,10 @@
 
                 this.actions = {
                     closeModal: this.closeModal.bind(this),
-                    addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this)
+                    addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this),
+                    selectRowsCallback: this.selectRowsCallback.bind(this),
+                    selectRows: null,
+                    onIsNewGrantPackageCodeChange: this.onIsNewGrantPackageCodeChange.bind(this)
                 }
 
                 this.vm = {
@@ -97,7 +103,7 @@
                             } else {
                                 this.uiAlertsService.addNewAlert({
                                     type: "danger",
-                                    message: "The following Grant Package Code(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
+                                    message: "The following Grant Package Code(s) are already linked to an existing" + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
                                 });
                             }
                         })
@@ -119,21 +125,26 @@
                     });
                     this.vm.spinner = true;
                     return this.lookupSvc.saveLookupChanges(this.vm.newLookupCategoryValue)
-                        .then(() => {
+                        .then(saveResult => {
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.addNewAlert({
                                 type: "success",
-                                message: "Created grant package Code"
+                                message: "Created grant package code"
                             });
                             this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
                                 .then(results => {
                                     this.vm.gridOptions.data = results.data.lookupValues;
-                                    results.data.lookupValues.forEach(v => this.vm.selectedRows.push(v));
-                                    //this.vm.selectedRows = results.data.lookupValues.filter(dto => this.vm.selectedRows.some(sr => sr.id === dto.id) ||
-                                    //    saveResult.createdIds.some(sr => sr === dto.id));
-                                    console.dir(this.vm.selectedRows);
+                                    let idsToSelect = !saveResult || !saveResult.createdIds || saveResult.createdIds.length <= 0 ?
+                                        this.vm.selectedRows.map(sr => sr.id) :
+                                        this.vm.selectedRows.map(sr => sr.id).concat(saveResult.createdIds);
+                                    if (idsToSelect.length > 0) {
+                                        this.actions.selectRows(results.data.lookupValues.filter(lv => idsToSelect.includes(lv.id)));
+                                    }
                                 }).finally(() => this.vm.spinner = false);
                             this.vm.isNewGrantPackageCode = false;
+                            this.vm.newLookupCategoryValue.value = null;
+                            this.vm.newLookupCategoryValue.description = null;
+                            this.vm.lookupDetailForm.$setPristine();
                         }).catch((invalid: {data: ISaveResult }) => { // invalid here represents the response from server
                             this.uiAlertsService.clearAlerts();
                             if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
@@ -155,6 +166,14 @@
 
                 }
             }
+
+            private selectRowsCallback(callback: (data: any[]) => void) {
+                this.actions.selectRows = callback;
+            }
+
+            private onIsNewGrantPackageCodeChange() {
+                this.uiAlertsService.clearAlerts();
+            }            
         }
     })();
 }

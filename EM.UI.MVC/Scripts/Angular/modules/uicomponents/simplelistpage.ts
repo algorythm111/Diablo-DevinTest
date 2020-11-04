@@ -60,6 +60,13 @@
                     }
                 }
             });
+            vm.selectRowsFn = (data: any[]) => {
+                $scope.gridApi.grid.modifyRows($scope.vm.gridOptions.data);
+                data.forEach(d => $scope.gridApi.selection.selectRow(d));
+            };
+            if (angular.isDefined(this.selectRows)) {
+                vm.selectRows({ fn: vm.selectRowsFn });
+            }
 
             if (this.dirFunctionExporter) {
                 vm.dirFunctionExporter.exportSelected = function () {
@@ -235,7 +242,8 @@
                 refreshAfterDelFn: "&?refreshafterdelfn",
                 noRowClick: "@?norowclick", // optional whether to use clickable row template. Default to false
                 enableCheckboxRemoved: '=?enablecheckboxremoved', // optional, if enabled, checkboxes on the rows will be removed by having an additional properity isCheckboxRemoved in row.entity, isCheckboxRemoved has to be added manually
-                dirFunctionExporter: "=?dirfunctionexporter" // use this export the directive functions to controller
+                dirFunctionExporter: "=?dirfunctionexporter", // use this export the directive functions to controller
+                selectRows: "&?selectRows"  //use this to select rows by data object
             },
             controller: ["$scope", controller],
             controllerAs: 'vm',
