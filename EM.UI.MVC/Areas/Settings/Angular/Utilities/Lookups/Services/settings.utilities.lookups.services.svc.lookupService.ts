@@ -13,6 +13,10 @@
             getlookupListByCategoryId(lookupCategory: LookupCategories): angular.IHttpPromise<ILookupCategory> {
                 return this.gateway.getlookupListByCategoryId(lookupCategory)
             }
+
+            saveLookupChanges(lookupCategoryValueDto: ILookupCategoryValueDto): angular.IPromise<ISaveResult> {
+                return this.gateway.saveLookupChanges(lookupCategoryValueDto)
+            }
         }
 
     })();

@@ -3,41 +3,54 @@
         angular.module('admin.documentManagement').controller('adminDocMgmtAddGrantPackageCodeLinkController', [
             "$uibModalInstance",
             "settings.utilities.lookups.services.lookupService",
-            "$q",
             "docMgmtSvc",
             "uiAlertsService",
             "admin.documentmanagement.documentPackages.enumDetailLookup",
             "packageId",
             "packageType",
-            ($uibModalInstance, lookupSvc, $q, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType) =>
-                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, lookupSvc, $q, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType)]);
+            "validationService",
+            ($uibModalInstance, lookupSvc, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType, validationService) =>
+                new DocumentManagementAddGrantPackageCodeController($uibModalInstance, lookupSvc, docMgmtSvc, uiAlertsService, enumDetailLookup, packageId, packageType, validationService)]);
 
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
+            listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
-                selectedRows: any,
+                newCodeActionList: uic.types.ICallbackAction[],
+                selectedRows: settings.utilities.lookups.services.ILookupValueDto[],
                 gridOptions: uic.types.ISimpleListPageVIewModel<any>,
-                spinner: boolean
+                spinner: boolean,
+                newLookupCategoryValue: settings.utilities.lookups.services.ILookupCategoryValueDto,
+                isNewGrantPackageCode: boolean,
+                lookupDetailForm: ng.IFormController;
             };
             actions: {
                 closeModal: () => void,
-                addSelectedGrantPacakgeCodes: () => void,
+                addSelectedGrantPacakgeCodes: () => void
             };
 
             constructor(
                 private $uibModalInstance: any,
                 private lookupSvc: settings.utilities.lookups.services.ILookupService,
-                private $q: ng.IQService,
                 private docMgmtSvc: IDocumentManagementService,
                 private uiAlertsService: IUiAlertsService,
                 private enumDetailLookup: admin.documentManagement.documentPackages.IEnumDetailsProvider,
                 private packageId: number,
-                private packageType: string) {
+                private packageType: string,
+                private validationService: any) {
 
                 this.actions = {
-                    addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this),
                     closeModal: this.closeModal.bind(this),
-                };
+                    addSelectedGrantPacakgeCodes: this.addSelectedGrantPacakgeCodes.bind(this)
+                }
+
                 this.vm = {
+                    newCodeActionList: [
+                        {
+                            displayName: "SAVE",
+                            action: this.saveNewCode.bind(this),
+                            disabled: false
+                        }
+                    ],
                     selectedRows: [],
                     gridOptions: {
                         columnDefs: [
@@ -46,18 +59,29 @@
                         ],
                         data: null
                     },
-                    spinner: true
-                }
+                    spinner: true,
+                    newLookupCategoryValue: {
+                        category: null,
+                        description: null,
+                        id: settings.utilities.lookups.services.LookupCategories.GrantPackageCode,
+                        lookupValueId: null,
+                        parentLookupValue: null,
+                        parentLookupValueId: null,
+                        value: null
+                    },
+                    isNewGrantPackageCode: false,
+                    lookupDetailForm: null
+                };
 
                 if (this.packageId == null) {
                     this.packageId = 0;
                 }
 
-                var grantPackageCodePromise = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
-                    .then(results => this.vm.gridOptions.data = results.data.lookupValues);
-                this.$q.all([grantPackageCodePromise])
+                this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
+                    .then(results => this.vm.gridOptions.data = results.data.lookupValues)
                     .finally(() => this.vm.spinner = false);
             }
+
             private closeModal() {
                 this.uiAlertsService.clearAlerts();
                 this.$uibModalInstance.close();
@@ -85,6 +109,52 @@
                 }
             };
 
+            private saveNewCode() {
+                this.uiAlertsService.clearAlerts();
+                this.validationService.setFormDirty(this.vm.lookupDetailForm);
+                if (this.vm.lookupDetailForm.$valid) {
+                    this.uiAlertsService.addNewAlert({
+                        type: "info",
+                        message: "Saving..."
+                    });
+                    this.vm.spinner = true;
+                    return this.lookupSvc.saveLookupChanges(this.vm.newLookupCategoryValue)
+                        .then(() => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Created grant package Code"
+                            });
+                            this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
+                                .then(results => {
+                                    this.vm.gridOptions.data = results.data.lookupValues;
+                                    results.data.lookupValues.forEach(v => this.vm.selectedRows.push(v));
+                                    //this.vm.selectedRows = results.data.lookupValues.filter(dto => this.vm.selectedRows.some(sr => sr.id === dto.id) ||
+                                    //    saveResult.createdIds.some(sr => sr === dto.id));
+                                    console.dir(this.vm.selectedRows);
+                                }).finally(() => this.vm.spinner = false);
+                            this.vm.isNewGrantPackageCode = false;
+                        }).catch((invalid: {data: ISaveResult }) => { // invalid here represents the response from server
+                            this.uiAlertsService.clearAlerts();
+                            if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: "Failed to create grant package code"
+                                });
+                            } else {
+                                invalid.data.errors.forEach(errorMessage => {
+                                    this.uiAlertsService.addNewAlert({
+                                        type: "danger",
+                                        message: errorMessage
+                                    });
+                                });
+                            }
+                            this.vm.spinner = false;
+                        });
+                } else {
+
+                }
+            }
         }
     })();
 }
