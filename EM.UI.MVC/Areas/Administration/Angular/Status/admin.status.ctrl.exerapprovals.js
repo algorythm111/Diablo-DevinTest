@@ -110,7 +110,6 @@
                 field: 'shouldApprove',
                 displayName: 'APPROVE',
                 visible: true,
-                enableCellEdit: true,
                 cellTemplate:
                     '<div class="checkbox checkbox-primary">' +
                         '<input id="{{row.uid}}-approve" type="checkbox" ng-model="row.entity.shouldApprove" ng-disabled="row.entity.shouldDeny" ng-click="grid.appScope.toggleRowSelection(row, $event)">' +
@@ -124,7 +123,6 @@
                 field: 'shouldDeny',
                 displayName: 'DENY',
                 visible: true,
-                enableCellEdit: true,
                 cellTemplate:
                     '<div class="checkbox checkbox-primary">' +
                         '<input id="{{row.uid}}-deny" type="checkbox" ng-model="row.entity.shouldDeny" ng-disabled="row.entity.shouldApprove" ng-click="grid.appScope.toggleRowSelection(row, $event)">' +
