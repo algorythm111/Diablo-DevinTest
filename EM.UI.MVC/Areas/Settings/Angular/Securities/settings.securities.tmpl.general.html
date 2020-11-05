@@ -349,7 +349,7 @@
                     </div>
 
                 <!--Capitalization Analyics Parameters-->
-                <div ng-if="(ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible' || ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible') && ctrl.isCapTableAnalyticsCompany === true">
+                <div ng-if="!headerCtrl.tabVisibility.rights() && (ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible' || ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible') && ctrl.isCapTableAnalyticsCompany === true">
                     <div class="card-heading">Capitalization Analytics Parameters</div>
                     <div class="card-body"></div>
                     <div class="row">
