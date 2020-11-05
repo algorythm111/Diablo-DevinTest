@@ -84,10 +84,11 @@
                                         <div class="col-sm-4" ng-if="!ctrl.isVariable">
                                             <div class="form-group">
                                                 <label class="form-label" for="fixedRateOrAmount">{{ctrl.rateOrAmountLabel}}</label>
-                                                <input type="number" min="{{ctrl.minRateOrAmount}}" max="{{ctrl.maxRateOrAmount}}"
+                                                <input type="text" min="{{ctrl.minRateOrAmount}}" max="{{ctrl.maxRateOrAmount}}"
                                                        element-modifier="inputValModifier"
                                                        ng-model="ctrl.carveOut.rateOrAmount"
                                                        class="form-control input-sm" id="fixedRateOrAmount"
+                                                       format-numbers
                                                        required />
                                             </div>
                                         </div>
@@ -119,9 +120,9 @@
                                         <div class="col-sm-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="endValue">{{ctrl.detailsEndValueLabel}}</label>
-                                                <input class="form-control input-sm" type="number" id="endValue"
+                                                <input class="form-control input-sm" type="text" id="endValue"
                                                        min="{{ctrl.minDetailEndValue}}" max="{{ctrl.maxDetailValue}}"
-                                                       pattern="^[0-9,]+$"
+                                                       format-numbers
                                                        ng-model="ctrl.detail.endValue"
                                                        ng-disabled="ctrl.isDetailsFormDisabled"
                                                        element-modifier="inputValModifier" />
@@ -131,10 +132,11 @@
                                             <div class="form-group">
                                                 <label class="form-label" for="rangeRateOrAmount">{{ctrl.detailsRangeLabel}}</label>
                                                 <input class="form-control input-sm" id="rangeRateOrAmount"
-                                                       type="number" min="0" max="{{ctrl.maxDetailRange}}"
+                                                       type="text" min="0" max="{{ctrl.maxDetailRange}}"
                                                        element-modifier="inputValModifier"
                                                        ng-model="ctrl.detail.range"
                                                        ng-disabled="ctrl.isDetailsFormDisabled"
+                                                       format-numbers
                                                        required />
                                             </div>
                                         </div>

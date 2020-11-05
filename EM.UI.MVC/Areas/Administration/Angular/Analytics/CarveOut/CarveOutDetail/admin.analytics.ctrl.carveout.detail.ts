@@ -404,7 +404,7 @@
                     type: 'number',
                 },
                 {
-                    cellFilter: this.isRate ? 'percentage' : null,
+                    cellFilter: this.isRate ? 'percentage' : 'customCurrency',
                     displayName: this.detailsRangeLabel,
                     enableCellEdit: this.safeForReadOnly,
                     field: nameof<ICarveOutValueDetail>('range'),
