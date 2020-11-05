@@ -3,7 +3,7 @@
   class FormattedNumbersDirective implements ng.IDirective {
   
     scope: any = {
-      valuetype: '@',
+      valueType: '@',
       precision: '@'
     };
     require = 'ngModel';
@@ -31,23 +31,29 @@
 
     //#region Methods : Private
     private parse(formattedInput: string, attrs: ng.IAttributes, modelCtrl: ng.INgModelController) {
-      if (formattedInput && formattedInput.slice(-1) != '.') {
-        const stringInputNoCommas = formattedInput.toString().replace(/\s+/g, '').split(',').join('');
-        const numberParts = stringInputNoCommas.split('.');
+      if (formattedInput && formattedInput.slice(-1) !== '.') { 
+        const stringInputNoCommas = formattedInput
+          .toString()
+          .split('.')
+          .map(x => x.replace(/\D+/g, ''))
+          .map((x, i, a) => i + 1 === a.length && a.length > 1 ? `.${x}` : x)
+          .join('');
+        const decNumber = stringInputNoCommas && parseFloat(stringInputNoCommas);
+        const numberParts = stringInputNoCommas && stringInputNoCommas.split('.') || [];
         const valueBeforeDot = numberParts[0];
         const valueAfterDot = numberParts[1];
         const precision = valueAfterDot ? Math.min(valueAfterDot.length, attrs['precision']) : null;
-        let numberValue = Number(valueBeforeDot);
+        let numberValue = decNumber && Number(valueBeforeDot);
         let isValid = true;
         let validationKey = '';
-        if (isNaN(numberValue) || isNaN(parseFloat(stringInputNoCommas))) {
+        if (isNaN(numberValue) || isNaN(decNumber)) {
           isValid = false;
           validationKey = 'number';
         }
-        if (attrs['min'] && parseFloat(stringInputNoCommas) < parseFloat(attrs['min'])) {
+        if (attrs['min'] && decNumber < parseFloat(attrs['min'])) {
           isValid = false;
           validationKey = 'min';
-        } else if (attrs['max'] && parseFloat(stringInputNoCommas) > parseFloat(attrs['max'])) {
+        } else if (attrs['max'] && decNumber > parseFloat(attrs['max'])) {
           isValid = false;
           validationKey = 'max';
         }
@@ -55,7 +61,6 @@
         if (isValid) {
           let viewValue;
           if (valueAfterDot) {
-            // viewValue = ($filter('number')(numberValue)).toString() + '.' + valueAfterDot;
             viewValue = this.$filter('number')(`${numberValue}.${valueAfterDot}`, precision).toString();
           } else {
             viewValue = this.$filter('number')(numberValue);
@@ -87,13 +92,13 @@
         if (angular.isDefined(attrs['precision'])) {
           precision = Number(attrs['precision']);
         }
-        if (attrs['valuetype'] === 'price' && !precision) {
+        if (attrs['valueType'] === 'price' && !precision) {
           if (stringValue.split('.').length === 2 && Number(stringValue.split('.')[1]) !== 0) {
             viewValue = this.$filter('number')(numberValue);
           } else {
             viewValue = this.$filter('number')(numberValue, 2);
           }
-        } else if (attrs['valuetype'] === 'price' && precision) {
+        } else if (attrs['valueType'] === 'price' && precision) {
           const arr = stringValue.split('.');
           if (arr.length === 2) {
             if (arr[1].length < precision) {
@@ -103,38 +108,35 @@
           } else {
             viewValue = this.$filter('number')(numberValue, 2);
           }
-        } else if (attrs['valuetype'] === 'shares' && angular.isUndefined(attrs['precision'])) {
+        } else if (attrs['valueType'] === 'shares' && angular.isUndefined(attrs['precision'])) {
           decimal = this.$localStorage.userProfileLocal.sharePrecision;
           viewValue = this.$filter('number')(numberValue, decimal);
-        } else if (attrs['valuetype'] === 'shares' && angular.isDefined(attrs['precision'])) {
+        } else if (attrs['valueType'] === 'shares' && angular.isDefined(attrs['precision'])) {
           viewValue = this.$filter('number')(numberValue, precision);
-        } else if (attrs['valuetype'] === 'deus' && angular.isUndefined(attrs['precision'])) {
+        } else if (attrs['valueType'] === 'deus' && angular.isUndefined(attrs['precision'])) {
           decimal = this.$localStorage.userProfileLocal.deuPrecision;
           viewValue = this.$filter('number')(numberValue, decimal);
-        } else if (attrs['valuetype'] === 'deus' && angular.isDefined(attrs['precision'])) {
+        } else if (attrs['valueType'] === 'deus' && angular.isDefined(attrs['precision'])) {
           viewValue = this.$filter('number')(numberValue, precision);
         } else {
           viewValue = this.$filter('number')(numberValue);
         }
-        //// remove trailing zeroes
-        //const lengthOfMantissa = stringValue.split('.')[1].length;
-        //if (lengthOfMantissa > 2 && ('0'.repeat(lengthOfMantissa - 2) === stringValue.split('.').subStr(2, stringValue.split('.')))) { }
         return viewValue;
-      } else if (input === 0 && attrs['valuetype'] === 'deus') {
+      } else if (input === 0 && attrs['valueType'] === 'deus') {
         numberValue = 0;
         if (angular.isDefined(attrs['precision'])) {
           precision = Number(attrs['precision']);
         }
-        if (attrs['valuetype'] === 'deus' && angular.isUndefined(attrs['precision'])) {
+        if (attrs['valueType'] === 'deus' && angular.isUndefined(attrs['precision'])) {
           decimal = this.$localStorage.userProfileLocal.deuPrecision;
           viewValue = this.$filter('number')(numberValue, decimal);
-        } else if (attrs['valuetype'] === 'deus' && angular.isDefined(attrs['precision'])) {
+        } else if (attrs['valueType'] === 'deus' && angular.isDefined(attrs['precision'])) {
           viewValue = this.$filter('number')(numberValue, precision);
         } else {
           viewValue = input;
         }
         return viewValue;
-      } else if (input === 0 && attrs['valuetype'] === 'shares') {
+      } else if (input === 0 && attrs['valueType'] === 'shares') {
         numberValue = 0;
         if (angular.isDefined(attrs['precision'])) {
           precision = Number(attrs['precision']);
