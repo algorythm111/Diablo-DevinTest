@@ -66,15 +66,7 @@
                         data: null
                     },
                     spinner: true,
-                    newLookupCategoryValue: {
-                        category: null,
-                        description: null,
-                        id: settings.utilities.lookups.services.LookupCategories.GrantPackageCode,
-                        lookupValueId: null,
-                        parentLookupValue: null,
-                        parentLookupValueId: null,
-                        value: null
-                    },
+                    newLookupCategoryValue: this.newLookupCategoryValueDto(),
                     isNewGrantPackageCode: false,
                     lookupDetailForm: null
                 };
@@ -94,10 +86,10 @@
             }
 
             private addSelectedGrantPacakgeCodes() {
+                this.uiAlertsService.clearAlerts();
                 if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement || this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
                     this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
-                            this.uiAlertsService.clearAlerts();
                             if (result.data.length === 0) {
                                 this.$uibModalInstance.close(this.vm.selectedRows);
                             } else {
@@ -142,9 +134,7 @@
                                     }
                                 }).finally(() => this.vm.spinner = false);
                             this.vm.isNewGrantPackageCode = false;
-                            this.vm.newLookupCategoryValue.value = null;
-                            this.vm.newLookupCategoryValue.description = null;
-                            this.vm.lookupDetailForm.$setPristine();
+                            this.vm.newLookupCategoryValue = this.newLookupCategoryValueDto();
                         }).catch((invalid: {data: ISaveResult }) => { // invalid here represents the response from server
                             this.uiAlertsService.clearAlerts();
                             if (!invalid || !invalid.data || !invalid.data.errors || invalid.data.errors.length <= 0) {
@@ -173,7 +163,19 @@
 
             private onIsNewGrantPackageCodeChange() {
                 this.uiAlertsService.clearAlerts();
-            }            
+            }
+
+            private newLookupCategoryValueDto(): settings.utilities.lookups.services.ILookupCategoryValueDto {
+                return {
+                    category: null,
+                    description: null,
+                    id: settings.utilities.lookups.services.LookupCategories.GrantPackageCode,
+                    lookupValueId: null,
+                    parentLookupValue: null,
+                    parentLookupValueId: null,
+                    value: null
+                }
+            }
         }
     })();
 }
