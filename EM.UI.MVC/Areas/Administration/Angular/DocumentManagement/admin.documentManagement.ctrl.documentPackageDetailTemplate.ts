@@ -546,10 +546,18 @@
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
                         this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
-                            .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                    this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                    this.vm.hasDocumentAttachments = true,
-                                    this.vm.attachmentType = recipients.AttachmentType.SecurityIssues));
+                            .then(p => (
+                                p.data.forEach(row => {
+                                    if (row.securityIssue.issueType === "Purchase") {
+                                        row.securityIssue.certificateNumber = "Treasury";
+                                    } else if (row.securityIssue.security.certificatePrefix) {
+                                        row.securityIssue.certificateNumber = row.securityIssue.security.certificatePrefix + (angular.isDefined(row.securityIssue.certificateNumber) ? row.securityIssue.certificateNumber : "");
+                                    }
+                                }),
+                                this.vm.newPlaceHolderSigner.links = p.data,               
+                                this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links,
+                                this.vm.hasDocumentAttachments = true,
+                                this.vm.attachmentType = recipients.AttachmentType.SecurityIssues));
                     }
                 }
 
@@ -558,7 +566,6 @@
                 }
 
                 this.vm.loading = false;
-                console.log(this.vm.package);
             }
 
             private deleteDocument(file) {
