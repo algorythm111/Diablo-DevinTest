@@ -9,8 +9,8 @@
         volatilityRate;
         selectedwaterfallAnalysis = {
             exitDate: null,
-            enterpriceValueFrom: null,
-            enterpriceValueTo: null,
+            enterpriseValueFrom: null,
+            enterpriseValueTo: null,
             showGrossProceeds: true,
             securities: null,
             participants: null,
@@ -101,16 +101,16 @@
         outcomeScenarioChanged() {
             if (this.selectedwaterfallAnalysis.outcomeScenarios) {
                 this.selectedwaterfallAnalysis.exitDate = null;
-                this.selectedwaterfallAnalysis.enterpriceValueFrom = null;
-                this.selectedwaterfallAnalysis.enterpriceValueTo = null;
+                this.selectedwaterfallAnalysis.enterpriseValueFrom = null;
+                this.selectedwaterfallAnalysis.enterpriseValueTo = null;
             }
         }
 
         cancelClick() {
             this.selectedwaterfallAnalysis = {
                 exitDate: null,
-                enterpriceValueFrom: null,
-                enterpriceValueTo: null,
+                enterpriseValueFrom: null,
+                enterpriseValueTo: null,
                 showGrossProceeds: true,
                 securities: null,
                 participants: null,
