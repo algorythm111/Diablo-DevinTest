@@ -10,5 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Translators
     public interface ITransactionEnumTranslator
     {
         TransactionType TranslateTransactionType(string code, bool useOracleCode = false);
+        string TranslateTransactionType(TransactionType code, bool useOracleCode = false, string oracleTable = "");
     }
 }
