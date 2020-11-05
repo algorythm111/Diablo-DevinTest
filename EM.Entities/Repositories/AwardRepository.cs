@@ -6186,6 +6186,7 @@ namespace EM.Entities.Repositories
                 award.PlanName = entity.PlanName;
                 award.VestingScheduleId = entity.VestingScheduleId.ToInt();
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
+                award.VestingTemplateName = GetVestingTemplateDetail(companyId, entity.VestingTemplateId.ToInt()).ScheduleName;
                 award.AwardComment = entity.AwardComment;
                 if (!string.IsNullOrEmpty(entity.EmployeeAwardAccountingMethod))
                 {
