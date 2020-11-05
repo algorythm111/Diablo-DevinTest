@@ -3033,7 +3033,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.bool.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\navigation.module.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\simplelistpage.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\simplelistpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\stringtonumber.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.js" />
