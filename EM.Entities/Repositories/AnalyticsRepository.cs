@@ -410,7 +410,7 @@ namespace EM.Entities.Repositories
             var validateResult = ValidateCarveOutAllocations(allocations, companyId);
             if (!validateResult.IsValid)
             {
-                return new SaveResult() { Errors = validateResult.Errors.Select(x => $"\"{x.PropertyName}\": {x.ErrorMessage}").ToList() };
+                return new SaveResult() { Errors = validateResult.Errors.Select(x => x.ErrorMessage).ToList() };
             }
 
             var carveOutId = allocations.FirstOrDefault().CarveOutId;
@@ -454,7 +454,7 @@ namespace EM.Entities.Repositories
         public ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
         {
             var validateResult = _carveOutAllocationsValidator.Validate(allocations);
-            decimal maxPercentAllocated = 0;
+            decimal maxPercentAllocated;
             var totalAllocationValid = ValidateCarveOutTotalAllocated(allocations, companyId, out maxPercentAllocated);
             if (!totalAllocationValid)
             {
@@ -567,7 +567,8 @@ namespace EM.Entities.Repositories
         
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
-            var carveOutId = allocationList.FirstOrDefault().CarveOutId;
+            var carveOut = allocationList.FirstOrDefault();
+            var carveOutId = carveOut?.CarveOutId;
 
             var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
                 .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
