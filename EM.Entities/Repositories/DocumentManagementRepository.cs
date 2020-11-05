@@ -18,6 +18,9 @@ using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
+using EM.DTO.Common;
+using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -845,6 +848,110 @@ namespace EM.Entities.Repositories
             return this.Materialize(query, page, pageSize);
         }
 
+        public (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
+        {
+            var pageSkip = (page - 1) * pageSize;
+
+            string nameFilter = filter.TryGetValue(nameof(PackageDTO.Name).FormatCamelCase(), out List<string> names) ? names.FirstOrDefault() : null;
+            nameFilter = string.IsNullOrWhiteSpace(nameFilter) ? null : nameFilter.Trim().ToUpper();
+
+            List<RecipientDynamicType> recipientDynamicTypes = filter.TryGetValue(nameof(PackageDTO.LinkedType).FormatCamelCase(), out List<string> linkTypeStrings) ?
+                linkTypeStrings.Select(lts => (RecipientDynamicType)Enum.Parse(typeof(RecipientDynamicType), lts)).ToList() :
+                new List<RecipientDynamicType>();
+
+            var filteredQuery = this.context.DOCUMENT_PACKAGES
+                .AsExpandable()
+                .Where(p => p.COMPANYID == companyId && p.ISDELETED != "Y")
+                .Where(p => !(p is DocumentPackageStandAlone))
+                .Where(p => nameFilter == null || p.NAME.ToUpper().Contains(nameFilter))
+                .Where(p => recipientDynamicTypes.Count == 0 || recipientDynamicTypes.Contains(p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType))
+                .OrderBy(p => p.DOCUMENTPACKAGEID);
+
+
+            Expression<Func<DocumentPackageExtended, PackageStatus?>> extendedStatusSelector = p =>
+                p.EFFECTIVEDATE == null ? PackageStatus.PendingRelease :
+                p.EFFECTIVEDATE > DateTimeOffset.Now ? PackageStatus.PendingRelease :
+                p.EFFECTIVEDATE <= DateTimeOffset.Now ? PackageStatus.Released :
+                (PackageStatus?)null;
+            Expression<Func<DOCUMENT_PACKAGE, PackageStatus?>> generalStatusSelector = p =>
+                p.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided) ? PackageStatus.Released :
+                PackageStatus.PendingRelease;
+
+            var query = filteredQuery
+                .Skip(() => pageSkip)
+                .Take(() => pageSize)
+                .Select(p => new
+                {
+                    CompanyId = p.COMPANYID,
+                    Description = p.DESCRIPTION,
+                    EffectiveDate = (p is DocumentPackageExtended) ? (p as DocumentPackageExtended).EFFECTIVEDATE :
+                        null,
+                    Id = p.DOCUMENTPACKAGEID,
+                    LastModDateTime = p.LASTMODDATETIME,
+                    LastModUserId = p.LASTMODUSERID != null ? (int)p.LASTMODUSERID : -1,
+                    LinkedType = p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType,
+                    Name = p.NAME,
+                    PackageType = _packageTypeSelector.Invoke(p),
+                    PublicToParticipantPortal = (p is DocumentPackageDistribution) ? (p as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y" : (bool?)null,
+                    Status = p is DocumentPackageDistribution ? extendedStatusSelector.Invoke(p as DocumentPackageDistribution).Value :
+                        p is DocumentPackageStandAlone ? extendedStatusSelector.Invoke(p as DocumentPackageStandAlone).Value :
+                        generalStatusSelector.Invoke(p).Value,
+                    TotalCompleted = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                    TotalEnvelopeCount = p.DOCUMENT_ENVELOPES.Count(),
+                    TotalErrors = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                    TotalReleased = p.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                });
+
+            var mat = query.ToList()
+                .Select(p => new PackageDTO()
+                {
+                    CompanyId = p.CompanyId,
+                    Description = p.Description,
+                    EffectiveDate = p.EffectiveDate,
+                    Id = p.Id,
+                    LastModDateTime = p.LastModDateTime,
+                    LastModUserId = p.LastModUserId,
+                    LinkedType = p.LinkedType.ToString(),
+                    Name = p.Name,
+                    PackageType = p.PackageType.ToString(),
+                    PublicToParticipantPortal = p.PublicToParticipantPortal,
+                    Status = p.Status.ToString(),
+                    TotalCompleted = p.TotalCompleted,
+                    TotalEnvelopeCount = p.TotalEnvelopeCount,
+                    TotalErrors = p.TotalErrors,
+                    TotalReleased = p.TotalReleased
+                })
+                .ToList();
+
+            return (mat, filteredQuery.Count());
+        }
+
+        private Expression<Func<DOCUMENT_PACKAGE, PackageType?>> _packageTypeSelector = p =>
+           p is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
+           p is DocumentPackageDistribution ? PackageType.Distribution :
+           p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
+           p is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
+           p is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
+           p is DocumentPackageSignature ? PackageType.Signature :
+           p is DocumentPackageStandAlone ? PackageType.StandAlone :
+           (PackageType?)null;
+
+        private Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType?>> _recipientLinkTypeSelector = r =>
+            r is DocumentPackageRecipientLinkCompanyContact ? RecipientLinkType.CompanyContact :
+            r is DocumentPackageRecipientLinkDistributionGroup ? RecipientLinkType.DistributionGroup :
+            r is DocumentPackageRecipientLinkEquityHolder ? RecipientLinkType.EquityHolder :
+            r is DocumentPackageRecipientLinkExercise ? RecipientLinkType.Exercise :
+            r is DocumentPackageRecipientLinkGrantPackageCode ? RecipientLinkType.GrantPackageCode :
+            r is DocumentPackageRecipientLinkPIURepurchase ? RecipientLinkType.PIURepurchase :
+            r is DocumentPackageRecipientLinkPlan ? RecipientLinkType.Plan :
+            r is DocumentPackageRecipientLinkRsAward ? RecipientLinkType.RsAward :
+            r is DocumentPackageRecipientLinkRsEvent ? RecipientLinkType.RsEvent :
+            r is DocumentPackageRecipientLinkSecurity ? RecipientLinkType.Security :
+            r is DocumentPackageRecipientLinkSecurityIssue ? RecipientLinkType.SecurityIssue :
+            r is DocumentPackageRecipientLinkSeedCapitalIssue ? RecipientLinkType.SeedCapitalIssue :
+            r is DocumentPackageRecipientLinkStockOption ? RecipientLinkType.StockOption :
+            (RecipientLinkType?)null;
+
         public void DeletePackage(decimal id, decimal companyId)
         {
             DOCUMENT_PACKAGE package = context.DOCUMENT_PACKAGES.FirstOrDefault(p => p.DOCUMENTPACKAGEID == id && p.COMPANYID == companyId);
@@ -1229,6 +1336,402 @@ namespace EM.Entities.Repositories
             var query = filterAndSort(envelopeDocument.AsExpandable().Concat(packageDocuments).AsExpandable()).Select(selector);
 
             return this.Materialize(query, page, pageSize);
+        }
+
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf(int companyId,
+          Dictionary<string, List<string>> filters,
+          SortDTO sortDTO,
+          int page,
+          int pageSize)
+        {
+            var companyPackages = this.context.DOCUMENT_PACKAGES
+                .Where(p => p.COMPANYID == companyId);
+
+            var filteredEnvelopeDocumentQuery = companyPackages
+                .SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS))
+                .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
+                    d => d.DOCUMENTENVELOPEID,
+                    erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
+                    (d, erl) => new { document = d, envelopeRecipientLink = erl })
+                .LeftJoin(this.context.EMS_EQUITYHOLDERS,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.EquityHolder, EntityId = e.EQUITYHOLDERID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, EquityHolder = e })
+                .LeftJoin(this.context.COMPANY_CONTACT,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.CompanyContact, EntityId = e.ID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, EquityHolder = x.EquityHolder, CompanyContact = e })
+                .LeftJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.Exercise, EntityId = e.EXERCISEID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, Exercise = e })
+                .LeftJoin(this.context.EMS_RS_AWARDS,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.RsAward, EntityId = e.RSAWARDID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, x.Exercise, RsAward = e })
+                .LeftJoin(this.context.BS__EMS_OPTION_GRANTS,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.StockOption, EntityId = e.GRANTID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, x.Exercise, x.RsAward, StockOption = e })
+                .LeftJoin(this.context.EMS_RS_TAXABLE_EVENTS,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.RsEvent, EntityId = e.RSTAXABLEEVENTID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, x.Exercise, x.RsAward, x.StockOption, RsEventLink = e })
+                .LeftJoin(this.context.EMS_STOCK_REPURCHASES,
+                    x => new { LinkType = x.envelopeRecipientLink.RecipientLinkType, EntityId = x.envelopeRecipientLink.ENTITYLINKID },
+                    e => new { LinkType = RecipientLinkType.PIURepurchase, EntityId = e.ID },
+                    (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, x.Exercise, x.RsAward, x.StockOption, x.RsEventLink, PiuRepurchase = e })
+                    ;
+
+            var packageRecipients = companyPackages
+                .OfType<DocumentPackageStandAlone>()
+                .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>());
+
+            var filteredStandAloneDocumentQuery = packageRecipients
+                .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                    .OfType<DocumentPackageRecipientLinkCompanyContact>()
+                    .Select(prl => new
+                    {
+                        packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                        CompanyContact = prl.COMPANY_CONTACT,
+                        EquityHolder = (EMS_EQUITYHOLDER)null,
+                        Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                        RsAward = (EMS_RS_AWARD)null,
+                        StockOption = (BS__EMS_OPTION_GRANT)null,
+                        RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                        PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                    })
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkDistributionGroup>()
+                        .Join(this.context.COMPANY_CONTACT_DISTGROUP,
+                            prl => prl.DISTRIBUTIONGROUPLOOKUPID,
+                            dg => dg.DISTGROUPLOOKUPVALUEID,
+                            (prl, dg) => new
+                            {
+                                packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                CompanyContact = dg.CompanyContact,
+                                EquityHolder = (EMS_EQUITYHOLDER)null,
+                                Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                RsAward = (EMS_RS_AWARD)null,
+                                StockOption = (BS__EMS_OPTION_GRANT)null,
+                                RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                            })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkEquityHolder>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)prl.EMS_EQUITYHOLDER,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                            RsAward = (EMS_RS_AWARD)null,
+                            StockOption = (BS__EMS_OPTION_GRANT)null,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                        })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkExercise>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)null,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)prl.BS__EMS_STOCK_OPTION_EXERCISE,
+                            RsAward = (EMS_RS_AWARD)null,
+                            StockOption = (BS__EMS_OPTION_GRANT)null,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                        })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                        .Join(this.context.BS__EMS_OPTION_GRANTS,
+                            prl => prl.GRANTPACKAGECODEID,
+                            so => so.GRANTPACKAGECODEID,
+                            (prl, so) => new
+                            {
+                                packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                CompanyContact = (COMPANY_CONTACT)null,
+                                EquityHolder = (EMS_EQUITYHOLDER)null,
+                                Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                RsAward = (EMS_RS_AWARD)null,
+                                StockOption = (BS__EMS_OPTION_GRANT)so,
+                                RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                            })
+                        .Concat(pr.DOCUMENT_PKG_RCPT_LINKS
+                            .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                            .Join(this.context.EMS_RS_AWARDS,
+                                prl => prl.GRANTPACKAGECODEID,
+                                rs => rs.GRANTPACKAGECODEID,
+                                (prl, rs) => new
+                                {
+                                    packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                    CompanyContact = (COMPANY_CONTACT)null,
+                                    EquityHolder = (EMS_EQUITYHOLDER)null,
+                                    Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                    RsAward = (EMS_RS_AWARD)rs,
+                                    StockOption = (BS__EMS_OPTION_GRANT)null,
+                                    RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                    PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                                })
+                        )
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkPlan>()
+                        .SelectMany(prl => prl.BS__EMS_STOCK_OPTION_PLAN
+                            .BS__EMS_OPTION_GRANT
+                            .Select(so => new
+                            {
+                                packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                CompanyContact = (COMPANY_CONTACT)null,
+                                EquityHolder = (EMS_EQUITYHOLDER)null,
+                                Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                RsAward = (EMS_RS_AWARD)null,
+                                StockOption = (BS__EMS_OPTION_GRANT)so,
+                                RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                            })
+                            .Concat(prl.BS__EMS_STOCK_OPTION_PLAN
+                                .EMS_RS_AWARD
+                                .Select(rs => new
+                                {
+                                    packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                    CompanyContact = (COMPANY_CONTACT)null,
+                                    EquityHolder = (EMS_EQUITYHOLDER)null,
+                                    Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                    RsAward = (EMS_RS_AWARD)rs,
+                                    StockOption = (BS__EMS_OPTION_GRANT)null,
+                                    RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                    PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                                })
+                            )
+                        )
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkRsAward>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)null,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                            RsAward = (EMS_RS_AWARD)prl.EMS_RS_AWARD,
+                            StockOption = (BS__EMS_OPTION_GRANT)null,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                        })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkSecurity>()
+                        .SelectMany(prl => prl.BS__EMS_SECURITIES
+                            .BS__EMS_STOCK_OPTION_PLAN
+                            .SelectMany(p => p.BS__EMS_OPTION_GRANT
+                                .Select(so => new
+                                {
+                                    packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                    CompanyContact = (COMPANY_CONTACT)null,
+                                    EquityHolder = (EMS_EQUITYHOLDER)null,
+                                    Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                    RsAward = (EMS_RS_AWARD)null,
+                                    StockOption = (BS__EMS_OPTION_GRANT)so,
+                                    RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                    PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                                })
+                                .Concat(p
+                                    .EMS_RS_AWARD
+                                    .Select(rs => new
+                                    {
+                                        packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                                        CompanyContact = (COMPANY_CONTACT)null,
+                                        EquityHolder = (EMS_EQUITYHOLDER)null,
+                                        Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                                        RsAward = (EMS_RS_AWARD)rs,
+                                        StockOption = (BS__EMS_OPTION_GRANT)null,
+                                        RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                                        PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                                    })
+                                )
+                            )
+                        )
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkStockOption>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)null,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                            RsAward = (EMS_RS_AWARD)null,
+                            StockOption = (BS__EMS_OPTION_GRANT)prl.BS__EMS_OPTION_GRANT,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                        })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkRsEvent>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)null,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                            RsAward = (EMS_RS_AWARD)null,
+                            StockOption = (BS__EMS_OPTION_GRANT)null,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)prl.EMS_RS_TAXABLE_EVENT,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)null,
+                        })
+                    )
+                )
+                .Concat(packageRecipients
+                    .SelectMany(pr => pr.DOCUMENT_PKG_RCPT_LINKS
+                        .OfType<DocumentPackageRecipientLinkPIURepurchase>()
+                        .Select(prl => new
+                        {
+                            packageRecipientLink = (DOCUMENT_PKG_RCPT_LINK)prl,
+                            CompanyContact = (COMPANY_CONTACT)null,
+                            EquityHolder = (EMS_EQUITYHOLDER)null,
+                            Exercise = (BS__EMS_STOCK_OPTION_EXERCISE)null,
+                            RsAward = (EMS_RS_AWARD)null,
+                            StockOption = (BS__EMS_OPTION_GRANT)null,
+                            RsEvent = (EMS_RS_TAXABLE_EVENT)null,
+                            PiuRepurchase = (EMS_STOCK_REPURCHASE)prl.EMS_STOCK_REPURCHASE,
+                        })
+                    )
+                );
+
+            var envelopeDocumentQuery = filteredEnvelopeDocumentQuery.Select(x => new
+            {
+                AttachedIdentifier = x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.CompanyContact ?
+                        x.CompanyContact.EquityHolder != null ? x.CompanyContact.EquityHolder.EQUITYHOLDERCODE :
+                        x.CompanyContact.ContactInfo != null ? OracleFunctions.F_CONCAT(x.CompanyContact.ContactInfo.LASTNAME, OracleFunctions.F_CONCAT(", ", x.CompanyContact.ContactInfo.FIRSTNAME)) :
+                        null :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.EquityHolder ? x.EquityHolder.EQUITYHOLDERCODE :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.Exercise ? OracleFunctions.F_TO_CHAR((int)x.Exercise.EXERCISESEQUENCENO, null) :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)x.PiuRepurchase.ID, null) :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.RsAward ? x.RsAward.AWARDNUMBER :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.RsEvent ? null :// OracleFunctions.F_TO_CHAR((int)x.RsEventLink.RSTAXABLEEVENTID, null) :
+                    x.envelopeRecipientLink.RecipientLinkType == RecipientLinkType.StockOption ? x.StockOption.GRANTNUMBER :
+                    null,
+                Category = x.document.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                DocumentCode = OracleFunctions.F_CONCAT(x.document.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                    OracleFunctions.F_TO_CHAR((int)x.document.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER, "00000000")),
+                DocumentFriendlyName = x.document.EMS_PARTICIPANT_DOCUMENT_Signed.DOCTITLE,
+                EnvelopeCode = OracleFunctions.F_CONCAT("ENV-", OracleFunctions.F_TO_CHAR((int)x.document.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, null)),
+                EnvelopeId = (int?)x.document.DOCUMENTENVELOPEID,
+                EnvelopeStatus = x.document.DOCUMENT_ENVELOPE.EnvelopeStatus,
+                EnvelopeStatusDate = x.document.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(e => (DateTimeOffset?)e.TIMESTAMP),
+                Id = (int)x.document.SIGNEDDOCID,
+                PackageId = (int)x.document.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
+                PackageName = x.document.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
+                Package = x.document.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
+                RecipientLinkType = x.envelopeRecipientLink.RecipientLinkType,
+            });
+
+            var standAloneDocumentQuery = filteredStandAloneDocumentQuery.SelectMany(x => x.packageRecipientLink
+                .DocumentPackageRecipentDynamic
+                .DOCUMENT_PACKAGE
+                .DOCUMENT_PACKAGE_DOCUMENTS
+                .Select(d => new
+                {
+                    AttachedIdentifier = x.CompanyContact != null ?
+                        x.CompanyContact.EquityHolder != null ? x.CompanyContact.EquityHolder.EQUITYHOLDERCODE :
+                        x.CompanyContact.ContactInfo != null ? OracleFunctions.F_CONCAT(x.CompanyContact.ContactInfo.LASTNAME, OracleFunctions.F_CONCAT(", ", x.CompanyContact.ContactInfo.FIRSTNAME)) :
+                        null :
+                        x.EquityHolder != null ? x.EquityHolder.EQUITYHOLDERCODE :
+                        x.Exercise != null ? OracleFunctions.F_TO_CHAR((int)x.Exercise.EXERCISESEQUENCENO, null) :
+                        x.RsAward != null ? x.RsAward.AWARDNUMBER :
+                        x.StockOption != null ? x.StockOption.GRANTNUMBER :
+                        x.RsEvent != null ? null :
+                        x.PiuRepurchase != null ? OracleFunctions.F_TO_CHAR((int)x.PiuRepurchase.ID, null) :
+                        null,
+                    Category = d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                    DocumentCode = OracleFunctions.F_CONCAT(d.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX,
+                        OracleFunctions.F_TO_CHAR((int)d.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "00000000")),
+                    DocumentFriendlyName = d.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
+                    EnvelopeCode = (string)null,
+                    EnvelopeId = (int?)null,
+                    EnvelopeStatus = EnvelopeStatus.Uploaded,
+                    EnvelopeStatusDate = (d.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE,
+                    Id = (int)d.DOCID,
+                    PackageId = (int)d.DOCUMENTPACKAGEID,
+                    Package = d.DOCUMENT_PACKAGE,
+                    RecipientLink = x.packageRecipientLink,
+                })
+            );
+
+            int pageSkip = (page - 1) * pageSize;
+            var mat = envelopeDocumentQuery.OrderBy(d => d.Id)
+                .ThenBy(d => d.AttachedIdentifier)
+                .Skip(() => pageSkip)
+                .Take(() => pageSize)
+                .ToList()
+                .Select(x => new EnvelopeDocumentLibraryDTO()
+                {
+                    AttachedIdentifier = x.AttachedIdentifier,
+                    Category = x.Category,
+                    DocumentCode = x.DocumentCode,
+                    DocumentFriendlyName = x.DocumentFriendlyName,
+                    EnvelopeCode = x.EnvelopeCode,
+                    EnvelopeId = x.EnvelopeId,
+                    EnvelopeStatus = x.EnvelopeStatus.ToString(),
+                    EnvelopeStatusDate = x.EnvelopeStatusDate,
+                    Id = x.Id,
+                    PackageId = x.PackageId,
+                    PackageName = x.Package.NAME,
+                    PackageType = x.Package.PackageType.ToString(),
+                    RecipientLinkType = x.RecipientLinkType.ToString(),
+                })
+                .Concat(standAloneDocumentQuery.OrderBy(d => d.Id)
+                    .ThenBy(d => d.AttachedIdentifier)
+                    .Skip(() => pageSkip)
+                    .Take(() => pageSize)
+                    .ToList()
+                    .Select(x => new EnvelopeDocumentLibraryDTO()
+                    {
+                        AttachedIdentifier = x.AttachedIdentifier,
+                        Category = x.Category,
+                        DocumentCode = x.DocumentCode,
+                        DocumentFriendlyName = x.DocumentFriendlyName,
+                        EnvelopeCode = x.EnvelopeCode,
+                        EnvelopeId = x.EnvelopeId,
+                        EnvelopeStatus = x.EnvelopeStatus.ToString(),
+                        EnvelopeStatusDate = x.EnvelopeStatusDate,
+                        Id = x.Id,
+                        PackageId = x.PackageId,
+                        PackageName = x.Package.NAME,
+                        PackageType = x.Package.PackageType.ToString(),
+                        RecipientLinkType = x.RecipientLink.RecipientLinkType.ToString(),
+                    })
+                )
+                .OrderBy(d => d.Id)
+                .ThenBy(d => d.AttachedIdentifier)
+                .Take(pageSize)
+                .ToList();
+
+            return (filteredEnvelopeDocumentQuery.Count() + filteredStandAloneDocumentQuery.Count(), mat);
         }
 
         private Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()

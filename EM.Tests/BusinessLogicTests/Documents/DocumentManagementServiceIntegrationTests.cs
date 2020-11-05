@@ -12,11 +12,13 @@ using FluentAssertions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -28,6 +30,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int equityHolderId2 = 4383035;
         const int equityHolderCompanyContactId = 2;
         const int contactInfoCompanyContactId = 1;
+        private readonly ITestOutputHelper _testOutputHelper;
+
+        public DocumentManagementServiceIntegrationTests(ITestOutputHelper testOutputHelper)
+        {
+            _testOutputHelper = testOutputHelper;
+        }
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
@@ -601,7 +609,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             this.DocumentManagementService.ProcessEnvelopeRecipientStatus(153323, 1000043, RecipientStatus.Viewed, 4102891, 2);
         }
-        
+
         [Fact(Skip = "Dev Test")]
         //[Fact]
         [Trait("TestCategory", "IntegrationTest")]
@@ -609,6 +617,60 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             var transactions = this.DocumentManagementService.GetPackageLinkedTransactions(1158132, 1000275);
         }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackagePerfTest1()
+        {
+            //var filter = new Dictionary<string, List<string>>()
+            //{
+            //    //{"name", new List<string>(){"e"} }
+            //    {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString(), RecipientDynamicType.LinkedPlans.ToString() } }
+            //};
+            this.DocumentManagementService.GetPackages(153323, 100, 1, new Dictionary<string, List<string>>(), new SortDTO());
+
+            Stopwatch stopwatch = new Stopwatch();
+            stopwatch.Start();
+            this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            for (int i = 0; i < 20; i++)
+            {
+                this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            }
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            for (int i = 0; i < 20; i++)
+            {
+                this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            }
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackagePerfVerify()
+        {
+            var filter = new Dictionary<string, List<string>>()
+            {
+                //{"name", new List<string>(){"e"} }
+                {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString(), RecipientDynamicType.LinkedPlans.ToString() } }
+            };
+
+            var res = this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            var resPerf = this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+
+            res.Should().BeEquivalentTo(resPerf, c => c.IncludingNestedObjects().WithStrictOrdering());
+        }
+
+
         private List<PackageDTO> GetPackageDTOs()
         {
             return JsonConvert.DeserializeObject<List<PackageDTO>>(File.ReadAllText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "getPackages.json")));

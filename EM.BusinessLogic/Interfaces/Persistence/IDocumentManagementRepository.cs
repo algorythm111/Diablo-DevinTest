@@ -10,6 +10,9 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Common;
+using EM.DTO.Documents;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -200,5 +203,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageCodeLinksExists(int companyId, int packageId);
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
+        (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
     }
 }

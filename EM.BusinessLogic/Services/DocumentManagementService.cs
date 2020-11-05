@@ -689,6 +689,11 @@ namespace EM.BusinessLogic.Services
             return (packages, totalData);
         }
 
+        public (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
+        {
+            return _documentManagementRepository.GetPackagesPerf(companyId, pageSize, page, filter, sortDto);
+        }
+
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
@@ -1784,7 +1789,7 @@ namespace EM.BusinessLogic.Services
                 PlanName = l.PlanName,
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
-                PlanSequenceNumber   = l.PlanSequenceNumber,
+                PlanSequenceNumber = l.PlanSequenceNumber,
             })
                 .ToList();
 
@@ -2104,7 +2109,7 @@ namespace EM.BusinessLogic.Services
                 IsValid = true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 PackageId = arq.PackageRecipient.PackageId,
             };
-            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId )
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId)
                   .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
 
             List<ReleaseLinkedTransactionRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter, 1, int.MaxValue).envelopes :
@@ -3071,13 +3076,14 @@ namespace EM.BusinessLogic.Services
                 stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
                 stringConcat.Invoke(d.CompanyContact.EquityHolderQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.EquityHolderQuery.FirstName))) :
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.EquityHolder ? d.EquityHolder.EquityHolderCode :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.Id, null) :
+              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.ExerciseSequenceNo, null) :
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
+
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.CompanyContact ? (d.CompanyContact.EquityHolderQuery == null ?
                 stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
                 stringConcat.Invoke(d.CompanyContact.EquityHolderQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.EquityHolderQuery.FirstName))) :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.Id, null) :
+              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.ExerciseSequenceNo, null) :
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.EquityHolder ? d.EquityHolder.EquityHolderCode :
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
@@ -3139,7 +3145,7 @@ namespace EM.BusinessLogic.Services
 
                 if (sortDTO == null)
                 {
-                    query = query.OrderBy(idSelector);
+                    query = query.OrderBy(idSelector).ThenBy(attachedIdentifierSelector);
                 }
                 else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase() ||
                     sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType).FormatCamelCase())
@@ -3256,6 +3262,15 @@ namespace EM.BusinessLogic.Services
                     yield return d => types.Contains(linkTypeSelector.Invoke(d));
                 }
             }
+        }
+
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf(int companyId,
+          Dictionary<string, List<string>> filters,
+          SortDTO sortDTO,
+          int page,
+          int pageSize)
+        {
+            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf(companyId, filters, sortDTO, page, pageSize);
         }
 
         private async Task<ISaveResult> ReleaseEnvelope<T1, T2>(int companyId, int userId, int roleId, int packageId,
