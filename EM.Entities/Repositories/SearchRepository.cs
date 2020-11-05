@@ -207,7 +207,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(filterPredicate);
             predicate = predicate.And(x => cmpRolePredicate.Contains(x.REPORTCODE));
             predicate = predicate.And(x => x.ISDELETED == "N");
-
+            predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
 
             //Check and block Financial Reports, if necessary
             var companyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
