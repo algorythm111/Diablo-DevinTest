@@ -189,7 +189,11 @@
         }
 
         private clearDetail(): void {
-            this.detail = <ICarveOutValueDetail>{};
+            this.detail = {
+                endValue: null,
+                startValue: null,
+                range: null,
+            };
         }
 
         private initNextDetail(): number {
