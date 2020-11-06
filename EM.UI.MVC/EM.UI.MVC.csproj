@@ -1944,7 +1944,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
