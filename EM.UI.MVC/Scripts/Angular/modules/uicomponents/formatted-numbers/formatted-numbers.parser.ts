@@ -46,7 +46,7 @@ namespace uic {
     }
 
     parse(): types.IFormattedNumbersParserResult {
-      if (this.formattedInput && this.formattedInput.slice(-1) !== '.' && this.formattedInput[0] !== '-') {
+      if (this.formattedInput && this.formattedInput.slice(-1) !== '.' && this.formattedInput !== '-') {
 
         const valueBeforeDot = this.numberParts[0];
         const valueAfterDot = this.numberParts[1];
