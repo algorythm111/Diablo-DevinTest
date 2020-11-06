@@ -218,7 +218,7 @@
 
             var exportIndex1 = _.findLastIndex(vm.actionList, { displayName: "EXPORT SELECTED" });
             if (exportIndex1 > -1) {
-                vm.actionList.splice(exportIndex1, 1);
+                  vm.actionList.splice(exportIndex1, 1);
             }
         });
     }

@@ -16,6 +16,9 @@ namespace EM.Entities.Analytics.Configurations
                 .HasMaxLength(55)
                 .IsRequired();
 
+            Property(x => x.ADJUSTMENTAMOUNT)
+                .HasPrecision(25, 12);
+
             HasRequired(x => x.OUTCOME_SCENARIO)
                .WithMany(x => x.SCENARIO_ADJUSTMENTS)
                .HasForeignKey(x => x.SCENARIOID);

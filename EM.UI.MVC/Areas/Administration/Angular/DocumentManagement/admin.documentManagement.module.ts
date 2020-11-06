@@ -21,6 +21,7 @@
             "admin.part.services",
             "admin.documentManagement.documentEnvelopes",
             "treasure-overlay-spinner",
+            "admin.transactions.services"
         ]);
 
     angular.element(document).ready(function () {

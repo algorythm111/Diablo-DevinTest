@@ -6,7 +6,7 @@
         </span>
     </uib-accordion-heading>
     <div class="card-body">
-        <div class="row" ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
+        <div class="row" ng-if="ctrl.vm.package.packageType !== 'StandAlone' && ctrl.vm.package.packageType !== 'GrantAcceptance' && ctrl.vm.package.packageType !== 'ExerciseAgreement' && ctrl.vm.package.packageType !== 'CertificateRepresentation'">
             <div class="col-sm-8">
                 <span class="form form-group card-body-element-pad">
                     Link documents to grants, plan, etc.?
@@ -47,7 +47,7 @@
                                     ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AttachmentTypeLookup | attachmentTypesFilter: ctrl.vm.hasSigners: ctrl.vm.package.packageType"
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 ||
-                                        (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution' && ctrl.vm.package.packageType !== 'StandAlone' ) ||
+                                        (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution' && ctrl.vm.package.packageType !== 'StandAlone' && ctrl.vm.package.packageType !== 'CertificateRepresentation' ) ||
                                         ctrl.vm.isPackageReleased"
                                     ng-change=""></select>
                         </div>
@@ -88,6 +88,18 @@
             </div>
             <div ng-if="ctrl.vm.attachmentType === 'Securities'">
                 <simple-list-page options="ctrl.vm.securityListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
+            <div ng-if="ctrl.vm.attachmentType === 'Transactions'">
+                <simple-list-page options="ctrl.vm.transactionsListGridOptions"
+                                  selected="ctrl.vm.selectedRows"
+                                  noRowClick="'true'"
+                                  enablecheckboxremoved="true"></simple-list-page>
+            </div>
+            <div ng-if="ctrl.vm.attachmentType === 'SecurityIssues'">
+                <simple-list-page options="ctrl.vm.securityIssueListGridOptions"
                                   selected="ctrl.vm.selectedRows"
                                   noRowClick="'true'"
                                   enablecheckboxremoved="true"></simple-list-page>

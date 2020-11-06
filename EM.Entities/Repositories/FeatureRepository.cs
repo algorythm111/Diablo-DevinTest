@@ -17,9 +17,33 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        public FeatureRepository(IOracleContext databaseContext) 
+        public FeatureRepository(IOracleContext databaseContext)
             : base(databaseContext)
         { }
+
+        public void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId)
+        {
+            string featureCodeString = featureCode.ToString().ToUpper();
+            EMS_FEATURE docManagementFeature = context.EMS_FEATURES.First(ef => ef.FEATURECODE.ToUpper() == featureCodeString);
+            EMS_FEATURE_COMPANY companyFeature = docManagementFeature.EMS_FEATURE_COMPANY.FirstOrDefault(c => c.COMPANYID == companyId);
+
+            if (companyFeature != null)
+            {
+                companyFeature.ENABLED = "Y";
+                this.context.SaveChanges();
+                return;
+            }
+
+            context.EMS_FEATURE_COMPANIES.Add(new EMS_FEATURE_COMPANY()
+            {
+                COMPANYID = companyId,
+                EMS_FEATURE = docManagementFeature,
+                ENABLED = "Y",
+                FEATUREID = docManagementFeature.FEATUREID,
+                FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
+            });
+            this.context.SaveChanges();
+        }
 
         public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
         {

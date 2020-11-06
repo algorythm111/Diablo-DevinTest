@@ -1,10 +1,11 @@
-﻿using System;
+﻿using EM.BusinessLogic.FIXServiceReference;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.BusinessLogic.FIXServiceReference;
+using System;
 
 namespace EM.Entities.Helpers
 {
-    public class TransactionEnumTranslator
+    public class TransactionEnumTranslator : ITransactionEnumTranslator
     {
         public TransactionType TranslateTransactionType(string code, bool useOracleCode = false)
         {
@@ -52,7 +53,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim() == "Long Share Sales") return TransactionType.LongSharesSale;
                 if (code.Trim() == "PIU Repurchase") return TransactionType.PIURepurchase;
             }
-            
+
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
         }
 
@@ -132,7 +133,7 @@ namespace EM.Entities.Helpers
                 if (code.Trim().ToUpper() == "BUSTED") return OrderStatus.Busted;
                 if (code.Trim().ToUpper() == "PENDING CANCELLATION") return OrderStatus.PendingCancellation;
             }
-            
+
             throw new ArgumentException("Cannot translate " + code + " to a OrderStatus enum");
         }
 
@@ -269,9 +270,9 @@ namespace EM.Entities.Helpers
         public OrderType TranslateOrderType(string code)
         {
             if (code == "D") return OrderType.NewOrder;
-            if (code == "F") return  OrderType.Cancel;
+            if (code == "F") return OrderType.Cancel;
             if (code == "G") return OrderType.PriceChange;
-            throw  new ArgumentException("Unsupported value for " + code);
+            throw new ArgumentException("Unsupported value for " + code);
         }
 
         public FixOrderStatus TranslateFixOrderStatus(string code)

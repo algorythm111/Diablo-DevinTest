@@ -28,10 +28,9 @@
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any) {
 
-                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.CONTACTS.DETAILS") < 0) {
+                if ($localStorage.userProfileLocal.accessibleMenus.indexOf("SETTINGS.COMPANY.COMPANYCONTACTDETAILS.GENERAL") < 0) {
                     $window.location.href = "/em/error/unauthorized";
                 }
-
                 this.vm = {
                     form: null,
                     title: null,

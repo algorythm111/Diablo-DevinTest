@@ -7,5 +7,7 @@ namespace EM.DTO.Awards
         public string PiuVestingType { get; set;  }
         public string PiuDistributionMethod { get; set;  }
         public bool PIUREQ100PCTVESTING { get; set; } 
+        public decimal ExitVestTriggerMultiple { get; set; }
+        public decimal? PiuSharesRepurchased { get; set; }
     }
 }

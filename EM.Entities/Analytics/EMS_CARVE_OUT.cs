@@ -21,7 +21,7 @@ namespace EM.Entities.Analytics
         [Key]
         public decimal CARVEOUTID { get; set; }
 
-        public decimal RATEORAMOUNT { get; set; }
+        public decimal? RATEORAMOUNT { get; set; }
 
         public decimal CREATEDBYUSERID { get; set; }
 
@@ -47,7 +47,7 @@ namespace EM.Entities.Analytics
 
         public virtual ICollection<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAIL { get; set; }
 
-        //public virtual ICollection<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATION { get; set; }
+        public virtual ICollection<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATIONS { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         

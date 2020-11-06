@@ -1,6 +1,14 @@
-﻿using Certent.EM.DocumentManagement.Abstractions;
+﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.Enrichment;
+using Certent.EM.AppMonitoring.Enrichment.Interfaces;
+using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.AppMonitoring.NewRelic.Serialization;
+using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic;
+using EM.BusinessLogic.Analytics.Validation;
+using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
@@ -19,6 +27,7 @@ using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -28,6 +37,7 @@ using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
 using EM.Identity;
+using EM.Services.Adatpers;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
@@ -46,11 +56,14 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
 using Snork.FluentNHibernateTools;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
@@ -170,11 +183,12 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");                    
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
+                    RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
                 }
                 else
                 {
@@ -225,9 +239,9 @@ namespace EM.Services
 
             collection.AddHttpClient("WithConnectionPerServer")
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
-            {
-                MaxConnectionsPerServer = 5
-            });
+                {
+                    MaxConnectionsPerServer = 5
+                });
 
             // logging
             collection.AddLogging(options =>
@@ -243,6 +257,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            #region database mappings
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
@@ -320,12 +335,14 @@ namespace EM.Services
             collection.AddSingleton<IAwardEnumTranslator, AwardEnumTranslator>();
             collection.AddScoped<ESPPEnumTranslator>();
             collection.AddScoped<ExerciseEnumTranslator>();
+            collection.AddScoped<IExerciseEnumTranslator, ExerciseEnumTranslator>();
             collection.AddScoped<FeatureCodeEnumTranslator>();
             collection.AddScoped<LongSharesEnumTranslator>();
             collection.AddScoped<SecurityEnumTranslator>();
             collection.AddScoped<NotificationEnumTranslator>();
             collection.AddScoped<TaxEnumTranslator>();
             collection.AddScoped<TransactionEnumTranslator>();
+            collection.AddScoped<ITransactionEnumTranslator, TransactionEnumTranslator>();
             collection.AddScoped<WorkflowEnumTranslator>();
             collection.AddScoped<FeatureFilterKeyEnumTranslator>();
             collection.AddScoped<BlackoutPeriodElectionTranslator>();
@@ -364,6 +381,7 @@ namespace EM.Services
             collection.AddScoped<PhoneValidator>();
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
+            #endregion
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -372,6 +390,44 @@ namespace EM.Services
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
+            collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
+            collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
+            collection.AddScoped<EventServiceFactory>();
+            collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
+            collection.AddScoped<IEnrichment>(isp => new Enrichment()
+                .AddKeyValueEnricher("Environment", isp.GetService<IConfigurationRoot>().GetSection("Environment").Value)
+                .AddKeyValueEnricher("MachineName", Environment.MachineName));
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
+
+            // Validators
+            collection.AddScoped<OutcomeScenarioValidator>();
+            collection.AddScoped<CarveOutAllocationsValidator>();
+
+            //Enum Translators
+            collection.AddScoped<AnalyticsEnumTranslator>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
@@ -390,6 +446,7 @@ namespace EM.Services
             {
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
@@ -398,6 +455,7 @@ namespace EM.Services
                     TimeSpan.FromSeconds(4),
                     TimeSpan.FromSeconds(8)
                 }));
+            collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
 
             //conditional registration

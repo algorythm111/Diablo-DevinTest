@@ -8,9 +8,11 @@ declare namespace admin.analytics {
 
     export interface OutcomeScenario {
         scenarioId?: number;
+        scenarioType?: OutcomeScenarioType;
         name: string;
         exitDate: Date;
         enterpriseValue: number;
+        investorBuyInValue?: number;
         scenarioAdjustmentList?: ScenarioAdjustment[];
     }
 
@@ -23,7 +25,7 @@ declare namespace admin.analytics {
         createDate: Date,
         issueDate: Date,
         payoutBasis: PayoutBasis,
-        amount: number,
+        rateOrAmount: number,
         details: Array<ICarveOutValueDetail>,
     }
 
@@ -51,5 +53,36 @@ declare namespace admin.analytics {
     const enum PayoutBasis {
         EnterpriseValue = "Enterprise Value",
         DistributableEquity = "Distributable Equity"
+    }
+
+    export interface CarveOutAllocation {
+        allocationId?: number;
+        companyId?: number;
+        carveOutId?: number;
+        carveOutName?: string;
+        allocation?: number;
+        allocationDate?: Date;
+        allocationName?: string;
+        equityHolderId?: number;
+        equityHolderCode?: string;
+        relationShip?: string;
+        percentAllocated?: number;
+        comment?: string;
+        createdByUserId?: number;
+        createdByUser?: string;
+        createDateTime?: Date;
+        lastModeUserId?: number;
+        lastModeUser?: string;
+        lastModDateTime?: Date;
+    }
+    export interface WaterfallanalysOptions {
+        securities: Array<Map<number,string>>;
+        participants: Array<Map<number, string>>;
+        outcomeScenarios: Array<Map<number, string>>;
+    }
+
+    const enum OutcomeScenarioType {
+        Standard,
+        PIU
     }
 }

@@ -39,13 +39,15 @@
             me.validationContext.transactionsForm = true;
             me.validationContext.accountingForm = true;
             me.validationContext.profitInterestForm = true;
+            me.validationContext.rightsForm = true;
             me.validationContext.isValid = function() {
                 return me.validationContext.profileForm
                     && me.validationContext.fmvForm
                     && me.validationContext.roundingForm
                     && me.validationContext.transactionsForm
                     && me.validationContext.accountingForm
-                    && me.validationContext.profitInterestForm;
+                    && me.validationContext.profitInterestForm
+                    && me.validationContext.rightsForm;
             }
             me.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
             me.formatShareNumber = function() {

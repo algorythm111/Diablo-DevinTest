@@ -30,7 +30,7 @@
                 templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetail.html',
                 controller: "adminDocumentPackageDetailContainerController as ctrl",
                 onEnter: function () {
-                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES")
                 },
                 resolve: {
                     detailActions: [() => detailActions],
@@ -53,7 +53,7 @@
                     }
                 },
                 onEnter: function () {
-                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAIL")
                 }
             })
             .state("DocumentPackageDetail.Summary", {
@@ -72,7 +72,7 @@
                     }
                 },
                 onEnter: function () {
-                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGES.DETAIL")
+                    currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.SUMMARYDETAIL")
                 }
             })
             .state("EnvelopeDetail", {

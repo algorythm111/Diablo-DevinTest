@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
+using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using Oracle.ManagedDataAccess.Client;
 
@@ -80,6 +81,17 @@ namespace EM.Entities.Repositories.Validation
         {
             var count = context.EMS_SEEDCAPITAL_SEC_ISSUE.Count(x => x.COMPANYID == companyId && x.CERTIFICATENUMBER == certNumber);
             return count > 0;
+        }
+
+        public bool ExerciseIsAgainstVestedSharesOnly(int grantId, decimal sharesToExercise, DateTime exerciseDate)
+        {
+            // Vested calculations are based on in v_ems_all_awards_calc view - f_ems_get_shares_vested(g2.grantid, 'O', sysdate, 'Y', 'N', 'Y')
+            decimal? sharesVested = this.context.BS__EMS_OPTION_GRANTS.AsNoTracking()
+                .Where(g => g.GRANTID == grantId)
+                .Select(g => OracleFunctions.F_EMS_GET_SHARES_VESTED(g.GRANTID, "O", exerciseDate, "Y", "N", "Y"))
+                .FirstOrDefault();
+
+            return Math.Max(0, sharesVested.GetValueOrDefault()) >= sharesToExercise;
         }
     }
 }

@@ -1,0 +1,750 @@
+<?xml version="1.0" encoding="utf-8"?>
+<calls>
+
+	<!--NOTE: Warrant often requires vWarrantWithProposed -->
+
+	<!--
+	
+	Procedure Template:
+	
+	<procedure name="spMainProc">
+		<dependency procedure="spCalledProc1" />
+		<dependency procedure="spCalledProc2" />
+		<dependency procedure="spCalledProc3" />
+		<dataSources>
+			<dataSource name="TableOrView1UsedByspMainProc" />
+			<dataSource name="TableOrView2UsedByspMainProc" />
+		</dataSources>
+	</procedure>
+	
+	Class Template:
+
+	*** BE SURE TO INCLUDE THE PROPER NAMESPACE !! ***
+
+	<class name="CapControls.MyClass1">
+		<dependency class="CapControls.MyClass2" />  (Only needed if MyClass2 has data dependencies)
+		<dependency procedure="spProcedureCalledByMyClass1" />
+		<dataSources>
+			<dataSource name="TableOrViewUsedByMyClass1" />
+		</dataSources>
+	</class>
+
+	-->
+
+	<!-- Classes start here (Procedures are listed after classes) -->
+	<!--<class name="CapControls.Analytics.OSAMWiz03">
+		<dataSources>
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</class>-->
+	<!--<class name="CapControls.Analytics.OutcomeAnalysis">
+		<dependency class="CapControls.Common.WICalc" />
+	</class>-->
+	<!--<class name="CapControls.CreateEditWiz04_1">
+		<dataSources>
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Common.Adjustments">
+		<dependency procedure="spGetSeriesDebtDetail" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.DebtsDividends" />
+		<dataSources>
+			<dataSource name="ClientScenarioAdjustments" />
+		</dataSources>
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.AnalyticsCalc.BreakPoints">
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.Adjustments" />
+		<dependency procedure="spGetAnalyticsAll" />
+	</class>
+	<!--<class name="CapControls.Common.WICalc">
+		<dependency procedure="spGetAnalyticsAll" />
+		<dependency class="CapControls.Common.OutcomeScenario" />
+		<dependency class="CapControls.Common.Adjustments" />
+	</class>-->
+	<!--<class name="CapTableBuilder">
+		<dependency procedure="spGetCapTableBaseData" />
+		<dependency class="CapControls.Common.DebtsDividends" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Common.DebtsDividends">
+		<dependency class="EM.BusinessLogic.CapControls.Common.DebtScheduleList" />
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.DebtScheduleList">
+		<dependency class="EM.BusinessLogic.CapControls.Schedules.ScheduleList" />
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.IssueOwner">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports">
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioCarveOut" />
+		<dependency procedure="spGetClientOutcomeScenario" />
+		<dependency procedure="spGetClientOutcomeScenarioCarveOut" />
+		<dependency procedure="spGetOutcomeScenarioOverrides" />
+		<dependency procedure="spGetOutcomeScenarioSeries" />
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.OutcomeScenarioCarveOut">
+		<dataSources>
+			<dataSource name="vCarveoutRangesWithProposed" />
+		</dataSources>
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation">
+		<dependency procedure="spGetSeries" />
+		<dependency procedure="spGetSeriesCarveOutAllocation" />
+		<dependency procedure="spGetSeriesDebt" />
+		<dependency procedure="spGetSeriesOptionPlan" />
+		<dataSources>
+			<dataSource name="vCallProvisionWithProposed" />
+			<dataSource name="vCarveoutRangesWithProposed" />
+			<dataSource name="vCarveOutWithProposed" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vDividendWithProposed" />
+			<dataSource name="vPreferenceWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesCertificateInformationWithProposed" />
+			<dataSource name="vStockAppreciationRightWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</class>
+	<!--<class name="CapControls.IssueOwnership.CancelOwnership">
+		<dataSources>
+			<dataSource name="spGetLedgerDetails" />
+		</dataSources>
+	</class>
+  <class name="CapControls.IssueOwnership.ExerciseWiz01">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+  <class name="CapControls.IssueOwnership.ReviewGrantOption">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="CapControls.IssueOwnership.ReviewOwnership">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="CapControls.IssueOwnership.TransferWiz01">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="CapControls.IssueOwnership.TransferWiz04">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="CapControls.Ledger.Ledger">
+		<dependency procedure="spGetLedgerInformation" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.BreakPointsData">
+		<dependency class="EM.BusinessLogic.CapControls.Common.AnalyticsCalc.BreakPoints" />
+	</class>
+	<!--<class name="CapControls.Reports.CapitalizationScorecardData">
+		<dependency procedure="spGetCapTableSummaryData" />
+		<dependency procedure="spGetCascadeOutcomeBaseData" />
+		<dependency procedure="spGetSecuritySeries" />
+		<dependency procedure="spGetSeriesDebtDetail" />
+	</class>
+	<class name="CapControls.Reports.MultiOutcomeOverEV.MultiModifySeries">
+		<dependency procedure="spGetPreferredSeriesMultiEV" />
+	</class>
+	<class name="CapControls.Reports.MultiOutcomeOverEVData">
+		<dependency class="CapControls.Reports.MultiOutcomeOverEVParams" />
+		<dependency class="CapControls.Reports.OutcomeOverEVData" />
+		<dependency procedure="spGetPreferredSeriesMultiEV" />
+	</class>
+	<class name="CapControls.Reports.MultiOutcomeOverEVParams">
+		<dependency class="CapControls.Common.OutcomeScenario" />
+	</class>
+	<class name="CapControls.Reports.OptionHoldingsData">
+		<dependency procedure="spGetOptionHoldingsReportData" />
+	</class>
+	<class name="CapControls.Reports.OptionPlanProposalData">
+		<dependency procedure="spGetOptionHoldingsReportData" />
+	</class>
+	<class name="CapControls.Reports.OptionPlanStrategyData">
+		<dependency procedure="spGetOptionHoldingsReportData" />
+	</class>
+	<class name="CapControls.Reports.OutcomeOverEVData">
+		<dependency procedure="spGetAnalyticsAll" />
+		<dependency class="CapControls.Common.OutcomeScenario" />
+		<dependency class="CapControls.Common.Adjustments" />
+		<dependency class="CapControls.Reports.PersonalOutcomeData" />
+	</class>
+	<class name="CapControls.Reports.PersonalOutcomeData">
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+		</dataSources>
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="spGetAllControlledParties" />
+	</class>
+	<class name="CapControls.Reports.PersonalOwnershipData">
+		<dependency procedure="spGetLedgerDetails" />
+	</class>
+	<class name="CapControls.Reports.SecurityDetailData">
+		<dependency class="CapControls.Common.SecuritySeriesInformation" />
+		<dependency class="CapControls.Schedules.ScheduleList" />
+		<dependency procedure="spGetOutcomeScenarioOverrides" />
+		<dependency procedure="spGetSecuritySeries" />
+	</class>
+	<class name="CapControls.Reports.SecurityDetailParamWnd">
+		<dependency procedure="spGetOutcomeScenarioOverrides" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.Schedules.Schedule">
+		<dataSources>
+			<dataSource name="ScheduleDefinition" />
+		</dataSources>
+		<dependency procedure="spGetScheduleDetail" />
+	</class>
+	<class name="EM.BusinessLogic.CapControls.Schedules.ScheduleList">
+		<dependency procedure="spGetSchedule" />
+		<dependency class="EM.BusinessLogic.CapControls.Schedules.Schedule" />
+	</class>
+	<!--<class name="CapControls.SecuritySeries.SecuritySeries">
+		<dependency procedure="spGetSecuritySeries" />
+		<dependency procedure="spGetSeriesDebtDetail" />
+	</class>
+	<class name="CapControls.WFAChart">
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+		</dataSources>
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="spGetAllControlledParties" />
+		<dependency procedure="spGetPreferredSeriesMultiEV" />
+	</class>
+	<class name="CapControls.WfaChartController">
+		<dependency procedure="spGetPreferredSeriesMultiEV" />
+		<dependency class="CapControls.Common.OutcomeScenario" />
+		<dependency class="CapControls.Reports.MultiOutcomeOverEVData" />
+		<dependency class="CapControls.Common.SecuritySeriesInformation" />
+		<dependency class="CapControls.Reports.BreakPointsData" />
+	</class>
+	<class name="CapControls.IssueOwnership.IssueOwn">
+		<dependency class="CapControls.Common.IssueOwner" />
+		<dependency class="CapControls.Common.SecuritySeriesInformation" />
+	</class>-->
+
+	
+	<!-- Procedures -->
+	<procedure name="spGetAnalyticsAll">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetCascadeOutcomeBaseData" />
+		<dependency procedure="spGetCascadeOutcomeConvertWarrant" />
+		<dependency procedure="spGetCascadeOptionAnalysis" />
+		<dependency procedure="spGetCascadeOptionAnalysisDebt" />
+		<dependency procedure="spGetCascadeOutcomeConvertDebt" />
+		<dependency procedure="spGetSeriesDebtDetail" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientScenarioAdjustments" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCascadeOutcomeBaseData">
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dependency procedure="fnGetScheduleStartDate" />
+		<dependency procedure="fnGetScheduleEndDate" />
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="fnConvertNegativeToZero" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="Frequency" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueLedger" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueTransaction" />
+			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vDividendWithProposed" />
+			<dataSource name="vPreferenceWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetLedgerDetails">
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="fnGetTermDate" />
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="fnConvertNegativeToZero" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ClientAttachments" />
+			<dataSource name="Employee" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="OptionGrantType" />
+			<dataSource name="SAR_FairMarketValue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueStatus" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vOptionPlanWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vStockAppreciationRightWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeriesDebtDetail">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueStatus" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeriesIssueInclusionDatesNew">
+		<dependency procedure="fnGetTermDate" />
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="Employee" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="OptionPlan" />
+			<dataSource name="SAR_FairMarketValue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueLedger" />
+			<dataSource name="SeriesIssueTransaction" />
+			<dataSource name="StockAppreciationRight" />
+			<dataSource name="vWarrantWithProposed" />
+			<dataSource name="Warrant" />
+			<!--NOTE: Warrant often requires vWarrantWithProposed -->
+		</dataSources>
+	</procedure>
+	<procedure name="spSetupIssueTables">
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSchedule" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="ProposedOptionPlan" />
+			<dataSource name="ProposedPreferred" />
+			<dataSource name="ProposedSecuritySeries" />
+			<dataSource name="ProposedStockAppreciationRight" />
+			<dataSource name="ProposedWarrant" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+			<dataSource name="Warrant" />
+			<!--NOTE: Warrant often requires vWarrantWithProposed -->
+		</dataSources>
+	</procedure>
+	<procedure name="fnGetScheduleStartDate" />
+	<procedure name="fnGetScheduleEndDate" />
+	<procedure name="fnConvertNegativeToZero" />
+	<procedure name="spGetVestedUnitsIssue">
+		<dependency procedure="spGetVestingSchedule" />
+	</procedure>
+	<procedure name="spGetVestingSchedule">
+		<dependency procedure="spGetVestUnits" />
+		<dependency procedure="fnGetFullName" />
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="Employee" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetVestUnits">
+		<dataSources>
+			<dataSource name="ClientConfiguration" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+		</dataSources>
+	</procedure>
+	<procedure name="fnGetFullName">
+		<dataSources>
+			<dataSource name="ClientConfiguration" />
+		</dataSources>
+	</procedure>
+	<procedure name="fnGetTermDate" />
+	<procedure name="spGetCascadeOutcomeConvertWarrant">
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dependency procedure="fnConvertNegativeToZero" />
+		<dependency procedure="fnGetScheduleStartDate" />
+		<dependency procedure="fnGetScheduleEndDate" />
+		<dependency procedure="fnGetFullName" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="Client" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueTransaction" />
+			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vDividendWithProposed" />
+			<dataSource name="vPreferenceWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+			<dataSource name="Warrant" />
+			<!--NOTE: Warrant often requires vWarrantWithProposed -->
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCascadeOptionAnalysis">
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="spGetLedgerDetails" />
+		<dependency procedure="fnConvertNegativeToZero" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCascadeOptionAnalysisDebt">
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="Warrant" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCascadeOutcomeConvertDebt">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spSetupIssueTables" />
+		<dependency procedure="fnGetScheduleStartDate" />
+		<dependency procedure="fnGetScheduleEndDate" />
+		<dependency procedure="fnGetFullName" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="Client" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vDividendWithProposed" />
+			<dataSource name="vPreferenceWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="vWarrantWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCapTableBaseData">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spGetVestedUnitsIssue" />
+		<dependency procedure="spGetLedgerDetails" />
+		<dependency procedure="spGetSeriesDebtDetail" />
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="fnGetSortName" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="Client" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ClientAffiliateControllingParty" />
+			<dataSource name="ClientAffiliateGroup" />
+			<dataSource name="ClientAuthorizedSharesOverTime" />
+			<dataSource name="ClientConfiguration" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="Employee" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="OptionPlan" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SecurityIssueMacroType" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueLedger" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueTransaction" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vPreferenceWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+			<dataSource name="Warrant" />
+		</dataSources>
+	</procedure>
+	<procedure name="fnGetSortName">
+		<dataSources>
+			<dataSource name="ClientConfiguration" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetPreferredSeriesMultiEV">
+		<dataSources>
+			<dataSource name="ClientOutcomeScenario" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSecuritySeries">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spGetLedgerDetails" />
+		<dataSources>
+			<dataSource name="Client" />
+			<dataSource name="ClientAttachments" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="Debt" />
+			<dataSource name="OptionPlan" />
+			<dataSource name="OptionProposalGrant" />
+			<dataSource name="ProposedSecuritySeries" />
+			<dataSource name="SecurityIssueMacroType" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueStatus" />
+			<dataSource name="vCarveOutWithProposed" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="Warrant" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetOptionHoldingsReportData">
+		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
+		<dependency procedure="spGetLedgerDetails" />
+		<dataSources>
+			<dataSource name="Client" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ClientAffiliateGroup" />
+			<dataSource name="Employee" />
+			<dataSource name="EmploymentGroup" />
+			<dataSource name="OptionPlanningAllocation" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetClientOutcomeScenarioCarveOut">
+		<dataSources>
+			<dataSource name="ClientOutcomeScenarioCarveOut" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="vCarveOutWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeries">
+		<dataSources>
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="vConvertibleWithProposed" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vRedemptionWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetOutcomeScenarioOverrides">
+		<dataSources>
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="Preferred" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetClientOutcomeScenario">
+		<dataSources>
+			<dataSource name="CarveOut" />
+			<dataSource name="Client" />
+			<dataSource name="ClientOutcomeScenario" />
+			<dataSource name="ClientOutcomeScenarioCarveOut" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientUser" />
+			<dataSource name="MembershipUsers" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeriesOptionPlan">
+		<dataSources>
+			<dataSource name="Client" />
+			<dataSource name="vOptionPlanWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetOutcomeScenarioSeries">
+		<dataSources>
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetAllControlledParties">
+		<dependency procedure="fnGetFullName" />
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ClientAffiliateControllingParty" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeriesDebt">
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="ScheduleDefinition" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vDebtWithProposed" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+			<dataSource name="vSecuritySeriesWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSchedule">
+		<dataSources>
+			<dataSource name="OptionProposalGrant" />
+			<dataSource name="Schedule" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="vSecuritySeriesScheduleWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetScheduleDetail">
+		<dataSources>
+			<dataSource name="OptionProposalGrant" />
+			<dataSource name="Schedule" />
+			<dataSource name="SecuritySeriesSchedule" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetSeriesCarveOutAllocation">
+		<dependency procedure="fnGetFullName" />
+		<dataSources>
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="Employee" />
+			<dataSource name="vCarveOutAllocationWithProposed" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetLedgerInformation">
+		<dependency procedure="fnGetFullName" />
+		<dependency procedure="spGetLedgerDetails" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="ClientAffiliate" />
+			<dataSource name="ClientAttachments" />
+			<dataSource name="Convertible" />
+			<dataSource name="DebtIssue" />
+			<dataSource name="Employee" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="OptionPlan" />
+			<dataSource name="Preferred" />
+			<dataSource name="SARIssue" />
+			<dataSource name="Schedule" />
+			<dataSource name="SecurityIssueMacroType" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueNotes" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueStatus" />
+			<dataSource name="StockAppreciationRight" />
+			<dataSource name="Warrant" />
+		</dataSources>
+	</procedure>
+	<procedure name="spGetCapTableSummaryData">
+		<dependency procedure="fnConvertNegativeToZero" />
+		<dataSources>
+			<dataSource name="CertificateIssue" />
+			<dataSource name="Client" />
+			<dataSource name="ClientOutcomeScenario" />
+			<dataSource name="ClientOutcomeScenarioOverride" />
+			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="Convertible" />
+			<dataSource name="Employee" />
+			<dataSource name="ExerciseTransferLedger" />
+			<dataSource name="GrantIssue" />
+			<dataSource name="OptionPlan" />
+			<dataSource name="Preferred" />
+			<dataSource name="SAR_FairMarketValue" />
+			<dataSource name="SARIssue" />
+			<dataSource name="SecurityIssueType" />
+			<dataSource name="SecuritySeries" />
+			<dataSource name="SeriesIssue" />
+			<dataSource name="SeriesIssueSchedule" />
+			<dataSource name="SeriesIssueTransaction" />
+			<dataSource name="Warrant" />
+		</dataSources>
+	</procedure>
+</calls>

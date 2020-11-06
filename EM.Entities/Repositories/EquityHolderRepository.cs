@@ -34,6 +34,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.Entities.CompanyContacts;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces;
+using EM.Entities.DataAccess.Interfaces;
 
 namespace EM.Entities.Repositories
 {
@@ -43,15 +44,18 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
+        private readonly ILongSharesQueryFactory _longSharesQuery;
 
         public EquityHolderRepository(IOracleContext databaseContext, IEquityHolderValidationRepository equityHolderValidationRepo, IBrokerRepository brokerRepository,
-            IFeatureRepository featureRepo)
+            IFeatureRepository featureRepo, ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
             _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
+            _longSharesQuery = longSharesQuery;
         }
+              
 
         /// <summary>
         /// Equityholder counts with entity framework
@@ -599,83 +603,88 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteEquityHolder(int id, int companyId)
         {
             var result = new SaveResult();
-
-            // can't use EF due to trigger problems with this tabler
-            using (var trans = context.Database.BeginTransaction())
+            var hasLots = _longSharesQuery.GetHasLsLotsQry().Where(x => x.EQUITYHOLDERID == id).Any();
+            if (hasLots)
             {
-                try
-                {
-                    EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
-                    List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
-                    string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
-                    decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
-                            .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
-                                v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
-                                v.VALUE == title)
-                            .Select(v => v.LOOKUPID)
-                            .FirstOrDefault();
-                    string resCellPhone = context.EMS_EQUITYHOLDERS
-                        .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
-                        .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
-                        .Where(l => l.LOCATIONTYPECODE == "R")
-                        .Select(l => l.CELLPHONE)
-                        .FirstOrDefault();
-                    foreach (COMPANY_CONTACT contact in contacts)
-                    {
-                        contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
-                        {
-                            //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
-                            //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
-                            CELLPHONE = resCellPhone,
-                            //CITY = eqhContactInfo.ResidentialAddress.City,
-                            CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
-                            //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
-                            EMAILADDRESS = eqhContactInfo.EmailAddress,
-                            //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
-                            FIRSTNAME = eqhContactInfo.FirstName,
-                            //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
-                            LASTNAME = eqhContactInfo.LastName,
-                            MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
-                            //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
-                            //STATE = eqhContactInfo.ResidentialAddress.State,
-                            //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
-                        };
-                        contact.JOBTITLELOOKUPVALUEID = jobLookup;
-                        contact.EQUITYHOLDERID = null;
-                        contact.RecipientAuthType = (contact.RecipientAuthType == RecipientAuth.Portal) ?
-                                                     RecipientAuth.EmailTwoFactor : 
-                                                     contact.RecipientAuthType;
-                    }
-                    context.SaveChanges();
-
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
-                    // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
-                    result.RecordsChanged +=
-                        context.Database.ExecuteSqlCommand(
-                            "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
-                            id,
-                            companyId);
-                    trans.Commit();
-
-                }
-                catch (Exception ex)
-                {
-                    trans.Rollback();
-                    Log.Error("Failed to delete equityholder id: " + id, ex);
-                    result.Errors.Add("Database error during delete operation.");
-#if DEBUG
-                    result.Errors.Add(ex.Message);
-#endif
-                }
-
+                Log.Error("Cannot delete selected equityHolder as it has active lots." + id);
+                result.Errors.Add("Cannot delete selected equityHolder as it has active lots.");
             }
+            else { 
+                // can't use EF due to trigger problems with this tabler
+                using (var trans = context.Database.BeginTransaction())
+                {
+                    try
+                    {
+                        EquityHolder eqhContactInfo = this.FindById(id, companyId, DateTime.Now);
+                        List<COMPANY_CONTACT> contacts = context.COMPANY_CONTACT.Where(cc => cc.COMPANYID == companyId && cc.EQUITYHOLDERID == id).ToList();
+                        string title = eqhContactInfo.EquityHolderCompanyInfo?.Title;
+                        decimal? jobLookup = string.IsNullOrEmpty(title) ? null as decimal? : context.BS__LOOKUP_VALUES
+                                .Where(v => v.COMPANYID == eqhContactInfo.CompanyId &&
+                                    v.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
+                                    v.VALUE == title)
+                                .Select(v => v.LOOKUPID)
+                                .FirstOrDefault();
+                        string resCellPhone = context.EMS_EQUITYHOLDERS
+                            .Where(eqh => eqh.COMPANYID == companyId && eqh.EQUITYHOLDERID == id)
+                            .SelectMany(eqh => eqh.EMS_EQUITYHOLDER_LOCATION)
+                            .Where(l => l.LOCATIONTYPECODE == "R")
+                            .Select(l => l.CELLPHONE)
+                            .FirstOrDefault();
+                        foreach (COMPANY_CONTACT contact in contacts)
+                        {
+                            contact.ContactInfo = new Users.BS__EMS_CONTACT_INFO()
+                            {
+                                //ADDRESSLINE1 = eqhContactInfo.ResidentialAddress.AddressLine1,
+                                //ADDRESSLINE2 = eqhContactInfo.ResidentialAddress.AddressLine2,
+                                CELLPHONE = resCellPhone,
+                                //CITY = eqhContactInfo.ResidentialAddress.City,
+                                CONTACTINFOID = context.Database.SqlQuery<decimal>("select seq_bs__ems_contact_info.nextval from dual").FirstOrDefault(),
+                                //COUNTRY = eqhContactInfo.ResidentialAddress.Country,
+                                EMAILADDRESS = eqhContactInfo.EmailAddress,
+                                //FAXPHONE = eqhContactInfo.ResidentialAddress.Fax,
+                                FIRSTNAME = eqhContactInfo.FirstName,
+                                //HOMEPHONE = eqhContactInfo.ResidentialAddress.Phone,
+                                LASTNAME = eqhContactInfo.LastName,
+                                MIDDLEINITIAL = eqhContactInfo.MiddleName?.Select(c => c.ToString()).FirstOrDefault(),
+                                //OFFICEPHONE = eqhContactInfo.BusinessAddress.Phone,
+                                //STATE = eqhContactInfo.ResidentialAddress.State,
+                                //ZIPCODE = eqhContactInfo.ResidentialAddress.PostalCode
+                            };
+                            contact.JOBTITLELOOKUPVALUEID = jobLookup;
+                            contact.EQUITYHOLDERID = null;
+                            contact.RecipientAuthType = (contact.RecipientAuthType == RecipientAuth.Portal) ?
+                                                         RecipientAuth.EmailTwoFactor :
+                                                         contact.RecipientAuthType;
+                        }
+                        context.SaveChanges();
 
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM EMS_DIVIDEND_TRANSACT WHERE EQUITYHOLDERID = :eqhid", id);
+                        // if has seed capital and has been converted, must now remove security issuance before equityholder due to FK references to this table
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM BS__EMS_SECURITY_ISSUE WHERE EQUITYHOLDERID = :eqdid", id);
+                        result.RecordsChanged +=
+                            context.Database.ExecuteSqlCommand(
+                                "DELETE FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :eqhid AND COMPANYID = :companyid",
+                                id,
+                                companyId);
+                        trans.Commit();
 
+                    }
+                    catch (Exception ex)
+                    {
+                        trans.Rollback();
+                        Log.Error("Failed to delete equityholder id: " + id, ex);
+                        result.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                        result.Errors.Add(ex.Message);
+#endif
+                    }
+
+                }
+            }
             return result;
         }
 
@@ -3011,6 +3020,7 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITESPPLONGSHARES = equityHolder.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
+                entity.FINANCIALSPONSOR = equityHolder.isFinancialSponsor;
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
@@ -5340,6 +5350,7 @@ namespace EM.Entities.Repositories
                                 ProhibitRsLongShares = e.PROHIBITRSLONGSHARES,
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
+                                isFinancialSponsor = e.FINANCIALSPONSOR,
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5456,6 +5467,7 @@ namespace EM.Entities.Repositories
                     entity.PreClearanceRequired.Equals("Y", StringComparison.OrdinalIgnoreCase);
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
+                eqh.isFinancialSponsor = entity.isFinancialSponsor;
 
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);
@@ -5698,51 +5710,51 @@ namespace EM.Entities.Repositories
                     // Default values will not have a web site object record but the user code values still need to be displayed
                     if (code.USERCODE1 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE1"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE1", ObjectValue = "PARTICIPANT UDP1", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE1 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE1", ObjectValue = "PARTICIPANT FIELD 1", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE1 });
                     }
                     if (code.USERCODE2 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE2"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE2", ObjectValue = "PARTICIPANT UDP2", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE2 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE2", ObjectValue = "PARTICIPANT FIELD 2", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE2 });
                     }
                     if (code.USERCODE3 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE3"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE3", ObjectValue = "PARTICIPANT UDP3", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE3 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE3", ObjectValue = "PARTICIPANT FIELD 3", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE3 });
                     }
                     if (code.USERCODE4 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE4"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE4", ObjectValue = "PARTICIPANT UDP4", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE4 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE4", ObjectValue = "PARTICIPANT FIELD 4", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE4 });
                     }
                     if (code.USERCODE5 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE5"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE5", ObjectValue = "PARTICIPANT UDP5", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE5 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE5", ObjectValue = "PARTICIPANT FIELD 5", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE5 });
                     }
                     if (code.USERCODE6 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE6"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE6", ObjectValue = "PARTICIPANT UDP6", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE6 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE6", ObjectValue = "PARTICIPANT FIELD 6", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE6 });
                     }
                     if (code.USERCODE7 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE7"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE7", ObjectValue = "PARTICIPANT UDP7", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE7 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE7", ObjectValue = "PARTICIPANT FIELD 7", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE7 });
                     }
                     if (code.USERCODE8 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE8"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE8", ObjectValue = "PARTICIPANT UDP8", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE8 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE8", ObjectValue = "PARTICIPANT FIELD 8", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE8 });
                     }
                     if (code.USERCODE9 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE9"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE9", ObjectValue = "PARTICIPANT UDP9", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE9 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE9", ObjectValue = "PARTICIPANT FIELD 9", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE9 });
                     }
                     if (code.USERCODE10 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE10"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE10", ObjectValue = "PARTICIPANT UDP10", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE10 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE10", ObjectValue = "PARTICIPANT FIELD 10", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE10 });
                     }
                     if (code.USERCODE11 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE11"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE11", ObjectValue = "PARTICIPANT UDP11", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE11 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE11", ObjectValue = "PARTICIPANT FIELD 11", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE11 });
                     }
                     if (code.USERCODE12 != null && !userCodes.Any(x => x.ObjectKey == "USERCODE12"))
                     {
-                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE12", ObjectValue = "PARTICIPANT UDP12", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE12 });
+                        userCodes.Add(new UserCodes() { ObjectKey = "USERCODE12", ObjectValue = "PARTICIPANT FIELD 12", ControlType = "text", IsRequired = false, ValueFromCode = code.USERCODE12 });
                     }
 
                     eqh.EquityHolderBrokerData = new EquityHolderBrokerData();
@@ -6468,11 +6480,21 @@ namespace EM.Entities.Repositories
 
             var translator = new EquityHolderEnumTranslator();
 
+            var equityholders = materializedEntities.Select(x => x.Id).ToList();
+            var participantLotData = _longSharesQuery.GetHasLsLotsQry().Where(x => equityholders.Contains(x.EQUITYHOLDERID.Value)).Select(x => new
+            {
+                Id = (int)x.EQUITYHOLDERID,
+                HasLots = x.HasLongSharesLots || x.HasCreatedLongSharesLots
+            })
+                .GroupBy(x => (int)x.Id)
+                .ToDictionary(x => x.Key, x => x.First().HasLots);
+
             var equityHolders = new List<EquityHolder>();
             foreach (var entity in materializedEntities)
             {
                 var eqh = new EquityHolder();
                 eqh.Id = entity.Id.ToInt();
+                eqh.HasLongShareLot = participantLotData.TryGetValue(entity.Id.ToInt(),out bool haslot) ? haslot : false;
                 eqh.CompanyId = entity.CompanyId.ToInt();
                 eqh.FirstName = entity.Firstname ?? "";
                 eqh.MiddleName = entity.MiddleName ?? "";

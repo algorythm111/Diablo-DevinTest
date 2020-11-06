@@ -9,6 +9,5 @@ namespace EM.BusinessLogic.Documents.Queries
 {
     public class LinkedPlanRecipientEnvelopeQuery : LinkedAwardRecipientEnvelopeQuery
     {
-        public PlanQuery PlanQuery { get; set; }
     }
 }

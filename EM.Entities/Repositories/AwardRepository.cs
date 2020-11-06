@@ -4396,6 +4396,8 @@ namespace EM.Entities.Repositories
                         entity.PIUDISTRIBUTIONMETHOD = distributionMethod;
                     }
 
+                    entity.EXITVESTTRIGGERMULTIPLE = piuModelDistributionMethod.ExitVestTriggerMultiple;
+
                 }
 
                 // update vesting release, deferral, tax payment processing defaults
@@ -5669,6 +5671,7 @@ namespace EM.Entities.Repositories
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuReq100PctVesting = x.PIUREQ100PCTVESTING,
                 GrantPrice = x.GRANTPRICE,
+                ExitVestTriggerMultiple = x.EXITVESTTRIGGERMULTIPLE,
                 PiuPerformanceTrueUpProcessedDate = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID).Max(y => y.DATEPERFORMANCETRUEUPPROCESSED)
             }).Sort(sortColumn, sortDescending);
 
@@ -5790,7 +5793,8 @@ namespace EM.Entities.Repositories
                     ((IProfitInterest)award).GrantPrice = entity.GrantPrice;
                     ((IProfitInterest)award).PiuDistributionMethod =
                         planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
-                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";                    
+                    ((IProfitInterest)award).PiuReq100PctVesting = entity.PiuReq100PctVesting == "Y";
+                    ((IProfitInterest)award).ExitVestTriggerMultiple = entity.ExitVestTriggerMultiple;
                 }
 
                 if(award is IPerformanceProfitInterest)
@@ -6214,6 +6218,7 @@ namespace EM.Entities.Repositories
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
                 var perfAward = award as IPerformanceRestrictedAward;
+                var piuAward = award as IProfitInterest;
                 if (stockOption != null)
                 {
                     stockOption.GrantPrice = entity.GrantPrice.ToDecimal();
@@ -6289,6 +6294,11 @@ namespace EM.Entities.Repositories
                     {
                         perfAward.GrantPrice = entity.GrantPrice.ToDecimal();
                     }
+                }
+                if(piuAward != null)
+                {
+                    piuAward.PiuDistributionMethod = planTranslator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod);
+                    piuAward.PiuSharesRepurchased = entity.PiuSharesRespurchased.ToDecimal();
                 }
                 awardAndOptions.Add(award);
             }
@@ -6491,7 +6501,8 @@ namespace EM.Entities.Repositories
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
                 Suffix = null
-
+                ,PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD
+                ,PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) :(decimal?) null
             });
             return entities;
         }
@@ -8271,6 +8282,7 @@ namespace EM.Entities.Repositories
                                             FinalPerformanceFactor = (int) banking.ACTUALPERFFACTOR,
                                             CancelledShares = (int) banking.CANCELLEDSHARES,
                                             IncrementalShares = (int) banking.INCREMENTALSHARES,
+                                            DatePerfTrueUpProcessing = segments.DATEPERFORMANCETRUEUPPROCESSED,
                                             DeleteFlag = banking.CYCLEENDDATE == maxBankingEvent.CYCLEENDDATE &&
                                                          segments.DATEPERFORMANCEFACTORAPPLIED == null
                                         };
@@ -8308,7 +8320,19 @@ namespace EM.Entities.Repositories
                     DeleteFlag = entity.DeleteFlag,
                     GrantNumberWithPrefixAndSuffix = entity.AwardNumber
                 };
+                if (awardType == AwardType.PIU && entity.DeleteFlag == true)
+                {
+                    if (entity.DatePerfTrueUpProcessing == null )
+                    {
+                        bankingEvent.DeleteFlag = true;
+                    }
+                    else
+                    {
+                        bankingEvent.DeleteFlag = false;
+                    }
 
+                }
+               
                 bankingEvents.Add(bankingEvent);
             });
 

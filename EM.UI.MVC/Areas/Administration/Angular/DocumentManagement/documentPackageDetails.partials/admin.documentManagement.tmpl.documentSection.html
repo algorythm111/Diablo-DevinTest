@@ -11,7 +11,7 @@
             <div class="col-sm-4">
                 <div class="pull-right card-body-element-pad">
                     <label for="documentUploadbtn" class="btn btn-primary btn-sm" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'">
-                        ADD DOCUMENT(S)
+                        <span>{{ctrl.vm.package.packageType === 'CertificateRepresentation' ? 'ADD DOCUMENT' : 'ADD DOCUMENT(S)'}}</span>
                     </label>
                     <!--on click value null is to make sure change event is triggered every time(when uploading same document two times in a row)-->
                     <input id="documentUploadbtn" name="documentUploadbtn" type="file" ng-disabled="ctrl.vm.isPackageReleased || (ctrl.vm.package.packageType === 'CertificateRepresentation' && ctrl.vm.package.documents.length > 0) || ctrl.existingPackage.packageType === 'StandAlone'" onclick="this.value=null;" ng-file-model="ctrl.vm.package.documents" emit-message="docsUploaded" multiple />

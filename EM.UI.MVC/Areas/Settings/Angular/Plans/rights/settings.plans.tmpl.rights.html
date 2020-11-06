@@ -1,0 +1,59 @@
+<div ng-form="rightsForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-heading">Plan Rights</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="cashExercisePermitted">Cashless Exercises Permitted</label>
+                                <select class="form-control input-sm"
+                                        ng-model="ctrl.planService.planDetail.cashExercisePermitted"
+                                        id="cashExercisePermitted"
+                                        name="cashExercisePermitted"
+                                        ng-options="item.value as item.label for item in ctrl.yesNoOptions"
+                                        element-modifier="inputValModifier" required>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="vestingOccurs">Vesting Occurs At Change In Control</label>
+                                <select class="form-control input-sm"
+                                        ng-model="ctrl.planService.planDetail.vestingOccurs"
+                                        id="vestingOccurs"
+                                        name="vestingOccurs"
+                                        ng-options="item.value as item.label for item in ctrl.yesNoOptions"
+                                        element-modifier="inputValModifier" required>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label class="form-label" for="vestingAccelerates">Vesting Accelerates at Change in Control</label>
+                                <select class="form-control input-sm"
+                                        ng-model="ctrl.planService.planDetail.vestingAccelerates"
+                                        id="vestingAccelerates"
+                                        name="vestingAccelerates"
+                                        ng-options="item.value as item.label for item in ctrl.yesNoOptions"
+                                        element-modifier="inputValModifier" required>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-4" ng-if="ctrl.showAccelerationPercent">
+                            <div class="form-group">
+                                <label class="form-label" for="accelerationPercent">Acceleration Percent (%)</label>
+                                <input type="number" min="0" max="100"
+                                       element-modifier="inputValModifier"
+                                       ng-model="ctrl.planService.planDetail.accelerationPercent"
+                                       class="form-control input-sm" id="accelerationPercent"
+                                       required />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -12,5 +12,7 @@ namespace EM.BusinessLogic.Users.Enums
         Reset,
         [Description("New")]
         New,
+        [Description("Disabled")]
+        Disabled
     }
 }
