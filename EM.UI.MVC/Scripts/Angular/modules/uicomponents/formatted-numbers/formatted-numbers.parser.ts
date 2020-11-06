@@ -23,7 +23,9 @@ namespace uic {
         .map(x => x.replace(/\D+/g, ''))
         .map((x, i, a) => i + 1 === a.length && a.length > 1 ? `.${x}` : x)
         .join('');
-      return negative ? `-${stringInputNoCommas}` : stringInputNoCommas;
+      return (negative && this.negativeAllowed) 
+        ? `-${stringInputNoCommas}`
+        : stringInputNoCommas;
     }
 
     private get decNumber() {
@@ -32,6 +34,10 @@ namespace uic {
 
     private get numberParts() {
       return this.stringInputNoCommas && this.stringInputNoCommas.split('.') || [];
+    }
+
+    private get negativeAllowed() {
+      return angular.isDefined(this.attrMin) && this.attrMin < 0;
     }
 
     constructor(
@@ -65,7 +71,7 @@ namespace uic {
           this.result.validationKey = 'max';
         }
   
-        if (this.result.isValid) {
+        if (this.result.validationKey !== 'number') {
           let viewValue;
           if (valueAfterDot) {
             viewValue = this.$filter('number')(`${numberValue}.${valueAfterDot}`, precision).toString();
