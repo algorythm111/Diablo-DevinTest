@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
     {
         public SeedCapitalAcceptancePackageUpdateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
+            RuleFor(x => x.Id).NotNull();
+            RuleFor(x => x.Id).GreaterThan(0);
         }
     }
 }
