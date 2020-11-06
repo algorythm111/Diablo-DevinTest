@@ -32,7 +32,7 @@
                                                 <label class="control-label" for="enterpriseValue">ENTERPRISE VALUE:</label>
                                                 <div class="row">
                                                     <div class="col-sm-1 capcontrols-enterprise-value-from">From:</div>
-                                                    <div class="col-sm-5">
+                                                    <div class="col-sm-5 capcontrols-enterprise-value-from">
                                                         <input type="number" min="0" max="999999999999"
                                                                ng-model="ctrl.selectedwaterfallAnalysis.enterpriseValueFrom"
                                                                class="form-control input-sm"
@@ -54,7 +54,7 @@
                                         </div>
                                         <div class="col-sm-4">
                                             <div class="form form-group">
-                                                <div class="checkbox checkbox-primary">
+                                                <div class="checkbox checkbox-primary show-gross-proceeds">
                                                     <input type="checkbox" id="showgrossProceeds"
                                                            ng-checked="ctrl.selectedwaterfallAnalysis.showGrossProceeds"
                                                            ng-click="ctrl.showgrossProceedsClick()">
