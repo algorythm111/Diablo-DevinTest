@@ -19,7 +19,9 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             RecipientLinkType.StockOption,
             RecipientLinkType.SeedCapitalIssue,
             RecipientLinkType.SecurityIssue,
-            RecipientLinkType.Exercise
+            RecipientLinkType.Exercise,
+            RecipientLinkType.RsEvent,
+            RecipientLinkType.PIURepurchase
         };
 
         public StandAlonePackageBaseValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
