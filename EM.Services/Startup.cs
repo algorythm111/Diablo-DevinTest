@@ -374,6 +374,7 @@ namespace EM.Services
             collection.AddScoped<ICertificateRepresentationPackageCreateValidator, CertificateRepresentationPackageCreateValidator>();
             collection.AddScoped<ICertificateRepresentationPackageUpdateValidator, CertificateRepresentationPackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
+            collection.AddScoped<ISeedCapitalAcceptancePackageUpdateValidator, SeedCapitalAcceptancePackageUpdateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IStandAlonePackageCreateValidator, StandAlonePackageCreateValidator>();
