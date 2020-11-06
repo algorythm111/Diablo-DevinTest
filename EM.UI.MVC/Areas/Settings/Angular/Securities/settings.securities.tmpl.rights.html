@@ -116,11 +116,12 @@
                                 <label class="form-label" for="participationCapBasisAmount">
                                     PARTICIPATION CAP BASIS AMOUNT
                                 </label>
-                                <input type="number"
+                                <input type="text"
                                        id="participationCapBasisAmount"
                                        class="form-control input-sm"
                                        min="0"
                                        element-modifier="inputValModifier"
+                                       format-numbers
                                        ng-max="ctrl.participationCapBasisAmountMax"
                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
                                        ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple"
