@@ -99,10 +99,13 @@
         parse(): IFormattedNumbersParserResult;
     }
 
+    export interface IFormattedNumbersFormatter {
+        format(): string | number;
+    }
+
     export interface IFormattedNumbersFactory {
-        getParser(
-            formattedInput: string,
-            attrs: ng.IAttributes
-        ): IFormattedNumbersParser;
+        getParser(formattedInput: string, attrs: ng.IAttributes): IFormattedNumbersParser;
+
+        getFormatter( input: number,  attrs: ng.IAttributes): IFormattedNumbersFormatter;
     }
 }
