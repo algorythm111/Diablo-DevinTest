@@ -3182,6 +3182,11 @@ namespace EM.Entities.Repositories
             {
                 // not for grants
             }
+            if (filters.ContainsKey("vestingTemplateName"))
+            {
+                var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
+            }
 
             return predicate;
         }
@@ -3583,6 +3588,11 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("finalPerformanceFactor"))
             {
                 // not for grants
+            }
+            if (filters.ContainsKey("vestingTemplateName"))
+            {
+                var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
             }
 
             return predicate;
