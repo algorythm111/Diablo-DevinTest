@@ -1,20 +1,20 @@
-(function () {
-
+namespace uic {
   class FormattedNumbersDirective implements ng.IDirective {
-  
-    scope: any = {
+
+    scope = {
       valueType: '@',
       precision: '@'
     };
     require = 'ngModel';
 
     //#region Ctor
-    public static readonly $inject = ['$filter', '$localStorage'];
+    public static readonly $inject = ['$filter', '$localStorage', 'formattedNumbersFactory'];
 
     constructor(
-      private $filter, 
-      private $localStorage
-    ) {}
+      private $filter: ng.IFilterFunction,
+      private $localStorage: LocalStorageService,
+      private formattedNumbersFactory: FormattedNumbersFactory
+    ) { }
     //#endregion
 
     //#region Methods: Public
@@ -31,51 +31,28 @@
 
     //#region Methods : Private
     private parse(formattedInput: string, attrs: ng.IAttributes, modelCtrl: ng.INgModelController) {
-      if (formattedInput && formattedInput.slice(-1) !== '.') { 
-        const stringInputNoCommas = formattedInput
-          .toString()
-          .split('.')
-          .map(x => x.replace(/\D+/g, ''))
-          .map((x, i, a) => i + 1 === a.length && a.length > 1 ? `.${x}` : x)
-          .join('');
-        const decNumber = stringInputNoCommas && parseFloat(stringInputNoCommas);
-        const numberParts = stringInputNoCommas && stringInputNoCommas.split('.') || [];
-        const valueBeforeDot = numberParts[0];
-        const valueAfterDot = numberParts[1];
-        const precision = valueAfterDot ? Math.min(valueAfterDot.length, attrs['precision']) : null;
-        let numberValue = decNumber && Number(valueBeforeDot);
-        let isValid = true;
-        let validationKey = '';
-        if (isNaN(numberValue) || isNaN(decNumber)) {
-          isValid = false;
-          validationKey = 'number';
-        }
-        if (attrs['min'] && decNumber < parseFloat(attrs['min'])) {
-          isValid = false;
-          validationKey = 'min';
-        } else if (attrs['max'] && decNumber > parseFloat(attrs['max'])) {
-          isValid = false;
-          validationKey = 'max';
-        }
-        modelCtrl.$setValidity(validationKey, isValid);
-        if (isValid) {
-          let viewValue;
-          if (valueAfterDot) {
-            viewValue = this.$filter('number')(`${numberValue}.${valueAfterDot}`, precision).toString();
-          } else {
-            viewValue = this.$filter('number')(numberValue);
-          }
-          numberValue = Number(viewValue.split(',').join(''));
-          modelCtrl.$setViewValue(viewValue);
-          modelCtrl.$setValidity('min', true);
-          modelCtrl.$setValidity('max', true);
-          modelCtrl.$setValidity('number', true);
-        }
-        modelCtrl.$render();
-        return numberValue;
-      } else {
-        return formattedInput;
+      const result = this.formattedNumbersFactory.getParser(
+        formattedInput,
+        attrs
+      ).parse();
+
+      if (result.validationKey) {
+        modelCtrl.$setValidity(result.validationKey, result.isValid);
       }
+
+      if (result.isValid) {
+        modelCtrl.$setViewValue(result.viewValue);
+        modelCtrl.$setValidity('min', true);
+        modelCtrl.$setValidity('max', true);
+        modelCtrl.$setValidity('number', true);
+      } else if (result.validationKey !== 'number') {
+        modelCtrl.$setViewValue(result.viewValue);
+        modelCtrl.$setValidity('number', true);
+      } else {
+        modelCtrl.$setViewValue(null);
+      }
+      modelCtrl.$render();
+      return result.value;
     }
 
     private format(input: number, attrs: ng.IAttributes) {
@@ -156,13 +133,20 @@
     //#endregion
   }
 
-  function directiveFactory($filter, $localStorage) {
-    const directive = new FormattedNumbersDirective($filter, $localStorage);
-    return directive;
-  }
+  (function () {
 
-  directiveFactory.$inject = FormattedNumbersDirective.$inject;
+    function directiveFactory(
+      $filter: ng.IFilterFunction,
+      $localStorage: LocalStorageService,
+      formattedNumbersFactory: FormattedNumbersFactory
+    ) {
+      const directive = new FormattedNumbersDirective($filter, $localStorage, formattedNumbersFactory);
+      return directive;
+    }
 
-  angular.module('uic').directive('formattedNumbers', directiveFactory);
+    directiveFactory.$inject = FormattedNumbersDirective.$inject;
 
-})();
+    angular.module('uic').directive('formattedNumbers', directiveFactory);
+
+  })();
+}
