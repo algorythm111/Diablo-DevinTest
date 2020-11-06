@@ -306,7 +306,7 @@
             me.storage["securityLevel"] = me.securityLevel;
             me.storage["accessibleMenus"] = me.accessibleMenus;
             me.storage["isValid"] = true;
-            me.storage["lastload"] = new Date();
+            me.storage["lastload"] = new Date().toUTCString();
             me.storage["connectorTypes"] = me.connectorTypes;
             me.storage["legacyHRPC"] = me.legacyHRPC;
             me.storage["showBrokerJurisdiction"] = me.showBrokerJurisdiction;
