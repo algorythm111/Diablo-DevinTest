@@ -64,7 +64,15 @@
     padding-right: 0;
     width: 100%;
 }
-
+.stackedList .ui-grid-container {
+    padding-top: 0;
+    padding-left: 0;
+    padding-right: 0;
+    width: 100%;
+}
+.stackedList .ui-grid-viewport, .stackedList .ui-grid {
+    height: auto !important;
+}
 .ui-grid {  
     border-width:1px;
     background-color: white;
@@ -89,6 +97,16 @@
     & .ui-grid-icon-ok{
         margin-top: 7px;
     }
+}
+
+.ui-grid-cell-editable:hover .ui-grid-cell-contents::after {
+    /*    content: " \270E";*/
+    content: "Edit";
+    font-size: smaller;
+    font-weight: bold;
+    padding-left: 1em;
+    color: @certent-btn-primary-hover;
+    cursor: text;
 }
 
 .ui-grid-header-cell .ui-grid-selection-row-header-buttons {
@@ -267,7 +285,6 @@ select.ui-grid-filter-select {
 .modal-body {
     height: 80vh;
     overflow: auto;
-    white-space: pre-wrap;
 }
 
 .vertical-align {
@@ -318,15 +335,16 @@ select.ui-grid-filter-select {
 
 
 .ui-grid-pinned-container {
-    & .ui-grid-viewport{
+    & .ui-grid-viewport {
         pointer-events: none;
+
         & div[class^="ui-grid-icon"]:before,
         & div[class*=" ui-grid-icon"]:before {
             pointer-events: auto;
         }
-
     }
-    & + div .ui-grid-row:hover .ui-grid-cell-contents {
+
+    & + div .ui-grid-row:hover .ui-grid-cell:not(.ui-grid-cell-editable) .ui-grid-cell-contents {
         text-decoration: underline;
     }
 }

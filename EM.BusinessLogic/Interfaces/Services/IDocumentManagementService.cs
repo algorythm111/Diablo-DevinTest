@@ -8,8 +8,10 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
 using EM.DTO.Securities;
+using EM.DTO.Transactions;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Web;
@@ -19,12 +21,14 @@ namespace EM.BusinessLogic.Interfaces.Services
     public interface IDocumentManagementService
     {
         decimal AddNewLink(CompanyContactLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PIURepurchaseLink piuRepurchaseLink, decimal recipientId, decimal userId);
         decimal AddNewLink(DistributionGroupLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(EquityHolderLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
@@ -54,6 +58,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<GrantPackageCodeLinkDTO> GetPackageLinkedGrantPackageCodes(int companyId, int packageId);
         DTO.Lookup.LookupValueDTO GetPackageLinkedDistributionGroup(int companyId, int packageId);
         List<SecurityDetailLinkDTO> GetPackageLinkedSecurities(int companyId, int packageId);
+        List<SecurityIssueDetailLinkDTO> GetPackageLinkedSecurityIssues(int companyId, int packageId);
+        List<LinkedTransactionDetailDTO> GetPackageLinkedTransactions(int companyId, int packageId);
         ISaveResult UpdatePackage(DistributionPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(ExerciseAgreementPackage package, decimal userId, decimal companyId);
         ISaveResult UpdatePackage(GrantAcceptancePackage package, decimal userId, decimal companyId);
@@ -70,17 +76,20 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId);
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
-        (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
-        (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
         (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedDistributionGroupEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId);
+        (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopes(int companyId, int id, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyID, int packageId, int transactionId, RecipientLinkType linkType);
         Task<ISaveResult> ReleaseAwardEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantEnvelopeDTO> linkedAwards);
         Task<ISaveResult> ReleaseEquityHolderEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedEquityHolderEnvelopeDTO> linkedEquityHolders);
         Task<ISaveResult> ReleasePlanEnvelopes(int companyID, int userID, int roleId, int packageId, List<LinkedPlanEnvelopeDTO> linkedPlans);
         Task<ISaveResult> ReleaseGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedGrantPackageCodeEnvelopeDTO> linkedAwards);
         Task<ISaveResult> ReleaseDistributionGroupEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedDistributionGroupEnvelopeDTO> linkedDistributionGroupEnvelopes);
+        Task<ISaveResult> ReleaseTransactionEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes);
         Dictionary<string, string> GetVendorReplacementTags(List<IRecipient> recipients);
         bool AuthorizeRequest(IEnumerable<(string digest, string keyName)> digests, string body);
         ISaveResult ProcessEnvelopeRecipientStatus(decimal companyId, decimal envelopeRecipientId, RecipientStatus recipientStatus, decimal? userId, decimal? roleId);
@@ -99,6 +108,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<string> ValidatePlanLinks(int companyId, decimal packageId, string packageType, List<LinkedPlanDetailDTO> plans);
         List<string> ValidateGrantPackageCodeLinks(int companyId, decimal packageId, string packageType, List<LookupValueDTO> grantPackageCodes);
         List<string> ValidateSecurityLinks(int companyId, decimal packageId, string packageType, List<SecurityDTO> securities);
+        List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
     }

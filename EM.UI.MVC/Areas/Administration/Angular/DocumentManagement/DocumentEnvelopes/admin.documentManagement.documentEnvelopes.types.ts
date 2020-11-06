@@ -91,6 +91,10 @@
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
+        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
+        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
@@ -120,6 +124,10 @@
         getLinkedDistributionGroupSummaries(id: number, pageSize: number, page: number, filter: ILinkedDistributionGroupSummaryFilter, sort: uic.types.ISort): angular.IHttpPromise<ILinkedDistributionGroupSummaryDto[]>;
         releaseDistributionGroupEnvelopes(packageId: number, grants: ILinkedDistributionGroupSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
+        getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
+        releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
@@ -223,11 +231,7 @@
         grantType: string;
         planId: number;
         planName: string;
-        eventType: string;
-        eventStatus: string;
-        eventDate: string | Date;
-        eventShares: number;
-        eventSequenceNumber: number;
+        planSequenceNumber: number;
     }
 
     export interface ILinkedGrantSummaryFilter extends ILinkedRecipientSummaryFilterDto {
@@ -238,11 +242,6 @@
         grantType: string[];
         planId: number;
         planName: string[];
-        eventType: string[];
-        eventStatus: string[];
-        eventDate: string[];
-        eventShares: number[];
-        eventSequenceNumber: number[];
     }
 
     export interface ILinkedPlanSummaryDto extends ILinkedGrantSummaryDto {
@@ -263,5 +262,24 @@
     export interface ILinkedDistributionGroupSummaryFilter extends ILinkedRecipientSummaryFilterDto {
         title: string[];
         companyName: string[];
+    }
+
+    export interface ILinkedTransactionSummaryDto extends ILinkedGrantSummaryDto {
+        transactionType: admin.transactions.services.TransactionType;
+        transactionTypeDetail: IEnumDetail<admin.transactions.services.TransactionType>;
+        transactionStatus: admin.transactions.services.TransactionStatus;
+        transactionStatusDetail: IEnumDetail<admin.transactions.services.TransactionStatus>;
+        transactionDate: string | Date;
+        transactionShares: number;
+        transactionSequenceNumber: number;
+        transactionId: number;
+
+    }
+    export interface ILinkedTransactionSummaryFilterDto extends ILinkedGrantSummaryFilter {
+        transactionType: string[];
+        transactionStatus: string[];
+        transactionDate: string[];
+        transactionShares: number[];
+        transactionSequenceNumber: number[];
     }
 }

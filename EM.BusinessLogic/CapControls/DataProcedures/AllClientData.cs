@@ -6,6 +6,7 @@ using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
 using System.Runtime.Caching;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.BusinessLogic.CapControls.ClientData
 { 
@@ -14,7 +15,6 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool ScenarioProcessed { get; private set; }
 		private int? _scenarioIdLast;
 		public int? ScenarioId { get; private set; }
-
 		//	Processed data members
 		private List<CertificateIssueTable> _certificateIssueBase;
 		private List<CertificateIssueTable> _certificateIssueChanged;
@@ -133,6 +133,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public List<CarveoutRangesTable> vCarveoutRangesWithProposedData { get; private set; }
 		public List<ConvertibleTable> ConvertibleData { get; private set; }
 		public List<SeriesIssueNotesTable> SeriesIssueNotesData { get; private set; }
+		public ICapControlsRepository capControlsRepository { get; set; }
 
 		public int ClientId { get; private set; }
 		public int CapTableVersionId { get; set; }
@@ -140,10 +141,34 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		private ProcedureDependency _mapping;
 		private Dictionary<TableNames, bool> _pulledData;
 
+		public AllClientData(ICapControlsRepository capControlsRep)
+        {
+			capControlsRepository = capControlsRep;
+		}
+
+		public AllClientData(int clientId,ICapControlsRepository capControlsRep)
+		{
+			const string ProcedureDependencyMap = "ProcedureDependencyMap";
+			//ICapControlsRepository capControlsRepository = null;
+			capControlsRepository = capControlsRep;
+			//	Cache Mapping so XML doesn't need to be parsed and validated each time
+			_mapping = (ProcedureDependency)MemoryCache.Default[ProcedureDependencyMap];
+			if (_mapping == null)
+			{
+				_mapping = new ProcedureDependency();
+				MemoryCache.Default[ProcedureDependencyMap] = _mapping;
+			}
+			ClientId = clientId;
+			CapTableVersionId = 0;
+			_pulledData = new Dictionary<TableNames, bool>();
+			_seriesIssueInclusionDatesBase = new List<SeriesIssueInclusionDatesTable>();
+			VestedUnitsIssueLevelData = new List<VestedUnitsIssueLevelTable>();
+			ResetLoadTime();
+		}
+
 		public AllClientData(int clientId, int capTableVersionId)
 		{
 			const string ProcedureDependencyMap = "ProcedureDependencyMap";
-
 			//	Cache Mapping so XML doesn't need to be parsed and validated each time
 			_mapping = (ProcedureDependency)MemoryCache.Default[ProcedureDependencyMap];
 			if (_mapping == null)
@@ -216,8 +241,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				}
 
 				//	Get the data
-				DataSet data = new DataAccess()
-					.ReturnDataset("spGetClientData", new Dictionary<string, object>()
+				DataSet data = capControlsRepository.ReturnDataset("spGetClientData", new Dictionary<string, object>()
 				{
 					{ "@nClientID", ClientId },
 					{ "@sTableList", tableParameter },

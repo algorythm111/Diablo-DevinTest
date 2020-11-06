@@ -479,6 +479,13 @@
             // pre-wire column defs with extra info
             if (angular.isDefined(vm.columnDefs)) {
                 vm.columnDefs.forEach(function (columnDef) {
+                    if (columnDef.enableCellEdit) {
+                        columnDef.cellClass = "ui-grid-cell-editable";
+                        columnDef.cellTooltip = "Double click to edit";
+                    } else {
+                        columnDef.enableCellEdit = false;
+                    }
+
                     columnDef.enableColumnMenu = false;
                     columnDef.headerCellClass = applySortStyles;
                     // if column title is long then increase the minwidth of the column by multiplying number of characters to 9. 

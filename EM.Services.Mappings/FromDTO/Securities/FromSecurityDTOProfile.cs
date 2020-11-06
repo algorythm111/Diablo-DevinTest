@@ -23,6 +23,9 @@ namespace EM.Services.Mappings.FromDTO.Securities
                 .ForMember(dest => dest.SecurityType, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapSecurityType(x.SecurityType)))
                 .ForMember(dest => dest.GeneralBasis, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapGeneralBasis(x.GeneralBasis)))
                 .ForMember(dest => dest.ParticipationCapBasis, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapParticipationCapBasis(x.ParticipationCapBasis)))
+                .ForMember(dest => dest.DividendPayout, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapDividendPayout(x.DividendPayout)))
+                .ForMember(dest => dest.DividendAccuralDays, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapAccrualDaysType(x.DividendAccuralDays)))
+                .ForMember(dest => dest.DividendsPaidIn, src => src.ResolveUsing(x => ReverseSecurityEnumMapping.MapDividendsPaidIn(x.DividendsPaidIn)))
                 .IgnoreAllNonExisting();
         }
     }

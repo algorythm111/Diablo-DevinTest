@@ -1,5 +1,5 @@
 ﻿using System;
-
+//TODO: This class might not be needed.  To revisit at the end of CapControls project
 namespace EM.BusinessLogic.CapControls
 {
     public class OutcomeAnalysisSelection

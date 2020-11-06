@@ -2746,6 +2746,7 @@ namespace EM.Entities.Repositories
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
             var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
+            var cCapTableAnalyticsFlag = CompanyData[0].CAPTABLEANALYTICSFLAG;
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2777,7 +2778,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded)
+            if (!capAnalyticsIncluded || cCapTableAnalyticsFlag == "N")
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }
@@ -6018,12 +6019,17 @@ namespace EM.Entities.Repositories
                 // need to copy grandTotal as new row for dt. 
                 var dt_copy = new DataTable();
                 dt_copy = dt.Copy();
-                grandTotalRow[0] = "Grand Totals";
-                dt_copy.Rows.Add(grandTotalRow.ItemArray);
-
+                if (result.Report.ReportCode!="futureClosingStatement")
+                {
+                    grandTotalRow[0] = "Grand Totals";
+                    dt_copy.Rows.Add(grandTotalRow.ItemArray);
+                }
                 ds.Tables.Add(dt_copy);
                 dt.Clear();
             }
+
+            
+
 
             //this would add the grand totals as a new table, but this functionality was not liked by business :(
             //grandTotalTable.Rows.Add(grandTotalRow);

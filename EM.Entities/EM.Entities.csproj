@@ -35,11 +35,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.2.0.3\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.2.0.3\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.3.0.2\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -452,6 +452,8 @@
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkEquityHolder_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientCompanyContact_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientEquityHolder_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkPIURepurchase_Configuration.cs" />
+    <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkRsEvent_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSeedCapitalIssue_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSecurityIssue_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkSecurity_Configuration.cs" />
@@ -477,6 +479,8 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkGrantPackageCode.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkExercise.cs" />
     <Compile Include="Documents\DocumentPackageCertificateRepresentation.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkPIURepurchase.cs" />
+    <Compile Include="Documents\DocumentPackageRecipientLinkRsEvent.cs" />
     <Compile Include="Documents\DocumentPackageSignature.cs" />
     <Compile Include="Documents\DocumentPackageSeedCapitalAcceptance.cs" />
     <Compile Include="Documents\DocumentPackageGrantAcceptance.cs" />
@@ -575,6 +579,7 @@
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_DIV_EQ_TOTAL_VESTED_Convention.cs" />
+    <Compile Include="Functions\F_EMS_PIU_SHARES_REPURCHASED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
@@ -1127,6 +1132,8 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Securities\BS__EMS_SECURITY_SCHEDULE.cs" />
+    <Compile Include="Securities\Configurations\BS__EMS_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Sequence.cs" />
     <Compile Include="Repositories\LongSharesLotRepository.cs" />
     <Compile Include="Repositories\NotificationQualifierRepository.cs" />

@@ -303,13 +303,13 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU' && ctrl.capTableAnalyticsEnabled">
                                 <div class="form form-group">
                                     <label class="control-label" for="exitVestTriggerMultiple">EXIT VEST TRIGGER MULTIPLE</label>
                                     <input type="number" class="form-control input-sm text-right" id="exitVestTriggerMultiple"
                                            name="exitVestTriggerMultiple" element-modifier="inputValModifier"
                                            ng-model="ctrl.grantService.grant.exitVestTriggerMultiple"
-                                           min="0" max="4000"/>
+                                           min="0.000001" max="1000"/>
 
                                 </div>
                             </div>

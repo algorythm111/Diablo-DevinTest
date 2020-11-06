@@ -14,6 +14,11 @@
                 var promise = this.gateway.createResourceWithParams("/em/api/lookup/category/:id", { id: lookupCategoryId });
                 return promise.query().$promise;
             }
+
+            saveLookupChanges(lookupCategoryValueDto: ILookupCategoryValueDto): angular.IPromise<ISaveResult> {
+                var promise = this.gateway.createResource('/EM/api/lookup/detail');
+                return promise.set(lookupCategoryValueDto).$promise;
+            }
         }
 
     })();

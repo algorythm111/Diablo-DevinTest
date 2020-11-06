@@ -172,13 +172,14 @@
                 }
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
+                vm.securityService.initializeData(combinedSecurity.id);
             });
             promise.catch(function(err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
             promise.finally(function() {
-                vm.securityService.initializeData(combinedSecurity.id);
+                vm.securityService.isInitialized.initialized = true;
             });
         };
 

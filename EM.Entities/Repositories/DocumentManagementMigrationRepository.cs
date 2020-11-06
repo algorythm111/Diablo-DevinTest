@@ -59,13 +59,13 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .ToList();
 
-            _logger.LogInformation("Processing {migrationCount} migrations", activeMigrations.Count);
+            _logger.LogDebug("Processing {migrationCount} migrations", activeMigrations.Count);
 
             foreach (MIG_MIGRATION_SCHEDULE migration in activeMigrations)
             {
                 using (_logger.CreateContext(b => b
-                    .WithProperty("MigrationId", migration.MIGMIGRATIONSCHEDULEID)
-                    .WithProperty("CompanyId", migration.COMPANYID)))
+                    .WithProperty("MigrationScheduleId", (int)migration.MIGMIGRATIONSCHEDULEID)
+                    .WithProperty("CompanyId", (int)migration.COMPANYID)))
                 {
                     _logger.LogDebug("Reviewing migration");
                     // Re-get migration as it might have changed during processing (only possible in multi-server scenario)
@@ -120,6 +120,7 @@ namespace EM.Entities.Repositories
             List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
                 .AsNoTracking()
                 .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
+                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
                 .ToList();
 
             _logger.LogInformation("Discovered {count} documents", documents.Count);
@@ -127,7 +128,7 @@ namespace EM.Entities.Repositories
             _logger.LogInformation("Mapping documents to package");
 
             var aggExecption = new List<Exception>();
-            var newPackages = new List<DOCUMENT_PACKAGE>();
+            var results = new List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)>();
             var stopWatch = new Stopwatch();
             stopWatch.Start();
             using (System.Data.IDbTransaction transaction = _oracleContext.BeginTransaction())
@@ -137,21 +138,24 @@ namespace EM.Entities.Repositories
 
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
-                    if (documentManagementMigrationData.IncludedDocuments != null && !documentManagementMigrationData.IncludedDocuments.Contains(document.DOCID))
+                    using (_logger.CreateContext(lb => lb.WithProperty("DocId", (int)document.DOCID)
+                        .WithProperty("DocNumber", $"{document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{document.DOCNUMBER:00000000}")))
                     {
-                        continue;
-                    }
-                    if (documentManagementMigrationData.ExcludedDocuments != null && documentManagementMigrationData.ExcludedDocuments.Contains(document.DOCID))
-                    {
-                        continue;
-                    }
+                        if (documentManagementMigrationData.IncludedDocuments != null && !documentManagementMigrationData.IncludedDocuments.Contains(document.DOCID))
+                        {
+                            _logger.LogInformation("Document is not in included list");
+                            continue;
+                        }
+                        if (documentManagementMigrationData.ExcludedDocuments != null && documentManagementMigrationData.ExcludedDocuments.Contains(document.DOCID))
+                        {
+                            _logger.LogInformation("Document in excluded list");
+                            continue;
+                        }
 
-                    using (_logger.CreateContext(lb => lb.WithProperty("DocId", document.DOCID)))
-                    {
+                        List<DOCUMENT_PACKAGE> packages = null;
                         try
                         {
-                            List<DOCUMENT_PACKAGE> packages = this.ProcessDocument(document);
-                            newPackages.AddRange(packages);
+                            packages = this.ProcessDocument(document);
                             _oracleContext.DOCUMENT_PACKAGES.AddRange(packages);
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
                             {
@@ -175,10 +179,12 @@ namespace EM.Entities.Repositories
                                 MIGMIGRATEDDATATYPE = MigratedDataType.DocumentEnvelope,
                                 DOCMGMT_DOCUMENTENVELOPEID = e.DOCUMENTENVELOPEID,
                             }));
+                            results.Add((document, packages, true));
                         }
                         catch (Exception ex)
                         {
                             _logger.LogError(ex, "Error migrating document");
+                            results.Add((document, packages, false));
                             aggExecption.Add(ex);
                         }
                     }
@@ -187,9 +193,7 @@ namespace EM.Entities.Repositories
                 if (aggExecption.Any())
                 {
                     transaction.Rollback();
-                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, false);
-                    t.ConfigureAwait(false);
-                    t.Wait();
+                    this.SubmitEvents(migration, results, stopWatch.ElapsedMilliseconds, false);
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
                 else
@@ -206,9 +210,7 @@ namespace EM.Entities.Repositories
 
                     _oracleContext.SaveChanges();
                     transaction.Commit();
-                    Task t = this.SubmitEvent(migration, newPackages, stopWatch.ElapsedMilliseconds, true);
-                    t.ConfigureAwait(false);
-                    t.Wait();
+                    this.SubmitEvents(migration, results, stopWatch.ElapsedMilliseconds, true);
                 }
             }
         }
@@ -514,7 +516,14 @@ namespace EM.Entities.Repositories
             }
             else if (docLink.SOURCEID.HasValue && docLink.SOURCETYPE.ToLower() == _ems_participant_document_source_exercise)
             {
-                throw new NotImplementedException("Document management does not support exercise links.");
+                recipientDynamicType = RecipientDynamicType.LinkedTransactions;
+                link = new DocumentPackageRecipientLinkExercise()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    EXERCISEID = docLink.SOURCEID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                };
             }
             else
             {
@@ -563,25 +572,52 @@ namespace EM.Entities.Repositories
             };
         }
 
-        private async Task SubmitEvent(MIG_MIGRATION_SCHEDULE migration, List<DOCUMENT_PACKAGE> newPackages, long durationMs, bool success)
+        private void SubmitEvents(MIG_MIGRATION_SCHEDULE migration, List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
         {
-            await _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
+            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
             {
-                MigrationScheduleId = migration.MIGMIGRATIONSCHEDULEID,
-                CompanyId = migration.COMPANYID,
                 CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                CompanyId = (int)migration.COMPANYID,
                 CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                PackagesGenerated = newPackages.Count,
-                CertificateRepresentationPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.CertificateRepresentation),
-                DistributionPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Distribution),
-                ExerciseAgreementPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.ExerciseAgreement),
-                GrantAcceptancePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.GrantAcceptance),
-                SeedCapitalPackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.SeedCapitalAcceptance),
-                SignaturePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.Signature),
-                StandAlonePackagesGenerated = newPackages.Count(p => p.PackageType == PackageType.StandAlone),
                 DurationMs = durationMs,
-                MigrationSuccess = success
-            }).ConfigureAwait(false);
+                MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
+                MigrationSuccess = success,
+                SourceDocumentCount = results.Count,
+            });
+
+            foreach ((EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool) result in results)
+            {
+                if (result.Item2 == null)
+                {
+                    _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                    {
+                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
+                        DocId = (int)result.Item1.DOCID,
+                        PackageType = null,
+                        CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                        CompanyId = (int)migration.COMPANYID,
+                        CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
+                        Success = false,
+                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
+                    });
+                    continue;
+                }
+
+                foreach (DOCUMENT_PACKAGE package in result.Item2 ?? new List<DOCUMENT_PACKAGE>())
+                {
+                    _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                    {
+                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
+                        DocId = (int)result.Item1.DOCID,
+                        PackageType = package.PackageType,
+                        CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                        CompanyId = (int)migration.COMPANYID,
+                        CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
+                        Success = result.Item3,
+                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
+                    });
+                }
+            }
         }
 
         [Flags]

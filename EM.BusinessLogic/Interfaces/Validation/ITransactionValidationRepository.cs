@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         OptionExercise GetPreChangedExercise(int companyId, int exerciseId);
         bool IsCertNumberUsed(int companyId, decimal? certNumber, string certPrefix);
         bool IsSeedCapitalCertNumberUsed(int companyId, decimal? certNumber);
+        bool ExerciseIsAgainstVestedSharesOnly(int grantId, decimal sharesToExercise, DateTime exerciseDate);
     }
 }

@@ -210,20 +210,18 @@ namespace settings.utilities {
         //function to lock/unlock accounts
         public toggleLockAccount = (toggle: boolean) => {
             this.selectedItems.forEach((user) => user.accountDisabled = toggle ? "Yes" : "No");
-            this.updateUserAccounts();
+            this.userActionHandler(this.userAccountService.updateUserAccounts);
         };
-
 
         //function to disable/enable accounts
         public toggleDisableAccounts = (toggle: boolean): void => {
             this.selectedItems.forEach((user) => user.accountPermanentDisabled = toggle ? "Yes" : "No");
-            this.updateUserAccounts();
+            this.userActionHandler(this.userAccountService.updateUserAccounts);
         };
 
         //function to reset passwords
         public resetAccounts = () => {
-            this.selectedItems.forEach((user) => user.accountDisabled = 'Yes');
-            this.updateUserAccounts();
+            this.userActionHandler(this.userAccountService.resetUserAccountPassword);
         };
 
         //function to revert sso to standard login
@@ -232,17 +230,17 @@ namespace settings.utilities {
                 user.passwordMustChange = 'Yes';
                 user.ssoEnabled = 'No';
             });
-            this.updateUserAccounts();
+            this.userActionHandler(this.userAccountService.updateUserAccounts);
         };
 
 
-        public updateUserAccounts(): void {
+        public userActionHandler(actionMethod: (items: UserAccount[]) => any): void {
             this.spinnerStatus.active = true;
             this.uiAlertsService.clearAlerts();
             this.uiAlertsService.createSavingAlert();
 
             //update user accounts
-            var userAccountsPromise = this.userAccountService.updateUserAccounts(this.selectedItems);
+            var userAccountsPromise = actionMethod(this.selectedItems);
             userAccountsPromise.then((response) => {
                 if (!response.successful) {
                     this.uiAlertsService.createErrorAlert(response.errors[0]);

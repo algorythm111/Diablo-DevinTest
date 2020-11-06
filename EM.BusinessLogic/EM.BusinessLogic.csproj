@@ -45,11 +45,11 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.21.2.0.3\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.3.0.2\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.2.0.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.2.0.3\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -221,6 +221,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Analytics\CarveOutAllocation.cs" />
+    <Compile Include="Analytics\Enums\OutcomeScenarioType.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
     <Compile Include="Analytics\ManagementCarveOutDetail.cs" />
@@ -233,6 +234,8 @@
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
     <Compile Include="AppMonitoring\BaseEvent.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
+    <Compile Include="AppMonitoring\DocumentManagementDocumentMigrationEvent.cs" />
+    <Compile Include="AppMonitoring\DocumentManagementMigrationEvent.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />
     <Compile Include="Audits\AuditNode.cs" />
@@ -320,6 +323,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
+    <Compile Include="Analytics\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
     <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />
@@ -340,7 +344,12 @@
     <Compile Include="CapControls\DataProcedures\DataProceduresBase.cs" />
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
-    <Compile Include="CapControls\ProcedureMapping\ProcedureMap.Designer.cs" />
+    <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
+    <Compile Include="CapControls\ProcedureMapping\ProcedureMap1.Designer.cs">
+      <AutoGen>True</AutoGen>
+      <DesignTime>True</DesignTime>
+      <DependentUpon>ProcedureMap.resx</DependentUpon>
+    </Compile>
     <Compile Include="CapControls\Schedules\ScheduleRow.cs" />
     <Compile Include="CapControls\Common\Debt.cs" />
     <Compile Include="CapControls\Common\Debts.cs" />
@@ -401,7 +410,7 @@
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisSelection.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\Outcomes.cs" />
     <Compile Include="CapControls\Common\OutcomeScenarioCarveOut.cs" />
-    <Compile Include="CapControls\Common\OutcomeScenario.cs" />
+    <Compile Include="CapControls\Common\OutcomeScenarioForReports.cs" />
     <Compile Include="CapControls\Common\OutcomeScenarioID.cs" />
     <Compile Include="CapControls\ProcedureMapping\ProcedureDependency.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\ProcReturnTablesandTypes.cs" />
@@ -552,6 +561,8 @@
     <Compile Include="Documents\Links\DistributionGroupLink.cs" />
     <Compile Include="Documents\Links\GrantPackageCodeLink.cs" />
     <Compile Include="Documents\Links\ExerciseLink.cs" />
+    <Compile Include="Documents\Links\PIURepurchaseLink.cs" />
+    <Compile Include="Documents\Links\RsEventLink.cs" />
     <Compile Include="Documents\Links\StockOptionLink.cs" />
     <Compile Include="Documents\Links\EquityHolderLink.cs" />
     <Compile Include="Documents\Links\ILink.cs" />
@@ -576,14 +587,16 @@
     <Compile Include="Documents\Links\Validation\LinkBaseValidator.cs" />
     <Compile Include="Documents\Links\Validation\PlanLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\RsAwardLinkValidator.cs" />
+    <Compile Include="Documents\Links\Validation\RsEventLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SecurityIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SecurityLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\SeedCapitalIssueLinkValidator.cs" />
     <Compile Include="Documents\Links\Validation\StockOptionLinkValidator.cs" />
+    <Compile Include="Documents\Queries\LinkedEquityHolderTransactionQuery.cs" />
+    <Compile Include="Documents\Queries\LinkedTransactionRecipientEnvelopeQuery.cs" />
     <Compile Include="Documents\Queries\PackageDocumentQuery.cs" />
     <Compile Include="Documents\Queries\StandAlonePackageQuery.cs" />
     <Compile Include="Documents\Queries\DocumentLibraryDocumentQuery.cs" />
-    <Compile Include="Documents\Queries\ExerciseAcceptanceLinkedExerciseRecipientQuery.cs" />
     <Compile Include="Documents\Queries\LinkedDistributionGroupEnvelopeRecipientQuery.cs" />
     <Compile Include="Documents\Queries\PackageEnvelopeDocumentQuery.cs" />
     <Compile Include="Documents\Queries\DyanamicPackageRecipientQuery.cs" />
@@ -625,6 +638,8 @@
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
+    <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
+    <Compile Include="Interfaces\Translators\ITransactionEnumTranslator.cs" />
     <Compile Include="Interfaces\Validation\IAnalyticsValidationRepository.cs" />
     <Compile Include="LongShares\ILongSharesLot.cs" />
     <Compile Include="Migrations\MigratedDataType.cs" />
@@ -818,8 +833,13 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />
+    <Compile Include="Securities\Enums\DividendPayout.cs" />
+    <Compile Include="Securities\Enums\SecurtiyScheduleType.cs" />
+    <Compile Include="Securities\SecuritySchedule.cs" />
+    <Compile Include="Securities\Validation\SecurityScheduleValidator.cs" />
     <Compile Include="Services\AppMonitoringEventService.cs" />
     <Compile Include="Services\CompanyContactService.cs" />
     <Compile Include="Plans\Providers\Interfaces\IPlanRoundingProvider.cs" />
@@ -1173,6 +1193,7 @@
     <Compile Include="Transactions\ProcessPerformanceAwardOptions.cs" />
     <Compile Include="Transactions\ProcessPiuAwardFilters.cs" />
     <Compile Include="Transactions\ProcessSelectedRsAward.cs" />
+    <Compile Include="Transactions\Queries\TransactionQuery.cs" />
     <Compile Include="Transactions\Repurchase.cs" />
     <Compile Include="Transactions\RestrictedStockEvent.cs" />
     <Compile Include="Transactions\SeedCapitalSecurityTransactionWithOptions.cs" />
@@ -1894,6 +1915,8 @@
   <ItemGroup>
     <EmbeddedResource Include="CapControls\ProcedureMapping\ProcedureMap.resx">
       <SubType>Designer</SubType>
+      <LastGenOutput>ProcedureMap1.Designer.cs</LastGenOutput>
+      <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup />
