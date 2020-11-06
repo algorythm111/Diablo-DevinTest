@@ -631,6 +631,8 @@
     <Compile Include="Migrations\MigrationScheduleType.cs" />
     <Compile Include="Migrations\MigrationStatus.cs" />
     <Compile Include="Migrations\MigrationType.cs" />
+    <Compile Include="NetSuite\CertificateLoader.cs" />
+    <Compile Include="NetSuite\SAMLHelper.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
@@ -1570,6 +1572,7 @@
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Include="Files\private.pfx" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
@@ -1893,6 +1896,7 @@
       <SubType>Designer</SubType>
     </EmbeddedResource>
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

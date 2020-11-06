@@ -7,6 +7,8 @@ using System.Net.Http;
 using System.Reflection;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using System.Xml;
+using ComponentSpace.SAML2.Profiles.SSOBrowser;
 using EM.DTO;
 using EM.DTO.Menus;
 using EM.DTO.Users;
@@ -221,13 +223,17 @@ namespace EM.UI.MVC.Controllers
             return Redirect(url);
         }
 
-        public ActionResult Netsuite()
+        public void Netsuite()
         {
             // get a fresh link with updated unix time
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             HttpStatusCode code;
             var nsLink = api.CallMethod<string>("menu/netsuite", HttpMethod.Get, out code);
-            return Redirect(nsLink);
+
+            var url = "https://system.netsuite.com/saml2/acs";
+            var xml = new XmlDocument();
+            xml.LoadXml(nsLink);
+            IdentityProvider.SendSAMLResponseByHTTPPost(Response, url, xml.DocumentElement, null);
         }
 
         private NavigationViewModel CreateNavItems(List<string> whiteList)

@@ -106,8 +106,27 @@ namespace EM.Services.Controllers
 
             //string url = "https://system.na3.netsuite.com/pages/partners/singlesignon.jsp?pid=" + PartnerID + "&pacct=" + PartnerID;
 
-            var url = NetSuite.GenerateNetSuiteCaseURL(SessionVars.LoginID);
+            //var url = NetSuite.GenerateNetSuiteCaseURL(SessionVars.LoginID);
 
+
+            string issuerIdentifier = "https://www.certent.com/";
+            string spNameQualifier = "http://www.netsuite.com/sp";
+            bool signAssertion = true;
+            bool encryptAssertion = false;
+            string email = "aleksandr.paschenko@certent.com";
+            string account = "3434883_SB1";
+            //string role = "1010";
+            string site = "1";
+            //Set attributes for SAML
+            var attributes = new Dictionary<string, string>();
+            attributes.Add("email", email);
+            attributes.Add("account", account);
+            //attributes.Add("role", role);
+            attributes.Add("site", site);
+            //Create SAML
+            var helper = new SAMLHelper();
+            var samlResponse = helper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+            
             //if (!string.IsNullOrEmpty(SessionVars.LoginID))
             //{
             //    var nsCrypto = new NetSuiteCrypto();
@@ -124,7 +143,7 @@ namespace EM.Services.Controllers
             //{
             //    url = url + "&landingurl=" + DefaultLandingUrl;
             //}
-            return url;
+            return samlResponse;
         }
 
         /// <summary>
