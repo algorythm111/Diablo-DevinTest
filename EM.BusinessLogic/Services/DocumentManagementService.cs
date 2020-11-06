@@ -548,7 +548,7 @@ namespace EM.BusinessLogic.Services
             List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId);
             List<RecipientQuery> recipientUpdated = new List<RecipientQuery>();
             ushort recipientIndex = 1;
-            bool isExerciseOrGrantPkg = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance;
+            bool shouldNotRemoveLinks = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance || package.PackageType == PackageType.SeedCapitalAcceptance;
 
             package.Id = 0;
             package.Status = PackageStatus.PendingRelease;
@@ -557,9 +557,9 @@ namespace EM.BusinessLogic.Services
             foreach (var recipient in packageRecipients)
             {
                 recipient.Id = 0;
-                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg)
+                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || shouldNotRemoveLinks)
                 {
-                    if (!isExerciseOrGrantPkg)
+                    if (!shouldNotRemoveLinks)
                     {
                         recipient.LinkedType = null;
                     }
