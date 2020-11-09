@@ -87,7 +87,9 @@
 
             private addSelectedGrantPacakgeCodes() {
                 this.uiAlertsService.clearAlerts();
-                if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement || this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
+                if (this.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ||
+                    this.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance || 
+                    this.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.docMgmtSvc.validateLinkedGrantPackageCodes(this.packageId, this.packageType, this.vm.selectedRows)
                         .then(result => {
                             if (result.data.length === 0) {
@@ -95,7 +97,7 @@
                             } else {
                                 this.uiAlertsService.addNewAlert({
                                     type: "danger",
-                                    message: "The following Grant Package Code(s) are already linked to an existing" + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
+                                    message: "The following Grant Package Code(s) are already linked to an existing " + this.enumDetailLookup.PackageTypeLookup[this.packageType].description + ": " + result.data.join(', ')
                                 });
                             }
                         })
