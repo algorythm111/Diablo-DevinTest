@@ -369,7 +369,8 @@ namespace EM.Entities.Repositories
                      Security = new Security
                      {
                          Id = (int)p.securityIssue.SECURITYID,
-                         SecurityName = p.securityIssue.BS__EMS_SECURITIES.SECURITYNAME
+                         SecurityName = p.securityIssue.BS__EMS_SECURITIES.SECURITYNAME,
+                         CertificatePrefix = p.securityIssue.BS__EMS_SECURITIES.CERTIFICATEPREFIX
                      },
                      RegisteredOwner = new BusinessLogic.Equityholders.EquityHolder
                      {

@@ -864,10 +864,10 @@ namespace EM.BusinessLogic.Services
                     EntityId = l.LinkedItemQuery.Id,
                     Id = l.Id,
                     Type = RecipientLinkType.SecurityIssue.ToString(),
-                    SecurityIssue = new DTO.Transactions.SecurityTransactionDTO
+                    SecurityIssue = new SecurityTransactionDTO
                     {
                         CertificateNumber = l.LinkedItemQuery.CertificateNumber,
-                        IssueType = l.LinkedItemQuery.IssueType.ToString(),
+                        IssueType = EnumExtensions.GetDescription(l.LinkedItemQuery.IssueType),
                         IssueDate = l.LinkedItemQuery.IssueDate,
                         SharePrice = l.LinkedItemQuery.SharePrice,
                         SharesIssued = l.LinkedItemQuery.SharesIssued,
@@ -875,7 +875,8 @@ namespace EM.BusinessLogic.Services
                         Security = new SecurityDTO
                         {
                             Id = l.LinkedItemQuery.Security.Id,
-                            SecurityName = l.LinkedItemQuery.Security.SecurityName
+                            SecurityName = l.LinkedItemQuery.Security.SecurityName,
+                            CertificatePrefix = l.LinkedItemQuery.Security.CertificatePrefix
                         },
                         RegisteredOwner = new DTO.Equityholders.EquityHolderDTO
                         {
