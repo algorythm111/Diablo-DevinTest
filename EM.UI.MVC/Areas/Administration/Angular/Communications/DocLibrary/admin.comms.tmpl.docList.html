@@ -1,5 +1,5 @@
 ﻿<div ui-view="docLibMain">
-    <div ng-if="ctrl.commsMainSvc.isInitialized.initialized" class="tabbedList">
+    <div ng-if="ctrl.commsMainSvc.isInitialized.initialized && ctrl.columnDefs" class="tabbedList">
         <list-page name="{{ctrl.pageName}}"
                    datasourcepromise="ctrl.datasourcePromise"
                    datatransformer="ctrl.dataTransformer"

@@ -1304,8 +1304,7 @@ namespace EM.Entities.Repositories
                                                        in_calconboth => :in_calconboth,
                                                        in_grantbegindate => :in_grantbegindate,
                                                        in_grantenddate => :in_grantenddate);
-                                end;
-                            ";
+                                end;";
 
                     context.Database.ExecuteSqlCommand(sql, parameters);
                     transactions = GetDividendEquivalentInfo(dividend, companyId, conn);
@@ -1571,7 +1570,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" and r.companyid = c.companyid ");
             cmd.Append(" and r.companyid = :COMPANYID ");
             cmd.Append(dividend.GrantType == AwardType.ALL
-                ? " and r.restrictedstocktypecode in ('U', 'A', 'P', 'PSU', 'PSS') "
+                ? " and r.restrictedstocktypecode in ('U', 'A', 'P', 'PSU', 'PSS', 'CRSU') "
                 : " and r.restrictedstocktypecode = :RSTYPE ");
 
             if (dividend.PaymentMethod == DividendEquivalentType.Cash)
