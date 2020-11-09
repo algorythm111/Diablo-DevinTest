@@ -6812,6 +6812,16 @@ namespace EM.Entities.Repositories
                     });
                 });
             }
+            if (filters.ContainsKey("taxID"))
+            {
+                var searchItem = filters["taxID"].FirstOrDefault();
+                filterGraph.Filters.Add(new ReportFilter
+                {
+                    FilterName = "TAXID",
+                    FilterType = FilterType.Text,
+                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                });
+            }
             if (filters.ContainsKey("displayName") && filters["displayName"].Count > 0)
             {
                 var searchItem = filters["displayName"].FirstOrDefault();
