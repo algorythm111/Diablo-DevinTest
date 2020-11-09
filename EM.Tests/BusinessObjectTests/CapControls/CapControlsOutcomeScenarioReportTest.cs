@@ -27,10 +27,10 @@ namespace EM.Tests.BusinessObjectTests.CapControls
         [Trait("TestCategory", "RunCalcTest")]
         public void RunCalcTest()
         {
-            int companyid = 1;
-            int scenarioid = 2;
+            int companyid = 154526;
+            int scenarioid = 30;
             var wiCalc = new CapTableAnalyticsCalcEngine(companyid, scenarioid);
-            AllClientData clientData = new AllClientData(CapControlsRepository);
+            AllClientData clientData = new AllClientData(AnalyticsReportRepository);
             wiCalc.RunCalc(scenarioid, clientData);
             Assert.True(true);
         }
