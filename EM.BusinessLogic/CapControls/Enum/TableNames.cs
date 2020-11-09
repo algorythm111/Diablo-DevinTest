@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -9,22 +10,22 @@ namespace EM.BusinessLogic.CapControls.Enum
 	public enum TableNames
 	{
 		NotFound,
-		CarveOut,
+		v_cc_carve_out, //CarveOut,
 		CertificateIssue,
-		Client,
+		v_cc_client, //Client,
 		ClientAffiliate,
 		ClientAffiliateControllingParty,
 		ClientAffiliateGroup,
 		ClientAttachments,
 		ClientAuthorizedSharesOverTime,
 		ClientConfiguration,
-		ClientOutcomeScenario,
-		ClientOutcomeScenarioCarveOut,
-		ClientOutcomeScenarioOverride,
+		v_cc_outcome_scenario, //ClientOutcomeScenario,
+		//ClientOutcomeScenarioCarveOut,
+		//ClientOutcomeScenarioOverride,
 		ClientOutcomeScenarioSchedule,
-		ClientOutcomeScenarioSeries,
+		v_cc_clientoutcomescenarioseries, //ClientOutcomeScenarioSeries,
 		ClientScenarioAdjustments,
-		ClientUser,
+		//v_cc_client_user, //ClientUser,
 		Convertible,
 		Debt,
 		DebtIssue,
@@ -33,12 +34,13 @@ namespace EM.BusinessLogic.CapControls.Enum
 		ExerciseTransferLedger,
 		Frequency,
 		GrantIssue,
-		MembershipUsers,
+		//MembershipUsers,
 		OptionGrantType,
 		OptionPlan,
 		OptionPlanningAllocation,
 		OptionProposalGrant,
-		Preferred,
+		//[Description("v_cc_preferred")]
+		v_cc_preferred, //Preferred,
 		ProposedOptionPlan,
 		ProposedPreferred,
 		ProposedSecuritySeries,
@@ -49,8 +51,8 @@ namespace EM.BusinessLogic.CapControls.Enum
 		Schedule,
 		ScheduleDefinition,
 		SecurityIssueMacroType,
-		SecurityIssueType,
-		SecuritySeries,
+		ems_cc_security_issue_type, // SecurityIssueType,
+		v_cc_securityseries, //SecuritySeries,
 		SecuritySeriesSchedule,
 		SeriesIssue,
 		SeriesIssueLedger,
@@ -61,21 +63,21 @@ namespace EM.BusinessLogic.CapControls.Enum
 		StockAppreciationRight,
 		vCallProvisionWithProposed,
 		vCarveOutAllocationWithProposed,
-		vCarveoutRangesWithProposed,
-		vCarveOutWithProposed,
+		v_cc_carve_out_ranges_with_proposed, //vCarveoutRangesWithProposed,
+		v_cc_carve_out_with_proposed, //vCarveOutWithProposed,
 		vClientOutcomeScenarioSeniorityWithProposed,
 		vConvertibleWithProposed,
 		vDebtWithProposed,
 		vDividendWithProposed,
 		vOptionPlanWithProposed,
 		vPreferenceWithProposed,
-		vPreferredWithProposed,
+		v_cc_preferred_with_proposed, //vPreferredWithProposed,
 		vRedemptionWithProposed,
 		vSecuritySeriesCertificateInformationWithProposed,
 		vSecuritySeriesScheduleWithProposed,
-		vSecuritySeriesWithProposed,
+		v_cc_security_series_with_proposed, //vSecuritySeriesWithProposed,
 		vStockAppreciationRightWithProposed,
 		vWarrantWithProposed,
-		Warrant
+		Warrant		
 	}
 }
