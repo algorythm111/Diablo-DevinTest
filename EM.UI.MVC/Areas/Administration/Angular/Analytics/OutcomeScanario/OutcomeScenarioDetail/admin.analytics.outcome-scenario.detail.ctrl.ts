@@ -92,7 +92,7 @@
           headerCellClass: 'grid-align-left',
           editableCellTemplate: `
             <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
-                      type="text" ui-number-mask ui-negative-number
+                      type="text"
                       ng-model="MODEL_COL_FIELD"
                       class="form-control input-sm text-right"
                       min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
@@ -169,8 +169,16 @@
     }
 
     private get outcomeScenarioDto(): OutcomeScenario {
-      const dto = { ...this.outcomeScenario };
-      dto.scenarioAdjustmentList = this.scenarioAdjustmentList;
+      const scenarioAdjustmentList = this.scenarioAdjustmentList.map(scenarioAdjustment => ({
+        ...scenarioAdjustment,
+        adjustmentAmount: Number(Number.parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
+      }));
+      const dto = {
+        ...this.outcomeScenario,
+        enterpriseValue: Number(Number.parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
+        investorBuyInValue: Number(Number.parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
+        scenarioAdjustmentList
+      } as OutcomeScenario;
       return dto;
     }
     //#endregion
