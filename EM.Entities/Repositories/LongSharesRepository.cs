@@ -72,6 +72,7 @@ namespace EM.Entities.Repositories
         public const string LOT_SALE_CANNOT_CANCEL = "LSSaleCannotBeCancelled";
         public const string LOT_SALE_CANNOT_UPDATE = "LSSaleOrderCannotBeUpdated";
         public const string LOT_SALE_ORDER_UPDATE_INVALID_REQUEST = "LSSaleOrderUpdateInvalidRequest";
+        public const string LOT_SALE_IN_BLACKOUT = "LotSaleInBlackout";
         public const int QDLotSaleFromPurchaseYears = 1;
         public const int QDLotSaleFromOfferingPeriodYears = 2;
 
@@ -4050,6 +4051,11 @@ namespace EM.Entities.Repositories
                         Lot = ls.FirstOrDefault()
                     })
                 .ToList();
+
+            if (lotSales.Any(ls => ls.Lot.lotSalesInBlackout.GetValueOrDefault()))
+            {
+                return new LotSaleReviewResult(LOT_SALE_IN_BLACKOUT);
+            }
 
             if (lotSales.Any(ls => !ls.IsValidLotRequest))
             {

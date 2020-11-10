@@ -166,7 +166,20 @@ interface IScope extends angular.IScope {
                         this.getLotsForParticipant(equityHolderId);
                         this.uiAlertsService.createSavedAlert();
                     } else {
-                        this.uiAlertsService.createErrorAlert({ data: { errors: result.errors } });
+                        const errors = (result?.errors || [])
+                            .map(err => {
+                                switch (err) {
+                                    case "LotSaleInBlackout":
+                                        return "Unable to create a new Long Shares transaction. Selected lot is currently subject to blackout restrictions."
+
+                                    case "LotSaleInvalidDtoError":
+                                        return "Unable to create a new Long Shares transaction. Encountered unrecoverable error."
+
+                                    default:
+                                        return err;
+                                };
+                            });
+                        this.uiAlertsService.createErrorAlert({ data: { errors: errors } });
                         this.$scope.$broadcast("manualValidation");
                     }
                 })
