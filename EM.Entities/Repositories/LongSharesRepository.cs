@@ -1704,8 +1704,7 @@ namespace EM.Entities.Repositories
                     continue;
                 }
 
-                if (!IsMatchingPaymentMethodForLotCreation(exerciseData.GrantPaymentMethod) ||
-                    !IsMatchingPaymentMethodForLotCreation(exerciseData.TaxPaymentMethod))
+                if (!HasMatchingPaymentMethodForLotCreation(exerciseData))
                 {
                     validationErrors.Add($"Exercise {exerciseData.ExerciseId} payment type is not eligible for lot creation");
                     continue;
@@ -1718,7 +1717,18 @@ namespace EM.Entities.Repositories
             saveResults.Warnings.AddRange(validationErrors);
             return saveResults;
 
-            bool IsMatchingPaymentMethodForLotCreation(string methodStr)
+            bool HasMatchingPaymentMethodForLotCreation(ExerciseDataForLotCreation exerciseData)
+            {
+                if (!IsMatchingPaymentMethod(exerciseData.GrantPaymentMethod))
+                {
+                    return false;
+                }
+                bool isIsoWithoutTaxPm = exerciseData.OptionTypeCode == _awardEnumTranslator.TranslateAwardType(AwardType.ISO) &&
+                    string.IsNullOrEmpty(exerciseData.TaxPaymentMethod);
+                return isIsoWithoutTaxPm || IsMatchingPaymentMethod(exerciseData.TaxPaymentMethod);
+            }
+
+            bool IsMatchingPaymentMethod(string methodStr)
             {
                 if (string.IsNullOrEmpty(methodStr))
                 {
