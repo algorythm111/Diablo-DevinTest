@@ -45,6 +45,7 @@ namespace EM.Services.Controllers
                 return SessionVars.UserID;
             }
         }
+        
         /// <summary>
         /// Default controller with dependency injection
         /// </summary>
@@ -295,7 +296,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get management Carve-Out Allocation list
+        /// Get Carve-Out Allocation list
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -310,6 +311,24 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
+
+        /// <summary>
+        /// Get Carve-Out Allocation by Id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("carveoutallocations/{id:decimal}")]
+        [ResponseType(typeof(MetaData<CarveOutAllocationDTO>))]
+        public HttpResponseMessage GetCarveOutAllocationById(decimal id)
+        {
+            var carveOutAllocation = analyticsRepository.GetCarveOutAllocationById(id, CompanyId);
+            var dto = Mapper.Map<CarveOutAllocationDTO>(carveOutAllocation);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
 
         /// <summary>
         /// Saves a new Carve-Out Allocations
@@ -337,6 +356,32 @@ namespace EM.Services.Controllers
                 log.Error("Error while saving a Carve-Out Allocations", ex);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Carve-Out Allocation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Saves a new Carve-Out Allocations
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("carveoutallocations/{id}")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
+        {
+            var bo = Mapper.Map<CarveOutAllocation>(allocation);
+            try
+            {
+                var result = analyticsRepository.UpdateCarveOutAllocation(bo, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Carve-Out Allocation", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Carve-Out Allocation.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }

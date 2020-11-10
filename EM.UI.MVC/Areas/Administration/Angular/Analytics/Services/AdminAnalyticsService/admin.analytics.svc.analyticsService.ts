@@ -188,12 +188,22 @@ namespace admin.analytics {
         }
 
         getCarveOutAllocations() {
-            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getCarveOutAllocation(id: number) {
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocation(id);
+            return promise;
+        }
+
+        updateCarveOutAllocation(id: number, allocation: CarveOutAllocation) {
+            const promise = this.analyticsGatewaySvc.updateCarveOutAllocation(id, allocation);
             return promise;
         }
 
         getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
-            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            const promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
 
@@ -218,6 +228,14 @@ namespace admin.analytics {
         deleteCarveOutAllocations(ids: number[]) {
             var promise = this.analyticsGatewaySvc.deleteCarveOutAllocation(ids);
             return promise;
+        }
+
+        navigateToCarveOutAllocationCreatePage() {
+            window.location.href = '/em/Administration/Analytics/CarveOutAllocation#/ParticipantSelection';
+        }
+
+        navigateToCarveOutAllocationEditPage(allocation: CarveOutAllocation) {
+            window.location.href = `/em/Administration/Analytics/CarveOutAllocationDetail#/Allocation/${allocation.carveOutId}`;
         }
 
         // #endregion

@@ -2,8 +2,8 @@
 
   class AdminAnalyticsCarveOutAllocationListController {
 
+    //#region Fields: Public
     public pageName: string = 'Carve-Out Allocation';
-
     public columnDefs: uiGrid.IColumnDef[] = [
       { field: 'equityHolderName', displayName: 'NAME', visible: true },
       { field: 'equityHolderCode', displayName: 'PARTICIPANT ID', visible: true },
@@ -11,7 +11,6 @@
       { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
       { field: 'percentAllocated', displayName: 'PERCENT ALLOCATED', visible: true },
     ];
-
     public actionList: uic.types.ICallbackAction[] = [
       {
         displayName: 'NEW CARVE-OUT ALLOCATION',
@@ -20,28 +19,36 @@
         disabled: false
       },
       {
+        displayName: 'MODIFY SCENARIO',
+        disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
+        action: () => this.onModify(),
+        safeForReadOnly: false
+      },
+      {
         displayName: 'DELETE SELECTED',
         action: () => this.deleteAllocation(),
         disabled: () => this.deleteSelectedDisabled,
         safeForReadOnly: false
       },
     ];
-
     public spinnerStatus = { active: true };
-
     public selectedItems = <CarveOutAllocation[]>[];
-
     public dataSourcePromise = this.analyticsSvc.getCarveOutAllocations();
+    //#endregion
 
+    //#region Accessors: Public
     get onclickFunc() {
-      return () => null;
+      return (allocation: CarveOutAllocation) => this.modify(allocation);
     }
+    //#endregion
 
+    //#region  Accessors: Private
     private get deleteSelectedDisabled() {
       return !this.selectedItems || !this.selectedItems.length;
     }
+    //#endregion
 
-    // Injection notation needed for proper minification
+    //#region Ctor
     public static $inject: string[] = [
       '$localStorage',
       '$scope',
@@ -72,9 +79,11 @@
       analyticsSvc.isInitialized.initialized = true;
       uiAlertsService.clearAlerts();
     }
+    //#endregion
 
+    //#region Methods: Public
     createCarveOutAllocation() {
-      window.location.href = '/em/Administration/Analytics/CarveOutAllocation#/ParticipantSelection'
+      this.analyticsSvc.navigateToCarveOutAllocationCreatePage();
     }
 
     deleteAllocation() {
@@ -107,10 +116,28 @@
           });
         });
     }
+
+    onModify() {
+      const allocation = this.selectedItems[0];
+      if (allocation) {
+        this.modify(allocation);
+      }
+    }
+    //#endregion
+
+    //#region Methods: Private
+    private modify(allocation: CarveOutAllocation) {
+      if (allocation) {
+        this.analyticsSvc.navigateToCarveOutAllocationEditPage(allocation);
+      }
+    }
+    //#endregion
+  
   }
 
   (function () {
     angular.module('admin.analytics')
       .controller('AdminAnalyticsCarveOutAllocationListController', AdminAnalyticsCarveOutAllocationListController);
   })();
+
 }

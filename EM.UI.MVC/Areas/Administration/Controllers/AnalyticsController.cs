@@ -29,5 +29,11 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         {
             return View("CarveOutAllocation");
         }
+
+        [Route("CarveOutAllocationDetail")]
+        public ActionResult CarveOutAllocationDetail()
+        {
+            return View("CarveOutAllocationDetail");
+        }
     }
 }
