@@ -93,7 +93,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(SSOSignInResultDTO))]
-        public HttpResponseMessage SSOSAMLLogin([FromBody]string xml, string clientIp, int ssoLogId)
+        public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
             using (IDisposable loggerRequestContext = _logger.CreateContext(cb => cb.WithRequest(xml, "XML")))
             {
@@ -539,7 +539,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
-        public HttpResponseMessage ChooseCompany([FromBody]int companyId)
+        public HttpResponseMessage ChooseCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -697,7 +697,7 @@ namespace EM.Services.Controllers
         [Route("proxy/company")]
         [HttpPost]
         [SkipURLCheck]
-        public HttpResponseMessage ChooseProxyCompany([FromBody]int companyId)
+        public HttpResponseMessage ChooseProxyCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Proxy company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -861,11 +861,11 @@ namespace EM.Services.Controllers
             dto.HasMultipleRoles = roleCount > 1;
             var companies = _userRepo.GetCompanies(SessionVars.UserID);
             dto.HasMultipleCompanies = companies.Count > 1;
-            #if DEBUG
-                dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
-            #else
+#if DEBUG
+            dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
+#else
                 dto.InvestorViewUrl = "/investor/account/SignInWithEmToken";
-            #endif
+#endif
             _logger.LogDebug("Returning UI results");
             return Request.CreateResponseMessage(dto);
         }
@@ -955,6 +955,8 @@ namespace EM.Services.Controllers
             dto.CapTableAnalyticsEnabled = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(dto.UserId);
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
+            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(SessionVars.CompanyID);
+
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
 

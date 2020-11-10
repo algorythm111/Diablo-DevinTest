@@ -488,7 +488,7 @@ public class DataAccess
     }
     public static T IfDbNull<T>(object value, T defaultValue)
     {
-        return value != DBNull.Value ? (T)value : defaultValue;
+        return value != DBNull.Value ? (T)Convert.ChangeType(value, typeof(T)) : defaultValue;
     }
     public static bool IsColumnAvailable(DataRow row, string columnName, bool checkNullValue)
     {

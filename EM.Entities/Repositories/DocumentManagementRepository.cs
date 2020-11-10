@@ -403,34 +403,17 @@ namespace EM.Entities.Repositories
 
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId)
         {
-            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
-                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageGrantAcceptance
-                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
-                                         select new LookupRecipientLinkQuery
-                                         {
-                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
-                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
-                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
-                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
-                                         }).ToList();
-
-            return grantPackageCodeLinks;
+            return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageGrantAcceptance>(companyId, packageId);
         }
 
         public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
-            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
-                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
-                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
-                                         select new LookupRecipientLinkQuery
-                                         {
-                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
-                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
-                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
-                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
-                                         }).ToList();
+            return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageExerciseAgreement>(companyId, packageId);
+        }
 
-            return grantPackageCodeLinks;
+        public List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(int companyId, decimal? packageId)
+        {
+            return this.GetLinkedGrantPackageCodeDetailNotInPackage<DocumentPackageSeedCapitalAcceptance>(companyId, packageId);
         }
 
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
@@ -812,6 +795,24 @@ namespace EM.Entities.Repositories
                 entity.LASTMODUSERID = (int)userId;
                 entity.NAME = package.Name;
                 entity.EFFECTIVEDATE = package.EffectiveDate;
+            }
+
+            return package.Id.Value;
+        }
+
+        public decimal UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId)
+        {
+            if (package == null) throw new ArgumentNullException(nameof(package));
+
+            var entity = context.DOCUMENT_PACKAGES.OfType<DocumentPackageSeedCapitalAcceptance>()
+                .FirstOrDefault(x => x.DOCUMENTPACKAGEID == package.Id.Value);
+            if (entity != null)
+            {
+                entity.COMPANYID = package.CompanyId;
+                entity.DESCRIPTION = package.Description;
+                entity.LASTMODDATETIME = DateTime.Now;
+                entity.LASTMODUSERID = (int)userId;
+                entity.NAME = package.Name;
             }
 
             return package.Id.Value;
@@ -3390,6 +3391,23 @@ namespace EM.Entities.Repositories
                 );
 
             return query;
+        }
+
+        private List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailNotInPackage<T>(int companyId, decimal? packageId)
+            where T : DOCUMENT_PACKAGE
+        {
+            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is T
+                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
+                                         select new LookupRecipientLinkQuery
+                                         {
+                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                                         }).ToList();
+
+            return grantPackageCodeLinks;
         }
 
         private Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> GetDocumentPackageQuerySelector()

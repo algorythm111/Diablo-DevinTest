@@ -514,6 +514,7 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IExerciseAgreementPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ICertificateRepresentationPackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ICertificateRepresentationPackageCreateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\Interfaces\ISeedCapitalAcceptancePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\ISignaturePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IPackageDeleteValidator.cs" />
@@ -530,6 +531,8 @@
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\Interfaces\IGrantAcceptancePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\CertificateRepresentationPackageUpdateValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageBaseValidator.cs" />
+    <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidator.cs" />
     <Compile Include="Documents\DocPackages\Validation\SignaturePackageUpdateValidator.cs" />
@@ -630,6 +633,7 @@
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
+    <Compile Include="Interfaces\Persistence\IAnalyticsReportRepository.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />

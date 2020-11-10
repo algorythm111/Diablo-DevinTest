@@ -151,7 +151,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			int? commonStockSecId = null;
 			Guid? commonStockSecGUID = null;
 
-			var ssInfo = ClientData.SecuritySeriesData
+			var ssInfo = ClientData.v_cc_securityseriesData
 				.LastOrDefault(ss => ((SecurityIssueTypes)ss.SecurityIssueTypeID).In(SecurityIssueTypes.Common, SecurityIssueTypes.CommonUnits) &&
 					!ss.Proposed && !ss.Override);
 
@@ -159,7 +159,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			{
 				commonStockDesc = ssInfo.Name;
 				commonStockSecId = ssInfo.SecuritySeriesID;
-				commonStockSecGUID = ssInfo.SecuritySeriesGUID;
+				//commonStockSecGUID = ssInfo.SecuritySeriesGUID;
 			}
 
 			var seriesIssueInclusionDates = cp.spGetSeriesIssueInclusionDatesNew(theCalcDate);
@@ -188,10 +188,10 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (macType.In(SecurityMacTypes.Equity, SecurityMacTypes.All))
 				specData.AddRange(
-					ClientData.vPreferredWithProposedData.Select(pwp =>
+					ClientData.v_cc_preferred_with_proposedData.Select(pwp =>
 						new { pwp.SecuritySeriesID, pwp.PricePerUnit, HasVotingRights = (bool?)pwp.HasVotingRights, pwp.VotingMultiple })
 					.Concat(
-					ClientData.vSecuritySeriesWithProposedData
+					ClientData.v_cc_security_series_with_proposedData
 						.Where(sswp => ((SecurityIssueTypes)sswp.SecurityIssueTypeID).In(SecurityIssueTypes.Common, SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.CommonUnits, SecurityIssueTypes.RestrictedUnits))
 						.Select(sswp =>
 						new { sswp.SecuritySeriesID, PricePerUnit = (decimal?)null, HasVotingRights = (bool?)null, VotingMultiple = (decimal?)null }))
@@ -241,7 +241,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (macType.In(SecurityMacTypes.Warrant, SecurityMacTypes.All, SecurityMacTypes.OptionWarrantStockAppreciationRight))
 				specData.AddRange(
-					ClientData.vSecuritySeriesWithProposedData
+					ClientData.v_cc_security_series_with_proposedData
 						.Join(
 							ClientData.morphWarrantData,
 							s => s.SecuritySeriesID,
@@ -260,7 +260,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 								ExpireTime = (short?)null,
 								ExercisePrice = (decimal?)w.ExercisePrice,
 								ConvertsIntoSeriesID = (int?)w.ConvertsIntoSeriesID,
-								ConvertsIntoSeriesGUID = (Guid?)s.SecuritySeriesGUID,
+								ConvertsIntoSeriesGUID = (Guid?)null,
 								ConvertsintoSeriesName = s.Name,
 								PricePerUnit = (decimal?)null,
 								HasVotingRights = (bool?)null,
@@ -346,7 +346,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					ce => ce.AffiliateID,
 					(j, ce) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, ce })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j, ss) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, ss })
@@ -361,7 +361,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					sis => (SeriesIssueStatus)sis.SeriesIssueStatusID,
 					(j, sis) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, sis })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j => j.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j, sit) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, sit })

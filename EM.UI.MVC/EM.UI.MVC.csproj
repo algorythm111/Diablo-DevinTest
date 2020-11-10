@@ -382,8 +382,10 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\administation.communications.documentLibrary.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
@@ -445,7 +447,6 @@
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibService.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.html" />
-    <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.participantSearchOptions.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.activationNotifications.js" />
@@ -1944,7 +1945,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
@@ -3272,7 +3273,6 @@
     <Content Include="Areas\Navigation\Views\web.config" />
     <Content Include="Areas\Navigation\Views\Shared\_NavigationLayout.cshtml" />
     <Content Include="Areas\Navigation\Views\Navigation\Index.cshtml" />
-    <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.js" />
     <Content Include="Areas\Reports\Views\Reports\CAP003.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP001.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LEG001.cshtml" />

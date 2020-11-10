@@ -23,16 +23,22 @@
 .capcontrols-btn-edit {
     color: #e34700
 }
-.capcontrols-enterprise-value-from {
+.col-sm-1.capcontrols-enterprise-value-from {
     line-height: 30px;
     font-size: 12px;
     padding-top: 5px;
-    left: -10px;
 }
 
-.capcontrols-enterprise-value-to {
+.col-sm-5.capcontrols-enterprise-value-from {
+    left: 15px;
+}
+
+.col-sm-1.capcontrols-enterprise-value-to {
     line-height: 30px;
     font-size: 12px;
     padding-left: 15px;
     padding-top: 5px;
+}
+.show-gross-proceeds {
+    padding-top: 18px;
 }

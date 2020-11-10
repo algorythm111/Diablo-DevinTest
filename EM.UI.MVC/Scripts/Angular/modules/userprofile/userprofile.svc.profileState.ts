@@ -1,4 +1,4 @@
-﻿(function() {
+(function () {
     angular.module("userprofile").service("profileState", svcFn);
 
     svcFn.$inject = ["gatewaySvc", "$q", "$localStorage"];
@@ -45,7 +45,7 @@
         me.netsuiteInternalId = "";
         me.channelPartnerId = 0;
         me.hideInteractive = 'N';
-        me.hideInteractiveV1 = 'N';       
+        me.hideInteractiveV1 = 'N';
         me.enableLongShares = 'N';
         me.enablePendo = true;
         me.enableSeedCapital = false;
@@ -61,8 +61,9 @@
         me.preClearanceEnabled = false;
         me.exerciseAgreementType = "";
         me.utxEnabled = false;
+        me.enabledFeatures = [];
 
-        me.clear = function() {
+        me.clear = function () {
             me.userName = "";
             me.userId = 0;
             me.roleId = 0;
@@ -124,7 +125,7 @@
             var defer = $q.defer();
             me.initializing = true;
             var mustFetch = false;
-            
+
             if (me.storage["isValid"]) {
                 var lastLoad = new Date(me.storage["lastload"]);
                 var lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
@@ -208,6 +209,7 @@
                     me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     me.exerciseAgreementType = result.exerciseAgreementType;
                     me.utxEnabled = result.utxEnabled;
+                    me.enabledFeatures = result.enabledFeatures;
                     saveToCache();
                     me.initializing = false;
                     me.initialized = true;
@@ -262,7 +264,7 @@
             me.channelPartnerId = me.storage["channelPartnerId"];
             me.hideInteractive = me.storage["hideInteractive"];
             me.hideInteractiveV1 = me.storage["hideInteractiveV1"];
-            me.enableLongShares = me.storage["enableLongShares"];            
+            me.enableLongShares = me.storage["enableLongShares"];
             me.enablePendo = me.storage["enablePendo"];
             me.enableSeedCapital = me.storage["enableSeedCapital"];
             me.enableTotango = me.storage["enableTotango"];
@@ -279,6 +281,7 @@
             me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
             me.exerciseAgreementType = me.storage["exerciseAgreementType"];
             me.utxEnabled = me.storage["utxEnabled"];
+            me.enabledFeatures = me.storage["enabledFeatures"];
         }
 
         function saveToCache() {
@@ -323,9 +326,9 @@
             me.storage["defaultSchema"] = me.defaultSchema;
             me.storage["netsuiteInternalId"] = me.netsuiteInternalId;
             me.storage["channelPartnerId"] = me.channelPartnerId;
-            me.storage["hideInteractive"] = me.hideInteractive; 
-            me.storage["hideInteractiveV1"] = me.hideInteractiveV1; 
-            me.storage["enableLongShares"] = me.enableLongShares;             
+            me.storage["hideInteractive"] = me.hideInteractive;
+            me.storage["hideInteractiveV1"] = me.hideInteractiveV1;
+            me.storage["enableLongShares"] = me.enableLongShares;
             me.storage["enablePendo"] = me.enablePendo;
             me.storage["enableSeedCapital"] = me.enableSeedCapital;
             me.storage["enableTotango"] = me.enableTotango;
@@ -342,6 +345,7 @@
             me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
             me.storage["exerciseAgreementType"] = me.exerciseAgreementType;
             me.storage["utxEnabled"] = me.utxEnabled;
+            me.storage["enabledFeatures"] = me.enabledFeatures;
         }
 
     }

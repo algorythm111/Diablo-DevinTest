@@ -62,6 +62,7 @@ namespace EM.BusinessLogic.Services
         private readonly ICertificateRepresentationPackageUpdateValidator _certificateRepresentationPackageUpdateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
+        private readonly ISeedCapitalAcceptancePackageUpdateValidator _seedCapitalAcceptancePackageUpdateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
         private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
         private readonly IStandAlonePackageCreateValidator _standAloneCreateValidator;
@@ -111,6 +112,7 @@ namespace EM.BusinessLogic.Services
             ICertificateRepresentationPackageUpdateValidator certificateRepresentationPackageUpdateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
+            ISeedCapitalAcceptancePackageUpdateValidator seedCapitalAcceptancePackageUpdateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
             ISignaturePackageUpdateValidator signatureUpdateValidator,
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
@@ -140,6 +142,7 @@ namespace EM.BusinessLogic.Services
             _standAloneCreateValidator = standAlonePackageCreateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
+            _seedCapitalAcceptancePackageUpdateValidator = seedCapitalAcceptancePackageUpdateValidator;
             _signatureCreateValidator = signatureCreateValidator;
             _signatureUpdateValidator = signatureUpdateValidator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
@@ -244,6 +247,10 @@ namespace EM.BusinessLogic.Services
             else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
+            }
+            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.SeedCapitalAcceptance)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(companyId, packageId);
             }
 
             foreach (var link in usedLinksList)
@@ -541,7 +548,7 @@ namespace EM.BusinessLogic.Services
             List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId);
             List<RecipientQuery> recipientUpdated = new List<RecipientQuery>();
             ushort recipientIndex = 1;
-            bool isExerciseOrGrantPkg = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance;
+            bool shouldNotRemoveLinks = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance || package.PackageType == PackageType.SeedCapitalAcceptance;
 
             package.Id = 0;
             package.Status = PackageStatus.PendingRelease;
@@ -550,9 +557,9 @@ namespace EM.BusinessLogic.Services
             foreach (var recipient in packageRecipients)
             {
                 recipient.Id = 0;
-                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg)
+                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || shouldNotRemoveLinks)
                 {
-                    if (!isExerciseOrGrantPkg)
+                    if (!shouldNotRemoveLinks)
                     {
                         recipient.LinkedType = null;
                     }
@@ -1176,7 +1183,39 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptancePackageUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var UpdatedIds = new List<decimal>();
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         #endregion
