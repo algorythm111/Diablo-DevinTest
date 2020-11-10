@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Awards
         
         public int VestingScheduleId { get; set; }
         public int VestingTemplateId { get; set; }
+        public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
         public DateTime AccountingCreateDate { get; set; } 
