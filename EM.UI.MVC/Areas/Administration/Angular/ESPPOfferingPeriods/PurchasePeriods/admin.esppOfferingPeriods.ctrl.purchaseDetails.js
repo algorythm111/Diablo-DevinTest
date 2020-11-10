@@ -228,8 +228,8 @@
 
             vm.isLoadingModal = true;
             var purchaseprice = 0.0;
-            vm.purchase.purchaseDate = new Date(vm.offeringPeriodsSvc.purchasePeriodEndDateStr);
-            var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.offeringPeriodsSvc.purchasePeriodEndDateStr, vm.offeringPeriodsSvc.offeringPeriod.plan.planId, 'PURCHASEDATE');
+            vm.purchase.purchaseDate = new Date(vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr);//new Date(vm.offeringPeriodsSvc.purchasePeriodEndDateStr);
+            var marketPricePromise = vm.offeringPeriodsSvc.getMarketPrice(vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr, vm.offeringPeriodsSvc.offeringPeriod.plan.planId, 'PURCHASEDATE');
             marketPricePromise.then(function (result) {
                 var purchasedatefmv = result.value;
                 var opbeginfmv = vm.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant;
