@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Analytics
         public PayoutBasis PayoutBasis { get; set; }
         public int CompanyId { get; set; }
 
-        public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId)
+        public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId, decimal? carveOutId = null)
         {
             if (this.CompanyId == 0)
                 this.CompanyId = companyId;
@@ -32,7 +32,9 @@ namespace EM.BusinessLogic.Analytics
             var validation = validator.Validate(this);
             if (validation.IsValid)
             {
-                return repository.CreateManagementCarveOut(this, companyId, userId);
+                return carveOutId.HasValue
+                    ? repository.UpdateManagementCarveOut(this, carveOutId.Value, companyId, userId)
+                    : repository.CreateManagementCarveOut(this, companyId, userId);
             }
 
             var errFac = new ResultErrorFactory();

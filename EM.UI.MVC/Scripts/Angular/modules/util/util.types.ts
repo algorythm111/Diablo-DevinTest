@@ -45,4 +45,14 @@
 		errors: { errorMessage: string, propertyName: string }[];
 		isValid: boolean;
 	}
+
+	export interface IHttpGetResponse<T> {
+		data: T;
+		page?: number
+		pageSize?: number
+		returnedResults?: number;
+		statusCode?: number;
+		timestamp?: string;
+		totalResults?: number;
+	}
 }

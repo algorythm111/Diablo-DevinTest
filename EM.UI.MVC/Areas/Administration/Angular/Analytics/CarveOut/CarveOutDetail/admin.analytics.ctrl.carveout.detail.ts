@@ -5,13 +5,19 @@
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
+        //#region  Fields: Private
+        private carveOutId: number;
+        private carveOutJson: string;
+        //#endregion
+
+        //#region Fields: Public
         public detailsTitle: string;
         public detailsStartValueLabel: string;
         public detailsEndValueLabel: string;
         public detailsRangeLabel: string;
         public rateOrAmountLabel: string;
 
-        public carveOut: IManagementCarveOut;
+        public carveOut: IManagementCarveOut = {} as any;
         public detail: ICarveOutValueDetail;
         public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
@@ -30,7 +36,9 @@
             { value: false, label: 'No' },
             { value: true, label: 'Yes' },
         ];
+        //#endregion
 
+        //#region Accessors: Public
         public get isNew(): boolean {
             return !this.carveOutId;
         }
@@ -64,11 +72,9 @@
         public get maxDetailRange(): number {
             return this.isRate ? 100 : 999999999;
         }
+        //#endregion
 
-        private carveOutId: number;
-        private carveOutJson: string;
-
-        // Injection notation needed for proper minification
+        //#region Ctor
         public static $inject: string[] = [
             '$localStorage',
             '$scope',
@@ -115,17 +121,19 @@
                 }
             };
         }
+        //#endregion
 
-        public save(): void {
-            this.persistCarveOut(false);
+        //#region Methods: Public
+        public save() {
+            return this.persistCarveOut(false);
         }
 
-        public saveAndExit(): void {
-            this.persistCarveOut(true);
+        public saveAndExit() {
+            return this.persistCarveOut(true);
         }
 
         public exit(): void {
-            window.location.href = '/em/Administration/Analytics/Index#/ManagementCarveOut';
+            this.analyticsSvc.navigateToCarveOutListPage();
         }
 
         public addNew(): void {
@@ -158,7 +166,9 @@
             });
             this.selectedItems = [];
         }
+        //#endregion
 
+        //#region Methods: Private
         private saveState(): void {
             this.carveOutJson = JSON.stringify(this.carveOut);
         }
@@ -185,7 +195,7 @@
             }
         }
 
-        private persistCarveOut(shouldExit: boolean): void {
+        private persistCarveOut(shouldExit: boolean) {
             this.uiAlertsService.clearAlerts();
             this.validationService.setFormDirty(this.carveOutForm);
 
@@ -202,12 +212,40 @@
             this.analyticsSvc.isInitialized.initialized = false;
             this.uiAlertsService.createSavingAlert();
 
-            this.analyticsSvc.createCarveOut(this.carveOut)
+            return this.isNew
+                ? this.createCarveOut(shouldExit)
+                : this.updateCarveOut(shouldExit);
+        }
+
+        private createCarveOut(shouldExit: boolean) {
+            return this.analyticsSvc.createCarveOut(this.carveOut)
                 .then(result => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                     this.saveState();
-                    if (shouldExit) this.exit();
+                    if (shouldExit) {
+                        this.exit();
+                    }
+                })
+                .catch(response => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(response);
+                }).finally(() => {
+                    this.analyticsSvc.isInitialized.initialized = true;
+                });
+        }
+
+        private updateCarveOut(shouldExit: boolean) {
+            return this.analyticsSvc.updateCarveOut(this.carveOutId, this.carveOut)
+                .then(result => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                    this.saveState();
+                    if (shouldExit) {
+                        this.exit();
+                    } else {
+                        this.loadData();
+                    }
                 })
                 .catch(response => {
                     this.uiAlertsService.clearAlerts();
@@ -221,10 +259,11 @@
             this.analyticsSvc.isInitialized.initialized = false;
             var dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
             dataPromise.then(result => {
-                this.carveOut = result;
+                this.carveOut = result.data;
             });
             dataPromise.catch(response => {
-                this.uiAlertsService.createErrorAlert(response);
+                console.error(response);
+                this.uiAlertsService.createErrorAlert('Error while retrieving Carve-Out');
             });
             dataPromise.finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
@@ -334,6 +373,7 @@
                 },
             ];
         }
+        //#endregion
     }
 
     (function () {

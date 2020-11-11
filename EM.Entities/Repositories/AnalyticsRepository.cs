@@ -308,6 +308,42 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
 
+        public ISaveResult UpdateManagementCarveOut(ManagementCarveOut model, decimal carveOutId, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+            var entity = context.EMS_CARVE_OUTS
+                .FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == x.COMPANYID);
+
+            if (entity == null)
+            {
+                saveResult.AddError($"Cannot find Carve-Out with ID {carveOutId}");
+                return saveResult;
+            }
+
+            entity.CARVEOUTNAME = model.CarveOutName;
+            entity.CARVEOUTBASIS = _analyticsEnumTranslator.TranslateCarveOutBasis(model.CarveOutBasis);
+            entity.PAYOUTBASIS = _analyticsEnumTranslator.TranslatePayoutBasis(model.PayoutBasis);
+            entity.ISSUEDATE = model.IssueDate;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.RATEORAMOUNT = model.RateOrAmount;
+            entity.LASTMODUSERID = userId;
+
+            context.Entry(entity).State = EntityState.Modified;
+
+            try
+            {
+                saveResult.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception e)
+            {
+                Log.Error("Falied to save Management Carve-Out", e);
+                saveResult.Errors.Add("Error during save operations");
+            }
+
+            return saveResult;
+
+        }
+
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)
         {
             var result = new SaveResult();
