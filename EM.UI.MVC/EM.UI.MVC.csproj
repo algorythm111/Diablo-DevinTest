@@ -392,6 +392,7 @@
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationDetails\admin.analytics.tmpl.allocation-details.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
@@ -662,7 +663,6 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.grantees.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.isodd.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.overrides.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
