@@ -460,7 +460,21 @@
         me.preProcessSelectedEventsForRS = function () {
             uiAlertsService.clearAlerts();
 
-            if (me.isLongSharesEnabled()) {
+            let willCreateLots = false;
+            // see sp_ems_rste_create_event_ext ~line 437 if InEventType in ('NV', 'DR', 'RSUREVestWRel') then ... pkg_ems_long_shares.INSERT_LOT
+            switch (me.grantService.processAward.rsTaxEventTypeCode) {
+                case "NV":
+                case "DR":
+                case "RSUREVestWRel":
+                    willCreateLots = me.isLongSharesEnabled();
+                    break;
+
+                default:
+                    willCreateLots = false;
+                    break;
+            }
+
+            if (willCreateLots) {
 
                 // Display a confirmation message to create lot for new RS release event.
                 $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
@@ -482,31 +496,31 @@
 
             me.grantService.isInitialized.intialized = false; //TODO: fix misspelling
 
-            var alert = {
+            const alert = {
                 type: 'info',
                 message: 'Processing selected records....'
             }
             uiAlertsService.addNewAlert(alert);
 
-            var awards = [];
+            const awards = [];
 
             $scope.selectedRecords.rows.forEach(function (row) {
                 // Doesn't add duplicate id's because it will cause issues with save process
-                var idFound = false;
-                for (var i = 0; i < awards.length; i++) {
+                let idFound = false;
+                for (let i = 0; i < awards.length; i++) {
                     if (awards[i].id === row.id && awards[i].eventDate === row.vestDate) {
                         idFound = true;
                         break;
                     }
                 }
                 if (!idFound) {
-                    var award = { id: row.id, eventDate: row.vestDate };
+                    const award = { id: row.id, eventDate: row.vestDate };
                     awards.push(award);
                 }
             });
             me.grantService.processInterimSelectedAward.awards = awards;
 
-            var savePromise = me.grantService.processAwardsForRS(me.grantService.processInterimSelectedAward);
+            const savePromise = me.grantService.processAwardsForRS(me.grantService.processInterimSelectedAward);
             savePromise.then(function (result) {
                 if (result.successful) {
                     alert.type = 'success';
