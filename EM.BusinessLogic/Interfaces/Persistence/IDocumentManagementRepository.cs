@@ -10,8 +10,6 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
-using EM.DTO.Common;
-using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;

@@ -66,19 +66,20 @@ namespace EM.BusinessLogic.Services
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
         private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
         private readonly IStandAlonePackageCreateValidator _standAloneCreateValidator;
-        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
-        private readonly LazyEnumLookup<RecipientLinkType> _recipientLinkType = new LazyEnumLookup<RecipientLinkType>();
-        private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
-        private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
+        private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
+        private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
+        private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
         private readonly LazyEnumLookup<EnvelopeStatus> _envelopeStatusLookup = new LazyEnumLookup<EnvelopeStatus>();
         private readonly LazyEnumLookup<EquityHolderRelationship> _eqhRelationshipLookup = new LazyEnumLookup<EquityHolderRelationship>();
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
-        private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
-        private readonly LazyEnumLookup<GrantStatus> _grantStatusTypeLookup = new LazyEnumLookup<GrantStatus>();
-        private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
-        private readonly LazyEnumLookup<TransactionType> _transactionTypeLookup = new LazyEnumLookup<TransactionType>();
-        private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
         private readonly LazyEnumLookup<ExerciseStatus> _exerciseStatusLookup = new LazyEnumLookup<ExerciseStatus>();
+        private readonly LazyEnumLookup<GrantActionSetup> _grantActionSetupLookup = new LazyEnumLookup<GrantActionSetup>();
+        private readonly LazyEnumLookup<GrantStatus> _grantStatusTypeLookup = new LazyEnumLookup<GrantStatus>();
+        private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
+        private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
+        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
+        private readonly LazyEnumLookup<RecipientLinkType> _recipientLinkType = new LazyEnumLookup<RecipientLinkType>();
+        private readonly LazyEnumLookup<TransactionType> _transactionTypeLookup = new LazyEnumLookup<TransactionType>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _grantEnumTranslator;
@@ -4697,6 +4698,30 @@ namespace EM.BusinessLogic.Services
                     yield break;
                 }
 
+                string conversionName = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName));
+                string debtIdNumber = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber));
+                decimal? debtIssued = this.GetNumericValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued));
+                (DateTime? start, DateTime? end) issueDate = this.GetDateValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate));
+                string securityName = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName));
+
+                List<GrantActionSetup> grantActionSetup = this.GetListValues(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup), x => _grantActionSetupLookup.Value[x.ToUpper()]);
+                List<string> grantPackageCode = this.GetListValues(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode), x => x);
+
+                yield return x => conversionName == null || x.SeedCapitalIssuanceQuery.ConversionSecurityName.ToUpper().Contains(conversionName);
+                yield return x => debtIdNumber == null || x.SeedCapitalIssuanceQuery.DebtIdNumber.ToUpper().Contains(debtIdNumber);
+                yield return x => debtIssued == null || x.SeedCapitalIssuanceQuery.DebtIssued == debtIssued;
+                yield return x => (issueDate.start == null && issueDate.end == null) || (issueDate.start <= x.SeedCapitalIssuanceQuery.IssueDate && x.SeedCapitalIssuanceQuery.IssueDate <= issueDate.end);
+                yield return x => securityName == null || x.SeedCapitalIssuanceQuery.SecurityName.ToUpper().Contains(securityName);
+
+                if (grantActionSetup != null && grantActionSetup.Any())
+                {
+                    yield return x => grantActionSetup == null || grantActionSetup.Contains(x.SeedCapitalIssuanceQuery.GrantActionSetup);
+                }
+                if (grantPackageCode != null && grantPackageCode.Any())
+                {
+                    yield return x => grantPackageCode == null || grantPackageCode.Contains(x.SeedCapitalIssuanceQuery.GrantPackageCode);
+                }
+
                 foreach (Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(filters, envelopeStatusSelector, envelopeStatusDateSelector, x => x.SeedCapitalIssuanceQuery.Id))
                 {
                     yield return commonFilter;
@@ -4708,6 +4733,38 @@ namespace EM.BusinessLogic.Services
                 if (sortDTO == null)
                 {
                     return q => q.OrderBy(a => a.SeedCapitalIssuanceQuery.DebtIdNumber);
+                }
+
+                string sortColumn = sortDTO?.SortColumn.FormatCamelCase(true);
+                bool sortDescending = sortDTO?.SortDescending ?? false;
+
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.ConversionSecurityName) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.ConversionSecurityName);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.DebtIdNumber) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.DebtIdNumber);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.DebtIssued) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.DebtIssued);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.GrantActionSetup) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.GrantActionSetup);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.GrantPackageCode) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.GrantPackageCode);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.IssueDate) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.IssueDate);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.SecurityName) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.SecurityName);
                 }
 
                 Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> commonSort = this.GetGeneralLinkSort<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(sortDTO, envelopeStatusSelector, envelopeStatusDateSelector);
@@ -4934,6 +4991,65 @@ namespace EM.BusinessLogic.Services
             }
 
             return q => q.OrderBy(e => e.TimeStamp);
+        }
+
+        private string GetStringValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            string value = values.First().Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return value;
+        }
+
+        private decimal? GetNumericValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            string value = values.First().Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return decimal.TryParse(value, out decimal r) ? r : (decimal?)null;
+        }
+
+        private (DateTime? start, DateTime? end) GetDateValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values))
+            {
+                return (null, null);
+            }
+
+            if (!this.TryParseDateFilter(values, out DateTime start, out DateTime end))
+            {
+                return (null, null);
+            }
+
+            return (start, end);
+        }
+
+        private List<T> GetListValues<T>(Dictionary<string, List<string>> filter, string property, Func<string, T> convert)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            List<T> enums = values.Select(convert).ToList();
+
+            return enums;
         }
 
         private bool TryGetFilterValue(Dictionary<string, List<string>> filter, string property, out List<string> values)
