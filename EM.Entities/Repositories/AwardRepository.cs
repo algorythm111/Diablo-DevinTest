@@ -3673,6 +3673,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "companyId") sortExpression = x => new { x.CompanyId };
             if (sortCol == "prefix") sortExpression = x => new { x.Prefix };
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
+            if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
 
             return sortExpression;
 
@@ -3728,6 +3729,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "Id";
             if (sortCol == "sharesWithheldForTaxes") return "Id";
             if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
         private string ParseRSSortColumn(string sortCol)
@@ -3780,6 +3782,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "Id";
             if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
             if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
 
@@ -6365,6 +6368,8 @@ namespace EM.Entities.Repositories
                     PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                     VestingScheduleId = x.VESTINGSCHEDULEID,
                     VestingTemplateId = x.VESTINGTEMPLATEID,
+                    VestingTemplateName = context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID)
+                                                                           .Select(y => y.VESTINGTEMPLATENAME).FirstOrDefault(),
                     AwardComment = x.GRANTCOMMENT,
                     EmployeeAwardAccountingMethod = x.ACCOUNTINGMETHODCODE,
                     AccountingCreateDate = x.CREATEDATE,
@@ -6456,6 +6461,8 @@ namespace EM.Entities.Repositories
                 PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 VestingScheduleId = x.VESTINGSCHEDULEID,
                 VestingTemplateId = x.VESTINGTEMPLATEID,
+                VestingTemplateName = context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID)
+                                                                           .Select(y => y.VESTINGTEMPLATENAME).FirstOrDefault(),
                 AwardComment = x.AWARDCOMMENT,
                 EmployeeAwardAccountingMethod = x.ACCOUNTINGMETHODCODE,
                 AccountingCreateDate = x.CREATEDATE,
@@ -6565,6 +6572,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "ActualSharesEarned";
             if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
             if (sortCol == "finalPerformanceFactor") return "FinalPerformanceFactor";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
 
