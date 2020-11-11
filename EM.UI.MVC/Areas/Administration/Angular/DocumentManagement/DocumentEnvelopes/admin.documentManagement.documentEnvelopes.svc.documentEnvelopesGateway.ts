@@ -122,6 +122,19 @@
                     .$promise;
             }
 
+            getSeedCapitalAcceptanceLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedSeedCapitalAcceptanceGrantPackageCode", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
                     .set(equityHolders)
@@ -156,6 +169,10 @@
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseTransactions")
                     .set(transactions)
                     .$promise;
+            }
+
+            releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
+                throw new Error("Method not implemented.");
             }
 
             getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
@@ -220,6 +237,10 @@
                     })
                     .query()
                     .$promise;
+            }
+
+            getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                throw new Error("Method not implemented.");
             }
 
             getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {

@@ -10,6 +10,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Common;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -158,6 +160,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int packageId,
             Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
+            int page,
+            int pageSize);
+        (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,

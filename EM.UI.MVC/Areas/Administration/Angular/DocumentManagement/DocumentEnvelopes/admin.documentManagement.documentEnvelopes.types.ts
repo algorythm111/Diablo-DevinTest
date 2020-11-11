@@ -95,6 +95,10 @@
         releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
+        getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]>;
+        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
     }
@@ -128,6 +132,10 @@
         getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]>;
         releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): ng.IPromise<ISaveResult>;
         getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): ng.IHttpPromise<IEnvelopeValidationDto[]>;
+
+        getSeedCapitalAcceptanceLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]>;
+        releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): ng.IPromise<ISaveResult>;
+        getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): ng.IHttpPromise<IEnvelopeValidationDto[]>;
 
         getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string>;
         voidEnvelopes(packageId: number, userMessage: string, envelopeIds: number[]): ng.IHttpPromise<ISaveResult>;
@@ -281,5 +289,26 @@
         transactionDate: string[];
         transactionShares: number[];
         transactionSequenceNumber: number[];
+    }
+
+    export interface ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto extends ILinkedRecipientSummaryDto {
+        grantActionSetup: string;
+        grantActionSetupDetail: IEnumDetail<admin.grants.GrantActionSetup>;
+        grantPackageCode: string;
+        issueDate: string | Date;
+        securityName: string;
+        debtIssued: number;
+        conversionSecurityName: string;
+        debtIdNumber: string;
+    }
+
+    export interface ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto extends ILinkedRecipientSummaryFilterDto {
+        grantActionSetup: string[];
+        grantPackageCode: string[];
+        issueDate: string[];
+        securityName: string[];
+        debtIssued: number[];
+        conversionSecurityName: string[];
+        debtIdNumber: string[];
     }
 }
