@@ -1,4 +1,4 @@
-﻿<div ng-controller="AdminAnalyticsAllocationEditPageController as ctrl">
+﻿<div>
     <div class="container-fluid static-tabless-header-view-container" ng-cloak>
         <div class="row title-bar row static-first-row">
             <div class="col-sm-8">
@@ -10,7 +10,7 @@
             </div>
             <!-- actions -->
             <div class="col-sm-2 pull-right">
-                <actions-dropdown action-list="ctrl.actions" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
                 </actions-dropdown>
             </div>
         </div>
@@ -34,7 +34,7 @@
                             Details
                         </div>
                         <div class="card-body">
-                            <div ng-form="ctrl.carveOutForm">
+                            <div ng-form="ctrl.carveOutAllocationForm">
                                 <fieldset ng-disabled="!ctrl.safeForReadOnly">
                                     <div class="row">
                                         <div class="col-sm-4">
@@ -67,29 +67,38 @@
                                         <div class="col-sm-4">
                                             <div class="form-group">
                                                 <label class="form-label" for="carveOut">CARVE-OUT NAME</label>
-                                                <select class="form-control input-sm" id="carveOut"
-                                                    ng-model="ctrl.carveOutAllocation.carveOut"
-                                                    ng-options="item.value as item.value for item in ctrl.carveOutAllocationOptions.carveOuts">
+                                                <select id="carveOut"
+                                                    class="form-control input-sm"
+                                                    ng-model="ctrl.carveOutAllocation.carveOutId"
+                                                    ng-options="item.id as item.carveOutName for item in ctrl.carveOutOptions.carveOuts">
                                                 </select>
                                             </div>
                                         </div>
                                         <div class="col-sm-4">
                                             <div class="form-group">
                                                 <label class="form-label" for="percentAllocated">PERCENT ALLOCATED</label>
-                                                <input type="text" min="0" max="{{ctrl.MaxAllowedValue}}"
+                                                <input id="percentAllocated"
+                                                    type="text"
+                                                    min="0"
+                                                    max="100"
                                                     element-modifier="inputValModifier"
-                                                    ng-model="ctrl.carveOutAllocation.percentAllocated" class="form-control input-sm"
-                                                    id="percentAllocated" required
-                                                    format-numbers valuetype="price" precision="2" />
+                                                    ng-model="ctrl.carveOutAllocation.percentAllocated"
+                                                    class="form-control input-sm"
+                                                    required />
                                             </div>
                                         </div>
                                     </div>
                                     <div class="row">
-                                        <div class="col">
+                                        <div class="col-sm-12">
                                             <div class="form-group">
                                                 <label class="form-label" for="comment">COMMENT</label>
-                                                <textarea name="comment" id="comment" rows="5" style="resize: none; width: 100%;"
-                                                ng-model="ctrl.carveOutAllocation.comment"></textarea>
+                                                <textarea name="comment" id="comment"
+                                                    rows="5"
+                                                    class="form-control input-sm"
+                                                    style="resize: none;"
+                                                    ng-model="ctrl.carveOutAllocation.comment"
+                                                    element-modifier="inputValModifier">
+                                                </textarea>
                                             </div>
                                         </div>
                                     </div>

@@ -3,8 +3,28 @@
   class AdminAnalyticsAllocationEditPageController {
 
     //#region Fields: Public
-    readonly MaxAllowedValue = 999999999999;
+    carveOutAllocationForm: IFormController;
     carveOutAllocation: CarveOutAllocation;
+    actionList: Readonly<uic.types.ICallbackAction[]> = [
+      {
+        displayName: "Save",
+        action: () => this.save(),
+        safeForReadOnly: false,
+        disabled: false,
+      },
+      {
+        displayName: "Save and Exit",
+        action: () => this.saveAndExit(),
+        safeForReadOnly: false,
+        disabled: false,
+      },
+      {
+        displayName: "Exit without Saving",
+        action: () => this.exit(),
+        safeForReadOnly: false,
+        disabled: false,
+      },
+    ];
     //#endregion
   
     //#region Fields: Private
@@ -21,6 +41,11 @@
     //#endregion
   
     //#region Accessors: Private
+    private get allocationDto() {
+      const dto = {...this.carveOutAllocation};
+      dto.carveOutName = this.carveOutOptions.carveOuts.filter(x => x.id === dto.carveOutId)[0].carveOutName;
+      return dto;
+    }
     //#endregion
 
     //#region Ctor
@@ -51,9 +76,8 @@
       private validationService: ValidationService,
       private $timeout: ng.ITimeoutService,
     ) {
-      this.analyticsSvc.initCarveOutOptions();
       this.allocationId = Number($state.params.id);
-      this.loadAllocation();
+      this.init();
     }
     //#endregion
 
@@ -61,18 +85,120 @@
     //#endregion
 
     //#region Methods: Private
+    private save() {
+      this.saveAllocation()
+        .then(res => {
+          if (res.successful) {
+            this.loadAllocation();
+          }
+        });
+    }
+
+    private saveAndExit() {
+      this.saveAllocation()
+        .then(result => {
+          if (result.successful) {
+            this.exit();
+          }
+        });
+    }
+
+    private exit() {
+      this.analyticsSvc.goToCarveOutAllocationList();
+    }
+
+    private init() {
+      Promise.all([
+        this.analyticsSvc.initCarveOutOptions(),
+        this.loadAllocation()
+      ]);
+    }
+    
     private loadAllocation() {
       if (this.allocationId) {
         this.analyticsSvc.isInitialized.initialized = false;
-        this.analyticsSvc.getCarveOutAllocation(this.allocationId)
-          .then(res => {
-            this.carveOutAllocation = res.data;
+        return this.analyticsSvc.getCarveOutAllocation(this.allocationId)
+          .then(allocation => {
+            this.carveOutAllocation = allocation;
           })
           .catch(e => {
             this.uiAlertsService.clearAndError(null, e.message);
             console.error(e);
           })
-          .finally(() => this.analyticsSvc.isInitialized.initialized = true);
+          .finally(() => {
+            this.analyticsSvc.isInitialized.initialized = true;
+          });
+      }
+      return Promise.resolve();
+    }
+
+    private saveAllocation()  {
+      const valid = this.validateAllocation();
+      if (!valid) {
+        return Promise.resolve({ successful: false } as ISaveResult) as IPromise<ISaveResult>;
+      }
+      this.uiAlertsService.clearAndSaving();
+      const prom = this.analyticsSvc.updateCarveOutAllocation(this.allocationId, this.allocationDto)
+        .then(result => {
+          this.onSaved(result);
+          return result;
+        })
+        .catch(e => {
+          console.error(e);
+          this.uiAlertsService.clearAlerts();
+          this.uiAlertsService.createErrorAlert(`Error while saving: ${e.message || e.statusText || ''}`);
+          return { successful: false } as ISaveResult;
+        });
+      return prom;
+    }
+
+    private validateAllocation() {
+      this.validationService.setFormDirty(this.carveOutAllocationForm);
+      this.carveOutAllocationForm.$setDirty();
+      let valid = true;
+      const errors: string[] = [];
+      this.uiAlertsService.clearAlerts();
+
+      if (!this.carveOutAllocation) {
+        errors.push('Data is required');
+        return false;
+      }
+
+      if (!this.carveOutAllocation.carveOutId) {
+        errors.push('Carve-Out Name is required');
+      }
+
+      if (!this.carveOutAllocation.percentAllocated) {
+        errors.push('Percent Allocated is required');
+      }
+  
+      if (this.carveOutAllocation.percentAllocated > 100) {
+        errors.push('Percent Allocated cannot be greater then 100');
+      }
+
+      if (this.carveOutAllocation.percentAllocated < 0) {
+        errors.push('Percent Allocated should be positive');
+      }
+
+      return valid;
+    }
+
+    private onSaved(result: ISaveResult) {
+
+      this.uiAlertsService.clearAlerts();
+
+      if (result.successful) {
+        const hasWarns = result.warnings && result.warnings.length;
+        this.uiAlertsService.createSavedAlert();
+
+        if (hasWarns) {
+          this.uiAlertsService.createWarningAlerts(result.warnings);
+        }
+        return;
+      }
+
+      if (result.errors && result.errors.length) {
+        result.errors.forEach(e => this.uiAlertsService.createErrorAlert(e));
       }
     }
     //#endregion

@@ -395,6 +395,7 @@ namespace EM.Entities.Repositories
             var entity = context.EMS_CARVE_OUT_ALLOCATIONS
                 .Include(x => x.CARVEOUT)
                 .Include(x => x.EQUITYHOLDER)
+                .Where(x => x.COMPANYID == companyId && x.ALLOCATIONID == allocationId)
                 .Select(x => new CarveOutAllocation()
                 {
                     Allocation = x.ALLOCATION,
@@ -416,7 +417,7 @@ namespace EM.Entities.Repositories
                     EquityHolderCode = x.EQUITYHOLDER != null ? x.EQUITYHOLDER.EQUITYHOLDERCODE : null,
                     PercentAllocated = x.PERCENTALLOCATED
                 })
-                .FirstOrDefault(x => x.CompanyId == companyId && x.AllocationId == allocationId);
+                .FirstOrDefault();
             return entity;
         }
 
@@ -513,9 +514,11 @@ namespace EM.Entities.Repositories
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
 
-            context.SaveChanges();
+            context.Entry(entity).State = EntityState.Modified;
 
-            return new SaveResult() { RecordsChanged = 1 };
+            var recordsChanged = context.SaveChanges();
+
+            return new SaveResult() { RecordsChanged = recordsChanged };
         }
 
         public ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId)
@@ -679,8 +682,8 @@ namespace EM.Entities.Repositories
         
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
-            var carveOut = allocationList.FirstOrDefault();
-            var carveOutId = carveOut?.CarveOutId;
+            var carveOutAllocation = allocationList.FirstOrDefault();
+            var carveOutId = carveOutAllocation?.CarveOutId;
 
             var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
                 .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
@@ -703,7 +706,8 @@ namespace EM.Entities.Repositories
                 .Select(x => new CarveOutAllocation() {
                     AllocationId = x.ALLOCATIONID,
                     PercentAllocated = x.PERCENTALLOCATED,
-                    Allocation = x.ALLOCATION
+                    Allocation = x.ALLOCATION,
+                    CarveOutId = x.CARVEOUTID
                 })
                 .ToList();
             allocations.Add(allocation);
