@@ -1518,7 +1518,7 @@
                     grantActionSetup: this.enumFilter(this.grantEnumProvider.grantActionSetup, filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantActionSetupDetail").chain('description').name]),
                     issueDate: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("issueDate").name],
                     securityName: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("securityName").name],
-                    debtIdNumber: undefined,
+                    debtIdNumber: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("debtIdNumber").name],
                     grantPackageCode: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantPackageCode").name],
                 };
             }

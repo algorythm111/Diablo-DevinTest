@@ -1846,10 +1846,9 @@ namespace EM.BusinessLogic.Services
                 return (null, 0);
             }
 
-            Expression<Func<LinkedPackageRecipientQuery, bool>> recipValidator = this.GetLinkedRecipientValidator(package);
-            Expression<Func<LinkedPackageRecipientQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
             Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
-            Expression<Func<GrantQuery, RecipientLinkType, GrantStatus?>> grantStatusSelector = this.GrantStatusSelector();
 
             (int filterCount, List<LinkedSeedCapitalIssueDtoQuery> links) = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
                 x => new LinkedSeedCapitalIssueDtoQuery()
@@ -2326,6 +2325,61 @@ namespace EM.BusinessLogic.Services
                 });
         }
 
+        public Task<ISaveResult> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
+        {
+            return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedEnvelopes,
+                (package, dto) =>
+                {
+                    Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
+                    RecipientLinkType linkType = _recipientLinkType.Value[dto.LinkType.ToUpper()];
+
+                    //Select information for award
+                    ReleaseLinkedSeedCapitalIssuanceRecipientQuery linkEnvelopeRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
+                        x => new ReleaseLinkedSeedCapitalIssuanceRecipientQuery()
+                        {
+                            AuthType = x.PackageRecipient != null ? x.PackageRecipient.AuthType : x.PackageEnvelopeRecipient.AuthType,
+                            EnvelopeStatus = x.PackageEnvelope == null ? null : (EnvelopeStatus?)x.PackageEnvelope.EnvelopeStatus,
+                            RecipientRole = x.PackageRecipient != null ? x.PackageRecipient.RecipientRole : x.PackageEnvelopeRecipient.RecipientRole,
+                            RecipientType = x.PackageRecipient != null ? x.PackageRecipient.RecipientType : x.PackageEnvelopeRecipient.RecipientType,
+                            Email = x.EquityHolder.Email,
+                            CellPhone = x.EquityHolder.HomeCellPhone,
+                            FirstName = x.EquityHolder.FirstName,
+                            LastName = x.EquityHolder.LastName,
+                            RecipientIndex = x.PackageRecipient != null ? x.PackageRecipient.RecipientIndex : x.PackageEnvelopeRecipient.RecipientIndex,
+                            SignOrder = x.PackageRecipient != null ? x.PackageRecipient.SignOrder : x.PackageEnvelopeRecipient.SignOrder,
+                            PackageRecipientId = x.PackageRecipient == null ? null : (int?)x.PackageRecipient.PackageRecipientId,
+                            IsValid = x.PackageRecipient != null && recipValidator.Invoke(x),
+                            SeedCapitalIssuanceId = x.SeedCapitalIssuanceQuery.Id,
+                        },
+                        q => q.Where(x1 => x1.SeedCapitalIssuanceQuery.Id == dto.EntityId)
+                            .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2), // priortize non-released, then released but not voided, then voided
+                        1, 1).envelopes.FirstOrDefault();
+
+                    return linkEnvelopeRecipient;
+                },
+                x => x.EnvelopeStatus,
+                x => x.IsValid,
+                x => new EnvelopeRecipient()
+                {
+                    Email = x.Email,
+                    EntityId = x.SeedCapitalIssuanceId,
+                    EnvelopeId = 0,
+                    ExternalId = null,
+                    FirstName = x.FirstName,
+                    RecipientAuth = x.AuthType,
+                    Id = 0,
+                    LastName = x.LastName,
+                    PackageRecipientId = x.PackageRecipientId,
+                    RecipientIndex = x.RecipientIndex,
+                    RecipientLinkType = RecipientLinkType.SeedCapitalIssue,
+                    RecipientRole = x.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = x.RecipientType,
+                    SignOrder = x.SignOrder,
+                    SmsPhone = x.CellPhone
+                });
+        }
+
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
             LinkedEquityHolderRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopes(companyId, packageId,
@@ -2429,6 +2483,23 @@ namespace EM.BusinessLogic.Services
                 $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
                 linkedRecipient.EquityHolder.Email,
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
+        }
+
+        public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId)
+        {
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            LinkedSeedCapitalIssueRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.SeedCapitalIssuanceQuery.Id == securityIssuanceId).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email,
+                this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType));
         }
 
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
@@ -4715,11 +4786,11 @@ namespace EM.BusinessLogic.Services
 
                 if (grantActionSetup != null && grantActionSetup.Any())
                 {
-                    yield return x => grantActionSetup == null || grantActionSetup.Contains(x.SeedCapitalIssuanceQuery.GrantActionSetup);
+                    yield return x => grantActionSetup.Contains(x.SeedCapitalIssuanceQuery.GrantActionSetup);
                 }
                 if (grantPackageCode != null && grantPackageCode.Any())
                 {
-                    yield return x => grantPackageCode == null || grantPackageCode.Contains(x.SeedCapitalIssuanceQuery.GrantPackageCode);
+                    yield return x => grantPackageCode.Contains(x.SeedCapitalIssuanceQuery.GrantPackageCode);
                 }
 
                 foreach (Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(filters, envelopeStatusSelector, envelopeStatusDateSelector, x => x.SeedCapitalIssuanceQuery.Id))
@@ -5225,6 +5296,32 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        private List<Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> GetSeedCapitalIssuanceRecipientValidations(int companyId, PackageType packageType)
+        {
+            return getValidations().ToList();
+
+            IEnumerable<Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> getValidations()
+            {
+                if (packageType == PackageType.SeedCapitalAcceptance)
+                {
+                    Companies.CompanyExtendedShallow compExtended = _companyRepository.GetCompanyExtendedById(companyId);
+                    if (!compExtended.ParticipantPortalConfiguration.OtherSettings.EnableGrantAcceptance)
+                    {
+                        yield return new Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>()
+                        {
+                            Validation = x => false,
+                            ValidationMessage = x => "Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                        };
+                    }
+                    yield return new Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>()
+                    {
+                        Validation = x => x.SeedCapitalIssuanceQuery.GrantActionSetup != GrantActionSetup.None,
+                        ValidationMessage = x => @"Grant Action Setup is ""None""."
+                    };
+                }
+            }
+        }
+
         private Expression<Func<T, bool>> CompilePredicates<T>(List<Expression<Func<T, bool>>> predicates)
         {
             var agg = PredicateBuilder.True<T>();
@@ -5356,6 +5453,16 @@ namespace EM.BusinessLogic.Services
         {
             Expression<Func<LinkedPackageRecipientQuery, bool>> general = this.GetLinkedRecipientValidator(package);
             return this.GetGrantRecipientValidations(companyId, package.PackageType)
+                .Select(v => v.Validation)
+                .DefaultIfEmpty(x => true)
+                .Aggregate((v1, v2) => v1.And(v2))
+                .And(x => general.Invoke(x));
+        }
+
+        private Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> GetSeedCapitalIssuanceLinkedRecipientValidator(int companyId, PackageDtoQuery package)
+        {
+            Expression<Func<LinkedPackageRecipientQuery, bool>> general = this.GetLinkedRecipientValidator(package);
+            return this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType)
                 .Select(v => v.Validation)
                 .DefaultIfEmpty(x => true)
                 .Aggregate((v1, v2) => v1.And(v2))
@@ -5838,6 +5945,11 @@ namespace EM.BusinessLogic.Services
         internal class ReleaseCompanyContactRecipientQuery : ReleaseLinkedRecipientQuery
         {
             public int CompanyContactId { get; set; }
+        }
+
+        internal class ReleaseLinkedSeedCapitalIssuanceRecipientQuery : ReleaseLinkedRecipientQuery
+        {
+            public int SeedCapitalIssuanceId { get; set; }
         }
 
         internal class EnvelopeDetailDtoQuery

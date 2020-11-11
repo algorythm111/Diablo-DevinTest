@@ -474,16 +474,15 @@ namespace EM.Services.Controllers
         /// Release batch of envelopes linked to package by exercise, rs event, or piu repurchase
         /// </summary>
         /// <param name="id"></param>
-        /// <param name="linkedTransactionEnvelopes"></param>
+        /// <param name="linkedEnvelopes"></param>
         /// <returns></returns>
         [HttpPost]
         [Route("packages/{id:int}/releaseSeedCapitalAcceptanceGrantPackageCode")]
         [ResponseType(typeof(MetaData<ISaveResult>))]
-        public async Task<HttpResponseMessage> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, List<LinkedTransactionEnvelopeDTO> linkedTransactionEnvelopes)
+        public async Task<HttpResponseMessage> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
         {
-            throw new NotImplementedException();
-            //ISaveResult saveResult = await _documentManagementService.ReleaseTransactionEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedTransactionEnvelopes);
-            //return Request.CreateResponse(saveResult);
+            ISaveResult saveResult = await _documentManagementService.ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEnvelopes);
+            return Request.CreateResponse(saveResult);
         }
 
         /// <summary>
@@ -498,9 +497,8 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int packageId, int securityIssuanceId)
         {
-            throw new NotImplementedException();
-            //List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedTransactionEnvelopeValidations(SessionVars.CompanyID, packageId, transactionId, linkType);
-            //return Request.CreateResponseMessage(validationDTOs);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
+            return Request.CreateResponseMessage(validationDTOs);
         }
 
 

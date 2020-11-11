@@ -171,8 +171,10 @@
                     .$promise;
             }
 
-            releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
-                throw new Error("Method not implemented.");
+            releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, linkedEnvelopes: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseSeedCapitalAcceptanceGrantPackageCode")
+                    .set(linkedEnvelopes)
+                    .$promise;
             }
 
             getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
@@ -239,8 +241,14 @@
                     .$promise;
             }
 
-            getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuance: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
-                throw new Error("Method not implemented.");
+            getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, securityIssuanceId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedSeedCapitalAcceptanceGrantPackageCode/:securityIssuanceId/validation", {
+                        packageId: packageId,
+                        securityIssuanceId: securityIssuanceId,
+                    })
+                    .query()
+                    .$promise;
             }
 
             getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {

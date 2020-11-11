@@ -18,6 +18,7 @@ using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
+using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -2510,67 +2511,55 @@ namespace EM.Entities.Repositories
             Expression<Func<DOCUMENT_ENVELOPE_RECIPIENT, DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientQuery>> envelopeRecipientSelector = this.GetEnvelopeRecipientSelector();
             Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
 
-            var envelopes = this.context.DOCUMENT_PACKAGES
+            var envelopeLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
                 .AsNoTracking()
-                .AsExpandable()
-                .Where(p => p.COMPANYID == companyId && p.DOCUMENTPACKAGEID == packageId && p.ISDELETED != "Y")
-                .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS
-                    .OfType<DocumentPackageRecipientDynamic>()
-                    .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
-                        .Join(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
-                            prl => (int)prl.GRANTPACKAGECODEID,
-                            si => si.GRANTPKGCODE,
-                            (prl, si) => new
-                            {
-                                GrantPackageCode = prl.BS__LOOKUP_VALUE_GrantPackageCode,
-                                PackageLink = (DOCUMENT_PKG_RCPT_LINK)prl,
-                                SeedCapitalIssue = si,
-                                EnvelopeLink = (DOCUMENT_ENVELOPE_RCPT_LINK)null
-                            })
-                    )
-                    .Concat(p.DOCUMENT_ENVELOPES
-                        .Join(this.context.DOCUMENT_ENVELOPE_RCPT_LINKS,
-                            e => e.DOCUMENTENVELOPEID,
-                            erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENTENVELOPEID,
-                            (e, erl) => erl)
-                        .Join(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
-                            erl => erl.ENTITYLINKID,
-                            si => si.ID,
-                            (erl, si) => new { erl, si })
-                        .GroupJoin(this.context.BS__LOOKUP_VALUES,
-                            x => (int)x.si.GRANTPKGCODE,
-                            gpc => gpc.LOOKUPID,
-                            (x, gpc) => new
-                            {
-                                GrantPackageCode = gpc.FirstOrDefault(),
-                                PackageLink = (DOCUMENT_PKG_RCPT_LINK)null,
-                                SeedCapitalIssue = x.si,
-                                EnvelopeLink = (DOCUMENT_ENVELOPE_RCPT_LINK)x.erl,
-                            })
-                    )
-                    .GroupBy(x => x.SeedCapitalIssue.ID)
-                    .Select(xg => new
-                    {
-                        PackageLink = xg.FirstOrDefault(x => x.PackageLink != null).PackageLink,
-                        SeedCapitalIssue = xg.FirstOrDefault(x => x.SeedCapitalIssue != null).SeedCapitalIssue,
-                        EnvelopeLink = xg.FirstOrDefault(x => x.EnvelopeLink != null).EnvelopeLink,
-                        GrantPackageCode = xg.FirstOrDefault(x => x.GrantPackageCode != null).GrantPackageCode
-                    })
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(erl => erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue)
+                .Join(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
+                    erl => erl.ENTITYLINKID,
+                    si => si.ID,
+                    (erl, si) => new { erl, si });
+            ;
+
+            var packageLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                .AsNoTracking()
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                .Join(this.context.EMS_SEEDCAPITAL_SEC_ISSUE,
+                    prl => prl.GRANTPACKAGECODEID,
+                    si => si.GRANTPKGCODE.Value,
+                    (prl, si) => new { prl, si })
+                ;
+
+            var envelopes = packageLinks.LeftJoin(envelopeLinks.Where(x => x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                prl => prl.si.ID,
+                erl => erl.si.ID,
+                (prl, erl) => new { prl.prl, prl.si, erl.erl })
+            .Union(
+                envelopeLinks.LeftJoin(packageLinks,
+                    erl => erl.si.ID,
+                    prl => prl.si.ID,
+                    (erl, prl) => new { prl.prl, erl.si, erl.erl })
                 )
-                .Join(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
-                    x => x.SeedCapitalIssue.EQUITYHOLDERID,
-                    eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
-                    (x, eqh) => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
-                    {
-                        CompanyContactQuery = companyContactQuerySelector.Invoke(eqh.COMPANY_CONTACT, eqh),
-                        EquityHolder = equityHolderQuerySelector.Invoke(eqh),
-                        PackageEnvelope = envelopeSelector.Invoke(x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
-                        PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT, x.EnvelopeLink),
-                        PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(x.EnvelopeLink),
-                        PackageRecipient = recipientSelector.Invoke(x.PackageLink.DocumentPackageRecipentDynamic),
-                        PackageRecipientLink = packageRecipientLinkQuerySelector.Invoke(x.PackageLink),
-                        SeedCapitalIssuanceQuery = seedCapitalIssuanceQuery.Invoke(x.SeedCapitalIssue)
-                    });
+            .AsExpandable()
+            .Join(_equityHolderQueryFactory.GetEquityHolderDataContainers(companyId),
+                x => x.si.EQUITYHOLDERID,
+                eqh => eqh.EMS_EQUITYHOLDER.EQUITYHOLDERID,
+                (x, eqh) => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                {
+                    CompanyContactQuery = companyContactQuerySelector.Invoke(eqh.COMPANY_CONTACT, eqh),
+                    EquityHolder = equityHolderQuerySelector.Invoke(eqh),
+                    PackageEnvelope = envelopeSelector.Invoke(x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
+                    PackageEnvelopeRecipient = envelopeRecipientSelector.Invoke(x.erl.DOCUMENT_ENVELOPE_RECIPIENT, x.erl),
+                    PackageEnvelopeRecipientLink = envelopeRecipientLinkSelector.Invoke(x.erl),
+                    PackageRecipient = recipientSelector.Invoke(x.prl.DocumentPackageRecipentDynamic),
+                    PackageRecipientLink = packageRecipientLinkQuerySelector.Invoke(x.prl),
+                    SeedCapitalIssuanceQuery = seedCapitalIssuanceQuery.Invoke(x.si)
+                });
 
             IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery> query = sortAndFilter(envelopes);
 
