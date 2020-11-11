@@ -1396,11 +1396,7 @@ namespace EM.Services.Controllers
         {
             var result = _longsharesRepository.SubmitLotSale(request, null, SessionVars.CompanyID,
                 request.equityHolderId.Value, SessionVars.UserID, null, true);
-            if (result.Successful)
-            {
-                return Ok(result);
-            }
-            return ResponseMessage(Request.CreateResponse(HttpStatusCode.BadRequest, result));
+            return Ok(result);
         }
 
         /// <summary>

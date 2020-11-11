@@ -26,6 +26,7 @@ namespace EM.BusinessLogic.Awards
 
         public decimal? VestingScheduleId { get; set; }
         public decimal? VestingTemplateId { get; set; }
+        public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public string EmployeeAwardAccountingMethod { get; set; } //enum
         public DateTime? AccountingCreateDate { get; set; }

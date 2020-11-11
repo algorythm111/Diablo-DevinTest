@@ -87,4 +87,25 @@
         id: string,
         value: any
     }
+
+    export interface IFormattedNumbersParserResult {
+        value: number | string;
+        viewValue?: string;
+        isValid: boolean;
+        validationKey?: string;
+    }
+
+    export interface IFormattedNumbersParser {
+        parse(): IFormattedNumbersParserResult;
+    }
+
+    export interface IFormattedNumbersFormatter {
+        format(): string | number;
+    }
+
+    export interface IFormattedNumbersFactory {
+        getParser(formattedInput: string, attrs: ng.IAttributes): IFormattedNumbersParser;
+
+        getFormatter( input: number,  attrs: ng.IAttributes): IFormattedNumbersFormatter;
+    }
 }

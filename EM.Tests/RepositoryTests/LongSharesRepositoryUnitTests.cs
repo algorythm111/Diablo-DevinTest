@@ -1616,6 +1616,7 @@ namespace EM.Tests.RepositoryTests
         [InlineData(true, "test", "T", "CASH", "CASH", "I", false, false)]
         [InlineData(true, "test", "T", "CASH", "LOAN", "I", false, false)]
         [InlineData(true, "test", "T", "PAYROLL", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "PAYROLL", null, "I", false, false)]
         //[InlineData(true, "test", "T", "CASH", "CASH", "CSAR", false, false)] // doesn't create lot or error might be an existing bug
         public void CreateLotFromPptExercise_Success(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
