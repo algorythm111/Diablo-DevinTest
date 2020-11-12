@@ -7,6 +7,7 @@ using EM.DTO;
 using EM.DTO.Analytics;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -172,6 +173,22 @@ namespace EM.Services.Controllers
                 errResult.Errors.Add("Error deleting Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
+        }
+
+        /// <summary>
+        /// Get dropdown options for Outcome Scenario
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("outcomescenariooptions")]
+        [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetOutcomeScenarioOptions()
+        {
+            var options = analyticsRepository.GetOutcomeScenarioOptions(CompanyId);
+            var dtos = Mapper.Map<OutcomeScenarioOptionsDTO>(options);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
         }
 
         #endregion

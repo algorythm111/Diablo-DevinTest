@@ -289,5 +289,8 @@ namespace EM.Entities.Securities
         public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public decimal? POSTMONEYVALUATION { get; set; }
         public decimal? PREMONEYVALUATION { get; set; }
+
+        // TODO !!! Change to proposed !!!
+        public virtual ICollection<Analytics.EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<Analytics.EMS_OUTCOME_SCENARIO_LINK>();
     }
 }

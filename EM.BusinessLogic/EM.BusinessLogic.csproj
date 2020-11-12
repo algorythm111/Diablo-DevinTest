@@ -221,6 +221,8 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Analytics\CarveOutAllocation.cs" />
+    <Compile Include="Analytics\Enums\ProposedSeriesType.cs" />
+    <Compile Include="Analytics\ProposedSeries.cs" />
     <Compile Include="Analytics\Enums\OutcomeScenarioType.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
@@ -232,6 +234,7 @@
     <Compile Include="Analytics\Validation\ManagementCarveOutDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
+    <Compile Include="Analytics\OutcomeScenarioOptions.cs" />
     <Compile Include="AppMonitoring\BaseEvent.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="AppMonitoring\DocumentManagementDocumentMigrationEvent.cs" />

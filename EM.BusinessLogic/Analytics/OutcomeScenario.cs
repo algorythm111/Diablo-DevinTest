@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Analytics
 {
-    public class OutcomeScenario
+    public class OutcomeScenario/* : BaseEntity*/
     {
         public decimal ScenarioId { get; set; }
         public OutcomeScenarioType ScenarioType { get; set; }
@@ -23,7 +23,12 @@ namespace EM.BusinessLogic.Analytics
         public DateTime? ExitDate { get; set; }
         public decimal EnterpriseValue { get; set; }
         public decimal? InvestorBuyInValue { get; set; }
-        public IEnumerable<ScenarioAdjustment> ScenarioAdjustmentList { get; set; }
+        public IEnumerable<ScenarioAdjustment> ScenarioAdjustmentList { get; set; } = new List<ScenarioAdjustment>();
+
+        /// <summary>
+        /// Proposed series included into this outcome scenario
+        /// </summary>
+        public List<ProposedSeries> Links { get; set; } = new List<ProposedSeries>();
 
         public decimal? TotalScenarioAdjustments => ScenarioAdjustmentList?.Sum(x => x.AdjustmentAmount);
     }

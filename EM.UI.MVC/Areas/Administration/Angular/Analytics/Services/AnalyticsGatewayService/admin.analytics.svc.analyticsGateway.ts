@@ -28,6 +28,12 @@ namespace admin.analytics {
             var getOptionsResource = this.gatewaySvc.createResource('/EM/api/equityholder/options');
             return getOptionsResource.query().$promise;
         }
+
+        getProposedSecurities(): ng.IPromise<{ data: settings.securities.ISecurity[] }> {
+            var resource = this.gatewaySvc.createResource('/EM/api/securities');
+            return resource.query().$promise;
+        }
+
         //#endregion
 
         // #region Outcome Scenarios
@@ -64,6 +70,12 @@ namespace admin.analytics {
               });
             return deferredValue.promise;
         }
+
+        getOutcomeScenarioOptions(): ng.IPromise<{ data: OutcomeScenarioOptions }> {
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/outcomescenariooptions');
+            return resource.query().$promise;
+        }
+
         // #endregion
 
         //#region Carve Outs

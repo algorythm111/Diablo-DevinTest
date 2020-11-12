@@ -14,6 +14,22 @@ declare namespace admin.analytics {
         enterpriseValue: number;
         investorBuyInValue?: number;
         scenarioAdjustmentList?: ScenarioAdjustment[];
+        links: ProposedSeries[];
+    }
+
+    export interface ProposedSeries {
+        id: number;
+        name: string;
+        proposedSeriesType: ProposedSeriesType;
+    }
+
+    export interface OutcomeScenarioOptions {
+        proposedSeries: ProposedSeries[];
+    }
+
+    const enum ProposedSeriesType {
+        Security = "Securtiy",
+        Plan = "Plan",
     }
 
     export interface IManagementCarveOut {
@@ -34,8 +50,7 @@ declare namespace admin.analytics {
         endValue: number,
         range: number,
     }
-    
-    
+
     export interface IAnalyticsReportModal {
         title: string;
         reportCode: string;
@@ -75,8 +90,9 @@ declare namespace admin.analytics {
         lastModeUser?: string;
         lastModDateTime?: Date;
     }
+
     export interface WaterfallanalysOptions {
-        securities: Array<Map<number,string>>;
+        securities: Array<Map<number, string>>;
         participants: Array<Map<number, string>>;
         outcomeScenarios: Array<Map<number, string>>;
     }

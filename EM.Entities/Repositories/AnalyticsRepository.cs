@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Analytics;
+using EM.BusinessLogic.Analytics.Enums;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -80,6 +81,7 @@ namespace EM.Entities.Repositories
             OutcomeScenario scenario = null;
             var entity = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
                 .Include(x => x.SCENARIO_ADJUSTMENTS)
+                .Include(x => x.EMS_OUTCOME_SCENARIO_LINKS)
                 .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
 
             scenario = new OutcomeScenario()
@@ -102,8 +104,20 @@ namespace EM.Entities.Repositories
                     AdjustmentId = a.ADJUSTMENTID,
                     AdjustmentAmount = a.ADJUSTMENTAMOUNT,
                     AdjustmentName = a.ADJUSTMENTNAME
-                })
+                }),
+                Links = entity.EMS_OUTCOME_SCENARIO_LINKS.Select(x => new ProposedSeries()
+                {
+                    //Id = (int)(x.PROPOSEDSECURITYID ?? x.PROPOSEDPLANID),
+                    //Name = x.PROPOSEDSECURITYID.HasValue
+                    //    ? x.BS__EMS_SECURITIES.SECURITYNAME // TODO change to proposed
+                    //    : x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,// TODO change to proposed
+
+                    Id = (int)(x.PROPOSEDSECURITYID),
+                    Name = x.BS__EMS_SECURITIES.SECURITYNAME
+
+                }).ToList()
             };
+
             return scenario;
         }
 
@@ -136,6 +150,7 @@ namespace EM.Entities.Repositories
             context.EMS_OUTCOME_SCENARIOS.Add(entity);
 
             CreateScenarioAdjustments(scenario.ScenarioAdjustmentList, scenarioId);
+            UpdateScenarioLinks(scenario.Links, entity);
 
             context.SaveChanges();
 
@@ -148,6 +163,7 @@ namespace EM.Entities.Repositories
             var saveResult = new SaveResult();
             var scenario = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
                 .Include(x => x.SCENARIO_ADJUSTMENTS)
+                .Include(x => x.EMS_OUTCOME_SCENARIO_LINKS)
                 .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
 
             var validateResult = _outcomeScenarioValidator.Validate(newScenario);
@@ -162,11 +178,6 @@ namespace EM.Entities.Repositories
                 return saveResult;
             }
 
-            if (newScenario.ScenarioAdjustmentList == null)
-            {
-                newScenario.ScenarioAdjustmentList = new List<ScenarioAdjustment>();
-            }
-
             scenario.SCENARIONAME = newScenario.Name;
             scenario.EXITDATE = newScenario.ExitDate;
             scenario.ENTERPRISEVALUE = newScenario.EnterpriseValue;
@@ -177,6 +188,7 @@ namespace EM.Entities.Repositories
             context.Entry(scenario).State = EntityState.Modified;
 
             MergeScenarioAdjustments(newScenario.ScenarioAdjustmentList, scenario);
+            UpdateScenarioLinks(newScenario.Links, scenario);
 
             saveResult.RecordsChanged = context.SaveChanges();
             return saveResult;
@@ -205,6 +217,37 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+        public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
+        {
+            //TODO !!! Change to proposed !!!
+
+            var proposedSecurities = context.BS__EMS_SECURITIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(x => new ProposedSeries()
+                {
+                    Id = (int)x.SECURITYID,
+                    Name = x.SECURITYNAME,
+                    ProposedSeriesType = ProposedSeriesType.Security,
+                });
+
+            var proposedPlans = context.BS__EMS_STOCK_OPTION_PLANS
+                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new ProposedSeries()
+                {
+                    Id = (int)x.STOCKOPTIONPLANID,
+                    Name = x.STOCKOPTIONPLANNAME,
+                    ProposedSeriesType = ProposedSeriesType.Plan,
+                });
+
+            var series = proposedSecurities.Concat(proposedPlans).ToList();
+
+            return new OutcomeScenarioOptions()
+            {
+                ProposedSeries = series
+            };
+        }
+
         #endregion
 
         #region Management Carve-Out
@@ -520,6 +563,19 @@ namespace EM.Entities.Repositories
             }
 
             context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
+        }
+
+        private void UpdateScenarioLinks(IEnumerable<ProposedSeries> outcomeScenarioLinks, EMS_OUTCOME_SCENARIO scenario)
+        {
+            var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
+            {
+                SCENARIOID = scenario.SCENARIOID,
+                PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
+                //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
+            });
+
+            scenario.EMS_OUTCOME_SCENARIO_LINKS.Clear();
+            scenario.EMS_OUTCOME_SCENARIO_LINKS.AddRange(links);
         }
 
         private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)

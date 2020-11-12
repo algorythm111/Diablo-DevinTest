@@ -220,6 +220,14 @@ namespace EM.Entities.Securities.Configurations
                 .WithOptional(e => e.BS__EMS_SECURITIES)
                 .HasForeignKey(e => e.PPTPORTALMARKETPRICESECURITYID)
                 .WillCascadeOnDelete();
+
+
+                // TODO !!! Change to Proposed !!!
+                HasMany(e => e.EMS_OUTCOME_SCENARIO_LINK)
+                .WithOptional(e => e.BS__EMS_SECURITIES)
+                .HasForeignKey(x => x.PROPOSEDSECURITYID)
+                .WillCascadeOnDelete();
+
         }
     }
 }

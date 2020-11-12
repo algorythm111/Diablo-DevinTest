@@ -281,10 +281,12 @@
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\EMS_OUTCOME_SCENARIO_LINK_Configuration.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_ALLOCATION.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
     <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO_LINK.cs" />
     <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
     <Compile Include="Analytics\Configurations\OUTCOME_SCENARIO_Configuration.cs" />
     <Compile Include="Analytics\Configurations\SCENARIO_ADJUSTMENT_Configuration.cs" />

@@ -36,10 +36,10 @@ namespace admin.analytics {
         preselectedParticipants: {
             rows: EquityHolder[]
         } = {
-            rows: []
-        }
+                rows: []
+            }
 
-        carveOutOptions: {carveOuts?: IManagementCarveOut[]} = {}
+        carveOutOptions: { carveOuts?: IManagementCarveOut[] } = {}
 
         currentDisplayedRows: number;
         totalAvailableRows: number;
@@ -88,12 +88,12 @@ namespace admin.analytics {
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios(): IPromise<{data: OutcomeScenario[]}> {
+        getOutcomeScenarios(): IPromise<{ data: OutcomeScenario[] }> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
 
-        getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
+        getOutcomeScenario(outcomeScenarioId: number): IPromise<{ data: OutcomeScenario }> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise.then(x => {
                 const exitDateVal = Date.parse(x.data && x.data.exitDate as any);
@@ -119,6 +119,11 @@ namespace admin.analytics {
             return promise;
         }
 
+        getOutcomeScenarioOptions() {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenarioOptions();
+            return promise;
+        }
+
         navigateToOutcomeScenarioList() {
             window.location.href = '/em/Administration/Analytics/Index#/OutcomeScenarios';
         }
@@ -129,15 +134,15 @@ namespace admin.analytics {
                 case OutcomeScenarioType.PIU:
                     window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
                     break;
-                    case OutcomeScenarioType.Standard:
-                    default:
-                        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+                case OutcomeScenarioType.Standard:
+                default:
+                    window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
                     break;
             }
         }
 
         navigateToOutcomeScenarioCreatePage(scenarioType?: OutcomeScenarioType) {
-            switch(scenarioType) {
+            switch (scenarioType) {
                 case OutcomeScenarioType.PIU:
                     window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
                     break;
@@ -194,6 +199,11 @@ namespace admin.analytics {
 
         getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
             var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            return promise;
+        }
+
+        getProposedSecurities() {
+            var promise = this.analyticsGatewaySvc.getProposedSecurities();
             return promise;
         }
 
@@ -266,7 +276,7 @@ namespace admin.analytics {
                 })
                 .catch(e => {
                     console.error(e);
-                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations',);
+                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations');
                 })
                 .finally(() => this.isLoading = false);
         }

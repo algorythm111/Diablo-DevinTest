@@ -75,6 +75,7 @@
     <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromProposedSeriesDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
@@ -395,13 +396,16 @@
     <Compile Include="ToDTO\Accounting\ToPerformanceFlagDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToStatisticalVolatilityRatePricingDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToProposedSeriesTypeDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToCarveOutAllocationDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToProposedSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToOutcomeScenarioOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToWaterfallAnalysisOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
