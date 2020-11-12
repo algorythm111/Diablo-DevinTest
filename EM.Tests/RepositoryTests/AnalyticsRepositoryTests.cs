@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Analytics.Enums;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +15,7 @@ namespace EM.Tests.RepositoryTests
         private static readonly string companyName = "AAA Demo Company"; // id: 111751, different per environment?
         private static readonly string LoginId = "ENGR"; // id: 5376304, but may be different per environment?
 
-        private readonly string carveOutName = Guid.NewGuid().ToString();
+        private readonly string uniqueEntityName = Guid.NewGuid().ToString();
 
         private readonly int companyId;
         private readonly int userId;
@@ -27,11 +29,11 @@ namespace EM.Tests.RepositoryTests
         public new void Dispose()
         {
             AnalyticsRepository.GetManagementCarveOutList(companyId)
-                .Where(x => x.CarveOutName == carveOutName).ToList()
+                .Where(x => x.CarveOutName == uniqueEntityName).ToList()
                 .ForEach(x => AnalyticsRepository.DeleteManagementCarveOut(x.Id, companyId));
 
             AnalyticsRepository.GetOutcomeScenarioList(companyId)
-                .Where(x => x.Name == carveOutName).ToList()
+                .Where(x => x.Name == uniqueEntityName).ToList()
                 .ForEach(x => AnalyticsRepository.DeleteOutcomeScenarios(new[] { x.ScenarioId }, companyId, userId));
 
             base.Dispose();
@@ -203,12 +205,43 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(outcomeScenario.Links.Count, createdOutcomeScenario.Links.Count);
         }
 
+        [Fact]
+        public void DeleteLinkedSecurity()
+        {
+            // Create Security
+            var security = CreateSecurity(companyId);
+            var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
+            security.Id = securityResult.CreatedIds.Single();
+
+            // Create proposed series
+            var series = new ProposedSeries()
+            {
+                Id = security.Id,
+                Name = security.SecurityName,
+                ProposedSeriesType = ProposedSeriesType.Security,
+            };
+
+            // Create outcome scenario
+            var outcomeScenario = CreateOutcomeScenario();
+            outcomeScenario.Links.Add(series);
+            var createResult = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
+            Assert.True(createResult.Successful);
+            var id = createResult.CreatedIds.Single();
+
+            // Delete security
+            SecuritiesRepository.DeleteSecurity(series.Id, companyId);
+
+            // See what happens
+            var updatedOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+            Assert.Empty(updatedOutcomeScenario.Links);
+        }
+
         private OutcomeScenario CreateOutcomeScenario()
         {
             var outcomeScenario = new OutcomeScenario()
             {
                 CompanyId = companyId,
-                Name = carveOutName,
+                Name = uniqueEntityName,
                 ExitDate = DateTime.Today.AddYears(1),
                 EnterpriseValue = 0m,
                 ScenarioAdjustmentList = new List<ScenarioAdjustment>()
@@ -229,7 +262,7 @@ namespace EM.Tests.RepositoryTests
             var carveOut = new ManagementCarveOut()
             {
                 CarveOutBasis = carveOutBasis,
-                CarveOutName = carveOutName,
+                CarveOutName = uniqueEntityName,
                 CreatedBy = LoginId,
                 IssueDate = DateTime.Today,
                 PayoutBasis = payoutBasis,
@@ -250,6 +283,26 @@ namespace EM.Tests.RepositoryTests
             }
 
             return carveOut;
+        }
+
+        public static Security CreateSecurity(int companyId)
+        {
+            var security = new Security
+            {
+                CompanyId = companyId,
+                SecurityType = SecurityType.CommonStock,
+                SecurityName = Guid.NewGuid().ToString(),
+                OriginalPrice = 100,
+                GeneralBasis = GeneralBasis.Average,
+                PrinicipalSum = 10m,
+                InterestRate = 2.2m,
+                TermMonths = 3,
+                IncludeInBrokerInterface = false,
+                DateCreated = DateTime.Now.AddYears(-3),
+                ParticipationCapMultiple = 1,
+            };
+
+            return security;
         }
     }
 }
