@@ -19,7 +19,7 @@
         disabled: false
       },
       {
-        displayName: 'MODIFY SCENARIO',
+        displayName: 'MODIFY CARVE-OUT ALLOCATION',
         disabled: () => !this.selectedItems || this.selectedItems.length !== 1,
         action: () => this.onModify(),
         safeForReadOnly: false
