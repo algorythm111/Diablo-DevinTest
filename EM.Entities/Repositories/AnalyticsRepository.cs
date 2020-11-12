@@ -317,6 +317,7 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
 
+        [Transaction]
         public ISaveResult UpdateManagementCarveOut(ManagementCarveOut model, decimal carveOutId, int companyId, int userId)
         {
             var saveResult = new SaveResult();
@@ -355,6 +356,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)
         {
             var result = new SaveResult();
@@ -381,7 +383,6 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-
         #endregion
 
         #region Cerve-Outs Allocation
@@ -660,6 +661,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Methods: Private
+        #region outcome scenario
         [Trace]
         private void CheckCaptableAnalyticsEnabled(int userId)
         {
@@ -737,9 +739,9 @@ namespace EM.Entities.Repositories
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
         #endregion
-        [Trace]
 
         #region carve-outs allocation
+        [Trace]
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
             var carveOutAllocation = allocationList.FirstOrDefault();
@@ -784,6 +786,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region carve-outs
+        [Trace]
         private void MergeCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
         {
             var idsToRemove = carveOut.EMS_CARVE_OUT_VALUE_DETAIL
@@ -799,7 +802,7 @@ namespace EM.Entities.Repositories
             var newItems = details.Where(i => !carveOut.EMS_CARVE_OUT_VALUE_DETAIL.Any(x => x.CARVEOUTVALUEDETAILID == i.Id));
             CreateManagementCarveOutDetails(newItems, carveOut);
         }
-
+        [Trace]
         private void CreateManagementCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
         {
             if (details == null || carveOut == null)
@@ -818,7 +821,7 @@ namespace EM.Entities.Repositories
 
             context.EMS_CARVE_OUT_VALUE_DETAILS.AddRange(entities);
         }
-
+        [Trace]
         private void RemoveManagementCarveOutDetails(IEnumerable<decimal> idsToRemove, EMS_CARVE_OUT carveOut)
         {
             var ids = idsToRemove.ToArray();
@@ -830,7 +833,7 @@ namespace EM.Entities.Repositories
                 context.EMS_CARVE_OUT_VALUE_DETAILS.Remove(itemToRemove);
             }
         }
-
+        [Trace]
         private void UpdateManagementCarveOutDetails(IEnumerable<decimal> existingIds, IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
         {
             foreach (var id in existingIds)
