@@ -161,7 +161,7 @@ namespace EM.Entities.Repositories
         {
             CheckCaptableAnalyticsEnabled(userId);
             var saveResult = new SaveResult();
-            var scenario = context.EMS_OUTCOME_SCENARIOS.AsNoTracking()
+            var scenario = context.EMS_OUTCOME_SCENARIOS/*.AsNoTracking()*/
                 .Include(x => x.SCENARIO_ADJUSTMENTS)
                 .Include(x => x.EMS_OUTCOME_SCENARIO_LINKS)
                 .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
@@ -185,7 +185,7 @@ namespace EM.Entities.Repositories
             scenario.LASTMODUSERID = userId;
             scenario.LASTMODDATETIME = DateTime.Now.Date;
 
-            context.Entry(scenario).State = EntityState.Modified;
+            //context.Entry(scenario).State = EntityState.Modified;
 
             MergeScenarioAdjustments(newScenario.ScenarioAdjustmentList, scenario);
             UpdateScenarioLinks(newScenario.Links, scenario);
@@ -209,7 +209,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                context.Entry(scenario).State = EntityState.Deleted;
+                //context.Entry(scenario).State = EntityState.Deleted;
                 context.EMS_OUTCOME_SCENARIOS.Remove(scenario);
             }
 
@@ -574,8 +574,10 @@ namespace EM.Entities.Repositories
                 //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
             });
 
-            scenario.EMS_OUTCOME_SCENARIO_LINKS.Clear();
-            scenario.EMS_OUTCOME_SCENARIO_LINKS.AddRange(links);
+            var existingLinks = context.EMS_OUTCOME_SCENARIO_LINKS.Where(x => x.SCENARIOID == scenario.SCENARIOID);
+
+            context.EMS_OUTCOME_SCENARIO_LINKS.RemoveRange(existingLinks);
+            context.EMS_OUTCOME_SCENARIO_LINKS.AddRange(links);
         }
 
         private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
@@ -585,7 +587,7 @@ namespace EM.Entities.Repositories
             {
                 var id = ids[i];
                 var itemToRemove = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
-                context.Entry(itemToRemove).State = EntityState.Deleted;
+                //context.Entry(itemToRemove).State = EntityState.Deleted;
                 context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
             }
         }

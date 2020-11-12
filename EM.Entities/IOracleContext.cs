@@ -525,6 +525,7 @@ namespace EM.Entities
         #region Outcome Scenario
         DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
         DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        DbSet<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINKS { get; set; }
         #endregion
 
         #region Carve-Out

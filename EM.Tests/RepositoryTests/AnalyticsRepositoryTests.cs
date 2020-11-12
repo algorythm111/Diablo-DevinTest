@@ -10,10 +10,19 @@ namespace EM.Tests.RepositoryTests
     [Trait("TestCategory", "IntegrationTest")]
     public class AnalyticsRepositoryTests : BaseTest, IDisposable
     {
-        private readonly int companyId = 111751; // AAA Demo Company
-        private readonly int userId = 5433168; // ENGR
-        private readonly string LoginId = "ENGR"; // 5376304
+        private static readonly string companyName = "AAA Demo Company"; // id: 111751, different per environment?
+        private static readonly string LoginId = "ENGR"; // id: 5376304, but may be different per environment?
+
         private readonly string carveOutName = Guid.NewGuid().ToString();
+
+        private readonly int companyId;
+        private readonly int userId;
+
+        public AnalyticsRepositoryTests()
+        {
+            companyId = (int)Database.BS__EMS_COMPANIES.First(x => x.COMPANYNAME == companyName).COMPANYID;
+            userId = (int)Database.BS__EMS_USERS.First(x => x.LOGINID == LoginId).USERID;
+        }
 
         public new void Dispose()
         {
