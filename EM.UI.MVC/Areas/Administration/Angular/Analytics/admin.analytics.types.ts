@@ -80,6 +80,7 @@ declare namespace admin.analytics {
         allocationName?: string;
         equityHolderId?: number;
         equityHolderCode?: string;
+        equityHolderName?: string;
         relationShip?: string;
         percentAllocated?: number;
         comment?: string;

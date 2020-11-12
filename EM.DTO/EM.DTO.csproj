@@ -184,6 +184,7 @@
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedTransactionEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedSeedCapitalIssuanceEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />

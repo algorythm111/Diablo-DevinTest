@@ -92,13 +92,13 @@ namespace EM.BusinessLogic.CapControls.Common
 			if (clientData == null)
 				clientData = new AllClientData(ClientID, 0);
 
-			clientData.PullData(TableNames.vCarveoutRangesWithProposed);
+			clientData.PullData(TableNames.v_cc_carve_out_ranges_with_proposed);
 
 			Ranges = new List<CarveoutRange>();
 			Ranges.AddRange(
-				clientData.vCarveoutRangesWithProposedData
+				clientData.v_cc_carve_out_ranges_with_proposedData
 					.Where(d => d.SecuritySeriesID == SecuritySeriesID)
-					.OrderBy(d => d.Ordinal)
+					.OrderBy(d => d.StartV)
 					.Select(cor => new CarveoutRange(cor.StartV, cor.EndV, cor.COValue)));
 		}
 		public decimal GetAdjustmentAmount(decimal ev, decimal de, Dictionary<string, Outcome> outList)

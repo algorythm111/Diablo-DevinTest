@@ -3,6 +3,8 @@
     companyName: string;
 }
 
+declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection';
+
 interface UserProfileLocalStorage {
     readonly accessibleMenus: string[];
     readonly brokerId: number;
@@ -63,4 +65,5 @@ interface UserProfileLocalStorage {
     readonly esppTradeRestrictionsEnabled: boolean;
     readonly exerciseAgreementType: string;
     readonly utxEnabled: boolean;
+    readonly enabledFeatures: UserProfileFeatures[]
 }

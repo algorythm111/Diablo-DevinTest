@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -11,6 +12,7 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Transactions.Enums;
@@ -2668,7 +2670,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedPlanRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientEnvelopeQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() });
+                yield return new object[] { SimpleFilter_Decimal<LinkedPlanRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedPlanEnvelopeDTO.SequenceNumber), v => new LinkedPlanRecipientEnvelopeQuery() { PlanQuery = new PlanQuery() { SequenceNumber = v }, GrantQuery = new GrantQuery() }) };
             }
 
             public static IEnumerable<object[]> FilterLinkedDataForExerciseAgreement()
@@ -2730,15 +2732,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedTransactionRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedTransactionEnvelopeDTO.PlanSequenceNumber), v => new LinkedTransactionRecipientEnvelopeQuery()
-                {
-                    PlanQuery = new PlanQuery() { SequenceNumber = v },
-                    GrantQuery = new GrantQuery(),
-                    PackageEnvelope = new PackageEnvelopeQuery(),
-                    TransactionQuery = new TransactionQuery(),
-                    EquityHolder = new EquityHolderQuery(),
-                    PackageEnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise }
-                });
+                yield return new object[]{ SimpleFilter_Decimal<LinkedTransactionRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedTransactionEnvelopeDTO.PlanSequenceNumber), v => new LinkedTransactionRecipientEnvelopeQuery()
+                    {
+                        PlanQuery = new PlanQuery() { SequenceNumber = v },
+                        GrantQuery = new GrantQuery(),
+                        PackageEnvelope = new PackageEnvelopeQuery(),
+                        TransactionQuery = new TransactionQuery(),
+                        EquityHolder = new EquityHolderQuery(),
+                        PackageEnvelopeRecipientLink = new PackageEnvelopeRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise }
+                    })
+                };
             }
 
             public static IEnumerable<object[]> SortLinkedData()
@@ -3147,15 +3150,16 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }
 
                 int id = 0;
-                yield return SimpleFilter_Decimal<LinkedTransactionRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedTransactionEnvelopeDTO.PlanSequenceNumber), v => new LinkedTransactionRecipientEnvelopeQuery()
-                {
-                    PlanQuery = new PlanQuery() { SequenceNumber = v },
-                    GrantQuery = new GrantQuery(),
-                    PackageEnvelope = new PackageEnvelopeQuery(),
-                    TransactionQuery = new TransactionQuery(),
-                    EquityHolder = new EquityHolderQuery(),
-                    PackageRecipientLink = new PackageRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise }
-                });
+                yield return new object[]{ SimpleFilter_Decimal<LinkedTransactionRecipientEnvelopeQuery>(nameof(FilterLinkedData) + " " + ++id, nameof(LinkedTransactionEnvelopeDTO.PlanSequenceNumber), v => new LinkedTransactionRecipientEnvelopeQuery()
+                    {
+                        PlanQuery = new PlanQuery() { SequenceNumber = v },
+                        GrantQuery = new GrantQuery(),
+                        PackageEnvelope = new PackageEnvelopeQuery(),
+                        TransactionQuery = new TransactionQuery(),
+                        EquityHolder = new EquityHolderQuery(),
+                        PackageRecipientLink = new PackageRecipientLinkQuery() { LinkType = RecipientLinkType.Exercise }
+                    })
+                };
             }
 
             public static IEnumerable<object[]> SortLinkedData()
@@ -7215,6 +7219,722 @@ namespace EM.Tests.BusinessLogicTests.Documents
             }
         }
 
+        public static class GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes
+        {
+            public static IEnumerable<object[]> FilterLinkedData()
+            {
+                return Data().Select(d => new object[] { d });
+
+                IEnumerable<FilterData<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> Data()
+                {
+                    int id = 1;
+                    yield return SimpleFilter_String<LinkedSeedCapitalIssueRecipientEnvelopeQuery>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = x,
+                            DebtIdNumber = "1",
+                            GrantActionSetup = GrantActionSetup.None,
+                            DebtIssued = 0,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = "sec"
+                        }
+                    });
+                    yield return SimpleFilter_String<LinkedSeedCapitalIssueRecipientEnvelopeQuery>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = x,
+                            DebtIssued = 0,
+                            GrantActionSetup = GrantActionSetup.None,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = "sec"
+                        }
+                    });
+                    yield return SimpleFilter_Decimal<LinkedSeedCapitalIssueRecipientEnvelopeQuery>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = "1",
+                            DebtIssued = x,
+                            GrantActionSetup = GrantActionSetup.None,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = "sec"
+                        }
+                    });
+                    foreach (var filter in EnumFilter<LinkedSeedCapitalIssueRecipientEnvelopeQuery, GrantActionSetup>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = "1",
+                            DebtIssued = 0,
+                            GrantActionSetup = x,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = "sec"
+                        }
+                    })) yield return filter;
+
+                    yield return StringEnumFilter<LinkedSeedCapitalIssueRecipientEnvelopeQuery>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = "1",
+                            DebtIssued = 0,
+                            GrantActionSetup = GrantActionSetup.None,
+                            GrantPackageCode = x,
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = "sec",
+                        }
+                    });
+                    foreach (var filter in DateFilter<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = "1",
+                            DebtIssued = 0,
+                            GrantActionSetup = GrantActionSetup.None,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = x,
+                            SecurityName = "sec",
+                        }
+                    }, $"Test {id++}")) yield return filter;
+
+                    yield return SimpleFilter_String<LinkedSeedCapitalIssueRecipientEnvelopeQuery>($"Test {id++}", nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName), x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        PackageRecipient = new PackageRecipientQuery() { },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.SeedCapitalIssue
+                        },
+                        EquityHolder = new EquityHolderQuery() { },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = "conv",
+                            DebtIdNumber = "1",
+                            DebtIssued = 0,
+                            GrantActionSetup = GrantActionSetup.None,
+                            GrantPackageCode = "gpc",
+                            Id = 1,
+                            IssueDate = DateTime.Now,
+                            SecurityName = x,
+                        }
+                    });
+
+                    foreach (FilterData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> data in GetCommonFilterData<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(i => new LinkedSeedCapitalIssueRecipientEnvelopeQuery() { SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery() { Id = i } }))
+                    {
+                        data.Data.ForEach(d =>
+                        {
+                            d.SeedCapitalIssuanceQuery = d.SeedCapitalIssuanceQuery ?? new SeedCapitalIssuanceQuery()
+                            {
+                                ConversionSecurityName = "conv",
+                                DebtIdNumber = "1",
+                                DebtIssued = 0,
+                                GrantActionSetup = GrantActionSetup.None,
+                                GrantPackageCode = "gpc",
+                                Id = 1,
+                                IssueDate = DateTime.Now,
+                                SecurityName = "sec",
+                            };
+                            d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery();
+                            d.PackageRecipient = d.PackageRecipient ?? new PackageRecipientQuery();
+                        });
+                        data.Expected.ForEach(d =>
+                        {
+                            d.SeedCapitalIssuanceQuery = d.SeedCapitalIssuanceQuery ?? new SeedCapitalIssuanceQuery()
+                            {
+                                ConversionSecurityName = "conv",
+                                DebtIdNumber = "1",
+                                DebtIssued = 0,
+                                GrantActionSetup = GrantActionSetup.None,
+                                GrantPackageCode = "gpc",
+                                Id = 1,
+                                IssueDate = DateTime.Now,
+                                SecurityName = "sec",
+                            };
+                            d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery();
+                            d.PackageRecipient = d.PackageRecipient ?? new PackageRecipientQuery();
+                        });
+
+                        yield return data;
+                    }
+                }
+            }
+
+            public static IEnumerable<object[]> SortLinkedData()
+            {
+                return Data().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
+
+                IEnumerable<(SortDTO, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>)> Data()
+                {
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in StringSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName), x => x.SeedCapitalIssuanceQuery.ConversionSecurityName, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            ConversionSecurityName = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in StringSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber), x => x.SeedCapitalIssuanceQuery.DebtIdNumber, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            DebtIdNumber = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in NumberSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued), x => x.SeedCapitalIssuanceQuery.DebtIssued, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            DebtIssued = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in EnumSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup), x => x.SeedCapitalIssuanceQuery.GrantActionSetup, (GrantActionSetup x) => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            GrantActionSetup = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in StringSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode), x => x.SeedCapitalIssuanceQuery.GrantPackageCode, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            GrantPackageCode = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in DateSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate), DateTime.Now, x => x.SeedCapitalIssuanceQuery.IssueDate, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            IssueDate = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach (SortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery> sort in StringSort(nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName), x => x.SeedCapitalIssuanceQuery.SecurityName, x => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            SecurityName = x
+                        }
+                    })) yield return (sort.SortDTO, sort.Data, sort.Expecation);
+
+                    foreach ((SortDTO, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>) data in GetCommonSortData<LinkedSeedCapitalIssueRecipientEnvelopeQuery>())
+                    {
+                        yield return data;
+                    }
+                }
+            }
+
+            public static IEnumerable<object[]> MapQueryToDTOData()
+            {
+                var now = DateTime.Now;
+                var nowOffset = DateTimeOffset.Now;
+                yield return MapQueryToDTODataInternal(new DocumentManagementService.LinkedSeedCapitalIssueDtoQuery()
+                {
+                    EnvelopeId = 1,
+                    EnvelopeSequenceNumber = 2,
+                    EquityHolderCode = "3",
+                    FirstName = "fname",
+                    GrantPackageCode = "6",
+                    LastName = "lname",
+                    LinkType = RecipientLinkType.Exercise,
+                    MiddleName = "mname",
+                    Status = EnvelopeStatus.Released,
+                    StatusDate = nowOffset.AddDays(-2),
+                    ConversionSecurityName = "the conversion",
+                    DebtIdNumber = "87",
+                    DebtIssued = 109,
+                    GrantActionSetup = GrantActionSetup.AcceptanceRequested,
+                    IssueDate = DateTime.Now.AddDays(-87),
+                    SecurityName = "The seed",
+                    SeedCapitalIssuanceId = 786,
+                });
+
+                object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedSeedCapitalIssueDtoQuery LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery)
+                {
+                    return new object[] {
+                        new List<DocumentManagementService.LinkedSeedCapitalIssueDtoQuery>(){ LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery },
+                        new List<LinkedSeedCapitalIssuanceEnvelopeDTO>()
+                        {
+                            new LinkedSeedCapitalIssuanceEnvelopeDTO()
+                            {
+                                DisplayName = $"{LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.LastName}, {LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.FirstName} {LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.MiddleName}",
+                                EquityHolderCode  = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.EquityHolderCode,
+                                FirstName = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.FirstName,
+                                LastName = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.LastName,
+                                MiddleName = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.MiddleName,
+                                Status =  LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.Status.ToString(),
+                                StatusDate = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.StatusDate,
+                                GrantPackageCode = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.GrantPackageCode,
+                                EnvelopeCode =LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null,
+                                EnvelopeId = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.EnvelopeId,
+                                LinkType  =LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.LinkType.ToString(),
+                                ConversionSecurityName = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.ConversionSecurityName,
+                                SecurityName = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.SecurityName,
+                                IssueDate = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.IssueDate,
+                                GrantActionSetup = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.GrantActionSetup.ToString(),
+                                DebtIssued = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.DebtIssued,
+                                DebtIdNumber = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.DebtIdNumber,
+                                EntityId     = LinkedSeedCapitalAcceptanceGrantPackageCodeDtoQuery.SeedCapitalIssuanceId,
+                            }
+                        }
+                    };
+                }
+            }
+        }
+
+        public static class ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes
+        {
+            public static IEnumerable<object[]> FilterReleaseLinkedRecipientData()
+            {
+                DateTime now = DateTime.Now;
+                return GetDataCollection().Select(d => new object[] { d.Item1, d.Item2, d.Item3 });
+
+                IEnumerable<(List<LinkedSeedCapitalIssuanceEnvelopeDTO>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>)> GetDataCollection()
+                {
+                    yield return GetData(
+                        new List<int>() { 1 },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null) });
+
+                    yield return GetData(
+                        new List<int>() { 1 },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null), (1, null) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null) });
+
+                    yield return GetData(
+                        new List<int>() { 1 },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, EnvelopeStatus.Voided), (1, null) },
+                        new List<(int id, EnvelopeStatus? envelopeStatus)>() { (1, null) });
+                }
+
+                (List<LinkedSeedCapitalIssuanceEnvelopeDTO>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, List<LinkedSeedCapitalIssueRecipientEnvelopeQuery>)
+                    GetData(List<int> dtos,
+                        List<(int id, EnvelopeStatus? envelopeStatus)> data,
+                        List<(int id, EnvelopeStatus? envelopeStatus)> expectedResults)
+                {
+                    return (
+                        dtos.Select(id => new LinkedSeedCapitalIssuanceEnvelopeDTO()
+                        {
+                            EntityId = id,
+                            DisplayName = "display name",
+                            EquityHolderCode = "eqh code",
+                            FirstName = "first name",
+                            GrantPackageCode = "gpc",
+                            LastName = "last name",
+                            MiddleName = "middle name",
+                            Status = null,
+                            StatusDate = null,
+                            EnvelopeCode = "c",
+                            EnvelopeId = 1,
+                            LinkType = RecipientLinkType.SeedCapitalIssue.ToString(),
+                            DebtIdNumber = "987",
+                            ConversionSecurityName = "the convert",
+                            DebtIssued = 765,
+                            GrantActionSetup = GrantActionSetup.Acknowledgement.ToString(),
+                            IssueDate = DateTime.Now.AddDays(-76),
+                            SecurityName = "The seed",
+                        }).ToList(),
+                        data.Select(d => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                        {
+                            CompanyContactQuery = null,
+                            PackageEnvelope = d.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                            {
+                                EnvelopeStatus = d.envelopeStatus.Value,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                SequenceNumber = 5643
+                            } : null,
+                            PackageEnvelopeRecipient = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.Portal,
+                                RecipientIndex = 1,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = 1,
+                            } : null,
+                            PackageEnvelopeRecipientLink = d.envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.SeedCapitalIssue
+                            } : null,
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                PackageRecipientId = 9,
+                                AuthType = RecipientAuth.Portal,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientIndex = 1,
+                                SignOrder = 1,
+                                RecipientType = RecipientType.Dynamic,
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.SeedCapitalIssue,
+                                PackageRecipientLinkId = 789
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                HomeCellPhone = "1234567890",
+                                Email = "email@email.com",
+                                FirstName = "first name",
+                                LastName = "last name",
+                            },
+                            SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                            {
+                                Id = d.id
+                            }
+                        }).ToList(),
+                        expectedResults.Select(er => new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                        {
+                            CompanyContactQuery = null,
+                            PackageEnvelope = er.envelopeStatus.HasValue ? new PackageEnvelopeQuery()
+                            {
+                                EnvelopeStatus = er.envelopeStatus.Value,
+                                EnvelopeStatusLastModDateTime = now.AddDays(-2),
+                                SequenceNumber = 5643
+                            } : null,
+                            PackageEnvelopeRecipient = er.envelopeStatus.HasValue ? new PackageEnvelopeRecipientQuery()
+                            {
+                                AuthType = RecipientAuth.Portal,
+                                RecipientIndex = 1,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = 1,
+                            } : null,
+                            PackageEnvelopeRecipientLink = er.envelopeStatus.HasValue ? new PackageEnvelopeRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.SeedCapitalIssue
+                            } : null,
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                PackageRecipientId = 9,
+                                AuthType = RecipientAuth.Portal,
+                                RecipientRole = RecipientRole.Signer,
+                                RecipientIndex = 1,
+                                SignOrder = 1,
+                                RecipientType = RecipientType.Dynamic,
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.SeedCapitalIssue,
+                                PackageRecipientLinkId = 789
+                            },
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                HomeCellPhone = "1234567890",
+                                Email = "email@email.com",
+                                FirstName = "first name",
+                                LastName = "last name",
+                            },
+                            SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                            {
+                                Id = er.id
+                            }
+                        }).ToList());
+                }
+            }
+        }
+
+        public static class GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations
+        {
+            public static IEnumerable<object[]> ValidateLinkedRecipientData()
+            {
+                string firstName = "eqh fname";
+                string lastName = "eqh lname";
+                int recipientIndex = 30;
+                RecipientRole recipientRole = RecipientRole.Approver;
+                int signOrder = 40;
+                RecipientAuth recipientAuth = RecipientAuth.Portal;
+                yield return data(
+                    new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.Exercise,
+                            PackageRecipientLinkId = 50
+                        },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            Id = 25
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "valid@email.com",
+                            Id = 10,
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.Exercise,
+                            PackageRecipientLinkId = 50
+                        },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            Id = 25
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                    }
+                );
+                yield return data(
+                    new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.Exercise,
+                            PackageRecipientLinkId = 50
+                        },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            Id = 25
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                yield return data(
+                    new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                    {
+                        EquityHolder = new EquityHolderQuery()
+                        {
+                            Email = "notvalidemail.com",
+                            Id = 10,
+                            FirstName = firstName,
+                            LastName = lastName
+                        },
+                        PackageRecipient = new PackageRecipientQuery()
+                        {
+                            AuthType = recipientAuth,
+                            PackageRecipientId = 20,
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole,
+                            RecipientType = RecipientType.Dynamic,
+                            SignOrder = signOrder
+                        },
+                        PackageRecipientLink = new PackageRecipientLinkQuery()
+                        {
+                            LinkType = RecipientLinkType.Exercise,
+                            PackageRecipientLinkId = 50
+                        },
+                        SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                        {
+                            Id = 25
+                        }
+                    },
+                    new List<LinkedEnvelopeValidationDTO>()
+                    {
+                        new LinkedEnvelopeValidationDTO()
+                        {
+                            DisplayName = $"{lastName}, {firstName}",
+                            RecipientIndex = recipientIndex,
+                            RecipientRole = recipientRole.ToString(),
+                            SignOrder = signOrder,
+                            ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
+                        }
+                    }
+                );
+                foreach (var auth in Enums<RecipientAuth>().Where(a => a != RecipientAuth.Portal))
+                {
+                    yield return data(
+                        new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                        {
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.Exercise,
+                                PackageRecipientLinkId = 50
+                            },
+                            SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                            {
+                                Id = 25
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                    yield return data(
+                        new LinkedSeedCapitalIssueRecipientEnvelopeQuery()
+                        {
+                            EquityHolder = new EquityHolderQuery()
+                            {
+                                Email = "valid@email.com",
+                                Id = 10,
+                                FirstName = firstName,
+                                LastName = lastName
+                            },
+                            PackageRecipient = new PackageRecipientQuery()
+                            {
+                                AuthType = auth,
+                                PackageRecipientId = 20,
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole,
+                                RecipientType = RecipientType.Dynamic,
+                                SignOrder = signOrder
+                            },
+                            PackageRecipientLink = new PackageRecipientLinkQuery()
+                            {
+                                LinkType = RecipientLinkType.Exercise,
+                                PackageRecipientLinkId = 50
+                            },
+                            SeedCapitalIssuanceQuery = new SeedCapitalIssuanceQuery()
+                            {
+                                Id = 25
+                            }
+                        },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = $"{lastName}, {firstName}",
+                                RecipientIndex = recipientIndex,
+                                RecipientRole = recipientRole.ToString(),
+                                SignOrder = signOrder,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        }
+                    );
+                }
+
+                object[] data(LinkedSeedCapitalIssueRecipientEnvelopeQuery linkedSeedCapitalIssueRecipientEnvelopeQuery, List<LinkedEnvelopeValidationDTO> linkedEnvelopeValidationDTOs)
+                {
+                    return new object[] { linkedSeedCapitalIssueRecipientEnvelopeQuery, linkedEnvelopeValidationDTOs };
+                }
+            }
+        }
+
         private static object[] GetDistributionDataSelector(DistributionPackageQuery packageQuery)
         {
             PackageStatus packageStatus;
@@ -7298,20 +8018,17 @@ namespace EM.Tests.BusinessLogicTests.Documents
             };
         }
 
-        private static object[] SimpleFilter_Decimal<T>(string testName, string propertyName, Func<decimal, T> propSetter)
+        private static FilterData<T> SimpleFilter_Decimal<T>(string testName, string propertyName, Func<decimal, T> propSetter)
             where T : new()
         {
             var match = propSetter(145);
             var noMatch = propSetter(80);
-            return new object[]
+            return new FilterData<T>()
             {
-                new FilterData<T>()
-                {
-                    TestName = testName,
-                    Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { 145.ToString() } } },
-                    Data =  new List<T>(){match, noMatch},
-                    Expected = new List<T>(){match}
-                }
+                TestName = testName,
+                Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { 145.ToString() } } },
+                Data = new List<T>() { match, noMatch },
+                Expected = new List<T>() { match }
             };
         }
 
@@ -7402,6 +8119,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
             where TEnum : Enum
         {
             return SortData<TSort>(column, expectedSort, Enums<TEnum>().Select(generator).ToList());
+        }
+
+        private static IEnumerable<SortData<TSort>> DateSort<TSort>(string column, DateTime reference, Func<TSort, object> expectedSort, Func<DateTime, TSort> generator)
+        {
+            return SortData<TSort>(column, expectedSort, new DateTime[] { reference.AddDays(-1), reference.AddDays(1), reference }.Select(generator).ToList());
         }
 
         private static IEnumerable<SortData<T>> SortData<T>(string column, Func<T, object> expectedSort, List<T> data)

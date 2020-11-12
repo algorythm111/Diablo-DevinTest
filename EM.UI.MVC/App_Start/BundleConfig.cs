@@ -83,12 +83,13 @@ namespace EM.UI.MVC
             );
 
             bundles.Add(new ScriptBundle("~/bundles/app")
+                .IncludeDirectory("~/Scripts/Angular/decorators", "*.js", true)
                 .Include("~/Scripts/Angular/modules/userprofile/userprofile.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/userprofile", "*.js")
                 .Include("~/Scripts/Angular/modules/tour/tour.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tour", "*.js")
                 .Include("~/Scripts/Angular/modules/uicomponents/uic.module.js")
-                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js")
+                .IncludeDirectory("~/Scripts/Angular/modules/uicomponents", "*.js", true)
                 .Include("~/Scripts/Angular/modules/tokenmgmt/tokenmgmt.module.js")
                 .IncludeDirectory("~/Scripts/Angular/modules/tokenmgmt", "*.js")
                 .Include("~/Scripts/Angular/modules/gateway/gateway.module.js")

@@ -6,7 +6,7 @@ using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.Enum;
-//TODO:  This class might not be needed
+//TODO:  This class might not be needed.  Moving this to CapTableAnalyticsCalcEngine class
 namespace EM.BusinessLogic.CapControls.Common
 {
     public class WICalc
@@ -558,18 +558,18 @@ namespace EM.BusinessLogic.CapControls.Common
                     ClientData = clientData;
 
                 //	Make sure we have the tables we need
-                clientData.PullData(TableNames.vClientOutcomeScenarioSeniorityWithProposed, TableNames.Preferred, TableNames.vSecuritySeriesWithProposed);
+                clientData.PullData(TableNames.vClientOutcomeScenarioSeniorityWithProposed, TableNames.v_cc_preferred, TableNames.v_cc_security_series_with_proposed);
 
                 //	Get seniority from Outcome Senario
                 var ocPreferred = clientData.vClientOutcomeScenarioSeniorityWithProposedData.Where(p => p.ScenarioID == ScenarioID)
                     .Select(p => new { p.SecuritySeriesID, p.Seniority }).ToList();
                 var seniority = ocPreferred
                     //	Add in preferred series that are not in the outcome scenario
-                    .Concat(clientData.PreferredData
+                    .Concat(clientData.v_cc_preferredData
                         .Where(p => !ocPreferred.Any(o => o.SecuritySeriesID == p.SecuritySeriesID))
                         .Select(p => new { p.SecuritySeriesID, p.Seniority }))
                     //	Create Seniority items and renumber
-                    .Join(clientData.vSecuritySeriesWithProposedData, p => p.SecuritySeriesID, s => s.SecuritySeriesID,
+                    .Join(clientData.v_cc_security_series_with_proposedData, p => p.SecuritySeriesID, s => s.SecuritySeriesID,
                         (p, s) => new Seniority(ClientID, s.SecuritySeriesID, s.Name, p.Seniority, false, false))
                         .OrderBy(p => p.SecuritySeriesID)
                         .Renumber()

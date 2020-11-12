@@ -211,4 +211,11 @@
         // TODO: fill this in as needed
         grantPrice: number;
     }
+
+    export const enum GrantActionSetup {
+        None = "None",
+        Acknowledgement = "Acknowledgement",
+        AcceptanceRequested = "AcceptanceRequested",
+        AcceptanceRequired = "AcceptanceRequired"
+    }
 }

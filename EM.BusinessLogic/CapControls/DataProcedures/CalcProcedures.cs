@@ -163,7 +163,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			if (_timer != null) _timer.AddStep("ClientScenarioAdjustmentsData");
 			var seriesDebtDetail = spGetSeriesDebtDetail(scenarioID, null, theCalcDate);                            // 6, 7
 			if (_timer != null) _timer.AddStep("spGetSeriesDebtDetail");
-			var sswp = ClientData.vSecuritySeriesWithProposedData                                                   // 7, 8
+			var sswp = ClientData.v_cc_security_series_with_proposedData                                                   // 7, 8
 				.Select(d => new SecuritySeriesMinimalTable() { SecuritySeriesID = d.SecuritySeriesID, Name = d.Name }).ToList();
 			if (_timer != null) _timer.AddStep("vSecuritySeriesWithProposedData");
 
@@ -619,12 +619,12 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					si => si.IssueID,
 					(inc, si) => new { inc, si })
 				 .Join(
-					ClientData.SecuritySeriesData,
+					ClientData.v_cc_securityseriesData,
 					j1 => j1.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j1, ss) => new { j1.inc, j1.si, ss })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j2 => j2.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j2, sit) => new { j2.inc, j2.si, sit })
@@ -767,7 +767,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					d => d.SecuritySeriesID,
 					(j3, d) => new { j3.si, j3.di, j3.siid, j3.sis, d })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j4 => j4.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j4, ss) => new { j4.si, j4.di, j4.siid, j4.d, j4.sis, ss })
@@ -791,7 +791,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						return new SeriesDebtDetail()
 						{
 							SecuritySeriesID = j.si.SecuritySeriesID,
-							SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
+							//SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
 							IssueID = j.si.IssueID,
 							PaymentTypeID = (DebtPaymentType)j.d.PaymentTypeID,
 							CalcTypeID = j.d.IsAmortized ? 0m : (DebtCalcType)j.d.CalcTypeID,
@@ -810,7 +810,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							UnitsIssued = 0m,
 							Name = j.ss.Name,
 							IsConvertible = 1,
-							DebtIntoCommon = ClientData.vSecuritySeriesWithProposedData.Where(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon).Any(),
+							DebtIntoCommon = ClientData.v_cc_security_series_with_proposedData.Where(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon).Any(),
 							ComDate = j.si.VestStartDate,
 							MaturityDate = DateTime.Now.Date,
 							AffiliateID = j.si.AffiliateID,
@@ -849,7 +849,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					di => di.IssueID,
 					(j1, di) => new { j1.si, j1.siid, di })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j2 => j2.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j2, ss) => new { j2.si, j2.siid, j2.di, ss })
@@ -859,7 +859,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					d => d.SecuritySeriesID,
 					(j3, d) => new { j3.si, j3.siid, j3.di, j3.ss, d })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j4 => j4.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j4, sit) => new { j4.si, j4.siid, j4.di, j4.ss, j4.d, sit })
@@ -897,8 +897,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							ConvertIntersectCT = j.d.ConvertInterestCT,
 							DebtConverted = debtConverted,
 							DebtUnconverted = j.di.DebtIssued - (j.siid != null && j.siid.SeriesIssueStatusID != SeriesIssueStatus.ConvertedDebt ? 0m : j.di.DebtIssued),
-							DebtIntoCommon = ClientData.vSecuritySeriesWithProposedData.Where(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon).Any(),
-							DebtIntoSeniority = ClientData.vPreferredWithProposedData
+							DebtIntoCommon = ClientData.v_cc_security_series_with_proposedData.Where(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon).Any(),
+							DebtIntoSeniority = ClientData.v_cc_preferred_with_proposedData
 													.LeftJoin(
 														ClientData.vClientOutcomeScenarioSeniorityWithProposedData.Where(coss => coss.ScenarioID == scenarioID),
 														p => p.SecuritySeriesID,
@@ -906,7 +906,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 														(p, coss) => new { p, coss })
 													.Where(s => s.p.SecuritySeriesID == (int)j.d.ConvertSeriesID)
 													.Select(s => (byte?)(s.coss != null ? s.coss.Seniority : s.p.Seniority)).FirstOrDefault(),
-							DebtIntoSeriesName = ClientData.vSecuritySeriesWithProposedData.Where(p => p.SecuritySeriesID == (int)j.d.ConvertSeriesID).First().Name,
+							DebtIntoSeriesName = ClientData.v_cc_security_series_with_proposedData.Where(p => p.SecuritySeriesID == (int)j.d.ConvertSeriesID).First().Name,
 							OriginalIssueDate = j.si.OriginalIssueDate,
 							SecuritySeriesName = j.ss.Name,
 							ClientProvidedID = j.si.ClientProvidedID,
@@ -976,7 +976,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					ca => ca.AffiliateID,
 					(j, ca) => new { j.si, j.ci, j.siid, j.sss, j.sd, j.s, ca })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.ci, j.siid, j.sss, j.sd, j.s, j.ca, p })
@@ -1031,7 +1031,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					s => s.ScheduleID,
 					(j, s) => new { j.si, j.sss, j.siid, j.sd, s })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.sss, j.siid, j.sd, j.s, p })
@@ -1107,7 +1107,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					s => s.ScheduleID,
 					(j, s) => new { j.si, j.sss, j.siid, j.sd, s })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.sss, j.siid, j.sd, j.s, p })
@@ -1243,7 +1243,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					s2 => s2.ScheduleID,
 					(j, s2) => new { j.si, j.sss, j.siid, j.ci, j.sd, j.s, j.sss2, j.sd2, s2 })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.sss, j.siid, j.ci, j.sd, j.s, j.sss2, j.sd2, j.s2, p })
@@ -1336,7 +1336,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					s => s.ScheduleID,
 					(j, s) => new { j.si, j.ci, j.siid, j.sss, j.sd, s })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.ci, j.siid, j.sss, j.sd, j.s, p })
@@ -1395,7 +1395,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			//	Get total Preferred
 			var preferredTotal = seriesIssueDataPrefiltered
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					si => si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(si, p) => new { si, p })
@@ -1462,7 +1462,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					siid => siid.IssueID,
 					(j, siid) => new { j.si, j.vu, siid })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData
+					ClientData.v_cc_security_series_with_proposedData
 						.Where(ss => ((SecurityIssueTypes)ss.SecurityIssueTypeID).In(SecurityIssueTypes.Common, SecurityIssueTypes.CommonUnits)),
 					j => j.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
@@ -1489,7 +1489,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					siid => siid.IssueID,
 					(j, siid) => new { j.si, j.vu, siid })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData.Where(ss => ((SecurityIssueTypes)ss.SecurityIssueTypeID).In(SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.RestrictedUnits)),
+					ClientData.v_cc_security_series_with_proposedData.Where(ss => ((SecurityIssueTypes)ss.SecurityIssueTypeID).In(SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.RestrictedUnits)),
 					j => j.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j, ss) => new { j.si, j.vu, j.siid, ss })
@@ -1545,7 +1545,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					rdd => rdd.IssueID,
 					(j, rdd) => new { j.si, j.siid, j.dsd, j.pd, j.pt, j.ct, j.rt, j.rd, rdd })
 				.LeftJoin(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.si, j.siid, j.dsd, j.pd, j.pt, j.ct, j.rt, j.rd, j.rdd, p })
@@ -1570,12 +1570,12 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					ca => ca.AffiliateID,
 					(j, ca) => new { j.si, j.siid, j.dsd, j.pd, j.pt, j.ct, j.rt, j.rd, j.rdd, j.p, j.conv, j.ci, j.r, ca })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j => j.si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j, ss) => new { j.si, j.siid, j.dsd, j.pd, j.pt, j.ct, j.rt, j.rd, j.rdd, j.p, j.conv, j.ci, j.r, j.ca, ss })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j => j.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j, sit) => new { j.si, j.siid, j.dsd, j.pd, j.pt, j.ct, j.rt, j.rd, j.rdd, j.p, j.conv, j.ci, j.r, j.ca, j.ss, sit })
@@ -1700,7 +1700,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						siid => siid.IssueID,
 						(si, siid) => new { si, siid })
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						j1 => j1.si.SecuritySeriesID,
 						ss => ss.SecuritySeriesID,
 						(j1, ss) => new { j1.si, j1.siid, ss })
@@ -1711,7 +1711,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						(j2, d) => new { j2.si, j2.siid, j2.ss, d })
 					.Where(
 						w1 => w1.siid.StartDate <= theCalcDate &&
-							ClientData.vSecuritySeriesWithProposedData
+							ClientData.v_cc_security_series_with_proposedData
 								.Where(w2 => ((SecurityIssueTypes)w2.SecurityIssueTypeID).In(SecurityIssueTypes.PreferredStock, SecurityIssueTypes.PreferredUnits) &&
 										w2.SecuritySeriesID == w1.d.ConvertSeriesID).Any())
 					.Select(
@@ -1731,7 +1731,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get liquidation preference and "if converted" preference for debts that convert into preferred
 			var SDLiqDates = NumberConvertedPreferredWarrants
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						si => si.SecuritySeriesID,
 						ss => ss.SecuritySeriesID,
 						(si, ss) => new { si, ss })
@@ -1771,7 +1771,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get redemption and "if converted" preference for debts that convert into preferred
 			var SDRedDates = NumberConvertedPreferredWarrants
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						si => si.SecuritySeriesID,
 						ss => ss.SecuritySeriesID,
 						(si, ss) => new { si, ss })
@@ -1827,7 +1827,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get convertible debt preferences
 			var ConvertblePreferredWarrantPreference = NumberConvertedPreferredWarrants
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					si => si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(si, ss) => new { si, ss })
@@ -1837,7 +1837,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					d => d.SecuritySeriesID,
 					(j1, d) => new { j1.si, j1.ss, d })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.d.ConvertSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.si, j2.ss, j2.d, p })
@@ -1892,7 +1892,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get redemption value for debts that convert into preferred
 			var ConvertblePreferredWarrantRedemption = NumberConvertedPreferredWarrants
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					si => si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(si, ss) => new { si, ss })
@@ -1902,7 +1902,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					d => d.SecuritySeriesID,
 					(j1, d) => new { j1.si, j1.ss, d })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.d.ConvertSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.si, j2.ss, j2.d, p })
@@ -1962,7 +1962,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					rd => rd.IssueID,
 					(j1, rd) => new { j1.ncpw, j1.pd, rd })
 				.LeftJoin(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.ncpw.ConvertsIntoSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.ncpw, j2.pd, j2.rd, p })
@@ -1982,12 +1982,12 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					ca => ca.AffiliateID,
 					(j5, ca) => new { j5.ncpw, j5.pd, j5.rd, j5.p, j5.conv, j5.dt, ca })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j6 => j6.ncpw.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(j6, ss) => new { j6.ncpw, j6.pd, j6.rd, j6.p, j6.conv, j6.dt, j6.ca, ss })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j7 => j7.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j7, sit) => new { j7.ncpw, j7.pd, j7.rd, j7.p, j7.conv, j7.dt, j7.ca, j7.ss, sit })
@@ -2071,7 +2071,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						}
 
 						var sit = SecurityIssueTypes.PreferredStock;
-						var ltid = ClientData.ClientData.First().LegalTypeID;
+						var ltid = ClientData.v_cc_clientData.First().LegalTypeID;
 						if (ltid != null && ((LegalTypes)ltid).In(LegalTypes.LLC, LegalTypes.GP, LegalTypes.LP, LegalTypes.LLP))
 							sit = SecurityIssueTypes.PreferredUnits;
 
@@ -2171,7 +2171,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						siid => siid.IssueID,
 						(si, siid) => new { si, siid })
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						j1 => j1.si.SecuritySeriesID,
 						ss => ss.SecuritySeriesID,
 						(j1, ss) => new { j1.si, j1.siid, ss })
@@ -2192,7 +2192,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						(j4, etl) => new { j4.si, j4.siid, j4.ss, j4.w, j4.vu, etl })
 					.Where(
 						w1 => w1.siid.StartDate <= theCalcDate &&
-							ClientData.vSecuritySeriesWithProposedData
+							ClientData.v_cc_security_series_with_proposedData
 								.Where(w2 => ((SecurityIssueTypes)w2.SecurityIssueTypeID).In(SecurityIssueTypes.PreferredStock, SecurityIssueTypes.PreferredUnits) &&
 										w2.SecuritySeriesID == w1.w.ConvertsIntoSeriesID).Any())
 					.Select(
@@ -2297,7 +2297,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get convertible warrant preferences
 			var ConvertblePreferredWarrantPreference = NumberConvertedPreferredWarrants
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					si => si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(si, ss) => new { si, ss })
@@ -2307,7 +2307,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					w => w.SecuritySeriesID,
 					(j1, w) => new { j1.si, j1.ss, w })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.w.ConvertsIntoSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.si, j2.ss, j2.w, p })
@@ -2363,7 +2363,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Get redemption value for warrants that convert into preferred
 			var ConvertblePreferredWarrantRedemption = NumberConvertedPreferredWarrants
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					si => si.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(si, ss) => new { si, ss })
@@ -2373,7 +2373,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					w => w.SecuritySeriesID,
 					(j1, w) => new { j1.si, j1.ss, w })
 				.Join(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.w.ConvertsIntoSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.si, j2.ss, j2.w, p })
@@ -2433,7 +2433,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					rd => rd.IssueID,
 					(j1, rd) => new { j1.ncpw, j1.pd, rd })
 				.LeftJoin(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j2 => j2.ncpw.ConvertsIntoSeriesID,
 					p => p.SecuritySeriesID,
 					(j2, p) => new { j2.ncpw, j2.pd, j2.rd, p })
@@ -2453,12 +2453,12 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					ca => ca.AffiliateID,
 					(j5, ca) => new { j5.ncpw, j5.pd, j5.rd, j5.p, j5.conv, j5.wd, ca })
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					j6 => j6.ncpw.ConvertsIntoSeriesID,
 					ss => ss.SecuritySeriesID,
 					(j6, ss) => new { j6.ncpw, j6.pd, j6.rd, j6.p, j6.conv, j6.wd, j6.ca, ss })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j7 => j7.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j7, sit) => new { j7.ncpw, j7.pd, j7.rd, j7.p, j7.conv, j7.wd, j7.ca, j7.ss, sit })
@@ -2536,7 +2536,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 						}
 
 						var sit = 2;
-						var ltid = ClientData.ClientData.First().LegalTypeID;
+						var ltid = ClientData.v_cc_clientData.First().LegalTypeID;
 						if (ltid != null && ((LegalTypes)ltid).In(LegalTypes.LLC, LegalTypes.GP, LegalTypes.LP, LegalTypes.LLP))
 							sit = 5;
 
@@ -2600,7 +2600,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			// Aggregate results
 			var t = tlDetail
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					tl => tl.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(tl, ss) => new { tl, ss })
@@ -2657,7 +2657,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
 						byte? wsen = null;
 
-						var wsenR = ClientData.vPreferredWithProposedData
+						var wsenR = ClientData.v_cc_preferred_with_proposedData
 									.LeftJoin(
 										ClientData.vClientOutcomeScenarioSeniorityWithProposedData.Where(w1 => w1.ScenarioID == scenarioID),
 										p => p.SecuritySeriesID,
@@ -2683,9 +2683,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							GrantType = s.ss.SecurityIssueTypeID,
 							NumberOfRights = nor,
 							WarrantConvertsInto = s.tl.ConvertsIntoSeriesID,
-							WarrantIntoCommon = (s.tl.ConvertsIntoSeriesID != null ? ClientData.vSecuritySeriesWithProposedData.Where(w => w.SecuritySeriesID == (int)s.tl.ConvertsIntoSeriesID && w.IsCommon).Any() : false),
+							WarrantIntoCommon = (s.tl.ConvertsIntoSeriesID != null ? ClientData.v_cc_security_series_with_proposedData.Where(w => w.SecuritySeriesID == (int)s.tl.ConvertsIntoSeriesID && w.IsCommon).Any() : false),
 							WarrantIntoSeniority = wsen,
-							WarrantIntoSeriesName = (s.tl.ConvertsIntoSeriesID != null ? ClientData.vSecuritySeriesWithProposedData.Where(w => w.SecuritySeriesID == s.tl.ConvertsIntoSeriesID).First().Name : ""),
+							WarrantIntoSeriesName = (s.tl.ConvertsIntoSeriesID != null ? ClientData.v_cc_security_series_with_proposedData.Where(w => w.SecuritySeriesID == s.tl.ConvertsIntoSeriesID).First().Name : ""),
 							OriginalIssueDate = s.tl.IssueDate,
 							UnitsIssued = s.tl.UnitsIssued,
 							ClientProvidedID = s.tl.ClientProvidedID,

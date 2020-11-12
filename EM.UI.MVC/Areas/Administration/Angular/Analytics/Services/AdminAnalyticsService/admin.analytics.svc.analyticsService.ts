@@ -193,12 +193,28 @@ namespace admin.analytics {
         }
 
         getCarveOutAllocations() {
-            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getCarveOutAllocation(id: number) {
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocation(id)
+            .then(res => {
+                if (res.data && res.data.allocationDate) {
+                    res.data.allocationDate = this.parseDate(res.data.allocationDate as any);
+                }
+                return res.data;
+            });
+            return promise;
+        }
+
+        updateCarveOutAllocation(id: number, allocation: CarveOutAllocation) {
+            const promise = this.analyticsGatewaySvc.updateCarveOutAllocation(id, allocation);
             return promise;
         }
 
         getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
-            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            const promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
             return promise;
         }
 
@@ -230,6 +246,21 @@ namespace admin.analytics {
             return promise;
         }
 
+        navigateToCarveOutAllocationCreatePage() {
+            window.location.href = '/em/Administration/Analytics/CarveOutAllocation#/ParticipantSelection';
+        }
+
+        navigateToCarveOutAllocationEditPage(allocation: CarveOutAllocation) {
+            window.location.href = `/em/Administration/Analytics/CarveOutAllocationDetail#/Allocation/${allocation.allocationId}`;
+        }
+
+        // #endregion
+
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
         // #endregion
 
         //#region Methods: Private
@@ -280,14 +311,12 @@ namespace admin.analytics {
                 })
                 .finally(() => this.isLoading = false);
         }
-        //#endregion
-
-        // #region Waterfall Analysis
-        getWaterfallAnalysisOptions() {
-            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
-            return promise;
+        private parseDate(dateStr: string): Date {
+            const dateVal = Date.parse(dateStr);
+            const date = dateVal ? new Date(dateVal) : null;
+            return date;
         }
-        // #endregion
+        //#endregion
     }
 
     (function () {

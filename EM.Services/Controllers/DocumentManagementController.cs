@@ -444,6 +444,60 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get list of seed capital issuance envelopes linked to package by grant package code
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedSeedCapitalAcceptanceGrantPackageCode")]
+        [ResponseType(typeof(MetaData<List<LinkedSeedCapitalIssuanceEnvelopeDTO>>))]
+        public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release batch of seed capital issuance envelopes linked to package by grant package code
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="linkedEnvelopes"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{id:int}/releaseSeedCapitalAcceptanceGrantPackageCode")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        public async Task<HttpResponseMessage> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, id, linkedEnvelopes);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Get validations for yet to be released envelopes
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <param name="securityIssuanceId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedSeedCapitalAcceptanceGrantPackageCode/{securityIssuanceId:int}/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int packageId, int securityIssuanceId)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
+        /// <summary>
         /// Validates the list of grant package codes to verify they are not attached to another package
         /// </summary>
         /// <param name="id"></param>

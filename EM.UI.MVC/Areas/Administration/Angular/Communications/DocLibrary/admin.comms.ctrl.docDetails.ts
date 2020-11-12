@@ -141,7 +141,7 @@
         ];
 
        
-        public participantActionList: uic.types.ICallbackAction[] = [
+        public documentActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'SAVE',
                 action: () => this.saveForm(),

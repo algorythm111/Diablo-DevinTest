@@ -1,16 +1,16 @@
 ﻿namespace admin.analytics {
 
-    //#region Constants
-    const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
-        { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
-        { adjustmentName: 'Debt Repayment (Unlisted)', adjustmentAmount: 0 },
-        { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
-        { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
-        { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
-        { adjustmentName: 'Escrow Agent Fee\'s', adjustmentAmount: 0 },
-        { adjustmentName: 'Payment Agent Fee\'s', adjustmentAmount: 0 },
-        { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
-    ];
+  //#region Constants
+  const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
+    { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
+    { adjustmentName: 'Debt Repayment (Unlisted)', adjustmentAmount: 0 },
+    { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Escrow Agent Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Payment Agent Fees', adjustmentAmount: 0 },
+    { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
+  ];
 
     //#endregion
 
@@ -62,71 +62,67 @@
             },
         ];
 
-        scenarioAdjustmentsGridOptions = {
-            showColumnFooter: true,
-            columnDefs: [
-                {
-                    field: 'adjustmentName',
-                    displayName: 'Adjustment to Total Consideration',
-                    enableColumnMenu: false,
-                    cellTemplate: `
-                        <div class="ui-grid-cell-contents" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-                          <b ng-if="row.entity.adjustmentId !== -1" ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
-                            {{row.entity.adjustmentName}}
-                          </b>
-                          <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
-                          Edit
-                          </a>
-                        </div>
-                      `,
-                    footerCellTemplate: `
-                        <div>Total Adjustments<div>
-                      `
-                },
-                {
-                    field: 'adjustmentAmount',
-                    displayName: 'Adjustment Amount (+/-)',
-                    enableColumnMenu: false,
-                    cellFilter: 'customCurrency',
-                    footerCellFilter: 'number : 2',
-                    aggregationType: this.uiGridConstants.aggregationTypes.sum,
-                    aggregationHideLabel: true,
-                    type: 'number',
-                    headerCellClass: 'grid-align-left',
-                    editableCellTemplate: `
-                        <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
-                                  type="text" ui-number-mask ui-negative-number
-                                  ng-model="MODEL_COL_FIELD"
-                                  class="form-control input-sm text-right"
-                                  min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
-                                  max="${this.MaxAllowedValue}" ng-max="${this.MaxAllowedValue}" />
-                      `,
-                    cellTemplate: `
-                        <div class="ui-grid-cell-contents ui-grid-cellNav" ng-mouseenter="hover = true" ng-mouseleave="hover = false" title="TOOLTIP">
-                          <b ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
-                            {{row.entity.adjustmentAmount | number:2}}
-                          </b>
-                          <a class="btn btn-small capcontrols-btn-edit"  "ng-mouseenter="hover = true"  ng-style="hover ? { display: 'inline' } : {display: 'none'}">
-                          Edit
-                          </a>
-                        </div>
-                      `,
-                    footerCellTemplate: `
-                        <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
-                          <span>{{ col.getAggregationValue() | number:2 }}</span>
-                        </div>
-                      `,
-                    validators: {
-                        maxAllowedValue: this.MaxAllowedValue,
-                        minAllowedValue: -this.MaxAllowedValue,
-                    }
-                }
-            ],
-            data: [] as ScenarioAdjustment[],
-        };
-        isNew = false;
-        scenarioType = OutcomeScenarioType.Standard;
-        //#endregion
+    scenarioAdjustmentsGridOptions = {
+      showColumnFooter: true,
+      columnDefs: [
+        {
+          field: 'adjustmentName',
+          displayName: 'Adjustment to Total Consideration',
+          enableColumnMenu: false,
+          cellTemplate: `
+            <div class="ui-grid-cell-contents ui-grid-cell-editable" ng-if="row.entity.adjustmentId !== -1">
+              <b class="ui-grid-cell-contents ui-grid-cell-editable" title="TOOLTIP"
+                ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
+                {{row.entity.adjustmentName}}
+              </b>
+            </div>
+          `,
+         footerCellTemplate: `
+            <div>Total Adjustments<div>
+          `
+        },
+        {
+          field: 'adjustmentAmount',
+          displayName: 'Adjustment Amount (+/-)',
+          enableColumnMenu: false,
+          cellFilter: 'customCurrency',
+          footerCellFilter: 'number : 2',
+          aggregationType: this.uiGridConstants.aggregationTypes.sum,
+          aggregationHideLabel: true,
+          type: 'number',
+          headerCellClass: 'grid-align-left',
+          editableCellTemplate: `
+            <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
+                      type="text"
+                      ng-model="MODEL_COL_FIELD"
+                      class="form-control input-sm text-right"
+                      min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
+                      max="${this.MaxAllowedValue}" ng-max="${this.MaxAllowedValue}" />
+          `,
+          cellTemplate: `
+            <div class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable">
+              <b class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable" title="TOOLTIP"
+                ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
+                  {{row.entity.adjustmentAmount | number:2}}
+              </b>
+            </div>
+          `,
+          footerCellTemplate: `
+            <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
+              <span>{{ col.getAggregationValue() | number:2 }}</span>
+            </div>
+          `,
+          validators: {
+            maxAllowedValue: this.MaxAllowedValue,
+            minAllowedValue: -this.MaxAllowedValue,
+          }
+        }
+      ],
+      data: [] as ScenarioAdjustment[],
+    };
+    isNew = false;
+    scenarioType = OutcomeScenarioType.Standard;
+    //#endregion
 
         //#region Fields: Private
         //#endregion
@@ -171,12 +167,20 @@
             return this.scenarioAdjustmentsGridOptions.data as any[];
         }
 
-        private get outcomeScenarioDto(): OutcomeScenario {
-            const dto = { ...this.outcomeScenario };
-            dto.scenarioAdjustmentList = this.scenarioAdjustmentList;
-            return dto;
-        }
-        //#endregion
+    private get outcomeScenarioDto(): OutcomeScenario {
+      const scenarioAdjustmentList = this.scenarioAdjustmentList.map(scenarioAdjustment => ({
+        ...scenarioAdjustment,
+        adjustmentAmount: Number(Number.parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
+      }));
+      const dto = {
+        ...this.outcomeScenario,
+        enterpriseValue: Number(Number.parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
+        investorBuyInValue: Number(Number.parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
+        scenarioAdjustmentList
+      } as OutcomeScenario;
+      return dto;
+    }
+    //#endregion
 
         //#region Constructor
         public static $inject: string[] = [

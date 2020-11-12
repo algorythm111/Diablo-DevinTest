@@ -62,22 +62,24 @@ namespace EM.BusinessLogic.Services
         private readonly ICertificateRepresentationPackageUpdateValidator _certificateRepresentationPackageUpdateValidator;
         private readonly IPackageDeleteValidator _packageDeleteValidator;
         private readonly ISeedCapitalAcceptancePackageCreateValidator _seedCapitalAcceptanceCreateValidator;
+        private readonly ISeedCapitalAcceptancePackageUpdateValidator _seedCapitalAcceptancePackageUpdateValidator;
         private readonly ISignaturePackageCreateValidator _signatureCreateValidator;
         private readonly ISignaturePackageUpdateValidator _signatureUpdateValidator;
         private readonly IStandAlonePackageCreateValidator _standAloneCreateValidator;
-        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
-        private readonly LazyEnumLookup<RecipientLinkType> _recipientLinkType = new LazyEnumLookup<RecipientLinkType>();
-        private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
-        private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
+        private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
+        private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
+        private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
         private readonly LazyEnumLookup<EnvelopeStatus> _envelopeStatusLookup = new LazyEnumLookup<EnvelopeStatus>();
         private readonly LazyEnumLookup<EquityHolderRelationship> _eqhRelationshipLookup = new LazyEnumLookup<EquityHolderRelationship>();
         private readonly LazyEnumLookup<EquityHolderStatus> _eqhStatusLookup = new LazyEnumLookup<EquityHolderStatus>();
-        private readonly LazyEnumLookup<AwardType> _awardTypeLookup = new LazyEnumLookup<AwardType>();
-        private readonly LazyEnumLookup<GrantStatus> _grantStatusTypeLookup = new LazyEnumLookup<GrantStatus>();
-        private readonly LazyEnumLookup<EnvelopeEventType> _envelopeEventTypeLookup = new LazyEnumLookup<EnvelopeEventType>();
-        private readonly LazyEnumLookup<TransactionType> _transactionTypeLookup = new LazyEnumLookup<TransactionType>();
-        private readonly LazyEnumLookup<EnvelopeMessageType> _envelopeMessageTypeLookup = new LazyEnumLookup<EnvelopeMessageType>();
         private readonly LazyEnumLookup<ExerciseStatus> _exerciseStatusLookup = new LazyEnumLookup<ExerciseStatus>();
+        private readonly LazyEnumLookup<GrantActionSetup> _grantActionSetupLookup = new LazyEnumLookup<GrantActionSetup>();
+        private readonly LazyEnumLookup<GrantStatus> _grantStatusTypeLookup = new LazyEnumLookup<GrantStatus>();
+        private readonly LazyEnumLookup<PackageStatus> _packageStatusLookup = new LazyEnumLookup<PackageStatus>();
+        private readonly LazyEnumLookup<PackageType> _packageTypeLookup = new LazyEnumLookup<PackageType>();
+        private readonly LazyEnumLookup<RecipientDynamicType> _recipientDynamicLookup = new LazyEnumLookup<RecipientDynamicType>();
+        private readonly LazyEnumLookup<RecipientLinkType> _recipientLinkType = new LazyEnumLookup<RecipientLinkType>();
+        private readonly LazyEnumLookup<TransactionType> _transactionTypeLookup = new LazyEnumLookup<TransactionType>();
         private readonly IDocumentPackageQueryContainer<PackageDtoQuery> _getPackageQueryContainer;
         private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
         private readonly IAwardEnumTranslator _grantEnumTranslator;
@@ -111,6 +113,7 @@ namespace EM.BusinessLogic.Services
             ICertificateRepresentationPackageUpdateValidator certificateRepresentationPackageUpdateValidator,
             IPackageDeleteValidator packageDeleteValidator,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator,
+            ISeedCapitalAcceptancePackageUpdateValidator seedCapitalAcceptancePackageUpdateValidator,
             ISignaturePackageCreateValidator signatureCreateValidator,
             ISignaturePackageUpdateValidator signatureUpdateValidator,
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator,
@@ -140,6 +143,7 @@ namespace EM.BusinessLogic.Services
             _standAloneCreateValidator = standAlonePackageCreateValidator;
             _packageDeleteValidator = packageDeleteValidator;
             _seedCapitalAcceptanceCreateValidator = seedCapitalAcceptanceCreateValidator;
+            _seedCapitalAcceptancePackageUpdateValidator = seedCapitalAcceptancePackageUpdateValidator;
             _signatureCreateValidator = signatureCreateValidator;
             _signatureUpdateValidator = signatureUpdateValidator;
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
@@ -244,6 +248,10 @@ namespace EM.BusinessLogic.Services
             else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.ExerciseAgreement)
             {
                 usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
+            }
+            else if (_packageTypeLookup.Value[packageType.ToUpper()] == PackageType.SeedCapitalAcceptance)
+            {
+                usedLinksList = _documentManagementRepository.GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(companyId, packageId);
             }
 
             foreach (var link in usedLinksList)
@@ -541,7 +549,7 @@ namespace EM.BusinessLogic.Services
             List<RecipientQuery> packageRecipients = this.GetPackageRecipients(companyId, packageId);
             List<RecipientQuery> recipientUpdated = new List<RecipientQuery>();
             ushort recipientIndex = 1;
-            bool isExerciseOrGrantPkg = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance;
+            bool shouldNotRemoveLinks = package.PackageType == PackageType.ExerciseAgreement || package.PackageType == PackageType.GrantAcceptance || package.PackageType == PackageType.SeedCapitalAcceptance;
 
             package.Id = 0;
             package.Status = PackageStatus.PendingRelease;
@@ -550,9 +558,9 @@ namespace EM.BusinessLogic.Services
             foreach (var recipient in packageRecipients)
             {
                 recipient.Id = 0;
-                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || isExerciseOrGrantPkg)
+                if (!recipient.FistName.Equals("Participant Signer", StringComparison.OrdinalIgnoreCase) || shouldNotRemoveLinks)
                 {
-                    if (!isExerciseOrGrantPkg)
+                    if (!shouldNotRemoveLinks)
                     {
                         recipient.LinkedType = null;
                     }
@@ -1176,7 +1184,39 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId, decimal companyId)
         {
-            throw new NotImplementedException();
+            return ValidateWrapper(package, userId, companyId, _seedCapitalAcceptancePackageUpdateValidator.Validate, UpdatePackage, () =>
+            {
+                return _documentManagementRepository.SaveTransaction(() =>
+                {
+                    var UpdatedIds = new List<decimal>();
+                    UpdatedIds.Add(_documentManagementRepository.UpdatePackage(package, userId));
+                    foreach (Document doc in package.Documents ?? new Document[0])
+                    {
+                        if (doc.Id > 0)
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.UpdateDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(_documentManagementRepository.AddNewDocument(doc, companyId, package.Id.Value, userId));
+                        }
+                    }
+
+                    foreach (IRecipient r in package.Recipients ?? new IRecipient[0])
+                    {
+                        if (r.Id > 0)
+                        {
+                            UpdatedIds.Add(r.Update(this, package.Id.Value, userId));
+                        }
+                        else
+                        {
+                            UpdatedIds.Add(r.AddNew(this, package.Id.Value, userId));
+                        }
+                    }
+
+                    return UpdatedIds;
+                });
+            });
         }
 
         #endregion
@@ -1786,9 +1826,78 @@ namespace EM.BusinessLogic.Services
                 PlanName = l.PlanName,
                 Status = l.Status.ToString(),
                 StatusDate = l.StatusDate,
-                PlanSequenceNumber   = l.PlanSequenceNumber,
+                PlanSequenceNumber = l.PlanSequenceNumber,
             })
                 .ToList();
+
+            return (dtos, filterCount);
+        }
+
+        public (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filters,
+            SortDTO sortDTO)
+        {
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            if (package == null)
+            {
+                return (null, 0);
+            }
+
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector = this.GetEnvelopeStatusSelector(package, recipValidator);
+            Expression<Func<LinkedPackageRecipientQuery, DateTimeOffset?>> envelopeStatusDateSelector = this.GetEnvelopeStatusDateSelector(package);
+
+            (int filterCount, List<LinkedSeedCapitalIssueDtoQuery> links) = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
+                x => new LinkedSeedCapitalIssueDtoQuery()
+                {
+                    EnvelopeId = x.PackageEnvelope == null ? null : (int?)x.PackageEnvelope.Id,
+                    EnvelopeSequenceNumber = x.PackageEnvelope != null ? x.PackageEnvelope.SequenceNumber : (int?)null,
+                    EquityHolderCode = x.EquityHolder.EquityHolderCode,
+                    FirstName = x.EquityHolder.FirstName,
+                    LastName = x.EquityHolder.LastName,
+                    LinkType = x.PackageEnvelopeRecipientLink != null ? x.PackageEnvelopeRecipientLink.LinkType :
+                        x.PackageRecipientLink.LinkType,
+                    MiddleName = x.EquityHolder.MiddleName,
+                    Status = envelopeStatusSelector.Invoke(x),
+                    StatusDate = envelopeStatusDateSelector.Invoke(x),
+                    SeedCapitalIssuanceId = x.SeedCapitalIssuanceQuery.Id,
+                    SecurityName = x.SeedCapitalIssuanceQuery.SecurityName,
+                    IssueDate = x.SeedCapitalIssuanceQuery.IssueDate,
+                    ConversionSecurityName = x.SeedCapitalIssuanceQuery.ConversionSecurityName,
+                    DebtIdNumber = x.SeedCapitalIssuanceQuery.DebtIdNumber,
+                    DebtIssued = x.SeedCapitalIssuanceQuery.DebtIssued,
+                    GrantPackageCode = x.SeedCapitalIssuanceQuery.GrantPackageCode,
+                    GrantActionSetup = x.SeedCapitalIssuanceQuery.GrantActionSetup
+                },
+                this.GetLinkedSeedCapitalSortAndFilter(filters, sortDTO, x => envelopeStatusSelector.Invoke(x), x => envelopeStatusDateSelector.Invoke(x)),
+                page,
+                pageSize);
+
+            var dtos = links.Select(l => new LinkedSeedCapitalIssuanceEnvelopeDTO()
+            {
+                DisplayName = $"{l.LastName}, {l.FirstName} {l.MiddleName}",
+                EquityHolderCode = l.EquityHolderCode,
+                EntityId = l.SeedCapitalIssuanceId,
+                EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
+                EnvelopeId = l.EnvelopeId,
+                FirstName = l.FirstName,
+                LastName = l.LastName,
+                LinkType = l.LinkType.ToString(),
+                MiddleName = l.MiddleName,
+                Status = l.Status.ToString(),
+                StatusDate = l.StatusDate,
+                ConversionSecurityName = l.ConversionSecurityName,
+                DebtIdNumber = l.DebtIdNumber,
+                DebtIssued = l.DebtIssued,
+                GrantActionSetup = l.GrantActionSetup.ToString(),
+                GrantPackageCode = l.GrantPackageCode,
+                IssueDate = l.IssueDate,
+                SecurityName = l.SecurityName
+            })
+            .ToList();
 
             return (dtos, filterCount);
         }
@@ -2106,7 +2215,7 @@ namespace EM.BusinessLogic.Services
                 IsValid = true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 PackageId = arq.PackageRecipient.PackageId,
             };
-            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId )
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter = q => q.Where(l => l.TransactionQuery.Id == exerciseId)
                   .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2); // priortize non-released, then released but not voided, then voided);
 
             List<ReleaseLinkedTransactionRecipientQuery> links = exerciseAgreementType == "Plan" ? _documentManagementRepository.GetExerciseAcceptancePackageLinkedPlanEnvelopes(companyId, selector, sortAndFilter, 1, int.MaxValue).envelopes :
@@ -2208,6 +2317,60 @@ namespace EM.BusinessLogic.Services
                     PackageRecipientId = x.PackageRecipientId,
                     RecipientIndex = x.RecipientIndex,
                     RecipientLinkType = x.LinkType,
+                    RecipientRole = x.RecipientRole,
+                    RecipientStatus = RecipientStatus.Pending,
+                    RecipientType = x.RecipientType,
+                    SignOrder = x.SignOrder,
+                    SmsPhone = x.CellPhone
+                });
+        }
+
+        public Task<ISaveResult> ReleaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int companyId, int userId, int roleId, int packageId, List<LinkedSeedCapitalIssuanceEnvelopeDTO> linkedEnvelopes)
+        {
+            return this.ReleaseEnvelope(companyId, userId, roleId, packageId, linkedEnvelopes,
+                (package, dto) =>
+                {
+                    Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
+
+                    //Select information for envelope
+                    ReleaseLinkedSeedCapitalIssuanceRecipientQuery linkEnvelopeRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
+                        x => new ReleaseLinkedSeedCapitalIssuanceRecipientQuery()
+                        {
+                            AuthType = x.PackageRecipient != null ? x.PackageRecipient.AuthType : x.PackageEnvelopeRecipient.AuthType,
+                            EnvelopeStatus = x.PackageEnvelope == null ? null : (EnvelopeStatus?)x.PackageEnvelope.EnvelopeStatus,
+                            RecipientRole = x.PackageRecipient != null ? x.PackageRecipient.RecipientRole : x.PackageEnvelopeRecipient.RecipientRole,
+                            RecipientType = x.PackageRecipient != null ? x.PackageRecipient.RecipientType : x.PackageEnvelopeRecipient.RecipientType,
+                            Email = x.EquityHolder.Email,
+                            CellPhone = x.EquityHolder.HomeCellPhone,
+                            FirstName = x.EquityHolder.FirstName,
+                            LastName = x.EquityHolder.LastName,
+                            RecipientIndex = x.PackageRecipient != null ? x.PackageRecipient.RecipientIndex : x.PackageEnvelopeRecipient.RecipientIndex,
+                            SignOrder = x.PackageRecipient != null ? x.PackageRecipient.SignOrder : x.PackageEnvelopeRecipient.SignOrder,
+                            PackageRecipientId = x.PackageRecipient == null ? null : (int?)x.PackageRecipient.PackageRecipientId,
+                            IsValid = x.PackageRecipient != null && recipValidator.Invoke(x),
+                            SeedCapitalIssuanceId = x.SeedCapitalIssuanceQuery.Id,
+                        },
+                        q => q.Where(x1 => x1.SeedCapitalIssuanceQuery.Id == dto.EntityId)
+                            .OrderBy(arq => arq.PackageEnvelope == null ? 0 : arq.PackageEnvelope.EnvelopeStatus != EnvelopeStatus.Voided ? 1 : 2), // priortize non-released, then released but not voided, then voided
+                        1, 1).envelopes.FirstOrDefault();
+
+                    return linkEnvelopeRecipient;
+                },
+                x => x.EnvelopeStatus,
+                x => x.IsValid,
+                x => new EnvelopeRecipient()
+                {
+                    Email = x.Email,
+                    EntityId = x.SeedCapitalIssuanceId,
+                    EnvelopeId = 0,
+                    ExternalId = null,
+                    FirstName = x.FirstName,
+                    RecipientAuth = x.AuthType,
+                    Id = 0,
+                    LastName = x.LastName,
+                    PackageRecipientId = x.PackageRecipientId,
+                    RecipientIndex = x.RecipientIndex,
+                    RecipientLinkType = RecipientLinkType.SeedCapitalIssue,
                     RecipientRole = x.RecipientRole,
                     RecipientStatus = RecipientStatus.Pending,
                     RecipientType = x.RecipientType,
@@ -2319,6 +2482,23 @@ namespace EM.BusinessLogic.Services
                 $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
                 linkedRecipient.EquityHolder.Email,
                 this.GetGrantRecipientValidations(companyId, package.PackageType));
+        }
+
+        public List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId)
+        {
+            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            LinkedSeedCapitalIssueRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
+                l => l,
+                q => q.Where(l => l.SeedCapitalIssuanceQuery.Id == securityIssuanceId).OrderBy(l => l),
+                1,
+                1)
+            .envelopes
+            .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email,
+                this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType));
         }
 
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
@@ -4574,6 +4754,99 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        private Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> GetLinkedSeedCapitalSortAndFilter(Dictionary<string, List<string>> filters,
+            SortDTO sortDTO,
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, EnvelopeStatus>> envelopeStatusSelector,
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, DateTimeOffset?>> envelopeStatusDateSelector)
+        {
+            return x => GetSort()(x.Where(GetFilters().DefaultIfEmpty(_ => true).Aggregate((p1, p2) => p1.And(p2))));
+
+            IEnumerable<Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>>> GetFilters()
+            {
+                if (filters == null)
+                {
+                    yield break;
+                }
+
+                string conversionName = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName));
+                string debtIdNumber = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber));
+                decimal? debtIssued = this.GetNumericValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued));
+                (DateTime? start, DateTime? end) issueDate = this.GetDateValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate));
+                string securityName = this.GetStringValue(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName));
+
+                List<GrantActionSetup> grantActionSetup = this.GetListValues(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup), x => _grantActionSetupLookup.Value[x.ToUpper()]);
+                List<string> grantPackageCode = this.GetListValues(filters, nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode), x => x);
+
+                yield return x => conversionName == null || x.SeedCapitalIssuanceQuery.ConversionSecurityName.ToUpper().Contains(conversionName);
+                yield return x => debtIdNumber == null || x.SeedCapitalIssuanceQuery.DebtIdNumber.ToUpper().Contains(debtIdNumber);
+                yield return x => debtIssued == null || x.SeedCapitalIssuanceQuery.DebtIssued == debtIssued;
+                yield return x => (issueDate.start == null && issueDate.end == null) || (issueDate.start <= x.SeedCapitalIssuanceQuery.IssueDate && x.SeedCapitalIssuanceQuery.IssueDate <= issueDate.end);
+                yield return x => securityName == null || x.SeedCapitalIssuanceQuery.SecurityName.ToUpper().Contains(securityName);
+
+                if (grantActionSetup != null && grantActionSetup.Any())
+                {
+                    yield return x => grantActionSetup.Contains(x.SeedCapitalIssuanceQuery.GrantActionSetup);
+                }
+                if (grantPackageCode != null && grantPackageCode.Any())
+                {
+                    yield return x => grantPackageCode.Contains(x.SeedCapitalIssuanceQuery.GrantPackageCode);
+                }
+
+                foreach (Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> commonFilter in this.GetGeneralLinkFilters<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(filters, envelopeStatusSelector, envelopeStatusDateSelector, x => x.SeedCapitalIssuanceQuery.Id))
+                {
+                    yield return commonFilter;
+                }
+            }
+
+            Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> GetSort()
+            {
+                if (sortDTO == null)
+                {
+                    return q => q.OrderBy(a => a.SeedCapitalIssuanceQuery.DebtIdNumber);
+                }
+
+                string sortColumn = sortDTO?.SortColumn.FormatCamelCase(true);
+                bool sortDescending = sortDTO?.SortDescending ?? false;
+
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.ConversionSecurityName))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.ConversionSecurityName) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.ConversionSecurityName);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIdNumber))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.DebtIdNumber) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.DebtIdNumber);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.DebtIssued))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.DebtIssued) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.DebtIssued);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantActionSetup))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.GrantActionSetup) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.GrantActionSetup);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.GrantPackageCode))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.GrantPackageCode) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.GrantPackageCode);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.IssueDate))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.IssueDate) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.IssueDate);
+                }
+                if (sortColumn == nameof(LinkedSeedCapitalIssuanceEnvelopeDTO.SecurityName))
+                {
+                    return q => sortDescending ? q.OrderByDescending(x => x.SeedCapitalIssuanceQuery.SecurityName) : q.OrderBy(x => x.SeedCapitalIssuanceQuery.SecurityName);
+                }
+
+                Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> commonSort = this.GetGeneralLinkSort<LinkedSeedCapitalIssueRecipientEnvelopeQuery>(sortDTO, envelopeStatusSelector, envelopeStatusDateSelector);
+                if (commonSort != null)
+                {
+                    return commonSort;
+                }
+
+                return q => q.OrderBy(a => a.SeedCapitalIssuanceQuery.DebtIdNumber);
+            }
+        }
+
         private List<Expression<Func<T, bool>>> GetGeneralLinkFilters<T>(Dictionary<string, List<string>> filter,
             Expression<Func<T, EnvelopeStatus>> statusSelector,
             Expression<Func<T, DateTimeOffset?>> statusDateSelector,
@@ -4790,6 +5063,65 @@ namespace EM.BusinessLogic.Services
             return q => q.OrderBy(e => e.TimeStamp);
         }
 
+        private string GetStringValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            string value = values.First().Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return value;
+        }
+
+        private decimal? GetNumericValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            string value = values.First().Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return null;
+            }
+
+            return decimal.TryParse(value, out decimal r) ? r : (decimal?)null;
+        }
+
+        private (DateTime? start, DateTime? end) GetDateValue(Dictionary<string, List<string>> filter, string property)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values))
+            {
+                return (null, null);
+            }
+
+            if (!this.TryParseDateFilter(values, out DateTime start, out DateTime end))
+            {
+                return (null, null);
+            }
+
+            return (start, end);
+        }
+
+        private List<T> GetListValues<T>(Dictionary<string, List<string>> filter, string property, Func<string, T> convert)
+        {
+            if (!this.TryGetFilterValue(filter, property, out List<string> values) || !values.Any())
+            {
+                return null;
+            }
+
+            List<T> enums = values.Select(convert).ToList();
+
+            return enums;
+        }
+
         private bool TryGetFilterValue(Dictionary<string, List<string>> filter, string property, out List<string> values)
         {
             return filter.TryGetValue(property.FormatCamelCase(), out values);
@@ -4963,6 +5295,32 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        private List<Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> GetSeedCapitalIssuanceRecipientValidations(int companyId, PackageType packageType)
+        {
+            return getValidations().ToList();
+
+            IEnumerable<Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> getValidations()
+            {
+                if (packageType == PackageType.SeedCapitalAcceptance)
+                {
+                    Companies.CompanyExtendedShallow compExtended = _companyRepository.GetCompanyExtendedById(companyId);
+                    if (!compExtended.ParticipantPortalConfiguration.OtherSettings.EnableGrantAcceptance)
+                    {
+                        yield return new Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>()
+                        {
+                            Validation = x => false,
+                            ValidationMessage = x => "Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
+                        };
+                    }
+                    yield return new Validator<LinkedSeedCapitalIssueRecipientEnvelopeQuery>()
+                    {
+                        Validation = x => x.SeedCapitalIssuanceQuery.GrantActionSetup != GrantActionSetup.None,
+                        ValidationMessage = x => @"Grant Action Setup is ""None""."
+                    };
+                }
+            }
+        }
+
         private Expression<Func<T, bool>> CompilePredicates<T>(List<Expression<Func<T, bool>>> predicates)
         {
             var agg = PredicateBuilder.True<T>();
@@ -5094,6 +5452,16 @@ namespace EM.BusinessLogic.Services
         {
             Expression<Func<LinkedPackageRecipientQuery, bool>> general = this.GetLinkedRecipientValidator(package);
             return this.GetGrantRecipientValidations(companyId, package.PackageType)
+                .Select(v => v.Validation)
+                .DefaultIfEmpty(x => true)
+                .Aggregate((v1, v2) => v1.And(v2))
+                .And(x => general.Invoke(x));
+        }
+
+        private Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> GetSeedCapitalIssuanceLinkedRecipientValidator(int companyId, PackageDtoQuery package)
+        {
+            Expression<Func<LinkedPackageRecipientQuery, bool>> general = this.GetLinkedRecipientValidator(package);
+            return this.GetSeedCapitalIssuanceRecipientValidations(companyId, package.PackageType)
                 .Select(v => v.Validation)
                 .DefaultIfEmpty(x => true)
                 .Aggregate((v1, v2) => v1.And(v2))
@@ -5510,6 +5878,18 @@ namespace EM.BusinessLogic.Services
             public decimal? PlanSequenceNumber { get; set; }
         }
 
+        internal class LinkedSeedCapitalIssueDtoQuery : LinkedRecipientQueryBase
+        {
+            public int SeedCapitalIssuanceId { get; set; }
+            public string ConversionSecurityName { get; set; }
+            public string DebtIdNumber { get; set; }
+            public decimal DebtIssued { get; set; }
+            public GrantActionSetup GrantActionSetup { get; set; }
+            public string SecurityName { get; set; }
+            public DateTime IssueDate { get; set; }
+            public string GrantPackageCode { get; set; }
+        }
+
         internal class ReleasePackageRecipientQuery
         {
             public RecipientAuth AuthType { get; set; }
@@ -5564,6 +5944,11 @@ namespace EM.BusinessLogic.Services
         internal class ReleaseCompanyContactRecipientQuery : ReleaseLinkedRecipientQuery
         {
             public int CompanyContactId { get; set; }
+        }
+
+        internal class ReleaseLinkedSeedCapitalIssuanceRecipientQuery : ReleaseLinkedRecipientQuery
+        {
+            public int SeedCapitalIssuanceId { get; set; }
         }
 
         internal class EnvelopeDetailDtoQuery

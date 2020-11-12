@@ -70,16 +70,16 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public List<SeriesIssueScheduleTable> SeriesIssueScheduleData
 		{ get { return _seriesIssueScheduleBase; } }
 
-		public List<ClientTable> ClientData { get; private set; }
+		public List<ClientTable> v_cc_clientData { get; private set; }
 		public List<ClientAffiliateTable> ClientAffiliateData { get; private set; }
 		public List<ClientAffiliateControllingPartyTable> ClientAffiliateControllingPartyData { get; private set; }
 		public List<ClientAffiliateGroupTable> ClientAffiliateGroupData { get; private set; }
 		public List<ClientAuthorizedSharesOverTimeTable> ClientAuthorizedSharesOverTimeData { get; private set; }
 		public ClientConfigurationTable ClientConfigurationData { get; private set; }
-		public List<ClientOutcomeScenarioTable> ClientOutcomeScenarioData { get; private set; }
+		public List<ClientOutcomeScenarioTable> v_cc_outcome_scenarioData { get; private set; }
 		public List<ClientOutcomeScenarioOverrideTable> ClientOutcomeScenarioOverrideData { get; private set; }
 		public List<ClientOutcomeScenarioScheduleTable> ClientOutcomeScenarioScheduleData { get; private set; }
-		public List<ClientOutcomeScenarioSeriesTable> ClientOutcomeScenarioSeriesData { get; private set; }
+		public List<ClientOutcomeScenarioSeriesTable> v_cc_clientoutcomescenarioseriesData { get; private set; }
 		public List<ClientScenarioAdjustmentsTable> ClientScenarioAdjustmentsData { get; private set; }
 		public List<DebtTable> DebtData { get; private set; }
 		public List<EmployeeTable> EmployeeData { get; private set; }
@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public List<WarrantTable> ProposedWarrantData { get; private set; }
 		public List<ScheduleTable> ScheduleData { get; private set; }
 		public List<ScheduleDefinitionTable> ScheduleDefinitionData { get; private set; }
-		public List<SecuritySeriesTable> SecuritySeriesData { get; private set; }
+		public List<SecuritySeriesTable> v_cc_securityseriesData { get; private set; }
 		public List<SeriesIssueLedgerTable> SeriesIssueLedgerData { get; private set; }
 		public List<SeriesIssueTransactionTable> SeriesIssueTransactionData { get; private set; }
 		public List<StockAppreciationRightTable> StockAppreciationRightData { get; private set; }
@@ -104,10 +104,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public List<DividendTable> vDividendWithProposedData { get; private set; }
 		public List<OptionPlanTable> vOptionPlanWithProposedData { get; private set; }
 		public List<PreferenceTable> vPreferenceWithProposedData { get; private set; }
-		public List<PreferredTable> vPreferredWithProposedData { get; private set; }
+		public List<PreferredTable> v_cc_preferred_with_proposedData { get; private set; }
 		public List<RedemptionTable> vRedemptionWithProposedData { get; private set; }
 		public List<SecuritySeriesScheduleTable> vSecuritySeriesScheduleWithProposedData { get; private set; }
-		public List<SecuritySeriesTable> vSecuritySeriesWithProposedData { get; private set; }
+		public List<SecuritySeriesTable> v_cc_security_series_with_proposedData { get; private set; }
 		public List<StockAppreciationRightTable> vStockAppreciationRightWithProposedData { get; private set; }
 		public List<WarrantTable> vWarrantWithProposedData { get; private set; }
 		public List<SAR_FairMarketValueTable> SAR_FairMarketValueData { get; private set; }
@@ -115,25 +115,25 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public List<OptionGrantTypeTable> OptionGrantTypeData { get; private set; }
 		public List<SeriesIssueStatTable> SeriesIssueStatusData { get; private set; }
 		public List<SecurityIssueMacroTypeTable> SecurityIssueMacroTypeData { get; private set; }
-		public List<SecurityIssueTypeTable> SecurityIssueTypeData { get; private set; }
+		public List<SecurityIssueTypeTable> ems_cc_security_issue_typeData { get; private set; }
 		public List<FrequencyTable> FrequencyData { get; private set; }
 		public List<VestedUnitsIssueLevelTable> VestedUnitsIssueLevelData { get; set; }
-		public List<CarveOutTable> vCarveOutWithProposedData { get; private set; }
+		public List<CarveOutTable> v_cc_carve_out_with_proposedData { get; private set; }
 		public List<EmploymentGroupTable> EmploymentGroupData { get; private set; }
 		public List<OptionPlanningAllocationTable> OptionPlanningAllocationData { get; private set; }
 		public List<ClientOutcomeScenarioCarveOutTable> ClientOutcomeScenarioCarveOutData { get; private set; }
-		public List<PreferredTable> PreferredData { get; private set; }
-		public List<CarveOutTable> CarveOutData { get; private set; }
-		public List<ClientUserTable> ClientUserData { get; private set; }
+		public List<PreferredTable> v_cc_preferredData { get; private set; }
+		public List<CarveOutTable> v_cc_carve_outData { get; private set; }
+		//public List<ClientUserTable> v_cc_client_userData { get; private set; }
 		public List<MembershipUsersTable> MembershipUsersData { get; private set; }
 		public List<SecuritySeriesCertificateInformationTable> vSecuritySeriesCertificateInformationWithProposedData { get; private set; }
 		public List<CallProvisionTable> vCallProvisionWithProposedData { get; private set; }
 		public List<SecuritySeriesScheduleTable> SecuritySeriesScheduleData { get; private set; }
 		public List<CarveOutAllocationTable> vCarveOutAllocationWithProposedData { get; private set; }
-		public List<CarveoutRangesTable> vCarveoutRangesWithProposedData { get; private set; }
+		public List<CarveoutRangesTable> v_cc_carve_out_ranges_with_proposedData { get; private set; }
 		public List<ConvertibleTable> ConvertibleData { get; private set; }
 		public List<SeriesIssueNotesTable> SeriesIssueNotesData { get; private set; }
-		public ICapControlsRepository capControlsRepository { get; set; }
+		public IAnalyticsReportRepository capControlsRepository { get; set; }
 
 		public int ClientId { get; private set; }
 		public int CapTableVersionId { get; set; }
@@ -141,12 +141,12 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		private ProcedureDependency _mapping;
 		private Dictionary<TableNames, bool> _pulledData;
 
-		public AllClientData(ICapControlsRepository capControlsRep)
+		public AllClientData(IAnalyticsReportRepository capControlsRep)
         {
 			capControlsRepository = capControlsRep;
 		}
 
-		public AllClientData(int clientId,ICapControlsRepository capControlsRep)
+		public AllClientData(int clientId, IAnalyticsReportRepository capControlsRep)
 		{
 			const string ProcedureDependencyMap = "ProcedureDependencyMap";
 			//ICapControlsRepository capControlsRepository = null;
@@ -205,7 +205,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		}
 		private void PullData(List<ProcedureNames> procedures, List<TableNames> tables)
 		{
-			var start = DateTime.Now;
+			var start = DateTime.Now;			
 			try
 			{
 				List<string> tableList = new List<string>();
@@ -241,12 +241,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				}
 
 				//	Get the data
-				DataSet data = capControlsRepository.ReturnDataset("spGetClientData", new Dictionary<string, object>()
-				{
-					{ "@nClientID", ClientId },
-					{ "@sTableList", tableParameter },
-					{ "@capTableVersionId",  CapTableVersionId }
-				});
+				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter);
+				//DataSet data = capControlsRepository.ReturnDataset("PKG_EMS_CAPCONTROLS.sp_GetCompanyData", new Dictionary<string, object>()
+				//{
+				//	{ "@nClientID", ClientId },
+				//	{ "@sTableList", tableParameter },
+				//	{ "@capTableVersionId",  CapTableVersionId }
+				//});
 
 				//	Get each table
 				if (System.Diagnostics.Debugger.IsAttached)
@@ -268,13 +269,15 @@ namespace EM.BusinessLogic.CapControls.ClientData
 
 		private void GetTablesFromDataSet(Dictionary<TableNames, int> tableDict, bool allTables, DataSet data)
 		{
+			//The order in which the tables are fetched from the dataset should match to the order or the ref cursors returned in 
+			//AnalyticsReportRepository.
 			TableNames name;
 			int i = 0;
 
-			name = TableNames.CarveOut;
+			name = TableNames.v_cc_carve_out;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				CarveOutData = CarveOutTable.FromDataTable(data.Tables[i++]);
+				v_cc_carve_outData = CarveOutTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.CertificateIssue;
@@ -283,10 +286,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				_certificateIssueBase = CertificateIssueTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.Client;
+			name = TableNames.v_cc_client;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				ClientData = ClientTable.FromDataTable(data.Tables[i++]);
+				v_cc_clientData = ClientTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.ClientAffiliate;
@@ -301,28 +304,28 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ClientConfigurationData = ClientConfigurationTable.FromDataTable(data.Tables[i++]).First();
 				_pulledData[name] = true;
 			}
-			name = TableNames.ClientOutcomeScenario;
+			name = TableNames.v_cc_outcome_scenario;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				ClientOutcomeScenarioData = ClientOutcomeScenarioTable.FromDataTable(data.Tables[i++]);
+				v_cc_outcome_scenarioData = ClientOutcomeScenarioTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.ClientOutcomeScenarioOverride;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				ClientOutcomeScenarioOverrideData = ClientOutcomeScenarioOverrideTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
+			//name = TableNames.ClientOutcomeScenarioOverride;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	ClientOutcomeScenarioOverrideData = ClientOutcomeScenarioOverrideTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
 			name = TableNames.ClientOutcomeScenarioSchedule;
 			if (allTables || tableDict.ContainsKey(name))
 			{
 				ClientOutcomeScenarioScheduleData = ClientOutcomeScenarioScheduleTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.ClientOutcomeScenarioSeries;
+			name = TableNames.v_cc_clientoutcomescenarioseries;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				ClientOutcomeScenarioSeriesData = ClientOutcomeScenarioSeriesTable.FromDataTable(data.Tables[i++]);
+				v_cc_clientoutcomescenarioseriesData = ClientOutcomeScenarioSeriesTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.ClientScenarioAdjustments;
@@ -331,12 +334,12 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ClientScenarioAdjustmentsData = ClientScenarioAdjustmentsTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.ClientUser;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				ClientUserData = ClientUserTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
+			//name = TableNames.v_cc_client_user;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	v_cc_client_userData = ClientUserTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
 			name = TableNames.Debt;
 			if (allTables || tableDict.ContainsKey(name))
 			{
@@ -379,10 +382,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				OptionPlanData = OptionPlanTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.Preferred;
+			name = TableNames.v_cc_preferred; //.Preferred;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				PreferredData = PreferredTable.FromDataTable(data.Tables[i++]);
+				v_cc_preferredData = PreferredTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.ProposedOptionPlan;
@@ -433,10 +436,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ScheduleDefinitionData = ScheduleDefinitionTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.SecuritySeries;
+			name = TableNames.v_cc_securityseries;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				SecuritySeriesData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
+				v_cc_securityseriesData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.SecuritySeriesSchedule;
@@ -487,16 +490,16 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				vCarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vCarveoutRangesWithProposed;
+			name = TableNames.v_cc_carve_out_ranges_with_proposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vCarveoutRangesWithProposedData = CarveoutRangesTable.FromDataTable(data.Tables[i++]);
+				v_cc_carve_out_ranges_with_proposedData = CarveoutRangesTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vCarveOutWithProposed;
+			name = TableNames.v_cc_carve_out_with_proposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vCarveOutWithProposedData = CarveOutTable.FromDataTable(data.Tables[i++]);
+				v_cc_carve_out_with_proposedData = CarveOutTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.vClientOutcomeScenarioSeniorityWithProposed;
@@ -535,10 +538,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				vPreferenceWithProposedData = PreferenceTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vPreferredWithProposed;
+			name = TableNames.v_cc_preferred_with_proposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vPreferredWithProposedData = PreferredTable.FromDataTable(data.Tables[i++]);
+				v_cc_preferred_with_proposedData = PreferredTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.vRedemptionWithProposed;
@@ -559,10 +562,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				vSecuritySeriesScheduleWithProposedData = SecuritySeriesScheduleTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vSecuritySeriesWithProposed;
+			name = TableNames.v_cc_security_series_with_proposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vSecuritySeriesWithProposedData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
+				v_cc_security_series_with_proposedData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.vStockAppreciationRightWithProposed;
@@ -627,13 +630,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				SeriesIssueStatusData = SeriesIssueStatTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.SecurityIssueType;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				SecurityIssueTypeData = SecurityIssueTypeTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
-			name = TableNames.Frequency;
+            name = TableNames.ems_cc_security_issue_type;
+            if (allTables || tableDict.ContainsKey(name))
+            {
+                ems_cc_security_issue_typeData = SecurityIssueTypeTable.FromDataTable(data.Tables[i++]);
+                _pulledData[name] = true;
+            }
+            name = TableNames.Frequency;
 			if (allTables || tableDict.ContainsKey(name))
 			{
 				FrequencyData = FrequencyTable.FromDataTable(data.Tables[i++]);
@@ -645,12 +648,12 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				SecurityIssueMacroTypeData = SecurityIssueMacroTypeTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.MembershipUsers;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				MembershipUsersData = MembershipUsersTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
+			//name = TableNames.MembershipUsers;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	MembershipUsersData = MembershipUsersTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
 			name = TableNames.EmploymentGroup;
 			if (allTables || tableDict.ContainsKey(name))
 			{
@@ -663,12 +666,12 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				OptionPlanningAllocationData = OptionPlanningAllocationTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.ClientOutcomeScenarioCarveOut;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				ClientOutcomeScenarioCarveOutData = ClientOutcomeScenarioCarveOutTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
+			//name = TableNames.ClientOutcomeScenarioCarveOut;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	ClientOutcomeScenarioCarveOutData = ClientOutcomeScenarioCarveOutTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
 			name = TableNames.Convertible;
 			if (allTables || tableDict.ContainsKey(name))
 			{
@@ -721,21 +724,24 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			_seriesIssueInclusionDatesChanged = _seriesIssueInclusionDatesBase.Select(baseData => baseData.Clone()).ToList();
 			if (timer != null) timer.AddStep("Save Base Data");
 
-			var csoData = ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId)
-				.Select(cso => new { cso.OrgSecuritySeriesID, cso.OvrSecuritySeriesID })
-				.ToList();
+			//TODO:  Check if below code related to overrides is needed.  
+			  //Should understand the logic here since a big chunk of code needs to be commented/removed.			
+			 
+            var csoData = ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId)
+                .Select(cso => new { cso.OrgSecuritySeriesID, cso.OvrSecuritySeriesID })
+                .ToList();
 
-			//	Update security series id for any overrides
-			_seriesIssueChanged.Join(
-				csoData,
-				si => si.SecuritySeriesID,
-				cso => cso.OrgSecuritySeriesID,
-				(si, cso) => new { si, cso.OvrSecuritySeriesID })
-				.ToList()
-				.ForEach(j => j.si.SecuritySeriesID = j.OvrSecuritySeriesID);
+            //	Update security series id for any overrides
+            _seriesIssueChanged.Join(
+                csoData,
+                si => si.SecuritySeriesID,
+                cso => cso.OrgSecuritySeriesID,
+                (si, cso) => new { si, cso.OvrSecuritySeriesID })
+                .ToList()
+                .ForEach(j => j.si.SecuritySeriesID = j.OvrSecuritySeriesID);
 
-			//	Update Debt converts series in case the convert series is overridden
-			_debtChanged.Join(
+            //	Update Debt converts series in case the convert series is overridden
+            _debtChanged.Join(
 				csoData,
 				d => d.ConvertSeriesID,
 				cso => cso.OrgSecuritySeriesID,
@@ -751,7 +757,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ss => ss.SecuritySeriesID,
 				(si, ss) => si.IssueID)
 				.Distinct()
-				.ToDictionary(k => k);
+				.ToDictionary(k => k); 
 
 			//	Remove original certificate issues for overrides with aggregates
 			_certificateIssueChanged = _certificateIssueChanged.Where(ci => !ids.ContainsKey(ci.IssueID)).ToList();
@@ -836,7 +842,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 					ss => ss.SecuritySeriesID,
 					(cso, ss) => new { cso, ss })
 				.Join(
-					SecurityIssueTypeData,
+					ems_cc_security_issue_typeData,
 					j1 => j1.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j1, sit) => new { j1.cso, j1.ss, sit })
@@ -867,7 +873,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 					(j6, sar) => new { j6.ss, j6.sit, j6.p, j6.op, j6.w, j6.d, sar })
 
 				//	Union All
-				.Concat(ClientOutcomeScenarioSeriesData.Where(cso => cso.ScenarioID == scenarioId)
+				.Concat(v_cc_clientoutcomescenarioseriesData.Where(cso => cso.ScenarioID == scenarioId)
 				.Join(
 					ProposedSecuritySeriesData
 						.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue || ss.PoDebtIssued.HasValue) &&
@@ -876,7 +882,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 					ss => ss.SecuritySeriesID,
 					(cso, ss) => new { cso, ss })
 				.Join(
-					SecurityIssueTypeData,
+					ems_cc_security_issue_typeData,
 					j1 => j1.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j1, sit) => new { j1.cso, j1.ss, sit })

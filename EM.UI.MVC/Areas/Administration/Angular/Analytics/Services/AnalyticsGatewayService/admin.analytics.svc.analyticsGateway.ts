@@ -114,9 +114,17 @@ namespace admin.analytics {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
         }
+        getCarveOutAllocation(id: number): ng.IPromise<{data: CarveOutAllocation}> {
+            const resource = this.gatewaySvc.createResource(`/EM/api/analytics/carveoutallocations/${id}`);
+            return resource.query().$promise;
+        }
         createCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.ISaveResult> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.set(allocations).$promise;
+        }
+        updateCarveOutAllocation(id: number, allocation: CarveOutAllocation): ng.IPromise<util.interfaces.ISaveResult> {
+            const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/analytics/carveoutallocations/${id}`, null);
+            return resource.update(allocation).$promise;
         }
         validateCarveOutAllocations(allocations: Array<CarveOutAllocation>): ng.IPromise<util.interfaces.IValidationResult> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/validate');
