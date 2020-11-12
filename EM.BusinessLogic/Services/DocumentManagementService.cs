@@ -5560,11 +5560,11 @@ namespace EM.BusinessLogic.Services
 
                 if (packageType == PackageType.GrantAcceptance)
                 {
-                    _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value);
+                    _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
                 }
                 if(packageType == PackageType.SeedCapitalAcceptance)
                 {
-                    _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value);
+                    _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
                 }
             }
             QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify, userId, roleId);
