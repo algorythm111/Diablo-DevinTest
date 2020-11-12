@@ -32,6 +32,8 @@ namespace EM.UI.MVC.Areas.Administration
             bundles.Add(new ScriptBundle("~/bundles/js/Administration/")
                          .Include("~/Areas/Administration/Angular/Analytics/admin.analytics.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Analytics", "*.js", true)
+                        .Include("~/Areas/Administration/Angular/Grants/Services/admin.grants.services.module.js")
+                .IncludeDirectory("~/Areas/Administration/Angular/Grants/Services", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Grants/admin.grants.module.js")
                 .IncludeDirectory("~/Areas/Administration/Angular/Grants", "*.js", true)
                          .Include("~/Areas/Administration/Angular/Communications/admin.comms.module.js")
