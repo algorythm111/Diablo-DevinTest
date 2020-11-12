@@ -713,7 +713,7 @@
                     break;
             }
             if (willCreateLots) {
-                // Display a confirmation message to create lot for new RS release event.
+                // Display a confirmation message to create lot for new perf.
                 $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
                     { size: "sm" })
                     .then(function () {
