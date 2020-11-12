@@ -2331,7 +2331,6 @@ namespace EM.BusinessLogic.Services
                 (package, dto) =>
                 {
                     Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
-                    RecipientLinkType linkType = _recipientLinkType.Value[dto.LinkType.ToUpper()];
 
                     //Select information for award
                     ReleaseLinkedSeedCapitalIssuanceRecipientQuery linkEnvelopeRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
