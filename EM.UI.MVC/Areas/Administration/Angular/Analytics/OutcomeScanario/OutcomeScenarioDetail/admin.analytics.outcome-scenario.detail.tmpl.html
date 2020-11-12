@@ -52,7 +52,7 @@
                                 <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}">
                                     <div class="form-group">
                                         <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
-                                        <input type="text" ui-number-mask
+                                        <input type="text" formatted-numbers value-type="price" precision="2"
                                                ng-model="ctrl.outcomeScenario.enterpriseValue"
                                                class="form-control input-sm"
                                                id="enterpriseValue"
@@ -65,7 +65,7 @@
                                 <div ng-class="{'col-sm-3': ctrl.isPIU, 'col-sm-4': !ctrl.isPIU}" ng-if="ctrl.isPIU">
                                     <div class="form-group">
                                         <label class="form-label" for="enterpriseValue">INVESTOR BUY-IN VALUE</label>
-                                        <input type="text" ui-number-mask="6"
+                                        <input type="text" formatted-numbers precision="6" value-type="price"
                                                ng-model="ctrl.outcomeScenario.investorBuyInValue"
                                                class="form-control input-sm"
                                                id="investorBuyInValue"
@@ -112,7 +112,7 @@
                                     <div class="form-group">
                                         <label for="adjustmentAmount">Adjustment Amount (+/-)</label>
                                         <input id="adjustmentAmount"
-                                               type="text" ui-number-mask ui-negative-number
+                                               type="text" formatted-numbers valuetype="price" precision="2"
                                                ng-model="ctrl.scenarioAdjustment.adjustmentAmount"
                                                class="form-control input-sm text-right"
                                                element-modifier="inputValModifier"

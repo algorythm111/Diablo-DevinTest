@@ -13,7 +13,7 @@ namespace EM.Tests.RepositoryTests
     public class AnalyticsRepositoryTests : BaseTest, IDisposable
     {
         private static readonly string companyName = "AAA Demo Company"; // id: 111751, different per environment?
-        private static readonly string LoginId = "ENGR"; // id: 5376304, but may be different per environment?
+        private static readonly string loginId = "ENGR"; // id: 5376304, but may be different per environment?
 
         private readonly string uniqueEntityName = Guid.NewGuid().ToString();
 
@@ -23,7 +23,7 @@ namespace EM.Tests.RepositoryTests
         public AnalyticsRepositoryTests()
         {
             companyId = (int)Database.BS__EMS_COMPANIES.First(x => x.COMPANYNAME == companyName).COMPANYID;
-            userId = (int)Database.BS__EMS_USERS.First(x => x.LOGINID == LoginId).USERID;
+            userId = (int)Database.BS__EMS_USERS.First(x => x.LOGINID == loginId).USERID;
         }
 
         public new void Dispose()
@@ -263,7 +263,7 @@ namespace EM.Tests.RepositoryTests
             {
                 CarveOutBasis = carveOutBasis,
                 CarveOutName = uniqueEntityName,
-                CreatedBy = LoginId,
+                CreatedBy = loginId,
                 IssueDate = DateTime.Today,
                 PayoutBasis = payoutBasis,
             };
