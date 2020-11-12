@@ -7,6 +7,7 @@ using EM.DTO;
 using EM.DTO.Analytics;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,6 +69,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario")]
         [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
+        [Transaction(Web=true)]
         public HttpResponseMessage GetOutcomeScenarioList()
         {
             var scenarios = analyticsRepository.GetOutcomeScenarioList(CompanyId);
@@ -86,6 +88,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(OutcomeScenarioDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOutcomeScenario(int scenarioId)
         {
             var scenario = analyticsRepository.GetOutcomeScenario(scenarioId, CompanyId);
@@ -104,6 +107,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("outcomeScenario")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
         {
             var bo = Mapper.Map<OutcomeScenario>(model);
@@ -132,6 +136,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOutcomeScenario(OutcomeScenarioDTO model, decimal scenarioId)
         {
             var bo = Mapper.Map<OutcomeScenario>(model);
@@ -159,6 +164,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
             try
@@ -186,6 +192,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetManagementCarveOutList()
         {
             var accountingOptions = analyticsRepository.GetManagementCarveOutList(CompanyId);
@@ -203,6 +210,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveout/{carveOutId:int}")]
         [ResponseType(typeof(ManagementCarveOutDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetManagementCarveOut(int carveOutId)
         {
             var security = analyticsRepository.GetManagementCarveOut(carveOutId);
@@ -220,6 +228,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
             var bo = Mapper.Map<ManagementCarveOut>(model);
@@ -249,6 +258,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveout/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteManagementCarveOut(int id)
         {
             var result = analyticsRepository.DeleteManagementCarveOut(id, CompanyId);
@@ -272,6 +282,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/hasCarveOutManagement")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage HasCarveOutManagement()
         {
             var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId);
@@ -287,6 +298,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCarveOutsForAllocationList()
         {
             var accountingOptions = analyticsRepository.GetCarveOutsForAllocationList(CompanyId);
@@ -304,6 +316,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations")]
         [ResponseType(typeof(MetaData<List<CarveOutAllocationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCarveOutAllocationList()
         {
             var carveOutAllocations = analyticsRepository.GetCarveOutAllocationList(CompanyId);
@@ -321,6 +334,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/{id:decimal}")]
         [ResponseType(typeof(MetaData<CarveOutAllocationDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCarveOutAllocationById(decimal id)
         {
             var carveOutAllocation = analyticsRepository.GetCarveOutAllocationById(id, CompanyId);
@@ -339,6 +353,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             var boList = new List<CarveOutAllocation>(allocations.Length);
@@ -369,6 +384,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveoutallocations/{id}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
         {
             var bo = Mapper.Map<CarveOutAllocation>(allocation);
@@ -395,6 +411,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations/validate")]
         [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             var boList = new List<CarveOutAllocation>(allocations.Length);
@@ -427,6 +444,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveoutallocations")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCarveOutAllocations([FromBody] decimal[] id)
         {
             try
@@ -453,6 +471,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("waterfallanalysisoptions")]
         [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetWaterfallAnalysisOptions()
         {
             var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);
