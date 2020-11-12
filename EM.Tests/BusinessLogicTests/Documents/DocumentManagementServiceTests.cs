@@ -1904,7 +1904,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
-                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
+                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), Arg.Any<decimal?>(), Arg.Any<decimal?>())
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, Arg.Any<EnvelopeRecipient>())
@@ -1970,6 +1970,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 Received.InOrder(() =>
                 {
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
                             ee.EventType == EnvelopeEventType.Released &&
@@ -2000,7 +2001,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                         });
                     }
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
+                    documentManagementRepository.Received(1)
+                        .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EventType == EnvelopeEventType.Completed && ee.PerformedBy == "System"), null, null);
                 });
+                envelope.Status.Should().Be(EnvelopeStatus.Completed);
             }
         }
 
@@ -2892,7 +2897,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
-                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
+                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), Arg.Any<decimal?>(), Arg.Any<decimal?>())
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, Arg.Any<EnvelopeRecipient>())
@@ -2960,6 +2965,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 Received.InOrder(() =>
                 {
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
                             ee.EventType == EnvelopeEventType.Released &&
@@ -2990,7 +2996,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                         });
                     }
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
+                    documentManagementRepository.Received(1)
+                        .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EventType == EnvelopeEventType.Completed && ee.PerformedBy == "System"), null, null);
                 });
+                envelope.Status.Should().Be(EnvelopeStatus.Completed);
             }
         }
 
@@ -4243,7 +4253,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 documentManagementRepository.GetUserName(userId, companyId).Returns((user.FirstName, user.LastName, null));
 
-                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), userId, roleId)
+                documentManagementRepository.AddNewEnvelopeEvent(Arg.Any<EnvelopeEvent>(), Arg.Any<decimal?>(), Arg.Any<decimal?>())
                     .Returns(new SaveResult());
 
                 documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, Arg.Any<EnvelopeRecipient>())
@@ -4310,6 +4320,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 // Assert
                 Received.InOrder(() =>
                 {
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
                     documentManagementRepository.Received(1)
                         .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EnvelopeRecipientId == envelopeRecipients[1].Id &&
                             ee.EventType == EnvelopeEventType.Released &&
@@ -4340,7 +4351,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                     ee.PerformedBy == $"{user.FirstName} {user.LastName}"), userId, roleId);
                         });
                     }
+                    documentManagementRepository.Received(1).UpdateEnvelope(envelope.Id, Arg.Any<Envelope>());
+                    documentManagementRepository.Received(1)
+                        .AddNewEnvelopeEvent(Arg.Is<EnvelopeEvent>(ee => ee.EventType == EnvelopeEventType.Completed && ee.PerformedBy == "System"), null, null);
                 });
+                envelope.Status.Should().Be(EnvelopeStatus.Completed);
             }
         }
 
