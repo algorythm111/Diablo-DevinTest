@@ -463,9 +463,9 @@
             let willCreateLots = false;
             // see sp_ems_rste_create_event_ext ~line 437 if InEventType in ('NV', 'DR', 'RSUREVestWRel') then ... pkg_ems_long_shares.INSERT_LOT
             switch (me.grantService.processAward.rsTaxEventTypeCode) {
-                case "NV":
-                case "DR":
-                case "RSUREVestWRel":
+                case "NV":              // Vest with Release
+                case "DR":              // Deferred Released
+                case "RSUREVestWRel":   // RSU/DSU - Retirement Vest With Release
                     willCreateLots = me.isLongSharesEnabled();
                     break;
 
@@ -475,17 +475,13 @@
             }
 
             if (willCreateLots) {
-
                 // Display a confirmation message to create lot for new RS release event.
                 $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
                     { size: "sm" })
                     .then(function () {
                         me.processSelectedEventsForRS();
                     });
-
-
-            }
-            else {
+            } else {
                 me.processSelectedEventsForRS();
             }
         }
@@ -582,21 +578,20 @@
             });
         }
 
-        me.processSelectedEventsForPerformance = function () {
-
+        function processPerfEvents() {
             uiAlertsService.clearAlerts();
 
             me.grantService.isInitialized.intialized = false;
 
-            var alert = {
+            let alert = {
                 type: 'info',
                 message: 'Processing selected records....'
             }
             uiAlertsService.addNewAlert(alert);
 
             me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
-            var validData = true;
-            me.grantService.processPerformanceAward.awards.forEach(function(item) {
+            let validData = true;
+            me.grantService.processPerformanceAward.awards.forEach(function (item) {
                 if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate) {
                         if (me.grantService.processPerformanceAward.overrideAcctEffectiveDate < new Date(item.vestDate)) {
@@ -621,86 +616,111 @@
                     }
                 }
             });
-            if (validData) {
-                var savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
-                savePromise.then(function (result) {
-                    if (result.successful) {
-                        alert.type = 'success';
-                        alert.message = 'Processed records sucessfully.';
-                        // totango tracking
-                        if (useTotango) {
-                            totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
-                        }
-                    } else {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to process the selected records.';
+            if (!validData) {
+                return;
+            }
+
+            const savePromise = me.grantService.processPerfEvents(me.grantService.processPerformanceAward, me.grantService.selectedEventType, me.grantService.selectedModel, me.grantService.performanceFactor);
+            savePromise.then(function (result) {
+                if (result.successful) {
+                    alert.type = 'success';
+                    alert.message = 'Processed records sucessfully.';
+                    // totango tracking
+                    if (useTotango) {
+                        totango.track("Processing Tax Events - Performance Awards", totangoModules.grant);
                     }
+                } else {
+                    alert.type = 'warning';
+                    alert.message = 'Unable to process the selected records.';
+                }
 
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
-                    $scope.selectedRecords.rows = [];
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert(alert);
+                $scope.selectedRecords.rows = [];
 
-                    // set up variables for modal
-                    // since the promise result is successful, one of them must be great than 0 and the other two are 0.
-                    var eventsProcessedNum;
-                    var processedType;
-                    var showingExtraInfo = true;
+                // set up variables for modal
+                // since the promise result is successful, one of them must be great than 0 and the other two are 0.
+                let eventsProcessedNum;
+                let processedType;
+                let showingExtraInfo = true;
 
-                    if (result.taxEventsProcessed) {
-                        eventsProcessedNum = result.taxEventsProcessed;
-                        processedType = 'Tax';
-                    } else if (result.bankingEventsProcessed) {
-                        eventsProcessedNum = result.bankingEventsProcessed;
-                        processedType = 'Banking';
-                        showingExtraInfo = false;
-                    } else {
-                        eventsProcessedNum = result.performanceNqVestingEventProcessed;
-                        processedType = 'Performance NQ Vesting';
-                        showingExtraInfo = false;
-                    }
+                if (result.taxEventsProcessed) {
+                    eventsProcessedNum = result.taxEventsProcessed;
+                    processedType = 'Tax';
+                } else if (result.bankingEventsProcessed) {
+                    eventsProcessedNum = result.bankingEventsProcessed;
+                    processedType = 'Banking';
+                    showingExtraInfo = false;
+                } else {
+                    eventsProcessedNum = result.performanceNqVestingEventProcessed;
+                    processedType = 'Performance NQ Vesting';
+                    showingExtraInfo = false;
+                }
 
-                    // confirmation pop up
-                    $uibModal.open({
-                        templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
-                        controller: 'adminGrantsRSEventConfirmController',
-                        controllerAs: 'ctrl',
-                        backdrop: 'static',
-                        keyboard: false,
-                        size: 'sm',
-                        resolve: {
-                            eventType: function () {
-                                return 'PSU';
-                            },
-                            processedType: function () {
-                                return processedType;
-                            },
-                            eventsProcessed: function () {
-                                return eventsProcessedNum;
-                            },
-                            rsuDeferralsProcessed: function () {
-                                return result.rsuDeferralsProcessed;
-                            },
-                            securityIssuesProcessed: function () {
-                                return result.securityIssuesProcessed;
-                            },
-                            showingExtraInfo: function () {
-                                return showingExtraInfo;
-                            },
-                            isPiu: function () {
-                                return false;
-                            }
+                // confirmation pop up
+                $uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Grants/admin.grants.modal.rsEventConfirm.html',
+                    controller: 'adminGrantsRSEventConfirmController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    keyboard: false,
+                    size: 'sm',
+                    resolve: {
+                        eventType: function () {
+                            return 'PSU';
+                        },
+                        processedType: function () {
+                            return processedType;
+                        },
+                        eventsProcessed: function () {
+                            return eventsProcessedNum;
+                        },
+                        rsuDeferralsProcessed: function () {
+                            return result.rsuDeferralsProcessed;
+                        },
+                        securityIssuesProcessed: function () {
+                            return result.securityIssuesProcessed;
+                        },
+                        showingExtraInfo: function () {
+                            return showingExtraInfo;
+                        },
+                        isPiu: function () {
+                            return false;
                         }
+                    }
+                });
+            });
+            savePromise.catch(function (err) {
+                uiAlertsService.clearAlerts(alert);
+                uiAlertsService.createErrorAlert(err);
+                me.grantService.isInitialized.intialized = true;
+            });
+
+            savePromise.finally(function () {
+                me.grantService.isInitialized.intialized = true;
+            });
+        }
+
+        me.processSelectedEventsForPerformance = function () {
+            let willCreateLots = false;
+            switch (me.grantService.processPerfAwardFilters.performanceEventType) {
+                case 2: // Vest with release
+                case 5: // Deferred released
+                    willCreateLots = me.isLongSharesEnabled();
+                    break;
+                default:
+                    willCreateLots = false;
+                    break;
+            }
+            if (willCreateLots) {
+                // Display a confirmation message to create lot for new RS release event.
+                $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
+                    { size: "sm" })
+                    .then(function () {
+                        processPerfEvents();
                     });
-                });
-                savePromise.catch(function (err) {
-                    uiAlertsService.clearAlerts(alert);
-                    uiAlertsService.createErrorAlert(err);
-                    me.grantService.isInitialized.intialized = true;
-                });
-
-                savePromise.finally(function () {
-                    me.grantService.isInitialized.intialized = true;
-                });
+            } else {
+                processPerfEvents();
             }
         }
 
