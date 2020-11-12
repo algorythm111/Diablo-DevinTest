@@ -700,6 +700,7 @@ namespace EM.Entities.Repositories
             context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
         }
 
+        [Trace]
         private void UpdateScenarioLinks(IEnumerable<ProposedSeries> outcomeScenarioLinks, EMS_OUTCOME_SCENARIO scenario)
         {
             var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
@@ -715,6 +716,7 @@ namespace EM.Entities.Repositories
             context.EMS_OUTCOME_SCENARIO_LINKS.AddRange(links);
         }
 
+        [Trace]
         private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
         {
             var ids = idsToRemove.ToArray();

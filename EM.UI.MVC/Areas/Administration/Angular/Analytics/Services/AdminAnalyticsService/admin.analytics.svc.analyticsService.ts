@@ -307,7 +307,7 @@ namespace admin.analytics {
                 })
                 .catch(e => {
                     console.error(e);
-                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations');
+                    this.uiAlertsService.clearAndError('Saving', 'Error while creating Allocations');
                 })
                 .finally(() => this.isLoading = false);
         }

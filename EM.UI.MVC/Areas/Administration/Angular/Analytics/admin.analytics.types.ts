@@ -93,7 +93,7 @@ declare namespace admin.analytics {
     }
 
     export interface WaterfallanalysOptions {
-        securities: Array<Map<number, string>>;
+        securities: Array<Map<number, string>>; // TODO this type is wrong. should be { key: number, value: string }[]
         participants: Array<Map<number, string>>;
         outcomeScenarios: Array<Map<number, string>>;
     }
