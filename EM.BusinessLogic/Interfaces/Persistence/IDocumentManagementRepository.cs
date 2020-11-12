@@ -160,6 +160,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
+        (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
+            int page,
+            int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,

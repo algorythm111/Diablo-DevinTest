@@ -105,7 +105,7 @@ namespace EM.Utilities.Extensions
 
         }
 
-        public static string FormatCamelCase(this string str)
+        public static string FormatCamelCase(this string str, bool upperFirst = false)
         {
             if (string.IsNullOrEmpty(str))
             {
@@ -114,7 +114,7 @@ namespace EM.Utilities.Extensions
 
             if (str.Skip(1).Any())
             {
-                return $"{str.Substring(0, 1).ToLower()}{str.Substring(1, str.Length - 1)}";
+                return $"{(upperFirst ? str.Substring(0, 1).ToUpper() : str.Substring(0, 1).ToLower())}{str.Substring(1, str.Length - 1)}";
             }
             else
             {
