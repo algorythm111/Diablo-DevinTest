@@ -21,7 +21,7 @@
         public detail: ICarveOutValueDetail;
         public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
-        public datasourcepromise: Promise<ICarveOutValueDetail[]>;
+        public dataSourcePromise: Promise<ICarveOutValueDetail[]>;
 
         public carveOutForm: IFormController;
         public detailsForm: IFormController;
@@ -107,12 +107,12 @@
             if (this.isNew) {
                 this.initNewCarveOut();
                 this.clearDetail();
+                this.dataSourcePromise = Promise.resolve(this.carveOut.details);
             } else {
-                this.loadData();
+                this.loadData().then(() => this.dataSourcePromise = Promise.resolve(this.carveOut.details));
             }
 
             this.updateLabelsBasedOnSelection();
-            this.datasourcepromise = Promise.resolve(this.carveOut.details);
 
             this.saveState();
             this.$window.onbeforeunload = (event: BeforeUnloadEvent) => {
@@ -155,7 +155,7 @@
 
         public deleteSelected(): void {
             this.selectedItems.forEach(x => {
-                var index = this.carveOut.details.findIndex(y =>
+                const index = this.carveOut.details.findIndex(y =>
                     y.startValue === x.startValue &&
                     y.endValue === x.endValue &&
                     y.range === x.range
@@ -187,9 +187,9 @@
         }
 
         private initNextDetail(): void {
-            var endValues = this.carveOut.details
+            const endValues = this.carveOut.details
                 .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
-            var maxValue = Math.max(...endValues);
+            const maxValue = Math.max(...endValues);
             if (maxValue !== Number.POSITIVE_INFINITY) {
                 this.detail.startValue = maxValue + 1;
             }
@@ -225,6 +225,8 @@
                     this.saveState();
                     if (shouldExit) {
                         this.exit();
+                    } else if (result.createdIds && result.createdIds[0]) {
+                        this.analyticsSvc.navigateToCarveOutEditPage({...this.carveOut, id: result.createdIds[0]});
                     }
                 })
                 .catch(response => {
@@ -236,6 +238,9 @@
         }
 
         private updateCarveOut(shouldExit: boolean) {
+            if (this.isVariable) {
+                this.carveOut.rateOrAmount = null;
+            }
             return this.analyticsSvc.updateCarveOut(this.carveOutId, this.carveOut)
                 .then(result => {
                     this.uiAlertsService.clearAlerts();
@@ -255,10 +260,15 @@
                 });
         }
 
-        private loadData(): void {
+        private loadData() {
             this.analyticsSvc.isInitialized.initialized = false;
-            var dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
+            const dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
             dataPromise.then(result => {
+                if (this.carveOut && this.dataSourcePromise) {
+                    this.carveOut.details.splice(0, this.carveOut.details.length);
+                    this.carveOut.details.push(...result.data.details);
+                    result.data.details = this.carveOut.details; 
+                }
                 this.carveOut = result.data;
             });
             dataPromise.catch(response => {
@@ -268,6 +278,7 @@
             dataPromise.finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
+            return dataPromise;
         }
 
         private isInvalidDetail(): boolean {

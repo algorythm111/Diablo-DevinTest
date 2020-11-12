@@ -328,6 +328,8 @@ namespace EM.Entities.Repositories
             entity.RATEORAMOUNT = model.RateOrAmount;
             entity.LASTMODUSERID = userId;
 
+            MergeCarveOutDetails(model.Details, entity);
+
             context.Entry(entity).State = EntityState.Modified;
 
             try
@@ -651,6 +653,7 @@ namespace EM.Entities.Repositories
                 throw new Exception("Cap Table Analytics not enabled for this User");
             }
         }
+        #region outcome scenario
         private void CreateScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, decimal scenarioId)
         {
             if (scenarioAdjustmentList == null || scenarioId < 0)
@@ -715,7 +718,9 @@ namespace EM.Entities.Repositories
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
-        
+        #endregion
+
+        #region carve-outs allocation
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
             var carveOutAllocation = allocationList.FirstOrDefault();
@@ -757,6 +762,71 @@ namespace EM.Entities.Repositories
             }
             return validateResult;
         }
+        #endregion
+
+        #region carve-outs
+        private void MergeCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            var idsToRemove = carveOut.EMS_CARVE_OUT_VALUE_DETAIL
+                .Where(i => !details.Any(x => x.Id == i.CARVEOUTVALUEDETAILID))
+                .Select(x => x.CARVEOUTVALUEDETAILID);
+            RemoveManagementCarveOutDetails(idsToRemove, carveOut);
+
+            var existingIds = carveOut.EMS_CARVE_OUT_VALUE_DETAIL
+                .Where(i => details.Any(x => x.Id == i.CARVEOUTVALUEDETAILID))
+                .Select(x => x.CARVEOUTVALUEDETAILID);
+            UpdateManagementCarveOutDetails(existingIds, details, carveOut);
+
+            var newItems = details.Where(i => !carveOut.EMS_CARVE_OUT_VALUE_DETAIL.Any(x => x.CARVEOUTVALUEDETAILID == i.Id));
+            CreateManagementCarveOutDetails(newItems, carveOut);
+        }
+
+        private void CreateManagementCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            if (details == null || carveOut == null)
+            {
+                return;
+            }
+            var entities = details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
+            {
+                CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
+                CARVEOUTID = carveOut.CARVEOUTID,
+                COMPANYID = carveOut.COMPANYID,
+                ENDVALUE = x.EndValue,
+                STARTVALUE = x.StartValue,
+                WITHINVALUERANGE = x.Range,
+            });
+
+            context.EMS_CARVE_OUT_VALUE_DETAILS.AddRange(entities);
+        }
+
+        private void RemoveManagementCarveOutDetails(IEnumerable<decimal> idsToRemove, EMS_CARVE_OUT carveOut)
+        {
+            var ids = idsToRemove.ToArray();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var itemToRemove = carveOut.EMS_CARVE_OUT_VALUE_DETAIL.First(x => x.CARVEOUTVALUEDETAILID == id);
+                context.Entry(itemToRemove).State = EntityState.Deleted;
+                context.EMS_CARVE_OUT_VALUE_DETAILS.Remove(itemToRemove);
+            }
+        }
+
+        private void UpdateManagementCarveOutDetails(IEnumerable<decimal> existingIds, IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            foreach (var id in existingIds)
+            {
+                var newDetail = details.First(x => x.Id == id);
+                var detail = carveOut.EMS_CARVE_OUT_VALUE_DETAIL.First(x => x.CARVEOUTVALUEDETAILID == id);
+
+                detail.ENDVALUE = newDetail.EndValue;
+                detail.STARTVALUE = newDetail.StartValue;
+                detail.WITHINVALUERANGE = newDetail.Range;
+
+                context.Entry(detail).State = EntityState.Modified;
+            }
+        }
+        #endregion
         #endregion
     }
 }
