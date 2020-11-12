@@ -1,100 +1,157 @@
 ﻿using ComponentSpace.SAML2;
 using ComponentSpace.SAML2.Assertions;
-using ComponentSpace.SAML2.Profiles.SSOBrowser;
 using ComponentSpace.SAML2.Protocols;
+using System;
 using System.Collections.Generic;
 using System.Security.Cryptography.Xml;
 using System.Xml;
 
 namespace EM.BusinessLogic.NetSuite
 {
-    public class SAMLHelper
+    public static class SAMLHelper
     {
-        public string CreateResponse(string issuerIdentifier, bool signAssertion, bool encryptAssertion, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
+        public static XmlElement CreateResponse(string issuerIdentifier, bool signAssertion, bool encryptAssertion, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
         {
-            var resipientUri = "https://system.netsuite.com/saml2/acs";
-            //Create SAML Responce
-            var samlResponse = new SAMLResponse();
-            //Add issuer
-            var issuer = new Issuer(issuerIdentifier);
-            samlResponse.Issuer = issuer;
-            //Add success status
-            samlResponse.Status = new Status(SAMLIdentifiers.PrimaryStatusCodes.Success, null);
-            //Setup assertion
-            var samlAssertion = new SAMLAssertion();
-            samlAssertion.Issuer = issuer;
-            //Setup Subject, add NameID and Confirmation to Subject
-            var samlSubject = new Subject(new NameID(nameId, "", spNameQualifier, SAMLIdentifiers.NameIdentifierFormats.EmailAddress,""));           
-            var subjectConfirmation = new SubjectConfirmation(SAMLIdentifiers.SubjectConfirmationMethods.Bearer);
-            var subjectConfirmationData = new SubjectConfirmationData();
-            subjectConfirmationData.Recipient = resipientUri;
-            subjectConfirmation.SubjectConfirmationData = subjectConfirmationData;
-            samlSubject.SubjectConfirmations.Add(subjectConfirmation);            
-            samlAssertion.Subject = samlSubject;
-            //Setup audince
-            var audince = new Audience(spNameQualifier);
-            var audinceRest = new AudienceRestriction();
-            audinceRest.Audiences.Add(audince);
-            var cond = new Conditions();
-            cond.ConditionsList.Add(audinceRest);
-            samlAssertion.Conditions = cond;
-            //Setup authnStatement
-            var authnStatement = new AuthnStatement();
-            var authnContext = new AuthnContext();
-            var authnContextClassRef = new AuthnContextClassRef(SAMLIdentifiers.AuthnContextClasses.Password);
-            authnContext.AuthnContextClassRef = authnContextClassRef;
-            authnStatement.AuthnContext = authnContext;
-            authnStatement.SessionNotOnOrAfter = authnStatement.AuthnInstant.AddHours(8);
-            samlAssertion.Statements.Add(authnStatement);
-            //Setup attributes
-            if (attributes != null)
-            {
-                foreach (var kvp in attributes)
-                {
-                    samlAssertion.SetAttributeValue(kvp.Key, "xs:string", kvp.Value);
-                }
-            }
-            samlResponse.Assertions.Add(samlAssertion);
-            //Load Certificate
-            var loader = new CertificateLoader();
-            var publicCert = loader.LoadPublicCertificate();
-            var privateCert = loader.LoadPrivateCertificate();
+            SAMLResponse _samlResponse = new SAMLResponse();
+
+            _samlResponse.Status = new Status(SAMLIdentifiers.PrimaryStatusCodes.Success, null);
+
+            SAMLAssertion _samlAssertion = Assertion.CreateAssertion(issuerIdentifier, nameId, spNameQualifier, attributes);
+            _samlResponse.Assertions.Add(_samlAssertion);            
+
             if (signAssertion)
             {
-                XmlElement xmlSamlAssertion;
-                if (samlResponse.GetAssertions().Count > 0)
-                {
-                    xmlSamlAssertion = samlResponse.GetAssertions()[0].ToXml();
-                }
-                else
-                {
-                    xmlSamlAssertion = samlResponse.GetEncryptedAssertions()[0].ToXml();
-                }
-
-                SAMLAssertionSignature.Generate(xmlSamlAssertion, privateCert.PrivateKey, privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
-                var signedAssertion = new SAMLAssertion(xmlSamlAssertion);
-                samlResponse.Assertions.Clear();
-                samlResponse.Assertions.Add(signedAssertion);
-            }
+                AddSigningAssertion(_samlResponse);
+            }                
 
             if (encryptAssertion)
             {
-                SAMLAssertion assertion;
-                if (samlResponse.GetAssertions().Count > 0)
+                AddEncryptAssertion(_samlResponse);
+            }              
+           
+            return _samlResponse.ToXml();
+        }
+        private static class Assertion
+        {
+            public static SAMLAssertion CreateAssertion(string issuerIdentifier, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
+            {
+                SAMLAssertion _samlAssertion = new SAMLAssertion();   
+
+                AddIssuer(issuerIdentifier, _samlAssertion);
+
+                AddSubjectConfirmation(nameId, spNameQualifier, _samlAssertion);
+
+                AddAudience(spNameQualifier, _samlAssertion);
+
+                AddAuthnContext(_samlAssertion);
+
+                if (attributes != null)
                 {
-                    assertion = samlResponse.GetAssertions()[0];
-                }
-                else
-                {
-                    assertion = new SAMLAssertion(samlResponse.GetSignedAssertions()[0]);
+                    AddAttributes(attributes, _samlAssertion);
                 }
 
-                var encryptedAssertion = new EncryptedAssertion(assertion, publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));//, new EncryptionMethod(EncryptedXml.XmlEncAES128Url));
-                samlResponse.Assertions.Clear();
-                samlResponse.Assertions.Add(encryptedAssertion);
+                return _samlAssertion;
             }
-           
-            return samlResponse.ToXml().OuterXml;
+
+            private static void AddIssuer(string issuerIdentifier, SAMLAssertion samlAssertion)
+            {
+                Issuer _issuer = new Issuer(issuerIdentifier);
+
+                samlAssertion.Issuer = _issuer;
+            }
+            private static void AddSubjectConfirmation(string nameId, string spNameQualifier, SAMLAssertion samlAssertion)
+            {
+                const string _resipientUri = "https://system.netsuite.com/saml2/acs";
+                DateTime _currTime = DateTime.UtcNow;
+
+                Subject _samlSubject = new Subject(new NameID(nameId, "", spNameQualifier, SAMLIdentifiers.NameIdentifierFormats.EmailAddress, ""));
+
+                SubjectConfirmation _subjectConfirmation = new SubjectConfirmation(SAMLIdentifiers.SubjectConfirmationMethods.Bearer)
+                {
+                    SubjectConfirmationData = new SubjectConfirmationData()
+                    {
+                        Recipient = _resipientUri,
+                        NotOnOrAfter = _currTime.AddMinutes(5)
+                    }
+                };
+                _samlSubject.SubjectConfirmations.Add(_subjectConfirmation);
+
+                samlAssertion.Subject = _samlSubject;
+            }
+            private static void AddAudience(string spNameQualifier, SAMLAssertion samlAssertion)
+            {
+                DateTime _currTime = DateTime.UtcNow;
+                Audience _audince = new Audience(spNameQualifier);                
+
+                AudienceRestriction _audinceRest = new AudienceRestriction();
+                _audinceRest.Audiences.Add(_audince);
+
+                Conditions _cond = new Conditions(_currTime.AddMinutes(-5), _currTime.AddMinutes(5));
+                _cond.ConditionsList.Add(_audinceRest);
+
+                samlAssertion.Conditions = _cond;
+            }
+            private static void AddAuthnContext(SAMLAssertion samlAssertion)
+            {
+                AuthnStatement _authnStatement = new AuthnStatement()
+                {
+                    AuthnContext = new AuthnContext()
+                    {
+                        AuthnContextClassRef = new AuthnContextClassRef(SAMLIdentifiers.AuthnContextClasses.Password)
+                    }
+                };
+
+                samlAssertion.Statements.Add(_authnStatement);
+            }
+            private static void AddAttributes(Dictionary<string, string> attributes, SAMLAssertion samlAssertion)
+            {
+                const string _attributeStringType = "xs:string";
+
+                foreach (var kvp in attributes)
+                {
+                    samlAssertion.SetAttributeValue(kvp.Key, _attributeStringType, kvp.Value);
+                }
+            }
         }
+
+        private static void AddSigningAssertion(SAMLResponse samlResponse)
+        {
+            var _privateCert = CertificateLoader.LoadPrivateCertificate();
+
+            XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();            
+
+            SAMLAssertionSignature.Generate(_xmlSamlAssertion, _privateCert.PrivateKey, _privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
+
+            SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
+            ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
+        }       
+
+        private static void AddEncryptAssertion(SAMLResponse samlResponse)
+        {
+            var _publicCert = CertificateLoader.LoadPublicCertificate();
+
+            SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
+            
+            var _encryptedAssertion = new EncryptedAssertion(_assertion, _publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+            ReplaceAssertionsInRepsponse(_encryptedAssertion, samlResponse);
+        }
+        private static void ReplaceAssertionsInRepsponse(object assertions, SAMLResponse samlResponse)
+        {
+            samlResponse.Assertions.Clear();
+            samlResponse.Assertions.Add(assertions);
+        }
+        private static SAMLAssertion getSAMLAssertion(SAMLResponse samlResponse)
+        {
+            if (samlResponse.GetAssertions().Count > 0)
+            {
+                return samlResponse.GetAssertions()[0];
+            }
+            else
+            {
+                return new SAMLAssertion(samlResponse.GetSignedAssertions()[0]);
+            }
+                
+        }
+
     }
 }

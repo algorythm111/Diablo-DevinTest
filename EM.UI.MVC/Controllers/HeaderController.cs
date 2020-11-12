@@ -225,15 +225,17 @@ namespace EM.UI.MVC.Controllers
 
         public void Netsuite()
         {
-            // get a fresh link with updated unix time
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            HttpStatusCode code;
-            var nsLink = api.CallMethod<string>("menu/netsuite", HttpMethod.Get, out code);
-
-            var url = "https://system.netsuite.com/saml2/acs";
+            const string DefaultLandingUrl = @"https://system.na3.netsuite.com/app/crm/support/caselist.nl";
+            const string DefaultLandingUrlNewCase = @"https://system.na3.netsuite.com/app/crm/support/supportcase.nl";
+            const string urlForPost = "https://system.netsuite.com/saml2/acs";
             var xml = new XmlDocument();
-            xml.LoadXml(nsLink);
-            IdentityProvider.SendSAMLResponseByHTTPPost(Response, url, xml.DocumentElement, null);
+            HttpStatusCode code;
+            
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            
+            xml.LoadXml(nsResponse);
+            IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrlNewCase);
         }
 
         private NavigationViewModel CreateNavItems(List<string> whiteList)
