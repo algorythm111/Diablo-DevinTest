@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Analytics.Validation
             RuleFor(x => x.Count).GreaterThan(0)
                 .WithMessage("Nothing to allocate");
 
-            RuleFor(x => x.Sum(c => c.PercentAllocated)).GreaterThan(100)
+            RuleFor(x => x.Sum(c => c.PercentAllocated)).GreaterThan(0)
                 .WithMessage("Nothing to allocate");
 
             RuleFor(x => x.Sum(c => c.PercentAllocated)).LessThanOrEqualTo(100)
