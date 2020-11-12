@@ -84,7 +84,7 @@
 	</class>
 	<class name="EM.BusinessLogic.CapControls.Common.OutcomeScenarioCarveOut">
 		<dataSources>
-			<dataSource name="vCarveoutRangesWithProposed" />
+			<dataSource name="v_cc_carve_out_ranges_with_proposed" />
 		</dataSources>
 	</class>
 	<class name="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation">
@@ -94,12 +94,12 @@
 		<dependency procedure="spGetSeriesOptionPlan" />
 		<dataSources>
 			<dataSource name="vCallProvisionWithProposed" />
-			<dataSource name="vCarveoutRangesWithProposed" />
-			<dataSource name="vCarveOutWithProposed" />
+			<dataSource name="v_cc_carve_out_ranges_with_proposed" />
+			<dataSource name="v_cc_carve_out_with_proposed" />
 			<dataSource name="vConvertibleWithProposed" />
 			<dataSource name="vDividendWithProposed" />
 			<dataSource name="vPreferenceWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
 			<dataSource name="vSecuritySeriesCertificateInformationWithProposed" />
 			<dataSource name="vStockAppreciationRightWithProposed" />
@@ -238,7 +238,7 @@
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vDebtWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</procedure>
@@ -258,7 +258,7 @@
 			<dataSource name="SARIssue" />
 			<dataSource name="Schedule" />
 			<dataSource name="ScheduleDefinition" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueLedger" />
 			<dataSource name="SeriesIssueSchedule" />
@@ -268,10 +268,10 @@
 			<dataSource name="vDebtWithProposed" />
 			<dataSource name="vDividendWithProposed" />
 			<dataSource name="vPreferenceWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
 			<dataSource name="vSecuritySeriesScheduleWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</procedure>
@@ -292,15 +292,15 @@
 			<dataSource name="SAR_FairMarketValue" />
 			<dataSource name="SARIssue" />
 			<dataSource name="Schedule" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="SeriesIssueStatus" />
 			<dataSource name="vConvertibleWithProposed" />
 			<dataSource name="vOptionPlanWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vStockAppreciationRightWithProposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
@@ -318,7 +318,7 @@
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="SeriesIssueStatus" />
 			<dataSource name="vDebtWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</procedure>
@@ -332,8 +332,8 @@
 			<dataSource name="OptionPlan" />
 			<dataSource name="SAR_FairMarketValue" />
 			<dataSource name="SARIssue" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueLedger" />
 			<dataSource name="SeriesIssueTransaction" />
@@ -346,9 +346,9 @@
 	<procedure name="spSetupIssueTables">
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
 			<dataSource name="ClientOutcomeScenarioSchedule" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
 			<dataSource name="DebtIssue" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="ProposedOptionPlan" />
@@ -357,7 +357,7 @@
 			<dataSource name="ProposedStockAppreciationRight" />
 			<dataSource name="ProposedWarrant" />
 			<dataSource name="SARIssue" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vDebtWithProposed" />
@@ -408,14 +408,14 @@
 		<dependency procedure="fnGetFullName" />
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="ClientAffiliate" />
 			<dataSource name="ExerciseTransferLedger" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="SARIssue" />
 			<dataSource name="Schedule" />
 			<dataSource name="ScheduleDefinition" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="SeriesIssueTransaction" />
@@ -424,10 +424,10 @@
 			<dataSource name="vDebtWithProposed" />
 			<dataSource name="vDividendWithProposed" />
 			<dataSource name="vPreferenceWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
 			<dataSource name="vSecuritySeriesScheduleWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 			<dataSource name="Warrant" />
 			<!--NOTE: Warrant often requires vWarrantWithProposed -->
@@ -448,8 +448,8 @@
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
 			<dataSource name="vDebtWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</procedure>
@@ -463,13 +463,13 @@
 			<dataSource name="ExerciseTransferLedger" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="SARIssue" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
 			<dataSource name="vDebtWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="Warrant" />
 		</dataSources>
 	</procedure>
@@ -481,13 +481,13 @@
 		<dependency procedure="fnGetFullName" />
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="ClientAffiliate" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="SARIssue" />
 			<dataSource name="Schedule" />
 			<dataSource name="ScheduleDefinition" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vClientOutcomeScenarioSeniorityWithProposed" />
@@ -495,10 +495,10 @@
 			<dataSource name="vDebtWithProposed" />
 			<dataSource name="vDividendWithProposed" />
 			<dataSource name="vPreferenceWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
 			<dataSource name="vSecuritySeriesScheduleWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="vWarrantWithProposed" />
 		</dataSources>
 	</procedure>
@@ -511,7 +511,7 @@
 		<dependency procedure="fnGetSortName" />
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="ClientAffiliate" />
 			<dataSource name="ClientAffiliateControllingParty" />
 			<dataSource name="ClientAffiliateGroup" />
@@ -526,15 +526,15 @@
 			<dataSource name="Schedule" />
 			<dataSource name="ScheduleDefinition" />
 			<dataSource name="SecurityIssueMacroType" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueLedger" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="SeriesIssueTransaction" />
 			<dataSource name="vConvertibleWithProposed" />
 			<dataSource name="vPreferenceWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vSecuritySeriesScheduleWithProposed" />
 			<dataSource name="Warrant" />
 		</dataSources>
@@ -546,36 +546,36 @@
 	</procedure>
 	<procedure name="spGetPreferredSeriesMultiEV">
 		<dataSources>
-			<dataSource name="ClientOutcomeScenario" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_outcome_scenario" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetSecuritySeries">
 		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
 		<dependency procedure="spGetLedgerDetails" />
 		<dataSources>
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="ClientAttachments" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
 			<dataSource name="Debt" />
 			<dataSource name="OptionPlan" />
 			<dataSource name="OptionProposalGrant" />
 			<dataSource name="ProposedSecuritySeries" />
 			<dataSource name="SecurityIssueMacroType" />
-			<dataSource name="SecurityIssueType" />
+			<dataSource name="ems_cc_security_issue_type" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueStatus" />
-			<dataSource name="vCarveOutWithProposed" />
+			<dataSource name="v_cc_carve_out_with_proposed" />
 			<dataSource name="vConvertibleWithProposed" />
 			<dataSource name="vDebtWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 			<dataSource name="Warrant" />
 		</dataSources>
 	</procedure>
@@ -583,7 +583,7 @@
 		<dependency procedure="spGetSeriesIssueInclusionDatesNew" />
 		<dependency procedure="spGetLedgerDetails" />
 		<dataSources>
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="ClientAffiliate" />
 			<dataSource name="ClientAffiliateGroup" />
 			<dataSource name="Employee" />
@@ -593,57 +593,57 @@
 	</procedure>
 	<procedure name="spGetClientOutcomeScenarioCarveOut">
 		<dataSources>
-			<dataSource name="ClientOutcomeScenarioCarveOut" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
-			<dataSource name="vCarveOutWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<!--<dataSource name="ClientOutcomeScenarioCarveOut" />-->
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
+			<dataSource name="v_cc_carve_out_with_proposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetSeries">
 		<dataSources>
-			<dataSource name="ClientOutcomeScenarioOverride" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
 			<dataSource name="SeriesIssue" />
 			<dataSource name="vConvertibleWithProposed" />
-			<dataSource name="vPreferredWithProposed" />
+			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="vRedemptionWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetOutcomeScenarioOverrides">
 		<dataSources>
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="Preferred" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
-			<dataSource name="vPreferredWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_preferred" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
+			<dataSource name="v_cc_preferred_with_proposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetClientOutcomeScenario">
 		<dataSources>
-			<dataSource name="CarveOut" />
-			<dataSource name="Client" />
-			<dataSource name="ClientOutcomeScenario" />
-			<dataSource name="ClientOutcomeScenarioCarveOut" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientUser" />
-			<dataSource name="MembershipUsers" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_carve_out" />
+			<dataSource name="v_cc_client" />
+			<dataSource name="v_cc_outcome_scenario" />
+			<!--<dataSource name="ClientOutcomeScenarioCarveOut" />-->
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<!--<dataSource name="v_cc_client_user" />-->
+			<!--<dataSource name="MembershipUsers" />-->
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetSeriesOptionPlan">
 		<dataSources>
-			<dataSource name="Client" />
+			<dataSource name="v_cc_client" />
 			<dataSource name="vOptionPlanWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetOutcomeScenarioSeries">
 		<dataSources>
-			<dataSource name="ClientOutcomeScenarioSeries" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetAllControlledParties">
@@ -656,8 +656,8 @@
 	<procedure name="spGetSeriesDebt">
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
 			<dataSource name="DebtIssue" />
 			<dataSource name="ExerciseTransferLedger" />
 			<dataSource name="GrantIssue" />
@@ -667,7 +667,7 @@
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="vDebtWithProposed" />
 			<dataSource name="vSecuritySeriesScheduleWithProposed" />
-			<dataSource name="vSecuritySeriesWithProposed" />
+			<dataSource name="v_cc_security_series_with_proposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetSchedule">
@@ -709,12 +709,12 @@
 			<dataSource name="ExerciseTransferLedger" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="OptionPlan" />
-			<dataSource name="Preferred" />
+			<dataSource name="v_cc_preferred" />
 			<dataSource name="SARIssue" />
 			<dataSource name="Schedule" />
 			<dataSource name="SecurityIssueMacroType" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueNotes" />
 			<dataSource name="SeriesIssueSchedule" />
@@ -727,20 +727,20 @@
 		<dependency procedure="fnConvertNegativeToZero" />
 		<dataSources>
 			<dataSource name="CertificateIssue" />
-			<dataSource name="Client" />
-			<dataSource name="ClientOutcomeScenario" />
-			<dataSource name="ClientOutcomeScenarioOverride" />
-			<dataSource name="ClientOutcomeScenarioSeries" />
+			<dataSource name="v_cc_client" />
+			<dataSource name="v_cc_outcome_scenario" />
+			<!--<dataSource name="ClientOutcomeScenarioOverride" />-->
+			<dataSource name="v_cc_clientoutcomescenarioseries" />
 			<dataSource name="Convertible" />
 			<dataSource name="Employee" />
 			<dataSource name="ExerciseTransferLedger" />
 			<dataSource name="GrantIssue" />
 			<dataSource name="OptionPlan" />
-			<dataSource name="Preferred" />
+			<dataSource name="v_cc_preferred" />
 			<dataSource name="SAR_FairMarketValue" />
 			<dataSource name="SARIssue" />
-			<dataSource name="SecurityIssueType" />
-			<dataSource name="SecuritySeries" />
+			<dataSource name="ems_cc_security_issue_type" />
+			<dataSource name="v_cc_securityseries" />
 			<dataSource name="SeriesIssue" />
 			<dataSource name="SeriesIssueSchedule" />
 			<dataSource name="SeriesIssueTransaction" />

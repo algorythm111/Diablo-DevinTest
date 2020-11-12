@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -25,12 +26,15 @@ namespace EM.BusinessLogic.CapControls.Enum
 		spGetCascadeOutcomeBaseData,
 		spGetCascadeOutcomeConvertDebt,
 		spGetCascadeOutcomeConvertWarrant,
+		[Description("PKG_EMS_CAPCONTROLS.sp_GetClientOutcomeScenario")]
 		spGetClientOutcomeScenario,
+		[Description("PKG_EMS_CAPCONTROLS.sp_GetClientOutcomeScenarioCarveOut")]
 		spGetClientOutcomeScenarioCarveOut,
 		spGetLedgerDetails,
 		spGetLedgerInformation,
 		spGetOptionHoldingsReportData,
 		spGetOutcomeScenarioOverrides,
+		[Description("PKG_EMS_CAPCONTROLS.sp_GetOutcomeScenarioSeries")]
 		spGetOutcomeScenarioSeries,
 		spGetPreferredSeriesMultiEV,
 		spGetSchedule,

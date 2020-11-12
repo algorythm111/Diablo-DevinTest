@@ -31,6 +31,7 @@ namespace EM.Services.Controllers
             log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         private readonly ICapControlsRepository _capControlsRepository;
+        private readonly IAnalyticsReportRepository _analyticsReportRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
 
@@ -324,7 +325,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                AllClientData clientData = new AllClientData(_capControlsRepository);
+                AllClientData clientData = new AllClientData(_analyticsReportRepository);
                 var breakPoint = _capControlsRepository.GetBreakpointReport(1, 1, System.DateTime.Now);
                 var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
 

@@ -92,7 +92,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			LoadCarveOut(WizardMode);
 			LoadProposedSeries();
-			LoadSecuritySeriesOverrides();
+			//Ramya - Commenting this as overrides not supported in EM
+			//LoadSecuritySeriesOverrides();
 		}
 		public decimal GetCarveoutTotalAmount()
 		{
@@ -104,6 +105,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return val;
 		}
+
+		//TODO: Ramya -  Think this method is not needed.  To clean up later
 		public void SaveScenario(Guid curUserID, bool SaveAsNew)
 		{
 			DataAccess dt = new DataAccess();
@@ -270,15 +273,15 @@ namespace EM.BusinessLogic.CapControls.Common
 				Description = cos.ScenarioDescription ?? "";
 				EnterpriseValue = cos.EnterpriseValue;
 				CloseDate = cos.CloseDate;
-				CreatedBy = cos.CreatedBy;
-				CreatedByUserName = cos.CreatedByUserName ?? "";
+				//CreatedBy = cos.CreatedBy;
+				//CreatedByUserName = cos.CreatedByUserName ?? "";
 				IsCarveoutInvalid = cos.InvalidCarveOuts;
-				CreatedByInternalAdmin = cos.CreatedByInternalAdmin;
-				UserGroupID = cos.UserGroupID;
-				ScenarioGUID = cos.ScenarioGUID;
+				//CreatedByInternalAdmin = cos.CreatedByInternalAdmin;
+				//UserGroupID = cos.UserGroupID;
+				//ScenarioGUID = cos.ScenarioGUID;
 				ScenarioID = cos.ScenarioID;
-				PoAuthorizedShares = cos.PoAuthorizedShares;
-				OverrideTotalAuthorizedShares = cos.PoAuthorizedShares != null;
+				//PoAuthorizedShares = cos.PoAuthorizedShares;
+				//OverrideTotalAuthorizedShares = cos.PoAuthorizedShares != null;
 			}
 			else
 			{

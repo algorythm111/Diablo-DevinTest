@@ -391,6 +391,7 @@ namespace EM.Services
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();

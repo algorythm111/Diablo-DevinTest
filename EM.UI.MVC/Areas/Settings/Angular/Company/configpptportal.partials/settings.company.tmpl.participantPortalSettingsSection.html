@@ -149,7 +149,7 @@
                     <label class="control-label" for="applyMaxPerfFactorToEarnableShares">Apply Max Perf. Factor to Earnable Shares</label>
                 </div>
             </div>
-            <div class="form form-group">
+            <div class="form form-group" ng-if="ctrl.showExerciseAgreementType">
                 <label class="control-label" for="exerciseAgreementType">Exercise Agreement Type</label>
                 <select name="name" ng-model="ctrl.companySvc.company.participantPortalConfiguration.otherSettings.exerciseAgreementType" class="form-control input-sm" element-modifier="inputValModifier"
                         ng-disabled="headerCtrl.isNewAdvisorRole()" ng-required="true"

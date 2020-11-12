@@ -19,16 +19,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			var siDict = ClientData.SeriesIssueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
 
-			var data = ClientData.vSecuritySeriesWithProposedData.Where(ss =>
-					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) &&
-					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value))
+			var data = ClientData.v_cc_security_series_with_proposedData.Where(ss =>
+					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) /*&&
+					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value)*/)
 				.LeftJoin(
 					ClientData.ClientOutcomeScenarioOverrideData,
 					ss => ss.SecuritySeriesID,
 					coss => coss.OvrSecuritySeriesID,
 					(ss, coss) => new { ss, coss })
 				.LeftJoin(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.ss.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.ss, j.coss, p })
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					return new SeriesDetail()
 					{
 						SecuritySeriesID = j.ss.SecuritySeriesID,
-						SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
+						//SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
 						Name = j.ss.Name,
 						UnitsAuthorized = j.ss.UnitsAuthorized,
 						SecurityIssueTypeID = j.ss.SecurityIssueTypeID,
@@ -103,7 +103,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			var data = ClientData.vDebtWithProposedData
 				.Where(d => securitySeriesId == null || d.SecuritySeriesID == securitySeriesId)
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					d => d.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(d, ss) => new { d, ss })
@@ -126,7 +126,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ConvertInterestCT = j.d.ConvertInterestCT,
 						IsConvertible = 1,
 						SecurityIssueTypeID = (SecurityIssueTypes)j.ss.SecurityIssueTypeID,
-						DebtIntoCommon = ClientData.vSecuritySeriesWithProposedData
+						DebtIntoCommon = ClientData.v_cc_security_series_with_proposedData
 							.Any(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon),
 						DefaultCommencementDate = j.d.DefaultCommencementDate,
 						IsScheduleDateBased = dst.IsScheduleDateBased,
