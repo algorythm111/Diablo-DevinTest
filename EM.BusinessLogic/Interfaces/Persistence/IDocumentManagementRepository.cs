@@ -208,5 +208,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageCodeLinksExists(int companyId, int packageId);
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
+        void UpdateSeedCapitalIssuance(decimal companyId, int value);
     }
 }

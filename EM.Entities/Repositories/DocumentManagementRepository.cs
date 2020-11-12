@@ -2873,6 +2873,14 @@ namespace EM.Entities.Repositories
                 this.context.SaveChanges();
             }
         }
+        public void UpdateSeedCapitalIssuance(decimal companyId, int entityLinkId)
+        {
+            EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
+            if (seedCapitalIssuance.GRANTACTIONSTATUSCODE == (int)GrantActionStatus.None)
+            {
+                seedCapitalIssuance.GRANTACTIONSTATUSCODE = (int)GrantActionStatus.Pending;
+            }
+        }
 
         public decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null)
         {
