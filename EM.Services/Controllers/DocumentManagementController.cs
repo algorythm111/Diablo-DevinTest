@@ -443,11 +443,8 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(validationDTOs);
         }
 
-
-
-
         /// <summary>
-        /// Get list of envelopes linked to package by exercise, rs taxable event, or piu repurchase
+        /// Get list of seed capital issuance envelopes linked to package by grant package code
         /// </summary>
         /// <param name="id"></param>
         /// <param name="pageSize"></param>
@@ -471,7 +468,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Release batch of envelopes linked to package by exercise, rs event, or piu repurchase
+        /// Release batch of seed capital issuance envelopes linked to package by grant package code
         /// </summary>
         /// <param name="id"></param>
         /// <param name="linkedEnvelopes"></param>
@@ -489,8 +486,7 @@ namespace EM.Services.Controllers
         /// Get validations for yet to be released envelopes
         /// </summary>
         /// <param name="packageId"></param>
-        /// <param name="transactionId"></param>
-        /// <param name="linkType"></param>
+        /// <param name="securityIssuanceId"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("packages/{packageId:int}/linkedSeedCapitalAcceptanceGrantPackageCode/{securityIssuanceId:int}/validation")]
@@ -500,9 +496,6 @@ namespace EM.Services.Controllers
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
             return Request.CreateResponseMessage(validationDTOs);
         }
-
-
-
 
         /// <summary>
         /// Validates the list of grant package codes to verify they are not attached to another package

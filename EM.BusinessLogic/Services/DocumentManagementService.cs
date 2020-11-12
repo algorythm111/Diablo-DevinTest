@@ -2332,7 +2332,7 @@ namespace EM.BusinessLogic.Services
                 {
                     Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, bool>> recipValidator = this.GetSeedCapitalIssuanceLinkedRecipientValidator(companyId, package);
 
-                    //Select information for award
+                    //Select information for envelope
                     ReleaseLinkedSeedCapitalIssuanceRecipientQuery linkEnvelopeRecipient = _documentManagementRepository.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, packageId,
                         x => new ReleaseLinkedSeedCapitalIssuanceRecipientQuery()
                         {
