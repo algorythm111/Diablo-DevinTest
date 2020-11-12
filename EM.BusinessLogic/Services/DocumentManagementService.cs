@@ -3479,6 +3479,26 @@ namespace EM.BusinessLogic.Services
 
                     ReleaseEnvlopeRecipients(companyId, envelope.Id, package.PackageType, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
 
+                    if (recipients.All(x => x.RecipientRole == RecipientRole.CarbonCopy))
+                    {
+                        envelope.Status = EnvelopeStatus.Completed;
+                        _documentManagementRepository.UpdateEnvelope(envelope.Id, envelope);
+                        this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
+                        {
+                            CompanyId = companyId,
+                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                            EnvelopeId = envelope.Id,
+                            EnvelopeRecipientId = null,
+                            EventType = EnvelopeEventType.Completed,
+                            IsValid = true,
+                            Message = null,
+                            MessageType = null,
+                            NotificationQueueId = null,
+                            PerformedBy = null,
+                            TimeStamp = DateTimeOffset.Now
+                        }, companyId, null, null);
+                    }
+
                     return new List<decimal>() { envelope.Id };
                 });
 
