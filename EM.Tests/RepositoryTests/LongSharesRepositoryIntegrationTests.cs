@@ -92,5 +92,13 @@ namespace EM.Tests.RepositoryTests
         {
             ((LongSharesRepository)LongSharesRepository).CreateLotForOptionExercise(153966, 4018161, 5642053);
         }
+
+        [Fact]
+        [Trait("TestCategory", "DevTest")]
+        public void CompleteSoldLongShareSalesRefactor()
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            LongSharesRepository.CompleteSoldLongShareSales(113852, new List<decimal> { 8576, 9486, 9632 });
+        }
     }
 }
