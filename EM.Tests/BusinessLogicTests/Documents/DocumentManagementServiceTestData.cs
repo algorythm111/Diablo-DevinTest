@@ -7223,6 +7223,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             public static IEnumerable<object[]> FilterLinkedData()
             {
+                DateTime now = DateTime.Now;
                 return Data().Select(d => new object[] { d });
 
                 IEnumerable<FilterData<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> Data()
@@ -7244,7 +7245,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             DebtIssued = 0,
                             GrantPackageCode = "gpc",
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = "sec"
                         }
                     });
@@ -7264,7 +7265,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             GrantActionSetup = GrantActionSetup.None,
                             GrantPackageCode = "gpc",
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = "sec"
                         }
                     });
@@ -7284,7 +7285,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             GrantActionSetup = GrantActionSetup.None,
                             GrantPackageCode = "gpc",
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = "sec"
                         }
                     });
@@ -7304,7 +7305,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             GrantActionSetup = x,
                             GrantPackageCode = "gpc",
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = "sec"
                         }
                     })) yield return filter;
@@ -7325,7 +7326,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             GrantActionSetup = GrantActionSetup.None,
                             GrantPackageCode = x,
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = "sec",
                         }
                     });
@@ -7366,7 +7367,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             GrantActionSetup = GrantActionSetup.None,
                             GrantPackageCode = "gpc",
                             Id = 1,
-                            IssueDate = DateTime.Now,
+                            IssueDate = now,
                             SecurityName = x,
                         }
                     });

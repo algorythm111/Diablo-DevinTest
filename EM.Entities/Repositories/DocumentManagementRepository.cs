@@ -2846,7 +2846,7 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
-        public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType)
+        public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType, decimal? userId)
         {
             var awardTranslator = new AwardEnumTranslator();
 
@@ -2858,6 +2858,8 @@ namespace EM.Entities.Repositories
                     return;
                 }
                 award.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                award.GRANTACTIONCHANGEUSERID = userId;
+                award.GRANTACTIONCHANGEDATETIME = DateTime.Now;
                 award.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
                 this.context.SaveChanges();
             }
@@ -2869,7 +2871,21 @@ namespace EM.Entities.Repositories
                     return;
                 }
                 grant.GRANTACTIONSTATUSCODE = awardTranslator.TranslateGrantActionStatus(GrantActionStatus.Pending);
+                grant.GRANTACTIONCHANGEUSERID = userId;
+                grant.GRANTACTIONCHANGEDATETIME = DateTime.Now;
                 grant.SHOWPENDINGONPARTICIPANTPORTAL = "Y";
+                this.context.SaveChanges();
+            }
+        }
+
+        public void UpdateSeedCapitalIssuance(decimal companyId, int entityLinkId, decimal? userId)
+        {
+            EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
+            if (seedCapitalIssuance?.GRANTACTIONSTATUSCODE == (int)GrantActionStatus.None)
+            {
+                seedCapitalIssuance.GRANTACTIONSTATUSCODE = (int)GrantActionStatus.Pending;
+                seedCapitalIssuance.GRANTACTIONCHANGEDATETIME = DateTime.Now;
+                seedCapitalIssuance.GRANTACTIONCHANGEUSERID = (int?)userId;
                 this.context.SaveChanges();
             }
         }
