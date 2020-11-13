@@ -38,6 +38,7 @@ using Xunit;
 
 using LotWithMeta = EM.Entities.Repositories.LongSharesRepository.LotWithMeta;
 using Microsoft.Extensions.Logging;
+using System.Data.Entity.Core.Metadata.Edm;
 
 #pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -202,7 +203,7 @@ namespace EM.Tests.RepositoryTests
             var brokerRepository = Substitute.For<IBrokerRepository>();
             var oracleDbContext = Substitute.For<IOracleContext>();
             var orderRepository = Substitute.For<IOrderRepository>();
-            var longSharesRepository = CreateLongSharesRepoMock(oracleDbContext, orderRepository,
+            var uut = CreateLongSharesRepoPartialMock(oracleDbContext, orderRepository,
                 null, brokerRepository);
 
             brokerRepository.GetBrokerId(companyId).Returns(brokerId);
@@ -212,10 +213,26 @@ namespace EM.Tests.RepositoryTests
                     AccountNumber = accountNumber
                 });
 
-            longSharesRepository.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
-            longSharesRepository.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
+            uut.WhenForAnyArgs(u => u.LongSharesFeatureEnabledForParticipant(Arg.Any<decimal>())).DoNotCallBase();
+            uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            uut.WhenForAnyArgs(u =>
+                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>()))
+                .DoNotCallBase();
+            uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true)
                 .Returns(rawLots);
+            uut.WhenForAnyArgs(u => u.HandleCompletedLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
+
+            uut.WhenForAnyArgs(u => u.GetCurrentMarketPriceTdaQuote(default, default, default)).DoNotCallBase();
+            uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId).Returns((123, "TestTicker"));
+
+            uut.WhenForAnyArgs(u => u.GetLotsDisqualifyingBeforeDatesLookup(default)).DoNotCallBase();
+            uut.GetLotsDisqualifyingBeforeDatesLookup(lotId).Returns(new Dictionary<decimal, DateTime>()
+            {
+                { lotId, DateTime.Now }
+            });
+
+            uut.WhenForAnyArgs(u => u.CreateLongShareTransaction(default, default)).DoNotCallBase();
 
             oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
                 Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
@@ -233,14 +250,14 @@ namespace EM.Tests.RepositoryTests
             };
 
             // Act
-            result = longSharesRepository.SubmitLotSale(saleRequest, null, companyId,
+            result = uut.SubmitLotSale(saleRequest, null, companyId,
                 saleRequest.equityHolderId.Value, userId, null, true);
 
             // Assert
             Assert.NotNull(result);
             Assert.Equal(expectSuccess, result.Successful);
-            longSharesRepository.Received().LongSharesFeatureEnabledForParticipant(companyId);
-            longSharesRepository.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
+            uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
+            uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
                 Arg.Any<string>(), Arg.Any<decimal>());
             orderRepository.DidNotReceive()
                 .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
@@ -251,6 +268,7 @@ namespace EM.Tests.RepositoryTests
             if (expectSuccess)
             {
                 Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
+                uut.Received(1).HandleCompletedLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
                 oracleDbContext.Received().SaveChanges();
             }
             else

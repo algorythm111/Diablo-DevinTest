@@ -1520,27 +1520,33 @@ namespace EM.Entities.Repositories
             }
 
             // TODO retry logic if DD and InActivation failed...
-            HandleCompletedLsSales(lotIds);
+            HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct());
             return true;
         }
 
-        private void HandleCompletedLsSales(IEnumerable<decimal> lotIds)
+        public virtual void HandleCompletedLsSales(IEnumerable<decimal> transactionIds)
         {
-            HandleDDCalculationsForCompletedLSTransactions(lotIds);
+            HandleDDCalculationsForCompletedLSTransactions(transactionIds);
+            HandleLotDeactivation(transactionIds);
+        }
 
+        private void HandleLotDeactivation(IEnumerable<decimal> transactionIds)
+        {
             // De-activate lot if its depleted and is without pendind orders.
             var completedSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             // TODO make sure Active lot status is not used anywhere during sale completion!
             string activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             string inActiveLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.InActive);
             var projector = GetTrxProjector();
-            var lotTrxInfos = context.EMS_LONG_SHARES_LOTS
+            var lotTrxInfos = context.EMS_LONG_SHARES_TRANSACTIONS
                 .AsExpandable()
-                .Where(l => l.STATUS == activeLotStatus && lotIds.Contains(l.LOTID))
-                .Select(l => new
+                .Where(t => t.EMS_LONG_SHARES_LOT.STATUS == activeLotStatus && transactionIds.Contains(t.TRANSACTIONID))
+                .Select(t => t.EMS_LONG_SHARES_LOT)
+                .Distinct()
+                .Select(t => new
                 {
-                    Lot = l,
-                    Transactions = l.EMS_LONG_SHARES_TRANSACTION.Select(t => projector.Invoke(t))
+                    Lot = t,
+                    Transactions = t.EMS_LONG_SHARES_TRANSACTION.Select(tt => projector.Invoke(tt))
                 })
                 .ToArray();
 
@@ -1565,9 +1571,11 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
-        private void HandleDDCalculationsForCompletedLSTransactions(IEnumerable<decimal> lotIds)
+        private void HandleDDCalculationsForCompletedLSTransactions(IEnumerable<decimal> lotTransactionIds)
         {
             string activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+            // TODO completed status if final and is not very friendly for retries!
+            // TODO if status check will be on anything other than Completed, update historic sale record creation!!
             string completedSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             decimal opDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod));
             decimal ppDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod));
@@ -1636,7 +1644,7 @@ namespace EM.Entities.Repositories
             var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
                 .Include(l => l.EMS_LONG_SHARES_LOT)
-                .Where(t => lotIds.Contains(t.LOTID) &&
+                .Where(t => lotTransactionIds.Contains(t.TRANSACTIONID) &&
                     t.STATUS == completedSaleStatus &&
                     t.EMS_LONG_SHARES_LOT.STATUS == activeLotStatus)
                 .LeftJoin(
@@ -2013,7 +2021,7 @@ namespace EM.Entities.Repositories
             // Create DD record and InActive'ate lot (if applicable) for a successful historic record
             if (saleStatus == completedSaleStatus)
             {
-                HandleCompletedLsSales(sales.Select(s => s.LOTID));
+                HandleCompletedLsSales(sales.Select(s => s.TRANSACTIONID));
             }
 
             var saleResult = new LotSaleSubmittedResult
