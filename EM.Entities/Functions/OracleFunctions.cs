@@ -94,7 +94,18 @@ namespace EM.Entities.Functions
             // must be called from EF and not here
             throw new NotSupportedException();
         }
-
+        /// <summary>
+        /// Get PIU Shares repurchased 
+        /// </summary>
+        /// <param name="in_rsawardid"></param>
+        /// <param name="in_asofdate"></param>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_PIU_SHARES_REPURCHASED")]
+        public static decimal F_EMS_PIU_SHARES_REPURCHASED(decimal in_rsawardid, DateTime in_asofdate)
+        {
+            // must be called from EF and not here
+            throw new NotSupportedException();
+        }
 
         /// <summary>
         /// Get shares cancelled for RS

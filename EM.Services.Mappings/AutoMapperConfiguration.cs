@@ -101,6 +101,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
                 config.AddProfile(new ToOutcomeScanarioDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
+                config.AddProfile(new ToCarveOutAllocationDTOProfile());
+                config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -424,6 +426,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToIssueStatusEnumDTOProfile());
                 config.AddProfile(new ToIssueTypeEnumDTOProfile());
                 config.AddProfile(new ToSecurityOptionsDTOProfile());
+                config.AddProfile(new ToSecurityScheduleDTOProfile());
                 config.AddProfile(new ToBlackoutAssignmentDTOProfile());
                 config.AddProfile(new ToBlackoutTransactionTypeEnumDTOProfile());
 
@@ -640,6 +643,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
                 config.AddProfile(new FromOutcomeScanarioDTOProfile());
                 config.AddProfile(new FromScenarioAdjustmentDTOProfile());
+                config.AddProfile(new FromCarveOutAllocationDTOProfile());
 
                 // accounting
                 config.AddProfile(new FromFiscalPeriodDTOProfile());
@@ -800,6 +804,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromMarketPriceDTOProfile());
                 config.AddProfile(new FromBlackoutPeriodDTOProfile());
                 config.AddProfile(new FromSecurityDTOProfile());
+                config.AddProfile(new FromSecurityScheduleDTOProfile());
                 config.AddProfile(new FromSecurityTransactionDTOProfile());
                 config.AddProfile(new FromStockExchangeDTOProfile());
                 config.AddProfile(new FromVolatilityRateDTOProfile());
@@ -991,8 +996,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToEquityHolderLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToExerciseLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToGrantPackageCodeLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPiuRepurchaseLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToPlanLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsAwardLinkProfile());
+                config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToRsEventLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityIssueLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSecurityLinkProfile());
                 config.AddProfile(new FromDTO.Documents.FromLinkDTO.ToSeedCapitalIssueLinkProfile());

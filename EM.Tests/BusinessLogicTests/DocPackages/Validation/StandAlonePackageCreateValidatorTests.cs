@@ -1229,6 +1229,120 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                      {
                      }
                  );
+                yield return (
+                     new StandAlonePackage()
+                     {
+                         CompanyId = 1,
+                         Description = "the desc",
+                         Documents = new List<Document>()
+                         {
+                            new Document()
+                            {
+                                CategoryId =   14,
+                                ContentLength = 10,
+                                ContentType =  "t",
+                                Data = new byte[]{ 123, 124 },
+                                Description = "desc",
+                                DocId = 15,
+                                DocumentIndex = 16,
+                                FileName = "file name",
+                                Id = 17,
+                                Name = "friendly name",
+                                UseMergeTags = true,
+                            }
+                         },
+                         EffectiveDate = DateTimeOffset.Now,
+                         Id = null,
+                         IsValid = false,
+                         Name = "the name",
+                         Recipients = new List<IRecipient>()
+                         {
+                            new DynamicRecipient()
+                            {
+                                Authentication = RecipientAuth.Portal,
+                                DynamicType = RecipientDynamicType.LinkedTransactions,
+                                Email = null,
+                                FirstName = null,
+                                Id = 11,
+                                LastName = null,
+                                Links = new List<ILink>()
+                                {
+                                    new RsEventLink()
+                                    {
+                                        RsTaxableEventId = 18,
+                                        Id = 19,
+                                    },
+                                },
+                                Phone = null,
+                                RecipientIndex = 12,
+                                Role = RecipientRole.Signer,
+                                SignOrder = 13
+                            },
+                         },
+                         Status = default
+                     },
+                     true,
+                     new List<string>()
+                     {
+                     }
+                 );
+                yield return (
+                     new StandAlonePackage()
+                     {
+                         CompanyId = 1,
+                         Description = "the desc",
+                         Documents = new List<Document>()
+                         {
+                            new Document()
+                            {
+                                CategoryId =   14,
+                                ContentLength = 10,
+                                ContentType =  "t",
+                                Data = new byte[]{ 123, 124 },
+                                Description = "desc",
+                                DocId = 15,
+                                DocumentIndex = 16,
+                                FileName = "file name",
+                                Id = 17,
+                                Name = "friendly name",
+                                UseMergeTags = true,
+                            }
+                         },
+                         EffectiveDate = DateTimeOffset.Now,
+                         Id = null,
+                         IsValid = false,
+                         Name = "the name",
+                         Recipients = new List<IRecipient>()
+                         {
+                            new DynamicRecipient()
+                            {
+                                Authentication = RecipientAuth.Portal,
+                                DynamicType = RecipientDynamicType.LinkedTransactions,
+                                Email = null,
+                                FirstName = null,
+                                Id = 11,
+                                LastName = null,
+                                Links = new List<ILink>()
+                                {
+                                    new PIURepurchaseLink()
+                                    {
+                                        StockRepurchaseId = 18,
+                                        Id = 19,
+                                    },
+                                },
+                                Phone = null,
+                                RecipientIndex = 12,
+                                Role = RecipientRole.Signer,
+                                SignOrder = 13
+                            },
+                         },
+                         Status = default
+                     },
+                     true,
+                     new List<string>()
+                     {
+                     }
+                 );
             }
         }
 

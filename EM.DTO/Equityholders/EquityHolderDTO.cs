@@ -26,6 +26,7 @@ namespace EM.DTO.Equityholders
         public int CompanyId { get; set; }
         public bool ValidBrokerageAccount { get; set; }
         public bool PreClearanceRequired { get; set; }
+        public bool HasLongShareLot { get; set; }
 
         #region Participant-level Long Shares restrictions
 
@@ -48,6 +49,7 @@ namespace EM.DTO.Equityholders
         public EquityHolderBrokerDataDTO EquityHolderBrokerData { get; set; }
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
+        public string isFinancialSponsor { get; set; }
         public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential"};

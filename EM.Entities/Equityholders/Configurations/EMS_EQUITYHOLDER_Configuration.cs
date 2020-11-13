@@ -66,6 +66,7 @@ namespace EM.Entities.Equityholders.Configurations
                 .IsUnicode(false);
 
             Property(e => e.PRECLEARANCEREQD).IsUnicode(false);
+            Property(e => e.FINANCIALSPONSOR).IsUnicode(false);
 
             Property(e => e.PROHIBITESPPLONGSHARES).IsUnicode(false);
             Property(e => e.PROHIBITOPTIONLONGSHARES).IsUnicode(false);

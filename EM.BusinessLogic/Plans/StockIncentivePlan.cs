@@ -99,6 +99,10 @@ namespace EM.BusinessLogic.Plans
         public PiuDistributionAccountingMethod PiuStockDistAccountingMethod { get; set; }
         public bool PiuIncludeRepurchaseInReserveSharesCalculations { get; set; }
         public bool UseCalculateVolatilityDynamic { get; set; }
+        public bool CashExercisePermitted { get; set; }
+        public bool VestingOccurs { get; set; }
+        public bool VestingAccelerates { get; set; }
+        public decimal? AccelerationPercent { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
@@ -116,6 +120,7 @@ namespace EM.BusinessLogic.Plans
         private GrantNumberLevel? _grantNumberLevel { get; set; }
         private GrantNumberLevel? _grantNumberPrefixLevel { get; set; }
         private GrantNumberLevel? _grantNumberSuffixLevel { get; set; }
+
 
         public StockIncentivePlan()
         {

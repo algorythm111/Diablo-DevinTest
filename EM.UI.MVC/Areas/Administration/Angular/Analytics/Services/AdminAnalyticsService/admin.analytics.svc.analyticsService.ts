@@ -1,0 +1,288 @@
+namespace admin.analytics {
+
+    export class AdminAnalyticsService {
+
+        readonly MaxAllocationPct = 100;
+        readonly AllocationPctErrorMessage = 'Total Carve-Out Allocation Greater than 100%'
+
+        isInitialized: { initialized: boolean } = {
+            initialized: false
+        }
+        isLoadingGrid = { active: true };
+
+        availablePayoutBases = [
+            { value: 'Enterprise Value', type: 'EnterpriseValue' },
+            { value: 'Distributable Equity', type: 'DistributableEquity' },
+        ];
+
+        availableCarveOutBases = [
+            { value: 'Fixed Amount ($)', type: 'FixedAmount' },
+            { value: 'Fixed Rate (%)', type: 'FixedRate' },
+            { value: 'Variable Amount ($)', type: 'VariableAmount' },
+            { value: 'Variable Rates (%)', type: 'VariableRates' },
+        ];
+
+        carveOutAllocation: CarveOutAllocation;
+        newCarveOutAllocations: Array<{
+            isSelectedToCreate: boolean;
+            equityHolder: EquityHolder;
+            allocationDate: Date;
+            carveOut: IManagementCarveOut;
+            percentAllocated: number;
+            comment: string;
+            validationMessage?: string;
+        }>;
+
+        preselectedParticipants: {
+            rows: EquityHolder[]
+        } = {
+            rows: []
+        }
+
+        carveOutOptions: {carveOuts?: IManagementCarveOut[]} = {}
+
+        currentDisplayedRows: number;
+        totalAvailableRows: number;
+
+        isValidNewCarveOutAllocation = false;
+
+        isLoading = false;
+        submitted = false;
+
+        get totalPercentAllocation() {
+            return this.newCarveOutAllocations && this.newCarveOutAllocations
+                .reduce(
+                    (acc, allocation) => acc += allocation.percentAllocated, 0
+                );
+        }
+
+        get allocationsDto() {
+            const allocationsDto = this.newCarveOutAllocations
+                .filter(x => x.isSelectedToCreate)
+                .map(x => ({
+                    allocationDate: x.allocationDate,
+                    carveOutId: x.carveOut.id,
+                    comment: x.comment,
+                    equityHolderId: x.equityHolder.id,
+                    percentAllocated: x.percentAllocated
+                } as CarveOutAllocation));
+            return allocationsDto;
+        }
+
+        public static readonly $inject = [
+            'analyticsGatewaySvc',
+            'uiAlertsService',
+            '$q',
+            '$localStorage',
+            'roleEnum',
+            '$state'
+        ];
+
+        constructor(
+            private analyticsGatewaySvc: AnalyticsGatewayService,
+            private uiAlertsService: IUiAlertsService,
+            private $q: ng.IQService,
+            private $localStorage: LocalStorageService,
+            private roleEnum: RoleEnum,
+            private $state: ng.ui.IState,
+        ) { }
+
+        // #region Outcome Scenarios
+        getOutcomeScenarios(): IPromise<{data: OutcomeScenario[]}> {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
+            return promise;
+        }
+
+        getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
+            return promise.then(x => {
+                const exitDateVal = Date.parse(x.data && x.data.exitDate as any);
+                if (!isNaN(exitDateVal)) {
+                    x.data.exitDate = new Date(exitDateVal);
+                }
+                return x;
+            });
+        }
+
+        createOutcomeScenario(model: OutcomeScenario): IPromise<util.interfaces.ISaveResult> {
+            var promise = this.analyticsGatewaySvc.createOutcomeScenario(model);
+            return promise;
+        }
+
+        updateOutcomeScenario(model: OutcomeScenario, scenarioId: number): IPromise<util.interfaces.ISaveResult> {
+            var promise = this.analyticsGatewaySvc.updateOutcomeScenario(model, scenarioId);
+            return promise;
+        }
+
+        deleteOutcomeScenario(outcomeScenarioIds: number[]): IPromise<util.interfaces.ISaveResult> {
+            var promise = this.analyticsGatewaySvc.deleteOutcomeScenario(outcomeScenarioIds);
+            return promise;
+        }
+
+        navigateToOutcomeScenarioList() {
+            window.location.href = '/em/Administration/Analytics/Index#/OutcomeScenarios';
+        }
+
+        navigateToOutcomeScenarioEditPage(scenario: OutcomeScenario) {
+            const { scenarioType, scenarioId } = scenario;
+            switch (scenarioType) {
+                case OutcomeScenarioType.PIU:
+                    window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
+                    break;
+                    case OutcomeScenarioType.Standard:
+                    default:
+                        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+                    break;
+            }
+        }
+
+        navigateToOutcomeScenarioCreatePage(scenarioType?: OutcomeScenarioType) {
+            switch(scenarioType) {
+                case OutcomeScenarioType.PIU:
+                    window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
+                    break;
+                case OutcomeScenarioType.Standard:
+                default:
+                    window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewScenario';
+                    break;
+            }
+        }
+        // #endregion
+
+        // #region Management Carve-Out
+
+        getCarveOuts() {
+            var promise = this.analyticsGatewaySvc.getCarveOuts();
+            return promise;
+        }
+
+        getCarveOut(id) {
+            var promise = this.analyticsGatewaySvc.getCarveOut(id);
+            return promise;
+        }
+
+        createCarveOut(model) {
+            var promise = this.analyticsGatewaySvc.createCarveOut(model);
+            return promise;
+        }
+
+        deleteCarveOut(carveOutId) {
+            var promise = this.analyticsGatewaySvc.deleteCarveOut(carveOutId);
+            return promise;
+        }
+        // #endregion
+
+        // #region  Carve-Out Allocation
+        validateAndCreateCarveOutAllocation(onlyValidate: boolean) {
+            this.uiAlertsService.clearAlerts();
+
+            if (onlyValidate) {
+                this.validateCarveOutAllocation(this.allocationsDto)
+                    .then(valid => {
+                        this.isValidNewCarveOutAllocation = valid;
+                    });
+            } else {
+                this.createCarveOutAllocation(this.allocationsDto);
+            }
+
+        }
+
+        getCarveOutAllocations() {
+            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
+            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            return promise;
+        }
+
+        initNewCarveOutAllocation() {
+            this.carveOutAllocation = {};
+        }
+
+        initCarveOutOptions(): ng.IPromise<void> {
+            if (this.carveOutOptions.carveOuts) {
+                return Promise.resolve();
+            }
+            return this.analyticsGatewaySvc.getCarveOutsForAllocation()
+                .then((res) => {
+                    this.carveOutOptions.carveOuts = res.data;
+                });
+        }
+
+        goToCarveOutAllocationList() {
+            window.location.href = '/em/Administration/Analytics/Index#/CarveOutAllocation';
+        }
+
+        deleteCarveOutAllocations(ids: number[]) {
+            var promise = this.analyticsGatewaySvc.deleteCarveOutAllocation(ids);
+            return promise;
+        }
+
+        // #endregion
+
+        //#region Methods: Private
+        private validateCarveOutAllocation(allocations: CarveOutAllocation[]) {
+            this.uiAlertsService.clearAlerts();
+            let valid = true;
+
+            this.uiAlertsService.addNew('info', 'Validation', 'Validation ...');
+
+            return this.analyticsGatewaySvc.validateCarveOutAllocations(allocations)
+                .then(validationResult => {
+                    valid = validationResult.isValid;
+                    this.isValidNewCarveOutAllocation = valid;
+
+                    this.uiAlertsService.clearAlerts();
+                    if (valid) {
+                        this.newCarveOutAllocations.forEach(a => a.validationMessage = null);
+                    } else {
+                        this.newCarveOutAllocations.forEach(a => a.validationMessage = this.AllocationPctErrorMessage);
+                        this.uiAlertsService.clearAndErrors('Allocation', validationResult.errors.map(e => e.errorMessage));
+                    }
+
+                    return valid
+                });
+
+        }
+        private createCarveOutAllocation(allocationsDto: CarveOutAllocation[]) {
+            this.isLoading = true;
+            this.uiAlertsService.clearAndSaving();
+
+            this.analyticsGatewaySvc.createCarveOutAllocations(allocationsDto)
+                .then(r => {
+                    if (r.successful) {
+                        this.submitted = true;
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.addNewAlert({
+                            message: `${this.newCarveOutAllocations.length} allocation(s) have been created`,
+                            type: 'success'
+                        });
+                        setTimeout(() => this.goToCarveOutAllocationList(), 200);
+                    } else {
+                        this.uiAlertsService.clearAndErrors('Create Allocations', r.errors);
+                    }
+                })
+                .catch(e => {
+                    console.error(e);
+                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations',);
+                })
+                .finally(() => this.isLoading = false);
+        }
+        //#endregion
+
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
+        // #endregion
+    }
+
+    (function () {
+        angular.module('admin.analytics')
+            .service('analyticsSvc', AdminAnalyticsService);
+
+    })();
+}

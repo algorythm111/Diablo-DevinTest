@@ -2,6 +2,9 @@
 using System.Threading.Tasks;
 using System.Web;
 using EM.Entities;
+using EM.Entities.DataAccess;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Validation;
 using EM.LegacyBridge;
@@ -34,7 +37,7 @@ namespace EM.Services.Providers
             {
                 using (var repo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                        new EquityHolderRepository(oracleContext,new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext)),
+                        new EquityHolderRepository(oracleContext,new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext),new LongSharesQueryFactory(oracleContext,new LongSharesEnumTranslator())),
                         new LegacyRepository(new OracleContext()), new WorkflowRepository(oracleContext)))
                 {
                     try
@@ -91,7 +94,7 @@ namespace EM.Services.Providers
             {
                 using (var repo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext)),
+                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext),new LongSharesQueryFactory(oracleContext,new LongSharesEnumTranslator())),
                     new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext)))
                 {
                     var serializedTicket = repo.RetrieveRefreshToken(context.Token);

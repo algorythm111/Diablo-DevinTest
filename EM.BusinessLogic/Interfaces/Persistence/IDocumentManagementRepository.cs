@@ -7,9 +7,9 @@ using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Transactions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +24,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(ExerciseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(GrantPackageCodeLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(PlanLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(PIURepurchaseLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(RsAwardLink link, decimal recipientId, decimal userId);
+        decimal AddNewLink(RsEventLink rsEventLink, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SecurityIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
@@ -33,10 +35,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId);
+        List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
+        List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         LookupRecipientLinkQuery GetPackageLinkedDistributionGroup(int companyId, int packageId);
         decimal AddNewPackage(DistributionPackage package, decimal userId);
         decimal AddNewPackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
@@ -137,17 +141,23 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int page,
             int pageSize);
         (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
-            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize,
             int packageId = 0);
         (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
-            Expression<Func<ExerciseAcceptanceLinkedExerciseRecipientQuery, T>> selector,
-            Func<IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>, IQueryable<ExerciseAcceptanceLinkedExerciseRecipientQuery>> sortAndFilter,
+            Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize,
             int packageId = 0);
+        (int filterCount, List<T> envelopes) GetPackageLinkedTransactionEnvelopes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
+            int page,
+            int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,

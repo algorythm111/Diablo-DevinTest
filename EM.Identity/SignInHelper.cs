@@ -56,6 +56,11 @@ namespace EM.Identity
             bool lockedOut = await UserManager.IsLockedOutAsync(user.Id);
             if (lockedOut) return SignInStatusExtended.LockedOut;
 
+            bool permanentDisabled = IsPermamentDisable(user.Id);
+            if (permanentDisabled) 
+                return SignInStatusExtended.PermanentDisabled;
+
+
             bool goodPassword = await UserManager.CheckPasswordAsync(user, password);
             if (goodPassword)
             {
@@ -103,6 +108,19 @@ namespace EM.Identity
                 bool passwordChange = userEntity.PASSWORDMUSTCHANGE == "Y" || (userEntity.PASSWORDMODIFIEDDATE.HasValue &&
                                       userEntity.PASSWORDMODIFIEDDATE < DateTime.Now.AddDays(-ConfigurationManager.AppSettings["PASSWORD_EXPIRE_DAYS"].ToInt()));
                 return passwordChange;
+            }
+        }
+
+        private bool IsPermamentDisable(string userId)
+        {
+            using (var context = new OracleContext())
+            {
+                decimal castedUserId = userId.ToDecimal();
+                var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == castedUserId);
+                if (userEntity == null) throw new Exception("User cannot be found. ID = " + userId);
+
+                bool permanentDisabled = userEntity.ACCOUNTPERMANENTDISABLED == "Y";
+                return permanentDisabled;
             }
         }
 

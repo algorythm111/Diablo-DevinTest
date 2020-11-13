@@ -6,14 +6,16 @@
                 "admin.part.services.enumProvider",
                 "admin.documentManagement.documentEnvelopes.enumProvider",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
-                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup) =>
-                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup)]);
+                "admin.transactions.services.enumProvider",
+                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup) =>
+                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup)]);
 
         class documentEnvelopeService implements IDocumentEnvelopeService {
             constructor(private gateway: IDocumentEnvelopeGateway,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider,
-                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider) { }
+                private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
+                private transactionEnumDetailLookup: admin.transactions.services.IEnumProvider) { }
 
             getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
                 let p = this.gateway.getEnvelopeDetails(envelopeId);
@@ -98,6 +100,17 @@
                 return p;
             }
 
+            getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]> {
+                let p = this.gateway.getLinkedTransactionSummaries(id, pageSize, page, filter, sort);
+                p.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                    d.linkTypeEnumDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.linkType];
+                    d.transactionStatusDetail = this.transactionEnumDetailLookup.transactionStatuses[d.transactionStatus];
+                    d.transactionTypeDetail = this.transactionEnumDetailLookup.transactionTypes[d.transactionType];
+                }));
+                return p;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
             }
@@ -118,6 +131,10 @@
                 return this.gateway.releaseDistributionGroupEnvelopes(packageId, grants);
             }
 
+            releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): IPromise<ISaveResult> {
+                return this.gateway.releaseTransactionEnvelopes(packageId, transactions);
+            }
+
             getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gateway.getLinkedEquityHolderEnvelopeValidations(packageId, equityHolderId);
             }
@@ -136,6 +153,10 @@
 
             getLinkedDistributionGroupEnvelopeValidations(packageId: number, companyContactId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gateway.getLinkedDistributionGroupEnvelopeValidations(packageId, companyContactId);
+            }
+
+            getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gateway.getLinkedTransactionEnvelopeValidations(packageId, transactionId, linkType);
             }
 
             getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {

@@ -109,6 +109,19 @@
                     .$promise;
             }
 
+            getLinkedTransactionSummaries(id: number, pageSize: number, page: number, filter: ILinkedTransactionSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedTransactionSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedTransactions", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
                     .set(equityHolders)
@@ -136,6 +149,12 @@
             releaseDistributionGroupEnvelopes(packageId: number, linkedDistributionGroupSummaries: ILinkedDistributionGroupSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseDistributionGroups")
                     .set(linkedDistributionGroupSummaries)
+                    .$promise;
+            }
+
+            releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseTransactions")
+                    .set(transactions)
                     .$promise;
             }
 
@@ -187,6 +206,17 @@
                     .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedDistributionGroups/:companyContactId/validation", {
                         packageId: packageId,
                         companyContactId: companyContactId
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedTransactions/:transactionId/validation", {
+                        packageId: packageId,
+                        transactionId: transactionId,
+                        linkType: linkType
                     })
                     .query()
                     .$promise;

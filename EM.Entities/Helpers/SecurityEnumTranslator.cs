@@ -169,5 +169,93 @@ namespace EM.Entities.Helpers
             if (code == "PGRANTPRICE") return MarketPriceTransactionType.PiuGrantDateFmv;
             throw new ArgumentException("Could not translate code to MarketPriceTransactionType enum");
         }
+
+        public ParticipationCapBasis? TranslateParticipationCapBasis(string participationCapBasis)
+        {
+            switch (participationCapBasis)
+            {
+                case null: return null;
+                case "F": return ParticipationCapBasis.FixedPricePerShare;
+                case "P": return ParticipationCapBasis.PercentageOfOriginalPrice;
+                default: throw new ArgumentException("Cannot translate " + participationCapBasis + " to a ParticipationCapBasis enum");
+            }
+        }
+
+        public string TranslateParticipationCapBasis(ParticipationCapBasis? participationCapBasis)
+        {
+            switch (participationCapBasis)
+            {
+                case null: return null;
+                case ParticipationCapBasis.FixedPricePerShare: return "F";
+                case ParticipationCapBasis.PercentageOfOriginalPrice: return "P";
+                default: throw new ArgumentException("Cannot translate ParticipationCapBasis");
+            }
+        }
+
+        public SecurtiyScheduleType TranslateSecurityScheduleType(string securtiyRightsScheduleTypeCode)
+        {
+            switch (securtiyRightsScheduleTypeCode)
+            {
+                case "L": return SecurtiyScheduleType.Liquidation;
+                case "R": return SecurtiyScheduleType.Redemption;
+                case "D": return SecurtiyScheduleType.Dividend;
+                default: throw new ArgumentException("Cannot translate " + securtiyRightsScheduleTypeCode + " to a SecurtiyRightsScheduleType enum");
+            }
+        }
+
+        public string TranslateSecurityScheduleType(SecurtiyScheduleType securtiyRightsScheduleType)
+        {
+            switch (securtiyRightsScheduleType)
+            {
+                case SecurtiyScheduleType.Liquidation: return "L";
+                case SecurtiyScheduleType.Redemption: return "R";
+                case SecurtiyScheduleType.Dividend: return "D";
+                default: throw new ArgumentException("Cannot translate SecurtiyRightsScheduleType");
+            }
+        }
+
+        public DividendPayout? TranslateDividendPayout(string dividendPayoutCode)
+        {
+            switch (dividendPayoutCode)
+            {
+                case null: return null;
+                case "A": return DividendPayout.InterestAccrues;
+                case "P": return DividendPayout.InterestPaid;
+                default: throw new ArgumentException("Cannot translate " + dividendPayoutCode + " to a DividendPayout enum");
+            }
+        }
+
+        public string TranslateDividendPayout(DividendPayout? dividendPayout)
+        {
+            switch (dividendPayout)
+            {
+                case null: return null;
+                case DividendPayout.InterestAccrues: return "A";
+                case DividendPayout.InterestPaid: return "P";
+                default: throw new ArgumentException("Cannot translate DividendPayout");
+            }
+        }
+
+        public DividendsPaidIn? TranslateDividendsPaidIn(string dividendsPaidInCode)
+        {
+            switch (dividendsPaidInCode)
+            {
+                case null: return null;
+                case "C": return DividendsPaidIn.Cash;
+                case "S": return DividendsPaidIn.Stock;
+                default: throw new ArgumentException("Cannot translate " + dividendsPaidInCode + " to a DividendsPaidIn enum");
+            }
+        }
+
+        public string TranslateDividendsPaidIn(DividendsPaidIn? dividendsPaidIn)
+        {
+            switch (dividendsPaidIn)
+            {
+                case null: return null;
+                case DividendsPaidIn.Cash: return "C";
+                case DividendsPaidIn.Stock: return "S";
+                default: throw new ArgumentException("Cannot translate DividendsPaidIn");
+            }
+        }
     }
 }

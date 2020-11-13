@@ -85,7 +85,8 @@ namespace EM.BusinessLogic.Awards
         public decimal? FinalPerformanceFactor { get; set; }
         public decimal? SharesVested { get; set; }
         public decimal? OriginalSharesGranted { get; set; }
-
+        public string PiuDistributionMethod { get; set; } //enum 
+        public decimal? PiuSharesRespurchased { get; set; }
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

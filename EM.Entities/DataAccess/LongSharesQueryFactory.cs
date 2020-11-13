@@ -23,23 +23,34 @@ namespace EM.Entities.DataAccess
             this.lsEnumTranslator = lsEnumTranslator;
         }
 
-        public IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource lotSourceCode)
+        public IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource? lotSourceCode = null)
         {
             var createLotStatus = lsEnumTranslator.TranslateLotStatus(LotStatus.Created).ToUpper();
-            var lotStatusesToQry = new[] { LotStatus.Created, LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive }
-                .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())
-                .ToArray();
-            string lotSource = lsEnumTranslator.TranslateLotSource(lotSourceCode).ToUpper();
+            var lotStatusesToQry = new[] { LotStatus.Created, LotStatus.Queued, LotStatus.Pending, LotStatus.Active, LotStatus.InActive, LotStatus.Imported }
+                    .Select(s => lsEnumTranslator.TranslateLotStatus(s).ToUpper())
+                    .ToArray();
+            var predicate = PredicateBuilder.True<EMS_LONG_SHARES_LOT>();
+            if (lotSourceCode != null)
+            {
+                string lotSource = lsEnumTranslator.TranslateLotSource((LotSource)lotSourceCode).ToUpper();
+                predicate = predicate.And(x => lotStatusesToQry.Contains(x.STATUS.ToUpper()));
+                predicate = predicate.And(x => x.ACQUISITIONSOURCE.ToUpper() == lotSource);
+            }
+            else
+            {
+                predicate = predicate.And(x => lotStatusesToQry.Contains(x.STATUS.ToUpper()));
+            }
+
             return context.EMS_LONG_SHARES_LOTS
                 .AsNoTracking()
-                .Where(lot =>
-                    lotStatusesToQry.Contains(lot.STATUS.ToUpper()) &&
-                    lot.ACQUISITIONSOURCE.ToUpper() == lotSource)
+                .AsExpandable()
+                .Where(predicate)
                 .Select(l => new HasLongShareLotDetails
                 {
                     LOTID = l.LOTID,
                     ACQUISITIONSOURCE = l.ACQUISITIONSOURCE,
                     EMPLOYEETRANSACTIONID = l.EMPLOYEETRANSACTIONID,
+                    COMPANYID = l.COMPANYID,
                     EQUITYHOLDERID = l.EQUITYHOLDERID,
                     EXERCISEID = l.EXERCISEID,
                     RSTAXABLEEVENTID = l.RSTAXABLEEVENTID,

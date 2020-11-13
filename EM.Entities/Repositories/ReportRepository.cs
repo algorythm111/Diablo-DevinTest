@@ -167,12 +167,17 @@ namespace EM.Entities.Repositories
 
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IUserRepository _userRepo;
+        private readonly ICompanyRepository _companyRepo;
 
-        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository)
+        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository, IUserRepository userRepository,
+            ICompanyRepository companyRepository)
             : base(databaseContext)
         {
             _communicationRepository = communicationRepository;
             _featureRepository = featureRepository;
+            _userRepo = userRepository;
+            _companyRepo = companyRepository;
         }
 
         #region Batch Report 
@@ -2746,6 +2751,7 @@ namespace EM.Entities.Repositories
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
             var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
+            var capTableAnalyticsFlag = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(userId);
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2777,7 +2783,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded)
+            if (!capAnalyticsIncluded && !capTableAnalyticsFlag)
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }
@@ -6018,12 +6024,17 @@ namespace EM.Entities.Repositories
                 // need to copy grandTotal as new row for dt. 
                 var dt_copy = new DataTable();
                 dt_copy = dt.Copy();
-                grandTotalRow[0] = "Grand Totals";
-                dt_copy.Rows.Add(grandTotalRow.ItemArray);
-
+                if (result.Report.ReportCode!="futureClosingStatement")
+                {
+                    grandTotalRow[0] = "Grand Totals";
+                    dt_copy.Rows.Add(grandTotalRow.ItemArray);
+                }
                 ds.Tables.Add(dt_copy);
                 dt.Clear();
             }
+
+            
+
 
             //this would add the grand totals as a new table, but this functionality was not liked by business :(
             //grandTotalTable.Rows.Add(grandTotalRow);
@@ -8794,9 +8805,10 @@ namespace EM.Entities.Repositories
         #endregion New Report Builder
 
 
-        public string GenerateCustomReportCode(string reportCode)
+        public string GenerateCapAnalyticsReportCode(string reportCode)
         {
-            return reportCode + "_" + new Random().Next(1000000, 9999999).ToString();
+            var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
+            return reportCode + "_" + seqNumber.ToString();
         }
     }
 }

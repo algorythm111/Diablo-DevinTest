@@ -7,10 +7,17 @@
 
         var TemplateUrl = "/em/Areas/Reports/Angular/reports.tmpl.searchAndAdd.html";
 
-        var Controller = ["$scope", function ($scope) {
+        var Controller = ["$scope", "$sessionStorage", function ($scope, $sessionStorage) {
 
             var vm = this;
+            vm.storage = $sessionStorage;
+            if (vm.storage["fromParticipantRecord"]) {
+                var eqhid = vm.storage["equityHolderId"];
+                var eqhcode = vm.storage["equityHolderCode"];
+                vm.itemList.push({ id: eqhid, value: eqhcode, isSelected: true });
+                vm.preselectedItems.push({ id: eqhid, value: eqhcode, isSelected: true });
 
+            } 
             vm.selectedItemNumber = vm.preselectedItems.length;
            
             vm.openModal = function () {

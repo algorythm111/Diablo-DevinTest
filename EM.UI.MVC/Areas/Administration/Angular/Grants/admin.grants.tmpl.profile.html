@@ -95,6 +95,7 @@
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
                                     <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
                                            ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
+
                                 </div>
                             </div>
 
@@ -302,6 +303,17 @@
                                 </div>
                             </div>
 
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU' && ctrl.capTableAnalyticsEnabled">
+                                <div class="form form-group">
+                                    <label class="control-label" for="exitVestTriggerMultiple">EXIT VEST TRIGGER MULTIPLE</label>
+                                    <input type="number" class="form-control input-sm text-right" id="exitVestTriggerMultiple"
+                                           name="exitVestTriggerMultiple" element-modifier="inputValModifier"
+                                           ng-model="ctrl.grantService.grant.exitVestTriggerMultiple"
+                                           min="0.000001" max="1000"/>
+
+                                </div>
+                            </div>
+
                             <!-- PERFORMANCE AWARD TYPE -->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.performanceAwardType">
                                 <div class="form form-group">
@@ -454,7 +466,7 @@
                             </div>
 
                             <div ng-if="ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
-                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB' ||(ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based') ">
                                 <!--PERFORMANCE TYPE-->
                                 <div class="col-sm-3">
                                     <div class="form form-group">
@@ -935,4 +947,4 @@
             </uib-accordion>
         </div>
     </div>
-</div> 
+</div>

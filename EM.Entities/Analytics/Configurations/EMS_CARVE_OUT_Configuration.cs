@@ -39,6 +39,7 @@ namespace EM.Entities.Analytics.Configurations
                 .IsUnicode(false);
 
             Property(e => e.RATEORAMOUNT)
+                .IsOptional()
                 .HasPrecision(38, 0);
 
             HasRequired(x => x.BS__EMS_COMPANY)

@@ -1,0 +1,1106 @@
+﻿using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.CapControls.ProcedureMapping;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Linq;
+using EM.BusinessLogic.CapControls.Enum;
+using System.Runtime.Caching;
+using EM.BusinessLogic.Interfaces.Persistence;
+
+namespace EM.BusinessLogic.CapControls.ClientData
+{ 
+	public class AllClientData
+	{
+		public bool ScenarioProcessed { get; private set; }
+		private int? _scenarioIdLast;
+		public int? ScenarioId { get; private set; }
+		//	Processed data members
+		private List<CertificateIssueTable> _certificateIssueBase;
+		private List<CertificateIssueTable> _certificateIssueChanged;
+		private List<DebtTable> _debtChanged;
+		private List<DebtIssueTable> _debtIssueBase;
+		private List<DebtIssueTable> _debtIssueChanged;
+		private List<GrantIssueTable> _grantIssueBase;
+		private List<GrantIssueTable> _grantIssueChanged;
+		private List<SARIssueTable> _sarIssueBase;
+		private List<SARIssueTable> _sarIssueChanged;
+		private List<SeriesIssueTable> _seriesIssueBase;
+		private List<SeriesIssueTable> _seriesIssueChanged;
+		private List<SeriesIssueScheduleTable> _seriesIssueScheduleBase;
+		private List<SeriesIssueScheduleTable> _seriesIssueScheduleChanged;
+		private List<WarrantTable> _warrantChanged;
+		private List<SeriesIssueInclusionDatesTable> _seriesIssueInclusionDatesBase;
+		private List<SeriesIssueInclusionDatesTable> _seriesIssueInclusionDatesChanged;
+
+		//	Processed data properties
+		public List<CertificateIssueTable> morphCertificateIssueData
+		{ get { return ScenarioId == null ? _certificateIssueBase : _certificateIssueChanged; } }
+		public List<DebtIssueTable> morphDebtIssueData
+		{ get { return ScenarioId == null ? _debtIssueBase : _debtIssueChanged; } }
+		public List<GrantIssueTable> morphGrantIssueData
+		{ get { return ScenarioId == null ? _grantIssueBase : _grantIssueChanged; } }
+		public List<SARIssueTable> morphSARIssueData
+		{ get { return ScenarioId == null ? _sarIssueBase : _sarIssueChanged; } }
+		public List<SeriesIssueTable> morphSeriesIssueData
+		{ get { return ScenarioId == null ? _seriesIssueBase : _seriesIssueChanged; } }
+		public List<SeriesIssueScheduleTable> morphSeriesIssueScheduleData
+		{ get { return ScenarioId == null ? _seriesIssueScheduleBase : _seriesIssueScheduleChanged; } }
+		public List<WarrantTable> morphWarrantData
+		{ get { return _warrantChanged; } }
+		public List<DebtTable> morphDebtData
+		{ get { return ScenarioId == null ? vDebtWithProposedData : _debtChanged; } }
+		public List<SeriesIssueInclusionDatesTable> morphSeriesIssueInclusionDatesData // Table established by spGetSeriesIssueInclusionDatesNew, updated by spSetupIssueTables
+		{
+			get { return ScenarioId == null ? _seriesIssueInclusionDatesBase : _seriesIssueInclusionDatesChanged; }
+			set { _seriesIssueInclusionDatesBase = value; }
+		}
+
+		//	Base tables
+		public List<CertificateIssueTable> CertificateIssueData
+		{ get { return _certificateIssueBase; } }
+		public List<DebtIssueTable> DebtIssueData
+		{ get { return _debtIssueBase; } }
+		public List<SeriesIssueTable> SeriesIssueData
+		{ get { return _seriesIssueBase; } }
+		public List<SARIssueTable> SARIssueData
+		{ get { return _sarIssueBase; } }
+		public List<GrantIssueTable> GrantIssueData
+		{ get { return _grantIssueBase; } }
+		public List<SeriesIssueScheduleTable> SeriesIssueScheduleData
+		{ get { return _seriesIssueScheduleBase; } }
+
+		public List<ClientTable> ClientData { get; private set; }
+		public List<ClientAffiliateTable> ClientAffiliateData { get; private set; }
+		public List<ClientAffiliateControllingPartyTable> ClientAffiliateControllingPartyData { get; private set; }
+		public List<ClientAffiliateGroupTable> ClientAffiliateGroupData { get; private set; }
+		public List<ClientAuthorizedSharesOverTimeTable> ClientAuthorizedSharesOverTimeData { get; private set; }
+		public ClientConfigurationTable ClientConfigurationData { get; private set; }
+		public List<ClientOutcomeScenarioTable> ClientOutcomeScenarioData { get; private set; }
+		public List<ClientOutcomeScenarioOverrideTable> ClientOutcomeScenarioOverrideData { get; private set; }
+		public List<ClientOutcomeScenarioScheduleTable> ClientOutcomeScenarioScheduleData { get; private set; }
+		public List<ClientOutcomeScenarioSeriesTable> ClientOutcomeScenarioSeriesData { get; private set; }
+		public List<ClientScenarioAdjustmentsTable> ClientScenarioAdjustmentsData { get; private set; }
+		public List<DebtTable> DebtData { get; private set; }
+		public List<EmployeeTable> EmployeeData { get; private set; }
+		public List<ExerciseTransferLedgerTable> ExerciseTransferLedgerData { get; private set; }
+		public List<OptionProposalGrantTable> OptionProposalGrantData { get; private set; }
+		public List<OptionPlanTable> OptionPlanData { get; private set; }
+		public List<OptionPlanTable> ProposedOptionPlanData { get; private set; }
+		public List<PreferredTable> ProposedPreferredData { get; private set; }
+		public List<SecuritySeriesTable> ProposedSecuritySeriesData { get; private set; }
+		public List<ProposedStockAppreciationRightTable> ProposedStockAppreciationRightData { get; private set; }
+		public List<WarrantTable> ProposedWarrantData { get; private set; }
+		public List<ScheduleTable> ScheduleData { get; private set; }
+		public List<ScheduleDefinitionTable> ScheduleDefinitionData { get; private set; }
+		public List<SecuritySeriesTable> SecuritySeriesData { get; private set; }
+		public List<SeriesIssueLedgerTable> SeriesIssueLedgerData { get; private set; }
+		public List<SeriesIssueTransactionTable> SeriesIssueTransactionData { get; private set; }
+		public List<StockAppreciationRightTable> StockAppreciationRightData { get; private set; }
+		public List<WarrantTable> WarrantData { get; private set; }
+		public List<ClientOutcomeScenarioSeniorityTable> vClientOutcomeScenarioSeniorityWithProposedData { get; private set; }
+		public List<ConvertibleTable> vConvertibleWithProposedData { get; private set; }
+		public List<DebtTable> vDebtWithProposedData { get; private set; }
+		public List<DividendTable> vDividendWithProposedData { get; private set; }
+		public List<OptionPlanTable> vOptionPlanWithProposedData { get; private set; }
+		public List<PreferenceTable> vPreferenceWithProposedData { get; private set; }
+		public List<PreferredTable> vPreferredWithProposedData { get; private set; }
+		public List<RedemptionTable> vRedemptionWithProposedData { get; private set; }
+		public List<SecuritySeriesScheduleTable> vSecuritySeriesScheduleWithProposedData { get; private set; }
+		public List<SecuritySeriesTable> vSecuritySeriesWithProposedData { get; private set; }
+		public List<StockAppreciationRightTable> vStockAppreciationRightWithProposedData { get; private set; }
+		public List<WarrantTable> vWarrantWithProposedData { get; private set; }
+		public List<SAR_FairMarketValueTable> SAR_FairMarketValueData { get; private set; }
+		public List<ClientAttachmentsTable> ClientAttachmentsData { get; private set; }
+		public List<OptionGrantTypeTable> OptionGrantTypeData { get; private set; }
+		public List<SeriesIssueStatTable> SeriesIssueStatusData { get; private set; }
+		public List<SecurityIssueMacroTypeTable> SecurityIssueMacroTypeData { get; private set; }
+		public List<SecurityIssueTypeTable> SecurityIssueTypeData { get; private set; }
+		public List<FrequencyTable> FrequencyData { get; private set; }
+		public List<VestedUnitsIssueLevelTable> VestedUnitsIssueLevelData { get; set; }
+		public List<CarveOutTable> vCarveOutWithProposedData { get; private set; }
+		public List<EmploymentGroupTable> EmploymentGroupData { get; private set; }
+		public List<OptionPlanningAllocationTable> OptionPlanningAllocationData { get; private set; }
+		public List<ClientOutcomeScenarioCarveOutTable> ClientOutcomeScenarioCarveOutData { get; private set; }
+		public List<PreferredTable> PreferredData { get; private set; }
+		public List<CarveOutTable> CarveOutData { get; private set; }
+		public List<ClientUserTable> ClientUserData { get; private set; }
+		public List<MembershipUsersTable> MembershipUsersData { get; private set; }
+		public List<SecuritySeriesCertificateInformationTable> vSecuritySeriesCertificateInformationWithProposedData { get; private set; }
+		public List<CallProvisionTable> vCallProvisionWithProposedData { get; private set; }
+		public List<SecuritySeriesScheduleTable> SecuritySeriesScheduleData { get; private set; }
+		public List<CarveOutAllocationTable> vCarveOutAllocationWithProposedData { get; private set; }
+		public List<CarveoutRangesTable> vCarveoutRangesWithProposedData { get; private set; }
+		public List<ConvertibleTable> ConvertibleData { get; private set; }
+		public List<SeriesIssueNotesTable> SeriesIssueNotesData { get; private set; }
+		public ICapControlsRepository capControlsRepository { get; set; }
+
+		public int ClientId { get; private set; }
+		public int CapTableVersionId { get; set; }
+		public TimeSpan LoadTime { get; private set; }
+		private ProcedureDependency _mapping;
+		private Dictionary<TableNames, bool> _pulledData;
+
+		public AllClientData(ICapControlsRepository capControlsRep)
+        {
+			capControlsRepository = capControlsRep;
+		}
+
+		public AllClientData(int clientId,ICapControlsRepository capControlsRep)
+		{
+			const string ProcedureDependencyMap = "ProcedureDependencyMap";
+			//ICapControlsRepository capControlsRepository = null;
+			capControlsRepository = capControlsRep;
+			//	Cache Mapping so XML doesn't need to be parsed and validated each time
+			_mapping = (ProcedureDependency)MemoryCache.Default[ProcedureDependencyMap];
+			if (_mapping == null)
+			{
+				_mapping = new ProcedureDependency();
+				MemoryCache.Default[ProcedureDependencyMap] = _mapping;
+			}
+			ClientId = clientId;
+			CapTableVersionId = 0;
+			_pulledData = new Dictionary<TableNames, bool>();
+			_seriesIssueInclusionDatesBase = new List<SeriesIssueInclusionDatesTable>();
+			VestedUnitsIssueLevelData = new List<VestedUnitsIssueLevelTable>();
+			ResetLoadTime();
+		}
+
+		public AllClientData(int clientId, int capTableVersionId)
+		{
+			const string ProcedureDependencyMap = "ProcedureDependencyMap";
+			//	Cache Mapping so XML doesn't need to be parsed and validated each time
+			_mapping = (ProcedureDependency)MemoryCache.Default[ProcedureDependencyMap];
+			if (_mapping == null)
+			{
+				_mapping = new ProcedureDependency();
+				MemoryCache.Default[ProcedureDependencyMap] = _mapping;
+			}
+			ClientId = clientId;
+			CapTableVersionId = capTableVersionId;
+			_pulledData = new Dictionary<TableNames, bool>();
+			_seriesIssueInclusionDatesBase = new List<SeriesIssueInclusionDatesTable>();
+			VestedUnitsIssueLevelData = new List<VestedUnitsIssueLevelTable>();
+			ResetLoadTime();
+		}
+		public void PullAllData()
+		{
+			PullData(ProcedureNames.AllData);
+		}
+		public void PullData(params ProcedureNames[] procedures)
+		{
+			PullData(procedures.ToList(), null);
+		}
+		public void PullData(params TableNames[] tables)
+		{
+			PullData(null, tables.ToList());
+		}
+		public void PullData(ProcedureNames[] procedures, TableNames[] tables)
+		{
+			PullData(procedures.ToList(), tables.ToList());
+		}
+		public void PullData(Type classType)
+		{
+			PullData(null, _mapping.GetTablesNeeded(classType));
+		}
+		private void PullData(List<ProcedureNames> procedures, List<TableNames> tables)
+		{
+			var start = DateTime.Now;
+			try
+			{
+				List<string> tableList = new List<string>();
+				string tableParameter = null;
+				Dictionary<TableNames, int> tableDict = null;
+
+				//	If procedures were passed and any of them are "AllData" get all tables
+				bool allTables = procedures != null && procedures.Any(procedure => procedure == ProcedureNames.AllData);
+				if (!allTables && procedures != null)
+				{
+					procedures.ForEach(procedure =>
+						tableList.AddRange(_mapping.GetTablesNeeded(procedure)
+							.Where(pt => { var pte = _mapping.TableNameToValue(pt); return !_pulledData.ContainsKey(pte) || !_pulledData[pte]; }))
+					);
+				}
+
+				//	Check table list
+				if (tables != null)
+					tableList.AddRange(tables.Where(pt => !_pulledData.ContainsKey(pt) || !_pulledData[pt]).Select(pt => pt.ToString()));
+
+				//	Get unique list and create table parameter
+				if (!allTables)
+				{
+					//	Get unique list
+					tableList = tableList.Distinct().ToList();
+
+					//	If All data is already pulled, exit
+					if (tableList.Count == 0)
+						return;
+
+					tableDict = tableList.ToDictionary(k => _mapping.TableNameToValue(k), v => 0);
+					tableParameter = string.Join(",", tableList);
+				}
+
+				//	Get the data
+				DataSet data = capControlsRepository.ReturnDataset("spGetClientData", new Dictionary<string, object>()
+				{
+					{ "@nClientID", ClientId },
+					{ "@sTableList", tableParameter },
+					{ "@capTableVersionId",  CapTableVersionId }
+				});
+
+				//	Get each table
+				if (System.Diagnostics.Debugger.IsAttached)
+				{
+					var message = new string[] { "", "" };
+					if (procedures != null)
+						message[0] = string.Join(",", procedures);
+					if (tables != null)
+						message[1] = string.Join(",", tables);
+					System.Diagnostics.Debug.Print("Pulling data for: " + string.Join(",", message));
+				}
+				GetTablesFromDataSet(tableDict, allTables, data);
+			}
+			finally
+			{
+				LoadTime += DateTime.Now - start;
+			}
+		}
+
+		private void GetTablesFromDataSet(Dictionary<TableNames, int> tableDict, bool allTables, DataSet data)
+		{
+			TableNames name;
+			int i = 0;
+
+			name = TableNames.CarveOut;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				CarveOutData = CarveOutTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.CertificateIssue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_certificateIssueBase = CertificateIssueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Client;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientData = ClientTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientAffiliate;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientAffiliateData = ClientAffiliateTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientConfiguration;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientConfigurationData = ClientConfigurationTable.FromDataTable(data.Tables[i++]).First();
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientOutcomeScenario;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientOutcomeScenarioData = ClientOutcomeScenarioTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientOutcomeScenarioOverride;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientOutcomeScenarioOverrideData = ClientOutcomeScenarioOverrideTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientOutcomeScenarioSchedule;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientOutcomeScenarioScheduleData = ClientOutcomeScenarioScheduleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientOutcomeScenarioSeries;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientOutcomeScenarioSeriesData = ClientOutcomeScenarioSeriesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientScenarioAdjustments;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientScenarioAdjustmentsData = ClientScenarioAdjustmentsTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientUser;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientUserData = ClientUserTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Debt;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				DebtData = DebtTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.DebtIssue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_debtIssueBase = DebtIssueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Employee;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				EmployeeData = EmployeeTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ExerciseTransferLedger;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ExerciseTransferLedgerData = ExerciseTransferLedgerTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.GrantIssue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_grantIssueBase = GrantIssueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.OptionProposalGrant;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				OptionProposalGrantData = OptionProposalGrantTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.OptionPlan;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				OptionPlanData = OptionPlanTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Preferred;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				PreferredData = PreferredTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ProposedOptionPlan;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ProposedOptionPlanData = OptionPlanTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ProposedPreferred;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ProposedPreferredData = PreferredTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ProposedSecuritySeries;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ProposedSecuritySeriesData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ProposedStockAppreciationRight;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ProposedStockAppreciationRightData = ProposedStockAppreciationRightTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ProposedWarrant;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ProposedWarrantData = WarrantTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SARIssue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_sarIssueBase = SARIssueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Schedule;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ScheduleData = ScheduleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ScheduleDefinition;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ScheduleDefinitionData = ScheduleDefinitionTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SecuritySeries;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SecuritySeriesData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SecuritySeriesSchedule;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SecuritySeriesScheduleData = SecuritySeriesScheduleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_seriesIssueBase = SeriesIssueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssueLedger;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SeriesIssueLedgerData = SeriesIssueLedgerTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssueSchedule;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				_seriesIssueScheduleBase = SeriesIssueScheduleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssueTransaction;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SeriesIssueTransactionData = SeriesIssueTransactionTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.StockAppreciationRight;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				StockAppreciationRightData = StockAppreciationRightTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vCallProvisionWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vCallProvisionWithProposedData = CallProvisionTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vCarveOutAllocationWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vCarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vCarveoutRangesWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vCarveoutRangesWithProposedData = CarveoutRangesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vCarveOutWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vCarveOutWithProposedData = CarveOutTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vClientOutcomeScenarioSeniorityWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vClientOutcomeScenarioSeniorityWithProposedData = ClientOutcomeScenarioSeniorityTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vConvertibleWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vConvertibleWithProposedData = ConvertibleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vDebtWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vDebtWithProposedData = DebtTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vDividendWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vDividendWithProposedData = DividendTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vOptionPlanWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vOptionPlanWithProposedData = OptionPlanTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vPreferenceWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vPreferenceWithProposedData = PreferenceTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vPreferredWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vPreferredWithProposedData = PreferredTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vRedemptionWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vRedemptionWithProposedData = RedemptionTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vSecuritySeriesCertificateInformationWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vSecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vSecuritySeriesScheduleWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vSecuritySeriesScheduleWithProposedData = SecuritySeriesScheduleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vSecuritySeriesWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vSecuritySeriesWithProposedData = SecuritySeriesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vStockAppreciationRightWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vStockAppreciationRightWithProposedData = StockAppreciationRightTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.vWarrantWithProposed;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				vWarrantWithProposedData = WarrantTable.FromDataTable(data.Tables[i++]);
+				//	ALWAYS set warrant Changed to vWarrantWithProposed
+				_warrantChanged = vWarrantWithProposedData.Select(baseData => baseData.Clone()).ToList();
+				_pulledData[name] = true;
+			}
+			name = TableNames.Warrant;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				WarrantData = WarrantTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SAR_FairMarketValue;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SAR_FairMarketValueData = SAR_FairMarketValueTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientAttachments;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientAttachmentsData = ClientAttachmentsTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientAffiliateControllingParty;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientAffiliateControllingPartyData = ClientAffiliateControllingPartyTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientAffiliateGroup;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientAffiliateGroupData = ClientAffiliateGroupTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientAuthorizedSharesOverTime;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientAuthorizedSharesOverTimeData = ClientAuthorizedSharesOverTimeTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.OptionGrantType;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				OptionGrantTypeData = OptionGrantTypeTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssueStatus;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SeriesIssueStatusData = SeriesIssueStatTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SecurityIssueType;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SecurityIssueTypeData = SecurityIssueTypeTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Frequency;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				FrequencyData = FrequencyTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SecurityIssueMacroType;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SecurityIssueMacroTypeData = SecurityIssueMacroTypeTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.MembershipUsers;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				MembershipUsersData = MembershipUsersTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.EmploymentGroup;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				EmploymentGroupData = EmploymentGroupTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.OptionPlanningAllocation;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				OptionPlanningAllocationData = OptionPlanningAllocationTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.ClientOutcomeScenarioCarveOut;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ClientOutcomeScenarioCarveOutData = ClientOutcomeScenarioCarveOutTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.Convertible;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				ConvertibleData = ConvertibleTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+			name = TableNames.SeriesIssueNotes;
+			if (allTables || tableDict.ContainsKey(name))
+			{
+				SeriesIssueNotesData = SeriesIssueNotesTable.FromDataTable(data.Tables[i++]);
+				_pulledData[name] = true;
+			}
+		}
+
+		//	This procedure (method) is not in CalcProcedures because it manipulates internal data to this class
+		public List<AnalyticsCalculation.NewIssues> spSetupIssueTables(int? scenarioId, StepTimer timer)
+		{
+
+			//	Don't process the same scenario twice
+			if (ScenarioId == scenarioId)
+				return new List<AnalyticsCalculation.NewIssues>();
+
+			//	Use null internally if -99 was passed
+			if (scenarioId == -99)
+				scenarioId = null;
+
+			//	Save the scenario processed
+			ScenarioId = scenarioId;
+			//	If this is the same scenario we last processed, there's nothing to do
+			if (scenarioId != null && scenarioId == _scenarioIdLast)
+				return new List<AnalyticsCalculation.NewIssues>();
+
+			//	If there's no scenario, exit
+			if (scenarioId == null)
+				return new List<AnalyticsCalculation.NewIssues>();
+
+			//	If we got here, we have a non-null (or non -99) scenario different from the last one we processed,
+			//	so reset the last Id (this is so if we switch from 12 to null back to 12 we don't have to recopy
+			_scenarioIdLast = scenarioId;
+
+			//	Create changed from base data
+			_warrantChanged = vWarrantWithProposedData.Select(baseData => baseData.Clone()).ToList();
+			_certificateIssueChanged = _certificateIssueBase.Select(baseData => baseData.Clone()).ToList();
+			_debtChanged = vDebtWithProposedData.Select(baseData => baseData.Clone()).ToList();
+			_debtIssueChanged = _debtIssueBase.Select(baseData => baseData.Clone()).ToList();
+			_grantIssueChanged = _grantIssueBase.Select(baseData => baseData.Clone()).ToList();
+			_sarIssueChanged = _sarIssueBase.Select(baseData => baseData.Clone()).ToList();
+			_seriesIssueChanged = _seriesIssueBase.Select(baseData => baseData.Clone()).ToList();
+			_seriesIssueScheduleChanged = _seriesIssueScheduleBase.Select(baseData => baseData.Clone()).ToList();
+			_seriesIssueInclusionDatesChanged = _seriesIssueInclusionDatesBase.Select(baseData => baseData.Clone()).ToList();
+			if (timer != null) timer.AddStep("Save Base Data");
+
+			var csoData = ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId)
+				.Select(cso => new { cso.OrgSecuritySeriesID, cso.OvrSecuritySeriesID })
+				.ToList();
+
+			//	Update security series id for any overrides
+			_seriesIssueChanged.Join(
+				csoData,
+				si => si.SecuritySeriesID,
+				cso => cso.OrgSecuritySeriesID,
+				(si, cso) => new { si, cso.OvrSecuritySeriesID })
+				.ToList()
+				.ForEach(j => j.si.SecuritySeriesID = j.OvrSecuritySeriesID);
+
+			//	Update Debt converts series in case the convert series is overridden
+			_debtChanged.Join(
+				csoData,
+				d => d.ConvertSeriesID,
+				cso => cso.OrgSecuritySeriesID,
+				(d, cso) => new { d, cso.OvrSecuritySeriesID })
+				.ToList()
+				.ForEach(j => j.d.ConvertSeriesID = j.OvrSecuritySeriesID);
+			if (timer != null) timer.AddStep("Handle Overrides");
+
+			//	Get Overrides with aggregates
+			var ids = _seriesIssueChanged.Join(
+				ProposedSecuritySeriesData.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue) && ss.Override),
+				si => si.SecuritySeriesID,
+				ss => ss.SecuritySeriesID,
+				(si, ss) => si.IssueID)
+				.Distinct()
+				.ToDictionary(k => k);
+
+			//	Remove original certificate issues for overrides with aggregates
+			_certificateIssueChanged = _certificateIssueChanged.Where(ci => !ids.ContainsKey(ci.IssueID)).ToList();
+
+			//	Remove original grant issues for overrides with aggregates
+			_grantIssueChanged = _grantIssueChanged.Where(gi => !ids.ContainsKey(gi.IssueID)).ToList();
+
+			//	Remove original SAR issues for overrides with aggregates
+			_sarIssueChanged = _sarIssueChanged.Where(si => !ids.ContainsKey(si.IssueID)).ToList();
+
+			//	Remove original debt issues for overrides with aggregates
+			ids = _seriesIssueChanged.Join(
+				ProposedSecuritySeriesData.Where(ss => ((ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue) && (SecurityIssueTypes)ss.SecurityIssueTypeID == SecurityIssueTypes.ConDebt) && ss.Override),
+				si => si.SecuritySeriesID,
+				ss => ss.SecuritySeriesID,
+				(si, ss) => si.IssueID)
+				.Distinct()
+				.ToDictionary(k => k);
+			_debtIssueChanged = _debtIssueChanged.Where(di => !ids.ContainsKey(di.IssueID)).ToList();
+
+			//	Remove original series issues for overrides with aggregates
+			ids = ProposedSecuritySeriesData
+				.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue || ss.PoDebtIssued.HasValue) && ss.Override)
+				.Select(ss => ss.SecuritySeriesID)
+				.Distinct()
+				.ToDictionary(k => k);
+			_seriesIssueChanged = _seriesIssueChanged.Where(si => !ids.ContainsKey(si.SecuritySeriesID)).ToList();
+			if (timer != null) timer.AddStep("Handle Removals");
+
+			DateTime minDate = new DateTime(1900, 1, 1);
+
+			#region getOriginalIssueDate
+			Func<bool, byte, DateTime?, DateTime?, DateTime?> getOriginalIssueDate = (original, securityIssueTypeID, closedDate, poExerciseStartDate) =>
+			{
+				DateTime? val = null;
+				switch ((SecurityIssueTypes)securityIssueTypeID)
+				{
+					case SecurityIssueTypes.PreferredStock: //	2
+					case SecurityIssueTypes.PreferredUnits: //	5
+						val = closedDate;
+						break;
+					case SecurityIssueTypes.Common: //	1
+					case SecurityIssueTypes.RestrictedStock: //	3
+					case SecurityIssueTypes.CommonUnits: //	4
+					case SecurityIssueTypes.RestrictedUnits: //	6
+					case SecurityIssueTypes.OptionPlan: //	7
+					case SecurityIssueTypes.Warrant: //	8
+					case SecurityIssueTypes.Debt: //	9
+					case SecurityIssueTypes.ConDebt: //	11
+					case SecurityIssueTypes.StockAppreciationRight: //	12
+						val = original ? (poExerciseStartDate ?? minDate) : poExerciseStartDate;
+						break;
+				}
+				return val;
+			};
+			#endregion
+			#region getGiExercisePrice
+			Func<byte, decimal?, decimal?, decimal?> getGrantIssueExercisePrice = (securityIssueTypeID, exercisePrice, poExercisePrice) =>
+			{
+				decimal? val = null;
+				switch ((SecurityIssueTypes)securityIssueTypeID)
+				{
+					case SecurityIssueTypes.Warrant: //	8
+						val = exercisePrice;
+						break;
+					case SecurityIssueTypes.OptionPlan: //	7
+						val = poExercisePrice;
+						break;
+				}
+				return val;
+			};
+			#endregion
+
+			var maxIssueId = _seriesIssueChanged.Count == 0 ? 0 : _seriesIssueChanged.Max(si => si.IssueID);
+			maxIssueId = 2000000000 - 1;    // TODO: Remove the 2,000,000,000 once testing is complete
+
+			var newIssues = csoData
+				.Join(
+					ProposedSecuritySeriesData
+						.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue || ss.PoDebtIssued.HasValue) && ss.Override),
+					cso => cso.OvrSecuritySeriesID,
+					ss => ss.SecuritySeriesID,
+					(cso, ss) => new { cso, ss })
+				.Join(
+					SecurityIssueTypeData,
+					j1 => j1.ss.SecurityIssueTypeID,
+					sit => sit.SecurityIssueTypeID,
+					(j1, sit) => new { j1.cso, j1.ss, sit })
+				.LeftJoin(
+					ProposedPreferredData,
+					j2 => j2.ss.SecuritySeriesID,
+					p => p.SecuritySeriesID,
+					(j2, p) => new { j2.cso, j2.ss, j2.sit, p })
+				.LeftJoin(
+					ProposedOptionPlanData,
+					j3 => j3.ss.SecuritySeriesID,
+					op => op.SecuritySeriesID,
+					(j3, op) => new { j3.cso, j3.ss, j3.sit, j3.p, op })
+				.LeftJoin(
+					ProposedWarrantData,
+					j4 => j4.ss.SecuritySeriesID,
+					w => w.SecuritySeriesID,
+					(j4, w) => new { j4.cso, j4.ss, j4.sit, j4.p, j4.op, w })
+				.LeftJoin(
+					_debtChanged,
+					j5 => j5.ss.SecuritySeriesID,
+					d => d.SecuritySeriesID,
+					(j5, d) => new { j5.cso, j5.ss, j5.sit, j5.p, j5.op, j5.w, d })
+				.LeftJoin(
+					ProposedStockAppreciationRightData,
+					j6 => j6.ss.SecuritySeriesID,
+					sar => sar.SecuritySeriesID,
+					(j6, sar) => new { j6.ss, j6.sit, j6.p, j6.op, j6.w, j6.d, sar })
+
+				//	Union All
+				.Concat(ClientOutcomeScenarioSeriesData.Where(cso => cso.ScenarioID == scenarioId)
+				.Join(
+					ProposedSecuritySeriesData
+						.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue || ss.PoDebtIssued.HasValue) &&
+							ss.Proposed && !ss.Existing && !ss.Override),
+					cso => cso.SecuritySeriesID,
+					ss => ss.SecuritySeriesID,
+					(cso, ss) => new { cso, ss })
+				.Join(
+					SecurityIssueTypeData,
+					j1 => j1.ss.SecurityIssueTypeID,
+					sit => sit.SecurityIssueTypeID,
+					(j1, sit) => new { j1.cso, j1.ss, sit })
+				.LeftJoin(
+					ProposedPreferredData,
+					j2 => j2.ss.SecuritySeriesID,
+					p => p.SecuritySeriesID,
+					(j2, p) => new { j2.cso, j2.ss, j2.sit, p })
+				.LeftJoin(
+					ProposedOptionPlanData,
+					j3 => j3.ss.SecuritySeriesID,
+					op => op.SecuritySeriesID,
+					(j3, op) => new { j3.cso, j3.ss, j3.sit, j3.p, op })
+				.LeftJoin(
+					ProposedWarrantData,
+					j4 => j4.ss.SecuritySeriesID,
+					w => w.SecuritySeriesID,
+					(j4, w) => new { j4.cso, j4.ss, j4.sit, j4.p, j4.op, w })
+				.LeftJoin(
+					_debtChanged,
+					j5 => j5.ss.SecuritySeriesID,
+					d => d.SecuritySeriesID,
+					(j5, d) => new { j5.cso, j5.ss, j5.sit, j5.p, j5.op, j5.w, d })
+				.LeftJoin(
+					ProposedStockAppreciationRightData,
+					j6 => j6.ss.SecuritySeriesID,
+					sar => sar.SecuritySeriesID,
+					(j6, sar) => new { j6.ss, j6.sit, j6.p, j6.op, j6.w, j6.d, sar })
+				)
+				.Select(j =>
+				{
+					var closedDate = j.p != null ? (DateTime?)j.p.ClosedDate : null;
+					var exercisePrice = j.w != null ? (decimal?)j.w.ExercisePrice : null;
+					var securityIssueTypeID = (SecurityIssueTypes)j.ss.SecurityIssueTypeID;
+					return new AnalyticsCalculation.NewIssues()
+					{
+						SecuritySeriesID = j.ss.SecuritySeriesID,
+						AffiliateID = 0,
+						UnitsIssued = j.ss.PoUnitsIssued ?? 0,
+						ClientProvidedID = (string)null,
+						OriginalIssueDate = getOriginalIssueDate(true, j.ss.SecurityIssueTypeID, closedDate, j.ss.PoExerciseStartDate),
+						CancellationDate = (DateTime?)null,
+						SeriesIssueStatusID = 1,
+						VestStartDate = getOriginalIssueDate(false, j.ss.SecurityIssueTypeID, closedDate, j.ss.PoExerciseStartDate),
+						AttachmentGroupID = (int?)null,
+						TaxID = (string)null,
+						LegalName = "",
+						CostBasis = (decimal?)null,
+						IsRestricted = false,
+						CiOriginalIssueDate = (DateTime?)null,
+						GiExpirationDate = (DateTime?)null,
+						GiTerminationDate = (DateTime?)null,
+						GiExercisePrice = getGrantIssueExercisePrice(j.ss.SecurityIssueTypeID, exercisePrice, j.ss.PoExercisePrice),
+						SecurityIssueMacroTypeID = (SecurityMacTypes)j.sit.SecurityIssueMacroTypeID,
+						SecurityIssueTypeID = (SecurityIssueTypes)j.sit.SecurityIssueTypeID,
+						PoOWScheduleID = j.ss.PoOWScheduleID,
+						SariExpirationDate = (DateTime?)null,
+						SariExercisePrice = securityIssueTypeID == SecurityIssueTypes.StockAppreciationRight ? j.ss.PoExercisePrice : null,
+						SariType = securityIssueTypeID == SecurityIssueTypes.StockAppreciationRight ? (byte?)j.sar.ExerciseType : null,
+						DiDebtIssued = j.ss.PoDebtIssued,
+						IssueID = ++maxIssueId,
+						IssueGUID = Guid.NewGuid()
+					};
+				})
+				.ToList();
+			if (timer != null) timer.AddStep("Get NewIssue Data");
+
+			_seriesIssueChanged.AddRange(newIssues.Select(ni => new SeriesIssueTable()
+			{
+				IssueID = ni.IssueID,
+				SecuritySeriesID = ni.SecuritySeriesID,
+				AffiliateID = ni.AffiliateID,
+				UnitsIssued = ni.UnitsIssued,
+				ClientProvidedID = ni.ClientProvidedID,
+				OriginalIssueDate = ni.OriginalIssueDate,
+				CancellationDate = ni.CancellationDate,
+				SeriesIssueStatusID = ni.SeriesIssueStatusID,
+				VestStartDate = ni.VestStartDate,
+				IssueGUID = ni.IssueGUID
+			}));
+
+			_certificateIssueChanged.AddRange(newIssues.Where(ni => ni.SecurityIssueMacroTypeID == SecurityMacTypes.Equity)
+				.Select(ni => new CertificateIssueTable()
+				{
+					IssueID = ni.IssueID,
+					TaxID = ni.TaxID,
+					LegalName = ni.LegalName,
+					CostBasis = ni.CostBasis,
+					IsRestricted = ni.IsRestricted,
+					OriginalIssueDate = ni.OriginalIssueDate
+				}));
+
+			_grantIssueChanged.AddRange(newIssues.Where(ni => ni.SecurityIssueMacroTypeID == SecurityMacTypes.Option || ni.SecurityIssueMacroTypeID == SecurityMacTypes.Warrant)
+				.Select(ni => new GrantIssueTable()
+				{
+					IssueID = ni.IssueID,
+					ExpirationDate = ni.GiExpirationDate,
+					TerminationDate = ni.GiTerminationDate,
+					ExercisePrice = ni.GiExercisePrice
+				}));
+
+			_debtIssueChanged.AddRange(newIssues.Where(ni => ni.SecurityIssueMacroTypeID == SecurityMacTypes.Debt || ni.SecurityIssueMacroTypeID == SecurityMacTypes.ConDebt)
+				.Select(ni => new DebtIssueTable()
+				{
+					IssueID = ni.IssueID,
+					DebtIssued = ni.DiDebtIssued
+				}));
+
+			_sarIssueChanged.AddRange(newIssues.Where(ni => ni.SecurityIssueMacroTypeID == SecurityMacTypes.StockAppreciationRight)
+				.Select(ni => new SARIssueTable()
+				{
+					IssueID = ni.IssueID,
+					ExpirationDate = ni.SariExpirationDate,
+					ExercisePrice = ni.SariExercisePrice,
+					ExercisedType = (byte?)ni.SariType
+				}));
+
+			//	Update #Warrant ConvertsIntoSeriesID's with Overrides
+			_warrantChanged.Join(
+				csoData,
+				w => w.ConvertsIntoSeriesID,
+				cso => cso.OrgSecuritySeriesID,
+				(w, cso) => new { w, cso.OvrSecuritySeriesID })
+			.ToList()
+			.ForEach(j => j.w.ConvertsIntoSeriesID = j.OvrSecuritySeriesID);
+
+			_seriesIssueScheduleChanged.AddRange(newIssues
+				.Where(ni =>
+					(
+						ni.SecurityIssueMacroTypeID.In(SecurityMacTypes.Option, SecurityMacTypes.Warrant, SecurityMacTypes.StockAppreciationRight) ||
+						ni.SecurityIssueTypeID.In(SecurityIssueTypes.Common, SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.CommonUnits, SecurityIssueTypes.RestrictedUnits)
+					) && ni.PoOWScheduleID.HasValue)
+				.Select(ni => new SeriesIssueScheduleTable()
+				{
+					IssueID = ni.IssueID,
+					ScheduleID = ni.PoOWScheduleID.Value
+				}));
+
+			if (timer != null) timer.AddStep("Inserts");
+
+			var csosData = ClientOutcomeScenarioScheduleData.Where(cso => cso.ScenarioID == scenarioId).ToList();
+
+			//	Get SeriesIssueSchedule.IssueID's that are marked ignore
+			ids = _seriesIssueScheduleChanged.Join(
+				_seriesIssueChanged,
+				sis => sis.IssueID,
+				si => si.IssueID,
+				(sis, si) => new { si.SecuritySeriesID, sis.IssueID })
+				.Join(
+					csosData.Where(cso => cso.Ignore),
+					j => j.SecuritySeriesID,
+					cso => cso.OvrSecuritySeriesID,
+					(j, cso) => j.IssueID)
+				.Distinct()
+				.ToDictionary(k => k);
+
+			//	Keep only those NOT marked ignore
+			_seriesIssueScheduleChanged = _seriesIssueScheduleChanged.Where(sis => !ids.ContainsKey(sis.IssueID)).ToList();
+
+			//	Materialize SeriesIssueSchedule joined to SeriesIssue for re-use
+			var sissi = _seriesIssueScheduleChanged.Join(
+				_seriesIssueChanged,
+				sis => sis.IssueID,
+				si => si.IssueID,
+				(sis, si) => new { sis, si }).ToList();
+
+			//	Get "new issue" Id's NOT to update
+			ids = sissi
+				.Join(newIssues.Where(ni =>
+					(ni.SecurityIssueMacroTypeID.In(SecurityMacTypes.Option, SecurityMacTypes.Warrant, SecurityMacTypes.StockAppreciationRight) ||
+					ni.SecurityIssueTypeID.In(SecurityIssueTypes.Common, SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.CommonUnits, SecurityIssueTypes.RestrictedUnits)) &&
+					ni.PoOWScheduleID.HasValue),
+					j1 => j1.sis.IssueID,
+					ni => ni.IssueID,
+					(j1, ni) => ni.PoOWScheduleID.Value)
+				.Distinct()
+				.ToDictionary(k => k);
+
+			//	Update the ScheduleID to the Override value
+			sissi.Where(j1 => !ids.ContainsKey(j1.sis.ScheduleID))
+				.Join(
+					csosData,
+					j1 => new { j1.si.SecuritySeriesID, j1.sis.ScheduleID },
+					cso => new { SecuritySeriesID = cso.OvrSecuritySeriesID, ScheduleID = cso.OrgScheduleID },
+					(j1, cso) => new { j1.sis, cso.OvrScheduleID })
+				.ToList().ForEach(j2 => j2.sis.ScheduleID = j2.OvrScheduleID);
+			if (timer != null) timer.AddStep("Update SeriesIssueSchedule Id's");
+
+			//	Get Issue Id's NOT to insert
+			ids = newIssues.Join(
+				_seriesIssueInclusionDatesChanged,
+				ni => ni.IssueID,
+				siid => siid.IssueID,
+				(ni, siid) => ni.IssueID)
+				.Distinct()
+				.ToDictionary(k => k);
+
+			//	Insert inclusion dates
+			var maxDate = new DateTime(9999, 12, 31);
+			_seriesIssueInclusionDatesChanged
+				.AddRange(newIssues.Where(siid => !ids.ContainsKey(siid.IssueID))
+				.Select(ni => new SeriesIssueInclusionDatesTable()
+				{
+					IssueID = ni.IssueID,
+					StartDate = ni.OriginalIssueDate,
+					EndDate = maxDate,
+					SeriesIssueStatusID = SeriesIssueStatus.Active,
+					UnitsExercised = 0
+				}));
+
+			if (timer != null) timer.AddStep("Insert Inclusion Dates");
+
+			//	Only returned for testing.  The "newIssues" content is only used locally
+			return newIssues;
+
+		}
+		public void ResetPulledData()
+		{
+			_pulledData.Clear();
+		}
+		public void ResetLoadTime()
+		{
+			LoadTime = TimeSpan.FromTicks(0);
+		}
+	}
+
+}

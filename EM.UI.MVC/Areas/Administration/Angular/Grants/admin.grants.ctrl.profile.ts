@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn); 
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$window", "uiAlertsService", "$uibModal"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$window", "uiAlertsService", "$uibModal", "$localStorage"];
+    function ctrlFn(grantService, grantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal, $localStorage) {
         var me = this;
         me.grantService = grantService;
 
@@ -36,6 +36,7 @@
         me.awardSuspensionTypes = ["None", "Termination", "Other"];
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
+        me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
 
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
