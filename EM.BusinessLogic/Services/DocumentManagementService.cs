@@ -1235,7 +1235,7 @@ namespace EM.BusinessLogic.Services
                     }
                     else
                     {
-                        envelopeEvent.PerformedBy = "System";
+                        envelopeEvent.PerformedBy = ConstantProvider.SystemUserName;
                     }
                 }
                 return _documentManagementRepository.AddNewEnvelopeEvent(envelopeEvent, userId, roleId);
@@ -2842,7 +2842,7 @@ namespace EM.BusinessLogic.Services
                                 EnvelopeEventStatus = EnvelopeEventStatus.Received,
                                 EnvelopeId = envelope.Id,
                                 EventType = eventType.Value,
-                                PerformedBy = "System",
+                                PerformedBy = ConstantProvider.SystemUserName,
                                 TimeStamp = envelopeInfo.StatusDateTime
                             },
                             null,
@@ -5558,7 +5558,7 @@ namespace EM.BusinessLogic.Services
                     NotificationQueueId = null,
                     PerformedBy = null,
                     TimeStamp = DateTimeOffset.Now
-                }, companyId, userId, roleId);
+                }, companyId, null, null);
 
                 _documentManagementRepository.UpdateEnvelopeRecipientStatus(recipient.Id, companyId, RecipientStatus.Released);
 
@@ -5587,15 +5587,13 @@ namespace EM.BusinessLogic.Services
                     _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
                 }
             }
-            QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify, userId, roleId);
+            QueueEnvelopeRecipientNotification(companyId, envelopeId, toNotify);
         }
 
         private void QueueEnvelopeRecipientNotification(
             decimal companyId,
             decimal envelopeId,
-            List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos,
-            decimal? userId = null,
-            decimal? roleId = null)
+            List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos)
         {
             if (notificationInfos.Any())
             {
@@ -5614,7 +5612,7 @@ namespace EM.BusinessLogic.Services
                             NotificationQueueId = queueid,
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
-                        }, companyId, userId, roleId);
+                        }, companyId, null, null);
                     }
                     else
                     {
@@ -5629,7 +5627,7 @@ namespace EM.BusinessLogic.Services
                             MessageType = EnvelopeMessageType.NotificationQueueError,
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
-                        }, companyId, userId, roleId);
+                        }, companyId, null, null);
                     }
                 }
             }
