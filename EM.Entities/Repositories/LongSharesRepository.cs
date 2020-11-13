@@ -1479,6 +1479,7 @@ namespace EM.Entities.Repositories
             // not lot sale transactions are eligible for a completion, return
             if (!updateLotRequests.Any())
             {
+                _logger.LogWarning("No lot sales are eligible for completion. CompId {companyId}, lotids {lotIds}", companyId, lotIds);
                 return false;
             }
 
@@ -1487,6 +1488,7 @@ namespace EM.Entities.Repositories
                 bool updateSuccessful = SendUpdateLotRequests(partnerAPIClient, updateLotRequests);
                 if(!updateSuccessful)
                 {
+                    _logger.LogWarning("Failed to send UpdateLot requests. See related PartnerApi errors. CompId {companyId}, lotids {lotIds}", companyId, lotIds);
                     return false;
                 }
 
@@ -1534,7 +1536,6 @@ namespace EM.Entities.Repositories
         {
             // De-activate lot if its depleted and is without pendind orders.
             var completedSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
-            // TODO make sure Active lot status is not used anywhere during sale completion!
             string activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
             string inActiveLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.InActive);
             var projector = GetTrxProjector();
@@ -1573,10 +1574,7 @@ namespace EM.Entities.Repositories
 
         private void HandleDDCalculationsForCompletedLSTransactions(IEnumerable<decimal> lotTransactionIds)
         {
-            string activeLotStatus = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
-            // TODO completed status if final and is not very friendly for retries!
-            // TODO if status check will be on anything other than Completed, update historic sale record creation!!
-            string completedSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            string completedTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             decimal opDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod));
             decimal ppDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod));
             decimal enDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.EnrollmentDate));
@@ -1641,12 +1639,10 @@ namespace EM.Entities.Repositories
                     e.BS__EMS_OPTION_GRANT.MARKETPRICEATAWARD
                 });
 
-            var saleLots = context.EMS_LONG_SHARES_TRANSACTIONS
+            var transactions = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
                 .Include(l => l.EMS_LONG_SHARES_LOT)
-                .Where(t => lotTransactionIds.Contains(t.TRANSACTIONID) &&
-                    t.STATUS == completedSaleStatus &&
-                    t.EMS_LONG_SHARES_LOT.STATUS == activeLotStatus)
+                .Where(t => lotTransactionIds.Contains(t.TRANSACTIONID) && t.STATUS == completedTrxStatus)
                 .LeftJoin(
                     esppQry,
                     et => et.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
@@ -1670,7 +1666,7 @@ namespace EM.Entities.Repositories
                 )
                 .ToList();
 
-            foreach (var trx in saleLots)
+            foreach (var trx in transactions)
             {
                 var grantType = !string.IsNullOrEmpty(trx.GrantData?.OPTIONTYPECODE) ?
                     _awardEnumTranslator.TranslateAwardType(trx.GrantData?.OPTIONTYPECODE) :
@@ -4870,8 +4866,7 @@ namespace EM.Entities.Repositories
             if (sale == null ||
                 sale.Transaction == null ||
                 sale.Transaction.EMS_LONG_SHARES_LOT == null ||
-                sale.Transaction.STATUS != _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed) ||
-                sale.Transaction.TRANSACTIONTYPE != _lsEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale))
+                sale.Transaction.STATUS != _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed))
             {
                 // ls sale is not completed or invalid, do not create Q/DD
                 return;

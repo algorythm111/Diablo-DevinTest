@@ -93,7 +93,7 @@ namespace EM.Tests.RepositoryTests
             ((LongSharesRepository)LongSharesRepository).CreateLotForOptionExercise(153966, 4018161, 5642053);
         }
 
-        [Fact]
+        [Fact(Skip = "DevTest")]
         [Trait("TestCategory", "DevTest")]
         public void CompleteSoldLongShareSalesRefactor()
         {
