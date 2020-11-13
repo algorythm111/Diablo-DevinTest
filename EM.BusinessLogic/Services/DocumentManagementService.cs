@@ -5524,7 +5524,7 @@ namespace EM.BusinessLogic.Services
             bool portal;
             NotificationTypeCode typeCode;
             bool viewer;
-            foreach (var recipient in recipients)
+            foreach (EnvelopeRecipient recipient in recipients)
             {
                 if (recipient.EnvelopeId != envelopeId) throw new InvalidOperationException($"The document envelope ID ({recipient.EnvelopeId}) associated to the recipient ({recipient.Id}) does not match given envelope ID ({envelopeId}).");
                 this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
@@ -5558,11 +5558,11 @@ namespace EM.BusinessLogic.Services
                     }
                 }
 
-                if (packageType == PackageType.GrantAcceptance)
+                if (packageType == PackageType.GrantAcceptance && recipient.RecipientType == RecipientType.Dynamic)
                 {
                     _documentManagementRepository.UpdateGrantAward(companyId, recipient.EntityId.Value, recipient.RecipientLinkType.Value, userId);
                 }
-                if(packageType == PackageType.SeedCapitalAcceptance)
+                if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
                 {
                     _documentManagementRepository.UpdateSeedCapitalIssuance(companyId, recipient.EntityId.Value, userId);
                 }
