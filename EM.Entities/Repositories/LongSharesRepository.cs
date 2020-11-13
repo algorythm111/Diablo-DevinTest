@@ -1426,12 +1426,13 @@ namespace EM.Entities.Repositories
                             .OrderByDescending(e => e.EVENTSTATUS == errorEventStatus)  // ensure error events go first
                             .FirstOrDefault(),
                         FixOrderId = SaleTransaction.EMS_ORDER == null ? 0 : SaleTransaction.EMS_ORDER.FIXORDERID ?? 0
-                    });
+                    })
+                .ToArray();
 
             foreach (var lotSale in lotSales)
             {
                 EMS_LONG_SHARES_EVENT_LOG lsEventLog = lotSale.SaleEvent;
-                if (lsEventLog == null)
+                if (lsEventLog != null)
                 {
                     // skip processing sale transaction if update event log is in Error state
                     if (lsEventLog.EVENTSTATUS == errorEventStatus)
