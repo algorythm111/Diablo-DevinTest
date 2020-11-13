@@ -18,6 +18,9 @@
         // Functions
         loadDefaults: () => void;
         initializeData: (planId: number) => ng.IPromise<never> | boolean;
+        formatShareNumber: () => string;
+        getPlanList: () => ng.IPromise<any>;
+        deletePlan: (planId: number) => ISaveResult;
     }
 
     export interface StockIncentivePlanDTO {
