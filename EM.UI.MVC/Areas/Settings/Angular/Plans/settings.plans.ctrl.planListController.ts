@@ -7,8 +7,6 @@
         refreshAfterDelDirFn = null;
         // selected plans
         selectedPlans = [];
-        profile = this.profileState.storage;
-        roleId = this.profile.roleId;
 
         // data to be passed into the list page directive
         datasource = { data: [] };
@@ -49,10 +47,16 @@
         ];
 
         // action list to be passed into the list page directive
-        actionList = [
+        actionList: uicomponents.IActionDropdownItem[] = [
             {
-                displayName: 'New Plan',
+                displayName: 'NEW PLAN',
                 action: () => this.newPlan(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'NEW PROPOSED PLAN',
+                action: () => this.newProposedPlan(),
+                hide: () => !this.capTableAnalyticsEnabled,
                 safeForReadOnly: false
             },
             {
@@ -65,6 +69,18 @@
 
         get planService() {
             return this.planSvc;
+        }
+
+        get profile() {
+            return this.profileState.storage  as UserProfileLocalStorage;
+        }
+
+        get roleId() {
+            return this.profile.roleId;
+        }
+
+        get capTableAnalyticsEnabled() {
+            return this.profile.capTableAnalyticsEnabled;
         }
 
         static readonly $inject = ['planSvc', '$confirm', 'uiAlertsService', '$scope', '$q', 'profileState'];
@@ -83,6 +99,10 @@
         newPlan() {
             // redirect to the MVC controller
             window.location.href = '/em/Settings/Plan/Detail';
+        }
+
+        newProposedPlan() {
+            window.location.href = '/em/Settings/Plan/ProposedPlanDetail';
         }
 
         deletePlan() {

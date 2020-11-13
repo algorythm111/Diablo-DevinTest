@@ -25,6 +25,18 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
             return View("PlanDetail");
         }
 
+        [Route("ProposedPlanDetail")]
+        public ActionResult NewProposedPlan()
+        {
+            return View("ProposedPlanDetail");
+        }
+
+        [Route("ProposedPlanDetail/{planId:int}")]
+        public ActionResult ProposedPlanDetail(int planId)
+        {
+            return View("PlanDetail");
+        }
+
 
     }
 }
