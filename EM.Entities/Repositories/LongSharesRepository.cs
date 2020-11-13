@@ -31,6 +31,7 @@ using EM.Entities.LongShares;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
@@ -1522,8 +1523,7 @@ namespace EM.Entities.Repositories
                 return false;
             }
 
-            // TODO retry logic if DD and InActivation failed...
-            HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct());
+            BackgroundJob.Enqueue<ILongSharesRepository>(r => r.HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray()));
             return true;
         }
 
@@ -2015,7 +2015,7 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
-            // Create DD record and InActive'ate lot (if applicable) for a successful historic record
+            // Create DD record and Deactivate lot if applicable for a successful historic sale record
             if (saleStatus == completedSaleStatus)
             {
                 HandleCompletedLsSales(sales.Select(s => s.TRANSACTIONID));
