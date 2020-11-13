@@ -1306,24 +1306,24 @@ namespace EM.BusinessLogic.CapControls.Common
 			if ((IssueTypeID == SecurityIssueTypes.PreferredStock) ||
 				(IssueTypeID == SecurityIssueTypes.PreferredUnits))
 			{
-				var prefData = clientData.vPreferredWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var prefData = clientData.v_cc_preferred_with_proposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (prefData != null)
 				{
 					ClosedDate = prefData.ClosedDate;
 					ParValue = prefData.ParValue ?? 0;
 					PricePerUnit = prefData.PricePerUnit ?? 0;
-					UnitsIssued = prefData.UnitsOriginallyIssued;
-					AntidilutionTypeID = prefData.AntidilutionProtectionTypeID;
+					//UnitsIssued = prefData.UnitsOriginallyIssued;
+					//AntidilutionTypeID = prefData.AntidilutionProtectionTypeID;
 					IsAntiDilution = (AntidilutionTypeID != 0);
 					VotingRights = prefData.HasVotingRights;
-					DownRound = prefData.IsDownRound;
+					//DownRound = prefData.IsDownRound;
 
 					if (VotingRights)
 						VotingMultiple = prefData.VotingMultiple ?? 0;
 
 					Seniority = prefData.Seniority;
 					IsParticipating = prefData.IsParticipating;
-					TrackMoneyOverTime = prefData.TrackMoneyOverTime ?? false;
+					//TrackMoneyOverTime = prefData.TrackMoneyOverTime ?? false;
 					MoneyRaised = prefData.MoneyRaised;
 					PreMoneyValuation = prefData.PreMoneyValuation;
 					FixedCap = prefData.FixedCap;
@@ -1443,7 +1443,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			if (IssueTypeID == SecurityIssueTypes.CarveOut)
 			{
-				var dataCo = clientData.vCarveOutWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var dataCo = clientData.v_cc_carve_out_with_proposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (dataCo != null)
 				{
 					COType = (CarveoutType)dataCo.COType;
@@ -1474,7 +1474,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 				// Load ranges
 				CarveOutRanges = new List<CarveoutRange>();
-				clientData.vCarveoutRangesWithProposedData.Where(d => d.SecuritySeriesID == SecuritySeriesID).OrderBy(d => d.Ordinal)
+				clientData.v_cc_carve_out_ranges_with_proposedData.Where(d => d.SecuritySeriesID == SecuritySeriesID)/*.OrderBy(d => d.Ordinal)*/
 					.ToList().ForEach(cor => CarveOutRanges.Add(new CarveoutRange(cor.StartV, cor.EndV, cor.COValue)));
 			}
 			if (IssueTypeID == SecurityIssueTypes.StockAppreciationRight)

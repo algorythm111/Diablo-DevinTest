@@ -64,6 +64,11 @@
             enum: AttachmentType.GrantAcceptanceCode
         }
 
+        attachmentTypeLookup[AttachmentType.Securities] = {
+            description: "Securities",
+            enum: admin.documentManagement.recipients.AttachmentType.Securities
+        }
+
         // Not MVP will be added back later
         attachmentTypeLookup[AttachmentType.SecurityIssues] = {
             description: "Security Issues",

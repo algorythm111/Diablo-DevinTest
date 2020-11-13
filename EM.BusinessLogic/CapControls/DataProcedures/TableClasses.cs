@@ -147,7 +147,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class CarveoutRangesTable
 	{
 		public int SecuritySeriesID { get; set; }   // 0
-		public short Ordinal { get; set; }  // 1
+		//public short Ordinal { get; set; }  // 1
 		public decimal StartV { get; set; } // 2
 		public decimal COValue { get; set; }    // 3
 		public decimal? EndV { get; set; }  // 4
@@ -156,7 +156,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return new CarveoutRangesTable()
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				Ordinal = DataAccess.IfDbNull<short>(row["ordinal"]),
+				//Ordinal = DataAccess.IfDbNull<short>(row["ordinal"]),
 				StartV = DataAccess.IfDbNull<decimal>(row["StartV"]),
 				COValue = DataAccess.IfDbNull<decimal>(row["COValue"]),
 				EndV = DataAccess.IfDbNull<decimal?>(row["EndV"])
@@ -167,7 +167,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return new CarveoutRangesTable()
 			{
 				SecuritySeriesID = this.SecuritySeriesID,
-				Ordinal = this.Ordinal,
+				//Ordinal = this.Ordinal,
 				StartV = this.StartV,
 				COValue = this.COValue,
 				EndV = this.EndV
@@ -181,11 +181,11 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			var table = new DataTable();
 			table.Columns.Add("securitySeriesID", typeof(int));
-			table.Columns.Add("ordinal", typeof(short));
+			//table.Columns.Add("ordinal", typeof(short));
 			table.Columns.Add("StartV", typeof(decimal));
 			table.Columns.Add("COValue", typeof(decimal));
 			table.Columns.Add("EndV", typeof(decimal));
-			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.Ordinal, l.StartV, l.COValue, l.EndV));
+			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID/*, l.Ordinal*/, l.StartV, l.COValue, l.EndV));
 			return table;
 		}
 		public override string ToString()
@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			//	Build format string
 			string format = Utility.BuildFormatString(5, formatList);
 			return string.Format(format,
-				SecuritySeriesID, Ordinal, StartV, COValue, EndV);
+				SecuritySeriesID/*, Ordinal*/, StartV, COValue, EndV);
 		}
 	}
 	public class CertificateIssueTable
@@ -264,50 +264,50 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	{
 		public string Name { get; set; }
 		public string LegalName { get; set; }
-		public DateTime Since { get; set; }
-		public int ClientStatusID { get; set; }
-		public byte ClientTypeID { get; set; }
-		public string Jurisdiction { get; set; }
-		public string EIN { get; set; }
-		public DateTime? DateFormed { get; set; }
-		public byte? LegalTypeID { get; set; }
-		public decimal? TotalOptionsAuthorized { get; set; }
-		public string CompanyContact { get; set; }
-		public Guid ClientGuid { get; set; }
+		//public DateTime Since { get; set; }
+		//public int ClientStatusID { get; set; }
+		//public byte ClientTypeID { get; set; }
+		//public string Jurisdiction { get; set; }
+		//public string EIN { get; set; }
+		//public DateTime? DateFormed { get; set; }
+		public byte LegalTypeID { get; set; }
+		public decimal TotalOptionsAuthorized { get; set; }
+		//public string CompanyContact { get; set; }
+		//public Guid ClientGuid { get; set; }
 		public bool TrackAuthorizedOverTime { get; set; }
-		public byte? InstallRestrictionLevelId { get; set; }
-		public byte? InstallLevelId { get; set; }
-		public Guid? CreatedBy { get; set; }
-		public bool? CreatedByIsInternal { get; set; }
-		public int? InboundLogisticsTypeID { get; set; }
-		public DateTime? CapTableLastUpdate { get; set; }
-		public DateTime? InactiveDate { get; set; }
-		public DateTime? RebillOverrideDate { get; set; }
+		//public byte? InstallRestrictionLevelId { get; set; }
+		//public byte? InstallLevelId { get; set; }
+		//public Guid? CreatedBy { get; set; }
+		//public bool? CreatedByIsInternal { get; set; }
+		//public int? InboundLogisticsTypeID { get; set; }
+		//public DateTime? CapTableLastUpdate { get; set; }
+		//public DateTime? InactiveDate { get; set; }
+		//public DateTime? RebillOverrideDate { get; set; }
 		public static ClientTable FromDataRow(DataRow row)
 		{
 			return new ClientTable()
 			{
 				Name = DataAccess.IfDbNull<string>(row["name"]),
 				LegalName = DataAccess.IfDbNull<string>(row["legalName"]),
-				Since = DataAccess.IfDbNull<DateTime>(row["since"]),
-				ClientStatusID = DataAccess.IfDbNull<int>(row["ClientStatusID"]),
-				ClientTypeID = DataAccess.IfDbNull<byte>(row["clientTypeID"]),
-				Jurisdiction = DataAccess.IfDbNull<string>(row["jurisdiction"]),
-				EIN = DataAccess.IfDbNull<string>(row["EIN"]),
-				DateFormed = DataAccess.IfDbNull<DateTime?>(row["dateFormed"]),
-				LegalTypeID = DataAccess.IfDbNull<byte?>(row["legalTypeID"]),
-				TotalOptionsAuthorized = DataAccess.IfDbNull<decimal?>(row["totalOptionsAuthorized"]),
-				CompanyContact = DataAccess.IfDbNull<string>(row["companyContact"]),
-				ClientGuid = DataAccess.IfDbNull<Guid>(row["clientGuid"]),
+				//Since = DataAccess.IfDbNull<DateTime>(row["since"]),
+				//ClientStatusID = DataAccess.IfDbNull<int>(row["ClientStatusID"]),
+				//ClientTypeID = DataAccess.IfDbNull<byte>(row["clientTypeID"]),
+				//Jurisdiction = DataAccess.IfDbNull<string>(row["jurisdiction"]),
+				//EIN = DataAccess.IfDbNull<string>(row["EIN"]),
+				//DateFormed = DataAccess.IfDbNull<DateTime?>(row["dateFormed"]),
+				LegalTypeID = DataAccess.IfDbNull<byte>(row["legalTypeID"]),
+				TotalOptionsAuthorized = DataAccess.IfDbNull<decimal>(row["totalOptionsAuthorized"]),
+				//CompanyContact = DataAccess.IfDbNull<string>(row["companyContact"]),
+				//ClientGuid = DataAccess.IfDbNull<Guid>(row["clientGuid"]),
 				TrackAuthorizedOverTime = DataAccess.IfDbNull<bool>(row["trackAuthorizedOverTime"]),
-				InstallRestrictionLevelId = DataAccess.IfDbNull<byte?>(row["installRestrictionLevelId"]),
-				InstallLevelId = DataAccess.IfDbNull<byte?>(row["installLevelId"]),
-				CreatedBy = DataAccess.IfDbNull<Guid?>(row["createdBy"]),
-				CreatedByIsInternal = DataAccess.IfDbNull<bool?>(row["createdByIsInternal"]),
-				InboundLogisticsTypeID = DataAccess.IfDbNull<int?>(row["inboundLogisticsTypeID"]),
-				CapTableLastUpdate = DataAccess.IfDbNull<DateTime?>(row["capTableLastUpdate"]),
-				InactiveDate = DataAccess.IfDbNull<DateTime?>(row["inactiveDate"]),
-				RebillOverrideDate = DataAccess.IfDbNull<DateTime?>(row["rebillOverrideDate"])
+				//InstallRestrictionLevelId = DataAccess.IfDbNull<byte?>(row["installRestrictionLevelId"]),
+				//InstallLevelId = DataAccess.IfDbNull<byte?>(row["installLevelId"]),
+				//CreatedBy = DataAccess.IfDbNull<Guid?>(row["createdBy"]),
+				//CreatedByIsInternal = DataAccess.IfDbNull<bool?>(row["createdByIsInternal"]),
+				//InboundLogisticsTypeID = DataAccess.IfDbNull<int?>(row["inboundLogisticsTypeID"]),
+				//CapTableLastUpdate = DataAccess.IfDbNull<DateTime?>(row["capTableLastUpdate"]),
+				//InactiveDate = DataAccess.IfDbNull<DateTime?>(row["inactiveDate"]),
+				//RebillOverrideDate = DataAccess.IfDbNull<DateTime?>(row["rebillOverrideDate"])
 			};
 		}
 		public static List<ClientTable> FromDataTable(DataTable table)
@@ -319,26 +319,26 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			var table = new DataTable();
 			table.Columns.Add("name", typeof(string));
 			table.Columns.Add("legalName", typeof(string));
-			table.Columns.Add("since", typeof(DateTime));
-			table.Columns.Add("ClientStatusID", typeof(int));
-			table.Columns.Add("clientTypeID", typeof(byte));
-			table.Columns.Add("jurisdiction", typeof(string));
-			table.Columns.Add("EIN", typeof(string));
-			table.Columns.Add("dateFormed", typeof(DateTime));
+			//table.Columns.Add("since", typeof(DateTime));
+			//table.Columns.Add("ClientStatusID", typeof(int));
+			//table.Columns.Add("clientTypeID", typeof(byte));
+			//table.Columns.Add("jurisdiction", typeof(string));
+			//table.Columns.Add("EIN", typeof(string));
+			//table.Columns.Add("dateFormed", typeof(DateTime));
 			table.Columns.Add("legalTypeID", typeof(byte));
 			table.Columns.Add("totalOptionsAuthorized", typeof(decimal));
-			table.Columns.Add("companyContact", typeof(string));
-			table.Columns.Add("clientGuid", typeof(Guid));
+			//table.Columns.Add("companyContact", typeof(string));
+			//table.Columns.Add("clientGuid", typeof(Guid));
 			table.Columns.Add("trackAuthorizedOverTime", typeof(bool));
-			table.Columns.Add("installRestrictionLevelId", typeof(byte));
-			table.Columns.Add("installLevelId", typeof(byte));
-			table.Columns.Add("createdBy", typeof(Guid));
-			table.Columns.Add("createdByIsInternal", typeof(bool));
-			table.Columns.Add("inboundLogisticsTypeID", typeof(int));
-			table.Columns.Add("capTableLastUpdate", typeof(DateTime));
-			table.Columns.Add("inactiveDate", typeof(DateTime));
-			table.Columns.Add("rebillOverrideDate", typeof(DateTime));
-			list.ForEach(l => table.Rows.Add(l.Name, l.LegalName, l.Since, l.ClientStatusID, l.ClientTypeID, l.Jurisdiction, l.EIN, l.DateFormed, l.LegalTypeID, l.TotalOptionsAuthorized, l.CompanyContact, l.ClientGuid, l.TrackAuthorizedOverTime, l.InstallRestrictionLevelId, l.InstallLevelId, l.CreatedBy, l.CreatedByIsInternal, l.InboundLogisticsTypeID, l.CapTableLastUpdate, l.InactiveDate, l.RebillOverrideDate));
+			//table.Columns.Add("installRestrictionLevelId", typeof(byte));
+			//table.Columns.Add("installLevelId", typeof(byte));
+			//table.Columns.Add("createdBy", typeof(Guid));
+			//table.Columns.Add("createdByIsInternal", typeof(bool));
+			//table.Columns.Add("inboundLogisticsTypeID", typeof(int));
+			//table.Columns.Add("capTableLastUpdate", typeof(DateTime));
+			//table.Columns.Add("inactiveDate", typeof(DateTime));
+			//table.Columns.Add("rebillOverrideDate", typeof(DateTime));
+			list.ForEach(l => table.Rows.Add(l.Name, l.LegalName, /*l.Since, l.ClientStatusID, l.ClientTypeID, l.Jurisdiction, l.EIN, l.DateFormed,*/ l.LegalTypeID, l.TotalOptionsAuthorized,/* l.CompanyContact, l.ClientGuid,*/ l.TrackAuthorizedOverTime/*, l.InstallRestrictionLevelId, l.InstallLevelId, l.CreatedBy,l.CreatedByIsInternal, l.InboundLogisticsTypeID, l.CapTableLastUpdate, l.InactiveDate, l.RebillOverrideDate*/ ));
 			return table;
 		}
 	}
@@ -616,32 +616,32 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	{
 		public int ScenarioID { get; set; }
 		public string ScenarioDescription { get; set; }
-		public Guid CreatedBy { get; set; }
-		public DateTime DateCreated { get; set; }
-		public Guid LastModifiedBy { get; set; }
-		public DateTime DateLastModified { get; set; }
+		//public Guid CreatedBy { get; set; }
+		//public DateTime DateCreated { get; set; }
+		//public Guid LastModifiedBy { get; set; }
+		//public DateTime DateLastModified { get; set; }
 		public decimal EnterpriseValue { get; set; }
 		public DateTime CloseDate { get; set; }
-		public Guid? AttachmentGroupID { get; set; }
-		public decimal? PoAuthorizedShares { get; set; }
-		public Guid ScenarioGUID { get; set; }
-		public int? UserGroupID { get; set; }
+		//public Guid? AttachmentGroupID { get; set; }
+		//public decimal? PoAuthorizedShares { get; set; }
+		//public Guid ScenarioGUID { get; set; }
+		//public int? UserGroupID { get; set; }
 		public static ClientOutcomeScenarioTable FromDataRow(DataRow row)
 		{
 			return new ClientOutcomeScenarioTable()
 			{
 				ScenarioID = DataAccess.IfDbNull<int>(row["scenarioID"]),
 				ScenarioDescription = DataAccess.IfDbNull<string>(row["scenarioDescription"]),
-				CreatedBy = DataAccess.IfDbNull<Guid>(row["createdBy"]),
-				DateCreated = DataAccess.IfDbNull<DateTime>(row["dateCreated"]),
-				LastModifiedBy = DataAccess.IfDbNull<Guid>(row["lastModifiedBy"]),
-				DateLastModified = DataAccess.IfDbNull<DateTime>(row["dateLastModified"]),
+				//CreatedBy = DataAccess.IfDbNull<Guid>(row["createdBy"]),
+				//DateCreated = DataAccess.IfDbNull<DateTime>(row["dateCreated"]),
+				//LastModifiedBy = DataAccess.IfDbNull<Guid>(row["lastModifiedBy"]),
+				//DateLastModified = DataAccess.IfDbNull<DateTime>(row["dateLastModified"]),
 				EnterpriseValue = DataAccess.IfDbNull<decimal>(row["enterpriseValue"]),
 				CloseDate = DataAccess.IfDbNull<DateTime>(row["closeDate"]),
-				AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
-				PoAuthorizedShares = DataAccess.IfDbNull<decimal?>(row["poAuthorizedShares"]),
-				ScenarioGUID = DataAccess.IfDbNull<Guid>(row["scenarioGUID"]),
-				UserGroupID = DataAccess.IfDbNull<int?>(row["userGroupID"])
+				//AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
+				//PoAuthorizedShares = DataAccess.IfDbNull<decimal?>(row["poAuthorizedShares"]),
+				//ScenarioGUID = DataAccess.IfDbNull<Guid>(row["scenarioGUID"]),
+				//UserGroupID = DataAccess.IfDbNull<int?>(row["userGroupID"])
 			};
 		}
 		public ClientOutcomeScenarioTable Clone()
@@ -650,16 +650,16 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			{
 				ScenarioID = this.ScenarioID,
 				ScenarioDescription = this.ScenarioDescription,
-				CreatedBy = this.CreatedBy,
-				DateCreated = this.DateCreated,
-				LastModifiedBy = this.LastModifiedBy,
-				DateLastModified = this.DateLastModified,
+				//CreatedBy = this.CreatedBy,
+				//DateCreated = this.DateCreated,
+				//LastModifiedBy = this.LastModifiedBy,
+				//DateLastModified = this.DateLastModified,
 				EnterpriseValue = this.EnterpriseValue,
 				CloseDate = this.CloseDate,
-				AttachmentGroupID = this.AttachmentGroupID,
-				PoAuthorizedShares = this.PoAuthorizedShares,
-				ScenarioGUID = this.ScenarioGUID,
-				UserGroupID = this.UserGroupID
+				//AttachmentGroupID = this.AttachmentGroupID,
+				//PoAuthorizedShares = this.PoAuthorizedShares,
+				//ScenarioGUID = this.ScenarioGUID,
+				//UserGroupID = this.UserGroupID
 			};
 		}
 		public static List<ClientOutcomeScenarioTable> FromDataTable(DataTable table)
@@ -671,17 +671,17 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			var table = new DataTable();
 			table.Columns.Add("scenarioID", typeof(int));
 			table.Columns.Add("scenarioDescription", typeof(string));
-			table.Columns.Add("createdBy", typeof(Guid));
-			table.Columns.Add("dateCreated", typeof(DateTime));
-			table.Columns.Add("lastModifiedBy", typeof(Guid));
-			table.Columns.Add("dateLastModified", typeof(DateTime));
+			//table.Columns.Add("createdBy", typeof(Guid));
+			//table.Columns.Add("dateCreated", typeof(DateTime));
+			//table.Columns.Add("lastModifiedBy", typeof(Guid));
+			//table.Columns.Add("dateLastModified", typeof(DateTime));
 			table.Columns.Add("enterpriseValue", typeof(decimal));
 			table.Columns.Add("closeDate", typeof(DateTime));
-			table.Columns.Add("AttachmentGroupID", typeof(Guid));
-			table.Columns.Add("poAuthorizedShares", typeof(decimal));
-			table.Columns.Add("scenarioGUID", typeof(Guid));
-			table.Columns.Add("userGroupID", typeof(int));
-			list.ForEach(l => table.Rows.Add(l.ScenarioID, l.ScenarioDescription, l.CreatedBy, l.DateCreated, l.LastModifiedBy, l.DateLastModified, l.EnterpriseValue, l.CloseDate, l.AttachmentGroupID, l.PoAuthorizedShares, l.ScenarioGUID, l.UserGroupID));
+			//table.Columns.Add("AttachmentGroupID", typeof(Guid));
+			//table.Columns.Add("poAuthorizedShares", typeof(decimal));
+			//table.Columns.Add("scenarioGUID", typeof(Guid));
+			//table.Columns.Add("userGroupID", typeof(int));
+			list.ForEach(l => table.Rows.Add(l.ScenarioID, l.ScenarioDescription, /*l.CreatedBy, l.DateCreated, l.LastModifiedBy, l.DateLastModified,*/ l.EnterpriseValue, l.CloseDate/*, l.AttachmentGroupID, l.PoAuthorizedShares, l.ScenarioGUID, l.UserGroupID*/));
 			return table;
 		}
 	}
@@ -817,6 +817,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return string.Format(format, ScenarioID, AdjustmentID, AdjustmentDescription, Amount, IsPositive);
 		}
 	}
+
+	//TODO:  Ramya - I commented the code in AllClientData that populates this table.  After testing if this is not needed, remove the below code referencing ClientUserTable
 	public class ClientUserTable
 	{
 		public Guid UserID { get; set; }    // 0
@@ -824,8 +826,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public bool LoginComplete { get; set; } // 2
 		public int RoleID { get; set; } // 3
 		public Guid? CreatedBy { get; set; }    // 4
-		public string FirstName { get; set; }   // 5
-		public string LastName { get; set; }    // 6
+		//public string FirstName { get; set; }   // 5
+		//public string LastName { get; set; }    // 6
 		public bool InternalAdmin { get; set; } // 7
 		public bool TrialUser { get; set; } // 9
 		public bool? RestrictCompanies { get; set; }    // 10
@@ -838,13 +840,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				LoginComplete = DataAccess.IfDbNull<bool>(row["LoginComplete"]),
 				RoleID = DataAccess.IfDbNull<int>(row["RoleID"]),
 				CreatedBy = DataAccess.IfDbNull<Guid?>(row["CreatedBy"]),
-				FirstName = DataAccess.IfDbNull<string>(row["firstName"]),
-				LastName = DataAccess.IfDbNull<string>(row["lastName"]),
+				//FirstName = DataAccess.IfDbNull<string>(row["firstName"]),
+				//LastName = DataAccess.IfDbNull<string>(row["lastName"]),
 				InternalAdmin = DataAccess.IfDbNull<bool>(row["internalAdmin"]),
 				TrialUser = DataAccess.IfDbNull<bool>(row["trialUser"]),
 				RestrictCompanies = DataAccess.IfDbNull<bool?>(row["restrictCompanies"])
 			};
 		}
+
 		public ClientUserTable Clone()
 		{
 			return new ClientUserTable()
@@ -854,8 +857,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				LoginComplete = this.LoginComplete,
 				RoleID = this.RoleID,
 				CreatedBy = this.CreatedBy,
-				FirstName = this.FirstName,
-				LastName = this.LastName,
+				//FirstName = this.FirstName,
+				//LastName = this.LastName,
 				InternalAdmin = this.InternalAdmin,
 				TrialUser = this.TrialUser,
 				RestrictCompanies = this.RestrictCompanies
@@ -878,7 +881,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("internalAdmin", typeof(bool));
 			table.Columns.Add("trialUser", typeof(bool));
 			table.Columns.Add("restrictCompanies", typeof(bool));
-			list.ForEach(l => table.Rows.Add(l.UserID, l.AnonymizeData, l.LoginComplete, l.RoleID, l.CreatedBy, l.FirstName, l.LastName, l.InternalAdmin, l.TrialUser, l.RestrictCompanies));
+			list.ForEach(l => table.Rows.Add(l.UserID, l.AnonymizeData, l.LoginComplete, l.RoleID, l.CreatedBy, /*l.FirstName, l.LastName,*/ l.InternalAdmin, l.TrialUser, l.RestrictCompanies));
 			return table;
 		}
 		public override string ToString()
@@ -886,7 +889,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			//	Build format string
 			string format = Utility.BuildFormatString(12);
 			return string.Format(format,
-				UserID, AnonymizeData, LoginComplete, RoleID, CreatedBy, FirstName, LastName, InternalAdmin, TrialUser, RestrictCompanies);
+				UserID, AnonymizeData, LoginComplete, RoleID, CreatedBy, /*FirstName, LastName, */InternalAdmin, TrialUser, RestrictCompanies);
 		}
 	}
 	public class DebtTable
@@ -1273,10 +1276,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public DateTime ClosedDate { get; set; }    // 1
 		public decimal? ParValue { get; set; }  // 2
 		public decimal? PricePerUnit { get; set; }  // 3
-		public decimal? UnitsOriginallyIssued { get; set; } // 4
-		public byte AntidilutionProtectionTypeID { get; set; }  // 5
+		//public decimal? UnitsOriginallyIssued { get; set; } // 4
+		//public byte AntidilutionProtectionTypeID { get; set; }  // 5
 		public bool HasVotingRights { get; set; }   // 6
-		public bool IsDownRound { get; set; }   // 7
+		//public bool IsDownRound { get; set; }   // 7
 		public decimal? VotingMultiple { get; set; }    // 8
 		public bool IsParticipating { get; set; }   // 9
 		public decimal? MoneyRaised { get; set; }   // 10
@@ -1286,29 +1289,29 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal? FixedCap { get; set; }  // 14
 		public decimal? PercentCap { get; set; }    // 15
 		public bool? IncludeDivCap { get; set; }    // 16
-		public bool? TrackMoneyOverTime { get; set; }   // 17
+		//public bool? TrackMoneyOverTime { get; set; }   // 17
 		public static PreferredTable FromDataRow(DataRow row)
 		{
 			return new PreferredTable()
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
 				ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
-				ParValue = DataAccess.IfDbNull<decimal?>(row["parValue"]),
-				PricePerUnit = DataAccess.IfDbNull<decimal?>(row["pricePerUnit"]),
-				UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
-				AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
+				ParValue = DataAccess.IfDbNull<decimal>(row["parValue"]),
+				PricePerUnit = DataAccess.IfDbNull<decimal>(row["pricePerUnit"]),
+				//UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
+				//AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
 				HasVotingRights = DataAccess.IfDbNull<bool>(row["hasVotingRights"]),
-				IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
-				VotingMultiple = DataAccess.IfDbNull<decimal?>(row["votingMultiple"]),
+				//IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
+				VotingMultiple = DataAccess.IfDbNull<decimal>(row["votingMultiple"]),
 				IsParticipating = DataAccess.IfDbNull<bool>(row["isParticipating"]),
-				MoneyRaised = DataAccess.IfDbNull<decimal?>(row["moneyRaised"]),
-				PreMoneyValuation = DataAccess.IfDbNull<decimal?>(row["preMoneyValuation"]),
-				PostMoneyValuation = DataAccess.IfDbNull<decimal?>(row["postMoneyValuation"]),
+				MoneyRaised = DataAccess.IfDbNull<decimal>(row["moneyRaised"]),
+				PreMoneyValuation = DataAccess.IfDbNull<decimal>(row["preMoneyValuation"]),
+				PostMoneyValuation = DataAccess.IfDbNull<decimal>(row["postMoneyValuation"]),
 				Seniority = DataAccess.IfDbNull<byte>(row["seniority"]),
-				FixedCap = DataAccess.IfDbNull<decimal?>(row["fixedCap"]),
-				PercentCap = DataAccess.IfDbNull<decimal?>(row["percentCap"]),
-				IncludeDivCap = DataAccess.IfDbNull<bool?>(row["includeDivCap"]),
-				TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
+				FixedCap = DataAccess.IfDbNull<decimal>(row["fixedCap"]),
+				PercentCap = DataAccess.IfDbNull<decimal>(row["percentCap"]),
+				IncludeDivCap = DataAccess.IfDbNull<bool>(row["includeDivCap"]),
+				//TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
 			};
 		}
 		public PreferredTable Clone()
@@ -1319,10 +1322,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				ClosedDate = this.ClosedDate,
 				ParValue = this.ParValue,
 				PricePerUnit = this.PricePerUnit,
-				UnitsOriginallyIssued = this.UnitsOriginallyIssued,
-				AntidilutionProtectionTypeID = this.AntidilutionProtectionTypeID,
+				//UnitsOriginallyIssued = this.UnitsOriginallyIssued,
+				//AntidilutionProtectionTypeID = this.AntidilutionProtectionTypeID,
 				HasVotingRights = this.HasVotingRights,
-				IsDownRound = this.IsDownRound,
+				//IsDownRound = this.IsDownRound,
 				VotingMultiple = this.VotingMultiple,
 				IsParticipating = this.IsParticipating,
 				MoneyRaised = this.MoneyRaised,
@@ -1332,7 +1335,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				FixedCap = this.FixedCap,
 				PercentCap = this.PercentCap,
 				IncludeDivCap = this.IncludeDivCap,
-				TrackMoneyOverTime = this.TrackMoneyOverTime
+				//TrackMoneyOverTime = this.TrackMoneyOverTime
 			};
 		}
 		public static List<PreferredTable> FromDataTable(DataTable table)
@@ -1346,10 +1349,10 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("closedDate", typeof(DateTime));
 			table.Columns.Add("parValue", typeof(decimal));
 			table.Columns.Add("pricePerUnit", typeof(decimal));
-			table.Columns.Add("unitsOriginallyIssued", typeof(decimal));
-			table.Columns.Add("antidilutionProtectionTypeID", typeof(byte));
+			//table.Columns.Add("unitsOriginallyIssued", typeof(decimal));
+			//table.Columns.Add("antidilutionProtectionTypeID", typeof(byte));
 			table.Columns.Add("hasVotingRights", typeof(bool));
-			table.Columns.Add("isDownRound", typeof(bool));
+			//table.Columns.Add("isDownRound", typeof(bool));
 			table.Columns.Add("votingMultiple", typeof(decimal));
 			table.Columns.Add("isParticipating", typeof(bool));
 			table.Columns.Add("moneyRaised", typeof(decimal));
@@ -1359,8 +1362,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("fixedCap", typeof(decimal));
 			table.Columns.Add("percentCap", typeof(decimal));
 			table.Columns.Add("includeDivCap", typeof(bool));
-			table.Columns.Add("trackMoneyOverTime", typeof(bool));
-			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.ClosedDate, l.ParValue, l.PricePerUnit, l.UnitsOriginallyIssued, l.AntidilutionProtectionTypeID, l.HasVotingRights, l.IsDownRound, l.VotingMultiple, l.IsParticipating, l.MoneyRaised, l.PreMoneyValuation, l.PostMoneyValuation, l.Seniority, l.FixedCap, l.PercentCap, l.IncludeDivCap, l.TrackMoneyOverTime));
+			//table.Columns.Add("trackMoneyOverTime", typeof(bool));
+			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.ClosedDate, l.ParValue, l.PricePerUnit,/* l.UnitsOriginallyIssued, l.AntidilutionProtectionTypeID,*/ l.HasVotingRights, /*l.IsDownRound,*/ l.VotingMultiple, l.IsParticipating, l.MoneyRaised, l.PreMoneyValuation, l.PostMoneyValuation, l.Seniority, l.FixedCap, l.PercentCap, l.IncludeDivCap/*, l.TrackMoneyOverTime*/));
 			return table;
 		}
 		public override string ToString()
@@ -1379,7 +1382,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			//	Build format string
 			string format = Utility.BuildFormatString(18, formatList);
 			return string.Format(format,
-				SecuritySeriesID, ClosedDate, ParValue, PricePerUnit, UnitsOriginallyIssued, AntidilutionProtectionTypeID, HasVotingRights, IsDownRound, VotingMultiple, IsParticipating, MoneyRaised, PreMoneyValuation, PostMoneyValuation, Seniority, FixedCap, PercentCap, IncludeDivCap, TrackMoneyOverTime);
+				SecuritySeriesID, ClosedDate, ParValue, PricePerUnit, /*UnitsOriginallyIssued, AntidilutionProtectionTypeID,*/ HasVotingRights, /*IsDownRound,*/ VotingMultiple, IsParticipating, MoneyRaised, PreMoneyValuation, PostMoneyValuation, Seniority, FixedCap, PercentCap, IncludeDivCap/*, TrackMoneyOverTime*/);
 		}
 	}
 	public class ProposedStockAppreciationRightTable
@@ -1642,57 +1645,57 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	{
 		public int SecuritySeriesID { get; set; }
 		public string Name { get; set; }
-		public DateTime Created { get; set; }
+		//public DateTime Created { get; set; }
 		public decimal? UnitsAuthorized { get; set; }
 		public byte SecurityIssueTypeID { get; set; }
 		public bool IsCommon { get; set; }
-		public short? Ordinal { get; set; }
-		public Guid? AttachmentGroupID { get; set; }
+		//public short? Ordinal { get; set; }
+		//public Guid? AttachmentGroupID { get; set; }
 		public bool VestsUponControlChange { get; set; }
 		public bool Proposed { get; set; }
 		public bool Override { get; set; }
 		public bool Existing { get; set; }
-		public decimal? PoUnitsIssued { get; set; }
-		public DateTime? PoExerciseStartDate { get; set; }
-		public decimal? PoExercisePrice { get; set; }
-		public int? PoOWScheduleID { get; set; }
-		public decimal? PoDebtIssued { get; set; }
-		public decimal? PoDebtConverted { get; set; }
-		public bool VestAccelerationVaries { get; set; }
-		public decimal? VestAccelerationPercent { get; set; }
-		public Guid SecuritySeriesGUID { get; set; }
-		public decimal? SeriesSummaryOriginalUnits { get; set; }
-		public decimal? SeriesSummaryUnits { get; set; }
-		public string ExternalKey { get; set; }
-		public static SecuritySeriesTable FromDataRow(DataRow row)
+        public decimal? PoUnitsIssued { get; set; }
+        public DateTime? PoExerciseStartDate { get; set; }
+        public decimal? PoExercisePrice { get; set; }
+        public int? PoOWScheduleID { get; set; }
+        public decimal? PoDebtIssued { get; set; }
+        public decimal? PoDebtConverted { get; set; }
+        public bool VestAccelerationVaries { get; set; }
+        public decimal? VestAccelerationPercent { get; set; }
+        //public Guid SecuritySeriesGUID { get; set; }
+        public decimal? SeriesSummaryOriginalUnits { get; set; }
+        public decimal? SeriesSummaryUnits { get; set; }
+        public string ExternalKey { get; set; }
+        public static SecuritySeriesTable FromDataRow(DataRow row)
 		{
 			return new SecuritySeriesTable()
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
 				Name = DataAccess.IfDbNull<string>(row["name"]),
-				Created = DataAccess.IfDbNull<DateTime>(row["created"]),
-				UnitsAuthorized = DataAccess.IfDbNull<decimal?>(row["unitsAuthorized"]),
+				//Created = DataAccess.IfDbNull<DateTime>(row["created"]),
+				UnitsAuthorized = DataAccess.IfDbNull<decimal>(row["unitsAuthorized"]),
 				SecurityIssueTypeID = DataAccess.IfDbNull<byte>(row["SecurityIssueTypeID"]),
 				IsCommon = DataAccess.IfDbNull<bool>(row["isCommon"]),
-				Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"]),
-				AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
-				VestsUponControlChange = DataAccess.IfDbNull<bool>(row["vestsUponControlChange"]),
-				Proposed = DataAccess.IfDbNull<bool>(row["proposed"]),
-				Override = DataAccess.IfDbNull<bool>(row["override"]),
-				Existing = DataAccess.IfDbNull<bool>(row["existing"]),
-				PoUnitsIssued = DataAccess.IfDbNull<decimal?>(row["poUnitsIssued"]),
-				PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
-				PoExercisePrice = DataAccess.IfDbNull<decimal?>(row["poExercisePrice"]),
-				PoOWScheduleID = DataAccess.IfDbNull<int?>(row["poOWScheduleID"]),
-				PoDebtIssued = DataAccess.IfDbNull<decimal?>(row["poDebtIssued"]),
-				PoDebtConverted = DataAccess.IfDbNull<decimal?>(row["poDebtConverted"]),
-				VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
-				VestAccelerationPercent = DataAccess.IfDbNull<decimal?>(row["vestAccelerationPercent"]),
-				SecuritySeriesGUID = DataAccess.IfDbNull<Guid>(row["securitySeriesGUID"]),
-				SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryOriginalUnits"]),
-				SeriesSummaryUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryUnits"]),
-				ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
-			};
+                //Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"]),
+                //AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"]),
+                VestsUponControlChange = DataAccess.IfDbNull<bool>(row["vestsUponControlChange"]),
+                Proposed = DataAccess.IfDbNull<bool>(row["proposed"]),
+                Override = DataAccess.IfDbNull<bool>(row["override"]),
+                Existing = DataAccess.IfDbNull<bool>(row["existing"]),
+                PoUnitsIssued = DataAccess.IfDbNull<decimal>(row["poUnitsIssued"]),
+                PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
+                PoExercisePrice = DataAccess.IfDbNull<decimal>(row["poExercisePrice"]),
+                PoOWScheduleID = DataAccess.IfDbNull<int>(row["poOWScheduleID"]),
+                PoDebtIssued = DataAccess.IfDbNull<decimal>(row["poDebtIssued"]),
+                PoDebtConverted = DataAccess.IfDbNull<decimal>(row["poDebtConverted"]),
+                VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
+                VestAccelerationPercent = DataAccess.IfDbNull<decimal>(row["vestAccelerationPercent"]),
+                //SecuritySeriesGUID = DataAccess.IfDbNull<Guid>(row["securitySeriesGUID"]),
+                SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal>(row["seriesSummaryOriginalUnits"]),
+                SeriesSummaryUnits = DataAccess.IfDbNull<decimal>(row["seriesSummaryUnits"]),
+                ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
+            };
 		}
 		public static List<SecuritySeriesTable> FromDataTable(DataTable table)
 		{
@@ -1703,12 +1706,12 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			var table = new DataTable();
 			table.Columns.Add("securitySeriesID", typeof(int));
 			table.Columns.Add("name", typeof(string));
-			table.Columns.Add("created", typeof(DateTime));
+			//table.Columns.Add("created", typeof(DateTime));
 			table.Columns.Add("unitsAuthorized", typeof(decimal));
 			table.Columns.Add("SecurityIssueTypeID", typeof(byte));
 			table.Columns.Add("isCommon", typeof(bool));
-			table.Columns.Add("ordinal", typeof(short));
-			table.Columns.Add("AttachmentGroupID", typeof(Guid));
+			//table.Columns.Add("ordinal", typeof(short));
+			//table.Columns.Add("AttachmentGroupID", typeof(Guid));
 			table.Columns.Add("vestsUponControlChange", typeof(bool));
 			table.Columns.Add("proposed", typeof(bool));
 			table.Columns.Add("override", typeof(bool));
@@ -1721,11 +1724,11 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("poDebtConverted", typeof(decimal));
 			table.Columns.Add("vestAccelerationVaries", typeof(bool));
 			table.Columns.Add("vestAccelerationPercent", typeof(decimal));
-			table.Columns.Add("securitySeriesGUID", typeof(Guid));
+			//table.Columns.Add("securitySeriesGUID", typeof(Guid));
 			table.Columns.Add("seriesSummaryOriginalUnits", typeof(decimal));
 			table.Columns.Add("seriesSummaryUnits", typeof(decimal));
 			table.Columns.Add("externalKey", typeof(string));
-			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.Name, l.Created, l.UnitsAuthorized, l.SecurityIssueTypeID, l.IsCommon, l.Ordinal, l.AttachmentGroupID, l.VestsUponControlChange, l.Proposed, l.Override, l.Existing, l.PoUnitsIssued, l.PoExerciseStartDate, l.PoExercisePrice, l.PoOWScheduleID, l.PoDebtIssued, l.PoDebtConverted, l.VestAccelerationVaries, l.VestAccelerationPercent, l.SecuritySeriesGUID, l.SeriesSummaryOriginalUnits, l.SeriesSummaryUnits, l.ExternalKey));
+			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.Name, /*l.Created,*/ l.UnitsAuthorized, l.SecurityIssueTypeID, l.IsCommon, /*l.Ordinal, l.AttachmentGroupID,*/ l.VestsUponControlChange, l.Proposed, l.Override, l.Existing, l.PoUnitsIssued, l.PoExerciseStartDate, l.PoExercisePrice, l.PoOWScheduleID, l.PoDebtIssued, l.PoDebtConverted, l.VestAccelerationVaries, l.VestAccelerationPercent, /*l.SecuritySeriesGUID,*/ l.SeriesSummaryOriginalUnits, l.SeriesSummaryUnits, l.ExternalKey));
 			return table;
 		}
 	}
@@ -2408,7 +2411,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public byte SecurityIssueTypeID { get; set; }
 		public string SecurityIssueTypeName { get; set; }
 		public byte SecurityIssueMacroTypeID { get; set; }
-		public short? Ordinal { get; set; }
+		public short Ordinal { get; set; }
 		public static SecurityIssueTypeTable FromDataRow(DataRow row)
 		{
 			return new SecurityIssueTypeTable()
@@ -2416,7 +2419,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				SecurityIssueTypeID = DataAccess.IfDbNull<byte>(row["securityIssueTypeID"]),
 				SecurityIssueTypeName = DataAccess.IfDbNull<string>(row["securityIssueTypeName"]),
 				SecurityIssueMacroTypeID = DataAccess.IfDbNull<byte>(row["securityIssueMacroTypeID"]),
-				Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"])
+				Ordinal = DataAccess.IfDbNull<short>(row["ordinal"])
 			};
 		}
 		public static List<SecurityIssueTypeTable> FromDataTable(DataTable table)
@@ -2481,9 +2484,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
 				CarveOutID = DataAccess.IfDbNull<int>(row["carveOutID"]),
-				FixedAmount = DataAccess.IfDbNull<decimal?>(row["fixedAmount"]),
-				PercentEV = DataAccess.IfDbNull<decimal?>(row["percentEV"]),
-				PercentCustom = DataAccess.IfDbNull<decimal?>(row["percentCustom"]),
+				FixedAmount = DataAccess.IfDbNull<decimal>(row["fixedAmount"]),
+				PercentEV = DataAccess.IfDbNull<decimal>(row["percentEV"]),
+				PercentCustom = DataAccess.IfDbNull<decimal>(row["percentCustom"]),
 				DescCustom = DataAccess.IfDbNull<string>(row["descCustom"]),
 				COType = DataAccess.IfDbNull<byte>(row["COType"]),
 				VariesType = DataAccess.IfDbNull<byte>(row["VariesType"])

@@ -64,6 +64,11 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 _packageDetails = repo.GetPackage(companyId, (decimal)packageId, _packageQuery);
             }
 
+            if (_packageDetails == null)
+            {
+                return false;
+            }
+
             return _packageDetails.PackageType == type;
         }
 
@@ -78,6 +83,11 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             if (_packageDetails == null)
             {
                 _packageDetails = repo.GetPackage(companyId, (decimal)packageId, _packageQuery);
+            }
+
+            if(_packageDetails == null)
+            {
+                return false;
             }
 
             if (_packageDetails.Status == PackageStatus.PendingRelease)

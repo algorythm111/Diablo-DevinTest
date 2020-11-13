@@ -189,6 +189,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.performance.cashAccrued.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.list.js
 
 # Transactions area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
@@ -327,3 +328,11 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
+EM.UI.MVC/Scripts/Angular/decorators/*.js
+
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/simplelistpage.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/Services/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js

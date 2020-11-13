@@ -8,6 +8,8 @@
     function controllerFn(companySvc, $scope, validationService, uiAlertsService, $uibModal, $localStorage) {
         var me = this;
 
+        let userProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+
         me.alertsSvc = uiAlertsService;
         me.valSvc = validationService;
         me.companySvc = companySvc;
@@ -45,6 +47,7 @@
         me.stockPricePrecisions = availablePrecisions;
         me.dollarAmountPrecisions = availablePrecisions;
         me.showPIU = $localStorage.userProfileLocal.showPIU;
+        me.showExerciseAgreementType = userProfile.enabledFeatures.indexOf('ExerciseAgreementTypeSelection') >= 0;
 
         me.roundingTreatments = [
             {

@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(int companyId, decimal? packageId);
+        List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailsNotInPackageSeedCapital(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
         List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId);
@@ -56,6 +57,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal UpdatePackage(ExerciseAgreementPackage package, decimal? exercisePackageCodeId, decimal userId);
         decimal UpdatePackage(GrantAcceptancePackage package, decimal? grantPackageCodeId, decimal userId);
         decimal UpdatePackage(CertificateRepresentationPackage package, decimal userId);
+        decimal UpdatePackage(SeedCapitalAcceptancePackage package, decimal userId);
         decimal UpdatePackage(SignaturePackage package, decimal userId);
         decimal UpdatePackage(StandAlonePackage package, decimal userId);
         decimal AddNewRecipient(CompanyContactRecipient recipient, decimal packageId, decimal userId);
@@ -161,6 +163,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
+        (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes<T>(int companyId,
+            int packageId,
+            Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, T>> selector,
+            Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
+            int page,
+            int pageSize);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,
@@ -182,7 +190,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageLinkExists(int companyId);
         void UpdateEnvelope(int id, Envelope envelope);
         void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient);
-        void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType);
+        void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType, decimal? userId);
+        void UpdateSeedCapitalIssuance(decimal companyId, int value, decimal? userId);
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);

@@ -14,8 +14,11 @@
             "admin.documentManagement.documentEnvelopes.documentEnvelopeService",
             "$uibModal",
             "$scope",
-            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope) =>
-                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider, transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope)
+            "admin.grants.services.enumDetailLookup",
+            (setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
+                transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider) =>
+                new DocumentPackageDetailSummaryController(setActions, documentPackageService, existingPackage, lookupSvc, $q, equityHolderEnumProvider, envelopeEnumProvider,
+                    transactionEnumProvider, uiAlertsService, $state, envelopeService, $uibModal, $scope, grantEnumDetailProvider)
         ]);
 
         type listViewProps = 'name' | 'datapager' | 'columndefs' | 'spinnerstatus' | 'serverfilterpromise' | 'actionlist' | 'selectedrows' | 'callingDataPager' | 'onclickfunc';
@@ -29,6 +32,7 @@
                 linkedGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>, listViewProps>;
                 linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
                 linkedTransactions: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedTransactionSummaryDto>, listViewProps>;
+                linkedSeedCapitalAcceptanceGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto>, listViewProps>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -39,6 +43,7 @@
                 callingLinkedGrantPackageCodesDataPagerCallback: () => void;
                 callingLinkedDistributionGroupDataPagerCallback: () => void;
                 callingLinkedTransactionDataPagerCallback: () => void;
+                callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: () => void;
             };
 
             constructor(
@@ -54,7 +59,8 @@
                 private $state: ng.ui.IStateService,
                 private documentEnvelopeService: documentEnvelopes.IDocumentEnvelopeService,
                 private $uibModal: ng.ui.bootstrap.IModalService,
-                private $scope: ng.IScope
+                private $scope: ng.IScope,
+                private grantEnumProvider: admin.grants.services.IEnumDetailProvider
             ) {
 
                 setActions([]);
@@ -77,67 +83,86 @@
                     linkedDistributionGroups: null,
                     callingLinkedDistributionGroupDataPagerCallback: null,
                     linkedTransactions: null,
-                    callingLinkedTransactionDataPagerCallback: null
+                    callingLinkedTransactionDataPagerCallback: null,
+                    linkedSeedCapitalAcceptanceGrantPackageCodes: null,
+                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null
                 };
 
-                var preResolved = $q.defer<void>();
-                preResolved.resolve();
 
                 let summaryPromise = documentPackageService.getPackageSummary(existingPackage.id)
                     .then(p => {
                         this.vm.package = p.data;
 
-                        let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
-                            this.documentEnvelopeService.getLinkedEquityHolderSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addEquityHolderListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
-                            this.documentEnvelopeService.getLinkedGrantSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addGrantListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
-                            this.documentEnvelopeService.getLinkedPlanSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addPlanListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
-                            this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addGrantPackageCodesListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
-                            this.documentEnvelopeService.getLinkedDistributionGroupSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addDistributionGroupListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
-                            this.documentEnvelopeService.getLinkedTransactionSummaries(existingPackage.id, 1, 1, null, null)
-                                .then(r => {
-                                    if (r.data.length > 0) {
-                                        this.addTransactionListViewModel();
-                                    }
-                                }) : preResolved.promise;
-
-                        $q.all([summaryPromise, eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise])
+                        $q.all(this.getVmPromises())
                             .finally(() => this.vm.loading = false);
                     });
+            }
+
+            private getVmPromises(): ng.IPromise<void>[] {
+                var preResolved = this.$q.defer<void>();
+                preResolved.resolve();
+
+                if (this.existingPackage.packageTypeDetails.enum === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
+                    if (this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
+                        return [this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addSeedCapitalAcceptanceGrantPackageCodeListViewModel();
+                                }
+                            })
+                        ];
+                    }
+                } else {
+                    let eqhPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedEquityHolders ?
+                        this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addEquityHolderListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    let grantPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrants ?
+                        this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addGrantListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    let plansPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedPlans ?
+                        this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addPlanListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    let gpcPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes ?
+                        this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addGrantPackageCodesListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    let distGroupPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups ?
+                        this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addDistributionGroupListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    let transactionPromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedTransactions ?
+                        this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, null, null)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addTransactionListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise];
+                }
             }
 
             // Equity Holder
@@ -1372,6 +1397,181 @@
 
             private callingLinkedTransactionDataPager(fn: () => void) {
                 this.vm.callingLinkedTransactionDataPagerCallback = fn;
+            }
+
+            // Seed Capital Acceptance - Grant Package Code
+            private addSeedCapitalAcceptanceGrantPackageCodeListViewModel() {
+                let gpcPromise: ng.IPromise<uic.types.IListPageServerFilter[]> = this.lookupSvc.getlookupListByCategoryId(settings.utilities.lookups.services.LookupCategories.GrantPackageCode)
+                    .then(r => {
+                        return [
+                            {
+                                id: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('grantPackageCode').name,
+                                value: r.data.lookupValues.map(x => x.value)
+                            },
+                            {
+                                id: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('grantActionSetupDetail').chain('description').name,
+                                value: _.values(this.grantEnumProvider.grantActionSetup).map(x => x.description)
+                            },
+                            {
+                                id: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusEnumDetail').chain('description').name,
+                                value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                            },
+                        ];
+                    });
+
+                this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes = {
+                    actionlist: [
+                        {
+                            action: this.releaseSelectedSeedCapitalAcceptanceGrantPackageCodes.bind(this),
+                            disabled: false,
+                            displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows).then(() => this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback()),
+                            disabled: false,
+                            displayName: "VOID SELECTED ENVELOPES"
+                        }
+                    ],
+                    selectedrows: [],
+                    columndefs: [
+                        { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
+                        { displayName: 'GRANT PACKAGE CODE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('grantPackageCode').name, visible: true, filter: { type: 'select' } },
+                        { displayName: 'GRANT ACTION SETUP', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('grantActionSetupDetail').chain('description').name, visible: true, filter: { type: 'select' } },
+                        { displayName: "NAME", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('displayName').name, visible: true },
+                        { displayName: "PARTICIPANT ID", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("equityHolderCode").name, visible: true },
+                        { displayName: 'SEED CAPITAL ID', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('debtIdNumber').name, visible: true, type: "number" },
+                        { displayName: "SECURITY NAME", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('securityName').name, visible: true },
+                        {
+                            displayName: 'ISSUE DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('issueDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
+                        { displayName: 'PRINCIPAL ISSUED', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('debtIssued').name, visible: true, type: "number" },
+                        { displayName: "COVNERSION SECURITY", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('conversionSecurityName').name, visible: false },
+                        {
+                            displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
+                            visible: true, filter: { type: "select" }
+                        },
+                        {
+                            displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop('statusDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
+                    ],
+                    serverfilterpromise: gpcPromise,
+                    spinnerstatus: { active: false },
+                    datapager: this.SeedCapitalAcceptanceGrantPackageCodeDatapager.bind(this),
+                    name: "Signature Documents",
+                    callingDataPager: this.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager.bind(this),
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                                displayName: undefined,
+                                envelopeCode: undefined,
+                                equityHolderCode: undefined,
+                                grantPackageCode: undefined,
+                                status: undefined,
+                                statusDate: undefined,
+                                entityId: undefined,
+                                envelopeId: [e.envelopeId],
+                                conversionSecurityName: undefined,
+                                debtIdNumber: undefined,
+                                debtIssued: undefined,
+                                grantActionSetup: undefined,
+                                issueDate: undefined,
+                                securityName: undefined
+                            }, null))
+                };
+
+                this.configureVmWatch(this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist);
+            }
+
+            private SeedCapitalAcceptanceGrantPackageCodeDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]> {
+                this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = true;
+                let promise = this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, pageSize, pageNum,
+                    this.getLinkedSeedCapitalAcceptanceGrantPackageCodesFilter(filters),
+                    this.getLinkedSeedCapitalAcceptanceGrantPackageCodesSort(sort));
+                promise.then(r => r.data.forEach(d => {
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                    d.issueDate = d.issueDate == null ? null : new Date(d.issueDate);
+                }));
+                promise.finally(() => {
+                    this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private getLinkedSeedCapitalAcceptanceGrantPackageCodesFilter(filters: any): documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto {
+                if (filters === undefined || filters == null) {
+                    return null;
+                }
+                return {
+                    displayName: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("displayName").name],
+                    equityHolderCode: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("equityHolderCode").name],
+                    status: this.enumFilter(this.envelopeEnumProvider.envelopeStatus, filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name]),
+                    statusDate: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusDate").name],
+                    envelopeId: undefined,
+                    entityId: undefined,
+                    envelopeCode: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("envelopeCode").name],
+                    conversionSecurityName: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("conversionSecurityName").name],
+                    debtIssued: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("debtIssued").name],
+                    grantActionSetup: this.enumFilter(this.grantEnumProvider.grantActionSetup, filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantActionSetupDetail").chain('description').name]),
+                    issueDate: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("issueDate").name],
+                    securityName: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("securityName").name],
+                    debtIdNumber: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("debtIdNumber").name],
+                    grantPackageCode: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantPackageCode").name],
+                };
+            }
+
+            private getLinkedSeedCapitalAcceptanceGrantPackageCodesSort(sort: uic.types.ISort): uic.types.ISort {
+                if (sort === undefined || sort === null) {
+                    return null;
+                }
+
+                if (sort.sortColumn == nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name) {
+                    return {
+                        sortColumn: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("status").name,
+                        sortDescending: sort.sortDescending
+                    };
+                }
+                if (sort.sortColumn == nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantActionSetupDetail").chain('description').name) {
+                    return {
+                        sortColumn: nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantActionSetup").name,
+                        sortDescending: sort.sortDescending
+                    };
+                }
+
+                return {
+                    sortDescending: sort.sortDescending,
+                    sortColumn: sort.sortColumn
+                }
+            }
+
+            private releaseSelectedSeedCapitalAcceptanceGrantPackageCodes() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = true;
+                this.documentEnvelopeService.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(this.vm.package.id, this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows)
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback))
+                    .catch(() => {
+                        this.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager(fn: () => void) {
+                this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback = fn;
             }
 
 

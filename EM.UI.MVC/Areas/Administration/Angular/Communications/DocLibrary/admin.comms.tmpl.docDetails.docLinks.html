@@ -140,9 +140,6 @@
         </div>
         <div class="col-sm-8"></div>
         <div class="col-sm-12" ng-if="!ctrl.docLibSvc.document.publicFlag">
-            <div ng-if="ctrl.searchOptionSelection === 1" class="">
-                <ng-include src="'../../Areas/Administration/Angular/Communications/DocLibrary/admin.comms.tmpl.docDetails.docLinks.participantSearchOptions.html'"></ng-include>
-            </div>
             <div ng-if="ctrl.searchOptionSelection !== 1 && ctrl.searchOptionSelection !== null" class="">
                 <div class="container-fluid">
                     <div class="row">
@@ -171,7 +168,7 @@
                            columndefs="ctrl.participantColumnDefs"
                            datatransformer="ctrl.dataTransformer"
                            preventrowclick="true"
-                           selectedrows="ctrl.participantSelectedRows.rows"
+                           selectedrows="ctrl.selectedItems"
                            spinnerstatus="ctrl.isLoadingGrid"
                            enableserverfiltering="true"
                            callingDataPager="ctrl.setCallingDataPagerFn(theDirFn)">
@@ -184,7 +181,7 @@
                            columndefs="ctrl.npColumnDefs"
                            datatransformer="ctrl.dataTransformer"
                            preventrowclick="true"
-                           selectedrows="ctrl.npSelectedRows.rows"
+                           selectedrows="ctrl.npSelectedItems"
                            spinnerstatus="ctrl.isLoadingGrid">
                 </list-page>
             </div>

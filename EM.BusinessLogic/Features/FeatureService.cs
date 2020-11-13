@@ -1,12 +1,10 @@
 ﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Features.Interface;
-using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
+using EM.DTO.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Features
 {
@@ -32,6 +30,11 @@ namespace EM.BusinessLogic.Features
         public List<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             return this.Filter(notificationConfigurations, (f, d) => f.FilterNotifications(companyId, d)).ToList();
+        }
+
+        public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        {
+            return _features.SelectMany(f => f.GetUserProfileFeatures(companyId)).Distinct().ToList();
         }
 
         private IEnumerable<T> Filter<T>(IEnumerable<T> source, Func<IFeature, IEnumerable<T>, IEnumerable<T>> filter)

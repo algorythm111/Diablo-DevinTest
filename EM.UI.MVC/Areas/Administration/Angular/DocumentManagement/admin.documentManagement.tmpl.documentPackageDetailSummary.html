@@ -158,5 +158,19 @@
                        callingdatapager="ctrl.vm.linkedTransactions.callingDataPager(theDirFn)">
             </list-page>
         </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes">
+            <list-page name="{{ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.name}}"
+                       actionlist="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist"
+                       selectedrows="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows"
+                       datapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.datapager"
+                       columndefs="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.columndefs"
+                       spinnerstatus="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.serverfilterpromise"
+                       onclickfunc="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.onclickfunc"
+                       callingdatapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
     </div>
 </treasure-overlay-spinner>

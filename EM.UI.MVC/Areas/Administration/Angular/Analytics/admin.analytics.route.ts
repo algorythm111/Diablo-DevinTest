@@ -128,6 +128,15 @@
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
                 }
             });
+
+            this.$stateProvider.state('CarveOutAllocationEdit', {
+                url: '/Allocation/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/AllocationEditPage/admin.analytics.allocation-edit-page.tmpl.html',
+                controller: 'AdminAnalyticsAllocationEditPageController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
+                }
+            });
         }
 
         private setWaterfallAnalysisRoutes() {

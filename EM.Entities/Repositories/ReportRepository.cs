@@ -167,12 +167,17 @@ namespace EM.Entities.Repositories
 
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IUserRepository _userRepo;
+        private readonly ICompanyRepository _companyRepo;
 
-        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository)
+        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository, IUserRepository userRepository,
+            ICompanyRepository companyRepository)
             : base(databaseContext)
         {
             _communicationRepository = communicationRepository;
             _featureRepository = featureRepository;
+            _userRepo = userRepository;
+            _companyRepo = companyRepository;
         }
 
         #region Batch Report 
@@ -2746,7 +2751,7 @@ namespace EM.Entities.Repositories
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
             var cSelection16FilerFlag = CompanyData[0].SECTION16FILERFLAG;
-            var cCapTableAnalyticsFlag = CompanyData[0].CAPTABLEANALYTICSFLAG;
+            var capTableAnalyticsFlag = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(userId);
             //predicate = predicate.And(x => x.COMPANYID == 0 || x.COMPANYID == companyId);
             predicate = predicate.And(x => goodReportCodes.Contains(x.REPORTCODE));
             if (cBlockESPPFinancialReports == "Y")
@@ -2778,7 +2783,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded || cCapTableAnalyticsFlag == "N")
+            if (!capAnalyticsIncluded && !capTableAnalyticsFlag)
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }

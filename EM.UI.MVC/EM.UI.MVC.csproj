@@ -382,14 +382,22 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
+    <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.tmpl.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\administation.communications.documentLibrary.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationDetails\admin.analytics.tmpl.allocation-details.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
@@ -398,6 +406,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
@@ -445,7 +454,6 @@
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.svc.docLibService.js" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.html" />
-    <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.docLinks.participantSearchOptions.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.html" />
     <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.tmpl.docDetails.main.html" />
     <Content Include="Areas\Administration\Angular\Communications\NotificationCenter\admin.comms.ctrl.activationNotifications.js" />
@@ -660,7 +668,6 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.grantees.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.header.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.isodd.js" />
-    <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.js" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.overrides.js" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.profile.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.securityTransactions.js" />
@@ -1711,7 +1718,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.details.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\decorators\bind.decorator.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
@@ -1944,7 +1953,7 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.general.js" />
-    <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.configpptportal.ts" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.brokerlist.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.route.js" />
@@ -3033,7 +3042,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.filter.bool.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\navigation.module.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\simplelistpage.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\simplelistpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\stringtonumber.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.js" />
@@ -3128,7 +3137,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
-    <Content Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <Content Include="Scripts\Angular\modules\util\util.deleteSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.downloadFileSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.alphanumeric.js" />
@@ -3177,6 +3186,7 @@
     <Content Include="Areas\Administration\Views\Analytics\OutcomeScenario.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
+    <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
@@ -3272,7 +3282,6 @@
     <Content Include="Areas\Navigation\Views\web.config" />
     <Content Include="Areas\Navigation\Views\Shared\_NavigationLayout.cshtml" />
     <Content Include="Areas\Navigation\Views\Navigation\Index.cshtml" />
-    <Content Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.js" />
     <Content Include="Areas\Reports\Views\Reports\CAP003.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\CAP001.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\LEG001.cshtml" />
