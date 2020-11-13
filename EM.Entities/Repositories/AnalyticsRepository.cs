@@ -805,10 +805,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private void CreateManagementCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
         {
-            if (details == null || carveOut == null)
-            {
-                return;
-            }
             var entities = details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
             {
                 CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
