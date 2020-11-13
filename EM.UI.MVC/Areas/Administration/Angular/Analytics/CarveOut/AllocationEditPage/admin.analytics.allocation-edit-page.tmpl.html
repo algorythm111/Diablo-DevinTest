@@ -1,0 +1,113 @@
+﻿<div>
+    <div class="container-fluid static-tabless-header-view-container" ng-cloak>
+        <div class="row title-bar row static-first-row">
+            <div class="col-sm-8">
+                <h1>
+                    <a class="disabled-gray" href="Index#/CarveOutAllocation">Carve-Out Allocations</a>
+                    <i class="fa fa-angle-right disabled-gray"></i>
+                    <span class="ng-cloak">Allocation Details</span>
+                </h1>
+            </div>
+            <!-- actions -->
+            <div class="col-sm-2 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg">
+                </actions-dropdown>
+            </div>
+        </div>
+    </div><!-- End title bar -->
+    <div class="top-buffer"></div>
+    <div class="container">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- alerts -->
+                <div class="col-sm-8 col-sm-offset-2">
+                    <form-alert></form-alert>
+                </div>
+            </div>
+        </div><!-- End alert bar -->
+        <div class="top-buffer"></div>
+        <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header">
+                            Details
+                        </div>
+                        <div class="card-body">
+                            <div ng-form="ctrl.carveOutAllocationForm">
+                                <fieldset ng-disabled="!ctrl.safeForReadOnly">
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label class="form-label" for="equityHolderName">NAME</label>
+                                                <input class="form-control input-sm" id="equityHolderName" type="text"
+                                                    element-modifier="inputValModifier"
+                                                    ng-model="ctrl.carveOutAllocation.equityHolderName" disabled />
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label class="form-label" for="equityHolderCode">PARTICIPANT ID</label>
+                                                <input class="form-control input-sm" id="equityHolderCode" type="text" element-modifier="inputValModifier"
+                                                    ng-model="ctrl.carveOutAllocation.equityHolderCode" disabled />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label class="form-label" for="allocationDate">ALLOCATION DATE</label>
+                                                <date-picker-input input-id="allocationDate"
+                                                    input-name="allocationDate"
+                                                    date-model="ctrl.carveOutAllocation.allocationDate"
+                                                    ng-required="true">
+                                                </date-picker-input>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label class="form-label" for="carveOut">CARVE-OUT NAME</label>
+                                                <select id="carveOut"
+                                                    class="form-control input-sm"
+                                                    ng-model="ctrl.carveOutAllocation.carveOutId"
+                                                    ng-options="item.id as item.carveOutName for item in ctrl.carveOutOptions.carveOuts">
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-4">
+                                            <div class="form-group">
+                                                <label class="form-label" for="percentAllocated">PERCENT ALLOCATED</label>
+                                                <input id="percentAllocated"
+                                                    type="text"
+                                                    min="0"
+                                                    max="100"
+                                                    element-modifier="inputValModifier"
+                                                    ng-model="ctrl.carveOutAllocation.percentAllocated"
+                                                    class="form-control input-sm"
+                                                    required />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-sm-12">
+                                            <div class="form-group">
+                                                <label class="form-label" for="comment">COMMENT</label>
+                                                <textarea name="comment" id="comment"
+                                                    rows="5"
+                                                    class="form-control input-sm"
+                                                    style="resize: none;"
+                                                    ng-model="ctrl.carveOutAllocation.comment"
+                                                    element-modifier="inputValModifier">
+                                                </textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </fieldset>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </treasure-overlay-spinner>
+    </div>
+</div>
