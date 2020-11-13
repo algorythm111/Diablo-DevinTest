@@ -1523,7 +1523,7 @@ namespace EM.Entities.Repositories
                 return false;
             }
 
-            BackgroundJob.Enqueue<ILongSharesRepository>(r => r.HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray()));
+            HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray());
             return true;
         }
 
