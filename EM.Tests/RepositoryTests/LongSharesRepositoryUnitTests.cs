@@ -2993,6 +2993,145 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(90, activeLot.sharesSoldOrTransfered);
         }
 
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void HandleLotDeactivation_HandlesFinalDepletionOfActiveLot()
+        {
+            const decimal trxId = 1;
+            const decimal lotNumOfShares = 100;
+            var lotUnderTest = new EMS_LONG_SHARES_LOT()
+            {
+                STATUS = "Active",
+                NUMBEROFSHARES = lotNumOfShares,
+
+                EMS_LONG_SHARES_TRANSACTION = new List<EMS_LONG_SHARES_TRANSACTION>()
+                {
+                    new EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        STATUS = "Completed",
+                        TRANSACTIONTYPE = "Sale",
+                        SHARESREQUESTED = lotNumOfShares,
+                        SHARESFILLED = lotNumOfShares
+                    }
+                }
+            };
+
+            var db = Substitute.For<IOracleContext>();
+            db.WithMockData(d => d.EMS_LONG_SHARES_TRANSACTIONS, new List<EMS_LONG_SHARES_TRANSACTION>()
+            {
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    TRANSACTIONID = trxId,
+                    EMS_LONG_SHARES_LOT = lotUnderTest
+                }
+            });
+
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: db);
+            uut.HandleLotDeactivation(new List<decimal> { trxId });
+
+            Assert.Equal("InActive", lotUnderTest.STATUS);
+            db.Received(1).SaveChanges();
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(100, 90, 90, "Completed", "Sale")]
+        [InlineData(100, 100, 99, "Completed", "Sale")]
+        [InlineData(100, 100, 0, "Pending", "Sale")]
+        [InlineData(100, 100, 99, "Completed", "TransferOutOfPartnerAccount")]
+        public void HandleLotDeactivation_HandlesNonDepletedActiveLot(decimal lotNumOfShares, decimal sharesRequested, decimal sharesFilled, string trxStatus, string trxType)
+        {
+            const decimal trxId = 1;
+            var lotUnderTest = new EMS_LONG_SHARES_LOT()
+            {
+                STATUS = "Active",
+                NUMBEROFSHARES = lotNumOfShares,
+
+                EMS_LONG_SHARES_TRANSACTION = new List<EMS_LONG_SHARES_TRANSACTION>()
+                {
+                    new EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        STATUS = trxStatus,
+                        TRANSACTIONTYPE = trxType,
+                        SHARESREQUESTED = sharesRequested,
+                        SHARESFILLED = sharesFilled
+                    }
+                }
+            };
+
+            var db = Substitute.For<IOracleContext>();
+            db.WithMockData(d => d.EMS_LONG_SHARES_TRANSACTIONS, new List<EMS_LONG_SHARES_TRANSACTION>()
+            {
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    TRANSACTIONID = trxId,
+                    EMS_LONG_SHARES_LOT = lotUnderTest
+                }
+            });
+
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: db);
+            uut.HandleLotDeactivation(new List<decimal> { trxId });
+
+            Assert.Equal("Active", lotUnderTest.STATUS);
+            db.Received(0).SaveChanges();
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(100, "Completed", 90, "Completed", 10, true)]
+        [InlineData(100, "Completed", 90, "Pending", 10, false)]
+        public void HandleLotDeactivation_HandlesMultipleLotTransactions(decimal lotNumOfShares, string t1Status, decimal t1Filled, string t2Status, decimal t2Filled, bool expectInActive)
+        {
+            const decimal trxId = 1;
+            var lotUnderTest = new EMS_LONG_SHARES_LOT()
+            {
+                STATUS = "Active",
+                NUMBEROFSHARES = lotNumOfShares,
+
+                EMS_LONG_SHARES_TRANSACTION = new List<EMS_LONG_SHARES_TRANSACTION>()
+                {
+                    new EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        STATUS = t1Status,
+                        TRANSACTIONTYPE = "Sale",
+                        SHARESREQUESTED = t1Filled,
+                        SHARESFILLED = t1Filled
+                    },
+                    new EMS_LONG_SHARES_TRANSACTION()
+                    {
+                        STATUS = t2Status,
+                        TRANSACTIONTYPE = "Sale",
+                        SHARESREQUESTED = t2Filled,
+                        SHARESFILLED = t2Filled
+                    }
+                }
+            };
+
+            var db = Substitute.For<IOracleContext>();
+            db.WithMockData(d => d.EMS_LONG_SHARES_TRANSACTIONS, new List<EMS_LONG_SHARES_TRANSACTION>()
+            {
+                new EMS_LONG_SHARES_TRANSACTION()
+                {
+                    TRANSACTIONID = trxId,
+                    EMS_LONG_SHARES_LOT = lotUnderTest
+                }
+            });
+
+            var uut = CreateLongSharesRepoPartialMock(dbCtx: db);
+            uut.HandleLotDeactivation(new List<decimal> { trxId });
+
+            if (expectInActive)
+            {
+                Assert.Equal("InActive", lotUnderTest.STATUS);
+                db.Received(1).SaveChanges();
+            }
+            else
+            {
+                Assert.Equal("Active", lotUnderTest.STATUS);
+                db.Received(0).SaveChanges();
+            }
+        }
+
         private LongSharesRepository CreateLongSharesRepoMock(
             IOracleContext dbCtx = null,
             IOrderRepository orderRepository = null,

@@ -1533,7 +1533,7 @@ namespace EM.Entities.Repositories
             HandleLotDeactivation(transactionIds);
         }
 
-        private void HandleLotDeactivation(IEnumerable<decimal> transactionIds)
+        public void HandleLotDeactivation(IEnumerable<decimal> transactionIds)
         {
             // De-activate lot if its depleted and is without pendind orders.
             var completedSaleStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
@@ -1552,6 +1552,7 @@ namespace EM.Entities.Repositories
                 })
                 .ToArray();
 
+            bool shouldSave = false;
             foreach (var lotTrxInfo in lotTrxInfos)
             {
                 var sum = CategorizeLSTransactionShares(lotTrxInfo.Transactions);
@@ -1569,8 +1570,12 @@ namespace EM.Entities.Repositories
 
                 // no available shares and no pending transactions
                 lotTrxInfo.Lot.STATUS = inActiveLotStatus;
+                shouldSave = true;
             }
-            context.SaveChanges();
+            if (shouldSave)
+            {
+                context.SaveChanges();
+            }
         }
 
         private void HandleDDCalculationsForCompletedLSTransactions(IEnumerable<decimal> lotTransactionIds)
