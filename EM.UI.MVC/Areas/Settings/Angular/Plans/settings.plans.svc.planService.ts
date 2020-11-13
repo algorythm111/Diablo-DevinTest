@@ -14,7 +14,7 @@
             me.planId = 0;
 
             // data structures of the whole plan
-            me.isInitialized = { intialized: false };
+            me.isInitialized = { initialized: false };
             me.securityList = [];
             me.planDetail = {};
             me.planReserveShareParameters = [];

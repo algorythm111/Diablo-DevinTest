@@ -10,17 +10,27 @@
         validationContext: {
             persistTabErrors: boolean;
             profitInterestForm: boolean;
+            isValid: () => boolean;
         },
         planTaxPaymentConfigs: TaxPaymentConfigurationDTO[];
         planTerminationConfigs: AwardTerminationConfigurationDTO[];
         planFMVDefinitions: FairMarketValueDefinitionDTO[];
+        planReserveShares: ReserveSharesDTO[];
+        planReserveShareParameters: ReserveSharesParameterDTO[];
+        planGrantNamingRules: GrantNamingRuleDTO[];
+        planProvisions: PlanProvisionDTO[];
+        planDEUConfigs: [];
+        planExercisePaymentShareElections: ExercisePaymentShareElectionConfigurationDTO[];
+        isInitialized: { initialized: boolean; }
 
         // Functions
         loadDefaults: () => void;
         initializeData: (planId: number) => ng.IPromise<never> | boolean;
         formatShareNumber: () => string;
         getPlanList: () => ng.IPromise<any>;
-        deletePlan: (planId: number) => ISaveResult;
+        deletePlan: (planId: number) => ng.IPromise<any>;
+        updatePlan: (plan) => ng.IPromise<any>;
+        createPlan: (plan) => ng.IPromise<any>;
     }
 
     export interface StockIncentivePlanDTO {
