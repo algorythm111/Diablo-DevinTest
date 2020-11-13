@@ -189,6 +189,7 @@ namespace EM.Entities.BackgroundJobs
 
                     // Process queued requests per partner issuer.
                     var companyTickerLkp = this.companyRepository.GetTickerSymbols(issuersAndEvents.Select(i => i.issuerCompanyId).ToArray());
+                    var completedRsSaleRequestLotIds = new List<decimal>();
                     foreach (var issuerEvents in issuersAndEvents)
                     {
                         int companyId = issuerEvents.issuerCompanyId.ToInt();
@@ -217,7 +218,8 @@ namespace EM.Entities.BackgroundJobs
                             this.longSharesRepository.CompleteSoldLongShareSales(companyId, successfulDepositLotIds);
                         }
                         // Process all queued RS Sale Requests
-                        var _ = this.ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleEvents);
+                        var completedLotIds = this.ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleEvents);
+                        completedRsSaleRequestLotIds.AddRange(completedLotIds);
                     }
 
                     // rssale and deposit success request status
@@ -225,7 +227,10 @@ namespace EM.Entities.BackgroundJobs
                         .SelectMany(i => i.queuedEvents.Select(qe => qe.LOTID))
                         .Distinct()
                         .ToArray();
-                   var lotIds = GetLotsPendingProcessingNotification(batchLotIds);
+                    var lotIds = GetLotsPendingProcessingNotification(batchLotIds)
+                         .Concat(completedRsSaleRequestLotIds)
+                         .Distinct()
+                         .ToArray();
 
                     List<decimal> queuedLotIds = this.longSharesRepository.CreateBeginProcessingEvents(lotIds);
                     if (queuedLotIds.Any())
@@ -398,7 +403,6 @@ namespace EM.Entities.BackgroundJobs
             string requestedLotEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             string rsLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.RSRelease);
             string esppLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.ESPP);
-            string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
 
             return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .AsNoTracking()
@@ -690,15 +694,17 @@ namespace EM.Entities.BackgroundJobs
             return depositReq;
         }
 
-        private List<decimal> ProcessQueuedRSSaleItems(IPartnerAPIClient partnerApiClient, decimal companyId, List<EMS_LONG_SHARES_EVENT_LOG> queuedEvents)
+        private IEnumerable<decimal> ProcessQueuedRSSaleItems(IPartnerAPIClient partnerApiClient, decimal companyId, List<EMS_LONG_SHARES_EVENT_LOG> queuedEvents)
         {
             if (!queuedEvents.Any())
             {
                 return new List<decimal>();
             }
             var errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+            var completedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
 
             var rsReleaseRequests = new List<RSReleaseRequest>();
+            var completedRsRequests = new List<decimal>();
             var pendingLotStatus = longSharesEnumTranslator.TranslateLotStatus(LotStatus.Pending);
             int maxRetries = partnerApiClient.GetMaxApiRetries();
 
@@ -715,7 +721,9 @@ namespace EM.Entities.BackgroundJobs
                 // and don't send API request.
                 if (queuedEvent.SALEAMOUNT == 0)
                 {
-                    CompleteRsSaleLsEvent(queuedEvent, isSuccess: true);
+                    queuedEvent.EVENTSTATUS = completedEventStatus;
+                    queuedEvent.LASTMODDATETIME = DateTime.Now;
+                    completedRsRequests.Add(queuedEvent.LOTID);
                     continue;
                 }
 
@@ -745,7 +753,8 @@ namespace EM.Entities.BackgroundJobs
             };
 
             // Send RS Sale Requests
-            return SendRSSaleRequestsAndUpdateStatus(partnerApiClient, rsSaleRequests, queuedLsSaleEventsLkp);
+            SendRSSaleRequestsAndUpdateStatus(partnerApiClient, rsSaleRequests, queuedLsSaleEventsLkp);
+            return completedRsRequests;
         }
 
         private List<decimal> SendRSSaleRequestsAndUpdateStatus(
@@ -754,6 +763,8 @@ namespace EM.Entities.BackgroundJobs
             Dictionary<decimal, EMS_LONG_SHARES_EVENT_LOG> queuedEventLotsLkp)
         {
             List<decimal> successfulLotSaleRequests = new List<decimal>();
+            string requestedStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
+            string queuedStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
 
             if (rsSaleRequests == null || !rsSaleRequests.releases.Any())
             {
@@ -800,7 +811,8 @@ namespace EM.Entities.BackgroundJobs
                     }
 
                     var eventId = lsEventLog.EVENTID.ToInt();
-                    CompleteRsSaleLsEvent(lsEventLog, (response.Result == (int)ResultCodes.SUCCESSFUL));
+                    lsEventLog.EVENTSTATUS = (response.Result == (int)ResultCodes.SUCCESSFUL) ? requestedStatus : queuedStatus;
+                    lsEventLog.LASTMODDATETIME = DateTime.Now;
 
                     bool hasErrorDetails = response.ResultDetail != null && response.ResultDetail.Any();
                     if (response.Result == (int)ResultCodes.SUCCESSFUL)
@@ -827,15 +839,6 @@ namespace EM.Entities.BackgroundJobs
                 dbContext.SaveChanges();
             }
             return successfulLotSaleRequests;
-        }
-
-        private void CompleteRsSaleLsEvent(EMS_LONG_SHARES_EVENT_LOG lsEventLog, bool isSuccess)
-        {
-            string requestedStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
-            string queuedStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-
-            lsEventLog.EVENTSTATUS = isSuccess ? requestedStatus : queuedStatus;
-            lsEventLog.LASTMODDATETIME = DateTime.Now;
         }
     }
 }
