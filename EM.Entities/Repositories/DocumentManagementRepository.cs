@@ -21,10 +21,12 @@ using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Envelopes;
+using EM.DTO.Documents.PackageLinkDetail;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
+using EM.Entities.Documents.Configurations;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
@@ -38,6 +40,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using Oracle.ManagedDataAccess.Client;
+using OracleInternal.SqlAndPlsqlParser.LocalParsing;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
 using Syncfusion.DocToPDFConverter;
@@ -51,6 +54,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -1348,7 +1352,9 @@ namespace EM.Entities.Repositories
           int pageSize)
         {
             var companyPackages = this.context.DOCUMENT_PACKAGES
-                .Where(p => p.COMPANYID == companyId);
+                .Where(p => p.COMPANYID == companyId)
+                .Where(p => p.ISDELETED != "Y")
+                ;
 
             var filteredEnvelopeDocumentQuery = companyPackages
                 .SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_DOCUMENTS))
@@ -1385,6 +1391,18 @@ namespace EM.Entities.Repositories
                     e => new { LinkType = RecipientLinkType.PIURepurchase, EntityId = e.ID },
                     (x, e) => new { x.document, x.envelopeRecipientLink, x.EquityHolder, x.CompanyContact, x.Exercise, x.RsAward, x.StockOption, x.RsEventLink, PiuRepurchase = e })
                     ;
+
+            var packageLinks = companyPackages.OfType<DocumentPackageStandAlone>()
+                .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().SelectMany(l => l.DOCUMENT_PKG_RCPT_LINKS));
+
+            packageLinks.OfType<DocumentPackageRecipientLinkCompanyContact>()
+                .SelectMany(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS.Select(d => new
+                {
+                    AttachedIdentifier = x.COMPANY_CONTACT.EquityHolder != null ? x.COMPANY_CONTACT.EquityHolder.EQUITYHOLDERCODE :
+                        x.COMPANY_CONTACT.ContactInfo != null ? OracleFunctions.F_CONCAT(x.COMPANY_CONTACT.ContactInfo.LASTNAME, OracleFunctions.F_CONCAT(", ", x.COMPANY_CONTACT.ContactInfo.FIRSTNAME)) :
+                        null,
+                    RecipientLink = x as DOCUMENT_PKG_RCPT_LINK,
+                }));
 
             var packageRecipients = companyPackages
                 .OfType<DocumentPackageStandAlone>()
@@ -1735,6 +1753,11 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             return (filteredEnvelopeDocumentQuery.Count() + filteredStandAloneDocumentQuery.Count(), mat);
+
+            Expression<Func<TLink, DOCUMENT_PACKAGE_DOCUMENT, TOut>> GetExpression<TLink, TOut>()
+            {
+
+            }
         }
 
         private Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
