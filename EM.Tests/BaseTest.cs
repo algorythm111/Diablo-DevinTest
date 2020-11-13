@@ -326,6 +326,7 @@ namespace EM.Tests
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
+            collection.AddScoped<PreclearanceEnumTranslator>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
