@@ -366,10 +366,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document)
         {
-            if(document.PUBLICFLAG == "Y")
-            {
-                return true;
-            }
             var trueCases = (new[] { document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.PLANID != null).Count() >= 1,
                 document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.EQUITYHOLDERID != null).Count() > 1,
                 document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.GRANTID != null).Count() > 1,
@@ -379,6 +375,10 @@ namespace EM.Entities.Repositories
                 .Where(x => x == true);
 
             if(trueCases.Count() == 1)
+            {
+                return true;
+            }
+            if (document.PUBLICFLAG == "Y" && trueCases.Count() == 0)
             {
                 return true;
             }
@@ -465,8 +465,13 @@ namespace EM.Entities.Repositories
         #region ProcessDocumentAsDistributionPackage
         [Trace]
         private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document)
+        
         {
-            if (document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(l => l.EQUITYHOLDERID.HasValue).Count() > 1)
+            if(document.PUBLICFLAG == "Y")
+            {
+                return ProcessAsDistributionWithPublicFlag(document);
+            }
+            else if (document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(l => l.EQUITYHOLDERID.HasValue).Count() > 1)
             {
                 return ProcessAsDistributionWithEquityHolders(document);
             }
@@ -497,7 +502,33 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithEquityHolders(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithPublicFlag(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return new DocumentPackageDistribution()
+            {
+                COMPANYID = document.COMPANYID,
+                DESCRIPTION = null,
+                DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
+                EFFECTIVEDATE = DateTimeOffset.Now,
+                ISDELETED = null,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = 0,
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+                    new DOCUMENT_PACKAGE_DOCUMENT()
+                    {
+                        DOCID = document.DOCID,
+                        DOCUMENTINDEX = 1,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    }
+                },
+                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
+                DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
+            };
+        }
+            private DOCUMENT_PACKAGE ProcessAsDistributionWithEquityHolders(EMS_PARTICIPANT_DOCUMENT document)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
@@ -526,7 +557,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
@@ -585,7 +616,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
@@ -644,7 +675,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
@@ -703,7 +734,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
@@ -762,7 +793,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
@@ -821,7 +852,7 @@ namespace EM.Entities.Repositories
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = "Distribution",
+                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
