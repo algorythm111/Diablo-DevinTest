@@ -1,94 +1,53 @@
-﻿"use strict";
-(function () {
-    angular.module("settings.securities").service("securitySvc", svcFn);
+﻿namespace settings.securities {
 
-    //Injection notation needed for proper minification
-    svcFn.$inject = ["securityGatewaySvc", "gatewaySvc", "$q", "uiAlertsService", "seedCapitalGateway", "variableInterestRate", "$localStorage"];
+    export class SecuritySvc {
 
-    // Contants used for populating select/option elements that are candidates for
-    // moving to /em/api/securities/securityoptions response
-    var constants = {
-        accrualDaysTypes: [
-            { id: "0", value: "" },
-            { id: "1", value: "360" },
-            { id: "2", value: "365" }
-        ],
-        // these should get moved to db in bs__lookup_value with a bs__lookup_category
-        // legacy would need to be changed and existing data changed to the lookup category for all databases
-        dividendsAccrualFrequencyTypes: [
-            { id: "Annually", value: "Annually" },
-            { id: "Semiannually", value: "Semiannually" },
-            { id: "Quarterly", value: "Quarterly" },
-            { id: "Monthly", value: "Monthly" },
-            { id: "Daily", value: "Daily" },
-            { id: "N/A", value: "NA" }
-        ],
-        // these should get moved to db in bs__lookup_value with a bs__lookup_category
-        // legacy would need to be changed and existing data changed to the lookup category for all databases
-        dividendsPaidUponTypes: [
-            { id: "Neither", value: "Neither" },
-            { id: "Liquidation", value: "Liquidation" },
-            { id: "Conversion", value: "Conversion" },
-            { id: "Both", value: "Both" }
-        ],
-        fractionalSharePayoutMethods: [
-            { id: "1", value: "Cash Payout" }
-        ],
-        interestCalculationFrequencies: [
-            { id: "0", value: "" },
-            { id: "4", value: "Annually" },
-            { id: "1", value: "Monthly" },
-            { id: "2", value: "Quarterly" },
-            { id: "3", value: "Semi-Annually" }
-        ],
-        interestPaymentMethods: [
-            { id: "0", value: "" },
-            { id: "1", value: "Accrued" },
-            { id: "2", value: "Paid in Cash" }
-        ]
-    };
-
-    function svcFn(securityGatewaySvc, gatewaySvc, $q, uiAlertsService, seedCapitalGateway, variableInterestRate, $localStorage) {
-        var svc = this;
-
-        // data structures of the whole security
-        svc.isInitialized = { initialized: false };
-        svc.securityList = [];
-        svc.securityDetail = {};
-        // we track which security ID we are on
-        svc.securityId = 0;
-        svc.securityOptions = {};
-        // seedCapital is the object containing the model values related to SAFE/Convertible Debt
-        svc.seedCapital = {};
-        svc.isCreatingNewSecurity = false;
-
-        svc.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
-        svc.formatShareNumber = function () {
-            return 'formatNumberLocale:' + svc.sharePrecision;
-        }
-
-        svc.validationContext = {
-            activeForm: "General",      // which form are we looking at?
-            authsharesForm: true,
-            blackoutPeriodsForm: true,
-            generalForm: true,
-            isValid: function () {
-                return svc.validationContext.activeForm === "SeedCapital"
-                    ? svc.validationContext.seedCapitalForm
-                    : svc.validationContext.generalForm
-                    && svc.validationContext.authsharesForm
-                    && svc.validationContext.splitsForm
-                    && svc.validationContext.blackoutPeriodsForm
-                    && svc.validationContext.rightsForm;
-            },
-            newVariableInterestRateForm: true,
-            persistTabErrors: false,    // should the tabs stay an ugly red due to errors?
-            seedCapitalForm: true,
-            splitsForm: true,
-            rightsForm: true,
+        /** Contants used for populating select/option elements that are candidates for
+          * moving to /em/api/securities/securityoptions response
+          * @deprecated use enums instead
+          */
+        public static readonly constants = {
+            accrualDaysTypes: [
+                { id: "0", value: "" },
+                { id: "1", value: "360" },
+                { id: "2", value: "365" }
+            ],
+            // these should get moved to db in bs__lookup_value with a bs__lookup_category
+            // legacy would need to be changed and existing data changed to the lookup category for all databases
+            dividendsAccrualFrequencyTypes: [
+                { id: "Annually", value: "Annually" },
+                { id: "Semiannually", value: "Semiannually" },
+                { id: "Quarterly", value: "Quarterly" },
+                { id: "Monthly", value: "Monthly" },
+                { id: "Daily", value: "Daily" },
+                { id: "N/A", value: "NA" }
+            ],
+            // these should get moved to db in bs__lookup_value with a bs__lookup_category
+            // legacy would need to be changed and existing data changed to the lookup category for all databases
+            dividendsPaidUponTypes: [
+                { id: "Neither", value: "Neither" },
+                { id: "Liquidation", value: "Liquidation" },
+                { id: "Conversion", value: "Conversion" },
+                { id: "Both", value: "Both" }
+            ],
+            fractionalSharePayoutMethods: [
+                { id: "1", value: "Cash Payout" }
+            ],
+            interestCalculationFrequencies: [
+                { id: "0", value: "" },
+                { id: "4", value: "Annually" },
+                { id: "1", value: "Monthly" },
+                { id: "2", value: "Quarterly" },
+                { id: "3", value: "Semi-Annually" }
+            ],
+            interestPaymentMethods: [
+                { id: "0", value: "" },
+                { id: "1", value: "Accrued" },
+                { id: "2", value: "Paid in Cash" }
+            ]
         };
 
-        svc.securitiesTypes =
+        public static readonly securitiesTypes =
             [
                 { value: "Common Stock", type: "standard" },
                 { value: "Preferred Stock - Convertible", type: "standard" },
@@ -97,18 +56,82 @@
                 { value: "SAFE", type: "seedCapital" }
             ];
 
-        // VariableInterestRate constructor exposed on service object
-        svc.VariableInterestRate = variableInterestRate;
+        public validationContext = {
+            activeForm: "General",      // which form are we looking at?
+            authsharesForm: true,
+            blackoutPeriodsForm: true,
+            generalForm: true,
+            isValid: () => {
+                return this.validationContext.activeForm === "SeedCapital"
+                    ? this.validationContext.seedCapitalForm
+                    : this.validationContext.generalForm
+                    && this.validationContext.authsharesForm
+                    && this.validationContext.splitsForm
+                    && this.validationContext.blackoutPeriodsForm
+                    && this.validationContext.rightsForm;
+            },
+            newVariableInterestRateForm: true,
+            persistTabErrors: false,    // should the tabs stay an ugly red due to errors?
+            seedCapitalForm: true,
+            splitsForm: true,
+            rightsForm: true,
+        };
 
-        // #region exposed/public functions
-        svc.changeSecurityType = function (newTypeSelected, oldTypeSelected) {
+        // data structures of the whole security
+
+        public isInitialized = { initialized: false };
+        public securityDetail = {} as ISecurity;
+        /** we track which security ID we are on */
+        public securityId = 0;
+        public securityOptions = {} as any;
+        /** seedCapital is the object containing the model values related to SAFE/Convertible Debt */
+        public seedCapital = {} as any;
+        public isCreatingNewSecurity = false;
+        public capTableAnalyticsEnabled: boolean;
+        public VariableInterestRate: any;
+
+        private securityList = [];
+        private sharePrecision: number;
+
+        /** Injection notation needed for proper minification */
+        public static $inject = [
+            "securityGatewaySvc",
+            "gatewaySvc",
+            "$q",
+            "uiAlertsService",
+            "seedCapitalGateway",
+            "variableInterestRate",
+            "$localStorage",
+        ];
+
+        constructor(
+            private securityGatewaySvc,
+            private gatewaySvc,
+            private $q: ng.IQService,
+            private uiAlertsService: IUiAlertsService,
+            private seedCapitalGateway,
+            private variableInterestRate,
+            private $localStorage: LocalStorageService,
+        ) {
+            this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
+            this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled;
+
+            // VariableInterestRate constructor exposed on service object
+            this.VariableInterestRate = this.variableInterestRate;
+        }
+
+        public formatShareNumber() {
+            return 'formatNumberLocale:' + this.sharePrecision;
+        }
+
+        public changeSecurityType(newTypeSelected, oldTypeSelected) {
             // standard securities are saved in a different table from seed capital
             // do not allow changing an existing standard security to a seed capital or vice versa
-            if (angular.isDefined(svc.securityDetail.id)) {
-                uiAlertsService.clearAlerts();
+            if (angular.isDefined(this.securityDetail.id)) {
+                this.uiAlertsService.clearAlerts();
                 var newType = "";
                 var oldType = "";
-                svc.securitiesTypes.forEach(function (item) {
+                SecuritySvc.securitiesTypes.forEach(item => {
                     if (newTypeSelected.toLowerCase() === item.value.toLowerCase()) {
                         newType = item.type;
                         console.log("new type: " + newType);
@@ -119,26 +142,26 @@
                     }
                 });
                 if (newType !== oldType) {
-                    uiAlertsService.addNewAlert({
+                    this.uiAlertsService.addNewAlert({
                         message: "These security types are not interchangeable",
                         type: "danger"
                     });
-                    svc.securityDetail.securityType = oldTypeSelected;
+                    this.securityDetail.securityType = oldTypeSelected;
                 }
             }
         };
 
-        svc.createBlackoutPeriod = function (blackout, securityId) {
-            return securityGatewaySvc.createBlackoutPeriod(blackout, securityId);
+        public createBlackoutPeriod(blackout, securityId) {
+            return this.securityGatewaySvc.createBlackoutPeriod(blackout, securityId);
         };
 
-        svc.createConvertibleSecurity = function (security) {
-            uiAlertsService.clearAlerts();
-            return seedCapitalGateway.createConvertibleSecurity(security);
+        public createConvertibleSecurity(security) {
+            this.uiAlertsService.clearAlerts();
+            return this.seedCapitalGateway.createConvertibleSecurity(security);
         };
 
-        svc.createSecurity = function (security) {
-            uiAlertsService.clearAlerts();
+        public createSecurity(security) {
+            this.uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
             if (security.securityType === "Preferred Stock - Convertible") {
@@ -148,85 +171,84 @@
                 security.dividendsPaidConvertible = "Neither";
             }
 
-
-            return securityGatewaySvc.createSecurity(security);
+            return this.securityGatewaySvc.createSecurity(security);
         };
 
-        svc.createSecurityMarketPrice = function (price) {
-            return securityGatewaySvc.createSecurityMarketPrice(svc.securityId, price);
+        public createSecurityMarketPrice(price) {
+            return this.securityGatewaySvc.createSecurityMarketPrice(this.securityId, price);
         };
 
-        svc.deleteBlackoutPeriod = function (securityId, periodId) {
-            return securityGatewaySvc.deleteBlackoutPeriod(securityId, periodId);
+        public deleteBlackoutPeriod(securityId: number, periodId: number) {
+            return this.securityGatewaySvc.deleteBlackoutPeriod(securityId, periodId);
         };
 
-        svc.deleteSecurity = function (securityId) {
-            return securityGatewaySvc.deleteSecurity(securityId);
+        public deleteSecurity(securityId: number) {
+            return this.securityGatewaySvc.deleteSecurity(securityId);
         };
 
-        svc.deleteSecurityMarketPrice = function (securityId, priceDate) {
-            return securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
+        public deleteSecurityMarketPrice(securityId: number, priceDate) {
+            return this.securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
         };
 
-        svc.getAllSecuritiesList = function (roleId) {
-            return securityGatewaySvc.getAllSecuritiesListPromise(roleId);
+        public getAllSecuritiesList(roleId: number) {
+            return this.securityGatewaySvc.getAllSecuritiesListPromise(roleId);
         };
 
-        svc.getBlackoutPeriods = function (securityId) {
-            return securityGatewaySvc.getBlackoutPeriods(securityId);
+        public getBlackoutPeriods(securityId: number) {
+            return this.securityGatewaySvc.getBlackoutPeriods(securityId);
         };
 
-        svc.getBlackoutPeriodDetails = function (securityId, periodId) {
-            return securityGatewaySvc.getBlackoutPeriodDetails(securityId, periodId);
+        public getBlackoutPeriodDetails(securityId: number, periodId: number) {
+            return this.securityGatewaySvc.getBlackoutPeriodDetails(securityId, periodId);
         };
 
-        svc.getSecurityDetail = function (securityId) {
-            return securityGatewaySvc.getSecurityDetailsPromise(securityId);
+        public getSecurityDetail(securityId: number) {
+            return this.securityGatewaySvc.getSecurityDetailsPromise(securityId);
         };
 
-        svc.getSecurityList = function () {
-            return securityGatewaySvc.getSecurityListPromise();
+        public getSecurityList() {
+            return this.securityGatewaySvc.getSecurityListPromise();
         };
 
-        svc.getSecurityMarketPrices = function (securityId, page, pageSize, filters, sort) {
-            return securityGatewaySvc.getSecurityMarketPrices(securityId, page, pageSize, filters, sort);
+        public getSecurityMarketPrices(securityId: number, page, pageSize, filters, sort) {
+            return this.securityGatewaySvc.getSecurityMarketPrices(securityId, page, pageSize, filters, sort);
         };
 
-        svc.getSecurityOptions = function () {
-            return securityGatewaySvc.getSecurityOptions();
+        public getSecurityOptions() {
+            return this.securityGatewaySvc.getSecurityOptions();
         };
 
-        svc.getSeedCapitalList = function () {
-            return seedCapitalGateway.getSeedCapitalList();
+        public getSeedCapitalList() {
+            return this.seedCapitalGateway.getSeedCapitalList();
         };
 
-        svc.getStockSplits = function (securityId) {
-            return securityGatewaySvc.getStockSplits(securityId);
+        public getStockSplits(securityId: number) {
+            return this.securityGatewaySvc.getStockSplits(securityId);
         };
 
-        svc.initializeData = function (securityId) {
-            if (svc.isInitialized.initialized === true) {
+        public initializeData(securityId: number) {
+            if (this.isInitialized.initialized === true) {
                 return;
             }
 
-            svc.securityId = securityId;
-            svc.securityList = [];
+            this.securityId = securityId;
+            this.securityList = [];
             if (securityId === 0) {
-                svc.loadDefaults();
+                this.loadDefaults();
             } else {
-                initializeSecurityData();
+                this.initializeSecurityData();
             }
         };
 
-        // load default data for new plans
-        svc.loadDefaults = function () {
-            if (svc.isInitialized.initialized === true) {
+        /** load default data for new plans */
+        public loadDefaults() {
+            if (this.isInitialized.initialized === true) {
                 return;
             }
 
-            svc.securityId = -1;
-            svc.securityList = [];
-            svc.securityDetail = {
+            this.securityId = -1;
+            this.securityList = [];
+            this.securityDetail = {
                 authorizedShares: [],
                 blackoutPeriods: [],
                 marketPrices: [],
@@ -241,19 +263,19 @@
             } as settings.securities.ISecurity;
 
             // load seed capital, convertible security/debt/SAFE defaults
-            loadConvertibleSecurityDefaults(svc.seedCapital);
+            this.loadConvertibleSecurityDefaults(this.seedCapital);
 
-            initializeSecurityOptions().then(function () {
-                svc.isInitialized.initialized = true;
+            this.initializeSecurityOptions().then(() => {
+                this.isInitialized.initialized = true;
             });
         };
 
-        svc.saveStockSplits = function (securityId, splits) {
-            return securityGatewaySvc.saveStockSplits(securityId, splits);
+        public saveStockSplits(securityId: number, splits) {
+            return this.securityGatewaySvc.saveStockSplits(securityId, splits);
         };
 
-        svc.updateSecurity = function (security) {
-            uiAlertsService.clearAlerts();
+        public updateSecurity(security: ISecurity) {
+            this.uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
             if (security.securityType === "Preferred Stock - Convertible") {
@@ -262,40 +284,36 @@
             if (security.securityType === "Preferred Stock - Nonconvertible") {
                 security.dividendsPaidConvertible = "Neither";
             }
-            return securityGatewaySvc.updateSecurity(security);
+            return this.securityGatewaySvc.updateSecurity(security);
         };
 
-        svc.updateSecurityMarketPrice = function (securityId, price) {
-            return securityGatewaySvc.updateSecurityMarketPrice(securityId, price);
+        public updateSecurityMarketPrice(securityId: number, price) {
+            return this.securityGatewaySvc.updateSecurityMarketPrice(securityId, price);
         };
 
-        // #endregion
-
-        // #region private functions
-
-        // synchronizer that will wait for all async promises to resolve
-        function initializeSecurityData() {
-            svc.isInitialized.initialized = false;
-            var deferredValue = $q.defer(),
+        /** synchronizer that will wait for all async promises to resolve */
+        private initializeSecurityData() {
+            this.isInitialized.initialized = false;
+            var deferredValue = this.$q.defer(),
                 initializeModelDataPromise;
 
-            if (svc.validationContext.activeForm === "SeedCapital") {
-                initializeModelDataPromise = initializeSeedCapitalDetail(Number(svc.securityId));
+            if (this.validationContext.activeForm === "SeedCapital") {
+                initializeModelDataPromise = this.initializeSeedCapitalDetail(Number(this.securityId));
             } else {
-                initializeModelDataPromise = initializeSecurityDetail();
+                initializeModelDataPromise = this.initializeSecurityDetail();
             }
 
-            $q.all([initializeModelDataPromise, initializeSecurityOptions()])
-                .then(function (result) {
+            this.$q.all([initializeModelDataPromise, this.initializeSecurityOptions()])
+                .then(result => {
                     deferredValue.resolve(result);
-                    svc.isInitialized.initialized = true;
+                    this.isInitialized.initialized = true;
                 });
             return deferredValue.promise;
         }
 
-        function initializeSecurityDetail() {
-            return svc.getSecurityDetail(svc.securityId)
-                .then(function (result) {
+        private initializeSecurityDetail() {
+            return this.getSecurityDetail(this.securityId)
+                .then(result => {
                     if (result.data.dateCreated != null) {
                         result.data.dateCreated = new Date(result.data.dateCreated);
                     }
@@ -336,15 +354,15 @@
                             split.processingBeginDate = new Date(split.processingBeginDate);
                         }
                     });
-                    result.data.liquidationRightsSchedules.forEach(function (item) {
+                    result.data.liquidationRightsSchedules.forEach(item => {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });
-                    result.data.redemptionRightsSchedules.forEach(function (item) {
+                    result.data.redemptionRightsSchedules.forEach(item => {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });
-                    result.data.dividendRightsSchedules.forEach(function (item) {
+                    result.data.dividendRightsSchedules.forEach(item => {
                         item.startDate = new Date(item.startDate);
                         if (item.expirationDate) item.expirationDate = new Date(item.expirationDate);
                     });
@@ -361,53 +379,53 @@
                     }
 
                     // set db values based on security type selected
-                    if (svc.securityDetail.securityType === "Preferred Stock - Convertible") {
-                        svc.securityDetail.dividendsPaidConvertible = svc.securityOptions.dividendsPaidUponTypes.map(function (item) {
+                    if (this.securityDetail.securityType === "Preferred Stock - Convertible") {
+                        this.securityDetail.dividendsPaidConvertible = this.securityOptions.dividendsPaidUponTypes.map(item => {
                             return item.value;
                         });
                         // set opposite type to "N"
-                        svc.securityDetail.dividendsPaidNonConvertible = "N";
+                        this.securityDetail.dividendsPaidNonConvertible = "N";
                     }
-                    if (svc.securityDetail.securityType === "Preferred Stock - Nonconvertible") {
-                        svc.securityDetail.dividendsPaidNonConvertible =
+                    if (this.securityDetail.securityType === "Preferred Stock - Nonconvertible") {
+                        this.securityDetail.dividendsPaidNonConvertible =
                             (result.data.dividendsPaidNonConvertible === "Y") ? true : false;
                         // set opposite type to "N"
-                        svc.securityDetail.dividendsPaidConvertible = "Neither";
+                        this.securityDetail.dividendsPaidConvertible = "Neither";
                     }
-                    svc.securityDetail = result.data;
+                    this.securityDetail = result.data;
                 });
         }
 
-        function initializeSecurityOptions() {
-            return svc.getSecurityOptions()
-                .then(function (result) {
-                    svc.securityOptions.branches = gatewaySvc.propToArray(result.branches);
-                    svc.securityOptions.conversionSecurities = gatewaySvc.propToArray(result.conversionSecurities);
-                    svc.securityOptions.departments = gatewaySvc.propToArray(result.departments);
-                    svc.securityOptions.dividendsAccrualFrequencyTypes = constants.dividendsAccrualFrequencyTypes;
-                    svc.securityOptions.dividendsPaidUponTypes = constants.dividendsPaidUponTypes;
-                    svc.securityOptions.experienceGroups = gatewaySvc.propToArray(result.experienceGroups);
-                    svc.securityOptions.sections = gatewaySvc.propToArray(result.sections);
-                    svc.securityOptions.securityTypes = customSortSecurityTypes(result.securityTypes);
-                    svc.securityOptions.stockExchanges = gatewaySvc.propToArray(result.stockExchanges);
-                    svc.securityOptions.titles = gatewaySvc.propToArray(result.titles);
-                    svc.securityOptions.accrualDaysTypes = constants.accrualDaysTypes;
-                    svc.securityOptions.fractionalSharePayoutMethods = constants.fractionalSharePayoutMethods;
-                    svc.securityOptions.interestCalculationFrequencies = constants.interestCalculationFrequencies;
-                    svc.securityOptions.interestPaymentMethods = constants.interestPaymentMethods;
+        private initializeSecurityOptions() {
+            return this.getSecurityOptions()
+                .then(result => {
+                    this.securityOptions.branches = this.gatewaySvc.propToArray(result.branches);
+                    this.securityOptions.conversionSecurities = this.gatewaySvc.propToArray(result.conversionSecurities);
+                    this.securityOptions.departments = this.gatewaySvc.propToArray(result.departments);
+                    this.securityOptions.dividendsAccrualFrequencyTypes = SecuritySvc.constants.dividendsAccrualFrequencyTypes;
+                    this.securityOptions.dividendsPaidUponTypes = SecuritySvc.constants.dividendsPaidUponTypes;
+                    this.securityOptions.experienceGroups = this.gatewaySvc.propToArray(result.experienceGroups);
+                    this.securityOptions.sections = this.gatewaySvc.propToArray(result.sections);
+                    this.securityOptions.securityTypes = this.customSortSecurityTypes(result.securityTypes);
+                    this.securityOptions.stockExchanges = this.gatewaySvc.propToArray(result.stockExchanges);
+                    this.securityOptions.titles = this.gatewaySvc.propToArray(result.titles);
+                    this.securityOptions.accrualDaysTypes = SecuritySvc.constants.accrualDaysTypes;
+                    this.securityOptions.fractionalSharePayoutMethods = SecuritySvc.constants.fractionalSharePayoutMethods;
+                    this.securityOptions.interestCalculationFrequencies = SecuritySvc.constants.interestCalculationFrequencies;
+                    this.securityOptions.interestPaymentMethods = SecuritySvc.constants.interestPaymentMethods;
                 });
         }
 
-        function initializeSeedCapitalDetail(securityId) {
-            return seedCapitalGateway.getSeedCapitalDetails(securityId)
-                .then(function (response) {
-                    var model = mapResponseToSeedCapitalModelProperties(response);
-                    svc.securityDetail.securityType = model.securityType;
-                    svc.seedCapital = angular.copy(model, svc.seedCapital);
+        private initializeSeedCapitalDetail(securityId: number) {
+            return this.seedCapitalGateway.getSeedCapitalDetails(securityId)
+                .then(response => {
+                    var model = this.mapResponseToSeedCapitalModelProperties(response);
+                    this.securityDetail.securityType = model.securityType;
+                    this.seedCapital = angular.copy(model, this.seedCapital);
                 });
         }
 
-        function customSortSecurityTypes(data) {
+        private customSortSecurityTypes(data) {
             var retArr = [];
             // add non seed capital items to list first
             for (var prop in data) {
@@ -439,7 +457,7 @@
          * @param {Object} data An object containing seed capital data to populate the model with.
          * @returns {Object} An object representing the convertible security model.
          */
-        function mapResponseToSeedCapitalModelProperties(data) {
+        private mapResponseToSeedCapitalModelProperties(data) {
             var model = {
                 accrualDays: data.accrualDays,
                 additionalConversionCost: data.additionalConversionCost || null,
@@ -469,48 +487,51 @@
             };
 
             for (var index = 0; index < data.interestRates.length; index++) {
-                model.interestRates.unshift(new svc.VariableInterestRate(new Date(data.interestRates[index].from),
+                model.interestRates.unshift(new this.VariableInterestRate(new Date(data.interestRates[index].from),
                     new Date(data.interestRates[index].to), data.interestRates[index].rate,
                     data.interestRates[index].securityId));
             }
 
             if (model.interestRates.length > 0) {
-                model.interestRates = model.interestRates.sort(svc.VariableInterestRate.sorter);
+                model.interestRates = model.interestRates.sort(this.VariableInterestRate.sorter);
             }
 
             return model;
         }
 
-        // #endregion
+        /**
+         * Utility function sets up model defaults for seed capital, convertible debt, SAFE, etc.
+         * security types.
+         * @param {Object} model An object that will be used to create the seed capital model
+         * properties and defaults on.
+         */
+        private loadConvertibleSecurityDefaults(model) {
+            model.accrualDays = SecuritySvc.constants.accrualDaysTypes[0].value;
+            model.additionalConversionCostPerShare = null;
+            model.boardApprovalDate = null;
+            model.conversionPrice = null;
+            model.conversionSecurityId = null;
+            model.convertAccruedInterest = false;
+            model.debtMaturityDate = null;
+            model.discountPercentage = null;
+            model.fractionalSharePayoutMethod = SecuritySvc.constants.fractionalSharePayoutMethods[0].value;
+            model.id = -1;
+            model.interestCalculationFrequency = SecuritySvc.constants.interestCalculationFrequencies[0].value;
+            model.interestCompounding = false;
+            model.interestPaymentMethod = SecuritySvc.constants.interestPaymentMethods[0].value;
+            model.interestRates = [];
+            model.interestRateVariesOverTime = false;
+            model.maxAuthorizedPrincipal = null;
+            model.postMoneyValuation = null;
+            model.preMoneyValuation = null;
+            model.securityName = "";
+            model.securityType = "Convertible Debt";
+            model.valuationCap = null;
+        }
     }
 
-    /**
-     * Utility function sets up model defaults for seed capital, convertible debt, SAFE, etc.
-     * security types.
-     * @param {Object} model An object that will be used to create the seed capital model
-     * properties and defaults on.
-     */
-    function loadConvertibleSecurityDefaults(model) {
-        model.accrualDays = constants.accrualDaysTypes[0].value;
-        model.additionalConversionCostPerShare = null;
-        model.boardApprovalDate = null;
-        model.conversionPrice = null;
-        model.conversionSecurityId = null;
-        model.convertAccruedInterest = false;
-        model.debtMaturityDate = null;
-        model.discountPercentage = null;
-        model.fractionalSharePayoutMethod = constants.fractionalSharePayoutMethods[0].value;
-        model.id = -1;
-        model.interestCalculationFrequency = constants.interestCalculationFrequencies[0].value;
-        model.interestCompounding = false;
-        model.interestPaymentMethod = constants.interestPaymentMethods[0].value;
-        model.interestRates = [];
-        model.interestRateVariesOverTime = false;
-        model.maxAuthorizedPrincipal = null;
-        model.postMoneyValuation = null;
-        model.preMoneyValuation = null;
-        model.securityName = "";
-        model.securityType = "Convertible Debt";
-        model.valuationCap = null;
-    }
-})();
+    (function () {
+        angular.module("settings.securities")
+            .service("securitySvc", SecuritySvc);
+    })();
+}

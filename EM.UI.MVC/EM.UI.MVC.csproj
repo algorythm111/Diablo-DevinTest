@@ -408,6 +408,7 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\ParticipantSelection\admin.analytics.tmpl.participant-selection.html" />
@@ -1986,9 +1987,8 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.prices.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.general.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.js" />
-    <Content Include="Areas\Settings\Angular\Securities\settings.securities.route.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.securityList.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />

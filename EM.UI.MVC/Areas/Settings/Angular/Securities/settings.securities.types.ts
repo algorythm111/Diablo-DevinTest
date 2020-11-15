@@ -18,6 +18,10 @@ declare namespace settings.securities {
         participationCapBasis: ParticipationCapBasis;
         participationCapMultiple: number;
 
+        dividendsPaidConvertible: string;
+        dividendsPaidNonConvertible: string | boolean;
+        currentAuthorizedShares: number;
+
         series: string;
         isin: string;
         nextCertificateNumber: number;
@@ -62,6 +66,8 @@ declare namespace settings.securities {
         dividendPaidUponLiquidation: boolean;
         dividendPaidUponConversion: boolean;
         dividendPaidUponRedemption: boolean;
+
+        isProposed: boolean;
     }
 
     export interface ISecurtiySchedule {
