@@ -129,8 +129,8 @@
             // do not allow changing an existing standard security to a seed capital or vice versa
             if (angular.isDefined(this.securityDetail.id)) {
                 this.uiAlertsService.clearAlerts();
-                var newType = "";
-                var oldType = "";
+                let newType = "";
+                let oldType = "";
                 SecuritySvc.securitiesTypes.forEach(item => {
                     if (newTypeSelected.toLowerCase() === item.value.toLowerCase()) {
                         newType = item.type;
@@ -294,7 +294,7 @@
         /** synchronizer that will wait for all async promises to resolve */
         private initializeSecurityData() {
             this.isInitialized.initialized = false;
-            var deferredValue = this.$q.defer(),
+            let deferredValue = this.$q.defer(),
                 initializeModelDataPromise;
 
             if (this.validationContext.activeForm === "SeedCapital") {
@@ -419,30 +419,30 @@
         private initializeSeedCapitalDetail(securityId: number) {
             return this.seedCapitalGateway.getSeedCapitalDetails(securityId)
                 .then(response => {
-                    var model = this.mapResponseToSeedCapitalModelProperties(response);
+                    let model = this.mapResponseToSeedCapitalModelProperties(response);
                     this.securityDetail.securityType = model.securityType;
                     this.seedCapital = angular.copy(model, this.seedCapital);
                 });
         }
 
         private customSortSecurityTypes(data) {
-            var retArr = [];
+            let retArr = [];
             // add non seed capital items to list first
-            for (var prop in data) {
+            for (let prop in data) {
                 if (data.hasOwnProperty(prop)) {
                     if (data[prop].toLowerCase().trim() !== "convertible debt" && data[prop].toLowerCase().trim() !== "safe")
                         retArr.push({ "id": prop, "value": data[prop] });
                 }
             }
             // add seed capital items to list last, convertible debt first
-            for (var prop in data) {
+            for (let prop in data) {
                 if (data.hasOwnProperty(prop)) {
                     if (data[prop].toLowerCase().trim() === "convertible debt")
                         retArr.push({ "id": prop, "value": data[prop] });
                 }
             }
             // add seed capital items to list last, safe last
-            for (var prop in data) {
+            for (let prop in data) {
                 if (data.hasOwnProperty(prop)) {
                     if (data[prop].toLowerCase().trim() === "safe")
                         retArr.push({ "id": prop, "value": data[prop] });
@@ -458,7 +458,7 @@
          * @returns {Object} An object representing the convertible security model.
          */
         private mapResponseToSeedCapitalModelProperties(data) {
-            var model = {
+            let model = {
                 accrualDays: data.accrualDays,
                 additionalConversionCost: data.additionalConversionCost || null,
                 boardApprovalDate: new Date(data.boardApprovalDate),
@@ -486,7 +486,7 @@
                 valuationCap: data.valuationCap || null
             };
 
-            for (var index = 0; index < data.interestRates.length; index++) {
+            for (let index = 0; index < data.interestRates.length; index++) {
                 model.interestRates.unshift(new this.VariableInterestRate(new Date(data.interestRates[index].from),
                     new Date(data.interestRates[index].to), data.interestRates[index].rate,
                     data.interestRates[index].securityId));
