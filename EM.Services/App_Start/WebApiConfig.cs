@@ -14,6 +14,7 @@ using EM.Utilities.Extensions;
 using Microsoft.Owin.Security.OAuth;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using NewRelic.Api.Agent;
 
 namespace EM.Services
 {

@@ -18,6 +18,7 @@ using EM.DTO.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
 {

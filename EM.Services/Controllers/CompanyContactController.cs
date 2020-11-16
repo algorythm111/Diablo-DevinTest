@@ -7,16 +7,14 @@ using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Equityholders;
-using EM.Entities.Results;
 using EM.Services.Helpers;
-using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

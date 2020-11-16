@@ -14,6 +14,7 @@ using EM.DTO.Audits;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

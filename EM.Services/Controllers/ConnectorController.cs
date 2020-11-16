@@ -17,9 +17,8 @@ using EM.DTO.Connectors;
 using EM.Entities.Helpers;
 using System.Threading.Tasks;
 using EM.DTO.Common;
-using EM.DTO.ESPPProvider;
 using EM.Entities.Results;
-using Newtonsoft.Json.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

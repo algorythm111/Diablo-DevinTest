@@ -26,7 +26,6 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Services.Security;
 using EM.Utilities.Extensions;
-using log4net;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
@@ -38,7 +37,6 @@ using EM.DTO.Brokers;
 using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
 using Certent.EM.Logging;
-using RazorEngine.Compilation.ImpromptuInterface.InvokeExt;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
@@ -1022,7 +1020,6 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, expired);
         }
 
-        [Trace]
         private IAuthenticationManager Authentication
         {
             get { return Request.GetOwinContext().Authentication; }

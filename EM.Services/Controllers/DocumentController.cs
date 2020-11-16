@@ -18,6 +18,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

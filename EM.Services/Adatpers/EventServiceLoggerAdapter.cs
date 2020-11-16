@@ -1,9 +1,7 @@
 ﻿using Certent.EM.AppMonitoring;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Adatpers
 {

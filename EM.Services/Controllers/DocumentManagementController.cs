@@ -16,7 +16,6 @@ using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -27,7 +26,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.UI.WebControls;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

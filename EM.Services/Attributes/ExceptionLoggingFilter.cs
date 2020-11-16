@@ -6,6 +6,7 @@ using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Services.Helpers;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
 {

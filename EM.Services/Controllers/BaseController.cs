@@ -14,8 +14,8 @@ using System.Collections.Generic;
 using System.Web.Http.Results;
 using EM.Utilities.Extensions;
 using EM.Entities.Helpers;
-using log4net.Core;
 using Serilog;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {   

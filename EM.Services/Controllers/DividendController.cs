@@ -6,8 +6,6 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Dividends;
-using EM.BusinessLogic.Dividends.Validations;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
@@ -17,6 +15,7 @@ using EM.DTO.Common;
 using EM.DTO.Dividend;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {

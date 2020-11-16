@@ -21,11 +21,10 @@ using Newtonsoft.Json;
 using EM.BusinessLogic.Communications.Validation;
 using EM.BusinessLogic.DomainServices;
 using System.Configuration;
-using System.Threading;
-using System.Threading.Tasks;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
