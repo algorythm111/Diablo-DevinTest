@@ -65,14 +65,14 @@
             var securityCount = this.selectedItems.length > 1 ? "securities" : "security";
 
             this.$confirm({
-                text: "Deleting the selected " + securityCount + " cannot be reversed. Continue?"
+                text: `Deleting the selected ${securityCount} cannot be reversed. Continue?`
             }, { size: "sm" }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.spinnerStatus.active = true;
 
                 var alert = {
                     type: "info",
-                    message: "Deleting " + this.selectedItems.length + " " + securityCount + "..."
+                    message: `Deleting ${this.selectedItems.length} ${securityCount} ...`
                 } as IAlert;
                 this.uiAlertsService.addNewAlert(alert);
 
@@ -85,10 +85,10 @@
                     var successfulCount = results.filter(result => result.successful).length;
                     if (successfulCount === promises.length) {
                         alert.type = "success";
-                        alert.message = "Deleted " + successfulCount + " " + securityCount;
+                        alert.message = `Deleted ${successfulCount} ${securityCount}`;
                     } else {
                         alert.type = "warning";
-                        alert.message = "Unable to delete all " + securityCount;
+                        alert.message = `Unable to delete all ${securityCount}`;
                     }
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addNewAlert(alert);
@@ -234,8 +234,8 @@
                         displayName: "PROPOSED",
                         visible: false,
                         enableColumnMenu: false,
-                        cellFilter: 'friendlyBoolFilter',
-                        filter: { type: 'select' }
+                        cellFilter: "friendlyBoolFilter",
+                        filter: { type: "select" }
                     }
                 );
             }

@@ -147,9 +147,7 @@
                     this.securitySvc.securityDetail.id = this.securitySvc.securityId = response.createdIds[0];
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
-                    this.$window.location.href = "/em/Settings/Securities/Detail/" +
-                        this.securitySvc.securityDetail.id +
-                        "#/General";
+                    this.$window.location.href = `/em/Settings/Securities/Detail/${this.securitySvc.securityDetail.id}#/General`;
                 }).catch(error => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
