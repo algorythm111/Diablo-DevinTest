@@ -5,12 +5,12 @@
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
-        //#region  Fields: Private
+        //#region  Fields
         private carveOutId: number;
         private carveOutJson: string;
         //#endregion
 
-        //#region Fields: Public
+        //#region Properties
         public detailsTitle: string;
         public detailsStartValueLabel: string;
         public detailsEndValueLabel: string;
@@ -36,9 +36,7 @@
             { value: false, label: 'No' },
             { value: true, label: 'Yes' },
         ];
-        //#endregion
-
-        //#region Accessors: Public
+        
         public get isNew(): boolean {
             return !this.carveOutId;
         }
@@ -123,7 +121,7 @@
         }
         //#endregion
 
-        //#region Methods: Public
+        //#region Methods
         public save() {
             return this.persistCarveOut(false);
         }
@@ -166,9 +164,7 @@
             });
             this.selectedItems = [];
         }
-        //#endregion
 
-        //#region Methods: Private
         private saveState(): void {
             this.carveOutJson = JSON.stringify(this.carveOut);
         }

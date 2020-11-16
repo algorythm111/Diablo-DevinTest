@@ -15,13 +15,13 @@ namespace admin.analytics {
         ) { }
 
         //#region Common
-        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any): ng.IPromise<util.interfaces.IHttpGetResponse<EquityHolder>> {
+        getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any): ng.IPromise<DataResponse<EquityHolder>> {
             const parsedDate = asOfDate.toJSON().slice(0, 10);
             const participantListResource = this.gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
             const deferredValue = this.$q.defer();
             const actualPromise = participantListResource.query().$promise;
             actualPromise.then(result => deferredValue.resolve(result as EquityHolder));
-            return deferredValue.promise as ng.IPromise<util.interfaces.IHttpGetResponse<EquityHolder>>;
+            return deferredValue.promise as ng.IPromise<DataResponse<EquityHolder>>;
         }
 
         getPPTOptions() {
@@ -31,12 +31,12 @@ namespace admin.analytics {
         //#endregion
 
         // #region Outcome Scenarios
-        getOutcomeScenarios(): ng.IPromise<util.interfaces.IHttpGetResponse<OutcomeScenario[]>> {
+        getOutcomeScenarios(): ng.IPromise<DataResponse<OutcomeScenario[]>> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/outcomeScenario');
             return resource.query().$promise;
         }
 
-        getOutcomeScenario(scenarioId: number): ng.IPromise<util.interfaces.IHttpGetResponse<OutcomeScenario>> {
+        getOutcomeScenario(scenarioId: number): ng.IPromise<DataResponse<OutcomeScenario>> {
             const resource = this.gatewaySvc.createResource(`/EM/api/analytics/outcomeScenario/${scenarioId}`);
             return resource.query().$promise;
         }
@@ -67,12 +67,12 @@ namespace admin.analytics {
         // #endregion
 
         //#region Carve Outs
-        getCarveOuts(): ng.IPromise<util.interfaces.IHttpGetResponse<IManagementCarveOut[]>> {
+        getCarveOuts(): ng.IPromise<PaginatedDataResponse<IManagementCarveOut>> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveouts');
             return resource.query().$promise;
         }
 
-        getCarveOut(carveOutId: number): ng.IPromise<util.interfaces.IHttpGetResponse<IManagementCarveOut>> {
+        getCarveOut(carveOutId: number): ng.IPromise<DataResponse<IManagementCarveOut>> {
             const resource = this.gatewaySvc.createResourceWithParams('/EM/api/analytics/carveout/:id', { id: carveOutId });
             return resource.query().$promise;
         }
@@ -99,15 +99,15 @@ namespace admin.analytics {
         //#endregion
 
         // #region  Carve-Out Allocation
-        getCarveOutsForAllocation(): ng.IPromise<util.interfaces.IHttpGetResponse<IManagementCarveOut[]>> {
+        getCarveOutsForAllocation(): ng.IPromise<PaginatedDataResponse<IManagementCarveOut>> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations/carveouts');
             return resource.query().$promise;
         }
-        getCarveOutAllocations(): ng.IPromise<util.interfaces.IHttpGetResponse<CarveOutAllocation[]>> {
+        getCarveOutAllocations(): ng.IPromise<PaginatedDataResponse<CarveOutAllocation>> {
             const resource = this.gatewaySvc.createResource('/EM/api/analytics/carveoutallocations');
             return resource.query().$promise;
         }
-        getCarveOutAllocation(id: number): ng.IPromise<util.interfaces.IHttpGetResponse<CarveOutAllocation>> {
+        getCarveOutAllocation(id: number): ng.IPromise<DataResponse<CarveOutAllocation>> {
             const resource = this.gatewaySvc.createResource(`/EM/api/analytics/carveoutallocations/${id}`);
             return resource.query().$promise;
         }
