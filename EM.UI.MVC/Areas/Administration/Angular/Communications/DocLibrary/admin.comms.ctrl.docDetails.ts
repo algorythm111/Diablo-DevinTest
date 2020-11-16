@@ -179,12 +179,22 @@
             }
         ];
 
+        public participantActionList: uic.types.ICallbackAction[] = [
+            {
+                displayName: "Add Selected",
+                action: () => this.addSelectedEquityholders(),
+                disabled: false,
+                safeForReadOnly: false
+            }
+        ];
+
         public npActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: "Add Selected",
                 action: () => this.addSelectedNonParticipants(),
                 disabled: false,
                 safeForReadOnly: false
+
             }
         ];
 
@@ -229,7 +239,7 @@
             this.nps = {
                 searchOptionSelectionText: null,
                 searchOptionSelection: null,
-                searchText: null
+                searchText: ""
             };
 
             this.searchOptions = {
@@ -457,13 +467,13 @@
             this.uiAlertsService.clearAlerts();
             let promise = null;
             if (this.searchOptionSelection === 1) {
-                this.$timeout(function () {
+                this.$timeout(() => {
                     this.participantDataPager = this.getParticipantsDataPager();
                     this.callingDataPagerDirFn();
                 });
             } else {
                 promise = this.npDataPager(100, 1);
-                promise.then(function () {
+                promise.then(() => {
                     this.searchComplete = true;
                 })
             }
