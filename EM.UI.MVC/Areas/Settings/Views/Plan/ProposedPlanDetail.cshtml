@@ -39,31 +39,31 @@
                 <div class="col-sm-12">
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.GENERAL') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.GENERAL') > -1"
                             ng-class="headerCtrl.planService.validationContext.profileForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="Profile" ui-sref-active="tab-title-active">General</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ACCOUNTING') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ACCOUNTING') > -1"
                             ng-class="headerCtrl.planService.validationContext.accountingForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="Accounting" ui-sref-active="tab-title-active">Accounting</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > -1"
                             ng-class="headerCtrl.planService.validationContext.fmvForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="FMV" ui-sref-active="tab-title-active">FMV</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > -1"
                             ng-class="headerCtrl.planService.validationContext.roundingForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="Rounding" ui-sref-active="tab-title-active">Precision/Rounding</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS') > 0"><a href="#" role="tab" ui-sref="DividendEquivalents" ui-sref-active="tab-title-active">Dividend Equivalents</a></li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS') > -1"><a href="#" role="tab" ui-sref="DividendEquivalents" ui-sref-active="tab-title-active">Dividend Equivalents</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS') > -1"
                             ng-class="headerCtrl.planService.validationContext.transactionsForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'"><a href="#" role="tab" ui-sref="Transactions" ui-sref-active="tab-title-active">Transactions</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > 0"><a href="#" role="tab" ui-sref="Termination" ui-sref-active="tab-title-active">Termination</a></li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > -1"><a href="#" role="tab" ui-sref="Termination" ui-sref-active="tab-title-active">Termination</a></li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > -1"
                             ng-class="headerCtrl.planService.validationContext.profitInterestForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="ProfitInterest" ui-sref-active="tab-title-active">Profit Interest</a>
                         </li>
 
-                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > 0"
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > -1"
                             ng-class="headerCtrl.planService.validationContext.rightsForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="Rights" ui-sref-active="tab-title-active">Rights</a>
                         </li>
