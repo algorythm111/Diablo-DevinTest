@@ -76,6 +76,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("~/awards")]
         [ResponseType(typeof(MetaData<List<BaseAwardDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAllAwards(int pageSize, int grantsLoaded, int awardsLoaded, DateTime? asOfDate, [FromUri]string filters = "", [FromUri]string sort = null, [FromUri]bool loadAll = false)
         {
             var dataAsOfDate = asOfDate ?? DateTime.Now.Date;
@@ -146,6 +147,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(MetaData<List<StockOptionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -169,6 +171,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options/{id}")]
         [ResponseType(typeof(StockOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOption(int id)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
@@ -214,6 +217,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options/{id}/exercises")]
         [ResponseType(typeof(MetaData<List<OptionExerciseDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExercisesForOption(int id)
         {
             var exercises = _transactionRepository.GetExercisesForGrant(SessionVars.CompanyID, id);
@@ -231,6 +235,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options/{id}/isodd")]
         [ResponseType(typeof(MetaData<List<ISODisqualifyingDispositionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetISODisqualifyingDispositions(int id)
         {
             var isodds = _awardRepository.GetISODisqualifyingDispositions(SessionVars.CompanyID, id);
@@ -249,6 +254,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/{id}/isodd")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateISODisqualifyingDispositions(int id, ISODisqualifyingDispositionDTO isodd)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
@@ -276,6 +282,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/{id}/isodd/{isoddid}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateISODisqualifyingDispositions(int id, int isoddid, ISODisqualifyingDispositionDTO isodd)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
@@ -302,6 +309,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("options/{id}/isodd/{isoddid}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteISODisqualifyingDispositions(int id, int isoddid)
         {
             var result = _awardRepository.DeleteISODisqualifyingDisposition(isoddid);
@@ -317,6 +325,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/{id}/iso422adjust")]
         [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AdjustISO422(int id)
         {
             var msg = _awardRepository.ManualISO422Adjustment(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -332,6 +341,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/{id}/activate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingOption(int id)
         {
             var result = _awardRepository.ActivatePendingGrant(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -345,6 +355,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/activate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ActivateAllPendingOptions()
         {
             var result = _awardRepository.ActivateAllPendingGrant(SessionVars.CompanyID, SessionVars.UserID);
@@ -359,6 +370,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{awardId:int}/sharesExercisable")]
         [ResponseType(typeof(decimal))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExerciseableShares(int awardId, DateTime asOfDate)
         {
             var exerciseableShares = _awardRepository.GetExerciseableShares(awardId, asOfDate);
@@ -377,6 +389,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/iso/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateStockOptionISO(int id, ISODTO model)
         {
             var bo = Mapper.Map<ISO>(model);
@@ -396,6 +409,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/iso")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateStockOptionISO(List<ISODTO> models, bool isValidateOnly = false, bool isCancelReplace = false, bool alsoValidateIRC422 = false)
         {
             var boList = Mapper.Map<List<ISO>>(models);
@@ -489,6 +503,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options/iso/{id}/validateIso422d")]
         [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ValidateISO422d(int id)
         {
             try
@@ -516,6 +531,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("iso/setgrantprice")]
         [ResponseType(typeof(ISaveIsoGrantPriceResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SetIsoGrantPrice(List<ISODTO> models)
         {
             var saveResult = new SaveIsoGrantPriceResult();
@@ -555,6 +571,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/nqso/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateStockOptionNQSO(int id, NQSODTO model)
         {
             var bo = Mapper.Map<NQSO>(model);
@@ -573,6 +590,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/nqso")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateStockOptionNQSO(List<NQSODTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<NQSO>>(models);
@@ -640,6 +658,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/ssar/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateStockOptionSSAR(int id, SSARDTO model)
         {
             var bo = Mapper.Map<SSAR>(model);
@@ -658,6 +677,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/ssar")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateStockOptionSSAR(List<SSARDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<SSAR>>(models);
@@ -725,6 +745,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/csar/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateStockOptionCSAR(int id, CSARDTO model)
         {
             var bo = Mapper.Map<CSAR>(model);
@@ -743,6 +764,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/csar")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateStockOptionCSAR(List<CSARDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<CSAR>>(models);
@@ -808,6 +830,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("options/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteStockOption(int id)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
@@ -829,6 +852,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options/{id}/cancel")]
         [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOptionCancellationDetail(int id)
         {
             try
@@ -855,6 +879,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("options/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelStockOption(int id, [FromBody]DateTime cancelDate)
         {
             var award = _awardRepository.GetStockOption(SessionVars.CompanyID, id);
@@ -872,6 +897,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("options/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelStockOption(int id, CancellationDTO dto)
         {
             var bo = Mapper.Map<Cancellation>(dto);
@@ -889,6 +915,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfoptions")]
         [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceOptions(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -912,6 +939,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfoptions/{id}")]
         [ResponseType(typeof(PerformanceStockOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceOption(int id)
         { 
             var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
@@ -946,6 +974,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfoptions/pnq/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceStockOptionPNQ(int id, PNQDTO model)
         {
             var bo = Mapper.Map<PNQ>(model);
@@ -964,6 +993,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfoptions/pnq")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceStockOptionPNQ(List<PNQDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PNQ>>(models);
@@ -1029,6 +1059,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("perfoptions/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceStockOption(int id)
         {
             var result = _awardRepository.DeletePerformanceStockOption(SessionVars.CompanyID, id);
@@ -1048,6 +1079,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfoptions/{id}/cancel")]
         [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceOptionCancellationDetail(int id)
         {
             try
@@ -1073,6 +1105,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfoptions/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelPerformanceStockOption(int id, [FromBody]DateTime cancelDate)
         {
             var award = _awardRepository.GetPerformanceStockOption(SessionVars.CompanyID, id);
@@ -1095,6 +1128,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfoptions/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelPerformanceStockOption(int id, CancellationDTO dto)
         {
             var bo = Mapper.Map<Cancellation>(dto);
@@ -1112,6 +1146,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/{id}/cancel/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateAwardCancellationDetail(int id, BasicCancellationDTO dto)
         {
             var bo = Mapper.Map<BasicCancellation>(dto);
@@ -1128,6 +1163,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/{id}/cancel/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceAwardCancellationDetail(int id, BasicCancellationDTO dto)
         {
             var bo = Mapper.Map<BasicCancellation>(dto);
@@ -1144,6 +1180,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("option/{id}/cancel/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOptionsCancellationDetail(int id, BasicCancellationDTO dto)
         {
             var bo = Mapper.Map<BasicCancellation>(dto);
@@ -1160,6 +1197,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs")]
         [ResponseType(typeof(MetaData<RestrictedAwardDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -1182,6 +1220,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/{id}/activate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingRS(int id)
         {
             var result = _awardRepository.ActivatePendingRS(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -1195,6 +1234,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/activate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ActivateAllPendingRS()
         {
             var result = _awardRepository.ActivateAllPendingRS(SessionVars.CompanyID, SessionVars.UserID);
@@ -1211,6 +1251,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}")]
         [ResponseType(typeof(RestrictedAwardDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAward(int id)
         {
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
@@ -1249,6 +1290,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/deu")]
         [ResponseType(typeof(MetaData<List<DividendEquivalentDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDividendEquivalents(int id)
         {
             var deus = _awardRepository.GetDividendEquivalents(SessionVars.CompanyID, id);
@@ -1266,6 +1308,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/deuCashAccrued")]
         [ResponseType(typeof(MetaData<List<DividendEquivalentCashAccrued>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDevidendEquivalentsCashAccrued(int id)
         {
             var deus = _awardRepository.GetDividendEquivalentsCashAccrued(SessionVars.CompanyID, id);
@@ -1283,6 +1326,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/securitytransactions")]
         [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSecurityTransactions(int id)
         {
             var issues = _transactionRepository.GetSecurityTransactionsByAward(SessionVars.CompanyID, id);
@@ -1300,6 +1344,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/taxevent")]
         [ResponseType(typeof(MetaData<List<TaxableEventDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxableEvents(int id)
         {
             var taxEvents = _taxRepository.GetTaxEventsByAward(SessionVars.CompanyID, id);
@@ -1317,6 +1362,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/piuRepurchaseEvents")]
         [ResponseType(typeof(MetaData<List<PiuRepurchaseEventDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPiuRepurchaseEvents(int id)
         {
             List<PiuRepurchaseEvent> repurchaseEvents = _transactionRepository.GetPiuRepurchaseEventsByAward(SessionVars.CompanyID, id);
@@ -1335,6 +1381,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/rsu/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateRestrictedAwardRSU(int id, RSUDTO model)
         {
             var bo = Mapper.Map<RSU>(model);
@@ -1353,6 +1400,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/rsu")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateRestrictedAwardRSU(List<RSUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<RSU>>(models);
@@ -1418,6 +1466,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/rsa/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateRestrictedAwardRSA(int id, RSADTO model)
         {
             var bo = Mapper.Map<RSA>(model);
@@ -1436,6 +1485,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/rsa")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateRestrictedAwardRSA(List<RSADTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<RSA>>(models);
@@ -1502,6 +1552,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/rsp/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateRestrictedAwardRSP(int id, RSPDTO model)
         {
             var bo = Mapper.Map<RSP>(model);
@@ -1520,6 +1571,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/rsp")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateRestrictedAwardRSP(List<RSPDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<RSP>>(models);
@@ -1586,6 +1638,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/crsu/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateRestrictedAwardCRSU(int id, CRSUDTO model)
         {
             var bo = Mapper.Map<CRSU>(model);
@@ -1604,6 +1657,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/crsu")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateRestrictedAwardCRSU(List<CRSUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<CRSU>>(models);
@@ -1670,6 +1724,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rs/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteRestrictedAward(int id)
         {
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
@@ -1690,6 +1745,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rs/{id}/cancel")]
         [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAwardCancellationDetail(int id)
         {
             try
@@ -1716,6 +1772,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rs/{id}/cancel/{shares}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelRestrictedAwarwd(int id, [FromBody]DateTime cancelDate, decimal shares)
         {
             var award = _awardRepository.GetRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
@@ -1738,6 +1795,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rs/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelRestrictedAward(int id, CancellationDTO dto)
         {
             var bo = Mapper.Map<Cancellation>(dto);
@@ -1761,6 +1819,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rs/{id}/cancel/{cancellationId}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteRestrictedAwardCancellation(int id, int cancellationId)
         {
             var result = _awardRepository.DeleteAwardCancellation(id, cancellationId, SessionVars.UserID);
@@ -1777,6 +1836,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("perfrs/{id}/cancel/{cancellationId}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceAwardCancellation(int id, int cancellationId)
         {
             var result = _awardRepository.DeleteAwardCancellation(id, cancellationId, SessionVars.UserID);
@@ -1793,6 +1853,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("options/{id}/cancel/{cancellationId}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOptionCancellation(int id, int cancellationId)
         {
             var result = _awardRepository.DeleteOptionCancellation(id, cancellationId);
@@ -1807,6 +1868,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pi/piu/{id}")]
         [ResponseType(typeof(MetaData<List<PIUDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPIUDetails(int id)
         {
             try
@@ -1834,6 +1896,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("pi/piu")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateTimeBasedPIU(List<PIUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PIU>>(models);
@@ -1901,6 +1964,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("pi/piu/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTimeBasedPIU(int id, PIUDTO model)
         {
             var bo = Mapper.Map<PIU>(model);
@@ -1917,6 +1981,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("pi/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTimeBasedPIU(int id)
         {
             var award = _awardRepository.GetRestrictedAward(SessionVars.CompanyID, id);
@@ -1942,6 +2007,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfpi/piu")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceBasedPIU(List<PPIUDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PPIU>>(models);
@@ -2009,6 +2075,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfpi/piu/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceBasedPIU(int id, PPIUDTO model)
         {
             var bo = Mapper.Map<PPIU>(model);
@@ -2026,6 +2093,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("perfpi/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceBasedPIU(int id)
         {
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
@@ -2048,6 +2116,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfrs")]
         [ResponseType(typeof(MetaData<PerformanceRestrictedAwardDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceAwards(int pageSize, int page, [FromUri]string filters = "", [FromUri]SortDTO sort = null, bool useFilterCount = false)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2072,6 +2141,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outstanding/awards/{awardId}")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAwardSharesOutstanding(int awardId, DateTime asOfDate)
         {
             decimal sharesOutstanding = _awardRepository.GetAwardSharesOutstandingOnDate(SessionVars.CompanyID, awardId, asOfDate);
@@ -2090,6 +2160,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outstanding/options/{awardId}")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOptionsSharesOutstanding(int awardId, DateTime asOfDate)
         {
             decimal sharesOutstanding = _awardRepository.GetOptionsSharesOutstandingOnDate(SessionVars.CompanyID, awardId, asOfDate);
@@ -2108,6 +2179,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfrs/{id}")]
         [ResponseType(typeof(PerformanceRestrictedAwardDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceAward(int id)
         {
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
@@ -2153,6 +2225,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/cpsub/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUB(int id, CPSUBDTO model)
         {
             var bo = Mapper.Map<CPSUB>(model);
@@ -2171,6 +2244,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/cpsub")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardCPSUB(List<CPSUBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<CPSUB>>(models);
@@ -2237,6 +2311,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/cpsum/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardCPSUM(int id, CPSUMDTO model)
         {
             var bo = Mapper.Map<CPSUM>(model);
@@ -2255,6 +2330,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/cpsum")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardCPSUM(List<CPSUMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<CPSUM>>(models);
@@ -2321,6 +2397,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/pssb/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSB(int id, PSSBDTO model)
         {
             var bo = Mapper.Map<PSSB>(model);
@@ -2339,6 +2416,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/pssb")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardPSSB(List<PSSBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PSSB>>(models);
@@ -2405,6 +2483,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/pssm/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSSM(int id, PSSMDTO model)
         {
             var bo = Mapper.Map<PSSM>(model);
@@ -2423,6 +2502,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/pssm")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardPSSM(List<PSSMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PSSM>>(models);
@@ -2489,6 +2569,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/psub/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUB(int id, PSUBDTO model)
         {
             var bo = Mapper.Map<PSUB>(model);
@@ -2507,6 +2588,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/psub")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardPSUB(List<PSUBDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PSUB>>(models);
@@ -2573,6 +2655,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/psum/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceRestrictedAwardPSUM(int id, PSUMDTO model)
         {
             var bo = Mapper.Map<PSUM>(model);
@@ -2591,6 +2674,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/psum")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceRestrictedAwardPSUM(List<PSUMDTO> models, bool isValidateOnly = false, bool isCancelReplace = false)
         {
             var boList = Mapper.Map<List<PSUM>>(models);
@@ -2656,6 +2740,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("perfrs/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceRestrictedAward(int id)
         {
             var award = _awardRepository.GetPerformanceRestrictedAward(SessionVars.CompanyID, id);
@@ -2676,6 +2761,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfrs/{id}/cancel")]
         [ResponseType(typeof(MetaData<List<StockOptionCancellation>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceRestrictedAwardCancellationDetail(int id)
         {
             try
@@ -2702,6 +2788,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfrs/{id}/cancel/{shares}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelPerformanceRestrictedAward(int id, [FromBody]DateTime cancelDate, decimal shares)
         {
             var award = _awardRepository.GetPerformanceRestrictedAwardForCancellation(SessionVars.CompanyID, id, cancelDate);
@@ -2724,6 +2811,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfrs/{id}/cancel")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelPerformanceRestrictedAward(int id, CancellationDTO dto)
         {
             var bo = Mapper.Map<Cancellation>(dto);
@@ -2746,6 +2834,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("awardoptions")]
         [ResponseType(typeof(AwardOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAwardOptions()
         {
             var options = _awardRepository.GetAwardOptions(SessionVars.CompanyID);
@@ -2764,6 +2853,7 @@ namespace EM.Services.Controllers
         [Route("options/count/expiring")]
         [ResponseType(typeof(MetaData<string>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpiringOptionsCount(DateTime? startDate = null, DateTime? endDate = null)
         {
             DateTime searchStart = startDate ?? DateTime.MinValue;
@@ -2782,6 +2872,7 @@ namespace EM.Services.Controllers
         [Route("rs/count/vesting")]
         [ResponseType(typeof(MetaData<string>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVestingAwardsCount(DateTime? startDate = null, DateTime? endDate = null)
         {
             DateTime searchStart = startDate ?? DateTime.MinValue;
@@ -2799,6 +2890,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfcycles")]
         [ResponseType(typeof(MetaData<List<PerformanceCycleParameterDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceCycleParameters()
         {
             var perfcycles = _awardRepository.GetPerformanceCycleParameters(SessionVars.CompanyID);
@@ -2817,6 +2909,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("perfcycles")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePerformanceCycleParameter(PerformanceCycleParameterDTO perfcycleDTO)
         {
             PerformanceCycleParameter perfcycle;
@@ -2848,6 +2941,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("perfcycles/{id}/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceCycleParameter(PerformanceCycleParameterDTO perfcycleDTO, int id)
         {
             PerformanceCycleParameter perfcycle;
@@ -2877,6 +2971,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("perfcycles/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceCycleParameter(int id)
         {
             var result = _awardRepository.DeletePerformanceCycleParameter(SessionVars.CompanyID, id);
@@ -2897,6 +2992,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfcycles/{id}")]
         [ResponseType(typeof(PerformanceCycleParameterDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceCycleParameter(int id)
         {
             var perfcycle = _awardRepository.GetPerformanceCycleParameter(SessionVars.CompanyID, id);
@@ -2916,6 +3012,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("perfcycles/plans")]
         [ResponseType(typeof(Dictionary<int, string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetStockOptionPlansForCycle()
         {
             var plans = _awardRepository.GetStockOptionPlansForCycle(SessionVars.CompanyID);
@@ -2932,6 +3029,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("vestingschedules/modify")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ModifyVestingSchedule(VestingScheduleDTO dto)
         {
             VestingSchedule vestingSchedule;
@@ -2969,6 +3067,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("vestingschedules/add")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateNewVestingSchedule(VestingScheduleDTO dto)
         {
             VestingSchedule vestingSchedule;
@@ -3008,6 +3107,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("vestingschedules/{id}/vestingschedule")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteVestingSchedule(int id, DateTime asOf)
         {
             var result = _awardRepository.DeleteVestingSchedule(id, asOf, SessionVars.UserID);
@@ -3023,6 +3123,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("vestingtemplates")]
         [ResponseType(typeof(MetaData<List<VestingTemplateDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVestingTemplates()
         {
             var templates = _awardRepository.GetVestingTemplates(SessionVars.CompanyID);
@@ -3038,6 +3139,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("vestingtemplates/{vestingtemplatId}/vestingtemplate")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteVestingTemplate(int vestingtemplatId)
         {
             var result = _awardRepository.DeleteVestingTemplate(vestingtemplatId, SessionVars.CompanyID);
@@ -3053,6 +3155,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("vestingtemplates/options")]
         [ResponseType(typeof(VestingTemplateOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVestingTemplateOptions()
         {
             var option = _awardRepository.GetVestingTemplateOptions();
@@ -3070,6 +3173,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("vestingtemplates/detail/{vestingTemplateId:int}")]
         [ResponseType(typeof(VestingTemplateDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVestingTemplateDetail(int vestingTemplateId)
         {
             var template = _awardRepository.GetVestingTemplateDetail(SessionVars.CompanyID, vestingTemplateId);
@@ -3086,6 +3190,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("vestingtemplates/save")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveVestingTemplateChanges(VestingTemplateDTO dto, bool recalculate)
         {
             VestingTemplate vestingTemplate;
@@ -3117,6 +3222,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("cancellation/availablesharestocancel")]
         [ResponseType(typeof(decimal))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAvailableSharesToCancelForAwards(DateTime? cancellationDate, int awardId)
         {
             var availableShares = cancellationDate.HasValue
@@ -3137,6 +3243,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("bankingevents")]
         [ResponseType(typeof(List<ProcessedBankingEventDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetProcessedBankingEvents()
         {
             var bankingEvents = _awardRepository.GetProcessedBankingCycles(SessionVars.CompanyID);
@@ -3151,6 +3258,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("bankingevents/reset")]
         [ResponseType(typeof(SaveBankingResetResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetPerformanceBankingEvent(List<ProcessedBankingEventDTO> dtos)
         {
             List<ProcessedBankingEvent> processedEvents;
@@ -3180,6 +3288,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("performanceTrueUpEvents")]
         [ResponseType(typeof(List<ProcessedPerformanceTrueUpEventDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetProcessedTrueUpEvents()
         {
             var processedTrueUpEvents = _awardRepository.GetProcessedTrueUpEvents(SessionVars.CompanyID);
@@ -3194,6 +3303,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("performanceTrueUpEvents/reset")]
         [ResponseType(typeof(SaveBankingResetResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetTrueUpEvent(List<int> vestingScheduleIds)
         {                   
             var result = _awardRepository.ResetTrueUpEvent(SessionVars.CompanyID, SessionVars.UserID, vestingScheduleIds);
@@ -3214,6 +3324,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("pnqvestingevents")]
         [ResponseType(typeof(MetaData<PerformanceStockOptionDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPnqVestedEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -3236,6 +3347,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("pnqvestingevents/reset")]
         [ResponseType(typeof(SaveBankingResetResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetPnqVestedEvent(List<int> pnqIds)
         {
             var result = _awardRepository.ResetPnqVestedEvents(SessionVars.CompanyID, SessionVars.UserID, pnqIds);
@@ -3247,6 +3359,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("vestingschedules/dateperformancefactor/{vestingScheduleId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateDatePerformanceFactorApplied(BasicVestingSegmentDTO basicVestingSegmentDTO, int vestingScheduleId)
         {
             BasicVestingSegment basicVestingSegment;
@@ -3282,6 +3395,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/getequityholderoptions")]
         [ResponseType(typeof(List<EquityHolderOptionDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderOptions(int equityHolderId)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
@@ -3303,6 +3417,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/getequityholderrsgrants")]
         [ResponseType(typeof(List<EquityHolderRSGrantDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderRSGrants(int equityHolderId)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
@@ -3316,7 +3431,7 @@ namespace EM.Services.Controllers
         }
 
         #endregion
-
+        [Trace]
         private HttpResponseMessage ProcessResponse(ISaveResult result)
         {
             if (!result.Successful)
@@ -3327,6 +3442,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [Trace]
         private ISaveResult CheckEnoughSharesForOptions<T>(List<T> grantDTOs) where T : IStockOption
         {
             ISaveResult masterResult = new SaveResult();
@@ -3351,6 +3467,7 @@ namespace EM.Services.Controllers
             return masterResult;
         }
 
+        [Trace]
         private ISaveResult CheckEnoughSharesForRS<T>(List<T> grantDTOs) where T : IRestrictedAward
         {
             ISaveResult masterResult = new SaveResult();
@@ -3375,6 +3492,7 @@ namespace EM.Services.Controllers
             return masterResult;
         }
 
+        [Trace]
         private ISaveResult CheckIfOriginalGrantCancelled(int awardId, string awardType)
         {
             ISaveResult masterResult = new SaveResult();

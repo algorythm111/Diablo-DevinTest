@@ -21,6 +21,7 @@ namespace EM.Services.Attributes
         /// Automatic exception logging
         /// </summary>
         /// <param name="actionExecutedContext"></param>
+        [Transaction]
         public override void OnException(HttpActionExecutedContext actionExecutedContext)
         {
             // ignore cancellation errors as these fire when a browser moves on without waiting for a response

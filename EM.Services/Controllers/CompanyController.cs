@@ -56,6 +56,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{companyId:int}")]
         [ResponseType(typeof(CompanyDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompany(int companyId)
         {
             if (SessionVars.CompanyID != companyId)
@@ -72,6 +73,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{companyId:int}/options")]
         [ResponseType(typeof(CompanyOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyOptions(int companyId)
         {
             if (SessionVars.CompanyID != companyId)
@@ -96,6 +98,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateCompany(CompanyDTO companyDTO)
         {
             Company company;
@@ -137,6 +140,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompany(CompanyDTO companyDTO)
         {
             if (SessionVars.CompanyID != companyDTO.Id) {
@@ -175,6 +179,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("ftptest")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage TestFtpSettings(FtpProfileDTO ftpProfile)
         {
             SaveResult response = new SaveResult();
@@ -209,6 +214,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{companyId:int}/upload")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UploadLogo(int companyId)
         {
             var result = new SaveResult();
@@ -242,6 +248,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{companyId:int}/logo")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteLogo(int companyId)
         {
             if(companyId != SessionVars.CompanyID)
@@ -263,6 +270,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [ResponseType(typeof(SaveResult))]
         [Route("{companyId:int}")]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCompany(int companyId)
         {
             //if (SessionVars.CompanyID != companyId)

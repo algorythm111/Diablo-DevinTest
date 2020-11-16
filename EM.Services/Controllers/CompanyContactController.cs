@@ -49,6 +49,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
@@ -61,6 +62,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateCompanyContact(CompanyContactDTO contactDTO)
         {
             contactDTO.CompanyId = SessionVars.CompanyID;
@@ -71,6 +73,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("contacts/{id:int}")]
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyContact(int id)
         {
             CompanyContactDTO contactDTO = _companyContactService.GetContact(SessionVars.CompanyID, id);
@@ -80,6 +83,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("contacts")]
         [ResponseType(typeof(MetaData<CompanyContactDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompanyContact(CompanyContactDTO contactDTO)
         {
             contactDTO.CompanyId = SessionVars.CompanyID;
@@ -95,6 +99,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("contacts/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCompanyContact(int id)
         {
             var result = _companyContactService.DeleteContact(SessionVars.CompanyID, id);
@@ -110,6 +115,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("participants")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetParticipants(int pageSize, string filters)
         {
             Dictionary<string, List<string>> filterDictionary = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);

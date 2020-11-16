@@ -18,6 +18,7 @@ namespace EM.Services.Attributes
         /// <summary>
         /// The event gets called after building the DTO objects but before passing them to the controller action.
         /// </summary>
+        [Transaction]
         public override void OnActionExecuting(HttpActionContext actionContext)
         {
             try

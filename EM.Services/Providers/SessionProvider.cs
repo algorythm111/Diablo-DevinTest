@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Providers
 {
@@ -23,6 +24,7 @@ namespace EM.Services.Providers
         /// This function will privately set the audit history session variables
         /// </summary>
         /// <param name="sessionValues"></param>
+        [Transaction]
         public void SetSession(SessionValues sessionValues)
         {
             _sessionInfoRepository.SetSession(sessionValues);

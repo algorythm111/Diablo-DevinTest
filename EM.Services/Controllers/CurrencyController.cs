@@ -42,6 +42,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getCurrencyRateByDateRange")]
         [ResponseType(typeof(CurrencyRatesDTO))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
             var baseCurrencyCode = _currencyRatesProvider.BaseCurrencyCode;

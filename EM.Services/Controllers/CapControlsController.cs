@@ -55,6 +55,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("lastTransferData")]
         [ResponseType(typeof(CapTableInfoDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCapTableAnalyticsLastTransferData()
         {
             var bo = _capControlsRepository.GetLastUpdateInfo(SessionVars.CompanyID);
@@ -69,6 +70,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("isUserSA")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage IsUserSA()
         {
             SaveResult result = new SaveResult();
@@ -99,6 +101,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("resetData")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> ResetData()
         {
             SaveResult result = new SaveResult();
@@ -121,6 +124,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("transferCapData")]
         [ResponseType(typeof(TransferDataResultDTO))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> TransferCapData()
         {
             var timeOut = ConfigurationManager.AppSettings["CapControlsTimeout"].ToInt();
@@ -181,6 +185,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("runCapTableAnalytics")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunCapTableAnalytics()
         {
             try
@@ -207,6 +212,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("downloadDataObjects")]
         [ResponseType(typeof(IList<DownloadDataResult>))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DownloadDataObjectsAsync(string selection)
         {
             try
@@ -295,6 +301,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("breakpointReport")]
         [ResponseType(typeof(BreakpointReportDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage BreakpointReport()
         {
             try
@@ -320,6 +327,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("outcomeScenarioReport")]
+        [Transaction(Web = true)]
         //[ResponseType(typeof())]
         public HttpResponseMessage OutcomeScenarioReport()
         {

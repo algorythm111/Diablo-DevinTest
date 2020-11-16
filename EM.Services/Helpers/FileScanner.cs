@@ -1,9 +1,7 @@
 ﻿using System;
-using System.Diagnostics;
 using System.IO;
-using System.Net;
-using System.Security.AccessControl;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -17,6 +15,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="file"></param>
         /// <returns>bool</returns>
+        [Transaction]
         public static bool ScanFile(HttpPostedFile file)
         {
             try
@@ -44,6 +43,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="file"></param>
         /// <returns></returns>
+        [Transaction]
         public static bool IsValidUploadFileType(HttpPostedFile file)
         {
             return Path.GetExtension(file.FileName).ToLower() != ".exe" ? true : false;
@@ -53,6 +53,7 @@ namespace EM.Services.Helpers
         /// 
         /// </summary>
         /// <param name="imageAsByteArray"></param>
+        [Transaction]
         public static bool ScanImage(byte[] imageAsByteArray)
         {
             try
@@ -81,6 +82,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="targetPath"></param>
         /// <returns></returns>
+        [Transaction]
         public static bool ReadLogFile(string targetPath)
         {
             string filename = targetPath.Substring(targetPath.LastIndexOf('\\')+1);

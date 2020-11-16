@@ -39,6 +39,7 @@ using EM.BusinessLogic.Features.Interface;
 using Microsoft.Extensions.Logging;
 using Certent.EM.Logging;
 using RazorEngine.Compilation.ImpromptuInterface.InvokeExt;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -93,6 +94,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(SSOSignInResultDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
             using (IDisposable loggerRequestContext = _logger.CreateContext(cb => cb.WithRequest(xml, "XML")))
@@ -176,6 +178,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(CommunityResponseDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SSOCommunityLogin()
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -244,6 +247,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SSOCommunityReturnURL()
         {
             string url = _legacyRepository.ReadSessionVar(SessionVars.SUID, "RETURNURL");
@@ -263,6 +267,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [AllowAnonymous]
         [ResponseType(typeof(SSOSignInResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SSOStockCrossLogin([FromBody] string hash, string clientIp)
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -304,6 +309,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage Logout()
         {
             using (_logger.CreateContext(cb => cb.WithPii()))
@@ -340,6 +346,7 @@ namespace EM.Services.Controllers
         [Route("password")]
         [HttpPost]
         [AllowAnonymous]
+        [Transaction(Web = true)]
         public string ResetPassword([FromBody] string loginId)
         {
             _logger.LogDebug("Password reset request received from {loginId}", loginId);
@@ -366,6 +373,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [AllowAnonymous]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChangePassword([FromBody] ChangePasswordDTO dto)
         {
             ISaveResult result;
@@ -393,6 +401,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<RoleDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRoles()
         {
             var roles = _userRepo.GetAvailableRoles(SessionVars.UserID);
@@ -415,6 +424,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChooseRole([FromBody] int roleID)
         {
             _logger.LogDebug("Role assignment of {roleID} from user ID of {userId}", roleID, SessionVars.UserID);
@@ -437,6 +447,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompanies(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -472,6 +483,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetClientCompanies(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -507,6 +519,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<ICollection<CompanyQualifierDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompanyQualifiers(int roleID = 0)
         {
             int theRoleID = roleID;
@@ -539,6 +552,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChooseCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
@@ -593,6 +607,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChooseParticipantCompanyRole()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -614,6 +629,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage AcknowledgeCompanyErrors()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -630,6 +646,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage AcknowledgeESPPErrors()
         {
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
@@ -646,6 +663,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<UserMessageDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserMessages()
         {
             var messages = _userRepo.GetUserMessages(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID).ToList();
@@ -662,6 +680,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage MarkUserMessageAsRead(int emailId, int userId)
         {
             _userRepo.MakeUserMessageAsRead(emailId, userId);
@@ -679,6 +698,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<Dictionary<decimal, string>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetProxyCompanies()
         {
             var companies = _userRepo.GetAvailableProxyCompaniesBySUID(SessionVars.SUID, SessionVars.RoleID);
@@ -697,6 +717,7 @@ namespace EM.Services.Controllers
         [Route("proxy/company")]
         [HttpPost]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChooseProxyCompany([FromBody] int companyId)
         {
             _logger.LogDebug("Proxy company assignment of {companyId} from user ID of {userId}", companyId, SessionVars.UserID);
@@ -741,6 +762,7 @@ namespace EM.Services.Controllers
         [Route("proxy/equityholder")]
         [HttpPost]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ChooseProxyEquityHolder([FromBody] int equityHolderId)
         {
             _logger.LogDebug("Proxy equityholder assignment of {equityHolderId} from user ID of {userId}", equityHolderId, SessionVars.UserID);
@@ -764,6 +786,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<ProxyEquityHolderDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetProxyEquityHolders(string searchTerm, int limit = 100)
         {
 
@@ -790,6 +813,7 @@ namespace EM.Services.Controllers
         [Route("refresh")]
         [HttpPost]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RefreshOldSite()
         {
             var refresher = new OracleSessionRefresher();
@@ -808,6 +832,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(UserSessionDTO))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAccount()
         {
             _logger.LogDebug("Getting current session info");
@@ -829,6 +854,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [HttpPost]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage LogoutOtherSessions()
         {
 
@@ -847,6 +873,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<UserSessionUIDetailDTO>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAccountUI()
         {
             _logger.LogDebug("Checking UI settings");
@@ -878,6 +905,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage LogLogin(LogRequestDTO request)
         {
             _logger.LogDebug("Saving into ems_website");
@@ -894,6 +922,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage CheckForUXFlag()
         {
             var flag = _userRepo.IsUXFlagSet(SessionVars.SUID);
@@ -909,6 +938,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(UserProfileDTO))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCurrentProfile()
         {
             var companyId = SessionVars.CompanyID;
@@ -970,6 +1000,7 @@ namespace EM.Services.Controllers
         [Route("name")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserName()
         {
             var userName = _userRepo.GetFullUserName(SessionVars.LoginID, SessionVars.CompanyID);
@@ -984,17 +1015,20 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage IsSessionExpired()
         {
             var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
             return Request.CreateResponse(HttpStatusCode.OK, expired);
         }
 
+        [Trace]
         private IAuthenticationManager Authentication
         {
             get { return Request.GetOwinContext().Authentication; }
         }
 
+        [Trace]
         private JObject CreateTokens(string suid, string userName, string clientIp)
         {
             var helper = new TokenHelper(_userRepo);
@@ -1040,6 +1074,7 @@ namespace EM.Services.Controllers
             return tokenResponse;
         }
 
+        [Trace]
         private AuthenticationProperties CreateProperties(string userName, string suid, string ipAddress, string clientIpAddress, DateTime issued, DateTime expires)
         {
             IDictionary<string, string> data = new Dictionary<string, string>

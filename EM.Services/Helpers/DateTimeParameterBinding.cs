@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http.Controllers;
 using System.Web.Http.Metadata;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -38,6 +39,7 @@ namespace EM.Services.Helpers
         /// <param name="metadataProvider">Metadata provider to use for validation.</param>
         /// <param name="actionContext">The action context for the binding. The action context contains the parameter dictionary that will get populated with the parameter.</param>
         /// <param name="cancellationToken">Cancellation token for cancelling the binding operation.</param>
+        [Transaction]
         public override Task ExecuteBindingAsync(
             ModelMetadataProvider metadataProvider,
             HttpActionContext actionContext,

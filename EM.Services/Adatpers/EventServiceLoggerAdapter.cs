@@ -16,16 +16,19 @@ namespace EM.Services.Adatpers
             _logger = logger;
         }
 
+        [Transaction]
         public void LogError(Exception ex, string message = null)
         {
             _logger.LogError(ex, message);
         }
 
+        [Transaction]
         public void LogError(string message)
         {
             _logger.LogError(message);
         }
 
+        [Transaction]
         public void LogWarning(string message)
         {
             _logger.LogWarning(message);

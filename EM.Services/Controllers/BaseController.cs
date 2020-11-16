@@ -76,6 +76,7 @@ namespace EM.Services.Controllers
         /// <param name="action"></param>
         /// <param name="boId"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage GetResponseById<TDto>(Func<int, IFuncClass> action, int boId)
         {
             var bo = action(boId);
@@ -90,6 +91,7 @@ namespace EM.Services.Controllers
         /// <typeparam name="TDto"></typeparam>
         /// <param name="action"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage GetResponse<TDto>(Func<IFuncClass> action)
         {
             return Request.CreateResponse(Mapper.Map<TDto>(action()));            
@@ -102,6 +104,7 @@ namespace EM.Services.Controllers
         /// <typeparam name="TResponse"></typeparam>
         /// <param name="action"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage GetListResponseMessage<TDto, TResponse>(Func<List<TResponse>> action) where TDto : List<BaseDto>
         {
             var bo = action();
@@ -116,12 +119,14 @@ namespace EM.Services.Controllers
         /// <typeparam name="TDto"></typeparam>
         /// <param name="action"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage GetResponseMessage<TDto>(Func<IFuncClass> action) where TDto : class
         {
             return Request.CreateResponseMessage(Mapper.Map<TDto>(action()));
         }
 
         /// <inheritdoc cref="ApiController.Ok"/>
+        [Trace]
         protected OkNegotiatedContentResult<MetaData<IEnumerable<T>>> Ok<T>(IEnumerable<T> content,
             int totalRecords = 0, int page = 1, int pageSize = 0)
         {
@@ -154,6 +159,7 @@ namespace EM.Services.Controllers
         /// <param name="action"></param>
         /// <returns></returns>
         //protected HttpResponseMessage PersistBO<TBo>(Func<TBo, ISaveResult> action, BaseDto dto) where TBo : IValidatable
+        [Trace]
         protected HttpResponseMessage PersistBO<TBo>(Func<TBo, ISaveResult> action, BaseDto dto)
         {
             var bo = Mapper.Map<TBo>(dto);
@@ -176,6 +182,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="errors"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage CreateErrorResponse(IList<string> errors)
         {
             var errResult = new SaveResult();
@@ -188,6 +195,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="result"></param>
         /// <returns></returns>
+        [Trace]
         protected HttpResponseMessage CreateResponseFromResult(ISaveResult result)
         {
             if (result.Successful)
