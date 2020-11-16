@@ -260,6 +260,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("carveout/{id:decimal}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction]
         public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
         {
             var bo = Mapper.Map<ManagementCarveOut>(model);
