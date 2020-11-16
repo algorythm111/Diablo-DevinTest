@@ -4,6 +4,7 @@
 
         shouldExitAfterOperation = false;
         isNewPlan: boolean;
+        isProposed: boolean;
 
         actionList: uicomponents.IActionDropdownItem[] = [
             {
@@ -69,7 +70,8 @@
             const planId = pathArray.pop();
 
             this.isNewPlan = this.getIsNewPlan(planId);
-            if (planId === 'Detail' || planId === 'ProposedPlanDetail') {
+            this.isProposed = /proposed/.test(location.search);
+            if (planId === 'Detail') {
                 planSvc.loadDefaults();
             }
             else if (this.planService.planId !== Number(planId)) {

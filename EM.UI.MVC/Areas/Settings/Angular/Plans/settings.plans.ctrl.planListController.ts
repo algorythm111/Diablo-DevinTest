@@ -102,7 +102,7 @@
         }
 
         newProposedPlan() {
-            window.location.href = '/em/Settings/Plan/ProposedPlanDetail';
+            window.location.href = '/em/Settings/Plan/Detail?proposed=true';
         }
 
         deletePlan() {

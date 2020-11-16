@@ -8,12 +8,18 @@
 
         <div class="container-fluid title-bar-container" ng-cloak>
             <div class="row title-bar static-first-row">
-                <div class="col-sm-8">
+                <div class="col-sm-4">
                     <h1>
                         <a class="disabled-gray" href="@Url.Action("Index", "Plan")">Plans</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
                         <span ng-if="headerCtrl.isNewPlan" class="ng-cloak">New Plan</span>
                         <span ng-if="!headerCtrl.isNewPlan" class="ng-cloak">{{headerCtrl.planService.planDetail.planName}}</span>
+                    </h1>
+                </div>
+
+                <div class="col-sm-6">
+                    <h1 style="color: #FF7130;" ng-if="headerCtrl.isProposed">
+                        Proposed Series: For Cap Table Analytics Modeling Only
                     </h1>
                 </div>
 
