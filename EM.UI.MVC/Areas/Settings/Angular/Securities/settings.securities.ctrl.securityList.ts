@@ -23,6 +23,22 @@
         /** Selected securities */
         public selectedItems: ISecurity[];
 
+        /**
+         * Handles the click event on any ui-grid row.
+         * @param {any} row The data object associated with the row that was clicked.
+         */
+        public get onRowClick() {
+            return (row) => {
+                var isSeedCapital = row.hasOwnProperty("securityTypeId") &&
+                    (row.securityTypeId === this.securityTypeEnum.ConvertibleDebt ||
+                        row.securityTypeId === this.securityTypeEnum.Safe),
+                    path = isSeedCapital ? this.$state.href("SeedCapital") : "",
+                    newLocation = "/em/Settings/Securities/Detail/" + row.id + path;
+
+                this.$window.location.href = newLocation;
+            }
+        };
+
         /** Injection notation needed for proper minification */
         public static $inject = [
             "$confirm",
@@ -119,22 +135,6 @@
         public newProposedSecurity() {
             this.$window.location.href = "/em/Settings/Securities/Detail#/General?proposed=true";
         }
-
-        /**
-         * Handles the click event on any ui-grid row.
-         * @param {any} row The data object associated with the row that was clicked.
-         */
-        public get onRowClick() {
-            return (row) => {
-                var isSeedCapital = row.hasOwnProperty("securityTypeId") &&
-                    (row.securityTypeId === this.securityTypeEnum.ConvertibleDebt ||
-                        row.securityTypeId === this.securityTypeEnum.Safe),
-                    path = isSeedCapital ? this.$state.href("SeedCapital") : "",
-                    newLocation = "/em/Settings/Securities/Detail/" + row.id + path;
-
-                this.$window.location.href = newLocation;
-            }
-        };
 
         private getActionList(): uic.types.ICallbackAction[] {
             var actionList = [] as uic.types.ICallbackAction[];
