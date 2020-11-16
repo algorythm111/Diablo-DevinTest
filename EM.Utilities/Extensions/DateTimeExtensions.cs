@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -12,6 +13,7 @@ namespace EM.Utilities.Extensions
         /// <param name="dt"></param>
         /// <param name="startOfWeek"></param>
         /// <returns></returns>
+        [Transaction]
         public static DateTime StartOfWeek(this DateTime dt, DayOfWeek startOfWeek)
         {
             int diff = dt.DayOfWeek - startOfWeek;
@@ -28,6 +30,7 @@ namespace EM.Utilities.Extensions
         /// <param name="dt"></param>
         /// <param name="endOfWeek"></param>
         /// <returns></returns>
+        [Transaction]
         public static DateTime EndOfWeek(this DateTime dt, DayOfWeek endOfWeek)
         {
             int diff = endOfWeek - dt.DayOfWeek;
@@ -40,6 +43,7 @@ namespace EM.Utilities.Extensions
         /// <param name="self"></param>
         /// <param name="toDate"></param>
         /// <returns></returns>
+        [Transaction]
         public static IEnumerable<DateTime> GetDateRangeTo(this DateTime self, DateTime toDate)
         {
             var range = Enumerable.Range(0, new TimeSpan(toDate.Ticks - self.Ticks).Days);
@@ -54,6 +58,7 @@ namespace EM.Utilities.Extensions
         /// <param name="dt1"></param>
         /// <param name="dt2"></param>
         /// <returns>An integer representing the difference between 2 dates in terms of months</returns>
+        [Transaction]
         public static int GetMonthDiff(this DateTime dt1, DateTime dt2)
         {
             var l = dt1 < dt2 ? dt1 : dt2;
@@ -69,6 +74,7 @@ namespace EM.Utilities.Extensions
         /// <param name="dt1"></param>
         /// <param name="dt2"></param>
         /// <returns>A decimal representing the difference between 2 dates in terms of years</returns>
+        [Transaction]
         public static decimal GetYearDiff(this DateTime dt1, DateTime dt2)
         {
             var startDate = dt1 < dt2 ? dt1 : dt2;
