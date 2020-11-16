@@ -95,9 +95,10 @@
 
                     this.refreshAfterDelDirFn();
                 }).catch((error) => {
-                    this.uiAlertsService.clearAlerts();
                     if (error && error.data && error.data.errors && error.data.errors.length) {
                         this.uiAlertsService.clearAndErrors(securityCount, error.data.errors);
+                    } else {
+                        this.uiAlertsService.clearAndError(securityCount, "Unknown error");
                     }
                 }).finally(() => {
                     this.spinnerStatus.active = false;
