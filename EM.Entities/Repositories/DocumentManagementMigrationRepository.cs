@@ -24,6 +24,8 @@ namespace EM.Entities.Repositories
     public class DocumentManagementMigrationRepository : IDocumentManagementMigrationRepository
     {
         private const string _ems_participant_document_source_exercise = "exercise";
+        private const string _ems_participant_document_source_security = "security";
+        private const string _ems_participant_document_source_securitytype = "securitytype";
         private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
         private const string _seq_document_package = "seq_document_package";
         private const string _seq_document_package_recipient = "seq_document_package_recipient";
@@ -360,7 +362,24 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d)
         {
-            return false;
+            // At least one link
+            return d.EMS_PARTICIPANT_DOCUMENT_LINK.Any() &&
+                // and link is not to something other than security or security iss
+                d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.EQUITYHOLDERID == null &&
+                    l.GRANTID == null &&
+                    l.RSAWARDID == null &&
+                    l.EXERCISEPACKAGECODEID == null &&
+                    l.GRANTID == null &&
+                    l.PLANID == null) &&
+                // and link is only to security
+                (d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l =>
+                    l.SOURCEID != null &&
+                    l.SOURCETYPE.ToLower() == _ems_participant_document_source_security) ||
+                // Or link is only to security issue
+                d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l =>
+                    l.SOURCEID != null &&
+                    l.SOURCETYPE.ToLower() == _ems_participant_document_source_securitytype)
+                );
         }
 
         [Trace]
@@ -441,7 +460,68 @@ namespace EM.Entities.Repositories
         [Trace]
         private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document)
         {
-            throw new NotImplementedException();
+            RecipientDynamicType? recipientDynamicType = null;
+            List<DOCUMENT_PKG_RCPT_LINK> links = new List<DOCUMENT_PKG_RCPT_LINK>();
+            if (document.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.SOURCETYPE.ToLower() == _ems_participant_document_source_securitytype))
+            {
+                recipientDynamicType = RecipientDynamicType.LinkedSecurities;
+                links.AddRange(document.EMS_PARTICIPANT_DOCUMENT_LINK.Select(l => new DocumentPackageRecipientLinkSecurity()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    SECURITYID = l.SOURCEID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                }));
+            }
+            else if (document.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.SOURCETYPE.ToLower() == _ems_participant_document_source_security))
+            {
+                recipientDynamicType = RecipientDynamicType.LinkedSecurityIssues;
+                links.AddRange(document.EMS_PARTICIPANT_DOCUMENT_LINK.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    SECURITYISSUEID = l.SOURCEID.Value,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                }));
+            }
+
+            return new DocumentPackageCertificateRepresentation()
+            {
+                NAME = $"Certificate Representation - {this.GetDocumentNumber(document)}",
+                COMPANYID = document.COMPANYID,
+                DESCRIPTION = null,
+                DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
+                EFFECTIVEDATE = DateTimeOffset.Now,
+                ISDELETED = null,
+                DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = 0,
+                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+                    new DOCUMENT_PACKAGE_DOCUMENT()
+                    {
+                        DOCID = document.DOCID,
+                        DOCUMENTINDEX = 1,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    }
+                },
+                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                {
+                    new DocumentPackageRecipientDynamic()
+                    {
+                        DOCUMENTPACKAGERECIPIENTID = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal(),
+                        RecipientAuth = RecipientAuth.Portal,
+                        RecipientDynamicType = recipientDynamicType.Value,
+                        RECIPIENTINDEX = 1,
+                        RecipientRole = RecipientRole.Signer,
+                        SIGNORDER = 1,
+                        DOCUMENT_PKG_RCPT_LINKS = links,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    }
+                }
+            };
         }
 
         [Trace]
@@ -618,6 +698,11 @@ namespace EM.Entities.Repositories
                     });
                 }
             }
+        }
+
+        private string GetDocumentNumber(EMS_PARTICIPANT_DOCUMENT document)
+        {
+            return $"{document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{document.DOCNUMBER:00000000}";
         }
 
         [Flags]
