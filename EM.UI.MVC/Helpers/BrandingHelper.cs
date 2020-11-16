@@ -1,13 +1,9 @@
-﻿using EM.Utilities.Extensions;
+﻿using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.Configuration;
 using System.Linq;
-using System.Net;
-using System.Reflection;
 using System.Runtime.Caching;
 using System.Web;
 
@@ -26,11 +22,13 @@ namespace EM.UI.MVC.Helpers
 
         private static object lockObj = new object();
 
+        [Transaction]
         public static string GetBrandClass(string companyName)
         {
             return IsTdaBrand() ? TDA_BRAND_CLASS : companyName;
         }
 
+        [Transaction]
         public static bool IsTdaBrand()
         {
             var isTdaBrand = false;
@@ -63,6 +61,7 @@ namespace EM.UI.MVC.Helpers
             return isTdaBrand;
         }
 
+        [Trace]
         private static string GetTDABrandingUrlsFromDatabase()
         {
             string tdaBrandingUrls = string.Empty;
@@ -117,6 +116,7 @@ namespace EM.UI.MVC.Helpers
             return tdaBrandingUrls;
         }
 
+        [Trace]
         private static string GetTDABrandingUrlsFromCache()
         {
             object cacheValue = _cache.Get(TDABrandingUrlsKey);

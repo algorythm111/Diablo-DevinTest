@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Reflection;
 using System.Web.Mvc;
 
@@ -10,6 +11,7 @@ namespace EM.UI.MVC.Attributes
         public string Name { get; set; }
         public string Argument { get; set; }
 
+        [Transaction]
         public override bool IsValidName(ControllerContext controllerContext, string actionName, MethodInfo methodInfo)
         {
             var isValidName = false;

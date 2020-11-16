@@ -2,21 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Net;
-using System.Reflection;
 using System.Web.Mvc;
-using EM.DTO;
 using EM.DTO.Reports;
-using EM.DTO.Users;
-using EM.LegacyBridge;
 using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
 using Serilog;
 using Newtonsoft.Json;
-using System.Net.Http;
 using System.Configuration;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
 {
@@ -35,6 +31,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         { }
 
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -49,18 +46,21 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("Favorites")]
+        [Transaction(Web = true)]
         public ActionResult Favorites()
         {
             return View();
         }
 
         [Route("Recents")]
+        [Transaction(Web = true)]
         public ActionResult Recents()
         {
             return View();
         }
 
         [Route("LaunchReport/{reportCode}")]
+        [Transaction(Web = true)]
         public ActionResult LaunchReport(string reportCode)
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -75,6 +75,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("LaunchFormReport/{formReportCode}")]
+        [Transaction(Web = true)]
         public ActionResult LaunchFormReport(string formReportCde)
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -89,6 +90,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("form")]
+        [Transaction(Web = true)]
         public ActionResult FormReport(FormReportFilterDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -138,6 +140,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         //Mehtod added by Shravan 22-Oct-18 for pooling standard report from FTP
         [Route("standard/{batchID}/{reportFormat}")]
+        [Transaction(Web = true)]
         public ActionResult StandardReport(int batchID, string reportFormat)
         {
             var dto = new ReportPoolingResultDTO();
@@ -173,6 +176,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
         }
         [Route("standard/cancel/{batchID}")]
+        [Transaction(Web = true)]
         public ActionResult CancelStandardReport(int batchID)
         {
             var dto = new ReportPoolingResultDTO();
@@ -197,6 +201,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("standard")]
+        [Transaction(Web = true)]
         public ActionResult StandardReport(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -226,6 +231,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("standardv1")]
+        [Transaction(Web = true)]
         public ActionResult StandardReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -320,6 +326,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
         //Method added by Shravan 19-Sep-18
         [Route("interactive")]
+        [Transaction(Web = true)]
         public JsonResult InteractiveReport(ReportFilterGraphDTO filterGraph)
         {
             var dto = new InteractiveReportResultDTO();
@@ -353,6 +360,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("interactivev1")]
+        [Transaction(Web = true)]
         public ActionResult InteractiveReportV1(ReportFilterGraphDTO filterGraph)
         {
             var dto = new ReportResultDTO();
@@ -383,6 +391,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("loader")]
+        [Transaction(Web = true)]
         public ActionResult Loader()
         {
 
@@ -407,6 +416,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("loaderV1")]
+        [Transaction(Web = true)]
         public ActionResult LoaderV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -431,6 +441,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
 
         [Route("launcher")]
+        [Transaction(Web = true)]
         public ActionResult Launcher()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -453,6 +464,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("launcherV1")]
+        [Transaction(Web = true)]
         public ActionResult LauncherV1()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -476,6 +488,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
 
         [Route("formlauncher")]
+        [Transaction(Web = true)]
         public ActionResult FormLauncher()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -490,6 +503,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         }
 
         [Route("ReportsBuilder")]
+        [Transaction(Web = true)]
         public ActionResult ReportsBuilder()
         {
             var companyId = UserSession.Company.Id;
@@ -505,6 +519,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             }
         }
 
+        [Trace]
         protected bool IsNewReportBuilder(int companyId)
         {
             var result = false;

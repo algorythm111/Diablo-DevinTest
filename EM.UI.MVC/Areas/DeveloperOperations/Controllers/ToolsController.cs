@@ -1,8 +1,5 @@
 ﻿using EM.UI.MVC.Controllers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using NewRelic.Api.Agent;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.DeveloperOperations.Controllers
@@ -13,6 +10,7 @@ namespace EM.UI.MVC.Areas.DeveloperOperations.Controllers
     {
         // GET: DeveloperOperations/Tools
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             return View();

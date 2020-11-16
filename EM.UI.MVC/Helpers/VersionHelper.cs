@@ -1,6 +1,4 @@
-﻿using Microsoft.Extensions.Logging;
-using Serilog;
-using System;
+﻿using NewRelic.Api.Agent;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -18,6 +16,7 @@ namespace EM.UI.MVC.Helpers
             this._logger = logger;
         }
 
+        [Transaction]
         public string GetVersionInfo()
         {
             string versionInfo = "";
@@ -36,6 +35,7 @@ namespace EM.UI.MVC.Helpers
             return versionInfo;
         }
 
+        [Transaction]
         public async Task<string> GetVersionInfoAsync(CancellationToken cancelToken = new CancellationToken())
         {
             _logger.Debug("Invoking home/getversioninfo from VersionHelper (InfoAsync)");

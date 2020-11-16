@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
 
@@ -8,6 +9,7 @@ namespace EM.UI.MVC.Areas.DeveloperOperations
     {
         public override string AreaName => "DeveloperOperations";
 
+        [Transaction]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);
@@ -15,11 +17,13 @@ namespace EM.UI.MVC.Areas.DeveloperOperations
            // RegisterBundles(BundleTable.Bundles);
         }
 
+        [Trace]
         private void RegisterRoutes(AreaRegistrationContext context)
         {
 
         }
 
+        [Trace]
         private void RegisterBundles(BundleCollection bundles)
         {
             if (bundles == null) { throw new ArgumentNullException(nameof(bundles)); }

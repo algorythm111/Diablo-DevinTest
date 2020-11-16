@@ -1,11 +1,13 @@
 ﻿using System.Web.Mvc;
 using EM.UI.MVC.Filters;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC
 {
     public class FilterConfig
     {
+        [Transaction]
         public static void RegisterGlobalFilters(GlobalFilterCollection filters, ILogger logger)
         {
             // use [AllowAnonymous] to bypass this.
