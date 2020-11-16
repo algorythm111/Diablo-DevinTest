@@ -396,6 +396,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
@@ -404,6 +406,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\CarveOutAllocationList\admin.analytics.tmpl.carveout-allocation.list.html" />

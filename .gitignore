@@ -332,4 +332,7 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
 EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/simplelistpage.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/Services/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
