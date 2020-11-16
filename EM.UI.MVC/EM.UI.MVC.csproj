@@ -3169,7 +3169,7 @@
     <Content Include="Areas\Reports\JQWidgets\styles\images\start\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\sunny\Thumbs.db" />
     <Content Include="Content\Styles\tda.scss" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.ts" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
