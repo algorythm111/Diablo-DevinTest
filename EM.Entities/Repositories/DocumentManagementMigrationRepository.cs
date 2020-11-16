@@ -514,6 +514,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
                 NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                PUBLICTOPARTICIPANTPORTAL = "Y",
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
