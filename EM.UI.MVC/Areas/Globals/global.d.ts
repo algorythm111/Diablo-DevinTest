@@ -3,6 +3,7 @@ declare var usePendo: boolean;
 declare var useContivio: boolean;
 declare const totango: TotangoContext;
 declare var totangoModules: ITotangoModules;
+declare var userProfile: UserProfileLocalStorage;
 
 interface ITotangoModules {
     dashboard: string,

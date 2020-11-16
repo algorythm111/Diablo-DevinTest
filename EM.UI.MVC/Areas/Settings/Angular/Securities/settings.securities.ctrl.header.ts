@@ -74,7 +74,6 @@
                 : "New Security";
         }
 
-        private userProfile = (window as any).userProfile;
         private enableSeedCapitalView: boolean;
         private accessibleMenus: any;
 
@@ -322,7 +321,7 @@
                     break;
                 }
                 case "prices": {
-                    this.disabledBtnClass = (this.userProfile.roleId === this.roleEnum.ESPP_Plan_Admin) ? "disabled-btn" : "";
+                    this.disabledBtnClass = (userProfile.roleId === this.roleEnum.ESPP_Plan_Admin) ? "disabled-btn" : "";
                     break;
                 }
                 case "splits": {
