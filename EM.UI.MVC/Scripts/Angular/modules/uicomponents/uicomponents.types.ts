@@ -53,6 +53,9 @@
         columnDefs: IListPageColumnDefinition[];
     }
 
+    /** DEPRECATED! Use uiGrid.IColumnDef instead
+     * @deprecated
+     */
     export interface IListPageColumnDefinition {
         field?: string;
         name?: string,
