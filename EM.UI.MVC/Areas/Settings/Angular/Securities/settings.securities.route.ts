@@ -11,8 +11,6 @@
             private $stateProvider: ng.ui.IStateProvider,
             private $urlRouterProvider: ng.ui.IUrlRouterProvider,
         ) {
-            let userProfile = (window as any).userProfile;
-
             // default route
             //ESPP role only has prices tab
             if (userProfile.roleId === 23 || userProfile.roleId === 550794) {

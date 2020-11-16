@@ -51,7 +51,7 @@
         ) {
             this.roleId = this.profileState.storage.roleId;
 
-            // WTF?!
+            // TODO call currentContext.set without setTimeout?
             setTimeout(function () { currentContext.set("SETTINGS.SECURITIES.LIST"); }, 10);
 
             // Data load

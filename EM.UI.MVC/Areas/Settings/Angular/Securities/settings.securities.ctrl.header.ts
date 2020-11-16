@@ -264,11 +264,11 @@
         }
 
         private isAuthorizedSharesTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES") >= 0;
         }
 
         private isBlackoutPeriodsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS") >= 0;
         }
 
         private isSeedCapitalTypeSelected() {
@@ -290,23 +290,23 @@
         }
 
         private isGeneralTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL") >= 0;
         }
 
         private isPricesTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.PRICES") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.PRICES") >= 0;
         }
 
         private isSeedCapitalGeneralTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL") >= 0;
         }
 
         private isSplitsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS") >= 0;
         }
 
         private isRightsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS") > 0;
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS") >= 0;
         }
 
         private onCurrentStateNameChange(newValue: string, oldValue: string) {
