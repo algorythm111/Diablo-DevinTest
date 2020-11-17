@@ -2131,7 +2131,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var response = client.GetAccountBalanceAndPositionsAsync(accountNumber, ticker).Result;
-                hasCashBalance = response != null && response.CashBalance > 0 && response.CashBalance >= totalCost;
+                hasCashBalance = response != null && response.CashBalance >= 0 && response.CashBalance >= totalCost.GetValueOrDefault();
             }
             catch (Exception exception)
             {
@@ -3676,7 +3676,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private PARTINT_PARTNER GetPartner(decimal issuerCompanyId)
+        public virtual PARTINT_PARTNER GetPartner(decimal issuerCompanyId)
         {
             var issuer = context.PARTINT_ISSUERS.Where(i => i.COMPANYID == issuerCompanyId).FirstOrDefault();
             if (issuer != null)
