@@ -28,10 +28,10 @@ namespace EM.Entities.Repositories
         private const string _document_type_grant = "grant";
         private const string _document_type_rsaward = "rsaward";
 
-        private const string _ems_participant_document_source_security = "security";
-        private const string _ems_participant_document_source_securitytype = "securitytype";
-        private const string _ems_participant_document_source_securityissuecertificate = "securityissuecertificate";
-        private const string _ems_participant_document_source_securitycertificate = "securitycertificate";
+        private const string _document_type_security = "security";
+        private const string _document_type_securitytype = "securitytype";
+        private const string _document_type_securityissuecertificate = "securityissuecertificate";
+        private const string _document_type_securitycertificate = "securitycertificate";
 
         private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
         private const string _seq_document_package = "seq_document_package";
@@ -377,12 +377,12 @@ namespace EM.Entities.Repositories
             return documentBo.Links.Any() &&
                 // and link is only to security
                 (documentBo.Links.All(l =>
-                    l.Type.ToLower() == _ems_participant_document_source_security ||
-                    l.Type.ToLower() == _ems_participant_document_source_securityissuecertificate) ||
+                    l.Type.ToLower() == _document_type_security ||
+                    l.Type.ToLower() == _document_type_securityissuecertificate) ||
                 // Or link is only to security issue
                 documentBo.Links.All(l =>
-                    l.Type.ToLower() == _ems_participant_document_source_securitytype ||
-                    l.Type.ToLower() == _ems_participant_document_source_securitycertificate)
+                    l.Type.ToLower() == _document_type_securitytype ||
+                    l.Type.ToLower() == _document_type_securitycertificate)
                 );
         }
 
@@ -464,7 +464,7 @@ namespace EM.Entities.Repositories
         {
             RecipientDynamicType? recipientDynamicType = null;
             List<DOCUMENT_PKG_RCPT_LINK> links = new List<DOCUMENT_PKG_RCPT_LINK>();
-            if (documentBo.Links.All(l => l.Type.ToLower() == _ems_participant_document_source_securitytype || l.Type.ToLower() == _ems_participant_document_source_securitycertificate))
+            if (documentBo.Links.All(l => l.Type.ToLower() == _document_type_securitytype || l.Type.ToLower() == _document_type_securitycertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurities;
                 links.AddRange(documentBo.Links.Select(l => new DocumentPackageRecipientLinkSecurity()
@@ -475,7 +475,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = 0,
                 }));
             }
-            else if (documentBo.Links.All(l => l.Type.ToLower() == _ems_participant_document_source_security || l.Type.ToLower() == _ems_participant_document_source_securityissuecertificate))
+            else if (documentBo.Links.All(l => l.Type.ToLower() == _document_type_security || l.Type.ToLower() == _document_type_securityissuecertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurityIssues;
                 links.AddRange(documentBo.Links.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
