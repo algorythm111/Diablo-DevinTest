@@ -337,3 +337,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longSharesDetail.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js
