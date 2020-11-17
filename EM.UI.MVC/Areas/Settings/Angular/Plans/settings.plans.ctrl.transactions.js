@@ -69,7 +69,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 			if (taxEvent === "Cash Payout Time Based") {
@@ -78,7 +79,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "RSA, PSS, RSP 83(b) Election") {
@@ -87,7 +89,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "Vesting w/ Deferral") {
@@ -96,7 +99,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "RSU/ DSU -  Retirement Eligibility Date") {
@@ -105,7 +109,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") {
@@ -114,7 +119,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "RSU/ DSU - Vest w/Release after Retirement Eligibility Date") {
@@ -123,7 +129,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
 		    }
 
 		    if (taxEvent === "Vesting w/ Deferral") {
@@ -132,7 +139,8 @@
 		        if (paymentMethod === "Payroll Withholding") { return true; }
 		        if (paymentMethod === "Loan") { return true; }
 		        if (paymentMethod === "Sell to Cover") { return false; }
-		        if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return false; }
             }
 
             if (taxEvent === "RSU/ DSU -  Retirement Eligibility Date") {
@@ -141,7 +149,8 @@
                 if (paymentMethod === "Payroll Withholding") { return true; }
                 if (paymentMethod === "Loan") { return true; }
                 if (paymentMethod === "Sell to Cover") { return true; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return true; }
             }
 
             if (taxEvent === "RSU/ DSU - Vest w/Deferral after Retirement Eligibility Date") {
@@ -150,7 +159,8 @@
                 if (paymentMethod === "Payroll Withholding") { return true; }
                 if (paymentMethod === "Loan") { return true; }
                 if (paymentMethod === "Sell to Cover") { return true; }
-                if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Withhold to Cover") { return false; }
+				if (paymentMethod === "Sell All") { return true; }
             }
 
 		    return true;
@@ -159,7 +169,8 @@
 		me.rowOnePaymentItems = [
             'Cash/Check',
             'Loan',
-            'Sell to Cover'
+			'Sell to Cover',
+			'Sell All'
 		];
 
 	    me.rowTwoPaymentItems = [
