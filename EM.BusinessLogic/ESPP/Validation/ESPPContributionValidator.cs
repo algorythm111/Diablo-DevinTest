@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -28,16 +29,19 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .WithMessage("Amount Cannot be greater than Single Cash Contribution Limit set in OP/Plan");
         }
 
+        [Trace]
         private bool HasContributionBeenUsedToPurchase(int purchasePeriodId, int equityHolderId, IESPPValidationRepository validationRepository)
         {
             return validationRepository.HasContributionBeenUsedToPurchase(purchasePeriodId, equityHolderId);
         }
 
+        [Trace]
         private bool IsContributionDateWithinPurchasePeriod(DateTime contributionDate, int purchasePeriodId, IESPPValidationRepository validationRepo)
         {
             return validationRepo.IsContributionDateWithinPurchasePeriod(contributionDate, purchasePeriodId);
         }
 
+        [Trace]
         private bool IsContributiongreaterthanSingleContributionLimit(decimal contributionAmount, int purchasePeriodId, IESPPValidationRepository validationRepo)
         {
             return validationRepo.IsContributiongreaterthanSingleContributionLimit(contributionAmount, purchasePeriodId);

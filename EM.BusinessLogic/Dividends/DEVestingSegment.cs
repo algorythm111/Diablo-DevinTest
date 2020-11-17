@@ -1,12 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Dividends.Validations;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -26,6 +22,7 @@ namespace EM.BusinessLogic.Dividends
 
         public bool IsValid { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new DEVestingSegmentValidator();

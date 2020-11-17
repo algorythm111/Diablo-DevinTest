@@ -8,6 +8,7 @@ using EM.BusinessLogic.Plans.Queries;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
@@ -31,6 +32,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                .WithMessage("Plan(s) are attached to another Exercise Agreement Package");
         }
 
+        [Trace]
         private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
             List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsNotInPackageExerciseAgreement(companyId, packageId);
@@ -52,6 +54,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             return true;
         }
 
+        [Trace]
         private bool ValidatePlans(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
             List<PackageLinkRecipientQuery<PlanQuery>> linkedPlans = repo.GetLinkedPlanDetailsNotInPackageExerciseAgreement(companyId, packageId);
