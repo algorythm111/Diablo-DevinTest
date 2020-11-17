@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Interfaces.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -11,6 +12,7 @@ namespace EM.Entities.Repositories.Validation
         {
         }
 
+        [Transaction]
         public bool IsUniqueCarveOutName(ManagementCarveOut carveOut)
         {
             return !context.EMS_CARVE_OUTS

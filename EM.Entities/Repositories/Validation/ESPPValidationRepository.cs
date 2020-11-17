@@ -4,9 +4,9 @@ using System.Linq;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Entities.ESPP;
 using EM.Entities.Helpers;
-using EM.Utilities.Extensions;
 using LinqKit;
 using EM.BusinessLogic.ESPP.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -18,6 +18,7 @@ namespace EM.Entities.Repositories.Validation
             _reverseLookup = new ReverseLookup(dbContext);
         }
 
+        [Transaction]
         public bool IsValidOfferingPeriodBeginDate(DateTime beginDate, int planId)
         {
             var planEffectiveDate =
@@ -25,6 +26,7 @@ namespace EM.Entities.Repositories.Validation
             return beginDate >= planEffectiveDate;
         }
 
+        [Transaction]
         public bool IsOfferingPeriodUniqueUnderPlan(int planId, string offeringPeriodNumber, int offeringPeriodId)
         {
             var offeringPeriodNumbers =
@@ -34,6 +36,7 @@ namespace EM.Entities.Repositories.Validation
             return !offeringPeriodNumbers.Contains(offeringPeriodNumber);
         }
 
+        [Transaction]
         public bool IsEnrollmentNumberUnique(int? enrollmentPeriodId, decimal enrollmentNumber, int companyId)
         {
             var enrollmentPeriod =
@@ -41,6 +44,7 @@ namespace EM.Entities.Repositories.Validation
             return enrollmentPeriod == null;
         }
 
+        [Transaction]
         public bool IsCloseDateValid(int offeringPeriodId, DateTime endDate, int? purchasePeriodId)
         {
             var predicate = PredicateBuilder.True<ESPP_PURCHASE_PERIOD>();
@@ -52,6 +56,7 @@ namespace EM.Entities.Repositories.Validation
             return enrollmentPeriod == null;
         }
 
+        [Transaction]
         public bool isAnotherActiveEnrollmentPeriodPresent(int offeringPeriodId, DateTime enrollmentPeriodOpenDate, DateTime enrollmentPeriodCloseDate, int? enrollmentPeriodId)
         {
             if (enrollmentPeriodId == null)
@@ -70,18 +75,21 @@ namespace EM.Entities.Repositories.Validation
             
         }
 
+        [Transaction]
         public bool IsPlanNumberUnique(int planNumber, int securityId, int planId)
         {
             var plan = context.ESPP_PLANS.FirstOrDefault(x => x.ESPPPLANNUM == planNumber && x.SECURITYID == securityId && x.ESPPPLANID != planId);
             return plan == null;
         }
 
+        [Transaction]
         public bool IsDispositionNumberUnique(string dispNumber, int eqhId, int dispId)
         {
             var disp = context.ESPP_DISPOSITIONS.FirstOrDefault(x => x.DISPOSITIONNUMBER == dispNumber && x.EQUITYHOLDERID == eqhId && x.DISPOSITIONID != dispId);
             return disp == null;
         }
 
+        [Transaction]
         public bool IsVolatilityRateUnique(int securityId, DateTime volatilityDate, int planId, int opId, int ppId)
         {
             var predicate = PredicateBuilder.True<ESPP_VOLATILITY_RATE>();
@@ -97,6 +105,7 @@ namespace EM.Entities.Repositories.Validation
             return entity == null;
         }
 
+        [Transaction]
         public bool IsPayrollDataUnique(int equityholderId,DateTime asOfDate)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
@@ -106,6 +115,7 @@ namespace EM.Entities.Repositories.Validation
             return entity == null;
         }
 
+        [Transaction]
         public bool IsForfeitureExpPercentUnique(DateTime asofdate, int companyId, int experiencegroupId, int ppmonths)
         {
             var predicate = PredicateBuilder.True<ESPP_FORFEITURE_EXP_PERCENTAGE>();
@@ -134,6 +144,7 @@ namespace EM.Entities.Repositories.Validation
 
         }
 
+        [Transaction]
         public bool IsNotDuplicateEnrollment(int equityholderId, int offeringPeriodId, DateTime enrollmentDate)
         {
             return
@@ -142,6 +153,8 @@ namespace EM.Entities.Repositories.Validation
                         x.EQUITYHOLDERID == equityholderId && x.OFFERINGPERIODID == offeringPeriodId &&
                         x.ASOFDATE == enrollmentDate).ToList().Count == 0;
         }
+
+        [Transaction]
         public bool IsNoActiveEnrollment(int equityholderId, int offeringPeriodId )
         {
             return
@@ -151,6 +164,7 @@ namespace EM.Entities.Repositories.Validation
                         x.WITHDRAWDATE == null).ToList().Count == 0;
         }
 
+        [Transaction]
         public bool IsNotOverSingleContributionLimit(int offeringPeriodId, decimal ElectionAmount)
         {
             var contributionLimit =
@@ -160,6 +174,7 @@ namespace EM.Entities.Repositories.Validation
             return !contributionLimit.HasValue || contributionLimit >= ElectionAmount;
         }
 
+        [Transaction]
         public bool IsContributionDateWithinPurchasePeriod(DateTime contributionDate, int purchasePeriodId)
         {
             var purchasePeriod =
@@ -168,6 +183,7 @@ namespace EM.Entities.Repositories.Validation
                                               purchasePeriod.PERIODENDDATE >= contributionDate);
         }
 
+        [Transaction]
         public bool HasContributionBeenUsedToPurchase(int purchasePeriodId, int equityHolderId)
         {
             var goodTransactionCode = new List<string> {"PURCHASE", "REFUND"};
@@ -178,6 +194,7 @@ namespace EM.Entities.Repositories.Validation
             return entities.Count > 0;
         }
 
+        [Transaction]
         public bool IsContributiongreaterthanSingleContributionLimit(decimal contributionAmount, int purchasePeriodId)
         {
             var purchasePeriod =
@@ -191,6 +208,7 @@ namespace EM.Entities.Repositories.Validation
                 return  contributionAmount > singleContributionLimit;
         }
 
+        [Transaction]
         public bool IsValidElectionDate(int offeringPeriodId, int? enrollmentPeriodId, DateTime electionDate)
         {
             ReadyState();
@@ -216,6 +234,8 @@ namespace EM.Entities.Repositories.Validation
                 }
             }
         }
+
+        [Transaction]
         public bool IsPurchaseonLastDateOfOP(int offeringPeriodId,DateTime electionDate)
         {
             var offeringPeriod = context.ESPP_OFFERING_PERIODS.FirstOrDefault(x => x.OFFERINGPERIODID == offeringPeriodId);
@@ -242,6 +262,8 @@ namespace EM.Entities.Repositories.Validation
                 return false;
             }
         }
+
+        [Transaction]
         public bool IsElectiongreaterthanOPorPlanSetting(decimal? Election, ElectionContributionMethod electiontype, int? enrollmentPeriodId)
         {
             var enrollmentPeriod =
@@ -288,6 +310,8 @@ namespace EM.Entities.Repositories.Validation
             else
                 return true;
         }
+
+        [Transaction]
         public bool IsUnqiueForEligibilityForNew(string equitHolderCode, decimal? enrollmentNumber, int companyId)
         {
             var entity =
@@ -296,6 +320,7 @@ namespace EM.Entities.Repositories.Validation
             return entity == null;
         }
 
+        [Transaction]
         public bool IsUnqiueForEligibilityForUpdate(string equitHolderCode, decimal? enrollmentNumber, int companyId, int eligibilityId)
         {
             var entity =
@@ -303,6 +328,8 @@ namespace EM.Entities.Repositories.Validation
                         x.COMPANYID == companyId && x.ELIGIBILITYID != eligibilityId);
             return entity == null;
         }
+
+        [Transaction]
         public bool IsAuthenticationFieldValid(int authenticationFieldNumber, int companyId,string val)
         {
             var entity = context.EMS_COMPANY_AUTH.FirstOrDefault(x => x.COMPANYID == companyId);
@@ -351,6 +378,5 @@ namespace EM.Entities.Repositories.Validation
             }
             return result;
         }
-
     }
 }

@@ -34,6 +34,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -82,6 +83,7 @@ namespace EM.Entities.Repositories
             _featureService = featureService;
         }
 
+        [Transaction]
         public ISaveResult QueueNotifications(IEnumerable<int> equityHolderIds, decimal typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
@@ -102,6 +104,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult QueueNotifications(IEnumerable<(decimal companyId, decimal equityHolderId)> participantsInfo, Partner partner, NotificationTypeCode notificationTypeCode, bool isManual)
         {
             var result = new SaveResult();
@@ -154,6 +157,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotification(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities, bool useDefaultIfAutomationNotFound)
         {
             var cache = new Dictionary<NotificationTypeCode, (decimal? typeTemplateId, DateTime? sendAfter, bool successfull)>();
@@ -198,6 +202,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private bool TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(decimal companyId, NotificationTypeCode notificationTypeCode, bool useDefaultIfAutomationNotFound, out decimal? typeTemplateId, out DateTime? nextRunTime)
         {
             typeTemplateId = null;
@@ -308,7 +313,8 @@ namespace EM.Entities.Repositories
             typeTemplateId = typeTemplate.TYPETEMPLATEID;
             return true;
         }
-        
+
+        [Transaction]
         public ISaveResult QuickSendNotification(int equityHolderId, int typeTemplateId, bool isManual, DateTime? sendAfter)
         {
             var result = new SaveResult();
@@ -321,6 +327,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Render Email Templates
+        [Trace]
         private RenderedEmail RenderEmailTemplate(EmailTemplate emailTemplate, Dictionary<string, string> replacementDictionary)
         {
             string emailSubject = ProcessTemplate(emailTemplate.SubjectTemplate, replacementDictionary);
@@ -334,6 +341,7 @@ namespace EM.Entities.Repositories
             return renderedEmail;
         }
 
+        [Trace]
         private string ProcessTemplate(string template, Dictionary<string, string> data)
         {
             return Regex.Replace(template, "\\[\\[(.*?)\\]\\]", (match) =>
@@ -382,6 +390,7 @@ namespace EM.Entities.Repositories
             });
         }
 
+        [Trace]
         private List<string> GetAllPlaceHolders(EmailTemplate emailTemplate)
         {
             var list = Regex.Matches(emailTemplate.SubjectTemplate + emailTemplate.BodyTemplate, "\\[\\[(.*?)\\]\\]")
@@ -390,6 +399,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        [Trace]
         private decimal QueueNewNotification(decimal typeTemplateId, NotificationQueueType notificationQueueType, decimal entityId, NotificationQueueState queueState, bool isManual, DateTime? sendAfter)
         {
             var queuestatus = context.NOTIFICATION_QUEUE_STATES.FirstOrDefault(x => x.QUEUESTATECODE == queueState.ToString());
@@ -416,6 +426,7 @@ namespace EM.Entities.Repositories
             return entity.QUEUEID;
         }
 
+        [Trace]
         private void AddReplacementDictionaryValuesForEquityHolder(Dictionary<string, string> dictionary, decimal? equityHolderId, decimal companyId)
         {
             if (dictionary == null)
@@ -466,6 +477,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void AddReplacementDictionaryValuesForCompany(Dictionary<string, string> dictionary, decimal companyId)
         {
             if (dictionary == null)
@@ -485,6 +497,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void AddReplacementDictionaryValuesForPartner(List<string> placeHolders, Dictionary<string, string> dictionary, Dictionary<string, string> partnerDictionary)
         {
             if (dictionary == null)
@@ -522,6 +535,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void AddReplacementDictionaryValuesForHexTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
         {
             if (dictionary == null)
@@ -556,6 +570,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void AddReplacementDictionaryValuesForDigitTokens(List<string> placeHolders, Dictionary<string, string> dictionary, decimal queueId, DateTime expiration, int maxAttempts)
         {
             if (dictionary == null)
@@ -590,6 +605,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private static void AddReplacementDictionaryValuesForCopyrightYear(IEnumerable<string> placeholders,
             IDictionary<string, string> replacementDictionary)
         {
@@ -605,6 +621,7 @@ namespace EM.Entities.Repositories
             replacementDictionary.Add(CopyrightYearPlaceholderToken, copyrightYear);
         }
 
+        [Transaction]
         public Dictionary<string, string> GetCertentTrackingIdForOutboundEmail(decimal queueId)
         {
             string guid = Guid.NewGuid().ToString();
@@ -621,11 +638,13 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public void ProcessNotificationQueueItems(List<decimal> queueIds)
         {
             ProcessNotificationQueueItemsAsync(queueIds).Wait();
         }
 
+        [Transaction]
         public async Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds)
         {
             //Retrieve schema properties
@@ -648,6 +667,7 @@ namespace EM.Entities.Repositories
             await Task.WhenAll(tasks);
         }
 
+        [Trace]
         private async Task ProcessNotificationQueueItemAsync(
             decimal queueId,
             decimal notificationQueueStateIdProcessing,
@@ -789,6 +809,7 @@ namespace EM.Entities.Repositories
             LogEmailProviderAcceptance(queueId);
         }
 
+        [Trace]
         private void AddOrUpdate<TKey, TValue>(IDictionary<TKey, TValue> dictionary, TKey key, TValue value)
         {
             if (dictionary == null) throw new ArgumentNullException(nameof(dictionary));
@@ -803,6 +824,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Configuration GetNotificationConfiguration(decimal companyId, decimal? partnerId, Dictionary<string, string> partnerDictionary)
         {
             var config = new Configuration();
@@ -885,6 +907,7 @@ namespace EM.Entities.Repositories
             return config;
         }
 
+        [Transaction]
         public void QueueItemsForProcessing()
         {
             var runTime = DateTime.Now;
@@ -914,6 +937,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private IEnumerable<(decimal id, decimal companyId, Partner partner, decimal typeTemplateId, DateTime lastRun, DateTime sendAfter)> GetValidAutomations()
         {
             DateTime? nextRunTime;
@@ -986,6 +1010,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public bool IsParticipantOnboardingEligible(int companyId, int equityHolderId, int? brokerId, out string message)
         {
             message = null;
@@ -1076,6 +1101,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Trace]
         private bool IsEquityHolderEsppEligible(EMS_EQUITYHOLDER equityHolder)
         {
             if (equityHolder == null) {
@@ -1100,6 +1126,7 @@ namespace EM.Entities.Repositories
             return esppEligibility.Any();
         }
 
+        [Trace]
         private bool IsFeatureEnabled(decimal companyId, decimal? featureId, Partner partner, decimal? dedicatedFixBrokerId)
         {
             if (featureId.HasValue)
@@ -1144,6 +1171,7 @@ namespace EM.Entities.Repositories
             return true;
         }
 
+        [Transaction]
         public void LogEmailProviderAcceptance(decimal queueId)
         {
             NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).Single();
@@ -1152,6 +1180,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void LogQueueItemProcessingFailure(decimal queueId)
         {
             NOTIFICATION_QUEUE entity = context.NOTIFICATION_QUEUE.Where(n => n.QUEUEID == queueId).Single();
@@ -1160,6 +1189,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Trace]
         private string GenerateDigitToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateDigitToken(length, expiration, maxAttempts);
@@ -1167,6 +1197,7 @@ namespace EM.Entities.Repositories
             return token.TokenValue;
         }
 
+        [Trace]
         private string GenerateHexToken(decimal queueId, int length, DateTime expiration, int maxAttempts)
         {
             var token = _tokenStore.CreateHexToken(length, expiration, maxAttempts);
@@ -1174,6 +1205,7 @@ namespace EM.Entities.Repositories
             return token.TokenValue;
         }
 
+        [Trace]
         private void RelateToken(decimal queueId, int tokenId)
         {
             var queueData = context.NOTIFICATION_QUEUE
@@ -1214,6 +1246,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void ProcessNotificationQueueItems()
         {
             try
@@ -1239,6 +1272,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public void ChangeQueueStatusOfItemsReadyToBeProcessed()
         {
             try
@@ -1267,6 +1301,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public AutomatedNotificationConfiguration GetAutomatedNotificationsConfiguration(int companyId)
         {
             var featureTranslator = new FeatureCodeEnumTranslator();
@@ -1296,6 +1331,7 @@ namespace EM.Entities.Repositories
             return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
         }
 
+        [Transaction]
         public ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration, int companyId)
         {
             var result = new SaveResult();
@@ -1346,6 +1382,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public NotificationTokenAttemptResult AttemptNotificationToken(NotificationToken notificationToken)
         {
             if (notificationToken == null)
@@ -1415,6 +1452,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public void IncrementNotificationTokenAttempts(NotificationToken notificationToken)
         {
             if (notificationToken != null)
@@ -1433,12 +1471,14 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public IEnumerable<decimal> GetNotificationTypeFeatureIds(NotificationTypeCode notificationTypeCode)
         {
             var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
             return _notificationDal.GetFeatureIdsFromNotificationTypeCode(code).AsEnumerable();
         }
 
+        [Transaction]
         public decimal? GetNotificationTypeTemplate(NotificationTypeCode notificationTypeCode, decimal companyId, decimal? partnerId)
         {
             var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
@@ -1467,6 +1507,7 @@ namespace EM.Entities.Repositories
             return null;
         }
 
+        [Trace]
         private IEnumerable<decimal> GetNotificationEntityTokens(NotificationTypeCode notificationTypeCode, decimal entityId, NotificationQueueType notificationQueueType)
         {
             var code = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
@@ -1474,6 +1515,7 @@ namespace EM.Entities.Repositories
                 _notificationDal.GetEntityAssociatedNotificationTypIds(code, entityId, notificationQueueType).ToArray()).ToArray();
         }
 
+        [Trace]
         private void LogSandBoxEmail(string email, string RenderedEmailSubject, string RenderedEmailBody, string emailSenderFromAddress, string emailSenderBccAddress)
         {
             try
@@ -1496,6 +1538,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Notification Status
+        [Transaction]
         public List<NotificationStatus> GetNotificationStatusForCompanyParticipants(int companyId)
         {
             string notificationQueueStateQueued = _notificationEnumTranslator.TranslateNotificationQueueState(NotificationQueueState.Queued).ToUpper();
@@ -1508,6 +1551,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        [Transaction]
         public bool QueueIdExists(decimal id, decimal companyId)
         {
             return _notificationDal.QueueIdExists(id, companyId);
@@ -1523,6 +1567,7 @@ namespace EM.Entities.Repositories
         /// extension method is applied to the EF <see cref="DbSet"/>.</param>
         /// <returns>An <see cref="IQueryable{NotificationSettingsAggregate}"/> representing the deferred query used to return
         /// an flattened set of notification settings related entities.</returns>
+        [Trace]
         private IQueryable<NotificationSettingsAggregate> GetAutomatedNotificationSettingsQuery(int companyId,
             bool isReadOnlyQuery = true)
         {
@@ -1548,6 +1593,7 @@ namespace EM.Entities.Repositories
                                 });
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, COMPANY_CONTACT, EntityData>> EnvelopeRecipientCompanyContactToEntityData()
         {
             return (q, r, c) => new EntityData()
@@ -1573,6 +1619,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, EMS_EQUITYHOLDER, EntityData>> EnvelopeRecipientEquityHolderToEntityData()
         {
             return (q, r, e)=> new EntityData()
@@ -1598,6 +1645,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, BS__EMS_STOCK_OPTION_EXERCISE, EntityData>> EnvelopeRecipientExerciseToEntityData()
         {
             return (q, r, e) => new EntityData()
@@ -1623,6 +1671,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, EMS_RS_AWARD, EntityData>> EnvelopeRecipientRsAwardToEntityData()
         {
             return (q, r, a) => new EntityData()
@@ -1648,6 +1697,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, BS__EMS_SECURITY_ISSUE, EntityData>> EnvelopeRecipientSecurityIssueToEntityData()
         {
             return (q, r, s) => new EntityData()
@@ -1673,6 +1723,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, EMS_SEEDCAPITAL_SECURITY_ISSUE, EntityData>> EnvelopeRecipientSeedCapitalIssueToEntityData()
         {
             return (q, r, s) => new EntityData()
@@ -1698,6 +1749,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, BS__EMS_OPTION_GRANT, EntityData>> EnvelopeRecipientStockOptionToEntityData()
         {
             return (q, r, g) => new EntityData()
@@ -1723,6 +1775,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, EntityData>> EnvelopeRecipientDefaultToEntityData()
         {
             return (q, r) => new EntityData()
@@ -1748,6 +1801,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, EntityData>> EquityHolderToEntityData()
         {
             return (q, e) => new EntityData()
@@ -1773,6 +1827,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, BS__EMS_OPTION_GRANT, EntityData>> GrantToEntityData()
         {
             return (q, g) => new EntityData()
@@ -1798,6 +1853,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, EntityData>> RsAwardToEntityData()
         {
             return (q, a) => new EntityData()
@@ -1823,6 +1879,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, NotificationStatus>> EquityHolderToNotificationStatus()
         {
             return (q, e) => new NotificationStatus()
@@ -1896,6 +1953,7 @@ namespace EM.Entities.Repositories
                 HexadecimalTokenTimeToLiveMinutes = 43200; //Default
             }
 
+            [Transaction]
             public bool SetBccEmail(string bccEmail)
             {
                 if (string.IsNullOrWhiteSpace(bccEmail)) return true;
@@ -1905,6 +1963,7 @@ namespace EM.Entities.Repositories
                 return true;
             }
 
+            [Transaction]
             public void SetHeaders(string jsonDictionary, out List<string> warnings)
             {
                 warnings = new List<string>();
@@ -1948,6 +2007,7 @@ namespace EM.Entities.Repositories
                 return;
             }
 
+            [Transaction]
             public bool SetDigitTokenTimeToLiveMinutes(string digitTokenTimeToLiveMinutes)
             {
                 if (string.IsNullOrWhiteSpace(digitTokenTimeToLiveMinutes)) return true;
@@ -1956,6 +2016,7 @@ namespace EM.Entities.Repositories
                 return true;
             }
 
+            [Transaction]
             public bool SetHexadecimalTokenTimeToLiveMinutes(string hexadecimalTokenTimeToLiveMinutes)
             {
                 if (string.IsNullOrWhiteSpace(hexadecimalTokenTimeToLiveMinutes)) return true;

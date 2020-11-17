@@ -634,6 +634,7 @@ namespace EM.Entities.Repositories
                 throw new Exception("Cap Table Analytics not enabled for this User");
             }
         }
+
         [Trace]
         private void CreateScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, decimal scenarioId)
         {
@@ -656,6 +657,7 @@ namespace EM.Entities.Repositories
 
             context.EMS_SCENARIO_ADJUSTMENTS.AddRange(adjustments);
         }
+
         [Trace]
         private void RemoveScenarioAdjustments(IEnumerable<decimal> idsToRemove, EMS_OUTCOME_SCENARIO scenario)
         {
@@ -668,6 +670,7 @@ namespace EM.Entities.Repositories
                 context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
             }
         }
+
         [Trace]
         private void UpdateScenarioAdjustments(IEnumerable<decimal> existingIds, IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
         {
@@ -682,6 +685,7 @@ namespace EM.Entities.Repositories
                 context.Entry(adjustment).State = EntityState.Modified;
             }
         }
+
         [Trace]
         private void MergeScenarioAdjustments(IEnumerable<ScenarioAdjustment> scenarioAdjustmentList, EMS_OUTCOME_SCENARIO scenario)
         {
@@ -699,6 +703,7 @@ namespace EM.Entities.Repositories
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
+
         [Trace]
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
@@ -718,6 +723,7 @@ namespace EM.Entities.Repositories
 
             return total <= MaxAllowedCarvOutAllocations;
         }
+
         [Trace]
         private ValidationResult ValidateCarveOutAllocation(CarveOutAllocation allocation, int companyId)
         {

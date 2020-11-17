@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Plans.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class PriceDayTranslator
     {
+        [Transaction]
         public static PriceDay TranslatePriceDay(string priceDay, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -21,6 +23,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public static string TranslatePriceDay(PriceDay? priceDay, bool useOracleCode = true)
         {
             if (useOracleCode)

@@ -572,6 +572,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private void SubmitEvents(MIG_MIGRATION_SCHEDULE migration, List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
         {
             _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()

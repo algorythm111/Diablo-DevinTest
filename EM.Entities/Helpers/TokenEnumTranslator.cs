@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.TokenStore.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class TokenEnumTranslator
     {
         //token_validity.tokenvaliditycode
+        [Transaction]
         public TokenValidity TranslateTokenValidity(string code)
         {
             if (string.IsNullOrWhiteSpace(code)) return TokenValidity.Undefined;
@@ -19,6 +21,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TokenValidity enum");
         }
 
+        [Transaction]
         public string TranslateTokenValidity(TokenValidity code)
         {
             if (code == TokenValidity.Undefined) return string.Empty;

@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class FtpFlagEnumTranslator
     {
+        [Transaction]
         public static FtpFlag TranslateFlag(string inFlag)
         {
             var flag = inFlag;
@@ -16,6 +18,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + flag);
         }
 
+        [Transaction]
         public static string TranslateFlag(FtpFlag inFlag)
         {
             var flag = inFlag;

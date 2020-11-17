@@ -11,6 +11,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -20,6 +21,7 @@ namespace EM.Entities.Repositories
 
         public ESPPEligibilityRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
+        [Transaction]
         public List<ESPPEligibility> GetESPPEligibilitiesByEquityHolderId(int companyId, int equityHolderId)
         {
             var entity = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => x.EQUITYHOLDERID == equityHolderId);
@@ -33,6 +35,7 @@ namespace EM.Entities.Repositories
             return QueryESPPEligibilities(predicate);
         }
 
+        [Transaction]
         public List<ESPPEligibilityShallow> GetESPPEligibilitiesByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -56,6 +59,7 @@ namespace EM.Entities.Repositories
             return eligibilities;
         }
 
+        [Transaction]
         public List<ESPPEligibilityShallow> GetESPPEligibilitiesByEquityHolderCode(int companyId, string equityHolderCode)
         {
             var begin = DateTime.Now;
@@ -79,6 +83,7 @@ namespace EM.Entities.Repositories
             return eligibilities;
         }
 
+        [Trace]
         private List<ESPPEligibilityShallow> MapRawToBusinessObject(List<ESPPEligibilityRaw> raw)
         {
             var eligibilities = new List<ESPPEligibilityShallow>();
@@ -102,6 +107,7 @@ namespace EM.Entities.Repositories
             return eligibilities;
         }
 
+        [Trace]
         private List<ESPPEligibility> QueryESPPEligibilities(Expression<Func<ESPP_ELIGIBILITY, bool>> predicate)
         {
             var eligibilities = new List<ESPPEligibility>();

@@ -22,6 +22,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using log4net;
+using NewRelic.Api.Agent;
 
 [assembly:InternalsVisibleTo("EM.Tests")]
 
@@ -43,12 +44,14 @@ namespace EM.Entities.Repositories
 
         #region public methods
 
+        [Transaction]
         public List<SeedCapital> GetSeedCapital(int companyId)
         {
             return BaseSeedCapitalQuery(companyId, null).ToList()
                 .Select(MapEntityToObject).Where(d => d != null).ToList();
         }
 
+        [Transaction]
         public Task<List<SeedCapital>> GetSeedCapitalAsync(int companyId, CancellationToken token)
         {
             return BaseSeedCapitalQuery(companyId, null).ToListAsync(token)
@@ -59,23 +62,27 @@ namespace EM.Entities.Repositories
                               }, token);
         }
 
+        [Transaction]
         public SeedCapital GetSeedCapital(int securityId, int companyId)
         {
             var entity = BaseSeedCapitalQuery(companyId, securityId).FirstOrDefault();
             return MapEntityToObject(entity);
         }
 
+        [Transaction]
         public Task<SeedCapital> GetSeedCapitalAsync(int securityId, int companyId, CancellationToken token)
         {
             return BaseSeedCapitalQuery(companyId, securityId).FirstOrDefaultAsync(token)
                 .ContinueWith(t => MapEntityToObject(t.Result), token);
         }
 
+        [Transaction]
         public SeedCapitalConversion GetSeedCapitalConversion(int id, int companyId)
         {
             return this.GetSeedCapitalConversionAsync(id, companyId, CancellationToken.None).Result;
         }
 
+        [Transaction]
         public Task<SeedCapitalConversion> GetSeedCapitalConversionAsync(int id, int companyId,
             CancellationToken token)
         {
@@ -84,6 +91,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => MapEntityToObject(task.Result), token);
         }
 
+        [Transaction]
         public SeedCapitalOptions GetSeedCapitalOptions(int companyId)
         {
             var task = GetSeedCapitalOptionsAsync(companyId, CancellationToken.None);
@@ -91,6 +99,7 @@ namespace EM.Entities.Repositories
             return task.Result;
         }
 
+        [Transaction]
         public async Task<SeedCapitalOptions> GetSeedCapitalOptionsAsync(int companyId, CancellationToken token)
         {
             return new SeedCapitalOptions
@@ -104,6 +113,7 @@ namespace EM.Entities.Repositories
                          };
         }
 
+        [Transaction]
         public async Task<ISaveResult> ReverseSeedCapitalConversionAsync(int seedCapitalIssuanceId, int companyId,
             CancellationToken token)
         {
@@ -147,12 +157,14 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public ISaveResult SaveSeedCapital(SeedCapital seedCapital, int userId, int roleId, int equityHolderId)
         {
             var task = SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId);
             return task.Result;
         }
 
+        [Transaction]
         public Task<ISaveResult> SaveSeedCapitalAsync(SeedCapital seedCapital, int userId,
             int roleId, int equityHolderId, CancellationToken token = default(CancellationToken))
         {
@@ -169,12 +181,14 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="token">A <see cref="CancellationToken"/> used to send cancellation requests.</param>
         /// <returns>A <see cref="Task{ISaveResult}"/> representing the result of the asynchronous operation.</returns>
+        [Transaction]
         public Task<ISaveResult> SaveSeedCapitalConversionAsync(SeedCapitalConversion conversion,
             int userId, int roleId, int companyId, CancellationToken token)
         {
             return SaveSeedCapitalConversionEntityAsync(conversion, userId, roleId, companyId, token);
         }
 
+        [Transaction]
         public ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId)
         {
             var result = new SaveResult();
@@ -233,6 +247,7 @@ namespace EM.Entities.Repositories
         /// <param name="commitTransaction">Optional <see cref="bool"/> value used to commit the save operation
         /// transaction or not. Defaults to <c>true</c>. Used for unit testing.</param>
         /// <returns>A <see cref="Task{ISaveResult}"/> representing the result of the asynchronous operation.</returns>
+        [Transaction]
         internal async Task<ISaveResult> SaveSeedCapitalConversionEntityAsync(SeedCapitalConversion conversion,
             int userId, int roleId, int companyId, CancellationToken token, bool commitTransaction = true)
         {
@@ -298,6 +313,7 @@ namespace EM.Entities.Repositories
         /// <param name="commitTransaction">Optional <see cref="bool"/> value used to commit the save operation
         /// transaction or not. Defaults to <c>true</c>. Used for unit testing.</param>
         /// <returns>A <see cref="Task{ISaveResult}"/> representing the result of the asynchronous operation.</returns>
+        [Transaction]
         internal async Task<ISaveResult> SaveSeedCapitalEntityAsync(SeedCapital seedCapital, int userId,
             int roleId, int equityHolderId, CancellationToken token, bool commitTransaction = true)
         {
@@ -401,6 +417,7 @@ namespace EM.Entities.Repositories
 
         #region private methods
 
+        [Trace]
         private IQueryable<EmsSeedCapital> BaseSeedCapitalQuery(int companyId, int? securityId, bool readOnly = true)
         {
             var query = readOnly
@@ -411,6 +428,7 @@ namespace EM.Entities.Repositories
                                     s.CompanyId == companyId);
         }
 
+        [Trace]
         private static SecurityTransaction CreateNewSecurityTransactionForConversion(SeedCapitalConversion conversion,
             int companyId, int equityHolderId, decimal certificateNumber)
         {
@@ -437,6 +455,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private async Task CreateVariableInterestRatesAsync(EmsSeedCapital entity, SeedCapital security,
             CancellationToken token)
         {
@@ -449,6 +468,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private async Task DeleteVariableInterestRatesAsync(EmsSeedCapital entity, CancellationToken token)
         {
             var rates = await context.VariableInterestRates.Where(r => r.SecurityId == entity.Id)
@@ -458,6 +478,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Task<decimal> GenerateNewCertificateNumberAsync(int companyId, CancellationToken token)
         {
             return context.BS__EMS_SECURITY_ISSUES.AsNoTracking()
@@ -466,6 +487,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => task.Result + 1m ?? 1m, token);
         }
 
+        [Trace]
         private static void GetCompanyAndEmployeeRepIds(SeedCapital security, int userId, int roleId,
             int equityHolderId, out int companyRepId, out int employeeRepId)
         {
@@ -491,6 +513,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Task<Dictionary<int, string>> GetConversionSecurityOptionsAsync(int companyId,
             CancellationToken token)
         {
@@ -500,6 +523,7 @@ namespace EM.Entities.Repositories
                 .ToDictionaryAsync(s => s.Id.ToInt(), s => s.Value, token);
         }
 
+        [Trace]
         private async Task<IDictionary<int, string>> GetEquityHolderOptionsAsync(int companyId, 
             CancellationToken token)
         {
@@ -521,6 +545,7 @@ namespace EM.Entities.Repositories
                     });
         }
 
+        [Trace]
         private static IDictionary<int, string> GetGrantActionSetupOptions()
         {
             return Enum.GetNames(typeof(GrantActionSetup))
@@ -529,6 +554,7 @@ namespace EM.Entities.Repositories
                     parsedValue => ((GrantActionSetup)parsedValue).GetDescription());
         }
 
+        [Trace]
         private Task<Dictionary<int, string>> GetGrantPackageCodeOptionsAsync(int companyId, CancellationToken token)
         {
             const int grantPackageCodeValue = (int)LookupCategory.GrantPackageCode;
@@ -538,12 +564,14 @@ namespace EM.Entities.Repositories
                 .ToDictionaryAsync(g => g.Id.ToInt(), g => g.Value, token);
         }
 
+        [Trace]
         private static Task<decimal> GetNewSecurityIssuanceIdAsync(IOracleContext context, CancellationToken token)
         {
             const string commandText = "SELECT SEQ_BS__EMS_SECURITY_ISSUE.NEXTVAL FROM DUAL";
             return context.Database.SqlQuery<decimal>(commandText).FirstOrDefaultAsync(token);
         }
 
+        [Trace]
         private static Task<int> GetNewSeedCapitalConversionKeyAsync(IOracleContext context, CancellationToken token)
         {
             const string commandText = "SELECT SEQ_EMS_SEEDCAP_CONVERSIONS.NextVal FROM DUAL";
@@ -551,6 +579,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => Convert.ToInt32(task.Result), token);
         }
 
+        [Trace]
         private static Task<int> GetNewSeedCapitalKeyAsync(IOracleContext context, CancellationToken token)
         {
             const string commandText = "SELECT SEQ_EMS_SEEDCAPITAL.NextVal FROM DUAL";
@@ -558,6 +587,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => Convert.ToInt32(task.Result), token);
         }
 
+        [Trace]
         private static Task<int> GetNewVariableInterestRateKeyAsync(IOracleContext context, CancellationToken token)
         {
             const string commandText = "SELECT SEQ_EMS_VARIABLEINTERESTRATES.NextVal FROM DUAL";
@@ -565,6 +595,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => Convert.ToInt32(task.Result), token);
         }
 
+        [Trace]
         private static RoleEnum GetRole(int roleId)
         {
             try {
@@ -574,6 +605,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Task<List<SeedCapital>> GetSeedCapitalSecuritiesOptionsAsync(int companyId, CancellationToken token)
         {
             return context.SeedCapital.AsNoTracking()
@@ -582,6 +614,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => task.Result.Select(MapEntityToObject).ToList(), token);
         }
 
+        [Trace]
         private static IDictionary<int, string> GetSpecialInstructionOptions()
         {
             return Enum.GetNames(typeof(SpecialInstructions))
@@ -590,6 +623,7 @@ namespace EM.Entities.Repositories
                     parsedValue => ((SpecialInstructions)parsedValue).GetDescription());
         }
 
+        [Trace]
         private static SeedCapital MapEntityToObject(EmsSeedCapital entity)
         {
             if (entity == null) { return null; }
@@ -632,6 +666,7 @@ namespace EM.Entities.Repositories
             return seedCapital;
         }
 
+        [Trace]
         private static SeedCapitalConversion MapEntityToObject(EMS_SEEDCAPITAL_CONVERSIONS entity)
         {
             if (entity == null) { return null; }
@@ -664,6 +699,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private static InterestRate MapEntityToObject(EmsVariableInterestRate entity)
         {
             return new InterestRate
@@ -687,6 +723,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private static EMS_SEEDCAPITAL_CONVERSIONS MapObjectToEntity(SeedCapitalConversion conversion,
             int roleId = 0, int userId = 0)
         {
@@ -718,6 +755,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private async Task<ISaveResult> SaveConversionSecurityTransactionEntityAsync(
             SecurityTransaction securityTransaction, CancellationToken token)
         {
@@ -761,6 +799,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Task UpdateSeedCapitalIssuanceWithConversionDetailsAsync(decimal seedCapitalIssuanceId,
             decimal conversionTransactionId, CancellationToken token)
         {
@@ -787,6 +826,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId">An <see cref="int"/> value representing the company ID.</param>
         /// <param name="token">A <see cref="CancellationToken"/> used to send cancellation requests.</param>
         /// <returns>A <see cref="Task"/> representing the result of the asynchronous operation.</returns>
+        [Trace]
         private Task<bool> IsSeedCapitalStartingNumberUniqueAsync(int startingId, int seedCapitalId, int companyId,
             CancellationToken token)
         {
@@ -809,6 +849,7 @@ namespace EM.Entities.Repositories
         /// <param name="token">A <see cref="CancellationToken"/> used to send cancellation requests.</param>
         /// <returns>A <see cref="bool"/> indicating whether <paramref name="securityName"/> is unique with respect
         /// to <paramref name="companyId"/>.</returns>
+        [Trace]
         private async Task<bool> IsSeedCapitalSecurityNameUniqueAsync(int? excludeSeedCapitalId, int companyId, string securityName, CancellationToken token)
         {
             IQueryable<EmsSeedCapital> qNames = context.SeedCapital.AsNoTracking()

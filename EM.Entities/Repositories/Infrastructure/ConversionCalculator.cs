@@ -4,6 +4,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Infrastructure
 {
@@ -36,6 +37,7 @@ namespace EM.Entities.Repositories.Infrastructure
         /// <para>or</para>
         /// <para>The <paramref name="issuance"/> interest start date is <c>null</c>.</para>
         /// </exception>
+        [Transaction]
         public static decimal CalculateInterestAccruedToDate(SeedCapitalSecurityTransaction issuance,
             SeedCapital security, DateTime maturityOrAsOfDate)
         {
@@ -111,6 +113,7 @@ namespace EM.Entities.Repositories.Infrastructure
         ///   t = Time Involved in years, 0.5 years is calculated as 6 months, etc.
         ///   n = number of compounding periods per unit t; at the END of each period
         /// </para></remarks>
+        [Transaction]
         public static decimal CalculateCompoundingInterestAccruedToDate(decimal initialPrincipal, DateTime interestStartDate,
             DateTime maturityOrAsOfDate, decimal interestRate, AccrualDaysType accrualDays, 
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -176,6 +179,7 @@ namespace EM.Entities.Repositories.Infrastructure
         ///   t = Time Period involved in terms of years
         /// </para>
         /// </remarks>
+        [Transaction]
         public static decimal CalculateSimpleInterestAccruedToDate(decimal initialPrincipal, DateTime interestStartDate, 
             DateTime maturityOrAsOfDate, decimal interestRate, AccrualDaysType accrualDays, 
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -202,6 +206,7 @@ namespace EM.Entities.Repositories.Infrastructure
                 maturityOrAsOfDate, accrualDays, interestCalculationFrequency, interestPaymentMethod);
         }
 
+        [Transaction]
         public static decimal CalculateDiscountedPricePerShare(decimal price, decimal discount)
         {
             // 100% - discount% (ex: 100 - 60% = 40%) = percent to pay
@@ -210,6 +215,7 @@ namespace EM.Entities.Repositories.Infrastructure
             return (100 - discount) / 100 * price;
         }
 
+        [Transaction]
         public static decimal CalculateConversionShares(decimal price, decimal dollarsToConvert, decimal additionalConversionCost)
         {
             // remove additional cost before converting
@@ -221,6 +227,7 @@ namespace EM.Entities.Repositories.Infrastructure
 
         #region private methods
 
+        [Trace]
         private static decimal CalculateCompoundingInterest(decimal initialPrincipal, decimal interestRate,
             DateTime interestStartDate, DateTime maturityOrAsOfDate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency, 
@@ -274,6 +281,7 @@ namespace EM.Entities.Repositories.Infrastructure
             return cumulativeInterest;
         }
 
+        [Trace]
         private static decimal CalculateNonCompoundingInterest(decimal initialPrincipal, decimal interestRate,
             DateTime interestStartDate, DateTime maturityOrAsOfDate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -326,6 +334,7 @@ namespace EM.Entities.Repositories.Infrastructure
             return cumulativeInterest;
         }
 
+        [Trace]
         private static int GetCompoundingPeriods(DateTime startDate, DateTime endDate, int monthsPerPeriod,
             out int overflowDays)
         {
@@ -356,6 +365,7 @@ namespace EM.Entities.Repositories.Infrastructure
             return Convert.ToInt32(totalMonths / monthsPerPeriod);
         }
 
+        [Trace]
         private static int GetLeapYearDaysForDateRange(DateTime startDate, DateTime endDate)
         {
             var result = 0;
@@ -382,6 +392,7 @@ namespace EM.Entities.Repositories.Infrastructure
             return result;
         }
 
+        [Trace]
         private static int GetTotalMonthsForDateRange(DateTime startDate, DateTime endDate)
         {
             var result = 0;
