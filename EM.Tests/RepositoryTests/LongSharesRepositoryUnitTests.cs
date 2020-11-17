@@ -39,6 +39,8 @@ using Xunit;
 using LotWithMeta = EM.Entities.Repositories.LongSharesRepository.LotWithMeta;
 using Microsoft.Extensions.Logging;
 using System.Data.Entity.Core.Metadata.Edm;
+using System.Threading;
+using System.Threading.Tasks;
 
 #pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -2808,6 +2810,63 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal("Active", lotUnderTest.STATUS);
                 db.Received(0).SaveChanges();
             }
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(1000, 100, true)]
+        [InlineData(1000, 1000, true)]
+        [InlineData(1000, 0, true)]
+        [InlineData(0, 0, true)]
+        [InlineData(0, 1, false)]
+        [InlineData(1, 2, false)]
+        [InlineData(-1, 0, false)]
+        public void HasCashBalance(int balanceAvailable, int exerciseCost, bool expectedHasBalance)
+        {
+            int companyId = 1;
+            int eqHolderId = 2;
+            decimal exerciseId = 3;
+            int brokerId = 4;
+            string ticker = "ticker";
+            string accNum = "accnum";
+            decimal partnerId = 5;
+            var partDict = new Dictionary<string, string>();
+
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbol(companyId).Returns(ticker);
+
+            var brokerRepoSub = Substitute.For<IBrokerRepository>();
+            brokerRepoSub.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepoSub.GetAccountNumberAndAdvisorId(brokerId, eqHolderId).Returns(new EquityHolderAccountAndAdvisorId { AccountNumber = accNum });
+
+            var partIntSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntSub.GetPartnerDictionary((int)partnerId).Returns(partDict);
+
+            var taskCompletionSource = new TaskCompletionSource<BalanceAndPositions>();
+            taskCompletionSource.SetResult(new BalanceAndPositions
+            {
+                CashBalance = balanceAvailable
+            });
+
+            var clientSub = Substitute.For<IPartnerAPIClient>();
+            clientSub.GetAccountBalanceAndPositionsAsync(accNum, ticker, Arg.Any<CancellationToken>())
+                .Returns(taskCompletionSource.Task);
+
+            var partFacSub = Substitute.For<IPartnerAPIClientFactory>();
+            partFacSub.GetPartnerAPIClient(partDict).Returns(clientSub);
+
+            var uut = CreateLongSharesRepoPartialMock(companyRepository: compRepoSub,
+                brokerRepository: brokerRepoSub,
+                partnerIntegrationRepository: partIntSub,
+                partnerAPIClientFactory: partFacSub);
+
+            uut.WhenForAnyArgs(u => u.GetPartner(Arg.Any<decimal>())).DoNotCallBase();
+            uut.GetPartner(companyId).Returns(new Entities.PartnerIntegration.PARTINT_PARTNER() { PARTNERID = partnerId });
+            uut.WhenForAnyArgs(u => u.GetTotalFeesForExercise(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetTotalFeesForExercise(companyId, eqHolderId, exerciseId).Returns(exerciseCost);
+
+            var actual = uut.HasCashBalance(companyId, eqHolderId, exerciseId);
+            Assert.Equal(expectedHasBalance, actual);
         }
 
         private LongSharesRepository CreateLongSharesRepoMock(
