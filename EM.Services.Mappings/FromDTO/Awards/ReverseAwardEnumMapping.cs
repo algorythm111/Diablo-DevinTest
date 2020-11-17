@@ -2,6 +2,7 @@
 using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -15,6 +16,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardType"></param>
         /// <returns></returns>
+        [Transaction]
         public static AwardType MapAwardType(string awardType)
         {
             return awardType.GetValueFromDescription<AwardType>();
@@ -25,6 +27,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardType"></param>
         /// <returns></returns>
+        [Transaction]
         public static AwardType? MapNullableAwardType(string awardType)
         {
             if (string.IsNullOrEmpty(awardType))
@@ -39,6 +42,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardPaymentMethods"></param>
         /// <returns></returns>
+        [Transaction]
         public static List<AwardPaymentMethod> MapAwardPaymentMethodCollection(List<string> awardPaymentMethods)
         {
             return awardPaymentMethods.Select(item => item.GetValueFromDescription<AwardPaymentMethod>()).ToList();
@@ -49,6 +53,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="shareElectionMethods"></param>
         /// <returns></returns>
+        [Transaction]
         public static List<ShareElectionMethod> MapShareElectionMethodCollection(List<string> shareElectionMethods)
         {
             return shareElectionMethods.Select(item => item.GetValueFromDescription<ShareElectionMethod>()).ToList();
@@ -59,6 +64,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="dividendEquivalentType"></param>
         /// <returns></returns>
+        [Transaction]
         public static DividendEquivalentType MapDividendEquivalentType(string dividendEquivalentType)
         {
             if (dividendEquivalentType == "") return DividendEquivalentType.NA;
@@ -71,6 +77,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="dividendEquivalentVestingMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static DividendEquivalentVestingMethod MapDividendEquivalentVestingMethod(string dividendEquivalentVestingMethod)
         {
             return dividendEquivalentVestingMethod.GetValueFromDescription<DividendEquivalentVestingMethod>();
@@ -81,6 +88,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardPaymentMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static AwardPaymentMethod MapAwardPaymentMethod(string awardPaymentMethod)
         {
             return awardPaymentMethod.GetValueFromDescription<AwardPaymentMethod>();
@@ -91,6 +99,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardStatus"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantStatus MapAwardStatus(string awardStatus)
         {
             return awardStatus.GetValueFromDescription<GrantStatus>();
@@ -101,6 +110,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="awardSuspensionType"></param>
         /// <returns></returns>
+        [Transaction]
         public static AwardSuspensionType MapAwardSuspensionType(string awardSuspensionType)
         {
             return awardSuspensionType.GetValueFromDescription<AwardSuspensionType>();
@@ -111,6 +121,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="employeeAwardAccountingMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static EmployeeAwardAccountingMethod MapEmployeeAwardAccountingMethod(string employeeAwardAccountingMethod)
         {
             return employeeAwardAccountingMethod.GetValueFromDescription<EmployeeAwardAccountingMethod>();
@@ -121,6 +132,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="grantActionStatus"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantActionStatus MapGrantActionStatus(string grantActionStatus)
         {
             return grantActionStatus.GetValueFromDescription<GrantActionStatus>();
@@ -131,6 +143,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="grantStatus"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantStatus MapGrantStatus(string grantStatus)
         {
             return grantStatus.GetValueFromDescription<GrantStatus>();
@@ -141,6 +154,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="performanceAwardType"></param>
         /// <returns></returns>
+        [Transaction]
         public static PerformanceAwardType MapPerformanceAwardType(string performanceAwardType)
         {
             return performanceAwardType.GetValueFromDescription<PerformanceAwardType>();
@@ -151,6 +165,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="performanceType"></param>
         /// <returns></returns>
+        [Transaction]
         public static PerformanceTreatmentType MapPerformanceType(string performanceType)
         {
             return performanceType.GetValueFromDescription<PerformanceTreatmentType>();
@@ -161,6 +176,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="shareElectionMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static ShareElectionMethod MapShareElectionMethod(string shareElectionMethod)
         {
             return shareElectionMethod.GetValueFromDescription<ShareElectionMethod>();
@@ -171,6 +187,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="electionMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static ElectionMethod MapElectionMethod(string electionMethod)
         {
             return electionMethod.GetValueFromDescription<ElectionMethod>();
@@ -181,6 +198,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="specialInstructions"></param>
         /// <returns></returns>
+        [Transaction]
         public static SpecialInstructions MapSpecialInstructions(string specialInstructions)
         {
             return specialInstructions.GetValueFromDescription<SpecialInstructions>();
@@ -191,6 +209,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="cancellationReason"></param>
         /// <returns></returns>
+        [Transaction]
         public static CancellationReason? MapCancellationReason(string cancellationReason)
         {
             if (!string.IsNullOrEmpty(cancellationReason))
@@ -205,6 +224,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="vestFrequency"></param>
         /// <returns></returns>
+        [Transaction]
         public static VestFrequency? MapVestFrequency(string vestFrequency)
         {
             if (!string.IsNullOrEmpty(vestFrequency))
@@ -219,6 +239,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// </summary>
         /// <param name="vestGrantType"></param>
         /// <returns></returns>
+        [Transaction]
         public static VestGrantType? MapVestGrantType(string vestGrantType)
         {
             if (!string.IsNullOrEmpty(vestGrantType))

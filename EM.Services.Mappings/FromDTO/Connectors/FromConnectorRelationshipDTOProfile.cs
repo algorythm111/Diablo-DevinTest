@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Connectors;
 using EM.DTO.Connectors;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Connectors
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// <summary>
         /// Automapper Config
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ConnectorRelationship, ConnectorRelationshipDTO>()

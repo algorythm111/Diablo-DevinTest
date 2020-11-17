@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.DTO.Accounting.ValuationAssumptions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<VolatilityRateDTO, VolatilityRate>().IgnoreAllNonExisting();
