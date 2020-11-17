@@ -208,10 +208,10 @@
                 }
                 const confirmMessages: string[] = [];
 
+                // AC 2020116 - Exercise should generate LS lot only when FIX Order is filled/partially cancelled,
+                // or when exercise is settled
                 const exerStatus = vm.exercise && vm.exercise.exerciseStatus;
-                const isWhtc = vm.exercise && vm.exercise.awardPaymentMethod === "Withhold to Cover" && vm.exercise.taxPaymentMethod === "Withhold to Cover"
-                const willCreateLot = (exerStatus === "transacted" && !isWhtc) || exerStatus === "settled";
-                if (vm.canCreateLot && willCreateLot) {
+                if (vm.canCreateLot && exerStatus === "settled") {
                     confirmMessages.push("Share lots will be created and will be sent to the broker for allocation to participants’ accounts.");
                 }
 
