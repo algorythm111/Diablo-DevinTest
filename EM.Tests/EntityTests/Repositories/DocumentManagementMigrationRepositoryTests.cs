@@ -370,7 +370,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         new DocumentLink()
                         {
-                            Type = "equityholder",
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder,
                             Id = 1112
                         }
                     }
@@ -439,7 +439,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         new DocumentLink()
                         {
-                            Type = "grant",
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Grant,
                             Id = 1112
                         }
                     }
@@ -509,7 +509,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         new DocumentLink()
                         {
-                            Type = "rsaward",
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.RsAward,
                             Id = 1112
                         }
                     }
@@ -579,7 +579,7 @@ namespace EM.Tests.EntityTests.Repositories
                     {
                         new DocumentLink()
                         {
-                            Type = "exercise",
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Exercise,
                             Id = 1112
                         }
                     }
@@ -705,10 +705,13 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockSequence("seq_mig_migrated_data", 300));
 
             [Theory]
-            [InlineData("security")]
-            [InlineData("securitytype")]
-            [InlineData("securityissuecertificate")]
-            [InlineData("securitycertificate")]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Security)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityIssueCertificate)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityType)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityCertificate)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Plan)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.ExercisePackage)]
             public void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages_Source(string sourceType)
                => this.MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
                {
@@ -944,8 +947,8 @@ namespace EM.Tests.EntityTests.Repositories
         public class CertificateRepresentationPackage
         {
             [Theory]
-            [InlineData("security")]
-            [InlineData("securityissuecertificate")]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Security)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityIssueCertificate)]
             public void MigrateCompanies_Should_Migrate_CertificatePackage_SecurityIssues(string linkType)
                 => this.MigrateCompanies_Should_Migrate_CertificatePackage(new EMS_PARTICIPANT_DOCUMENT_LINK()
                 {
@@ -1021,8 +1024,8 @@ namespace EM.Tests.EntityTests.Repositories
                 });
 
             [Theory]
-            [InlineData("securitytype")]
-            [InlineData("securitycertificate")]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityType)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityCertificate)]
             public void MigrateCompanies_Should_Migrate_CertificatePackage_Securities(string linkType)
                 => this.MigrateCompanies_Should_Migrate_CertificatePackage(new EMS_PARTICIPANT_DOCUMENT_LINK()
                 {
@@ -1098,13 +1101,13 @@ namespace EM.Tests.EntityTests.Repositories
                 });
 
             [Theory]
-            [InlineData("plan")]
-            [InlineData("rsaward")]
-            [InlineData("grant")]
-            [InlineData("equityholder")]
-            [InlineData("grantpackage")]
-            [InlineData("exercisepackage")]
-            [InlineData("exercise")]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Plan)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.RsAward)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Grant)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.ExercisePackage)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Exercise)]
             public void MigrateCompanies_Should_NotMigrate_UnsupportedCertificateRepresentationPackages(string linkType)
              => this.MigrateCompanies_Should_Not_Migrate_Unsupported_CertificateRepresentationPackages_Types(new EMS_PARTICIPANT_DOCUMENT_LINK()
              {

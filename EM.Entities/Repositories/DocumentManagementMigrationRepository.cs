@@ -23,16 +23,6 @@ namespace EM.Entities.Repositories
 {
     public class DocumentManagementMigrationRepository : IDocumentManagementMigrationRepository
     {
-        private const string _document_type_equityholder = "equityholder";
-        private const string _document_type_exercise = "exercise";
-        private const string _document_type_grant = "grant";
-        private const string _document_type_rsaward = "rsaward";
-
-        private const string _document_type_security = "security";
-        private const string _document_type_securitytype = "securitytype";
-        private const string _document_type_securityissuecertificate = "securityissuecertificate";
-        private const string _document_type_securitycertificate = "securitycertificate";
-
         private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
         private const string _seq_document_package = "seq_document_package";
         private const string _seq_document_package_recipient = "seq_document_package_recipient";
@@ -288,6 +278,7 @@ namespace EM.Entities.Repositories
         private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             _logger.LogInformation("Processing document");
+            //DEVNOTE: Using the document BO instead of the entity because the entity doesn't seem to get all the document links. In the BO links are extracted from a view V_EMS_P_DOC_LINK
             Document documentBo = _documentRepository.GetDocumentById((int)document.COMPANYID, (int)document.DOCID);
             MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document, documentBo);
             _logger.LogInformation("Migration package type: {migrationPackageType}", migrationPackageType);
@@ -298,27 +289,27 @@ namespace EM.Entities.Repositories
             {
                 if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
                 {
-                    yield return this.ProcessDocumentAsCertificateRepresentation(document, documentBo, allDocuments);
+                    yield return this.ProcessDocumentAsCertificateRepresentation(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
                 {
-                    yield return this.ProcessDocumentAsDistribution(document, documentBo);
+                    yield return this.ProcessDocumentAsDistribution(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.ExerciseAgreement))
                 {
-                    yield return this.ProcessDocumentAsExerciseAgreement(document, documentBo);
+                    yield return this.ProcessDocumentAsExerciseAgreement(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
                 {
-                    yield return this.ProcessDocumentAsGrantAcceptance(document, documentBo);
+                    yield return this.ProcessDocumentAsGrantAcceptance(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
                 {
-                    yield return this.ProcessDocumentAsSeedCapitalAcceptance(document, documentBo);
+                    yield return this.ProcessDocumentAsSeedCapitalAcceptance(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.Signature))
                 {
-                    yield return this.ProcessDocumentAsSignature(document, documentBo);
+                    yield return this.ProcessDocumentAsSignature(documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.StandAlone))
                 {
@@ -339,27 +330,27 @@ namespace EM.Entities.Repositories
 
             IEnumerable<MigrationPackageType> GetTypes(EMS_PARTICIPANT_DOCUMENT d, Document bo)
             {
-                if (this.IsCertificateRepresentationDocument(d, documentBo))
+                if (this.IsCertificateRepresentationDocument(documentBo))
                 {
                     yield return MigrationPackageType.CertificateRepresentation;
                 }
-                if (this.IsDistributionDocument(document, documentBo))
+                if (this.IsDistributionDocument(documentBo))
                 {
                     yield return MigrationPackageType.Distribution;
                 }
-                if (this.IsExerciseAgreementDocument(document, documentBo))
+                if (this.IsExerciseAgreementDocument(documentBo))
                 {
                     yield return MigrationPackageType.ExerciseAgreement;
                 }
-                if (this.IsGrantAcceptanceDocument(document, documentBo))
+                if (this.IsGrantAcceptanceDocument(documentBo))
                 {
                     yield return MigrationPackageType.GrantAcceptance;
                 }
-                if (this.IsSeedCapitalAcceptanceDocument(document, documentBo))
+                if (this.IsSeedCapitalAcceptanceDocument(documentBo))
                 {
                     yield return MigrationPackageType.SeedCapitalAcceptance;
                 }
-                if (this.IsSignatureDocument(document, documentBo))
+                if (this.IsSignatureDocument(documentBo))
                 {
                     yield return MigrationPackageType.Signature;
                 }
@@ -371,30 +362,30 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d, Document documentBo)
+        private bool IsCertificateRepresentationDocument(Document documentBo)
         {
             // At least one link
             return documentBo.Links.Any() &&
                 // and link is only to security
                 (documentBo.Links.All(l =>
-                    l.Type.ToLower() == _document_type_security ||
-                    l.Type.ToLower() == _document_type_securityissuecertificate) ||
+                    l.Type.ToLower() == DocumentLinkType.Security ||
+                    l.Type.ToLower() == DocumentLinkType.SecurityIssueCertificate) ||
                 // Or link is only to security issue
                 documentBo.Links.All(l =>
-                    l.Type.ToLower() == _document_type_securitytype ||
-                    l.Type.ToLower() == _document_type_securitycertificate)
+                    l.Type.ToLower() == DocumentLinkType.SecurityType ||
+                    l.Type.ToLower() == DocumentLinkType.SecurityCertificate)
                 );
         }
 
         [Trace]
-        private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private bool IsDistributionDocument(Document documentBo)
         {
             var trueCases =
                 (new[] { documentBo.Links.Where(x => x.Type == DocumentLinkType.Plan).Count() >= 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.EquityHolder).Count() > 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() > 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count() > 1,
-                documentBo.Links.Where(x => x.Type == DocumentLinkType.Excercise).Count() > 1,
+                documentBo.Links.Where(x => x.Type == DocumentLinkType.Exercise).Count() > 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.GrantPackageCode).Count() == 1 })
                 .Where(x => x == true);
 
@@ -402,7 +393,7 @@ namespace EM.Entities.Repositories
             {
                 return true;
             }
-            if (document.PUBLICFLAG == "Y" && trueCases.Count() == 0)
+            if (documentBo.PublicFlag == true && trueCases.Count() == 0)
             {
                 return true;
             }
@@ -411,25 +402,25 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private bool IsExerciseAgreementDocument(Document documentBo)
         {
             return false;
         }
 
         [Trace]
-        private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private bool IsGrantAcceptanceDocument(Document documentBo)
         {
             return false;
         }
 
         [Trace]
-        private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private bool IsSeedCapitalAcceptanceDocument(Document documentBo)
         {
             return false;
         }
 
         [Trace]
-        private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private bool IsSignatureDocument(Document documentBo)
         {
             return false;
         }
@@ -443,10 +434,10 @@ namespace EM.Entities.Repositories
                 return false;
             }
 
-            return document.Links.All(l => l.Type == _document_type_equityholder ||
-                l.Type == _document_type_exercise ||
-                l.Type == _document_type_grant ||
-                l.Type == _document_type_rsaward
+            return document.Links.All(l => l.Type == DocumentLinkType.EquityHolder ||
+                l.Type == DocumentLinkType.Exercise ||
+                l.Type == DocumentLinkType.Grant ||
+                l.Type == DocumentLinkType.RsAward
             );
         }
 
@@ -460,14 +451,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document, Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
+        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(Document document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             RecipientDynamicType? recipientDynamicType = null;
             List<DOCUMENT_PKG_RCPT_LINK> links = new List<DOCUMENT_PKG_RCPT_LINK>();
-            if (documentBo.Links.All(l => l.Type.ToLower() == _document_type_securitytype || l.Type.ToLower() == _document_type_securitycertificate))
+            if (document.Links.All(l => l.Type.ToLower() == DocumentLinkType.SecurityType || l.Type.ToLower() == DocumentLinkType.SecurityCertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurities;
-                links.AddRange(documentBo.Links.Select(l => new DocumentPackageRecipientLinkSecurity()
+                links.AddRange(document.Links.Select(l => new DocumentPackageRecipientLinkSecurity()
                 {
                     DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
                     SECURITYID = l.Id,
@@ -475,10 +466,10 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = 0,
                 }));
             }
-            else if (documentBo.Links.All(l => l.Type.ToLower() == _document_type_security || l.Type.ToLower() == _document_type_securityissuecertificate))
+            else if (document.Links.All(l => l.Type.ToLower() == DocumentLinkType.Security || l.Type.ToLower() == DocumentLinkType.SecurityIssueCertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurityIssues;
-                links.AddRange(documentBo.Links.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
+                links.AddRange(document.Links.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
                 {
                     DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
                     SECURITYISSUEID = l.Id,
@@ -489,11 +480,11 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageCertificateRepresentation()
             {
-                NAME = this.GetPackageNameFromDocument(documentBo, allDocuments),
-                COMPANYID = document.COMPANYID,
-                DESCRIPTION = document.DESCR,
+                NAME = this.GetPackageNameFromDocument(document, allDocuments),
+                COMPANYID = document.CompanyId,
+                DESCRIPTION = document.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = documentBo.EffectiveDate,
+                EFFECTIVEDATE = document.EffectiveDate,
                 ISDELETED = null,
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
                 LASTMODDATETIME = DateTime.Now,
@@ -502,7 +493,7 @@ namespace EM.Entities.Repositories
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = document.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -528,62 +519,62 @@ namespace EM.Entities.Repositories
 
         #region ProcessDocumentAsDistributionPackage
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
 
         {
-            if (document.PUBLICFLAG == "Y")
+            if (documentBo.PublicFlag)
             {
-                return ProcessAsDistributionWithPublicFlag(document, documentBo);
+                return ProcessAsDistributionWithPublicFlag(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.EquityHolder).Count() > 1)
             {
-                return ProcessAsDistributionWithEquityHolders(document, documentBo);
+                return ProcessAsDistributionWithEquityHolders(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() > 1)
             {
-                return ProcessAsDistributionWithGrants(document, documentBo);
+                return ProcessAsDistributionWithGrants(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count() > 1)
             {
-                return ProcessAsDistributionWithRsAwards(document, documentBo);
+                return ProcessAsDistributionWithRsAwards(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.GrantPackageCode).Count() == 1)
             {
-                return ProcessAsDistributionWithGrantPackageCode(document, documentBo);
+                return ProcessAsDistributionWithGrantPackageCode(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Plan).Count() >= 1)
             {
-                return ProcessAsDistributionWithPlans(document, documentBo);
+                return ProcessAsDistributionWithPlans(documentBo, allDocuments);
             }
-            else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Excercise).Count() > 1)
+            else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Exercise).Count() > 1)
             {
-                return ProcessAsDistributionWithExercise(document, documentBo);
+                return ProcessAsDistributionWithExercise(documentBo, allDocuments);
             }
             else
             {
                 _logger.LogError("Document was not mappable to Distribution package type");
-                throw new Exception($"Document {document.DOCID} was not mappable to Distribution package type");
+                throw new Exception($"Document {documentBo.Id} was not mappable to Distribution package type");
             }
         }
 
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithPublicFlag(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithPublicFlag(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 PUBLICTOPARTICIPANTPORTAL = "Y",
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -595,19 +586,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithEquityHolders(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithEquityHolders(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.EQUITYHOLDERID.HasValue)
+                if (docLink.Type == DocumentLinkType.EquityHolder)
                 {
                     link = new DocumentPackageRecipientLinkEquityHolder()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        EQUITYHOLDERID = docLink.EQUITYHOLDERID.Value,
+                        EQUITYHOLDERID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -617,19 +608,19 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -655,19 +646,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithGrants(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithGrants(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.GRANTID.HasValue)
+                if (docLink.Type == DocumentLinkType.Grant)
                 {
                     link = new DocumentPackageRecipientLinkStockOption()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        GRANTID = docLink.GRANTID.Value,
+                        GRANTID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -677,19 +668,19 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -715,19 +706,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithRsAwards(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithRsAwards(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.RSAWARDID.HasValue)
+                if (docLink.Type == DocumentLinkType.RsAward)
                 {
                     link = new DocumentPackageRecipientLinkRsAward()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        RSAWARDID = docLink.RSAWARDID.Value,
+                        RSAWARDID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -737,19 +728,19 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -775,19 +766,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithPlans(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithPlans(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.PLANID.HasValue)
+                if (docLink.Type == DocumentLinkType.Plan)
                 {
                     link = new DocumentPackageRecipientLinkPlan()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        STOCKOPTIONPLANID = docLink.PLANID.Value,
+                        STOCKOPTIONPLANID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -797,19 +788,19 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -835,19 +826,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithGrantPackageCode(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithGrantPackageCode(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.GRANTPACKAGECODEID.HasValue)
+                if (docLink.Type == DocumentLinkType.GrantPackageCode)
                 {
                     link = new DocumentPackageRecipientLinkGrantPackageCode()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        GRANTPACKAGECODEID = docLink.GRANTPACKAGECODEID.Value,
+                        GRANTPACKAGECODEID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -857,19 +848,19 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -895,19 +886,19 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithExercise(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessAsDistributionWithExercise(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
             DOCUMENT_PKG_RCPT_LINK link = null;
 
-            foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
+            foreach (var docLink in documentBo.Links)
             {
-                if (docLink.SOURCEID.HasValue && docLink.SOURCETYPE.ToLower() == "")
+                if (docLink.Type == DocumentLinkType.Exercise)
                 {
                     link = new DocumentPackageRecipientLinkExercise()
                     {
                         DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        EXERCISEID = docLink.SOURCEID.Value,
+                        EXERCISEID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
                     };
@@ -918,19 +909,19 @@ namespace EM.Entities.Repositories
             //TODO: (Change document name to use GetDocumentName function. Does it need to change signatures?)
             return new DocumentPackageDistribution()
             {
-                COMPANYID = document.COMPANYID,
+                COMPANYID = documentBo.CompanyId,
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = DateTimeOffset.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
-                NAME = document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX + document.DOCNUMBER,
+                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
                 DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
                 {
                     new DOCUMENT_PACKAGE_DOCUMENT()
                     {
-                        DOCID = document.DOCID,
+                        DOCID = documentBo.Id,
                         DOCUMENTINDEX = 1,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
@@ -957,25 +948,25 @@ namespace EM.Entities.Repositories
         #endregion
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsExerciseAgreement(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsGrantAcceptance(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSeedCapitalAcceptance(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSignature(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             throw new NotImplementedException();
         }
@@ -987,7 +978,7 @@ namespace EM.Entities.Repositories
             DOCUMENT_PKG_RCPT_LINK link = null;
             DocumentLink docLink = document.Links.FirstOrDefault();
 
-            if (docLink.Type == _document_type_equityholder)
+            if (docLink.Type == DocumentLinkType.EquityHolder)
             {
                 recipientDynamicType = RecipientDynamicType.LinkedEquityHolders;
                 link = new DocumentPackageRecipientLinkEquityHolder()
@@ -998,7 +989,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = 0,
                 };
             }
-            else if (docLink.Type == _document_type_grant)
+            else if (docLink.Type == DocumentLinkType.Grant)
             {
                 recipientDynamicType = RecipientDynamicType.LinkedGrants;
                 link = new DocumentPackageRecipientLinkStockOption()
@@ -1009,7 +1000,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = 0,
                 };
             }
-            else if (docLink.Type == _document_type_rsaward)
+            else if (docLink.Type == DocumentLinkType.RsAward)
             {
                 recipientDynamicType = RecipientDynamicType.LinkedGrants;
                 link = new DocumentPackageRecipientLinkRsAward()
@@ -1020,7 +1011,7 @@ namespace EM.Entities.Repositories
                     LASTMODUSERID = 0,
                 };
             }
-            else if (docLink.Type == _document_type_exercise)
+            else if (docLink.Type == DocumentLinkType.Exercise)
             {
                 recipientDynamicType = RecipientDynamicType.LinkedTransactions;
                 link = new DocumentPackageRecipientLinkExercise()
@@ -1162,16 +1153,19 @@ namespace EM.Entities.Repositories
             public List<decimal> IncludedDocuments { get; set; }
         }
 
-        internal class DocumentLinkType
+        internal static class DocumentLinkType
         {
             public const string EquityHolder = "equityholder";
             public const string Plan = "plan";
             public const string RsAward = "rsaward";
             public const string Grant = "grant";
-            public const string Excercise = "exercise";
+            public const string Exercise = "exercise";
+            public const string ExercisePackage = "exercisepackage";
             public const string GrantPackageCode = "grantpackage";
+            public const string Security = "security";
+            public const string SecurityType = "securitytype";
+            public const string SecurityIssueCertificate = "securityissuecertificate";
+            public const string SecurityCertificate = "securitycertificate";
         }
-
-
     }
 }
