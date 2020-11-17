@@ -877,13 +877,15 @@ namespace EM.Tests.EntityTests.Repositories
             IMigrationScheduleDal migrationScheduleDal = null,
             IOracleContext oracleContext = null,
             IAppMonitoringEventService appMonitoringEventService = null,
-            IFeatureRepository featureRepository = null)
+            IFeatureRepository featureRepository = null,
+            IDocumentRepository documentRepository = null)
         {
             return new DocumentManagementMigrationRepository(logger,
                 migrationScheduleDal,
                 oracleContext,
                 appMonitoringEventService,
-                featureRepository);
+                featureRepository,
+                documentRepository);
         }
     }
 }
