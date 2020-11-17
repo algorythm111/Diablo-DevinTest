@@ -283,7 +283,7 @@ namespace EM.Entities.Repositories
         private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             _logger.LogInformation("Processing document");
-            Document documentBo =  _documentRepository.GetDocumentById((int)document.COMPANYID, (int)document.DOCID);
+            Document documentBo = _documentRepository.GetDocumentById((int)document.COMPANYID, (int)document.DOCID);
             MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document, documentBo);
             _logger.LogInformation("Migration package type: {migrationPackageType}", migrationPackageType);
 
@@ -293,7 +293,7 @@ namespace EM.Entities.Repositories
             {
                 if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
                 {
-                    yield return this.ProcessDocumentAsCertificateRepresentation(document, documentBo);
+                    yield return this.ProcessDocumentAsCertificateRepresentation(document, documentBo, allDocuments);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
                 {
@@ -475,7 +475,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
+        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document, Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             RecipientDynamicType? recipientDynamicType = null;
             List<DOCUMENT_PKG_RCPT_LINK> links = new List<DOCUMENT_PKG_RCPT_LINK>();
@@ -504,7 +504,7 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageCertificateRepresentation()
             {
-                NAME = this.GetPackageNameFromDocument(document),
+                NAME = this.GetPackageNameFromDocument(document, allDocuments),
                 COMPANYID = document.COMPANYID,
                 DESCRIPTION = document.DESCR,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
@@ -544,9 +544,9 @@ namespace EM.Entities.Repositories
         #region ProcessDocumentAsDistributionPackage
         [Trace]
         private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
-        
+
         {
-            if(document.PUBLICFLAG == "Y")
+            if (document.PUBLICFLAG == "Y")
             {
                 return ProcessAsDistributionWithPublicFlag(document, documentBo);
             }
@@ -857,7 +857,7 @@ namespace EM.Entities.Repositories
 
             foreach (var docLink in document.EMS_PARTICIPANT_DOCUMENT_LINK)
             {
-                 if (docLink.GRANTPACKAGECODEID.HasValue)
+                if (docLink.GRANTPACKAGECODEID.HasValue)
                 {
                     link = new DocumentPackageRecipientLinkGrantPackageCode()
                     {
@@ -1141,11 +1141,12 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private string GetPackageNameFromDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private string GetPackageNameFromDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             string docName = document.DOCTITLE;
             decimal companyId = document.COMPANYID;
-            if (_oracleContext.DOCUMENT_PACKAGES.Any(p => p.COMPANYID == companyId && p.NAME == docName && p.ISDELETED != "Y"))
+            if (allDocuments.Where(d => d.DOCID != document.DOCID).Any(d => d.DOCTITLE == document.DOCTITLE) ||
+                _oracleContext.DOCUMENT_PACKAGES.Any(p => p.COMPANYID == companyId && p.NAME == docName && p.ISDELETED != "Y"))
             {
                 return $"{document.DOCTITLE}{document.DOCNUMBER: 00000000}";
             }
