@@ -714,12 +714,7 @@
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
-    <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.local.json" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
+    <Content Include="serilog*.json" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>

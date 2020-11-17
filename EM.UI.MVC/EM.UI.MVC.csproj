@@ -382,8 +382,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="serilog.production.json" />
-    <Content Include="serilog.json" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.tmpl.html" />
@@ -448,10 +446,7 @@
     <Content Include="Views\DocumentResult\DocumentDecline.cshtml" />
     <Content Include="Views\DocumentResult\DocumentLater.cshtml" />
     <Content Include="Views\DocumentResult\DocumentError.cshtml" />
-    <Content Include="serilog.app.json" />
-    <Content Include="serilog.json" />
-    <Content Include="serilog.local.json" />
-    <Content Include="serilog.production.json" />
+    <Content Include="serilog*.json" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.ctrl.adminHeaderCtrl.ts" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.module.ts" />
     <Content Include="Areas\AdminHeader\Angular\adminHeader.tmpl.main.html" />
