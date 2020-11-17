@@ -5,6 +5,7 @@ using Newtonsoft.Json;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.Auditing;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -70,6 +71,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			Initialize(WizardMode);
 		}
 
+		[Trace]
 		private AllClientData SetClientData(int clientId, AllClientData clientData)
 		{
 			//if (clientData == null)
@@ -79,7 +81,9 @@ namespace EM.BusinessLogic.CapControls.Common
 			clientData.PullData(this.GetType());
 			return clientData;
 		}
+
 		// For shared constructor code
+		[Trace]
 		private void Initialize(bool WizardMode)
 		{
 			CarveOuts = new List<OutcomeScenarioCarveOut>();
@@ -95,6 +99,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			//Ramya - Commenting this as overrides not supported in EM
 			//LoadSecuritySeriesOverrides();
 		}
+
+		[Transaction]
 		public decimal GetCarveoutTotalAmount()
 		{
 			decimal val = 0;
@@ -107,6 +113,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		//TODO: Ramya -  Think this method is not needed.  To clean up later
+		[Transaction]
 		public void SaveScenario(Guid curUserID, bool SaveAsNew)
 		{
 			DataAccess dt = new DataAccess();
@@ -200,6 +207,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public void AddAuditHistory(OutcomeScenarioForReports osOLD, bool createScenario, Guid userID, bool deleted, bool execute)
 		{
 			AuditLog log = new AuditLog(ClientID, userID, AuditLogTypes.ModifyOutcomeScenario, AuditLogParentTypes.OutcomeScenario) { ParentObjectDescription = Description };
@@ -262,6 +271,8 @@ namespace EM.BusinessLogic.CapControls.Common
 		//		}
 		//	}
 		//}
+
+		[Transaction]
 		public void LoadScenario()
 		{
 			//var cos = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
@@ -288,6 +299,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				IsInvalidScenario = true;
 			}
 		}
+
+		[Transaction]
 		public void LoadCarveOut(bool wizardMode)
 		{
 			bool isRefresh = (CarveOuts.Count > 0);
@@ -346,6 +359,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			});
 		}
+
+		[Transaction]
 		public OutcomeScenarioCarveOut GetCarveOutBySecuritySeriesID(int securitySeriesID)
 		{
 			OutcomeScenarioCarveOut ret = null;
@@ -361,6 +376,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return ret;
 		}
+
+		[Transaction]
 		public void CreateCarveOut(int securitySeriesID)
 		{
 			DataAccess da = new DataAccess();
@@ -389,6 +406,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			CarveOuts.Add(co);
 		}
+
+		[Transaction]
 		public void RefreshCarveOut(int securitySeriesID)
 		{
 			DataAccess da = new DataAccess();
@@ -430,6 +449,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			co.TotalAdjustment = codb.TotalAdjustment;
 			co.AllocationAmount = codb.AllocationAmount;
 		}
+
+		[Transaction]
 		public void LoadProposedSeries()
 		{
 			// If we have items in the grid, we just want to "refresh"
@@ -489,6 +510,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public void LoadSecuritySeriesOverrides()
 		{
 			// If we have items in the grid, we just want to "refresh"
@@ -556,6 +579,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			//	}
 			//}
 		}
+
+		[Transaction]
 		public void DeleteScenario(ClientUser user)
 		{
 			if (ScenarioID != null)
@@ -573,6 +598,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public void UpdateCarveOut(int carveID, decimal? amount)
 		{
 			foreach (OutcomeScenarioCarveOut co in CarveOuts)
@@ -584,6 +611,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public bool IsCarveOutVisible(OutcomeScenarioCarveOut co)
 		{
 			bool visible = true;
@@ -618,6 +647,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return visible;
 		}
+
+		[Transaction]
 		public List<OutcomeScenarioCarveOut> GetCarveOutGridDisplayList()
 		{
 			List<OutcomeScenarioCarveOut> carveOutList = new List<OutcomeScenarioCarveOut>();
@@ -632,6 +663,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return carveOutList;
 		}
+
+		[Transaction]
 		public List<ProposedSeries> GetProposedSeriesDisplayList()
 		{
 			List<ProposedSeries> displayList = new List<ProposedSeries>();
@@ -673,6 +706,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		//	return count;
 		//}
 
+		[Transaction]
 		public static List<OutcomeScenarioForReports> GetScenarioListByUser(int clientID, Guid userGUID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();

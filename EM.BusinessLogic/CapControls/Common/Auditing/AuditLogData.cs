@@ -3,6 +3,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.Auditing
 {
@@ -36,6 +37,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 				DataValue = data["dataValue"].ToString();
 		} //AuditLogData
 
+		[Transaction]
 		public string ToXml()
 		{
 			using (var sw = new StringWriter())

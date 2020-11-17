@@ -1,14 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-//using CapControls.Common;
 using System.Xml.Serialization;
-//using CapControls.Interfaces;
 using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.Interfaces;
-
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -52,6 +48,7 @@ namespace EM.BusinessLogic.CapControls
         {
         }
 
+        [Transaction]
         public void LoadParams()
         {
             // Load client information
@@ -64,6 +61,7 @@ namespace EM.BusinessLogic.CapControls
 				ReportHelper.ValidateVCCompany((ICapReportParams)this, CapControlsState.ClientId, CapControlsState.CurrentUser.UserGUID);
         }
 
+        [Transaction]
         public int SaveParams(bool asNew)
         {
             string xml = SerializerHelper.SerializeAnObject(this);
@@ -81,6 +79,7 @@ namespace EM.BusinessLogic.CapControls
             return ReportID;
         }
 
+        [Trace]
         void ICapReportParams.LoadParams()
         {
             LoadParams();
@@ -104,6 +103,8 @@ namespace EM.BusinessLogic.CapControls
             get { return ReportName; }
             set { ReportName = value; }
         }
+
+        [Transaction]
         public bool CheckValidation()
         {
 			if (ExitDate == null)

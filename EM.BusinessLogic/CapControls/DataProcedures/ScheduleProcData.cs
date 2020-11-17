@@ -3,8 +3,8 @@ using EM.BusinessLogic.CapControls.ClientData;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		public ScheduleProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public ScheduleProcData(int clientId, AllClientData clientData, int capTableVersionId) : base(clientId, clientData, capTableVersionId) { }
+
+		[Transaction]
 		public List<ScheduleInfo> spGetSchedule(int? securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSchedule);
@@ -44,6 +46,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<ScheduleDetail> spGetScheduleDetail(int? scheduleId = null, Guid? scheduleGuid = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetScheduleDetail);
@@ -84,6 +88,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool UsedScheduleWizard { get; set; }    // 5
 		public bool IsAssigned { get; set; }    // 6
 		public bool IsAssignedGrants { get; set; }  // 7
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Build format string
@@ -102,6 +108,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool UsedScheduleWizard { get; set; }    // 4
 		public bool IsAssigned { get; set; }    // 5
 		public bool IsAssignedGrants { get; set; }  // 6
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Build format string

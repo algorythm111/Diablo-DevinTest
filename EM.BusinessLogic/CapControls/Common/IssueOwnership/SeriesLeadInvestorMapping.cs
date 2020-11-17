@@ -2,9 +2,8 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Web;
-//using CapControls.Common.Services.OutboundLogisticsNS;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -24,6 +23,7 @@ namespace EM.BusinessLogic.CapControls.Common
             BuildMappings(results);
         }
 
+        [Transaction]
         public string GetLeadInvestorString(int? securitySeriesId, SecurityMacTypes? macType)
         {
             if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 return " ";
         } //GetLeadInvestorString
 
+        [Transaction]
         public List<LeadInvestor> GetLeadInvestors(int? securitySeriesId, SecurityMacTypes? macType)
         {
             if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
@@ -44,6 +45,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 return new List<LeadInvestor>();
         } //GetLeadInvesetors
 
+        [Trace]
         private void BuildMappings(DataSet results)
         {
             if (results.Tables.Count > 1 && results.Tables[0].Rows.Count > 0)
@@ -71,6 +73,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         } //BuildMappings
 
+        [Trace]
         private List<LeadInvestor> GetHolders(DataRow[] rows)
         {
             List<LeadInvestor> issueHolders = new List<LeadInvestor>();

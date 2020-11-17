@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Web;
 using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Xml;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -62,6 +62,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Writes the event to the database
         /// </summary>
         /// <param name="item"></param>
+        [Transaction]
         public static void LogEvent(EventLogItem item)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -79,6 +80,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// </summary>
         /// <param name="clientId"></param>
         /// <returns></returns>
+        [Transaction]
         public static DataTable GetLogItemsDataTable(int clientId)
         {
             ClientSettings cs = (ClientSettings)HttpContext.Current.Session["ClientSettings"];
@@ -120,6 +122,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <param name="unitFormat"></param>
         /// <param name="unitLabel"></param>
         /// <returns></returns>
+        [Trace]
         private static string BuildDescriptionText(string eventType, DataRow[] detailRows, string unitFormat, string unitLabel)
         {
             if (detailRows == null || detailRows.Length == 0)
@@ -201,6 +204,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return detail;
         } //BuildDescriptionText
 
+        [Trace]
         private static string BuildDownloadDetail(DataRow[] detailRows, string downloadDescription)
         {
             Dictionary<string, string> details = ConvertRowsToDictionary(detailRows);
@@ -211,6 +215,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 );
         }
 
+        [Trace]
         private static Dictionary<string, string> ConvertRowsToDictionary(DataRow[] rows)
         {
             Dictionary<string, string> details = new Dictionary<string, string>();
@@ -219,6 +224,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return details;
         } //ConvertRowsToDictionary
 
+        [Trace]
         private static string GetValueFromDictionary(Dictionary<string, string> details, string key)
         {
             if (details.ContainsKey(key))
@@ -227,6 +233,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 return string.Empty;
         } //GetValueFromDictionary
 
+        [Trace]
         private static string GetValueFromDictionary(Dictionary<string, string> details, string key, string defaultValue)
         {
             if (details.ContainsKey(key))

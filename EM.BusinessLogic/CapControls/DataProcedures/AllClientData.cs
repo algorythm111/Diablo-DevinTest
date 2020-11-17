@@ -7,6 +7,7 @@ using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
 using System.Runtime.Caching;
 using EM.BusinessLogic.Interfaces.Persistence;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.ClientData
 { 
@@ -183,26 +184,38 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			VestedUnitsIssueLevelData = new List<VestedUnitsIssueLevelTable>();
 			ResetLoadTime();
 		}
+
+		[Transaction]
 		public void PullAllData()
 		{
 			PullData(ProcedureNames.AllData);
 		}
+
+		[Transaction]
 		public void PullData(params ProcedureNames[] procedures)
 		{
 			PullData(procedures.ToList(), null);
 		}
+
+		[Transaction]
 		public void PullData(params TableNames[] tables)
 		{
 			PullData(null, tables.ToList());
 		}
+
+		[Transaction]
 		public void PullData(ProcedureNames[] procedures, TableNames[] tables)
 		{
 			PullData(procedures.ToList(), tables.ToList());
 		}
+
+		[Transaction]
 		public void PullData(Type classType)
 		{
 			PullData(null, _mapping.GetTablesNeeded(classType));
 		}
+
+		[Trace]
 		private void PullData(List<ProcedureNames> procedures, List<TableNames> tables)
 		{
 			var start = DateTime.Now;			
@@ -267,6 +280,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			}
 		}
 
+		[Trace]
 		private void GetTablesFromDataSet(Dictionary<TableNames, int> tableDict, bool allTables, DataSet data)
 		{
 			//The order in which the tables are fetched from the dataset should match to the order or the ref cursors returned in 
@@ -686,6 +700,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			}
 		}
 
+		[Transaction]
 		//	This procedure (method) is not in CalcProcedures because it manipulates internal data to this class
 		public List<AnalyticsCalculation.NewIssues> spSetupIssueTables(int? scenarioId, StepTimer timer)
 		{
@@ -1099,10 +1114,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return newIssues;
 
 		}
+
+		[Transaction]
 		public void ResetPulledData()
 		{
 			_pulledData.Clear();
 		}
+
+		[Transaction]
 		public void ResetLoadTime()
 		{
 			LoadTime = TimeSpan.FromTicks(0);
