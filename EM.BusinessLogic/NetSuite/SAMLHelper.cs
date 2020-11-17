@@ -3,6 +3,7 @@ using ComponentSpace.SAML2.Assertions;
 using ComponentSpace.SAML2.Protocols;
 using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Security.Cryptography.Xml;
 using System.Xml;
 
@@ -10,25 +11,28 @@ namespace EM.BusinessLogic.NetSuite
 {
     public static class SAMLHelper
     {
-        public static XmlElement CreateResponse(string issuerIdentifier, bool signAssertion, bool encryptAssertion, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
+        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+
+        public static XmlElement CreateResponse(string issuerIdentifier, bool signAssertion, bool encryptAssertion, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null, string thumbprint = null)
         {
+            Log.Info("Start creating SAML response.");
             SAMLResponse _samlResponse = new SAMLResponse();
 
             _samlResponse.Status = new Status(SAMLIdentifiers.PrimaryStatusCodes.Success, null);
 
             SAMLAssertion _samlAssertion = Assertion.CreateAssertion(issuerIdentifier, nameId, spNameQualifier, attributes);
-            _samlResponse.Assertions.Add(_samlAssertion);            
+            _samlResponse.Assertions.Add(_samlAssertion);
 
-            if (signAssertion)
+            if (signAssertion && thumbprint != null)
             {
-                AddSigningAssertion(_samlResponse);
+                AddSigningAssertion(_samlResponse, thumbprint);
             }                
 
             if (encryptAssertion)
             {
                 AddEncryptAssertion(_samlResponse);
-            }              
-           
+            }
+            Log.Info("SAML response was created.");
             return _samlResponse.ToXml();
         }
         private static class Assertion
@@ -114,26 +118,32 @@ namespace EM.BusinessLogic.NetSuite
             }
         }
 
-        private static void AddSigningAssertion(SAMLResponse samlResponse)
+        private static void AddSigningAssertion(SAMLResponse samlResponse, string thumbprint)
         {
-            var _privateCert = CertificateLoader.LoadPrivateCertificate();
+            var _privateCert = CertificateLoader.LoadPrivateCertificate(thumbprint);
+            if(_privateCert != null)
+            {
+                XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
 
-            XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();            
+                SAMLAssertionSignature.Generate(_xmlSamlAssertion, _privateCert.PrivateKey, _privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
 
-            SAMLAssertionSignature.Generate(_xmlSamlAssertion, _privateCert.PrivateKey, _privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
-
-            SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
-            ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
+                SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
+                ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
+            }
+            
         }       
 
         private static void AddEncryptAssertion(SAMLResponse samlResponse)
         {
-            var _publicCert = CertificateLoader.LoadPublicCertificate();
+            string _strCert = ConfigurationManager.AppSettings.Get("NetsuiteCert");
+            var _publicCert = CertificateLoader.LoadPublicCertificate(_strCert);
+            if(_publicCert != null)
+            {
+                SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
 
-            SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
-            
-            var _encryptedAssertion = new EncryptedAssertion(_assertion, _publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
-            ReplaceAssertionsInRepsponse(_encryptedAssertion, samlResponse);
+                var _encryptedAssertion = new EncryptedAssertion(_assertion, _publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                ReplaceAssertionsInRepsponse(_encryptedAssertion, samlResponse);
+            }            
         }
         private static void ReplaceAssertionsInRepsponse(object assertions, SAMLResponse samlResponse)
         {

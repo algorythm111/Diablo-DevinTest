@@ -1593,7 +1593,6 @@
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
-    <None Include="Files\private.pfx" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>

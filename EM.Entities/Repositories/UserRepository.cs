@@ -242,6 +242,11 @@ namespace EM.Entities.Repositories
             return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.BS__EMS_CONTACT_INFO?.EMAILADDRESS;
         }
 
+        public bool GetSAMLFlag(int userId)
+        {
+            return !(context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SAMLSSO == "Y");
+        }
+
         public int GetWebsiteSessionTimeout(string suid)
         {
             int timeout = ConfigurationManager.AppSettings["DefaultTimeout"].ToInt();

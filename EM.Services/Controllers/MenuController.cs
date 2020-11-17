@@ -33,6 +33,7 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;
+        private readonly IUserRepository _userRepo;
 
         /// <summary>
         /// Default ctor
@@ -40,11 +41,12 @@ namespace EM.Services.Controllers
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
 
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService)
+        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository)
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
+            _userRepo = _userRepository;
         }
 
         /// <summary>
@@ -130,28 +132,31 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Creates a NetSuite's SAML response relative to your account.
         /// </summary>
+        /// <param name="thumbprint">thumbprint for signing certificate</param>
         /// <returns name="samlResponse">Creates a NetSuite's SAML response relative to your account.</returns>
         /// <response code="200">SAMLresponse</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
         [HttpGet]
         [SkipURLCheck]
         [Route("netsuiteSAML")]
-        public string GetNetSuiteResponse()
+        public string GetNetSuiteResponse(string thumbprint)
         {
+            if (_userRepo.GetSAMLFlag(SessionVars.UserID))//TODO use only SAML
+            {
+                return GetNetSuiteLink();
+            }
             const string issuerIdentifier = "https://www.certent.com/";
             const string spNameQualifier = "http://www.netsuite.com/sp";
-            string email = "aleksandr.paschenko@certent.com";
-            const string account = "3434883_SB1";
-            const string role = "1042";
+            string email = _userRepo.GetUserEmail(SessionVars.UserID);
+            const string account = "3434883_SB1";//TODO 3434883 for prod
             bool signAssertion = true;
             bool encryptAssertion = true;
 
             var attributes = new Dictionary<string, string>();
             attributes.Add("email", email);
             attributes.Add("account", account);
-            attributes.Add("role", role);
-
-            XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+            
+            XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes, thumbprint);
 
             return samlResponse.OuterXml;
         }
