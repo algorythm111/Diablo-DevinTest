@@ -1,9 +1,6 @@
 ﻿using EM.NCalc.Domain;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc
 {
@@ -11,17 +8,20 @@ namespace EM.NCalc
     {
         public HashSet<string> Parameters = new HashSet<string>();
 
+        [Transaction]
         public override void Visit(NCalc.Domain.Identifier function)
         {
             //Parameter - add to list
             Parameters.Add(function.Name);
         }
 
+        [Transaction]
         public override void Visit(NCalc.Domain.UnaryExpression expression)
         {
             expression.Accept(this);
         }
 
+        [Transaction]
         public override void Visit(NCalc.Domain.BinaryExpression expression)
         {
             //Visit left and right
@@ -29,6 +29,7 @@ namespace EM.NCalc
             expression.RightExpression.Accept(this);
         }
 
+        [Transaction]
         public override void Visit(NCalc.Domain.TernaryExpression expression)
         {
             //Visit left, right and middle
@@ -37,6 +38,7 @@ namespace EM.NCalc
             expression.MiddleExpression.Accept(this);
         }
 
+        [Transaction]
         public override void Visit(Function function)
         {
             foreach (var expression in function.Expressions)
@@ -45,11 +47,13 @@ namespace EM.NCalc
             }
         }
 
+        [Transaction]
         public override void Visit(LogicalExpression expression)
         {
             expression.Accept(this);
         }
 
+        [Transaction]
         public override void Visit(ValueExpression expression)
         {
 

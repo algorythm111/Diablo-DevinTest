@@ -5,6 +5,7 @@ using EM.NCalc.Domain;
 using Antlr.Runtime;
 using System.Diagnostics;
 using System.Threading;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc
 {
@@ -68,6 +69,7 @@ namespace EM.NCalc
         /// <summary>
         /// Removed unused entries from cached compiled expression
         /// </summary>
+        [Trace]
         private static void CleanCache()
         {
             var keysToRemove = new List<string>();
@@ -97,7 +99,8 @@ namespace EM.NCalc
         }
 
         #endregion
-
+        
+        [Transaction]
         public static LogicalExpression Compile(string expression, bool nocache)
         {
             LogicalExpression logicalExpression = null;
@@ -159,6 +162,7 @@ namespace EM.NCalc
             return logicalExpression;
         }
 
+        [Transaction]
         public static string GetNativeExcelFormula(string expression, bool nocache)
         {
             string convertedExpression = expression;
@@ -278,6 +282,7 @@ namespace EM.NCalc
         /// If errors are detected, the Error property contains the message.
         /// </summary>
         /// <returns>True if the expression syntax is correct, otherwiser False</returns>
+        [Transaction]
         public bool HasErrors()
         {
             try
@@ -305,6 +310,7 @@ namespace EM.NCalc
         protected Dictionary<string, IEnumerator> ParameterEnumerators;
         protected Dictionary<string, object> ParametersBackup;
 
+        [Transaction]
         public object Evaluate()
         {
             if (HasErrors())
@@ -388,6 +394,7 @@ namespace EM.NCalc
             
         }
 
+        [Transaction]
         public object GetExcelNativeFormula()
         {
             if (HasErrors())
@@ -473,6 +480,7 @@ namespace EM.NCalc
             return visitor.ExcelNativeFormulaResult;
 
         }
+
         public event EvaluateFunctionHandler EvaluateFunction;
         public event EvaluateParameterHandler EvaluateParameter;
 
