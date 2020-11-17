@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Communications;
 using EM.DTO.Communications;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Communications
 {
@@ -14,6 +10,7 @@ namespace EM.Services.Mappings.ToDTO.Communications
         /// <summary>
         /// automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<NotificationStatus, NotificationStatusDTO>();
