@@ -9,6 +9,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -109,6 +110,7 @@ namespace EM.BusinessLogic.Awards
             Cancellations = new List<RestrictedAwardCancellation>();
         }
 
+        [Transaction]
         public virtual ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -168,6 +170,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns>Success/Fail</returns>
+        [Transaction]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
@@ -186,6 +189,7 @@ namespace EM.BusinessLogic.Awards
         /// <param name="cancelDate"></param>
         /// <param name="sharesToCancel"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, int roleId, DateTime cancelDate, decimal sharesToCancel)
         {
             var errors = new List<string>();
@@ -220,6 +224,7 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
+        [Transaction]
         public ISaveResult Cancel(IAwardRepository repo, int companyId, int userId, int roleId, Cancellation cancellation)
         {
             var result = cancellation.Validate();

@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -101,6 +102,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             ScenarioID = scenarioID;
         }
 
+        [Transaction]
         public void SetupCalc(int curScenarioID, AllClientData clientData = null)
         {
             ClientData = clientData;
@@ -150,6 +152,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             ExitDate = (DateTime)Scenario.CloseDate;
         }
 
+        [Transaction]
         public void RunCalc(int curScenarioID, Adjustments curAdjustments, CapControls.Common.Exercises curExercises, Outcomes curOutcomes, OutcomeScenarioForReports scenario, AllClientData clientData = null)
         {
             if (ClientData == null && clientData != null)
@@ -169,6 +172,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             RunCalc(curScenarioID, clientData);
         }
 
+        [Transaction]
         public void RunCalc(int curScenarioID, AllClientData clientData = null)
         {
             SetupCalc(curScenarioID, clientData);
@@ -228,6 +232,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             }
         }
 
+        [Trace]
         private void InnerIteration()
         {
             adjustments.EnterpriseValue = EnterpriseValue;
@@ -295,6 +300,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             ExercisesObj.CalculateExerciseTotals(PricePerCommonShare);
         }
 
+        [Trace]
         private void HandleCarveout()
         {
             // Temporary
@@ -307,6 +313,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             adjustments.RecalcTAEV();
         }
 
+        [Trace]
         private decimal GetStartPricePerShare()
         {
             CalulateOutcomeTotals(0);
@@ -321,6 +328,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return PPSCalc(spps, spps);
         }
 
+        [Trace]
         private void CalulateOutcomeTotals(decimal curPricePerCommonShare)
         {
             outcomes.CalulateOutcomeTotals(curPricePerCommonShare);
@@ -332,6 +340,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             //			totalAvailableToCommon = (adjustments.TotalAdjustedEnterpriseValue) + ExercisesObj.TotalProceedsFromOptWar - outcomes.TotalDividendPreferencePayout + ExercisesObj.TotalConDebtConverted;
         }
 
+        [Trace]
         private bool InLiquidation()
         {
             bool liquidation = false;
@@ -432,6 +441,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return liquidation;
         }
 
+        [Trace]
         private bool RunLiquidation()
         {
             // Reset carveout
@@ -622,6 +632,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return true;
         }
 
+        [Trace]
         private void ExerciseLoop()
         {
             decimal prevPricePerCommonShare;
@@ -842,6 +853,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             }
         }
 
+        [Trace]
         private decimal PPSCalc(decimal curSpps, decimal curPpps)
         {
             bool bFound = false;
@@ -892,6 +904,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return spps;
         }
 
+        [Trace]
         private decimal HandleLiquidationCarveout(decimal curTAEV)
         {
             decimal cpGroupTotal = 0;
@@ -934,6 +947,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return curTAEV;
         }
 
+        [Trace]
         private decimal GetGrpTotals(bool firstPass, List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, int i, SortedList<decimal, Outcome> debtList, out decimal curDebtAdjust, out decimal curWarAdjust)
         {
             decimal grpTotal = 0;
@@ -1014,6 +1028,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             return grpTotal;
         }
 
+        [Trace]
         private decimal HandleFullyFunded(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, SortedList<decimal, Outcome> debtList)
         {
             decimal curPoTotal = 0;
@@ -1053,6 +1068,8 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
 
             return curPoTotal;
         }
+
+        [Trace]
         private decimal HandlePartiallyFunded(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, decimal curTAEV, SortedList<decimal, Outcome> debtList, bool firstPass, int seniority)
         {
             decimal grpTotal = 0;
@@ -1314,6 +1331,8 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
 
             return Math.Round(curTAEV, 6, MidpointRounding.AwayFromZero) - Math.Round(curPoTotal, 6, MidpointRounding.AwayFromZero);
         }
+
+        [Trace]
         private void HandleNoFunding(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, SortedList<decimal, Outcome> debtList)
         {
             foreach (Outcome o in grpOutcomes)
@@ -1339,6 +1358,5 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 o.IncludeInLiq = false;
             }
         }
-
     }
 }

@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime EndDate { get; set; }
         public FiscalPeriodFrequency FiscalPeriodFrequency { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)
@@ -37,6 +39,8 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             var errResult = new ResultErrorFactory();
             return errResult.GetErrorResult(result);
         }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new FiscalPeriodValidator();

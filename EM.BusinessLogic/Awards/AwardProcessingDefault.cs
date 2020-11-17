@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 
 namespace EM.BusinessLogic.Awards

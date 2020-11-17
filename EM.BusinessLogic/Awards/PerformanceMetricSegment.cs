@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -21,6 +22,7 @@ namespace EM.BusinessLogic.Awards
         public decimal ActualPerformanceFactor { get; set; }
         public DateTime? ProcessedDate { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new PerformanceMetricSegmentValidator();

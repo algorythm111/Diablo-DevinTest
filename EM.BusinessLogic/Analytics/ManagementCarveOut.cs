@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using System;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Analytics
 {
@@ -23,6 +24,7 @@ namespace EM.BusinessLogic.Analytics
         public PayoutBasis PayoutBasis { get; set; }
         public int CompanyId { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId)
         {
             if (this.CompanyId == 0)
