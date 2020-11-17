@@ -72,6 +72,7 @@ using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
 using log4net;
 using System.Reflection;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings
 {
@@ -85,6 +86,7 @@ namespace EM.Services.Mappings
         /// <summary>
         /// Call this on app start
         /// </summary>
+        [Transaction]
         public static void Configure()
         {
             log.Debug("Automapper is initializing");
