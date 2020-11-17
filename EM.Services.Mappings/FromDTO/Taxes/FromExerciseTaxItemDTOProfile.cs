@@ -3,6 +3,7 @@ using EM.BusinessLogic.Taxes;
 using EM.DTO.Taxes;
 using EM.Services.Mappings.FromDTO.Transactions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Taxes
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Taxes
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ExerciseTaxItemDTO, ExerciseTaxItem>()

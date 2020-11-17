@@ -5,6 +5,7 @@ using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Services.Mappings.FromDTO.Taxes;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {
@@ -16,6 +17,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<OptionExerciseDTO, OptionExercise>()

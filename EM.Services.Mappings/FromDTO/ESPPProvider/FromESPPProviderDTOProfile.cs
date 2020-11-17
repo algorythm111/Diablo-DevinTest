@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.Utilities.Extensions;
 using EM.DTO.ESPPProvider;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.ESPPProvider
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.ESPPProvider
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPProviderDTO, BusinessLogic.ESPPProvider.ESPPProvider>()
