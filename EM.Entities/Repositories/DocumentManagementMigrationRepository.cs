@@ -184,6 +184,7 @@ namespace EM.Entities.Repositories
                                 MIGMIGRATEDDATATYPE = MigratedDataType.DocumentEnvelope,
                                 DOCMGMT_DOCUMENTENVELOPEID = e.DOCUMENTENVELOPEID,
                             }));
+                            _oracleContext.SaveChanges();
                             results.Add((document, packages, true));
                         }
                         catch (Exception ex)
