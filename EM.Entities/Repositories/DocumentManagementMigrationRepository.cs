@@ -371,14 +371,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document, Document documentBo)
         {
-            //var trueCases = (new[] { document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.PLANID != null).Count() >= 1,
-            //    document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.EQUITYHOLDERID != null).Count() > 1,
-            //    document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.GRANTID != null).Count() > 1,
-            //    document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.RSAWARDID != null).Count() > 1,
-            //    (document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x =>  x.SOURCEID.HasValue && x.SOURCETYPE.ToLower() == _ems_participant_document_source_exercise).Count() > 1),
-            //     document.EMS_PARTICIPANT_DOCUMENT_LINK.Where(x => x.GRANTPACKAGECODEID != null).Count() == 1 })
-            //    .Where(x => x == true);
-
             var trueCases =
                 (new[] { documentBo.Links.Where(x => x.Type == DocumentLinkType.Plan).Count() >= 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.EquityHolder).Count() > 1,
