@@ -1977,7 +1977,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.fmv.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.deu.js" />
