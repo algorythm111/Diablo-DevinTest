@@ -858,7 +858,6 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            //TODO: (Change document name to use GetDocumentName function. Does it need to change signatures?)
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
@@ -1105,17 +1104,14 @@ namespace EM.Entities.Repositories
             public List<decimal> ExcludedDocuments { get; set; }
             public List<decimal> IncludedDocuments { get; set; }
         }
-
-        internal class DocumentLinkType
-        {
-            public const string EquityHolder = "equityholder";
-            public const string Plan = "plan";
-            public const string RsAward = "rsaward";
-            public const string Grant = "grant";
-            public const string Excercise = "exercise";
-            public const string GrantPackageCode = "grantpackage";
-        }
-
-
+    }
+    public static class DocumentLinkType
+    {
+        public const string EquityHolder = "equityholder";
+        public const string Plan = "plan";
+        public const string RsAward = "rsaward";
+        public const string Grant = "grant";
+        public const string Excercise = "exercise";
+        public const string GrantPackageCode = "grantpackage";
     }
 }
