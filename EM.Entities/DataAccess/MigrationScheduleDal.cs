@@ -26,9 +26,11 @@ namespace EM.Entities.DataAccess
 
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId)
         {
-            IQueryable<decimal> filterIds = _oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => d.EMS_PARTICIPANT_DOCUMENT_Signed.DOCID)
-                .Concat(_oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => d.EMS_PARTICIPANT_DOCUMENT_Certificate.DOCID))
-                .Concat(_oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.Select(d => d.EMS_PARTICIPANT_DOCUMENT.DOCID));
+            IQueryable<decimal?> filterIds = _oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => d.SIGNEDDOCID)
+                           .Concat(_oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => (decimal?)d.DOCID))
+                           .Concat(_oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => (decimal?)d.CERTIFICATEDOCID))
+                           .Concat(_oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.Select(d => (decimal?)d.DOCID))
+                           .Distinct();
 
             return _oracleContext.EMS_PARTICIPANT_DOCUMENTS
                 .Where(d => d.COMPANYID == companyId)

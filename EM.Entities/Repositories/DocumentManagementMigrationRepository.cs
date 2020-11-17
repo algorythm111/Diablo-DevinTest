@@ -1,5 +1,6 @@
 ﻿using Certent.EM.Logging;
 using EM.BusinessLogic.AppMonitoring;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -17,7 +18,6 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -26,6 +26,8 @@ namespace EM.Entities.Repositories
         private const string _ems_participant_document_source_exercise = "exercise";
         private const string _ems_participant_document_source_security = "security";
         private const string _ems_participant_document_source_securitytype = "securitytype";
+        private const string _ems_participant_document_source_securityissuecertificate = "securityissuecertificate";
+        private const string _ems_participant_document_source_securitycertificate = "securitycertificate";
         private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
         private const string _seq_document_package = "seq_document_package";
         private const string _seq_document_package_recipient = "seq_document_package_recipient";
@@ -36,19 +38,22 @@ namespace EM.Entities.Repositories
         private readonly IOracleContext _oracleContext;
         private readonly IAppMonitoringEventService _appMonitoringEventService;
         private readonly IFeatureRepository _featureRepository;
+        private readonly IDocumentRepository _documentRepository;
 
         public DocumentManagementMigrationRepository(
             ILogger<DocumentManagementMigrationRepository> logger,
             IMigrationScheduleDal migrationScheduleDal,
             IOracleContext oracleContext,
             IAppMonitoringEventService appMonitoringEventService,
-            IFeatureRepository featureRepository)
+            IFeatureRepository featureRepository,
+            IDocumentRepository documentRepository)
         {
             _logger = logger;
             _migrationScheduleDal = migrationScheduleDal;
             _oracleContext = oracleContext;
             _appMonitoringEventService = appMonitoringEventService;
             _featureRepository = featureRepository;
+            _documentRepository = documentRepository;
         }
 
         [Transaction]
@@ -118,17 +123,6 @@ namespace EM.Entities.Repositories
         {
             _logger.LogInformation("Processing migration");
 
-            _logger.LogInformation("Loading existing documents");
-            List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
-                .AsNoTracking()
-                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
-                .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
-                .ToList();
-
-            _logger.LogInformation("Discovered {count} documents", documents.Count);
-
-            _logger.LogInformation("Mapping documents to package");
-
             var aggExecption = new List<Exception>();
             var results = new List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)>();
             var stopWatch = new Stopwatch();
@@ -137,6 +131,15 @@ namespace EM.Entities.Repositories
             {
                 _logger.LogInformation("Deleting existing packages");
                 this.RemoveExistingPackages(documentManagementMigrationData, migration.COMPANYID);
+
+                _logger.LogInformation("Loading existing documents");
+                List<EMS_PARTICIPANT_DOCUMENT> documents = _migrationScheduleDal.GetDocumentsForMigration(migration.COMPANYID)
+                    .AsNoTracking()
+                    .Include(d => d.EMS_PARTICIPANT_DOCUMENT_LINK)
+                    .Include(d => d.EMS_PARTICIPANT_DOCUMENT_CAT)
+                    .ToList();
+                _logger.LogInformation("Discovered {count} documents", documents.Count);
+                _logger.LogInformation("Mapping documents to package");
 
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
@@ -157,7 +160,7 @@ namespace EM.Entities.Repositories
                         List<DOCUMENT_PACKAGE> packages = null;
                         try
                         {
-                            packages = this.ProcessDocument(document);
+                            packages = this.ProcessDocument(document, documents);
                             _oracleContext.DOCUMENT_PACKAGES.AddRange(packages);
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
                             {
@@ -272,13 +275,15 @@ namespace EM.Entities.Repositories
 
             _logger.LogInformation("Deleting {count} projects: {packageIds}", packages.Count, packages.Select(p => p.DOCUMENTPACKAGEID));
             _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
+            _oracleContext.SaveChanges();
         }
 
         [Trace]
-        private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             _logger.LogInformation("Processing document");
-            MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document);
+            Document boDocument = _documentRepository.GetDocumentById((int)document.COMPANYID, docId: (int)document.DOCID);
+            MigrationPackageType migrationPackageType = this.GetMigrationPackageType(document, boDocument);
             _logger.LogInformation("Migration package type: {migrationPackageType}", migrationPackageType);
 
             return GetPackages().ToList();
@@ -287,31 +292,31 @@ namespace EM.Entities.Repositories
             {
                 if (this.Compare(migrationPackageType, MigrationPackageType.CertificateRepresentation))
                 {
-                    yield return this.ProcessDocumentAsCertificateRepresentation(document);
+                    yield return this.ProcessDocumentAsCertificateRepresentation(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.Distribution))
                 {
-                    yield return this.ProcessDocumentAsDistribution(document);
+                    yield return this.ProcessDocumentAsDistribution(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.ExerciseAgreement))
                 {
-                    yield return this.ProcessDocumentAsExerciseAgreement(document);
+                    yield return this.ProcessDocumentAsExerciseAgreement(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
                 {
-                    yield return this.ProcessDocumentAsGrantAcceptance(document);
+                    yield return this.ProcessDocumentAsGrantAcceptance(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
                 {
-                    yield return this.ProcessDocumentAsSeedCapitalAcceptance(document);
+                    yield return this.ProcessDocumentAsSeedCapitalAcceptance(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.Signature))
                 {
-                    yield return this.ProcessDocumentAsSignature(document);
+                    yield return this.ProcessDocumentAsSignature(document, allDocuments, boDocument);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.StandAlone))
                 {
-                    yield return this.ProcessDocumentAsStandAlone(document);
+                    yield return this.ProcessDocumentAsStandAlone(document, allDocuments, boDocument);
                 }
                 else
                 {
@@ -322,37 +327,37 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private MigrationPackageType GetMigrationPackageType(EMS_PARTICIPANT_DOCUMENT document)
+        private MigrationPackageType GetMigrationPackageType(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
-            return GetTypes(document).DefaultIfEmpty(MigrationPackageType.Unknown).Aggregate((mpt1, mpt2) => mpt1 & mpt2);
+            return GetTypes(document, boDocument).DefaultIfEmpty(MigrationPackageType.Unknown).Aggregate((mpt1, mpt2) => mpt1 & mpt2);
 
-            IEnumerable<MigrationPackageType> GetTypes(EMS_PARTICIPANT_DOCUMENT d)
+            IEnumerable<MigrationPackageType> GetTypes(EMS_PARTICIPANT_DOCUMENT d, Document bo)
             {
-                if (this.IsCertificateRepresentationDocument(d))
+                if (this.IsCertificateRepresentationDocument(d, bo))
                 {
                     yield return MigrationPackageType.CertificateRepresentation;
                 }
-                if (this.IsDistributionDocument(document))
+                if (this.IsDistributionDocument(d, bo))
                 {
                     yield return MigrationPackageType.Distribution;
                 }
-                if (this.IsExerciseAgreementDocument(document))
+                if (this.IsExerciseAgreementDocument(d, bo))
                 {
                     yield return MigrationPackageType.ExerciseAgreement;
                 }
-                if (this.IsGrantAcceptanceDocument(document))
+                if (this.IsGrantAcceptanceDocument(d, bo))
                 {
                     yield return MigrationPackageType.GrantAcceptance;
                 }
-                if (this.IsSeedCapitalAcceptanceDocument(document))
+                if (this.IsSeedCapitalAcceptanceDocument(d, bo))
                 {
                     yield return MigrationPackageType.SeedCapitalAcceptance;
                 }
-                if (this.IsSignatureDocument(document))
+                if (this.IsSignatureDocument(d, bo))
                 {
                     yield return MigrationPackageType.Signature;
                 }
-                if (this.IsStandAloneDocument(document))
+                if (this.IsStandAloneDocument(d, bo))
                 {
                     yield return MigrationPackageType.StandAlone;
                 }
@@ -360,60 +365,53 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d)
+        private bool IsCertificateRepresentationDocument(EMS_PARTICIPANT_DOCUMENT d, Document boDocument)
         {
             // At least one link
-            return d.EMS_PARTICIPANT_DOCUMENT_LINK.Any() &&
-                // and link is not to something other than security or security iss
-                d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.EQUITYHOLDERID == null &&
-                    l.GRANTID == null &&
-                    l.RSAWARDID == null &&
-                    l.EXERCISEPACKAGECODEID == null &&
-                    l.GRANTID == null &&
-                    l.PLANID == null) &&
+            return boDocument.Links.Any() &&
                 // and link is only to security
-                (d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l =>
-                    l.SOURCEID != null &&
-                    l.SOURCETYPE.ToLower() == _ems_participant_document_source_security) ||
+                (boDocument.Links.All(l =>
+                    l.Type.ToLower() == _ems_participant_document_source_security ||
+                    l.Type.ToLower() == _ems_participant_document_source_securityissuecertificate) ||
                 // Or link is only to security issue
-                d.EMS_PARTICIPANT_DOCUMENT_LINK.All(l =>
-                    l.SOURCEID != null &&
-                    l.SOURCETYPE.ToLower() == _ems_participant_document_source_securitytype)
+                boDocument.Links.All(l =>
+                    l.Type.ToLower() == _ems_participant_document_source_securitytype ||
+                    l.Type.ToLower() == _ems_participant_document_source_securitycertificate)
                 );
         }
 
         [Trace]
-        private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsDistributionDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             return false;
         }
 
         [Trace]
-        private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsExerciseAgreementDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             return false;
         }
 
         [Trace]
-        private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsGrantAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             return false;
         }
 
         [Trace]
-        private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsSeedCapitalAcceptanceDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             return false;
         }
 
         [Trace]
-        private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsSignatureDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             return false;
         }
 
         [Trace]
-        private bool IsStandAloneDocument(EMS_PARTICIPANT_DOCUMENT document)
+        private bool IsStandAloneDocument(EMS_PARTICIPANT_DOCUMENT document, Document boDocument)
         {
             // 1 link and it's only to an equity holder, grant, award, or exercise
             if (document.EMS_PARTICIPANT_DOCUMENT_LINK.Count != 1)
@@ -458,28 +456,28 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsCertificateRepresentation(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             RecipientDynamicType? recipientDynamicType = null;
             List<DOCUMENT_PKG_RCPT_LINK> links = new List<DOCUMENT_PKG_RCPT_LINK>();
-            if (document.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.SOURCETYPE.ToLower() == _ems_participant_document_source_securitytype))
+            if (boDocument.Links.All(l => l.Type.ToLower() == _ems_participant_document_source_securitytype || l.Type.ToLower() == _ems_participant_document_source_securitycertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurities;
-                links.AddRange(document.EMS_PARTICIPANT_DOCUMENT_LINK.Select(l => new DocumentPackageRecipientLinkSecurity()
+                links.AddRange(boDocument.Links.Select(l => new DocumentPackageRecipientLinkSecurity()
                 {
                     DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                    SECURITYID = l.SOURCEID.Value,
+                    SECURITYID = l.Id,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = 0,
                 }));
             }
-            else if (document.EMS_PARTICIPANT_DOCUMENT_LINK.All(l => l.SOURCETYPE.ToLower() == _ems_participant_document_source_security))
+            else if (boDocument.Links.All(l => l.Type.ToLower() == _ems_participant_document_source_security || l.Type.ToLower() == _ems_participant_document_source_securityissuecertificate))
             {
                 recipientDynamicType = RecipientDynamicType.LinkedSecurityIssues;
-                links.AddRange(document.EMS_PARTICIPANT_DOCUMENT_LINK.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
+                links.AddRange(boDocument.Links.Select(l => new DocumentPackageRecipientLinkSecurityIssue()
                 {
                     DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                    SECURITYISSUEID = l.SOURCEID.Value,
+                    SECURITYISSUEID = l.Id,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = 0,
                 }));
@@ -487,11 +485,11 @@ namespace EM.Entities.Repositories
 
             return new DocumentPackageCertificateRepresentation()
             {
-                NAME = $"Certificate Representation - {this.GetDocumentNumber(document)}",
+                NAME = this.GetPackageNameFromDocument(document, allDocuments),
                 COMPANYID = document.COMPANYID,
-                DESCRIPTION = null,
+                DESCRIPTION = document.DESCR,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = boDocument.EffectiveDate,
                 ISDELETED = null,
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
                 LASTMODDATETIME = DateTime.Now,
@@ -525,37 +523,37 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsDistribution(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsExerciseAgreement(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsGrantAcceptance(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSeedCapitalAcceptance(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsSignature(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             throw new NotImplementedException();
         }
 
         [Trace]
-        private DOCUMENT_PACKAGE ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document)
+        private DOCUMENT_PACKAGE ProcessDocumentAsStandAlone(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, Document boDocument)
         {
             RecipientDynamicType recipientDynamicType = default;
             DOCUMENT_PKG_RCPT_LINK link = null;
@@ -700,9 +698,18 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private string GetDocumentNumber(EMS_PARTICIPANT_DOCUMENT document)
+        private string GetPackageNameFromDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> documents)
         {
-            return $"{document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{document.DOCNUMBER:00000000}";
+            string docName = document.DOCTITLE;
+            decimal companyId = document.COMPANYID;
+            if (_oracleContext.DOCUMENT_PACKAGES.Any(p => p.COMPANYID == companyId && p.NAME == docName && p.ISDELETED != "Y"))
+            {
+                return $"{document.DOCTITLE}{document.DOCNUMBER: 00000000}";
+            }
+            else
+            {
+                return document.DOCTITLE;
+            }
         }
 
         [Flags]
