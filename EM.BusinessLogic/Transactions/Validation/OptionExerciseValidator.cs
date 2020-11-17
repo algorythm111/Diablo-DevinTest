@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
@@ -49,6 +50,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x=>x).Must(x=>SettledFieldsNotChanging(valRepo,x)).When(x=>x.ExerciseStatus == ExerciseStatus.Settled || x.ExerciseStatus == ExerciseStatus.Final).WithMessage("Settled exercises cannot be altered");
         }
 
+        [Trace]
         private bool SettledFieldsNotChanging(ITransactionValidationRepository valRepo, OptionExercise exer)
         {
             // see Brad's doc for fields that shouldn't change when an exercise is in a settled state
@@ -74,10 +76,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             if (priorState.BrokerFees != exer.BrokerFees) return false;
             if (priorState.TransactionFees != exer.TransactionFees) return false;
 
-
-
             return true;
         }
-
     }
 }

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -9,6 +10,7 @@ namespace EM.BusinessLogic.Transactions
     {
         public PiuEventType PerformanceEventType { get; set; }
 
+        [Transaction]
         public ProcessPerfAwardFilters ToProcessPerfAwardFilters() 
         {
             var awardFilters = new ProcessPerfAwardFilters

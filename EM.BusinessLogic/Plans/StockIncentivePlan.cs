@@ -12,6 +12,7 @@ using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Plans
 {
@@ -139,6 +140,7 @@ namespace EM.BusinessLogic.Plans
             ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
         }
 
+        [Transaction]
         public ISaveResult Save(IPlanRepository planRepo)
         {
             if (IsValid)
@@ -165,6 +167,7 @@ namespace EM.BusinessLogic.Plans
         /// <param name="planRepo"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult Delete(IPlanRepository planRepo, int userId)
         {
             // disabling this so you CAN delete plans with stuff attached. This will kill a lot of data...
@@ -176,6 +179,7 @@ namespace EM.BusinessLogic.Plans
             return result;
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             CorrectNamingLevel();
@@ -186,6 +190,7 @@ namespace EM.BusinessLogic.Plans
             return result;
         }
 
+        [Trace]
         private void CorrectNamingLevel()
         {
             GrantNumberLevel = GrantNamingRules.Any(x => x.NextNumber > 0) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;

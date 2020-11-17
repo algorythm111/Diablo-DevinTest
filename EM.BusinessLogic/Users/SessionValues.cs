@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using EM.BusinessLogic.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -103,6 +103,7 @@ namespace EM.BusinessLogic.Users
 
         public List<string> AccessiblePaths { get; set; }
 
+        [Transaction]
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();

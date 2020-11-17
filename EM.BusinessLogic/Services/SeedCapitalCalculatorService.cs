@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Enums.Extensions;
 using EM.BusinessLogic.Transactions.SeedCapital;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Services
 {
@@ -36,6 +37,7 @@ namespace EM.BusinessLogic.Services
         ///   t = Time Involved in years, 0.5 years is calculated as 6 months, etc.
         ///   n = number of compounding periods per unit t; at the END of each period
         /// </para></remarks>
+        [Transaction]
         public decimal CalculateCompoundingInterestAccruedToDate(decimal initialPrincipal, DateTime interestStartDate,
             DateTime maturityOrAsOfDate,decimal interestRate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -68,6 +70,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateConversionShares"/>
+        [Transaction]
         public decimal CalculateConversionShares(decimal price, decimal dollarsToConvert, decimal additionalConversionCost)
         {
             // not accounting for available shares, may add this in future
@@ -79,6 +82,7 @@ namespace EM.BusinessLogic.Services
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateDiscountedPricePerShare"/>
         /// <remarks>It is assumed that the value of <paramref name="discount"/> is passed as whole percentage -
         /// for example 5.55 for 5.55% instead of .0555 or 0.5 for 0.5% instead of 0.005.</remarks>
+        [Transaction]
         public decimal CalculateDiscountedPricePerShare(decimal price, decimal discount)
         {
             var discountedPrice = price - (discount / 100) * price;
@@ -88,6 +92,7 @@ namespace EM.BusinessLogic.Services
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateInterestAccruedAndConversionAmount"/>
         /// <remarks>The <see cref="SeedCapitalIssuance.InterestAccruedToDate"/> and
         /// <see cref="SeedCapitalIssuance.InterestAccruedToMaturityDate"/> properties are set by this method.</remarks>
+        [Transaction]
         public void CalculateInterestAccruedAndConversionAmount(SeedCapitalIssuance issuance)
         {
             // safe will be debt issued, convertible debt will add interest
@@ -139,6 +144,7 @@ namespace EM.BusinessLogic.Services
         /// <see name="SeedCapitalIssuance.SeedCapitalSecurity"/> or <paramref name="issuance"/> is not set.</para>
         /// <para>or</para>
         /// <para>The <paramref name="issuance"/> interest start date is <c>null</c>.</para></exception>
+        [Transaction]
         public decimal CalculateInterestAccruedToDate(SeedCapitalIssuance issuance, DateTime maturityOrAsOfDate)
         {
             if (issuance == null) {
@@ -180,6 +186,7 @@ namespace EM.BusinessLogic.Services
         }
 
         /// <inheritdoc cref="ISeedCapitalCalculatorService.CalculateIssuanceConversionShares"/>
+        [Transaction]
         public void CalculateIssuanceConversionShares(SeedCapitalIssuance issuance)
         {
             // new issuance created without conversionPrice, need to use from seedCap if still 0
@@ -223,6 +230,7 @@ namespace EM.BusinessLogic.Services
         ///   t = Time Period involved in terms of years
         /// </para>
         /// </remarks>
+        [Transaction]
         public decimal CalculateSimpleInterestAccruedToDate(decimal initialPrincipal, DateTime interestStartDate,
             DateTime maturityOrAsOfDate,decimal interestRate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -250,9 +258,10 @@ namespace EM.BusinessLogic.Services
         }
 
         #endregion
-        
+
         #region private methods
 
+        [Trace]
         private static decimal CalculateCompoundingInterest(decimal initialPrincipal, decimal interestRate,
             DateTime interestStartDate, DateTime maturityOrAsOfDate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency, 
@@ -306,6 +315,7 @@ namespace EM.BusinessLogic.Services
             return cumulativeInterest;
         }
 
+        [Trace]
         private static decimal CalculateNonCompoundingInterest(decimal initialPrincipal, decimal interestRate,
             DateTime interestStartDate, DateTime maturityOrAsOfDate, AccrualDaysType accrualDays,
             InterestCalculationFrequencyType interestCalculationFrequency,
@@ -358,6 +368,7 @@ namespace EM.BusinessLogic.Services
             return cumulativeInterest;
         }
 
+        [Trace]
         private static int GetCompoundingPeriods(DateTime startDate, DateTime endDate, int monthsPerPeriod,
             out int overflowDays)
         {
@@ -388,6 +399,7 @@ namespace EM.BusinessLogic.Services
             return Convert.ToInt32(totalMonths / monthsPerPeriod);
         }
 
+        [Trace]
         private static int GetLeapYearDaysForDateRange(DateTime startDate, DateTime endDate)
         {
             var result    = 0;
@@ -414,6 +426,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        [Trace]
         private static int GetTotalMonthsForDateRange(DateTime startDate, DateTime endDate)
         {
             var result = 0;

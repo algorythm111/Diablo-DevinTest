@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.SeedCapital.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.SeedCapital
 {
@@ -32,6 +33,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
 
         public decimal TotalConversionAmount { get; set; }
 
+        [Transaction]
         public ISaveResult Save(ISeedCapitalPaymentsRepository repository)
         {
             var result = SaveAsync(repository, CancellationToken.None)
@@ -41,6 +43,7 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
             return result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> SaveAsync(ISeedCapitalPaymentsRepository repository,
             CancellationToken token)
         {
@@ -58,11 +61,13 @@ namespace EM.BusinessLogic.Transactions.SeedCapital
             }
         }
 
+        [Transaction]
         public override string ToString()
         {
             return $"{Id}";
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var result = new SeedCapitalPaymentValidator().Validate(this);
