@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 
@@ -23,7 +24,8 @@ namespace EM.BusinessLogic.Analytics
         public PayoutBasis PayoutBasis { get; set; }
         public int CompanyId { get; set; }
 
-        public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId)
+        [Trace]
+        public ISaveResult Save(IAnalyticsRepository repository, IAnalyticsValidationRepository validationRepo, int companyId, int userId, decimal? carveOutId = null)
         {
             if (this.CompanyId == 0)
                 this.CompanyId = companyId;
@@ -32,7 +34,9 @@ namespace EM.BusinessLogic.Analytics
             var validation = validator.Validate(this);
             if (validation.IsValid)
             {
-                return repository.CreateManagementCarveOut(this, companyId, userId);
+                return carveOutId.HasValue
+                    ? repository.UpdateManagementCarveOut(this, carveOutId.Value, companyId, userId)
+                    : repository.CreateManagementCarveOut(this, companyId, userId);
             }
 
             var errFac = new ResultErrorFactory();
