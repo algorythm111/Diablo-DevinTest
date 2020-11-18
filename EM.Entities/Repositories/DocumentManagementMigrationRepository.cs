@@ -906,7 +906,6 @@ namespace EM.Entities.Repositories
                 }
             }
 
-            //TODO: (Change document name to use GetDocumentName function. Does it need to change signatures?)
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
