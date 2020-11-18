@@ -1651,7 +1651,7 @@ namespace EM.Tests.EntityTests.Repositories
                         EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
                         {
                             PREFIX = "pre",
-                        }
+                        },
                     }
                 };
                 var existingPackages = new List<DOCUMENT_PACKAGE>()

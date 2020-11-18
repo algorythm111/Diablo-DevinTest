@@ -383,9 +383,8 @@ namespace EM.Entities.Repositories
             var trueCases =
                 (new[] { documentBo.Links.Where(x => x.Type == DocumentLinkType.Plan).Count() >= 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.EquityHolder).Count() > 1,
-                documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() > 1,
-                documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count() > 1,
-                documentBo.Links.Where(x => x.Type == DocumentLinkType.Exercise).Count() > 1,
+                (documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() +  documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count()) > 1,
+                documentBo.Links.Where(x => x.Type == DocumentLinkType.Excercise).Count() > 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.GrantPackageCode).Count() == 1 })
                 .Where(x => x == true);
 
@@ -530,13 +529,9 @@ namespace EM.Entities.Repositories
             {
                 return ProcessAsDistributionWithEquityHolders(documentBo, allDocuments);
             }
-            else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() > 1)
+            else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() + documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count() > 1)
             {
                 return ProcessAsDistributionWithGrants(documentBo, allDocuments);
-            }
-            else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count() > 1)
-            {
-                return ProcessAsDistributionWithRsAwards(documentBo, allDocuments);
             }
             else if (documentBo.Links.Where(x => x.Type == DocumentLinkType.GrantPackageCode).Count() == 1)
             {
@@ -562,9 +557,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -609,9 +604,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -653,66 +648,6 @@ namespace EM.Entities.Repositories
 
             foreach (var docLink in documentBo.Links)
             {
-                if (docLink.Type == DocumentLinkType.Grant)
-                {
-                    link = new DocumentPackageRecipientLinkStockOption()
-                    {
-                        DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
-                        GRANTID = docLink.Id,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 0,
-                    };
-                    docLinks.Add(link);
-                }
-            }
-
-            return new DocumentPackageDistribution()
-            {
-                COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
-                DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
-                ISDELETED = null,
-                LASTMODDATETIME = DateTime.Now,
-                LASTMODUSERID = 0,
-                NAME = GetPackageNameFromDocument(documentBo, allDocuments),
-                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                {
-                    new DOCUMENT_PACKAGE_DOCUMENT()
-                    {
-                        DOCID = documentBo.Id,
-                        DOCUMENTINDEX = 1,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 0,
-                    }
-                },
-                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                {
-                    new DocumentPackageRecipientDynamic()
-                    {
-                        DOCUMENTPACKAGERECIPIENTID = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal(),
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 0,
-                        RecipientAuth = RecipientAuth.Portal,
-                        RecipientDynamicType = RecipientDynamicType.LinkedGrants,
-                        RECIPIENTINDEX = 1,
-                        RecipientRole = RecipientRole.CarbonCopy,
-                        SIGNORDER = 1,
-                        DOCUMENT_PKG_RCPT_LINKS = docLinks
-                    }
-                },
-                DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
-            };
-        }
-
-        [Trace]
-        private DOCUMENT_PACKAGE ProcessAsDistributionWithRsAwards(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
-        {
-            var docLinks = new List<DOCUMENT_PKG_RCPT_LINK>();
-            DOCUMENT_PKG_RCPT_LINK link = null;
-
-            foreach (var docLink in documentBo.Links)
-            {
                 if (docLink.Type == DocumentLinkType.RsAward)
                 {
                     link = new DocumentPackageRecipientLinkRsAward()
@@ -721,17 +656,27 @@ namespace EM.Entities.Repositories
                         RSAWARDID = docLink.Id,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = 0,
-                    };
-                    docLinks.Add(link);
+                    };             
                 }
+                else if (docLink.Type == DocumentLinkType.Grant)
+                {
+                    link = new DocumentPackageRecipientLinkStockOption()
+                    {
+                        DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                        GRANTID = docLink.Id,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                    };
+                }
+                docLinks.Add(link);
             }
 
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -789,9 +734,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -849,9 +794,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -909,9 +854,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
