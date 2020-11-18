@@ -196,6 +196,7 @@ namespace EM.Tests.RepositoryTests
             const int brokerId = 67890;
             const int equityHolderId = 1234;
             const int userId = 12345;
+            DateTime saleDateOverride = new DateTime(2020, 1, 1);
 
             var rawLots = GetRawLotsForLongSharesSaleTransactionTesting(new[] { LotStatus.Active });
             var targetLot = rawLots.First(l => l.lotid == lotId);
@@ -218,10 +219,10 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(u => u.LongSharesFeatureEnabledForParticipant(Arg.Any<decimal>())).DoNotCallBase();
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.WhenForAnyArgs(u =>
-                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>()))
+                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>(), Arg.Any<DateTime?>()))
                 .DoNotCallBase();
             uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
-                Arg.Any<LotStatus[]>(), true)
+                Arg.Any<LotStatus[]>(), true, saleDateOverride)
                 .Returns(rawLots);
             uut.WhenForAnyArgs(u => u.HandleCompletedLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
 
@@ -247,7 +248,7 @@ namespace EM.Tests.RepositoryTests
                     new LotSaleRequest { lotId = lotId, numOfShares = numberOfSharesToSell }
                 },
                 orderType = SaleOrderType.NA,
-                saleDateOverride = new DateTime(2020, 1, 1),
+                saleDateOverride = saleDateOverride,
                 salePriceOverride = salePriceOverride
             };
 
