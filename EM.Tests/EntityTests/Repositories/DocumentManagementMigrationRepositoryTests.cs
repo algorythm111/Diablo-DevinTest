@@ -816,6 +816,7 @@ namespace EM.Tests.EntityTests.Repositories
             IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
             IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
             IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
+            IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
             IOracleContext oracleContext = Substitute.For<IOracleContext>()
                 .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
                 .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
@@ -841,12 +842,15 @@ namespace EM.Tests.EntityTests.Repositories
             appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
                 .Returns(Task.CompletedTask);
 
+            documentRepository.GetDocumentById((int)companyId, (int)docId).Returns(new Document() { });
+
             // Act
             DocumentManagementMigrationRepository uut = this.CreateUUT(logger: logger,
                 migrationScheduleDal: migrationScheduleDal,
                 featureRepository: featureRepository,
                 appMonitoringEventService: appMonitoringEventService,
-                oracleContext: oracleContext);
+                oracleContext: oracleContext,
+                documentRepository: documentRepository);
             uut.MigrateCompanies();
 
             // Assert
@@ -945,6 +949,7 @@ namespace EM.Tests.EntityTests.Repositories
             IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
             IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
             IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
+            IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
             IOracleContext oracleContext = Substitute.For<IOracleContext>()
                 .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
                 .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
@@ -970,12 +975,19 @@ namespace EM.Tests.EntityTests.Repositories
             appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
                 .Returns(Task.CompletedTask);
 
+            documentRepository.GetDocumentById((int)companyId, (int)docId+1).Returns(new Document() {
+                Links = new List<DocumentLink>(){},
+                Id = (int)docId+1,
+                CompanyId = (int)companyId,
+            });
+
             // Act
             DocumentManagementMigrationRepository uut = this.CreateUUT(logger: logger,
                 migrationScheduleDal: migrationScheduleDal,
                 featureRepository: featureRepository,
                 appMonitoringEventService: appMonitoringEventService,
-                oracleContext: oracleContext);
+                oracleContext: oracleContext,
+                documentRepository: documentRepository);
             uut.MigrateCompanies();
 
             // Assert

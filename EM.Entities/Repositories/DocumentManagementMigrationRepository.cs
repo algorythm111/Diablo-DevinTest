@@ -514,9 +514,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -561,9 +561,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -621,9 +621,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -681,9 +681,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -741,9 +741,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -801,9 +801,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -861,9 +861,9 @@ namespace EM.Entities.Repositories
             return new DocumentPackageDistribution()
             {
                 COMPANYID = documentBo.CompanyId,
-                DESCRIPTION = null,
+                DESCRIPTION = documentBo.DocumentDescription,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = documentBo.EffectiveDate,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
