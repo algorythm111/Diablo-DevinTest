@@ -352,526 +352,6 @@ namespace EM.Tests.EntityTests.Repositories
         }
 
         [Trait("TestCategory", "UnitTest")]
-        public class StandAlonePackages
-        {
-            [Fact]
-            public void MigrateCompanies_Should_Migrate_StandAlonePackages_EquityHolder()
-                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
-                {
-                    DOCID = 11112
-                },
-                new Document()
-                {
-                    Id = 11112,
-                    DocumentName = "eqh document",
-                    EffectiveDate = DateTime.Now.AddDays(-10),
-                    CompanyId = (int)companyId,
-                    Links = new List<DocumentLink>()
-                    {
-                        new DocumentLink()
-                        {
-                            Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder,
-                            Id = 1112
-                        }
-                    }
-                },
-                oc => oc.WithMockSequence("seq_document_package", 1)
-                    .WithMockSequence("seq_document_package_recipient", 100)
-                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-                    .WithMockSequence("seq_mig_migrated_data", 300),
-               (entity, bo) => new DocumentPackageStandAlone()
-               {
-                   COMPANYID = companyId,
-                   DESCRIPTION = null,
-                   DOCUMENTPACKAGEID = 1,
-                   DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                   EFFECTIVEDATE = bo.EffectiveDate,
-                   ISDELETED = null,
-                   LASTMODDATETIME = DateTime.Now,
-                   LASTMODUSERID = 0,
-                   NAME = "Stand Alone",
-                   DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                    {
-                        new DOCUMENT_PACKAGE_DOCUMENT()
-                        {
-                            DOCID = bo.Id,
-                            DOCUMENTINDEX = 1,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = 0,
-                        }
-                    },
-                   DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                    {
-                        new DocumentPackageRecipientDynamic()
-                        {
-                            DOCUMENTPACKAGERECIPIENTID = 100,
-                            LASTMODUSERID = 0,
-                            LASTMODDATETIME = DateTime.Now,
-                            RecipientAuth= RecipientAuth.Portal,
-                            RecipientDynamicType = RecipientDynamicType.LinkedEquityHolders,
-                            RECIPIENTINDEX = 1,
-                            RecipientRole = RecipientRole.CarbonCopy,
-                            SIGNORDER = 1,
-                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkEquityHolder()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 200,
-                                EQUITYHOLDERID = l.Id,
-                                LASTMODDATETIME = DateTime.Now,
-                                LASTMODUSERID = 0,
-                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
-                        }
-                    }
-               });
-
-            [Fact]
-            public void MigrateCompanies_Should_Migrate_StandAlonePackages_StockOption()
-                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
-                {
-                    DOCID = 11112
-                },
-                new Document()
-                {
-                    Id = 11112,
-                    DocumentName = "so document",
-                    EffectiveDate = DateTime.Now.AddDays(-10),
-                    CompanyId = (int)companyId,
-                    Links = new List<DocumentLink>()
-                    {
-                        new DocumentLink()
-                        {
-                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Grant,
-                            Id = 1112
-                        }
-                    }
-                },
-                oc => oc
-                    .WithMockSequence("seq_document_package", 1)
-                    .WithMockSequence("seq_document_package_recipient", 100)
-                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-                    .WithMockSequence("seq_mig_migrated_data", 300),
-                (entity, bo) => new DocumentPackageStandAlone()
-                {
-                    COMPANYID = companyId,
-                    DESCRIPTION = null,
-                    DOCUMENTPACKAGEID = 1,
-                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                    EFFECTIVEDATE = bo.EffectiveDate,
-                    ISDELETED = null,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = 0,
-                    NAME = "Stand Alone",
-                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                    {
-                        new DOCUMENT_PACKAGE_DOCUMENT()
-                        {
-                            DOCID = bo.Id,
-                            DOCUMENTINDEX = 1,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = 0,
-                        }
-                    },
-                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                    {
-                        new DocumentPackageRecipientDynamic()
-                        {
-                            DOCUMENTPACKAGERECIPIENTID = 100,
-                            LASTMODUSERID = 0,
-                            LASTMODDATETIME = DateTime.Now,
-                            RecipientAuth= RecipientAuth.Portal,
-                            RecipientDynamicType = RecipientDynamicType.LinkedGrants,
-                            RECIPIENTINDEX = 1,
-                            RecipientRole = RecipientRole.CarbonCopy,
-                            SIGNORDER = 1,
-                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkStockOption()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 200,
-                                GRANTID = l.Id,
-                                LASTMODDATETIME = DateTime.Now,
-                                LASTMODUSERID = 0,
-                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
-                        }
-                    }
-                });
-
-            [Fact]
-            public void MigrateCompanies_Should_Migrate_StandAlonePackages_RSAward()
-                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
-                {
-                    DOCID = 11112
-                },
-                new Document()
-                {
-                    Id = 11112,
-                    DocumentName = "rs document",
-                    EffectiveDate = DateTime.Now.AddDays(-10),
-                    CompanyId = (int)companyId,
-                    Links = new List<DocumentLink>()
-                    {
-                        new DocumentLink()
-                        {
-                            Type = DocumentManagementMigrationRepository.DocumentLinkType.RsAward,
-                            Id = 1112
-                        }
-                    }
-                },
-                oc => oc
-                    .WithMockSequence("seq_document_package", 1)
-                    .WithMockSequence("seq_document_package_recipient", 100)
-                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-                    .WithMockSequence("seq_mig_migrated_data", 300),
-                (entity, bo) => new DocumentPackageStandAlone()
-                {
-                    COMPANYID = companyId,
-                    DESCRIPTION = null,
-                    DOCUMENTPACKAGEID = 1,
-                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                    EFFECTIVEDATE = bo.EffectiveDate,
-                    ISDELETED = null,
-                    LASTMODDATETIME = DateTime.Now,
-                    LASTMODUSERID = 0,
-                    NAME = "Stand Alone",
-                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                    {
-                        new DOCUMENT_PACKAGE_DOCUMENT()
-                        {
-                            DOCID = bo.Id,
-                            DOCUMENTINDEX = 1,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = 0,
-                        }
-                    },
-                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                    {
-                        new DocumentPackageRecipientDynamic()
-                        {
-                            DOCUMENTPACKAGERECIPIENTID = 100,
-                            LASTMODUSERID = 0,
-                            LASTMODDATETIME = DateTime.Now,
-                            RecipientAuth= RecipientAuth.Portal,
-                            RecipientDynamicType = RecipientDynamicType.LinkedGrants,
-                            RECIPIENTINDEX = 1,
-                            RecipientRole = RecipientRole.CarbonCopy,
-                            SIGNORDER = 1,
-                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkRsAward()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 200,
-                                RSAWARDID = l.Id,
-                                LASTMODDATETIME = DateTime.Now,
-                                LASTMODUSERID = 0,
-                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
-                        }
-                    }
-                });
-
-            [Fact]
-            public void MigrateCompanies_Should_Migrate_StandAlonePackages_Source_Exercise()
-                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
-                {
-                    DOCID = 11112
-                },
-                new Document()
-                {
-                    Id = 11112,
-                    DocumentName = "exer document",
-                    EffectiveDate = DateTime.Now.AddDays(-10),
-                    CompanyId = (int)companyId,
-                    Links = new List<DocumentLink>()
-                    {
-                        new DocumentLink()
-                        {
-                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Exercise,
-                            Id = 1112
-                        }
-                    }
-                },
-                oc => oc.WithMockSequence("seq_document_package", 1)
-                    .WithMockSequence("seq_document_package_recipient", 100)
-                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-                    .WithMockSequence("seq_mig_migrated_data", 300),
-               (entity, bo) => new DocumentPackageStandAlone()
-               {
-                   COMPANYID = companyId,
-                   DESCRIPTION = null,
-                   DOCUMENTPACKAGEID = 1,
-                   DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                   EFFECTIVEDATE = bo.EffectiveDate,
-                   ISDELETED = null,
-                   LASTMODDATETIME = DateTime.Now,
-                   LASTMODUSERID = 0,
-                   NAME = "Stand Alone",
-                   DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                    {
-                        new DOCUMENT_PACKAGE_DOCUMENT()
-                        {
-                            DOCID = bo.Id,
-                            DOCUMENTINDEX = 1,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = 0,
-                        }
-                    },
-                   DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                    {
-                        new DocumentPackageRecipientDynamic()
-                        {
-                            DOCUMENTPACKAGERECIPIENTID = 100,
-                            LASTMODUSERID = 0,
-                            LASTMODDATETIME = DateTime.Now,
-                            RecipientAuth= RecipientAuth.Portal,
-                            RecipientDynamicType = RecipientDynamicType.LinkedTransactions,
-                            RECIPIENTINDEX = 1,
-                            RecipientRole = RecipientRole.CarbonCopy,
-                            SIGNORDER = 1,
-                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkExercise()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 200,
-                                EXERCISEID = l.Id,
-                                LASTMODDATETIME = DateTime.Now,
-                                LASTMODUSERID = 0,
-                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
-                        }
-                    }
-               });
-
-            [Theory]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Security)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityIssueCertificate)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityType)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityCertificate)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Plan)]
-            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.ExercisePackage)]
-            public void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages_Source(string sourceType)
-               => this.MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
-               {
-                   DOCID = 11112
-               },
-                new Document()
-                {
-                    Id = 11112,
-                    Links = new List<DocumentLink>()
-                    {
-                        new DocumentLink()
-                        {
-                            Type = sourceType,
-                            Id = 1112
-                        }
-                    }
-                },
-                oc => oc
-                    .WithMockSequence("seq_document_package", 1)
-                    .WithMockSequence("seq_document_package_recipient", 100)
-                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-                    .WithMockSequence("seq_mig_migrated_data", 300));
-
-            private void MigrateCompanies_Should_Migrate_StandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
-                Document documentBusinessObject,
-                Action<IOracleContext> configure,
-                Func<EMS_PARTICIPANT_DOCUMENT_LINK, Document, DocumentPackageStandAlone> expectedGenerator)
-            {
-                // Arrange
-                var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
-                {
-                   new MIG_MIGRATION_SCHEDULE()
-                   {
-                       COMPANYID  = companyId,
-                       BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
-                       {
-                           COMPANYID = companyId,
-                           CLIENTCOMPANYID = "ccid",
-                           COMPANYNAME = "company name",
-                       },
-                       MIGMIGRATIONSCHEDULEID = 112,
-                       MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
-                       {
-                           AllowRemigration = false,
-                           MigrationDate = DateTimeOffset.Now.AddDays(-1),
-                       }),
-                       MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
-                       MIGSTATUS = MigrationStatus.Processing,
-                       MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
-                   }
-                };
-                var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
-                {
-                    new EMS_PARTICIPANT_DOCUMENT()
-                    {
-                        DOCID = ems_participant_document_link.DOCID,
-                        COMPANYID = companyId,
-                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
-                        {
-                            ems_participant_document_link
-                        },
-                        EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
-                        {
-                            PREFIX = "pre",
-                        }
-                    }
-                };
-                var existingPackages = new List<DOCUMENT_PACKAGE>()
-                {
-
-                };
-                var existingPackageDocuments = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                {
-
-                };
-                var existingEnvelopes = new List<DOCUMENT_ENVELOPE>()
-                {
-
-                };
-
-                TestLogger<DocumentManagementMigrationRepository> logger = new TestLogger<DocumentManagementMigrationRepository>();
-                IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
-                IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
-                IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
-                IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
-                IOracleContext oracleContext = Substitute.For<IOracleContext>()
-                    .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
-                configure(oracleContext);
-
-                migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
-                    .Returns(migrationSchedules.AsQueryable());
-                migrationScheduleDal.GetDocumentsForMigration(companyId)
-                    .Returns(documents.AsQueryable());
-                migrationScheduleDal.GetMigratedPackages(companyId)
-                    .Returns(existingPackages.AsQueryable());
-                migrationScheduleDal.GetMigratedPackageDocuments(companyId)
-                    .Returns(existingPackageDocuments.AsQueryable());
-                migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
-                    .Returns(existingEnvelopes.AsQueryable());
-
-                featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
-                    .Returns(new IsFeatureEnabledResult(null, false, false, null));
-
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
-                    .Returns(Task.CompletedTask);
-
-                documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
-                    .Returns(documentBusinessObject);
-
-                // Act
-                DocumentManagementMigrationRepository uut = CreateUUT(logger: logger,
-                    migrationScheduleDal: migrationScheduleDal,
-                    featureRepository: featureRepository,
-                    appMonitoringEventService: appMonitoringEventService,
-                    oracleContext: oracleContext,
-                    documentRepository: documentRepository);
-                uut.MigrateCompanies();
-
-                // Assert
-                migrationSchedules[0].MIGSTATUS.Should().Be(MigrationStatus.Completed);
-                oracleContext.DOCUMENT_PACKAGES.Should()
-                    .ContainSingle()
-                    .Which
-                    .Should()
-                    .BeEquivalentTo(expectedGenerator(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
-                        // Expect datetime and datetimeoffset to be within a minute of now. Since this is a unit test, it should complete with milliseconds, 
-                        // so a minute should be sufficient.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 1000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
-            }
-
-            private void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
-                Document documentBusinessObject,
-                Action<IOracleContext> configure)
-            {
-                // Arrange
-                var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
-                {
-                   new MIG_MIGRATION_SCHEDULE()
-                   {
-                       COMPANYID  = companyId,
-                       BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
-                       {
-                           COMPANYID = companyId,
-                           CLIENTCOMPANYID = "ccid",
-                           COMPANYNAME = "company name",
-                       },
-                       MIGMIGRATIONSCHEDULEID = 112,
-                       MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
-                       {
-                           AllowRemigration = false,
-                           MigrationDate = DateTimeOffset.Now.AddDays(-1),
-                       }),
-                       MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
-                       MIGSTATUS = MigrationStatus.Processing,
-                       MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
-                   }
-                };
-                var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
-                {
-                    new EMS_PARTICIPANT_DOCUMENT()
-                    {
-                        DOCID = ems_participant_document_link.DOCID,
-                        COMPANYID = companyId,
-                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
-                        {
-                            ems_participant_document_link
-                        },
-                        EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
-                        {
-                            PREFIX = "pre",
-                        }
-                    }
-                };
-                var existingPackages = new List<DOCUMENT_PACKAGE>()
-                {
-
-                };
-                var existingPackageDocuments = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-                {
-
-                };
-                var existingEnvelopes = new List<DOCUMENT_ENVELOPE>()
-                {
-
-                };
-
-                TestLogger<DocumentManagementMigrationRepository> logger = new TestLogger<DocumentManagementMigrationRepository>();
-                IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
-                IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
-                IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
-                IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
-                IOracleContext oracleContext = Substitute.For<IOracleContext>()
-                    .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
-                configure(oracleContext);
-
-                migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
-                    .Returns(migrationSchedules.AsQueryable());
-                migrationScheduleDal.GetDocumentsForMigration(companyId)
-                    .Returns(documents.AsQueryable());
-                migrationScheduleDal.GetMigratedPackages(companyId)
-                    .Returns(existingPackages.AsQueryable());
-                migrationScheduleDal.GetMigratedPackageDocuments(companyId)
-                    .Returns(existingPackageDocuments.AsQueryable());
-                migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
-                    .Returns(existingEnvelopes.AsQueryable());
-
-                featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
-                    .Returns(new IsFeatureEnabledResult(null, false, false, null));
-
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
-                    .Returns(Task.CompletedTask);
-
-                documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
-                    .Returns(documentBusinessObject);
-
-                // Act
-                DocumentManagementMigrationRepository uut = CreateUUT(logger: logger,
-                    migrationScheduleDal: migrationScheduleDal,
-                    featureRepository: featureRepository,
-                    appMonitoringEventService: appMonitoringEventService,
-                    oracleContext: oracleContext,
-                    documentRepository: documentRepository);
-                uut.MigrateCompanies();
-
-                // Assert
-                oracleContext.DOCUMENT_PACKAGES.OfType<DocumentPackageStandAlone>().Should().BeEmpty();
-            }
-        }
-
-        [Trait("TestCategory", "UnitTest")]
         public class DistributionPackages
         {
             [Fact]
@@ -1411,6 +891,526 @@ namespace EM.Tests.EntityTests.Repositories
 
                 // Assert
                 oracleContext.DOCUMENT_PACKAGES.OfType<DocumentPackageDistribution>().Should().BeEmpty();
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class StandAlonePackages
+        {
+            [Fact]
+            public void MigrateCompanies_Should_Migrate_StandAlonePackages_EquityHolder()
+                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+                {
+                    DOCID = 11112
+                },
+                new Document()
+                {
+                    Id = 11112,
+                    DocumentName = "eqh document",
+                    EffectiveDate = DateTime.Now.AddDays(-10),
+                    CompanyId = (int)companyId,
+                    Links = new List<DocumentLink>()
+                    {
+                        new DocumentLink()
+                        {
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder,
+                            Id = 1112
+                        }
+                    }
+                },
+                oc => oc.WithMockSequence("seq_document_package", 1)
+                    .WithMockSequence("seq_document_package_recipient", 100)
+                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                    .WithMockSequence("seq_mig_migrated_data", 300),
+               (entity, bo) => new DocumentPackageStandAlone()
+               {
+                   COMPANYID = companyId,
+                   DESCRIPTION = null,
+                   DOCUMENTPACKAGEID = 1,
+                   DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                   EFFECTIVEDATE = bo.EffectiveDate,
+                   ISDELETED = null,
+                   LASTMODDATETIME = DateTime.Now,
+                   LASTMODUSERID = 0,
+                   NAME = "Stand Alone",
+                   DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                    {
+                        new DOCUMENT_PACKAGE_DOCUMENT()
+                        {
+                            DOCID = bo.Id,
+                            DOCUMENTINDEX = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = 0,
+                        }
+                    },
+                   DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENTPACKAGERECIPIENTID = 100,
+                            LASTMODUSERID = 0,
+                            LASTMODDATETIME = DateTime.Now,
+                            RecipientAuth= RecipientAuth.Portal,
+                            RecipientDynamicType = RecipientDynamicType.LinkedEquityHolders,
+                            RECIPIENTINDEX = 1,
+                            RecipientRole = RecipientRole.CarbonCopy,
+                            SIGNORDER = 1,
+                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkEquityHolder()
+                            {
+                                DOCUMENTPKGRCPTLINKID = 200,
+                                EQUITYHOLDERID = l.Id,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
+                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
+                        }
+                    }
+               });
+
+            [Fact]
+            public void MigrateCompanies_Should_Migrate_StandAlonePackages_StockOption()
+                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+                {
+                    DOCID = 11112
+                },
+                new Document()
+                {
+                    Id = 11112,
+                    DocumentName = "so document",
+                    EffectiveDate = DateTime.Now.AddDays(-10),
+                    CompanyId = (int)companyId,
+                    Links = new List<DocumentLink>()
+                    {
+                        new DocumentLink()
+                        {
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Grant,
+                            Id = 1112
+                        }
+                    }
+                },
+                oc => oc
+                    .WithMockSequence("seq_document_package", 1)
+                    .WithMockSequence("seq_document_package_recipient", 100)
+                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                    .WithMockSequence("seq_mig_migrated_data", 300),
+                (entity, bo) => new DocumentPackageStandAlone()
+                {
+                    COMPANYID = companyId,
+                    DESCRIPTION = null,
+                    DOCUMENTPACKAGEID = 1,
+                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                    EFFECTIVEDATE = bo.EffectiveDate,
+                    ISDELETED = null,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                    NAME = "Stand Alone",
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                    {
+                        new DOCUMENT_PACKAGE_DOCUMENT()
+                        {
+                            DOCID = bo.Id,
+                            DOCUMENTINDEX = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = 0,
+                        }
+                    },
+                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENTPACKAGERECIPIENTID = 100,
+                            LASTMODUSERID = 0,
+                            LASTMODDATETIME = DateTime.Now,
+                            RecipientAuth= RecipientAuth.Portal,
+                            RecipientDynamicType = RecipientDynamicType.LinkedGrants,
+                            RECIPIENTINDEX = 1,
+                            RecipientRole = RecipientRole.CarbonCopy,
+                            SIGNORDER = 1,
+                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkStockOption()
+                            {
+                                DOCUMENTPKGRCPTLINKID = 200,
+                                GRANTID = l.Id,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
+                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
+                        }
+                    }
+                });
+
+            [Fact]
+            public void MigrateCompanies_Should_Migrate_StandAlonePackages_RSAward()
+                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+                {
+                    DOCID = 11112
+                },
+                new Document()
+                {
+                    Id = 11112,
+                    DocumentName = "rs document",
+                    EffectiveDate = DateTime.Now.AddDays(-10),
+                    CompanyId = (int)companyId,
+                    Links = new List<DocumentLink>()
+                    {
+                        new DocumentLink()
+                        {
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.RsAward,
+                            Id = 1112
+                        }
+                    }
+                },
+                oc => oc
+                    .WithMockSequence("seq_document_package", 1)
+                    .WithMockSequence("seq_document_package_recipient", 100)
+                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                    .WithMockSequence("seq_mig_migrated_data", 300),
+                (entity, bo) => new DocumentPackageStandAlone()
+                {
+                    COMPANYID = companyId,
+                    DESCRIPTION = null,
+                    DOCUMENTPACKAGEID = 1,
+                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                    EFFECTIVEDATE = bo.EffectiveDate,
+                    ISDELETED = null,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                    NAME = "Stand Alone",
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                    {
+                        new DOCUMENT_PACKAGE_DOCUMENT()
+                        {
+                            DOCID = bo.Id,
+                            DOCUMENTINDEX = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = 0,
+                        }
+                    },
+                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENTPACKAGERECIPIENTID = 100,
+                            LASTMODUSERID = 0,
+                            LASTMODDATETIME = DateTime.Now,
+                            RecipientAuth= RecipientAuth.Portal,
+                            RecipientDynamicType = RecipientDynamicType.LinkedGrants,
+                            RECIPIENTINDEX = 1,
+                            RecipientRole = RecipientRole.CarbonCopy,
+                            SIGNORDER = 1,
+                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkRsAward()
+                            {
+                                DOCUMENTPKGRCPTLINKID = 200,
+                                RSAWARDID = l.Id,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
+                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
+                        }
+                    }
+                });
+
+            [Fact]
+            public void MigrateCompanies_Should_Migrate_StandAlonePackages_Source_Exercise()
+                => this.MigrateCompanies_Should_Migrate_StandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+                {
+                    DOCID = 11112
+                },
+                new Document()
+                {
+                    Id = 11112,
+                    DocumentName = "exer document",
+                    EffectiveDate = DateTime.Now.AddDays(-10),
+                    CompanyId = (int)companyId,
+                    Links = new List<DocumentLink>()
+                    {
+                        new DocumentLink()
+                        {
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.Exercise,
+                            Id = 1112
+                        }
+                    }
+                },
+                oc => oc.WithMockSequence("seq_document_package", 1)
+                    .WithMockSequence("seq_document_package_recipient", 100)
+                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                    .WithMockSequence("seq_mig_migrated_data", 300),
+               (entity, bo) => new DocumentPackageStandAlone()
+               {
+                   COMPANYID = companyId,
+                   DESCRIPTION = null,
+                   DOCUMENTPACKAGEID = 1,
+                   DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                   EFFECTIVEDATE = bo.EffectiveDate,
+                   ISDELETED = null,
+                   LASTMODDATETIME = DateTime.Now,
+                   LASTMODUSERID = 0,
+                   NAME = "Stand Alone",
+                   DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                    {
+                        new DOCUMENT_PACKAGE_DOCUMENT()
+                        {
+                            DOCID = bo.Id,
+                            DOCUMENTINDEX = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = 0,
+                        }
+                    },
+                   DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENTPACKAGERECIPIENTID = 100,
+                            LASTMODUSERID = 0,
+                            LASTMODDATETIME = DateTime.Now,
+                            RecipientAuth= RecipientAuth.Portal,
+                            RecipientDynamicType = RecipientDynamicType.LinkedTransactions,
+                            RECIPIENTINDEX = 1,
+                            RecipientRole = RecipientRole.CarbonCopy,
+                            SIGNORDER = 1,
+                            DOCUMENT_PKG_RCPT_LINKS = bo.Links.Select(l => new DocumentPackageRecipientLinkExercise()
+                            {
+                                DOCUMENTPKGRCPTLINKID = 200,
+                                EXERCISEID = l.Id,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
+                            }).OfType<DOCUMENT_PKG_RCPT_LINK>().ToList()
+                        }
+                    }
+               });
+
+            [Theory]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Security)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityIssueCertificate)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityType)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.SecurityCertificate)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.Plan)]
+            [InlineData(DocumentManagementMigrationRepository.DocumentLinkType.ExercisePackage)]
+            public void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages_Source(string sourceType)
+               => this.MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(new EMS_PARTICIPANT_DOCUMENT_LINK()
+               {
+                   DOCID = 11112
+               },
+                new Document()
+                {
+                    Id = 11112,
+                    Links = new List<DocumentLink>()
+                    {
+                        new DocumentLink()
+                        {
+                            Type = sourceType,
+                            Id = 1112
+                        }
+                    }
+                },
+                oc => oc
+                    .WithMockSequence("seq_document_package", 1)
+                    .WithMockSequence("seq_document_package_recipient", 100)
+                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                    .WithMockSequence("seq_mig_migrated_data", 300));
+
+            private void MigrateCompanies_Should_Migrate_StandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
+                Document documentBusinessObject,
+                Action<IOracleContext> configure,
+                Func<EMS_PARTICIPANT_DOCUMENT_LINK, Document, DocumentPackageStandAlone> expectedGenerator)
+            {
+                // Arrange
+                var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
+                {
+                   new MIG_MIGRATION_SCHEDULE()
+                   {
+                       COMPANYID  = companyId,
+                       BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
+                       {
+                           COMPANYID = companyId,
+                           CLIENTCOMPANYID = "ccid",
+                           COMPANYNAME = "company name",
+                       },
+                       MIGMIGRATIONSCHEDULEID = 112,
+                       MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
+                       {
+                           AllowRemigration = false,
+                           MigrationDate = DateTimeOffset.Now.AddDays(-1),
+                       }),
+                       MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                       MIGSTATUS = MigrationStatus.Processing,
+                       MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
+                   }
+                };
+                var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
+                {
+                    new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                        DOCID = ems_participant_document_link.DOCID,
+                        COMPANYID = companyId,
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            ems_participant_document_link
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                        {
+                            PREFIX = "pre",
+                        }
+                    }
+                };
+                var existingPackages = new List<DOCUMENT_PACKAGE>()
+                {
+
+                };
+                var existingPackageDocuments = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+
+                };
+                var existingEnvelopes = new List<DOCUMENT_ENVELOPE>()
+                {
+
+                };
+
+                TestLogger<DocumentManagementMigrationRepository> logger = new TestLogger<DocumentManagementMigrationRepository>();
+                IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
+                IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
+                IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
+                IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
+                IOracleContext oracleContext = Substitute.For<IOracleContext>()
+                    .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                configure(oracleContext);
+
+                migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
+                    .Returns(migrationSchedules.AsQueryable());
+                migrationScheduleDal.GetDocumentsForMigration(companyId)
+                    .Returns(documents.AsQueryable());
+                migrationScheduleDal.GetMigratedPackages(companyId)
+                    .Returns(existingPackages.AsQueryable());
+                migrationScheduleDal.GetMigratedPackageDocuments(companyId)
+                    .Returns(existingPackageDocuments.AsQueryable());
+                migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
+                    .Returns(existingEnvelopes.AsQueryable());
+
+                featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
+                    .Returns(new IsFeatureEnabledResult(null, false, false, null));
+
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                    .Returns(Task.CompletedTask);
+
+                documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
+                    .Returns(documentBusinessObject);
+
+                // Act
+                DocumentManagementMigrationRepository uut = CreateUUT(logger: logger,
+                    migrationScheduleDal: migrationScheduleDal,
+                    featureRepository: featureRepository,
+                    appMonitoringEventService: appMonitoringEventService,
+                    oracleContext: oracleContext,
+                    documentRepository: documentRepository);
+                uut.MigrateCompanies();
+
+                // Assert
+                migrationSchedules[0].MIGSTATUS.Should().Be(MigrationStatus.Completed);
+                oracleContext.DOCUMENT_PACKAGES.Should()
+                    .ContainSingle()
+                    .Which
+                    .Should()
+                    .BeEquivalentTo(expectedGenerator(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
+                        // Expect datetime and datetimeoffset to be within a minute of now. Since this is a unit test, it should complete with milliseconds, 
+                        // so a minute should be sufficient.
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 1000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
+            }
+
+            private void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
+                Document documentBusinessObject,
+                Action<IOracleContext> configure)
+            {
+                // Arrange
+                var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
+                {
+                   new MIG_MIGRATION_SCHEDULE()
+                   {
+                       COMPANYID  = companyId,
+                       BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
+                       {
+                           COMPANYID = companyId,
+                           CLIENTCOMPANYID = "ccid",
+                           COMPANYNAME = "company name",
+                       },
+                       MIGMIGRATIONSCHEDULEID = 112,
+                       MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
+                       {
+                           AllowRemigration = false,
+                           MigrationDate = DateTimeOffset.Now.AddDays(-1),
+                       }),
+                       MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                       MIGSTATUS = MigrationStatus.Processing,
+                       MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
+                   }
+                };
+                var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
+                {
+                    new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                        DOCID = ems_participant_document_link.DOCID,
+                        COMPANYID = companyId,
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            ems_participant_document_link
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                        {
+                            PREFIX = "pre",
+                        }
+                    }
+                };
+                var existingPackages = new List<DOCUMENT_PACKAGE>()
+                {
+
+                };
+                var existingPackageDocuments = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                {
+
+                };
+                var existingEnvelopes = new List<DOCUMENT_ENVELOPE>()
+                {
+
+                };
+
+                TestLogger<DocumentManagementMigrationRepository> logger = new TestLogger<DocumentManagementMigrationRepository>();
+                IMigrationScheduleDal migrationScheduleDal = Substitute.For<IMigrationScheduleDal>();
+                IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
+                IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
+                IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
+                IOracleContext oracleContext = Substitute.For<IOracleContext>()
+                    .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                configure(oracleContext);
+
+                migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
+                    .Returns(migrationSchedules.AsQueryable());
+                migrationScheduleDal.GetDocumentsForMigration(companyId)
+                    .Returns(documents.AsQueryable());
+                migrationScheduleDal.GetMigratedPackages(companyId)
+                    .Returns(existingPackages.AsQueryable());
+                migrationScheduleDal.GetMigratedPackageDocuments(companyId)
+                    .Returns(existingPackageDocuments.AsQueryable());
+                migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
+                    .Returns(existingEnvelopes.AsQueryable());
+
+                featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
+                    .Returns(new IsFeatureEnabledResult(null, false, false, null));
+
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                    .Returns(Task.CompletedTask);
+
+                documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
+                    .Returns(documentBusinessObject);
+
+                // Act
+                DocumentManagementMigrationRepository uut = CreateUUT(logger: logger,
+                    migrationScheduleDal: migrationScheduleDal,
+                    featureRepository: featureRepository,
+                    appMonitoringEventService: appMonitoringEventService,
+                    oracleContext: oracleContext,
+                    documentRepository: documentRepository);
+                uut.MigrateCompanies();
+
+                // Assert
+                oracleContext.DOCUMENT_PACKAGES.OfType<DocumentPackageStandAlone>().Should().BeEmpty();
             }
         }
 
