@@ -499,8 +499,6 @@
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.vm.hasSigners = true;
-                    this.vm.documentLinkingSection.open = true;
-                    this.vm.hasDocumentAttachments = true;
                     this.vm.package.recipients.forEach(r => {
                         r.isParticipantContact = r.isEquityHolder;
                     });
