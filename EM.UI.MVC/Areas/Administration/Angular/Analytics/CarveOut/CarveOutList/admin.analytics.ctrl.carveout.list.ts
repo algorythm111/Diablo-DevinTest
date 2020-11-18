@@ -2,6 +2,7 @@
 
     class AdminAnalyticsCarveOutListController {
 
+        //#region Fields: public
         public pageName: string = "Management Carve-Out";
 
         public columnDefs: uiGrid.IColumnDef[] = [
@@ -22,8 +23,18 @@
         ];
 
         public actionList: uic.types.ICallbackAction[] = [
-            { displayName: 'NEW CARVE-OUT', action: () => this.createCarveOut(), safeForReadOnly: false, disabled: false },
-            { displayName: 'DELETE SELECTED', action: () => this.deleteCarveOut(), disabled: true, safeForReadOnly: false },
+            { 
+                displayName: 'NEW CARVE-OUT',
+                action: () => this.createCarveOut(),
+                safeForReadOnly: false,
+                disabled: false
+            },
+            {
+                displayName: 'DELETE SELECTED',
+                action: () => this.deleteCarveOut(),
+                disabled: () => this.selectedItems.length === 0,
+                safeForReadOnly: false
+            },
         ];
 
         public spinnerStatus = { active: true };
@@ -33,7 +44,15 @@
         public datasourcepromise = this.analyticsSvc.getCarveOuts();
 
         public refreshAfterDelDirFn: Function;
+        //#endregion
 
+        //#region Accessors: Public
+        get onclickFunc() {
+            return (carveOut: IManagementCarveOut) => this.modify(carveOut);
+        }
+        //#endregion
+
+        //#region Ctor
         public static $inject: string[] = [
             '$confirm',
             '$q',
@@ -48,22 +67,15 @@
             private $q: IQService,
             private $scope: ng.IScope,
             private $state: ng.ui.IState,
-            private analyticsSvc: AnalyticsGatewayService,
+            private analyticsSvc: AdminAnalyticsService,
             private uiAlertsService: IUiAlertsService,
-        ) {
-            this.$scope.$watch(() => this.selectedItems.length,
-                (newValue, oldValue) => {
-                    this.actionList.filter(x => x.displayName === 'DELETE SELECTED')
-                        .forEach(item => item.disabled = newValue === 0);
-                });
-        }
+        ) { }
+        //#endregion
+
+        //#region Methods: Public
 
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
-        }
-
-        public onclickfunc() {
-            // open details?
         }
 
         public transformData(data: IManagementCarveOut[]) {
@@ -73,7 +85,7 @@
         }
 
         public createCarveOut(): void {
-            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
+            this.analyticsSvc.navigateToCarveOutCreatePage();
         }
 
         public deleteCarveOut(): void {
@@ -136,6 +148,22 @@
                 });
             });
         }
+
+        public onModify() {
+            const allocation = this.selectedItems[0];
+            if (allocation) {
+                this.modify(allocation);
+            }
+        }
+        //#endregion
+
+        //#region Methods: Private
+        private modify(carveOut: IManagementCarveOut) {
+            if (carveOut) {
+                this.analyticsSvc.navigateToCarveOutEditPage(carveOut);
+            }
+        }
+    //#endregion
     }
 
     (function () {

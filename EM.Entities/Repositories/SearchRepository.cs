@@ -306,7 +306,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<SearchResult> QueryAwardOrGrant(int companyID, string searchText, string awardType)
         {
-            var searchItems = searchText.ToLower().Split(',');
+            
 
             // BUILDING THE PREDICATE BUILDER IN HERE BECAUSE THERE IS STILL NO REASON TO USE THE FILTERS DICTIONARY<>
 
@@ -314,12 +314,19 @@ namespace EM.Entities.Repositories
                                             .And(x => x.COMPANYID == companyID)
                                             .And(x => x.AWARDTYPE == awardType);
 
-            var p2 = PredicateBuilder.False<V_EMS_ALL_STATUS_AWARDS>();
-            foreach (var item in searchItems)
+            
+
+            if(!string.IsNullOrEmpty(searchText))
             {
-                p2 = p2.Or(x => x.GRANTNUMBER.ToLower() == item);
+                var searchItems = searchText.ToLower().Split(',');
+
+                var p2 = PredicateBuilder.False<V_EMS_ALL_STATUS_AWARDS>();
+                foreach (var item in searchItems)
+                {
+                    p2 = p2.Or(x => x.GRANTNUMBER.ToLower() == item);
+                }
+                predicate = predicate.And(p2);
             }
-            predicate = predicate.And(p2);
 
             var entities = (from g in context.V_EMS_ALL_STATUS_AWARDS.AsExpandable().Where(predicate)
                             join h in context.EMS_EQUITYHOLDERS on g.EQUITYHOLDERID equals h.EQUITYHOLDERID

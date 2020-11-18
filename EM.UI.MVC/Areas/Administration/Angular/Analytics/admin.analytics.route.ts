@@ -90,6 +90,15 @@
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
             });
+
+            this.$stateProvider.state('EditCarveOut', {
+                url: '/CarveOut/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/CarveOutDetail/admin.analytics.tmpl.carveout.detail.html',
+                controller: 'AdminAnalyticsCarveOutDetailController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
+                }
+            });
         }
 
         private setCarveOutAllocationRoutes() {

@@ -12,11 +12,14 @@ namespace EM.Entities.Repositories.Validation
         {
         }
 
-        [Transaction]
+        [Trace]
         public bool IsUniqueCarveOutName(ManagementCarveOut carveOut)
         {
             return !context.EMS_CARVE_OUTS
-                .Any(x => x.COMPANYID == carveOut.CompanyId && x.CARVEOUTNAME == carveOut.CarveOutName.Trim());
+                .Any(x => x.COMPANYID == carveOut.CompanyId
+                    && x.CARVEOUTNAME == carveOut.CarveOutName.Trim()
+                    && x.CARVEOUTID != carveOut.Id
+                );
         }
     }
 }
