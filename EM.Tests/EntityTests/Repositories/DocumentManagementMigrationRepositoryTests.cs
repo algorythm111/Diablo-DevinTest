@@ -1191,34 +1191,33 @@ namespace EM.Tests.EntityTests.Repositories
                    .WithMockSequence("seq_document_pkg_rcpt_link", 200)
                    .WithMockSequence("seq_mig_migrated_data", 300)
                , DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder);
-      
             private void MigrateCompanies_Should_Migrate_DistributionPackages(Document documentBo,
-                Action<IOracleContext> configure,
-                DOCUMENT_PACKAGE expected, string type)
+            Action<IOracleContext> configure,
+            DOCUMENT_PACKAGE expected, string type)
             {
                 // Arrange
                 var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
-                {
-                    new MIG_MIGRATION_SCHEDULE()
-                    {
-                        COMPANYID  = companyId,
-                        BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
-                        {
-                            COMPANYID = companyId,
-                            CLIENTCOMPANYID = "ccid",
-                            COMPANYNAME = "company name",
-                        },
-                        MIGMIGRATIONSCHEDULEID = 112,
-                        MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
-                        {
-                            AllowRemigration = false,
-                            MigrationDate = DateTimeOffset.Now.AddDays(-1),
-                        }),
-                        MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
-                        MIGSTATUS = MigrationStatus.Processing,
-                        MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
-                    }
-                };
+            {
+               new MIG_MIGRATION_SCHEDULE()
+               {
+                   COMPANYID  = companyId,
+                   BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
+                   {
+                       COMPANYID = companyId,
+                       CLIENTCOMPANYID = "ccid",
+                       COMPANYNAME = "company name",
+                   },
+                   MIGMIGRATIONSCHEDULEID = 112,
+                   MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
+                   {
+                       AllowRemigration = false,
+                       MigrationDate = DateTimeOffset.Now.AddDays(-1),
+                   }),
+                   MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                   MIGSTATUS = MigrationStatus.Processing,
+                   MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
+               }
+            };
                 var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
                 {
                     new EMS_PARTICIPANT_DOCUMENT()
@@ -1233,7 +1232,7 @@ namespace EM.Tests.EntityTests.Repositories
                         EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
                         {
                             PREFIX = "pre",
-                        }
+                        },
                     }
 
                 };
@@ -1294,7 +1293,8 @@ namespace EM.Tests.EntityTests.Repositories
                 },
                     Id = documentBo.Id,
                     CompanyId = (int)companyId,
-                    DocumentName = "Distribution Package"
+                    DocumentName = "Distribution Package",
+                    EffectiveDate = DateTime.Now
                 });
 
                 // Act
@@ -1324,44 +1324,44 @@ namespace EM.Tests.EntityTests.Repositories
             {
                 // Arrange
                 var migrationSchedules = new List<MIG_MIGRATION_SCHEDULE>()
-                {
-                    new MIG_MIGRATION_SCHEDULE()
-                    {
-                        COMPANYID  = companyId,
-                        BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
-                        {
-                            COMPANYID = companyId,
-                            CLIENTCOMPANYID = "ccid",
-                            COMPANYNAME = "company name",
-                        },
-                        MIGMIGRATIONSCHEDULEID = 112,
-                        MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
-                        {
-                            AllowRemigration = false,
-                            MigrationDate = DateTimeOffset.Now.AddDays(-1),
-                        }),
-                        MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
-                        MIGSTATUS = MigrationStatus.Processing,
-                        MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
-                    }
-                };
+            {
+               new MIG_MIGRATION_SCHEDULE()
+               {
+                   COMPANYID  = companyId,
+                   BS__EMS_COMPANY = new Entities.Companies.BS__EMS_COMPANY()
+                   {
+                       COMPANYID = companyId,
+                       CLIENTCOMPANYID = "ccid",
+                       COMPANYNAME = "company name",
+                   },
+                   MIGMIGRATIONSCHEDULEID = 112,
+                   MIGRATIONDATA = JsonConvert.SerializeObject(new DocumentManagementMigrationRepository.DocumentManagementMigrationData()
+                   {
+                       AllowRemigration = false,
+                       MigrationDate = DateTimeOffset.Now.AddDays(-1),
+                   }),
+                   MIGSCHEDULETYPE = MigrationScheduleType.OneTime,
+                   MIGSTATUS = MigrationStatus.Processing,
+                   MIGMIGRATIONTYPE = MigrationType.DocumentManagement,
+               }
+            };
                 var documents = new List<EMS_PARTICIPANT_DOCUMENT>()
+            {
+                new EMS_PARTICIPANT_DOCUMENT()
                 {
-                    new EMS_PARTICIPANT_DOCUMENT()
-                    {
-                        DOCID = documentBo.Id,
-                        COMPANYID = companyId,
-                        EMS_PARTICIPANT_DOCUMENT_LINK = documentBo.Links.Select(l =>
-                            new EMS_PARTICIPANT_DOCUMENT_LINK()
-                            {
-                                DOCID = documentBo.Id,
-                            }).ToList(),
-                        EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    DOCID = documentBo.Id,
+                    COMPANYID = companyId,
+                    EMS_PARTICIPANT_DOCUMENT_LINK = documentBo.Links.Select(l =>
+                        new EMS_PARTICIPANT_DOCUMENT_LINK()
                         {
-                            PREFIX = "pre",
-                        }
+                            DOCID = documentBo.Id,
+                        }).ToList(),
+                    EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
+                    {
+                        PREFIX = "pre",
                     }
-                };
+                }
+            };
                 var existingPackages = new List<DOCUMENT_PACKAGE>()
                 {
 
