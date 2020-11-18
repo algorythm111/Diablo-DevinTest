@@ -177,6 +177,7 @@ namespace EM.Entities
         DbSet<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENTS { get; set; }
         DbSet<EMS_AWARD_GRANT_CODE> EMS_AWARD_GRANT_CODES { get; set; }
         DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        DbSet<EMS_PROPOSED_SECURITIES> EMS_PROPOSED_SECURITIES { get; set; }
         DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
         DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
         DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
@@ -486,6 +487,7 @@ namespace EM.Entities
 
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITAL { get; set; }
         DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
