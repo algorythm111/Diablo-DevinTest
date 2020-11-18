@@ -1,6 +1,5 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.NewRelic;
-using Certent.EM.AppMonitoring.NewRelic.Interfaces;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -46,6 +45,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Net.Http;
+using Xunit.Abstractions;
 
 namespace EM.Tests
 {
@@ -164,11 +164,11 @@ namespace EM.Tests
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
-        protected BaseTest()
+        protected BaseTest(ITestOutputHelper logger = null)
         {
             if (_container == null)
             {
-                _container = RegisterIOC();
+                _container = RegisterIOC(logger);
                 _scope = _container.CreateScope();
             }
 
@@ -177,13 +177,15 @@ namespace EM.Tests
                 FeatureService, GetLogger<AccountController>());
         }
 
-        private ServiceProvider RegisterIOC()
+        private ServiceProvider RegisterIOC(ITestOutputHelper logger)
         {
             // register IOC
             var collection = new ServiceCollection();
 
             // logger
-            collection.AddLogging(o => o.ClearProviders());
+            collection.AddLogging(o => o.ClearProviders()
+                    .AddProvider(new TestHelperLogProvider(logger))
+                    .SetMinimumLevel(LogLevel.Trace));
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
