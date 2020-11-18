@@ -2,12 +2,9 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
-using EM.Utilities.Extensions;
-using System;
+using EM.DTO.Users;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Features
 {
@@ -55,6 +52,15 @@ namespace EM.BusinessLogic.Features
                     .Where(x => !featureNotificationTypeIds.Contains(x.TypeId));
             }
             return base.FilterNotifications(companyId, notificationConfigurations);
+        }
+
+        public override IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        {
+            if (this.IsFeatureEnabled(companyId).enabled)
+            {
+                return new List<UserProfileFeatures>() { UserProfileFeatures.ExerciseAgreementTypeSelection }.Concat(base.GetUserProfileFeatures(companyId));
+            }
+            return base.GetUserProfileFeatures(companyId);
         }
 
         private (bool enabled, IsFeatureEnabledResult result) IsFeatureEnabled(decimal companyId)

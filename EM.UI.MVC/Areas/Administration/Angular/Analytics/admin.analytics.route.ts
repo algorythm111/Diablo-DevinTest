@@ -90,6 +90,15 @@
                     currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
                 }
             });
+
+            this.$stateProvider.state('EditCarveOut', {
+                url: '/CarveOut/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/CarveOutDetail/admin.analytics.tmpl.carveout.detail.html',
+                controller: 'AdminAnalyticsCarveOutDetailController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.MANAGEMENTCARVEOUT');
+                }
+            });
         }
 
         private setCarveOutAllocationRoutes() {
@@ -124,6 +133,15 @@
                 url: '/AllocationConfirmation',
                 templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/AllocationConfirmation/admin.analytics.tmpl.allocation-confirmation.html',
                 controller: 'AdminAnalyticsAllocationConfirmationController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
+                }
+            });
+
+            this.$stateProvider.state('CarveOutAllocationEdit', {
+                url: '/Allocation/:id',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/CarveOut/AllocationEditPage/admin.analytics.allocation-edit-page.tmpl.html',
+                controller: 'AdminAnalyticsAllocationEditPageController as ctrl',
                 onEnter: function () {
                     currentContext.set('ADMINISTRATION.ANALYTICS.CARVEOUTALLOCATION');
                 }

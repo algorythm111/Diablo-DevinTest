@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Awards
         string PlanName { get; set; }
         int VestingScheduleId { get; set; }
         int VestingTemplateId { get; set; }
+        string VestingTemplateName { get; set; }
         string AwardComment { get; set; }
 
         /// <summary>

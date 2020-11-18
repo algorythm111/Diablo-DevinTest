@@ -122,6 +122,19 @@
                     .$promise;
             }
 
+            getSeedCapitalAcceptanceLinkedGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedSeedCapitalAcceptanceGrantPackageCode", {
+                        id: id,
+                        pageSize: pageSize,
+                        page: page,
+                        filters: filter,
+                        sort: sort
+                    })
+                    .query()
+                    .$promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
                     .set(equityHolders)
@@ -155,6 +168,12 @@
             releaseTransactionEnvelopes(packageId: number, transactions: ILinkedTransactionSummaryDto[]): IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseTransactions")
                     .set(transactions)
+                    .$promise;
+            }
+
+            releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, linkedEnvelopes: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseSeedCapitalAcceptanceGrantPackageCode")
+                    .set(linkedEnvelopes)
                     .$promise;
             }
 
@@ -217,6 +236,16 @@
                         packageId: packageId,
                         transactionId: transactionId,
                         linkType: linkType
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, securityIssuanceId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedSeedCapitalAcceptanceGrantPackageCode/:securityIssuanceId/validation", {
+                        packageId: packageId,
+                        securityIssuanceId: securityIssuanceId,
                     })
                     .query()
                     .$promise;

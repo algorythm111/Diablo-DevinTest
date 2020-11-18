@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Lookup;
+using EM.DTO.Users;
 using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Features.Interface
@@ -9,6 +10,7 @@ namespace EM.BusinessLogic.Features.Interface
         IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories);
         IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus);
         IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations);
+        IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId);
     }
 
 }

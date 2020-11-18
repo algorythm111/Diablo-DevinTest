@@ -155,6 +155,16 @@ interface PaginatedDataResponse<TData> {
     totalResults: number;
 }
 
+interface DataResponse<TData> {
+    data: TData;
+    page: number;
+    pageSize: number;
+    returnedResults: number;
+    statusCode: number;
+    timestamp: Date | string;
+    totalResults: number;
+}
+
 interface LocalStorageService extends angular.local.storage.ILocalStorageService {
     readonly userProfileLocal: UserProfileLocalStorage;
 }
