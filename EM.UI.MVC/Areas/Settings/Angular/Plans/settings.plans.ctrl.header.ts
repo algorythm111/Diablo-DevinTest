@@ -39,8 +39,8 @@
             return this.localStorage.showPIU;
         }
 
-        get combinedPlan() {
-            const combinedPlan = { ...this.planSvc.planDetail };
+        get combinedPlan(): StockIncentivePlanDTO {
+            const combinedPlan = { ...this.planSvc.planDetail, isProposed: this.isProposed } as StockIncentivePlanDTO;
             combinedPlan.reserveShares = this.planSvc.planReserveShares;
             combinedPlan.reserveSharesParameters = this.planSvc.planReserveShareParameters;
             combinedPlan.grantNamingRules = this.planSvc.planGrantNamingRules;
@@ -111,6 +111,8 @@
 
             this.isNewPlan = this.getIsNewPlan(planId);
             this.isProposed = /proposed/.test(location.search);
+            this.planSvc.isProposed = this.isProposed;
+
             if (planId === 'Detail') {
                 planSvc.loadDefaults();
             }

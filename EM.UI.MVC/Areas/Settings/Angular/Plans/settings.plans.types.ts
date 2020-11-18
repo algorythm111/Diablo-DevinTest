@@ -2,6 +2,7 @@
 
     export interface StockIncentivePlanDTO {
         id: number;
+        isProposed: boolean;
         companyId: number;
         planName: string;
         planExpirationYears: number;

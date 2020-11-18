@@ -7,6 +7,7 @@
 
         // we track which plan ID we are on
         planId = 0;
+        isProposed = false;
 
         // data structures of the whole plan
         isInitialized = { initialized: false };
