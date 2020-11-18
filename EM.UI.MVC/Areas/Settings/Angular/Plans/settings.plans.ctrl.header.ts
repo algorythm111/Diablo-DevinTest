@@ -54,6 +54,46 @@
             return combinedPlan;
         }
 
+        get generalTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.GENERAL') > -1;
+        }
+
+        get accountingTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ACCOUNTING') > -1
+                && !this.isProposed;
+        }
+
+        get fmvTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > -1
+                && !this.isProposed;
+        }
+
+        get roundingTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > -1
+                && !this.isProposed;
+        }
+
+        get dividendEquivalentsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS') > -1
+                && !this.isProposed;
+        }
+
+        get transactionsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS') > -1;
+        }
+
+        get terminationTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > -1
+        }
+
+        get profitInterestTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > -1;
+        }
+
+        get rightsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > -1;
+        }
+
         static readonly $inject = ['planSvc', '$scope', 'uiAlertsService', '$localStorage', '$state', 'profileState'];
         constructor(
             private planSvc: PlanService,
