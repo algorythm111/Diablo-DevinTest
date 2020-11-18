@@ -384,7 +384,7 @@ namespace EM.Entities.Repositories
                 (new[] { documentBo.Links.Where(x => x.Type == DocumentLinkType.Plan).Count() >= 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.EquityHolder).Count() > 1,
                 (documentBo.Links.Where(x => x.Type == DocumentLinkType.Grant).Count() +  documentBo.Links.Where(x => x.Type == DocumentLinkType.RsAward).Count()) > 1,
-                documentBo.Links.Where(x => x.Type == DocumentLinkType.Excercise).Count() > 1,
+                documentBo.Links.Where(x => x.Type == DocumentLinkType.Exercise).Count() > 1,
                 documentBo.Links.Where(x => x.Type == DocumentLinkType.GrantPackageCode).Count() == 1 })
                 .Where(x => x == true);
 
