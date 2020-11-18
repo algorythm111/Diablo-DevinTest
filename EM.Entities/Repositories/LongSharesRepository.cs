@@ -1816,7 +1816,8 @@ namespace EM.Entities.Repositories
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
             var accountAndAdvisor = this._brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId);
 
-            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId, isHistoricalRecord);
+            DateTime? saleDateOverride = isHistoricalRecord ? dto.saleDateOverride: null;
+            var review = GetLotSaleReviewData(dto, companyId, equityHolderId, accountAndAdvisor.AccountNumber, brokerId, isHistoricalRecord, saleDateOverride);
             if (review == null)
             {
                 return new LotSaleSubmittedResult();
@@ -2960,9 +2961,10 @@ namespace EM.Entities.Repositories
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
         public virtual List<LongSharesLot> GetLongSharesRaw(int companyId, int roleId, int? equityHolderId,
-            IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
+            IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts, DateTime? saleDateOverride = null)
         {
             string blackoutLsTrxType = _blackoutElectionTranslator.TranslateTransactionType(BlackoutTransactionType.LongShares);
+            DateTime saleDate = saleDateOverride.GetValueOrDefault(DateTime.Now);
             var lotDtos = GetLotDataWithMetaQry(companyId, equityHolderId, statusEqualsFilter)
                 .Select(x => new LongSharesLot
                 {
@@ -2986,7 +2988,7 @@ namespace EM.Entities.Repositories
                     transactions = x.Transactions,
                     lotSalesInBlackout = checkForBlackouts ?
                         OracleFunctions.F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD(
-                            x.Lot.EQUITYHOLDERID ?? 0, x.Lot.SECURITYID ?? 0, "s", DateTime.Now, null, blackoutLsTrxType, null, null).ToLower() == "y" :
+                            x.Lot.EQUITYHOLDERID ?? 0, x.Lot.SECURITYID ?? 0, "s", saleDate, null, blackoutLsTrxType, null, null).ToLower() == "y" :
                             (bool?)null,
                     availableSaleDate = x.AvailableSaleDate,
                     sharesApproved = x.SharesApproved,
@@ -3975,7 +3977,8 @@ namespace EM.Entities.Repositories
             int equityHolderId,
             string accountNumber,
             int brokerId,
-            bool isHistoricalRecord)
+            bool isHistoricalRecord,
+            DateTime? saleDateOverride = null)
         {
             // validate request dto
             if (dto == null || dto.lotShareSales == null || !dto.lotShareSales.Any())
@@ -3988,8 +3991,7 @@ namespace EM.Entities.Repositories
                 _logger.LogWarning($"{nameof(GetLotSaleReviewData)} LS feature disabled for eqid {equityHolderId}");
                 return new LotSaleReviewResult(LOT_SALE_INVALID_DTO_ERR);
             }
-
-            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, true)
+            var eqHolderLots = this.GetLongSharesRaw(companyId, 2, equityHolderId, new[] { LotStatus.Active }, true, saleDateOverride)
                 .ToList();
             this.RecalculateAvailableShares(eqHolderLots);
             var lotSales = dto.lotShareSales
