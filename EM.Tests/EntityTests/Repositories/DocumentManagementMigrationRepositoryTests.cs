@@ -143,7 +143,8 @@ namespace EM.Tests.EntityTests.Repositories
                 },
                 Id = 11112,
                 CompanyId = (int)companyId,
-                DocumentName = "Distribution Package"
+                DocumentName = "Distribution Package",
+                EffectiveDate = DateTime.Now
             },
                 oc => oc
                 .WithMockSequence("seq_document_package", 1)
@@ -156,7 +157,7 @@ namespace EM.Tests.EntityTests.Repositories
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = 1,
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = DateTime.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -218,7 +219,8 @@ namespace EM.Tests.EntityTests.Repositories
                 },
                 Id = 11112,
                 CompanyId = (int)companyId,
-                DocumentName = "Distribution Package"
+                DocumentName = "Distribution Package",
+                EffectiveDate = DateTime.Now
             },
                 oc => oc
                 .WithMockSequence("seq_document_package", 1)
@@ -231,7 +233,7 @@ namespace EM.Tests.EntityTests.Repositories
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = 1,
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                EFFECTIVEDATE = DateTimeOffset.Now,
+                EFFECTIVEDATE = DateTime.Now,
                 ISDELETED = null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
@@ -280,7 +282,7 @@ namespace EM.Tests.EntityTests.Repositories
             }, DocumentLinkType.Plan);
 
         [Fact]
-        public void MigrateCompanies_Should_Migrate_If_Distribution_RsAwards()
+        public void MigrateCompanies_Should_Migrate_If_Distribution_Grants()
          => this.MigrateCompanies_Should_Migrate_DistributionPackages(new Document()
          {
              Links = new List<DocumentLink>()
@@ -298,7 +300,8 @@ namespace EM.Tests.EntityTests.Repositories
              },
              Id = 11112,
              CompanyId = (int)companyId,
-             DocumentName = "Distribution Package"
+             DocumentName = "Distribution Package",
+             EffectiveDate = DateTime.Now
          },
              oc => oc
              .WithMockSequence("seq_document_package", 1)
@@ -311,7 +314,7 @@ namespace EM.Tests.EntityTests.Repositories
              DESCRIPTION = null,
              DOCUMENTPACKAGEID = 1,
              DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-             EFFECTIVEDATE = DateTimeOffset.Now,
+             EFFECTIVEDATE = DateTime.Now,
              ISDELETED = null,
              LASTMODDATETIME = DateTime.Now,
              LASTMODUSERID = 0,
@@ -351,8 +354,8 @@ namespace EM.Tests.EntityTests.Repositories
                             {
                                 DOCUMENTPKGRCPTLINKID = 201,
                                 RSAWARDID = 1113,
-                                 LASTMODDATETIME = DateTime.Now,
-                                 LASTMODUSERID = 0,
+                                LASTMODDATETIME = DateTime.Now,
+                                LASTMODUSERID = 0,
                             }
                         },
                     }
@@ -1250,7 +1253,7 @@ namespace EM.Tests.EntityTests.Repositories
                         EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
                         {
                             PREFIX = "pre",
-                        }
+                        },
                     }
 
                 };
@@ -1311,7 +1314,8 @@ namespace EM.Tests.EntityTests.Repositories
                 },
                 Id = documentBo.Id,
                 CompanyId = (int)companyId,
-                DocumentName = "Distribution Package"
+                DocumentName = "Distribution Package",
+                EffectiveDate = DateTime.Now
             });
 
             // Act
