@@ -1342,14 +1342,14 @@
             }
 
             function getColumnDefs(): uiGrid.IColumnDef[] {
-                var columnDefs: uiGrid.IColumnDef[] = [];
-                var originalCols = vm.columnDefs;
-                var sessionCols = getFromLocalStorage("columnDefs");
+                var columnDefs = [] as uiGrid.IColumnDef[];
+                var originalCols = vm.columnDefs as uiGrid.IColumnDef[];
+                var sessionCols = getFromLocalStorage("columnDefs") as uiGrid.IColumnDef[];
                 var isColsUnchanged = true;
                 if (sessionCols && sessionCols.length > 0 && sessionCols.length === originalCols.length) {
                     for (var i = 0; i < sessionCols.length; i++) {
                         var foundCol = false;
-                        var sessionColumn: uiGrid.IColumnDef = sessionCols[i];
+                        var sessionColumn = sessionCols[i];
                         for (var j = 0; j < originalCols.length; j++) {
                             var col = originalCols[j];
                             // Since values are now stored using browser local storage we need to add validation for any dev changes to column configuration.
@@ -1391,7 +1391,7 @@
                 return columnDefs;
             }
 
-            function findWithAttr(array, attr, value) {
+            function findWithAttr(array: any[], attr: string, value) {
                 for (var i = 0; i < array.length; i += 1) {
                     if (array[i][attr] === value) {
                         return i;
