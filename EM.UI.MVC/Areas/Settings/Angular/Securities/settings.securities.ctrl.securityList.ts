@@ -6,7 +6,7 @@
         public actionList = [] as uic.types.ICallbackAction[];
 
         /** data to be passed into the list page directive */
-        public datasourcePromise: Promise<any>;
+        public datasourcePromise: IPromise<ISecurity[]>;
 
         public roleId: number;
 

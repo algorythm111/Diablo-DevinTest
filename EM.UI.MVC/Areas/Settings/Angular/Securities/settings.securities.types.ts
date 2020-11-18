@@ -70,6 +70,19 @@ declare namespace settings.securities {
         isProposed: boolean;
     }
 
+    export interface ISecurtiyOptions {
+        conversionSecurities: { [K: number]: string }[];
+        securityTypes: { [K: string]: string }[];
+        stockExchanges: { [K: string]: string }[];
+        departments: { [K: number]: string }[];
+        branches: { [K: number]: string }[];
+        titles: { [K: number]: string }[];
+        sections: { [K: number]: string }[];
+        experienceGroups: { [K: number]: string }[];
+        dividendsPaidUponTypes: { [K: string]: string }[];
+        dividendsAccrualFrequencyTypes: { [K: string]: string }[];
+    }
+
     export interface ISecurtiySchedule {
         scheduleType: SecurtiyScheduleType,
         startDate: Date;

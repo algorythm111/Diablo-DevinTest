@@ -105,8 +105,8 @@
         ];
 
         constructor(
-            private securityGatewaySvc,
-            private gatewaySvc,
+            private securityGatewaySvc: SecurityGatewaySvc,
+            private gatewaySvc: GatewayService,
             private $q: ng.IQService,
             private uiAlertsService: IUiAlertsService,
             private seedCapitalGateway,
