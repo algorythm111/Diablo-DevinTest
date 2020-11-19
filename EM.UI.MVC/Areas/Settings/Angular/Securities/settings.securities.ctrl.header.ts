@@ -74,6 +74,11 @@
                 : "New Security";
         }
 
+        public get isProposed(): boolean {
+            return this.securitySvc.securityDetail.isProposed
+                || this.securitySvc.seedCapital.isProposed;
+        }
+
         private enableSeedCapitalView: boolean;
         private accessibleMenus: any;
 
@@ -128,7 +133,9 @@
             this.$scope.$watch(() => this.getCurrentSecurityType(), (n, o) => this.onSecurityTypeChanged(n, o));
             this.$scope.$watch(() => this.$stateParams.proposed, proposed => {
                 if (this.securitySvc.isCreatingNewSecurity) {
-                    this.securitySvc.securityDetail.isProposed = proposed ? true : undefined;
+                    let isProposed = proposed ? true : undefined;
+                    this.securitySvc.securityDetail.isProposed = isProposed;
+                    this.securitySvc.seedCapital.isProposed = isProposed;
                 }
             });
         }
@@ -146,7 +153,7 @@
                     this.securitySvc.securityDetail.id = this.securitySvc.securityId = response.createdIds[0];
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
-                    this.$window.location.href = `/em/Settings/Securities/Detail/${this.securitySvc.securityDetail.id}#/General`;
+                    this.securitySvc.navigateToSecurityDetails(combinedSecurity);
                 }).catch(error => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
@@ -348,9 +355,9 @@
             if (!this.enableSeedCapitalView) return;
 
             if (typeof newValue === "string" && (newValue.toLowerCase().trim() === "convertible debt" || newValue.toLowerCase().trim() === "safe")) {
-                this.$state.go("SeedCapital", { proposed: this.securitySvc.securityDetail.isProposed }, { reload: false });
+                this.$state.go("SeedCapital", { proposed: this.isProposed }, { reload: false });
             } else if (typeof oldValue === "string" && (oldValue.toLowerCase().trim() === "convertible debt" || oldValue.toLowerCase().trim() === "safe")) {
-                this.$state.go("General", { proposed: this.securitySvc.securityDetail.isProposed }, { reload: false });
+                this.$state.go("General", { proposed: this.isProposed }, { reload: false });
             }
         }
 

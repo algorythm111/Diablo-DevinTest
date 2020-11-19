@@ -29,19 +29,26 @@ namespace EM.Services.Controllers
     public class SecuritiesController : BaseController
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-        private readonly ISecuritiesRepository _securitiesRepository;
-        private readonly IUserRepository _userRepository;
-        private readonly IFeatureRepository _featureRepository;
+
+        private readonly IAnalyticsRepository analyticsRepository;
+        private readonly ISecuritiesRepository securitiesRepository;
+        private readonly IUserRepository userRepository;
+        private readonly IFeatureRepository featureRepository;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
         public SecuritiesController(
-            ISecuritiesRepository securitiesRepository, IUserRepository userRepository, IFeatureRepository featureRepository)
+            IAnalyticsRepository analyticsRepository,
+            ISecuritiesRepository securitiesRepository,
+            IUserRepository userRepository,
+            IFeatureRepository featureRepository
+            )
         {
-            _securitiesRepository = securitiesRepository;
-            _userRepository = userRepository;
-            _featureRepository = featureRepository;
+            this.analyticsRepository = analyticsRepository;
+            this.securitiesRepository = securitiesRepository;
+            this.userRepository = userRepository;
+            this.featureRepository = featureRepository;
         }
 
 
@@ -58,7 +65,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SecuritiesValidation()
         {
             StringBuilder alertBuilder = new StringBuilder();
-            var isProblem = _securitiesRepository.SecuritiesWithoutDefaultMarketPrices(SessionVars.CompanyID) > 0;
+            var isProblem = securitiesRepository.SecuritiesWithoutDefaultMarketPrices(SessionVars.CompanyID) > 0;
             if (isProblem)
             {
                 alertBuilder.Append("A Default Market Price of either \"Closing Price\" or \"Average\" has not yet been selected ");
@@ -82,7 +89,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetSecurityOptions()
         {
-            var options = _securitiesRepository.GetSecurityOptions(SessionVars.CompanyID);
+            var options = securitiesRepository.GetSecurityOptions(SessionVars.CompanyID);
             var dtos = Mapper.Map<SecurityOptionsDTO>(options);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -100,7 +107,33 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetSecuritiesList()
         {
-            var securities = _securitiesRepository.GetSecurityList(SessionVars.CompanyID);
+            var securities = securitiesRepository.GetSecurityList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<SecurityDTO>>(securities);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds securities list view with minimal detail 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("proposed")]
+        [ResponseType(typeof(MetaData<List<SecurityDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetProposedSecuritiesList()
+        {
+            var companyId = SessionVars.CompanyID;
+            var userId = SessionVars.UserID;
+
+            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+            }
+
+            var securities = securitiesRepository.GetProposedSecurityList(SessionVars.CompanyID, SessionVars.UserID);
             var dtos = Mapper.Map<List<SecurityDTO>>(securities);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -118,7 +151,33 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetSecurity(int securityId)
         {
-            var security = _securitiesRepository.GetSecurity(securityId, SessionVars.CompanyID);
+            var security = securitiesRepository.GetSecurity(securityId, SessionVars.CompanyID);
+            var dto = Mapper.Map<SecurityDTO>(security);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Finds a security with top-level information. Use other calls to get full details.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/proposed/{securityId:int}")]
+        [ResponseType(typeof(SecurityDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetProposedSecurity(int securityId)
+        {
+            var companyId = SessionVars.CompanyID;
+            var userId = SessionVars.UserID;
+
+            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+            }
+
+            var security = securitiesRepository.GetProposedSecurity(securityId, SessionVars.CompanyID, SessionVars.UserID);
             var dto = Mapper.Map<SecurityDTO>(security);
             var response = Request.CreateResponseMessage(dto);
             return response;
@@ -136,7 +195,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetBlackouts(int securityId, int periodId)
         {
-            var blackoutPeriodDetail = _securitiesRepository.GetBlackoutPeriodDetails(securityId, periodId);
+            var blackoutPeriodDetail = securitiesRepository.GetBlackoutPeriodDetails(securityId, periodId);
             var dto = Mapper.Map<BlackoutPeriodDTO>(blackoutPeriodDetail);
             var response = Request.CreateResponseMessage(dto);
             return response;
@@ -156,7 +215,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var result = _securitiesRepository.DeleteBlackoutPeriod(securityId, periodId);
+                var result = securitiesRepository.DeleteBlackoutPeriod(securityId, periodId);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -187,7 +246,7 @@ namespace EM.Services.Controllers
             var bo = Mapper.Map<BlackoutPeriod>(model);
             try
             {
-                var result = bo.Save(_securitiesRepository, _featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
+                var result = bo.Save(securitiesRepository, featureRepository, SessionVars.CompanyID, securityId, SessionVars.UserID);
                 if (!result.Successful)
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -228,7 +287,7 @@ namespace EM.Services.Controllers
             }
             security.CompanyId = SessionVars.CompanyID;
 
-            var result = security.Save(_securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -261,7 +320,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             security.CompanyId = SessionVars.CompanyID;
-            var result = security.Save(_securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -306,7 +365,7 @@ namespace EM.Services.Controllers
                 }
             }
 
-            var result = _securitiesRepository.SaveStockSplits(stockSplits, securityId, SessionVars.UserID);
+            var result = securitiesRepository.SaveStockSplits(stockSplits, securityId, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -325,15 +384,15 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<MarketPriceDTO>>))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetMarketPrices(int securityId, int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetMarketPrices(int securityId, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             if (filters == null) filters = "";
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
 
-            var count = _securitiesRepository.CountMarketPrices(securityId, SessionVars.CompanyID, deserializedFilters);
+            var count = securitiesRepository.CountMarketPrices(securityId, SessionVars.CompanyID, deserializedFilters);
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
-            var marketPrices = _securitiesRepository.GetMarketPrices(securityId, SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn ?? "PriceDate", sortDto?.SortDescending ?? true);
+            var marketPrices = securitiesRepository.GetMarketPrices(securityId, SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn ?? "PriceDate", sortDto?.SortDescending ?? true);
             var dtos = Mapper.Map<List<MarketPriceDTO>>(marketPrices);
             var response = Request.CreateResponseMessage(dtos, count);
             return response;
@@ -349,9 +408,9 @@ namespace EM.Services.Controllers
         [Route("detail/{securityId:int}/marketprice")]
         [ResponseType(typeof(MarketPriceDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetMarketPrice(int securityId, [FromUri]DateTime asOfDate)
+        public HttpResponseMessage GetMarketPrice(int securityId, [FromUri] DateTime asOfDate)
         {
-            var marketPrice = _securitiesRepository.GetMarketPrice(securityId, SessionVars.CompanyID, asOfDate);
+            var marketPrice = securitiesRepository.GetMarketPrice(securityId, SessionVars.CompanyID, asOfDate);
             var dto = Mapper.Map<MarketPriceDTO>(marketPrice);
             var response = Request.CreateResponse(dto);
             return response;
@@ -380,7 +439,7 @@ namespace EM.Services.Controllers
                 priceType = "PGRANTPRICE";
             }
 
-            var marketPrice = _securitiesRepository.GetMarketPrice(asOfDate, stockOptionPlanId, priceType);
+            var marketPrice = securitiesRepository.GetMarketPrice(asOfDate, stockOptionPlanId, priceType);
             var dto = new PrimitiveDTO() { Value = marketPrice };
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
@@ -398,7 +457,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType)
         {
-            var marketPrice = _securitiesRepository.GetMarketPriceForESPP(asOfDate, esppPlanId, priceType);
+            var marketPrice = securitiesRepository.GetMarketPriceForESPP(asOfDate, esppPlanId, priceType);
             var dto = new PrimitiveDTO() { Value = marketPrice };
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
@@ -440,7 +499,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             price.SecurityId = securityId;
-            var result = price.Save(SessionVars.CompanyID, _securitiesRepository);
+            var result = price.Save(SessionVars.CompanyID, securitiesRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -476,7 +535,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
             price.SecurityId = securityId;
-            var result = price.Save(SessionVars.CompanyID, _securitiesRepository);
+            var result = price.Save(SessionVars.CompanyID, securitiesRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -496,7 +555,37 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteSecurity(int securityId)
         {
-            var result = _securitiesRepository.DeleteSecurity(securityId, SessionVars.CompanyID);
+            var result = securitiesRepository.DeleteSecurity(securityId, SessionVars.CompanyID);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Delete a Proposed Security
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("proposed/{securityId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteProposedSecurity(int securityId)
+        {
+            var companyId = SessionVars.CompanyID;
+            var userId = SessionVars.UserID;
+
+            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+            }
+
+            var result = securitiesRepository.DeleteProposedSecurity(securityId, SessionVars.CompanyID, SessionVars.UserID);
+
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -520,7 +609,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage DeleteMarketPrice(int securityId, DateTime priceDate)
         {
 
-            var result = _securitiesRepository.DeleteMarketPrice(SessionVars.CompanyID, securityId, priceDate);
+            var result = securitiesRepository.DeleteMarketPrice(SessionVars.CompanyID, securityId, priceDate);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -540,7 +629,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetAuthorizedShares(int securityId)
         {
-            var authShares = _securitiesRepository.GetAuthorizedShares(securityId);
+            var authShares = securitiesRepository.GetAuthorizedShares(securityId);
             var dtos = Mapper.Map<List<AuthorizedSharesDTO>>(authShares);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -559,7 +648,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetBlackoutPeriods(int securityId)
         {
-            var periods = _securitiesRepository.GetBlackoutPeriods(securityId);
+            var periods = securitiesRepository.GetBlackoutPeriods(securityId);
             var dtos = Mapper.Map<List<BlackoutPeriodDTO>>(periods);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -578,7 +667,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetStockSplits(int securityId)
         {
-            var splits = _securitiesRepository.GetStockSplits(securityId);
+            var splits = securitiesRepository.GetStockSplits(securityId);
             var dtos = Mapper.Map<List<StockSplitDTO>>(splits);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -601,7 +690,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetCommonStockLastClosePriceByTickerSymbol(string tickerSymbol)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
-            var result = _userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, tickerSymbol, out int companyid);
+            var result = userRepository.GetCompanyAccess(SessionVars.UserID, SessionVars.RoleID, tickerSymbol, out int companyid);
             if (result == CompanyAccessResult.Forbidden) return Request.CreateResponse(HttpStatusCode.Forbidden);
             if (result == CompanyAccessResult.NotFound)
             {
@@ -609,7 +698,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.NotFound);
             }
 
-            var price = _securitiesRepository.GetCommonStockLastClosePrice(companyid);
+            var price = securitiesRepository.GetCommonStockLastClosePrice(companyid);
             if (!price.HasValue) return Request.CreateResponse(HttpStatusCode.NotFound);
             var response = Request.CreateResponse(HttpStatusCode.OK, price);
             return response;

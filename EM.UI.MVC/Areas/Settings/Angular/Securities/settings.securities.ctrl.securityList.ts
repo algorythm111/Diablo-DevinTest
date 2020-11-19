@@ -29,13 +29,7 @@
          */
         public get onRowClick() {
             return (row) => {
-                var isSeedCapital = row.hasOwnProperty("securityTypeId") &&
-                    (row.securityTypeId === this.securityTypeEnum.ConvertibleDebt ||
-                        row.securityTypeId === this.securityTypeEnum.Safe),
-                    path = isSeedCapital ? this.$state.href("SeedCapital") : "",
-                    newLocation = "/em/Settings/Securities/Detail/" + row.id + path;
-
-                this.$window.location.href = newLocation;
+                this.securityService.navigateToSecurityDetails(row);
             }
         };
 
@@ -92,9 +86,10 @@
                 } as IAlert;
                 this.uiAlertsService.addNewAlert(alert);
 
-                var promises = [];
-                this.selectedItems.forEach(security => {
-                    promises.push(this.securityService.deleteSecurity(security.id));
+                var promises = this.selectedItems.map(security => {
+                    return security.isProposed
+                        ? this.securityService.deleteProposedSecurity(security.id)
+                        : this.securityService.deleteSecurity(security.id);
                 });
 
                 this.$q.all(promises).then(results => {

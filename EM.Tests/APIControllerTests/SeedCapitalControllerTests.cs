@@ -52,7 +52,7 @@ namespace EM.Tests.APIControllerTests
         {
             AutomapperFixture.Initialize();
             _calculatorService = new SeedCapitalCalculatorService();
-            
+
             _seedCapitalRepository = new MockSeedCapitalRepository();
             _seedCapitalTransactionRepository = new MockSeedCapitalTransactionRepository(_seedCapitalRepository);
             _paymentsRepository = new MockSeedCapitalPaymentsRepository(_seedCapitalTransactionRepository, _calculatorService);
@@ -516,7 +516,7 @@ namespace EM.Tests.APIControllerTests
             sessionVariables.CompanyID = companyId;
             sessionVariables.RoleID = roleId;
 
-            return new SeedCapitalController(_seedCapitalRepository, _transactionRepository,
+            return new SeedCapitalController(_seedCapitalRepository, AnalyticsRepository, _transactionRepository,
                        _seedCapitalTransactionRepository, _calculatorService, _paymentsRepository)
                    {
                        ControllerContext = context

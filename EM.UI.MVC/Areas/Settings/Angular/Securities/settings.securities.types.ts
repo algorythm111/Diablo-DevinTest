@@ -70,6 +70,36 @@ declare namespace settings.securities {
         isProposed: boolean;
     }
 
+    export interface ISeedCapital {
+        accrualDays: AccrualDaysType;
+        additionalConversionCost?: number;
+        boardApprovalDate: Date;
+        companyId: number;
+        conversionPrice: number;
+        conversionSecurityId: number;
+        convertAccruedInterest: boolean;
+        debtMaturityDate?: Date;
+        discountPercentage?: number;
+        fractionalSharePayoutMethod: any; //FractionalPayoutMethodType;
+        id: number;
+        interestCalculationFrequency: any; //InterestCalculationFrequencyType;
+        interestCompounding: boolean;
+        interestPaymentMethod: any; //InterestPaymentMethodType;
+        interestRate?: number;
+        interestRates: any[]; // InterestRate[];
+        interestRateVariesOverTime: boolean;
+        maxAuthorizedPrincipal: number;
+        postMoneyValuation?: number;
+        preMoneyValuation?: number;
+        securityName: string;
+        securityType: SecurityType;
+        securityTypeId: number;
+        seedCapitalStartingNumber: number;
+        sequenceNumber: number;
+        valuationCap?: number;
+        isProposed: boolean;
+    }
+
     export interface ISecurtiyOptions {
         conversionSecurities: { [K: number]: string }[];
         securityTypes: { [K: string]: string }[];
@@ -123,9 +153,9 @@ declare namespace settings.securities {
     const enum SecurityType {
         CommonStock = "Common Stock",
         ConvertibleDebt = "Convertible Debt",
-        Safe = "SAFE",
         PreferredStockConvertible = "Preferred Stock - Convertible",
         PreferredStockNonConvertible = "Preferred Stock - Nonconvertible",
+        Safe = "SAFE",
     }
 
     const enum AccrualDaysType {

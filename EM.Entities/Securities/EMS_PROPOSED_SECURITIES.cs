@@ -11,14 +11,15 @@ namespace EM.Entities.Securities
     {
         public EMS_PROPOSED_SECURITIES()
         {
-            BS__EMS_SECURITIES_AUTH_SHARES = new HashSet<BS__EMS_SECURITIES_AUTH_SHARES>();
-            EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
-            BS__EMS_SECURITY_SCHEDULE = new HashSet<BS__EMS_SECURITY_SCHEDULE>();
+            //BS__EMS_SECURITIES_AUTH_SHARES = new HashSet<BS__EMS_SECURITIES_AUTH_SHARES>();
+            //EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
+            //BS__EMS_SECURITY_SCHEDULE = new HashSet<BS__EMS_SECURITY_SCHEDULE>();
         }
 
         public decimal? COMPANYID { get; set; }
 
         [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public decimal SECURITYID { get; set; }
 
         [StringLength(50)]
@@ -163,15 +164,15 @@ namespace EM.Entities.Securities
 
         public decimal? REDEMPTIONMULTIPLE { get; set; }
 
-        public DateTime? REDEMPTIONBEGINDATE { get; set; }
+        //public DateTime? REDEMPTIONBEGINDATE { get; set; }
 
-        public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
+        //public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
 
-        /// <summary>
-        /// </summary>
-        /// <remarks>Y = Yes, N = No</remarks>
-        [StringLength(1)]
-        public string REDEMPTIONVARIESOVERTIME { get; set; }
+        ///// <summary>
+        ///// </summary>
+        ///// <remarks>Y = Yes, N = No</remarks>
+        //[StringLength(1)]
+        //public string REDEMPTIONVARIESOVERTIME { get; set; }
 
         /// <summary>
         /// </summary>
@@ -217,17 +218,17 @@ namespace EM.Entities.Securities
         public string DIVIDENDPAIDUPONREDEMPTION { get; set; }
 
 
-        public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
+        //public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
 
-        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+        //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
-        public virtual ICollection<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
+        //public virtual ICollection<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
 
-        public virtual ICollection<BS__EMS_SECURITIES> BS__EMS_SECURITIES1 { get; set; }
+        //public virtual ICollection<BS__EMS_SECURITIES> BS__EMS_SECURITIES1 { get; set; }
 
-        public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES2 { get; set; }
+        //public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES2 { get; set; }
 
-        public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
+        //public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public decimal? POSTMONEYVALUATION { get; set; }
         public decimal? PREMONEYVALUATION { get; set; }
     }

@@ -54,6 +54,8 @@ namespace EM.BusinessLogic.Securities
         public int SequenceNumber { get; set; }
         public decimal? ValuationCap { get; set; }
 
+        public bool IsProposed { get; set; }
+
         public ISaveResult Save(ISeedCapitalRepository repository, int userId, int roleId,
             int equityHolderId)
         {

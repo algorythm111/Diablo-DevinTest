@@ -13,7 +13,7 @@
         constructor(
             private gatewaySvc: GatewayService,
             private $q: IQService,
-            private seedCapitalGateway,
+            private seedCapitalGateway: SeedCapitalGateway,
             private roleEnum: RoleEnum
         ) {
 
@@ -31,7 +31,14 @@
 
             var deferred: angular.IDeferred<ISecurity[]> = this.$q.defer();
 
-            this.$q.all([this.getSecurityListPromise(), this.seedCapitalGateway.getSeedCapitalList()])
+            var promises = [
+                this.getSecurityListPromise(),
+                this.getProposedSecurityListPromise(),
+                this.seedCapitalGateway.getSeedCapitalList(),
+                this.seedCapitalGateway.getProposedSeedCapitalList(),
+            ];
+
+            this.$q.all(promises)
                 .then(metaResult => {
                     var result = [];
 
@@ -59,17 +66,7 @@
 
         public getSecurityListPromise(): IPromise<ISecurity[]> {
             var securityListResource = this.gatewaySvc.createResource('/EM/api/securities');
-            var deferredValue: angular.IDeferred<ISecurity[]> = this.$q.defer();
-            var actualPromise = securityListResource.query().$promise;
-            actualPromise.then(result => {
-                deferredValue.resolve(result.data);
-            });
-            return deferredValue.promise;
-        };
-        
-        public getProposedSecurityListPromise(): IPromise<ISecurity[]> {
-            var securityListResource = this.gatewaySvc.createResource('/EM/api/securities'); // TODO cahnge URL
-            var deferredValue: angular.IDeferred<ISecurity[]> = this.$q.defer();
+            var deferredValue = this.$q.defer() as angular.IDeferred<ISecurity[]>;
             var actualPromise = securityListResource.query().$promise;
             actualPromise.then(result => {
                 deferredValue.resolve(result.data);
@@ -77,9 +74,24 @@
             return deferredValue.promise;
         };
 
-        public getSecurityDetailsPromise(securityId: number) {
+        public getProposedSecurityListPromise(): IPromise<ISecurity[]> {
+            var securityListResource = this.gatewaySvc.createResource('/EM/api/securities/proposed'); // TODO cahnge URL
+            var deferredValue = this.$q.defer() as angular.IDeferred<ISecurity[]>;
+            var actualPromise = securityListResource.query().$promise;
+            actualPromise.then(result => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        };
+
+        public getSecurityDetailsPromise(securityId: number): IPromise<any> {
             var securityDetailsPromise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id', { id: securityId });
             return securityDetailsPromise.query().$promise;
+        };
+        
+        public getProposedSecurityDetailsPromise(securityId: number): IPromise<any> {
+            var promise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/proposed/:id', { id: securityId });
+            return promise.query().$promise;
         };
 
         public getBlackoutPeriods(securityId: number) {
@@ -113,9 +125,18 @@
         };
 
         public deleteSecurity(securityId: number) {
-            var deleteSecurityResource = this.gatewaySvc.createResourceWithParams('/EM/api/securities/:id', { id: securityId }, false);
-            return deleteSecurityResource.delete().$promise;
-        };
+            const path = '/EM/api/securities/:id';
+            const params = { id: securityId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.delete().$promise;
+        }
+
+        public deleteProposedSecurity(securityId: number) {
+            const path = '/EM/api/securities/proposed/:id';
+            const params = { id: securityId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.delete().$promise;
+        }
 
         public saveStockSplits(securityId: number, splits) {
             var updateResource = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/stocksplits', { id: securityId });

@@ -36,7 +36,7 @@
                             ng-if="headerCtrl.tabVisibility.seedCapitalGeneral()"
                             ng-class="headerCtrl.getTabCssClass('seedCapitalForm')">
                             <a role="tab"
-                               ui-sref="SeedCapital({proposed: headerCtrl.securitySvc.securityDetail.isProposed})"
+                               ui-sref="SeedCapital({proposed: headerCtrl.isProposed})"
                                ui-sref-active="tab-title-active">
                                 General
                             </a>
@@ -45,7 +45,7 @@
                             ng-if="headerCtrl.tabVisibility.general()"
                             ng-class="headerCtrl.getTabCssClass('generalForm')">
                             <a role="tab"
-                               ui-sref="General({proposed: headerCtrl.securitySvc.securityDetail.isProposed})"
+                               ui-sref="General({proposed: headerCtrl.isProposed})"
                                ui-sref-active="tab-title-active">
                                 General
                             </a>
@@ -60,7 +60,7 @@
                         <li role="presentation" ng-if="headerCtrl.tabVisibility.authorizedShares()"
                             ng-class="headerCtrl.getTabCssClass('authsharesForm')">
                             <a role="tab"
-                               ui-sref="AuthorizedShares({proposed: headerCtrl.securitySvc.securityDetail.isProposed})"
+                               ui-sref="AuthorizedShares({proposed: headerCtrl.isProposed})"
                                ui-sref-active="tab-title-active">
                                 Authorized Shares
                             </a>
@@ -84,7 +84,7 @@
                         <li role="presentation" ng-if="headerCtrl.tabVisibility.rights()"
                             ng-class="headerCtrl.getTabCssClass('rightsForm')">
                             <a role="tab"
-                               ui-sref="Rights({proposed: headerCtrl.securitySvc.securityDetail.isProposed})"
+                               ui-sref="Rights({proposed: headerCtrl.isProposed})"
                                ui-sref-active="tab-title-active">
                                 Rights
                             </a>
@@ -94,7 +94,7 @@
             </div>
         </div><!-- End title bar -->
         <div class="container static-header-view-container">
-            <h1 ng-if="headerCtrl.securitySvc.securityDetail.isProposed"
+            <h1 ng-if="headerCtrl.isProposed"
                 class="ng-cloak main-content-message">
                 Proposed Series: For Cap Table Analytics Modeling Only
             </h1>

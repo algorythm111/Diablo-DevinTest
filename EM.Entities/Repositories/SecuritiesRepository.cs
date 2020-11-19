@@ -32,15 +32,24 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private static IXignite _xignite;
+
+        private readonly IAnalyticsRepository analyticsRepository;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
         private readonly BlackoutPeriodElectionTranslator _blackoutTrxTranslator;
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyRepository _companyRepository;
+
         public SecuritiesRepository(
-            IOracleContext databaseContext, IXignite xignite, SecurityEnumTranslator securityEnumTranslator,
-            BlackoutPeriodElectionTranslator blackoutTrxTranslator, IFeatureRepository featureRepository, ICompanyRepository companyRepository)
-            : base(databaseContext)
+            IAnalyticsRepository analyticsRepository,
+            IOracleContext databaseContext,
+            IXignite xignite,
+            SecurityEnumTranslator securityEnumTranslator,
+            BlackoutPeriodElectionTranslator blackoutTrxTranslator,
+            IFeatureRepository featureRepository,
+            ICompanyRepository companyRepository
+            ) : base(databaseContext)
         {
+            this.analyticsRepository = analyticsRepository;
             _xignite = xignite;
             _securityEnumTranslator = securityEnumTranslator;
             _blackoutTrxTranslator = blackoutTrxTranslator;
@@ -65,10 +74,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public List<Security> GetProposedSecurityList(int companyId, int userId)
+        {
+            return QueryProposedSecurities(companyId, null);
+        }
+
+        [Transaction]
         public Security GetSecurity(int securityId, int companyId)
         {
             var security = QuerySecurities(companyId, securityId).FirstOrDefault();
             return security;
+        }
+
+        [Transaction]
+        public Security GetProposedSecurity(int securityId, int companyId, int userId)
+        {
+            return QueryProposedSecurities(companyId, securityId).FirstOrDefault();
         }
 
         [Transaction]
@@ -141,8 +162,17 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var entity = context.BS__EMS_SECURITIES.FirstOrDefault(x => x.SECURITYID == security.Id);
-            result = PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, entity == null);
+            if (security.IsProposed && analyticsRepository.IsCapTableAnalyticsEnabled(security.CompanyId, userId))
+            {
+                bool createNew = !context.EMS_PROPOSED_SECURITIES.Any(x => x.SECURITYID == security.Id);
+                result = PersistProposedSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
+            }
+            else
+            {
+                bool createNew = !context.BS__EMS_SECURITIES.Any(x => x.SECURITYID == security.Id);
+                result = PersistSecurity(security, userId, roleId, employeeRepId, companyRepId, createNew);
+            }
+
             return result;
         }
 
@@ -166,6 +196,31 @@ namespace EM.Entities.Repositories
                 Log.Error("Error deleting the security", ex);
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting the security");
+                return errResult;
+            }
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult DeleteProposedSecurity(int securityId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+            var entity = context.EMS_PROPOSED_SECURITIES.FirstOrDefault(x => x.SECURITYID == securityId && x.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the security to delete.");
+                return result;
+            }
+            try
+            {
+                context.EMS_PROPOSED_SECURITIES.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error deleting the proposed security", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error deleting the proposed security");
                 return errResult;
             }
             return result;
@@ -431,20 +486,41 @@ namespace EM.Entities.Repositories
         [Trace]
         private void GetSecuritySchedules(Security security)
         {
-            var schedules = context.BS__EMS_SECURITIES
-                .Single(x => x.SECURITYID == security.Id)
-                .BS__EMS_SECURITY_SCHEDULE
-                .Select(x => new SecuritySchedule()
-                {
-                    ExpirationDate = x.EXPIRATIONDATE,
-                    ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
-                    StartDate = x.STARTDATE,
-                    Value = x.VALUE
-                }).ToList();
-
+            var schedules = QuerySecuritySchedules(security);
             security.LiquidationRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Liquidation);
             security.RedemptionRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Redemption);
             security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
+        }
+
+        private List<SecuritySchedule> QuerySecuritySchedules(Security security)
+        {
+            if (security.IsProposed)
+            {
+                //return context.EMS_PROPOSED_SECURITIES
+                //    .Single(x => x.SECURITYID == security.Id)
+                //    .BS__EMS_SECURITY_SCHEDULE
+                //    .Select(x => new SecuritySchedule()
+                //    {
+                //        ExpirationDate = x.EXPIRATIONDATE,
+                //        ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
+                //        StartDate = x.STARTDATE,
+                //        Value = x.VALUE
+                //    }).ToList();
+                return new List<SecuritySchedule>();
+            }
+            else
+            {
+                return context.BS__EMS_SECURITIES
+                    .Single(x => x.SECURITYID == security.Id)
+                    .BS__EMS_SECURITY_SCHEDULE
+                    .Select(x => new SecuritySchedule()
+                    {
+                        ExpirationDate = x.EXPIRATIONDATE,
+                        ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
+                        StartDate = x.STARTDATE,
+                        Value = x.VALUE
+                    }).ToList();
+            }
         }
 
         [Trace]
@@ -966,8 +1042,8 @@ namespace EM.Entities.Repositories
             }
 
             return securities;
-        }  
-        
+        }
+
         private List<Security> QueryProposedSecurities(int companyId, int? securityId)
         {
             var predicate = PredicateBuilder.True<EMS_PROPOSED_SECURITIES>();
@@ -1037,7 +1113,7 @@ namespace EM.Entities.Repositories
                 ParticipationCapMultiple = x.PARTICIPATIONCAPMULTIPLE,
                 PreMoneyValuation = x.PREMONEYVALUATION,
                 PostMoneyValuation = x.POSTMONEYVALUATION,
-                IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID,
+                //IsDefaultLongSharesSecurityId = x.SECURITYID == x.BS__EMS_COMPANY.EMS_COMPANY_EXTENDED.DEFAULTLONGSHARESSECURITYID,
                 VotingMultiple = x.VOTINGMULTIPLE,
                 ParticipationCap = x.PARTICIPATIONCAP == "Y",
                 ParticipationCapBasis = x.PARTICIPATIONCAPBASIS,
@@ -1050,9 +1126,9 @@ namespace EM.Entities.Repositories
 
                 RedemptionRights = x.REDEMPTIONRIGHTS == "Y",
                 RedemptionMultiple = x.REDEMPTIONMULTIPLE,
-                RedemptionBeginDate = x.REDEMPTIONBEGINDATE,
-                RedemptionExpirationDate = x.REDEMPTIONEXPIRATIONDATE,
-                RedemptionVariesOverTime = x.REDEMPTIONVARIESOVERTIME == null ? (bool?)null : x.REDEMPTIONVARIESOVERTIME == "Y",
+                //RedemptionBeginDate = x.REDEMPTIONBEGINDATE,
+                //RedemptionExpirationDate = x.REDEMPTIONEXPIRATIONDATE,
+                //RedemptionVariesOverTime = x.REDEMPTIONVARIESOVERTIME == null ? (bool?)null : x.REDEMPTIONVARIESOVERTIME == "Y",
 
                 DividendRights = x.DIVIDENDRIGHTS == "Y",
                 DividendPayout = x.DIVIDENDPAYOUT,
@@ -1105,7 +1181,7 @@ namespace EM.Entities.Repositories
                 security.InterestRate = entity.InterestRate ?? 0;
                 security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
                 security.GeneratedStockCertLink = entity.GenerateStockLink;
-                security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
+                //security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
                 security.GeneralBasis = _securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
                 security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
                 security.ClosedDate = entity.ClosedDate;
@@ -1132,9 +1208,9 @@ namespace EM.Entities.Repositories
 
                 security.RedemptionRights = entity.RedemptionRights;
                 security.RedemptionMultiple = entity.RedemptionMultiple;
-                security.RedemptionBeginDate = entity.RedemptionBeginDate;
-                security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
-                security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
+                //security.RedemptionBeginDate = entity.RedemptionBeginDate;
+                //security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
+                //security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
 
                 security.DividendRights = entity.DividendRights;
                 security.DividendPayout = _securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout);
@@ -1324,6 +1400,150 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
+        private ISaveResult PersistProposedSecurity(Security security, int userId, int roleId, int empSRepId, int companyFirmId, bool createNew)
+        {
+            var result = new SaveResult();
+            EMS_PROPOSED_SECURITIES entity;
+            using (var trans = context.Database.BeginTransaction())
+            {
+                if (createNew)
+                {
+                    entity = new EMS_PROPOSED_SECURITIES
+                    {
+                        COMPANYID = security.CompanyId,
+                        DATECREATED = DateTime.Today
+                    };
+                    context.EMS_PROPOSED_SECURITIES.Add(entity);
+                }
+                else
+                {
+                    entity =
+                        context.EMS_PROPOSED_SECURITIES.FirstOrDefault(
+                            x => x.SECURITYID == security.Id && x.COMPANYID == security.CompanyId);
+                }
+
+                if (entity != null)
+                {
+                    entity.SECURITYNAME = security.SecurityName;
+                    entity.TICKERSYMBOL = security.TickerSymbol;
+                    entity.ISIN = security.ISIN;
+                    entity.XIEXCHANGEID = security.StockExchange.XIExchangeId;
+                    entity.INCLUDEINBROKERINTERFACE = security.IncludeInBrokerInterface ? "Y" : "N";
+                    entity.SECURITYTYPELOOKUPID = security.SecurityType.HasValue
+                        ? (decimal?)_securityEnumTranslator.TranslateSecurityType(security.SecurityType)
+                        : null;
+                    entity.SERIES = security.Series;
+                    entity.CONVERSIONRATIO = security.ConversionShares;
+                    entity.CONVERSIONPRICE = security.ConversionPrice;
+                    entity.PARVALUE = security.ParValue;
+                    entity.VOTINGRIGHTS = security.VotingRights ? "Y" : "N";
+                    entity.CERTIFICATEPREFIX = security.CertificatePrefix;
+                    entity.NEXTCERTIFICATENUMBER = security.NextCertificateNumber;
+                    entity.ISDISPGENCERT = security.GeneratedStockCertLink ? "Y" : "N";
+                    entity.ORIGINALPRICE = security.OriginalPrice;
+                    entity.INTERESTRATE = security.InterestRate;
+                    entity.CLIENTSECURITYID = security.ClientSecurityId;
+                    entity.CONVERSIONSECURITYID = security.ConversionSecurityId;
+                    entity.ADDITIONALCONVERSIONCOST = security.AdditionalConversionCostPerShare;
+                    entity.PRINCIPALSUM = security.PrinicipalSum;
+                    entity.DEBTTERMMONTHS = security.TermMonths;
+                    entity.OUTSTANDINGPUBLICSHARES = 0;
+                    entity.DEFAULTMARKETPRICECOLUMN = _securityEnumTranslator.TranslateGeneralBasis(security.GeneralBasis);
+                    entity.CLOSEDDATE = security.ClosedDate;
+                    entity.SENIORITY = security.Seniority;
+                    entity.LIQUIDATIONPREFMULTIPLIER = security.LiquidationPrefMultiple;
+                    entity.PARTICIPATION = security.Participation ? "Y" : "N";
+                    entity.PARTICIPATIONCAPMULTIPLE = security.ParticipationCapMultiple;
+                    entity.PREMONEYVALUATION = security.PreMoneyValuation;
+                    entity.POSTMONEYVALUATION = security.PostMoneyValuation;
+                    entity.DIVIDENDSPAIDNONCONVERTIBLE = security.DividendsPaidNonConvertible;
+                    entity.DIVIDENDCOMPOUNDING = security.DividendCompounding.ToDbString();
+                    entity.DIVIDENDYIELD = security.DividendYield;
+                    entity.LASTMODDATETIME = DateTime.Now;
+                    entity.LASTMODUSERID = userId;
+                    entity.LASTMODROLEID = roleId;
+                    entity.LASTMODEMPSALESREPID = empSRepId;
+                    entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                    entity.DATECREATED = security.DateCreated;
+                    entity.VOTINGMULTIPLE = security.VotingMultiple;
+                    entity.PARTICIPATIONCAP = security.ParticipationCap ? "Y" : "N";
+                    entity.PARTICIPATIONCAPBASIS = _securityEnumTranslator.TranslateParticipationCapBasis(security.ParticipationCapBasis);
+
+                    entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
+                    entity.LIQUIDATIONPREFBEGINDATE = security.LiquidationPrefBeginDate;
+                    entity.LIQUIDATIONPREFEXPIRATIONDATE = security.LiquidationPrefExpirationDate;
+                    entity.LIQUIDATIONPREFPRICEPERSHARE = security.LiquidationPrefPricePerShare;
+                    entity.LIQUIDATIONPREFVARIESOVERTIME = security.LiquidationPrefVariesOverTime.ToDbString();
+
+                    entity.REDEMPTIONRIGHTS = security.RedemptionRights ? "Y" : "N";
+                    entity.REDEMPTIONMULTIPLE = security.RedemptionMultiple;
+                    //entity.REDEMPTIONBEGINDATE = security.RedemptionBeginDate;
+                    //entity.REDEMPTIONEXPIRATIONDATE = security.RedemptionExpirationDate;
+                    //entity.REDEMPTIONVARIESOVERTIME = security.RedemptionVariesOverTime.ToDbString();
+
+                    entity.DIVIDENDRIGHTS = security.DividendRights ? "Y" : "N";
+                    entity.DIVIDENDPAYOUT = _securityEnumTranslator.TranslateDividendPayout(security.DividendPayout);
+                    entity.DIVIDENDRATE = security.DividendRate;
+                    entity.DIVIDENDACCURALDAYS = security.DividendAccuralDays.HasValue ? security.DividendAccuralDays.Value.ToDbString() : null;
+                    entity.DIVIDENDSTARTDATE = security.DividendStartDate;
+                    entity.DIVIDENDEXPIRATIONDATE = security.DividendExpirationDate;
+                    entity.DIVIDENDSPAIDIN = _securityEnumTranslator.TranslateDividendsPaidIn(security.DividendsPaidIn);
+                    entity.DIVIDENDRATEVARIESOVERTIME = security.DividendRateVariesOverTime.ToDbString();
+                    entity.DIVIDENDPAIDUPONLIQUIDATION = security.DividendPaidUponLiquidation.ToDbString();
+                    entity.DIVIDENDPAIDUPONCONVERSION = security.DividendPaidUponConversion.ToDbString();
+                    entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
+
+                    SetSecurityDividendPropertyValues(security, entity);
+                    // SetSecuritySchedules(security, entity);
+                }
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+
+                    var createdId = entity.SECURITYID.ToInt();
+                    result.CreatedIds.Add(createdId);
+                    security.Id = createdId;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error saving Proposed Security", ex);
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error while saving Proposed Security");
+                    trans.Rollback();
+                    return errResult;
+                }
+
+                try
+                {
+                    SaveAuthorizedShares(security.AuthorizedShares, security.Id, userId, roleId, empSRepId, companyFirmId);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (DuplicateNameException ex)
+                {
+                    result.Errors.Add(ex.Message);
+                    trans.Rollback();
+                    return result;
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Database error while saving proposed security related records.", ex);
+                    var errResult = new SaveResult();
+                    errResult.Errors.Add("Error while saving proposed security." + ex.Message);
+                    trans.Rollback();
+                    return errResult;
+                }
+
+                // update default ls security on the company if Long Shares feature is enabled
+                //result.RecordsChanged += _companyRepository.UpdateCompanyDefaultLongShareSecurity(
+                //    entity.SECURITYID, security.DefaultLongShareSecurity);
+
+                trans.Commit();
+            }
+            return result;
+        }
+
         /// <summary>
         /// Helper method used to fix Cap Table Analytics transfer feature problems with string case when
         /// <see cref="Security.DividendsAccrualFrequency"/> and <see cref="Security.DividendsPaidConvertible"/>
@@ -1340,6 +1560,16 @@ namespace EM.Entities.Repositories
         /// are stored in all lower-case.</para><para>Hotfix 18.4.2.</para></remarks>
         [Trace]
         private static void SetSecurityDividendPropertyValues(Security security, BS__EMS_SECURITIES entity)
+        {
+            var usePascalCase = security.DividendsAccrualFrequency == DividendsAccrualFrequencyType.Annually &&
+                                security.DividendsPaidConvertible == DividendsPaidUponType.Both;
+
+            entity.DIVIDENDCOMPOUNDINGFREQUENCY = security.DividendsAccrualFrequency.ToDbString(usePascalCase);
+            entity.DIVIDENDSPAIDCONVERTIBLE = security.DividendsPaidConvertible.ToDbString(usePascalCase);
+        }
+
+        [Trace]
+        private static void SetSecurityDividendPropertyValues(Security security, EMS_PROPOSED_SECURITIES entity)
         {
             var usePascalCase = security.DividendsAccrualFrequency == DividendsAccrualFrequencyType.Annually &&
                                 security.DividendsPaidConvertible == DividendsPaidUponType.Both;

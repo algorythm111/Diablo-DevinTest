@@ -44,6 +44,19 @@ namespace EM.Entities.Repositories
             _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
 
+        /// <summary>
+        /// Indicates if the Cap Table Analytics feature is enabled for given company and user.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns>true when the Cap Table Analytics feature is enabled for both company and user, false otherwise.</returns>
+        public bool IsCapTableAnalyticsEnabled(int companyId, int? userId)
+        {
+            return userId.HasValue
+                && context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.CAPTABLEANALYTICSFLAG == "Y"
+                && context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.ENABLECAPTABLEANALYTICS == "Y";
+        }
+
         #region Outcome Scenario
         [Transaction]
         public IList<OutcomeScenario> GetOutcomeScenarioList(int companyId)

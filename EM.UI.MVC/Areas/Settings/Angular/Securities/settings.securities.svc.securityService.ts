@@ -85,7 +85,7 @@
         public securityId = 0;
         public securityOptions = {} as any;
         /** seedCapital is the object containing the model values related to SAFE/Convertible Debt */
-        public seedCapital = {} as any;
+        public seedCapital = {} as ISeedCapital;
         public isCreatingNewSecurity = false;
         public capTableAnalyticsEnabled: boolean;
         public VariableInterestRate: any;
@@ -95,23 +95,27 @@
 
         /** Injection notation needed for proper minification */
         public static $inject = [
-            "securityGatewaySvc",
-            "gatewaySvc",
-            "$q",
-            "uiAlertsService",
-            "seedCapitalGateway",
-            "variableInterestRate",
             "$localStorage",
+            "$q",
+            "$state",
+            "$window",
+            "gatewaySvc",
+            "securityGatewaySvc",
+            "seedCapitalGateway",
+            "uiAlertsService",
+            "variableInterestRate",
         ];
 
         constructor(
-            private securityGatewaySvc: SecurityGatewaySvc,
-            private gatewaySvc: GatewayService,
-            private $q: ng.IQService,
-            private uiAlertsService: IUiAlertsService,
-            private seedCapitalGateway,
-            private variableInterestRate,
             private $localStorage: LocalStorageService,
+            private $q: ng.IQService,
+            private $state: ng.ui.IStateService,
+            private $window: ng.IWindowService,
+            private gatewaySvc: GatewayService,
+            private securityGatewaySvc: SecurityGatewaySvc,
+            private seedCapitalGateway: SeedCapitalGateway,
+            private uiAlertsService: IUiAlertsService,
+            private variableInterestRate,
         ) {
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled;
@@ -120,36 +124,39 @@
             this.VariableInterestRate = this.variableInterestRate;
         }
 
+        public navigateToSecurityDetails(security: ISecurity): void {
+            var path = `/em/Settings/Securities/Detail/${security.id}`;
+            var hash = (security.securityType === SecurityType.Safe || security.securityType === SecurityType.ConvertibleDebt)
+                ? '#/SeedCapital'
+                : '#/General';
+            var query = security.isProposed ? '?proposed=true' : '';
+
+            this.$window.location.href = path + hash + query;
+        }
+
         public formatShareNumber() {
             return 'formatNumberLocale:' + this.sharePrecision;
         }
 
-        public changeSecurityType(newTypeSelected, oldTypeSelected) {
-            // standard securities are saved in a different table from seed capital
-            // do not allow changing an existing standard security to a seed capital or vice versa
-            if (angular.isDefined(this.securityDetail.id)) {
+        /**
+         * standard securities are saved in a different table from seed capital
+         * do not allow changing an existing standard security to a seed capital or vice versa
+         * @param newTypeSelected
+         * @param oldTypeSelected
+         */
+        public changeSecurityType(newTypeSelected: SecurityType, oldTypeSelected: SecurityType) {
+            if (!this.isCreatingNewSecurity) {
                 this.uiAlertsService.clearAlerts();
-                let newType = "";
-                let oldType = "";
-                SecuritySvc.securitiesTypes.forEach(item => {
-                    if (newTypeSelected.toLowerCase() === item.value.toLowerCase()) {
-                        newType = item.type;
-                        console.log("new type: " + newType);
-                    }
-                    if (oldTypeSelected.toLowerCase() === item.value.toLowerCase()) {
-                        oldType = item.type;
-                        console.log("old type: " + oldType);
-                    }
-                });
-                if (newType !== oldType) {
-                    this.uiAlertsService.addNewAlert({
-                        message: "These security types are not interchangeable",
-                        type: "danger"
-                    });
+                if (this.isSeedCapitalSecurityType(newTypeSelected) != this.isSeedCapitalSecurityType(oldTypeSelected)) {
+                    this.uiAlertsService.clearAndError(null, "These security types are not interchangeable");
                     this.securityDetail.securityType = oldTypeSelected;
                 }
             }
-        };
+        }
+
+        public isSeedCapitalSecurityType(securityType: SecurityType): boolean {
+            return securityType == SecurityType.Safe || securityType == SecurityType.ConvertibleDebt;
+        }
 
         public createBlackoutPeriod(blackout, securityId) {
             return this.securityGatewaySvc.createBlackoutPeriod(blackout, securityId);
@@ -186,6 +193,10 @@
             return this.securityGatewaySvc.deleteSecurity(securityId);
         };
 
+        public deleteProposedSecurity(securityId: number) {
+            return this.securityGatewaySvc.deleteProposedSecurity(securityId);
+        };
+
         public deleteSecurityMarketPrice(securityId: number, priceDate) {
             return this.securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
         };
@@ -202,8 +213,10 @@
             return this.securityGatewaySvc.getBlackoutPeriodDetails(securityId, periodId);
         };
 
-        public getSecurityDetail(securityId: number) {
-            return this.securityGatewaySvc.getSecurityDetailsPromise(securityId);
+        public getSecurityDetail(securityId: number, isProposed: boolean) {
+            return isProposed
+                ? this.securityGatewaySvc.getProposedSecurityDetailsPromise(securityId)
+                : this.securityGatewaySvc.getSecurityDetailsPromise(securityId);
         };
 
         public getSecurityList() {
@@ -236,7 +249,8 @@
             if (securityId === 0) {
                 this.loadDefaults();
             } else {
-                this.initializeSecurityData();
+                var isProposed = this.$window.location.hash.indexOf('proposed') > -1; // TODO
+                this.initializeSecurityData(securityId, isProposed);
             }
         };
 
@@ -292,15 +306,15 @@
         };
 
         /** synchronizer that will wait for all async promises to resolve */
-        private initializeSecurityData() {
+        private initializeSecurityData(securityId: number, isProposed: boolean) {
             this.isInitialized.initialized = false;
             let deferredValue = this.$q.defer(),
                 initializeModelDataPromise;
 
-            if (this.validationContext.activeForm === "SeedCapital") {
-                initializeModelDataPromise = this.initializeSeedCapitalDetail(Number(this.securityId));
+            if (this.$window.location.hash.indexOf('/SeedCapital') > -1) {
+                initializeModelDataPromise = this.initializeSeedCapitalDetail(securityId, isProposed);
             } else {
-                initializeModelDataPromise = this.initializeSecurityDetail();
+                initializeModelDataPromise = this.initializeSecurityDetail(securityId, isProposed);
             }
 
             this.$q.all([initializeModelDataPromise, this.initializeSecurityOptions()])
@@ -311,8 +325,8 @@
             return deferredValue.promise;
         }
 
-        private initializeSecurityDetail() {
-            return this.getSecurityDetail(this.securityId)
+        private initializeSecurityDetail(securityId: number, isProposed: boolean) {
+            return this.getSecurityDetail(securityId, isProposed)
                 .then(result => {
                     if (result.data.dateCreated != null) {
                         result.data.dateCreated = new Date(result.data.dateCreated);
@@ -393,6 +407,9 @@
                         this.securityDetail.dividendsPaidConvertible = "Neither";
                     }
                     this.securityDetail = result.data;
+                }).catch(error => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(error);
                 });
         }
 
@@ -416,13 +433,16 @@
                 });
         }
 
-        private initializeSeedCapitalDetail(securityId: number) {
-            return this.seedCapitalGateway.getSeedCapitalDetails(securityId)
-                .then(response => {
-                    let model = this.mapResponseToSeedCapitalModelProperties(response);
-                    this.securityDetail.securityType = model.securityType;
-                    this.seedCapital = angular.copy(model, this.seedCapital);
-                });
+        private initializeSeedCapitalDetail(securityId: number, isProposed: boolean) {
+            var promise = isProposed
+                ? this.seedCapitalGateway.getProposedSeedCapitalDetails(securityId)
+                : this.seedCapitalGateway.getSeedCapitalDetails(securityId);
+
+            return promise.then(response => {
+                let model = this.mapResponseToSeedCapitalModelProperties(response);
+                this.securityDetail.securityType = model.securityType;
+                this.seedCapital = angular.copy(model, this.seedCapital);
+            });
         }
 
         private customSortSecurityTypes(data) {
@@ -454,10 +474,10 @@
         /**
          * Utility function maps JSON data received from an HTTP request to a convertible security
          * model object for displaying in the user interface.
-         * @param {Object} data An object containing seed capital data to populate the model with.
-         * @returns {Object} An object representing the convertible security model.
+         * @param data An object containing seed capital data to populate the model with.
+         * @returns An object representing the convertible security model.
          */
-        private mapResponseToSeedCapitalModelProperties(data) {
+        private mapResponseToSeedCapitalModelProperties(data): ISeedCapital {
             let model = {
                 accrualDays: data.accrualDays,
                 additionalConversionCost: data.additionalConversionCost || null,
@@ -483,7 +503,9 @@
                 securityType: data.securityType,
                 seedCapitalStartingNumber: data.seedCapitalStartingNumber,
                 sequenceNumber: data.sequenceNumber || null,
-                valuationCap: data.valuationCap || null
+                valuationCap: data.valuationCap || null,
+                isProposed: !!data.isProposed,
+                securityTypeId: data.securityTypeId,
             };
 
             for (let index = 0; index < data.interestRates.length; index++) {
