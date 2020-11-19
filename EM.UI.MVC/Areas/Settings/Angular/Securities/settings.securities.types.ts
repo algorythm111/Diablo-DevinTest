@@ -1,10 +1,15 @@
 declare namespace settings.securities {
 
-    export interface ISecurity {
+    export interface ISecurityOrSeedCapital {
         id: number;
+        securityType: SecurityType;
+        isProposed: boolean;
         sequenceNumber: number;
-        displaySecurityName: string;
         securityName: string;
+    }
+
+    export interface ISecurity extends ISecurityOrSeedCapital {
+        displaySecurityName: string;
         tickerSymbol: string;
         dateCreated: Date;
         currentAuthorizedShared: number;
@@ -32,7 +37,6 @@ declare namespace settings.securities {
         blackoutPeriods: [];
         marketPrices: [];
         stockSplits: [];
-        securityType: SecurityType;
         stockExchange: any;
 
         liquidationRightsSchedules: ISecurtiySchedule[];
@@ -66,11 +70,9 @@ declare namespace settings.securities {
         dividendPaidUponLiquidation: boolean;
         dividendPaidUponConversion: boolean;
         dividendPaidUponRedemption: boolean;
-
-        isProposed: boolean;
     }
 
-    export interface ISeedCapital {
+    export interface ISeedCapital extends ISecurityOrSeedCapital {
         accrualDays: AccrualDaysType;
         additionalConversionCost?: number;
         boardApprovalDate: Date;
@@ -81,7 +83,6 @@ declare namespace settings.securities {
         debtMaturityDate?: Date;
         discountPercentage?: number;
         fractionalSharePayoutMethod: any; //FractionalPayoutMethodType;
-        id: number;
         interestCalculationFrequency: any; //InterestCalculationFrequencyType;
         interestCompounding: boolean;
         interestPaymentMethod: any; //InterestPaymentMethodType;
@@ -91,13 +92,9 @@ declare namespace settings.securities {
         maxAuthorizedPrincipal: number;
         postMoneyValuation?: number;
         preMoneyValuation?: number;
-        securityName: string;
-        securityType: SecurityType;
         securityTypeId: number;
         seedCapitalStartingNumber: number;
-        sequenceNumber: number;
         valuationCap?: number;
-        isProposed: boolean;
     }
 
     export interface ISecurtiyOptions {

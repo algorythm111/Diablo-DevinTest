@@ -104,6 +104,7 @@
             "seedCapitalGateway",
             "uiAlertsService",
             "variableInterestRate",
+            "roleEnum"
         ];
 
         constructor(
@@ -116,6 +117,7 @@
             private seedCapitalGateway: SeedCapitalGateway,
             private uiAlertsService: IUiAlertsService,
             private variableInterestRate,
+            private roleEnum: RoleEnum,
         ) {
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled;
@@ -124,12 +126,12 @@
             this.VariableInterestRate = this.variableInterestRate;
         }
 
-        public navigateToSecurityDetails(security: ISecurity): void {
-            var path = `/em/Settings/Securities/Detail/${security.id}`;
-            var hash = (security.securityType === SecurityType.Safe || security.securityType === SecurityType.ConvertibleDebt)
+        public navigateToSecurityDetails(securityOrSeedCapital: ISecurityOrSeedCapital): void {
+            var path = `/em/Settings/Securities/Detail/${securityOrSeedCapital.id}`;
+            var hash = (securityOrSeedCapital.securityType === SecurityType.Safe || securityOrSeedCapital.securityType === SecurityType.ConvertibleDebt)
                 ? '#/SeedCapital'
                 : '#/General';
-            var query = security.isProposed ? '?proposed=true' : '';
+            var query = securityOrSeedCapital.isProposed ? '?proposed=true' : '';
 
             this.$window.location.href = path + hash + query;
         }
@@ -162,9 +164,9 @@
             return this.securityGatewaySvc.createBlackoutPeriod(blackout, securityId);
         };
 
-        public createConvertibleSecurity(security) {
+        public createConvertibleSecurity(seedCapital: ISeedCapital) {
             this.uiAlertsService.clearAlerts();
-            return this.seedCapitalGateway.createConvertibleSecurity(security);
+            return this.seedCapitalGateway.createConvertibleSecurity(seedCapital);
         };
 
         public createSecurity(security) {
@@ -201,8 +203,35 @@
             return this.securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
         };
 
-        public getAllSecuritiesList(roleId: number) {
-            return this.securityGatewaySvc.getAllSecuritiesListPromise(roleId);
+        /**
+         * Returns a promise that, when resolved, contains a combined array of all security
+         * objects for the current company (common, preferred, convertible debt, SAFE, etc.)
+         */
+        public getAllSecuritiesList(roleId: number): IPromise<ISecurityOrSeedCapital[]> {
+            var promises = [
+                this.securityGatewaySvc.getSecurityListPromise(),
+            ] as IPromise<ISecurityOrSeedCapital[]>[];
+
+            // Get non-seed capital security types only if current role is ESPP Plan Admin or ESPP accounting admin
+            if (roleId !== this.roleEnum.ESPP_Plan_Admin && roleId !== this.roleEnum.ESPP_ACCOUNTING_ADMIN) {
+                promises.push(this.seedCapitalGateway.getSeedCapitalList());
+            }
+
+            if (this.capTableAnalyticsEnabled) {
+                promises.push(this.securityGatewaySvc.getProposedSecurityListPromise());
+                promises.push(this.seedCapitalGateway.getProposedSeedCapitalList());
+            }
+
+            var deferred = this.$q.defer() as angular.IDeferred<ISecurityOrSeedCapital[]>;
+
+            this.$q.all(promises)
+                .then(metaResult => {
+                    var result = metaResult.reduce((a: ISecurityOrSeedCapital[], v) => a.concat(v), []);
+                    result.sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+                    deferred.resolve(result);
+                });
+
+            return deferred.promise;
         };
 
         public getBlackoutPeriods(securityId: number) {
@@ -442,6 +471,8 @@
                 let model = this.mapResponseToSeedCapitalModelProperties(response);
                 this.securityDetail.securityType = model.securityType;
                 this.seedCapital = angular.copy(model, this.seedCapital);
+            }).catch(e => {
+                this.uiAlertsService.clearAndError(null, 'Error loading security details');
             });
         }
 

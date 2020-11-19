@@ -1,14 +1,18 @@
 ﻿namespace settings.securities {
 
-    const errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
-    const errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
-    const errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
-
     class SettingsSecuritiesHeaderController implements ng.IController {
+
+        private readonly titleNewSecurity = "New Security";
+        private readonly titleNewSeedCapital = "New Seed Capital";
+        private readonly titleNewProposedSecurity = "New Proposed Security";
+        private readonly titleNewProposedSeedCapital = "New Proposed Seed Capital";
+
+        private readonly errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
+        private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
+        private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
 
         public disabledBtnClass = "";
         public hasId = true;
-        public shouldExitAfterOperation = false;
 
         public actionList: uic.types.ICallbackAction[] = [
             {
@@ -66,12 +70,15 @@
 
         public get title(): string {
             if (!this.securitySvc.isCreatingNewSecurity) {
-                return this.securitySvc.securityDetail.securityName;
+                return this.securitySvc.securityDetail.securityName
+                    || this.securitySvc.seedCapital.securityName;
             }
 
-            return this.securitySvc.securityDetail.isProposed
-                ? "New Proposed Security"
-                : "New Security";
+            if (this.isSeedCapitalTypeSelected()) {
+                return this.isProposed ? this.titleNewProposedSeedCapital : this.titleNewSeedCapital;
+            }
+
+            return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
         }
 
         public get isProposed(): boolean {
@@ -140,13 +147,13 @@
             });
         }
 
-        private createSecurity() {
+        private createSecurity(shouldExitAfterOperation: boolean) {
             var combinedSecurity = this.securitySvc.securityDetail;
             this.securitySvc.isInitialized.initialized = false;
 
             this.securitySvc.createSecurity(combinedSecurity)
                 .then(response => {
-                    if (this.shouldExitAfterOperation) {
+                    if (shouldExitAfterOperation) {
                         this.exit();
                     }
                     this.securitySvc.isCreatingNewSecurity = false;
@@ -184,33 +191,32 @@
 
             if (isValid) {
                 this.securitySvc.validationContext.persistTabErrors = false;
-                this.shouldExitAfterOperation = shouldExit;
                 this.uiAlertsService.createSavingAlert();
 
                 if (this.securitySvc.isCreatingNewSecurity) {
-                    this.createSecurity();
+                    this.createSecurity(shouldExit);
                 } else {
-                    this.updateSecurity();
+                    this.updateSecurity(shouldExit);
                 }
             } else {
                 this.securitySvc.validationContext.persistTabErrors = true;
                 var message = !this.securitySvc.securityDetail.securityName
                     && !this.securitySvc.securityDetail.tickerSymbol
-                    ? errorTickerSymbolRequired
-                    : errorInvalidFields;
+                    ? this.errorTickerSymbolRequired
+                    : this.errorInvalidFields;
                 this.uiAlertsService.clearAndError("Security", message);
                 this.$scope.$broadcast("manualValidation", true);
             }
         };
 
-        private updateSecurity() {
+        private updateSecurity(shouldExitAfterOperation: boolean) {
             this.securitySvc.isInitialized.initialized = false;
             var combinedSecurity = this.securitySvc.securityDetail;
             console.log(combinedSecurity);
 
             var promise = this.securitySvc.updateSecurity(combinedSecurity);
             promise.then(() => {
-                if (this.shouldExitAfterOperation) {
+                if (shouldExitAfterOperation) {
                     this.exit();
                 }
                 this.uiAlertsService.clearAlerts();
@@ -226,26 +232,28 @@
             });
         };
 
-        private createConvertibleSecurity() {
-            var security = angular.extend(this.securitySvc.seedCapital,
-                { securityType: this.securitySvc.securityDetail.securityType });
+        private createConvertibleSecurity(shouldExitAfterOperation: boolean) {
+            var seedCapital = angular.extend(this.securitySvc.seedCapital,
+                { securityType: this.securitySvc.securityDetail.securityType }) as ISeedCapital;
             this.securitySvc.isInitialized.initialized = false;
 
-            this.securitySvc.createConvertibleSecurity(security)
+            this.securitySvc.createConvertibleSecurity(seedCapital)
                 .then(response => {
-                    if (this.shouldExitAfterOperation) {
+                    const eventItem = 'Convertible Security';
+
+                    if (!response.successful || !response.createdIds || !response.createdIds.length) {
+                        this.uiAlertsService.clearAndErrors(eventItem, response.errors);
+                        return;
+                    }
+
+                    this.uiAlertsService.clearAndSuccess(eventItem);
+
+                    if (shouldExitAfterOperation) {
                         this.exit();
+                    } else {
+                        seedCapital.id = response.createdIds[0];
+                        this.securitySvc.navigateToSecurityDetails(seedCapital);
                     }
-
-                    this.securitySvc.isCreatingNewSecurity = false;
-
-                    if (angular.isDefined(response.createdIds) && response.createdIds.length > 0) {
-                        this.securitySvc.seedCapital.id = response.createdIds[0];
-                        this.securitySvc.securityId = response.createdIds[0];
-                    }
-
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
                 }).catch(error => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
@@ -377,17 +385,16 @@
             if (isValid) {
                 this.uiAlertsService.createSavingAlert();
                 this.securitySvc.validationContext.persistTabErrors = false;
-                this.shouldExitAfterOperation = shouldExit;
-                this.createConvertibleSecurity();
+                this.createConvertibleSecurity(shouldExit);
             } else {
                 this.securitySvc.validationContext.persistTabErrors = true;
                 var eventItem = "Convertible Security";
                 if (gapsInInterestRatePeriods) {
                     this.securitySvc.validationContext.newVariableInterestRateForm = false;
-                    this.uiAlertsService.clearAndError(eventItem, errorGapsBetweenInterestRate);
+                    this.uiAlertsService.clearAndError(eventItem, this.errorGapsBetweenInterestRate);
                 } else {
                     this.securitySvc.validationContext.seedCapitalForm = false;
-                    this.uiAlertsService.clearAndError(eventItem, errorInvalidFields);
+                    this.uiAlertsService.clearAndError(eventItem, this.errorInvalidFields);
                 }
                 this.$scope.$broadcast("manualValidation", true);
             }

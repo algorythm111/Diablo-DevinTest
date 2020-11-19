@@ -19,41 +19,6 @@
 
         }
 
-        /**
-         * Returns a promise that, when resolved, contains a combined array of all security
-         * objects for the current company (common, preferred, convertible debt, SAFE, etc.)
-         */
-        public getAllSecuritiesListPromise(roleId: number): IPromise<ISecurity[]> {
-            // Get non-seed capital security types only if current role is ESPP Plan Admin or ESPP accounting admin
-            if ((typeof roleId === "number" && roleId === this.roleEnum.ESPP_Plan_Admin) || (typeof roleId === "number" && roleId === this.roleEnum.ESPP_ACCOUNTING_ADMIN)) {
-                return this.getSecurityListPromise();
-            }
-
-            var deferred: angular.IDeferred<ISecurity[]> = this.$q.defer();
-
-            var promises = [
-                this.getSecurityListPromise(),
-                this.getProposedSecurityListPromise(),
-                this.seedCapitalGateway.getSeedCapitalList(),
-                this.seedCapitalGateway.getProposedSeedCapitalList(),
-            ];
-
-            this.$q.all(promises)
-                .then(metaResult => {
-                    var result = [];
-
-                    metaResult.forEach(group => {
-                        group.forEach(security => {
-                            result.push(security);
-                        });
-                    });
-
-                    deferred.resolve(result);
-                });
-
-            return deferred.promise;
-        };
-
         public getSecurityOptions() {
             var getSecurityOptions = this.gatewaySvc.createResource('/EM/api/securities/securityoptions');
             var deferredValue: angular.IDeferred<ISecurtiyOptions> = this.$q.defer();
@@ -88,7 +53,7 @@
             var securityDetailsPromise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id', { id: securityId });
             return securityDetailsPromise.query().$promise;
         };
-        
+
         public getProposedSecurityDetailsPromise(securityId: number): IPromise<any> {
             var promise = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/proposed/:id', { id: securityId });
             return promise.query().$promise;

@@ -6,7 +6,7 @@
         public actionList = [] as uic.types.ICallbackAction[];
 
         /** data to be passed into the list page directive */
-        public datasourcePromise: IPromise<ISecurity[]>;
+        public datasourcePromise: IPromise<ISecurityOrSeedCapital[]>;
 
         public roleId: number;
 
@@ -228,7 +228,10 @@
                         visible: false,
                         enableColumnMenu: false,
                         cellFilter: "friendlyBoolFilter",
-                        filter: { type: "select" }
+                        filterCellFiltered: true,
+                        filter: {
+                            type: this.uiGridConstants.filter.SELECT,
+                        }
                     }
                 );
             }

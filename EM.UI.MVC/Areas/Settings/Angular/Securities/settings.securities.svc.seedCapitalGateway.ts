@@ -19,17 +19,17 @@
 
         }
 
-        public createConvertibleSecurity(security) {
+        public createConvertibleSecurity(seedCapital: ISeedCapital): IPromise<ISaveResult>{
             var resource = this.gatewaySvc.createResource(this.apiUrlBase + "detail");
-            return resource.set(security).$promise;
+            return resource.set(seedCapital).$promise;
         }
 
-        public getSeedCapitalDetails(id: number) {
+        public getSeedCapitalDetails(id: number): IPromise<any> {
             var resource = this.gatewaySvc.createResourceWithParams(this.apiUrlBase + "detail/:id", { id: id });
             return resource.query().$promise;
         }
 
-        public getProposedSeedCapitalDetails(id: number) {
+        public getProposedSeedCapitalDetails(id: number): IPromise<any> {
             var resource = this.gatewaySvc.createResourceWithParams(this.apiUrlBase + "detail/proposed/:id", { id: id });
             return resource.query().$promise;
         }
