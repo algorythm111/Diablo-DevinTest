@@ -9,10 +9,18 @@ namespace EM.Tests.RepositoryTests
     [Trait("TestCategory", "IntegrationTest")]
     public class AnalyticsRepositoryTests : BaseTest, IDisposable
     {
-        private readonly int companyId = 111751; // AAA Demo Company
-        private readonly int userId = 5376304; // ENGR
-        private readonly string LoginId = "ENGR"; // 5376304
+        private static readonly string companyName = "AAA Demo Company"; // id: 111751, different per environment?
+        private static readonly string loginId = "ENGR"; // id: 5376304, but may be different per environment?
         private readonly string carveOutName = Guid.NewGuid().ToString();
+
+        private readonly int companyId;
+        private readonly int userId;
+
+        public AnalyticsRepositoryTests()
+        {
+            companyId = (int)Database.BS__EMS_COMPANIES.First(x => x.COMPANYNAME == companyName).COMPANYID;
+            userId = (int)Database.BS__EMS_USERS.First(x => x.LOGINID == loginId).USERID;
+        }
 
         public new void Dispose()
         {
@@ -93,6 +101,92 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public void CreateAndUpdateManagementCarveOutTest()
+        {
+            var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
+            model.CarveOutName = Guid.NewGuid().ToString();
+            var saveRes = model.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId);
+            var id = saveRes.CreatedIds.Single();
+
+            var carveOut = AnalyticsRepository.GetManagementCarveOut(id);
+            Assert.NotNull(carveOut);
+
+            var newCarveOutName = Guid.NewGuid().ToString();
+            var newRateOrAmount = 90;
+            carveOut.CarveOutName = newCarveOutName;
+            carveOut.CarveOutBasis = CarveOutBasis.FixedRate;
+            carveOut.RateOrAmount = newRateOrAmount;
+            carveOut.PayoutBasis = PayoutBasis.EnterpriseValue;
+
+            var result = carveOut.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId, id);
+
+            var updatedCarveOut = AnalyticsRepository.GetManagementCarveOut(id);
+
+            Assert.True(result.Successful);
+            Assert.Equal(1, result.RecordsChanged);
+            Assert.Equal(newCarveOutName, updatedCarveOut.CarveOutName);
+            Assert.Equal(newRateOrAmount, updatedCarveOut.RateOrAmount);
+            Assert.Equal(CarveOutBasis.FixedRate, updatedCarveOut.CarveOutBasis);
+            Assert.Equal(PayoutBasis.EnterpriseValue, updatedCarveOut.PayoutBasis);
+        }
+
+        [Fact]
+        public void CreateAndUpdateManagementCarveOutWithDetailsTest()
+        {
+            var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.VariableAmount);
+            model.CarveOutName = Guid.NewGuid().ToString();
+            model.Details.Clear();
+            model.Details.Add(new ManagementCarveOutDetail()
+            {
+                EndValue = 100,
+                StartValue = 0,
+                Range = 1
+            });
+            model.Details.Add(new ManagementCarveOutDetail()
+            {
+                EndValue = 200,
+                StartValue = 101,
+                Range = 2
+            });
+
+            var saveRes = model.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId);
+            var id = saveRes.CreatedIds.Single();
+
+            var carveOut = AnalyticsRepository.GetManagementCarveOut(id);
+            Assert.NotNull(carveOut);
+            Assert.Equal(2, carveOut.Details.Count);
+
+            carveOut.Details.First().StartValue = 1000;
+            carveOut.Details.First().EndValue = 2000;
+            carveOut.Details.First().Range = 15;
+
+            carveOut.Details.RemoveAt(1);
+
+            carveOut.Details.Add(new ManagementCarveOutDetail()
+             {
+                 EndValue = 3000,
+                 StartValue = 2001,
+                 Range = 5
+             });
+
+            var result = carveOut.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId, id);
+
+            var updatedCarveOut = AnalyticsRepository.GetManagementCarveOut(id);
+
+            Assert.True(result.Successful);
+            Assert.Equal(4, result.RecordsChanged);
+            Assert.Equal(2, updatedCarveOut.Details.Count);
+            Assert.Equal(1000, updatedCarveOut.Details.ElementAt(0).StartValue);
+            Assert.Equal(2000, updatedCarveOut.Details.ElementAt(0).EndValue);
+            Assert.Equal(15, updatedCarveOut.Details.ElementAt(0).Range);
+
+            Assert.Equal(2001, updatedCarveOut.Details.ElementAt(1).StartValue);
+            Assert.Equal(3000, updatedCarveOut.Details.ElementAt(1).EndValue);
+            Assert.Equal(5, updatedCarveOut.Details.ElementAt(1).Range);
+        }
+
+
+        [Fact]
         public void CreatecarveOutWithDuplicateName()
         {
             var model1 = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
@@ -113,7 +207,7 @@ namespace EM.Tests.RepositoryTests
             {
                 CarveOutBasis = carveOutBasis,
                 CarveOutName = carveOutName,
-                CreatedBy = LoginId,
+                CreatedBy = loginId,
                 IssueDate = DateTime.Today,
                 PayoutBasis = payoutBasis,
             };
