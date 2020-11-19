@@ -142,7 +142,7 @@ namespace EM.BusinessLogic.NetSuite
 
         private static void AddEncryptAssertion(SAMLResponse samlResponse)
         {           
-            string _thumbprint = ConfigurationManager.AppSettings.Get("NetsuiteCertThumbprint");
+            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuiteCertThumbprint");
             var _publicCert = CertificateLoader.LoadCertificate(_thumbprint);
             if (_publicCert != null)
             {
