@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.ESPP;
-using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
@@ -8,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -16,7 +16,8 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         public ESPPPayrollElectionRepository(IOracleContext databaseContext) : base(databaseContext) { }
-
+        
+        [Transaction]
         public List<ESPPPayrollElectionShallow> GetESPPPayrollElections(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -64,6 +65,8 @@ namespace EM.Entities.Repositories
             return payrollElections;
         }
 
+
+        [Transaction]
         public List<ESPPPayrollElectionShallow> GetESPPPayrollElectionHistory(int companyId, int equityHolderId, bool includeDeleted)
         {
             var begin = DateTime.Now;

@@ -5,6 +5,7 @@ using EM.DTO.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -17,26 +18,31 @@ namespace EM.BusinessLogic.Features
             _features = features;
         }
 
+        [Transaction]
         public List<string> FilterAccessibleMenus(int companyId, List<string> accessibleMenus)
         {
             return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(companyId, d)).ToList();
         }
 
+        [Transaction]
         public IList<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IList<LookupCategoryDomain> categories)
         {
             return this.Filter(categories, (f, d) => f.FilterLookupTableCategories(companyId, d)).ToList();
         }
 
+        [Transaction]
         public List<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             return this.Filter(notificationConfigurations, (f, d) => f.FilterNotifications(companyId, d)).ToList();
         }
 
+        [Transaction]
         public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
         {
             return _features.SelectMany(f => f.GetUserProfileFeatures(companyId)).Distinct().ToList();
         }
 
+        [Trace]
         private IEnumerable<T> Filter<T>(IEnumerable<T> source, Func<IFeature, IEnumerable<T>, IEnumerable<T>> filter)
         {
             IEnumerable<T> filtered = source;

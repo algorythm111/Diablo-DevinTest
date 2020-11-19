@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -31,31 +32,35 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(x => IsDuplicateGrantNumber(repo, x)).WithMessage("Grant Number already in use. Please enter a different grant number").When(x=>x.Id != 0);
         }
 
-
+        [Trace]
         private bool HasMarketPrice(IAwardValidationRepository repo, BaseAward option)
         {
             repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return repo.HasMarketPrice(option.PlanId, option.GrantDate);
         }
 
+        [Trace]
         private bool IsPublicCompany(IAwardValidationRepository repo, BaseAward option)
         {
             repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return repo.IsPublicCompany(option.CompanyId);
         }
 
+        [Trace]
         private bool ValidateHireDate(IAwardValidationRepository repo, BaseAward option)
         {
             repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return repo.ValidateHireDate(option.GrantDate);
         }
 
+        [Trace]
         private bool ValidateTermDate(IAwardValidationRepository repo, BaseAward option)
         {
             repo.LoadEquityHolder(option.EquityHolder.Id, option.CompanyId, option.GrantDate);
             return repo.ValidateTermDate(option.GrantDate);
         }
 
+        [Trace]
         private bool IsDuplicateGrantNumber(IAwardValidationRepository repo, BaseAward baseAward)
         {
             return repo.IsDuplicateGrantNumber(baseAward);

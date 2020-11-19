@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Users.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -49,6 +50,7 @@ namespace EM.BusinessLogic.Users
 
         #region overrides
 
+        [Transaction]
         public override string ToString()
         {
 #if DEBUG
@@ -58,12 +60,14 @@ namespace EM.BusinessLogic.Users
 #endif
         }
 
+        [Trace]
         protected bool Equals(FederationMap other)
         {
             return FederationId == other.FederationId && CompanyId == other.CompanyId && FieldName == other.FieldName &&
                    FieldValue == other.FieldValue;
         }
 
+        [Transaction]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -72,6 +76,7 @@ namespace EM.BusinessLogic.Users
             return Equals((FederationMap)obj);
         }
 
+        [Transaction]
         public override int GetHashCode()
         {
             unchecked

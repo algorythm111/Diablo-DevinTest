@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
                 .WithMessage("Participant ID must be associated to the company ID.");
         }
 
+        [Trace]
         private bool ValidateEquityHolderCompany(IEquityHolderValidationRepository repo, int companyId, int equityHolderId)
         {
             return repo.Exists(equityHolderId, companyId);

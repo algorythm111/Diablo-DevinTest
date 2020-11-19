@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(x => ReleaseDateValidation(x.ReleaseDate, x.VestingStartDate)).When(x=>x.AwardType.IsUnitType()).WithMessage("Release Date cannot be earlier than Vesting Start Date");
         }
 
+        [Trace]
         private bool ReleaseDateValidation(DateTime? releaseDate, DateTime vestingStart)
         {
             if (releaseDate.HasValue)

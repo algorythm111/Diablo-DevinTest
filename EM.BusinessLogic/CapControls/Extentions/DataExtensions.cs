@@ -1,7 +1,6 @@
-﻿
-using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace System.Data.SqlClient
 {
@@ -15,6 +14,7 @@ namespace System.Data.SqlClient
         /// Handy for using statement.
         /// e.g. using (var connection = new SqlConnection(connectionString).Opened())
         /// </summary>
+        [Transaction]
         public static SqlConnection Opened(this IDbConnection connection)
         {
             if (connection.State == ConnectionState.Closed)
@@ -24,6 +24,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Executes the command returning a DataSet.
         /// </summary>
+        [Transaction]
         public static DataSet ToDataSet(this SqlCommand command)
         {
             var dataset = new DataSet();
@@ -34,6 +35,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Executes the command returning a DataTable.
         /// </summary>
+        [Transaction]
         public static DataTable ToDataTable(this SqlCommand command)
         {
             var table = new DataTable();
@@ -44,6 +46,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Executes the command (using SqlDataReader) returning the first List of IDataRecord objects.
         /// </summary>
+        [Transaction]
         public static List<IDataRecord> GetRecords(this SqlCommand command)
         {
             return command.GetRecordSets().First();
@@ -51,6 +54,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Executes the command (using SqlDataReader) returning a List Lists of IDataRecord objects.
         /// </summary>
+        [Transaction]
         public static List<List<IDataRecord>> GetRecordSets(this SqlCommand command)
         {
             var sets = new List<List<IDataRecord>>();
@@ -69,6 +73,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Returns the value of the specified column or null.
         /// </summary>
+        [Transaction]
         public static object GetColumn(this IDataRecord row, string columnName)
         {
             return row.GetColumn<object>(columnName);
@@ -77,6 +82,7 @@ namespace System.Data.SqlClient
         /// Returns the value of the specified column cast as type T.
         /// default(T) is returned if value is null.
         /// </summary>
+        [Transaction]
         public static T GetColumn<T>(this IDataRecord row, string columnName)
         {
             var value = row[columnName];
@@ -85,6 +91,7 @@ namespace System.Data.SqlClient
         /// <summary>
         /// Returns the value of the specified column or null.
         /// </summary>
+        [Transaction]
         public static object GetColumn(this DataRow row, string columnName)
         {
             return row.GetColumn<object>(columnName);
@@ -93,11 +100,14 @@ namespace System.Data.SqlClient
         /// Returns the value of the specified column cast as type T.
         /// default(T) is returned if value is null.
         /// </summary>
+        [Transaction]
         public static T GetColumn<T>(this DataRow row, string columnName)
         {
             var value = row[columnName];
             return value == DBNull.Value ? default(T) : (T)value;
         }
+        
+        [Transaction]
         public static IEnumerable<DataRow> GetRows(this DataTable table)
         {
             return table.Rows.Cast<DataRow>();

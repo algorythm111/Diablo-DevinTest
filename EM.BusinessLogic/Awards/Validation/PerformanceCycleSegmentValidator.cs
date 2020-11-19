@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.PerformanceMetricSegments).SetCollectionValidator(new PerformanceMetricSegmentValidator());
         }
 
+        [Trace]
         private bool Totals100(PerformanceCycleSegment segment)
         {
             if (segment.PerformanceMetricSegments.Sum(x => x.PercentOfCycleSegmentShares) == 100) return true;

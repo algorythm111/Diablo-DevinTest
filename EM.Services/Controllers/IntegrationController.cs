@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Configuration;
-using System.Linq;
 using System.Net.Http;
-using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
@@ -15,6 +12,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -44,6 +42,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<IssuerIntegrationTransferStatusDTO>>))]
         [Route("issuertransfers")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEvents(int pageSize, int pageNum, [FromUri]string filters = "", [FromUri]string sort = "")
         {
 
@@ -72,6 +71,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("importoptions")]
         [ResponseType(typeof(IssuerIntegrationImportFilterOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetIssuerImportFilterOptions()
         {
             var options = _integrationRepository.GetIssuerIntegrationImportFilterOptions(SessionVars.CompanyID);
@@ -90,6 +90,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<IssuerIntegrationTransferStatusErrorDTO>>))]
         [SkipURLCheck]
         [Route("issuertransfers/{runid}/errors")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetErrorEvents(string runid)
         {
             var items = _integrationRepository.GetIssuerIntegrationTransferStatusErrors(SessionVars.CompanyID, runid);

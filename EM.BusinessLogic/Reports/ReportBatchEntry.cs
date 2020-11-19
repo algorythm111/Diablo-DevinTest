@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.Reports
+﻿using NewRelic.Api.Agent;
+
+namespace EM.BusinessLogic.Reports
 {
     /// <summary>
     /// DEPRECATED IN FAVOR OF BATCHREPORTENTRY
@@ -9,6 +11,7 @@
         //public int ReportBatchEntryID { get; set; }
         ///public Report Report { get; set; }
 
+        [Transaction]
         public void CreateBatchEntry()
         {
             //var sql = "pkg_ems_batch_reporting.create_batch_entry";

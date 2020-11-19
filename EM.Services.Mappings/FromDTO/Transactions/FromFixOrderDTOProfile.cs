@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Transactions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<FixOrderDTO, FixOrder>()

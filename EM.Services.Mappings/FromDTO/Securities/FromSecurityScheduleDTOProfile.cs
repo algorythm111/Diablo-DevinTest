@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SecurityScheduleDTO, SecuritySchedule>()

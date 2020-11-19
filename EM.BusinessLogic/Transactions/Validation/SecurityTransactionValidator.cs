@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
@@ -15,6 +16,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x).Must(x => IsUniqueCertNumber(valRepo,x)).When(x => x.Id == 0).WithMessage("Certificate numbers must be unique");
         }
 
+        [Trace]
         private bool IsUniqueCertNumber(ITransactionValidationRepository valRepo,SecurityTransaction trans)
         {
             return !valRepo.IsCertNumberUsed(trans.CompanyId, trans.CertificateNumber, trans.Security.CertificatePrefix);

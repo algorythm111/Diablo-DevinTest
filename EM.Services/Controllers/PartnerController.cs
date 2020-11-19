@@ -1,11 +1,11 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.PartnerIntegration;
-using EM.Services.Helpers;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -34,6 +34,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(PartnerDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPartner()
         {
             var partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);

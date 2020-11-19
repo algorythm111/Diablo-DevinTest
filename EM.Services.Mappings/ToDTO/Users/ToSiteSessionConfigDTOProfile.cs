@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Users;
 using EM.DTO.Users;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Users
 {
@@ -12,10 +13,10 @@ namespace EM.Services.Mappings.ToDTO.Users
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SiteSessionConfig, SiteSessionConfigDTO>();
-
         }
     }
 }

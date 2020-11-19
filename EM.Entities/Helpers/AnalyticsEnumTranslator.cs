@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Analytics.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -11,6 +12,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="carveOutBasisCode"></param>
         /// <returns></returns>
+        [Transaction]
         public CarveOutBasis TranslateCarveOutBasis(string carveOutBasisCode)
         {
             switch (carveOutBasisCode.ToUpper())
@@ -29,6 +31,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="carveOutBasis"></param>
         /// <returns></returns>
+        [Transaction]
         public string TranslateCarveOutBasis(CarveOutBasis carveOutBasis)
         {
             switch (carveOutBasis)
@@ -47,6 +50,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="payoutBasisCode"></param>
         /// <returns></returns>
+        [Transaction]
         public PayoutBasis TranslatePayoutBasis(string payoutBasisCode)
         {
             switch (payoutBasisCode.ToUpper())
@@ -63,6 +67,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="payoutBasis"></param>
         /// <returns></returns>
+        [Transaction]
         public string TranslatePayoutBasis(PayoutBasis payoutBasis)
         {
             switch (payoutBasis)
@@ -78,6 +83,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="scenarioType"></param>
         /// <returns></returns>
+        [Transaction]
         public string TranslateOutcomeScenarioType(OutcomeScenarioType scenarioType)
         {
             switch(scenarioType)
@@ -95,6 +101,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="scenarioTypeCode"></param>
         /// <returns></returns>
+        [Transaction]
         public OutcomeScenarioType TranslateOutcomeScenarioType(string scenarioTypeCode)
         {
             switch (scenarioTypeCode)

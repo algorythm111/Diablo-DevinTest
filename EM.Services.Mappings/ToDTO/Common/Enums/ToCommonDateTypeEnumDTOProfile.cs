@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Common.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Common.Enums
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Common.Enums
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CommonDateType, string>().ConvertUsing(src => src.GetDescription().ToLower());

@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Dividends;
 using EM.DTO.Dividend;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Dividend
 {
@@ -16,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Dividend
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<DEUVestingScheduleDetailsDTO, DEUVestingScheduleDetails>();

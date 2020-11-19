@@ -3,6 +3,7 @@ using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Common
 {
@@ -47,7 +48,8 @@ namespace EM.BusinessLogic.Common
         public string Fax { get; set; }
         public AddressType AddressType { get; set; }
         public DateTime AsOfDate { get; set; }
-     
+
+        [Trace]
         protected bool Equals(Address other)
         {
             return string.Equals(AddressLine1, other.AddressLine1) && 
@@ -65,6 +67,7 @@ namespace EM.BusinessLogic.Common
                 AddressType == other.AddressType;
         }
 
+        [Transaction]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -73,6 +76,7 @@ namespace EM.BusinessLogic.Common
             return Equals((Address) obj);
         }
 
+        [Transaction]
         public override int GetHashCode()
         {
             unchecked
@@ -93,16 +97,19 @@ namespace EM.BusinessLogic.Common
             }
         }
 
+        [Transaction]
         public static bool operator ==(Address left, Address right)
         {
             return Equals(left, right);
         }
 
+        [Transaction]
         public static bool operator !=(Address left, Address right)
         {
             return !Equals(left, right);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new AddressValidator();

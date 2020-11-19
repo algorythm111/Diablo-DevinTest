@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
@@ -20,6 +19,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -58,6 +58,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<List<MenuItemDTO>>))]
         [Route("")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetMenuStructure()
         {
             List<MenuItem> headers = _siteRepository.GetMenuItems(SessionVars.SUID, SessionVars.CompanyID);
@@ -82,6 +83,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [ResponseType(typeof(List<string>))]
         [Route("whitelist")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetWhiteList()
         {
             var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID));
@@ -99,6 +101,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("netsuite")]
+        [Transaction(Web = true)]
         public string GetNetSuiteLink(string landingUrl = "")
         {
             //const string PartnerID = "3434883";
@@ -136,6 +139,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("help")]
+        [Transaction(Web = true)]
         public string GetHelpLink()
         {
             const string baseurl = @"http://help.easiadmin.com/document.php?v=";
@@ -183,6 +187,7 @@ namespace EM.Services.Controllers
         [Route("nav")]
         [ResponseType(typeof(MetaData<List<MenuSearchResultDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSearchNavLinks(string searchPrefix, int limit)
         {
             // this will only work correctly on the home page area for now. the old site has specific stuff for specific areas to clean up results.
@@ -191,6 +196,7 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [Trace]
         private string RoleHelpTranslator(RoleEnum role)
         {
             if (role == RoleEnum.Section_16_Admin) return "t";

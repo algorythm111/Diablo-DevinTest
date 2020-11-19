@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports.Validation;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Reports
         public string ReportDateSelection { get; set; }
         public List<ReportFilterItem> ReportDates { get; set; }
 
+        [Transaction]
         public ISaveResult Submit(IReportRepository reportRepository, int roleId, int userId, int companyId)
         {
             var validator = new SubmitBatchValidator();

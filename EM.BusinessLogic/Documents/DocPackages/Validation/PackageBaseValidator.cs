@@ -8,11 +8,10 @@ using EM.BusinessLogic.Documents.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System;
-using System.CodeDom;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.ServiceModel.Configuration;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
@@ -51,6 +50,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .WithMessage("Link type can't be changes after package has been released.");
         }
 
+        [Trace]
         private bool ValidatePackageType(int companyId, decimal? packageId, PackageType type, IDocumentManagementRepository repo)
         {
             // Create Validation should be skipped
@@ -72,6 +72,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             return _packageDetails.PackageType == type;
         }
 
+        [Trace]
         private bool ValidateLink(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
             // Create Validation should be skipped
@@ -144,6 +145,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             return true;
         }
 
+        [Trace]
         private Expression<Func<DistributionPackageQuery, PackageDtoQuery>> GetDistributionQuery()
         {
             return d => new PackageDtoQuery()
@@ -166,6 +168,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
         }
 
+        [Trace]
         private Expression<Func<CertificateRepresentationPackageQuery, PackageDtoQuery>> GetCertificateRepresentationQuery()
         {
             return d => new PackageDtoQuery()
@@ -188,6 +191,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
         }
 
+        [Trace]
         private Expression<Func<DocumentPackageQuery, PackageDtoQuery>> GetDocumentPackagesQuery(PackageType packageType)
         {
             return d => new PackageDtoQuery()
@@ -210,6 +214,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
             };
         }
 
+        [Trace]
         private Expression<Func<StandAlonePackageQuery, PackageDtoQuery>> GetStandAlonePackageQuery()
         {
             return p => new PackageDtoQuery()

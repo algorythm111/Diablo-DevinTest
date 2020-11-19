@@ -552,6 +552,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private DOCUMENT_PACKAGE ProcessAsDistributionWithPublicFlag(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             return new DocumentPackageDistribution()
@@ -1013,6 +1014,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private void SubmitEvents(MIG_MIGRATION_SCHEDULE migration, List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
         {
             _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
@@ -1061,6 +1063,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private string GetPackageNameFromDocument(Document document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             string docName = document.DocumentName;

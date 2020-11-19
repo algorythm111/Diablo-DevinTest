@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Home.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Home
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Home
         /// </summary>
         /// <param name="widget"></param>
         /// <returns></returns>
+        [Transaction]
         public static WidgetEnum MapWidgetEnum(string widget)
         {
             return widget.GetValueFromDescription<WidgetEnum>();

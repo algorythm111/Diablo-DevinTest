@@ -1,15 +1,12 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.LongShares;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.LongShares
 {
     public class ToLotTransactionsPptDto : Profile
     {
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<LotTransactionDetails, LotTransactionDetailsPptDto>();

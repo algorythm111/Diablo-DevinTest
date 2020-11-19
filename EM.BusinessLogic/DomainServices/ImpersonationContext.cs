@@ -2,6 +2,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -25,6 +26,8 @@ namespace EM.BusinessLogic.DomainServices
         public const int LOGON32_PROVIDER_WINNT50 = 3;
 
         private WindowsImpersonationContext impersonationContext;
+        
+        [Transaction]
         public bool ImpersonateValidUser(string userName, string domain, string password)
         {
             IntPtr token = IntPtr.Zero;
@@ -58,12 +61,14 @@ namespace EM.BusinessLogic.DomainServices
             return false;
         }
 
+        [Transaction]
         public void UndoImpersonation()
         {
             impersonationContext.Undo();
         }
 
         // This is impersonated with credentials supplied
+        [Transaction]
         public bool FileCopy(string domain, string user, string pass, string sourceFile, string destinationPath, string destinationFile)
         {
             if (ImpersonateValidUser(user, domain, pass))
@@ -88,6 +93,7 @@ namespace EM.BusinessLogic.DomainServices
         }
 
 
+        [Transaction]
         public byte[] ReadAllBytes(string fileName, string ftpDomain, string ftpUser, string ftpPassword)
         {
             var result = new byte[0];

@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Data;
 using System.Globalization;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.Auditing
 {
@@ -13,6 +12,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 		/// Adds an audit log entry to the system and also any associated Data or
 		/// Details that need to be attached to the record.
 		/// </summary>
+		[Transaction]
 		public static void AddAuditLog(int clientId, Guid userId, AuditLog log)
 		{
 			try
@@ -50,6 +50,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 		/// <summary>
 		/// Returns the audit log for a specific audit log Id.
 		/// </summary>
+		[Transaction]
 		public static AuditLog GetAuditLog(int auditLogId, bool includeData = false, bool includeDetails = false, int? capTableVersionId = null)
 		{
 			if (auditLogId <= 0)
@@ -65,6 +66,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 		/// <summary>
 		/// Returns a list of audit log entries for a given client and optionally a specific audit type and/or parent object
 		/// </summary>
+		[Transaction]
 		public static List<AuditLog> GetAuditLogs(int clientId, string auditTypeMnemonic, int? parentObjectId, string parentObjectTypeMnemonic, DateTime? auditStartDate, DateTime? auditEndDate,
 			bool includeData = false, bool includeDetails = false, int? capTableVersionId = null)
 		{
@@ -76,6 +78,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 
 		#region PrivateMembers
 
+		[Trace]
 		private static List<AuditLog> GetAuditLogData(int? clientId, int? auditId, int? parentObjectId, string auditTypeMnemonic, string parentObjectTypeMnemonic, DateTime? auditStartDate, DateTime? auditEndDate, bool includeData, bool includeDetails, int? capTableVersionId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();

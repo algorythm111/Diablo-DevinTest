@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Transactions.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.LongShares
 {
@@ -28,6 +29,7 @@ namespace EM.BusinessLogic.LongShares
             get => OrderStatus == OrderStatus.Cancelled ? 0 : RequestedShares - SharesFilled;
         }
 
+        [Transaction]
         public string GetOrderStatusForDisplay()
         {
             return this.OrderStatus == OrderStatus.Cancelled && this.SharesFilled > 0 ?
@@ -35,11 +37,13 @@ namespace EM.BusinessLogic.LongShares
                 this.OrderStatus.ToString("G").ToUpper();
         }
 
+        [Transaction]
         public string GetOrderTypeForDisplay()
         {
             return OrderType.ToString("G").ToUpper();
         }
 
+        [Transaction]
         public override string ToString()
         {
             return OrderId.ToString();

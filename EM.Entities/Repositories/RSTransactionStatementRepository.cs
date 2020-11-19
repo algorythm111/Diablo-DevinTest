@@ -2,11 +2,13 @@ using System;
 using System.Data;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
     class RSTransactionStatementRepository : IVBRepository
     {
+        [Transaction]
         public void RunProcedure(IOracleContext context, string procedureName, DataTable fillTable,
             decimal? companyId = null, decimal? equityHolderId = null, decimal? grantId = null, char? awardTable = null,
             DateTime? fromDate = null,
@@ -99,6 +101,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             var companyId = result.Report.CompanyId ?? 0;

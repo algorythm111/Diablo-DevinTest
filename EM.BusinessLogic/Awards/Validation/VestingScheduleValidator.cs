@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using FluentValidation.Validators;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -24,6 +24,7 @@ namespace EM.BusinessLogic.Awards.Validation
 
         }
 
+        [Trace]
         private bool ValidateNewVestingSchedule(IAwardValidationRepository awardValidationRepository, int awardId, DateTime asOf, int errorCode)
         {
             var result = awardValidationRepository.ValidateNewVestingSchedule(awardId, asOf);

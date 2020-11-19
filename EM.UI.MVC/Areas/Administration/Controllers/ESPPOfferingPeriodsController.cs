@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+﻿using NewRelic.Api.Agent;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
@@ -11,12 +8,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class ESPPOfferingPeriodsController : Controller
     {
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             return View();
         }
 
         [Route("Detail/{id:int}")]
+        [Transaction(Web = true)]
         public ActionResult OfferingPeriodsDetail()
         {
             return View();

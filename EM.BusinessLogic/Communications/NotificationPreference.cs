@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Communications
 {
@@ -22,6 +23,7 @@ namespace EM.BusinessLogic.Communications
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult Save(ICommunicationRepository communicationRepository, int companyId, int userId)
         {
             var result = Validate();
@@ -35,6 +37,7 @@ namespace EM.BusinessLogic.Communications
             return errResult.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new NotificationPreferenceValidator();

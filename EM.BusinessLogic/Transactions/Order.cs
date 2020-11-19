@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Interfaces;
@@ -8,6 +7,7 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -78,6 +78,8 @@ namespace EM.BusinessLogic.Transactions
         {
             FixOrderDetails = new List<FixOrder>();
         }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new OrderValidator();

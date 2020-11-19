@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.LongShares
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.LongShares
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<RSSalesConfirmationRequestsDTO, RSSalesConfirmationRequests>();

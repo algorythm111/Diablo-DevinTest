@@ -2,6 +2,7 @@
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Exceptions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Serilog;
 using System;
@@ -26,6 +27,7 @@ namespace EM.UI.MVC.Security
             _logger = logger.ForContext<TokenGenerator>();
         }
 
+        [Transaction]
         public IList<HttpCookie> RequestNewAccessToken(string userName, string password, string community = "")
         {
             var cookieContainer = new CookieContainer();
@@ -88,6 +90,7 @@ namespace EM.UI.MVC.Security
             return returnedCookies;
         }
 
+        [Transaction]
         public IList<HttpCookie> RequestNewAccessToken(string refreshToken)
         {
             var cookieContainer = new CookieContainer();
@@ -133,6 +136,7 @@ namespace EM.UI.MVC.Security
             return cookies;
         }
 
+        [Trace]
         private IList<HttpCookie> GenerateCookies(string accessToken, string refreshToken, string expires, Cookie suidCookie)
         {
             //string domain = suidCookie.Domain;

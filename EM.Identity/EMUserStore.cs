@@ -8,6 +8,7 @@ using EM.Entities;
 using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using Microsoft.AspNet.Identity;
+using NewRelic.Api.Agent;
 
 namespace EM.Identity
 {
@@ -24,28 +25,33 @@ namespace EM.Identity
             _context = context;
         }
 
+        [Transaction]
         public void Dispose()
         {
             if (_context != null)
             _context.Dispose();
         }
 
+        [Transaction]
         public Task CreateAsync(EMUser user)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task UpdateAsync(EMUser user)
         {
             // TODO - review this and find all entry points
             return Task.FromResult(IdentityResult.Failed(new[] {"Lockout"}));
         }
 
+        [Transaction]
         public Task DeleteAsync(EMUser user)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<EMUser> FindByIdAsync(string userId)
         {
             // staging comparsion as you CAN'T use extension methods like this in a store query
@@ -59,6 +65,7 @@ namespace EM.Identity
             return Task.FromResult(user);
         }
 
+        [Transaction]
         public Task<EMUser> FindByNameAsync(string userName)
         {
             string searchName = userName.ToUpper().Replace("'", "''");
@@ -85,11 +92,13 @@ namespace EM.Identity
         }
 
 
+        [Transaction]
         public Task SetPasswordHashAsync(EMUser user, string passwordHash)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<string> GetPasswordHashAsync(EMUser user)
         {
             var password = _context.Database.SqlQuery<string>("SELECT DECRYPT(PASSWORD) FROM BS__EMS_USER WHERE USERID = :USERID", user.Id).FirstOrDefault();
@@ -98,57 +107,67 @@ namespace EM.Identity
             return Task.FromResult(encryptedPassword);
         }
 
+        [Transaction]
         public Task<bool> HasPasswordAsync(EMUser user)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task AddLoginAsync(EMUser user, UserLoginInfo login)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task RemoveLoginAsync(EMUser user, UserLoginInfo login)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<IList<UserLoginInfo>> GetLoginsAsync(EMUser user)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<EMUser> FindAsync(UserLoginInfo login)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task SetSecurityStampAsync(EMUser user, string stamp)
         {
             return null;
         }
 
+        [Transaction]
         public Task<string> GetSecurityStampAsync(EMUser user)
         {
             return Task.FromResult(user.SecurityStamp);
         }
 
+        [Transaction]
         public Task<IList<Claim>> GetClaimsAsync(EMUser user)
         {
             throw new NotImplementedException();
-
         }
 
+        [Transaction]
         public Task AddClaimAsync(EMUser user, Claim claim)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task RemoveClaimAsync(EMUser user, Claim claim)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<DateTimeOffset> GetLockoutEndDateAsync(EMUser user)
         {
             // Our Oracle table doesn't support lockouts, just disabling.
@@ -160,6 +179,7 @@ namespace EM.Identity
             return Task.FromResult(DateTimeOffset.MinValue);
         }
 
+        [Transaction]
         public Task SetLockoutEndDateAsync(EMUser user, DateTimeOffset lockoutEnd)
         {
             // Our Oracle table doesn't support lockouts, just disabling. Since we're setting this, disable the account
@@ -169,6 +189,7 @@ namespace EM.Identity
             return Task.FromResult(IdentityResult.Success);
         }
 
+        [Transaction]
         public Task<int> IncrementAccessFailedCountAsync(EMUser user)
         {
             var entity = GetUserEntity(user);
@@ -184,6 +205,7 @@ namespace EM.Identity
             return Task.FromResult(entity.UNSUCCESSFULLOGINATTEMPTS.ToInt());
         }
 
+        [Transaction]
         public Task ResetAccessFailedCountAsync(EMUser user)
         {
             var entity = GetUserEntity(user);
@@ -192,6 +214,7 @@ namespace EM.Identity
             return Task.FromResult(IdentityResult.Success);
         }
 
+        [Transaction]
         public Task<int> GetAccessFailedCountAsync(EMUser user)
         {
             var entity = GetUserEntity(user);
@@ -200,20 +223,22 @@ namespace EM.Identity
                 return Task.FromResult(entity.UNSUCCESSFULLOGINATTEMPTS.ToInt());    
             }
             return Task.FromResult(0);
-
         }
 
+        [Transaction]
         public Task<bool> GetLockoutEnabledAsync(EMUser user)
         {
             // always allow account lockouts.
             return Task.FromResult(true);
         }
 
+        [Transaction]
         public Task SetLockoutEnabledAsync(EMUser user, bool enabled)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         private BS__EMS_USER GetUserEntity(EMUser user)
         {
             decimal id = user.Id.ToDecimal();
@@ -222,26 +247,31 @@ namespace EM.Identity
             return entity;
         }
 
+        [Transaction]
         public Task SetEmailAsync(EMUser user, string email)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<string> GetEmailAsync(EMUser user)
         {
             return Task.FromResult(user.EmailAddress);
         }
 
+        [Transaction]
         public Task<bool> GetEmailConfirmedAsync(EMUser user)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task SetEmailConfirmedAsync(EMUser user, bool confirmed)
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public Task<EMUser> FindByEmailAsync(string email)
         {
             throw new NotImplementedException();

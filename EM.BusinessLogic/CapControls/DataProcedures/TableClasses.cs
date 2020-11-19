@@ -1,10 +1,10 @@
-﻿using EM.BusinessLogic.CapControls.Common;
-using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
+﻿using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.ClientData
 {
@@ -15,6 +15,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public DateTime? EndDate { get; set; }
 		public SeriesIssueStatus SeriesIssueStatusID { get; set; }
 		public decimal UnitsExercised { get; set; }
+
+		[Transaction]
 		public SeriesIssueInclusionDatesTable Clone()
 		{
 			return new SeriesIssueInclusionDatesTable()
@@ -26,6 +28,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				UnitsExercised = this.UnitsExercised
 			};
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 			string d9 = Utility.DecimalFormat(9);
@@ -38,6 +42,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public int SecuritySeriesID { get; set; }   // 0
 		public bool IsMandatoryCall { get; set; }   // 1
 		public decimal CallPrice { get; set; }  // 2
+
+		[Transaction]
 		public static CallProvisionTable FromDataRow(DataRow row)
 		{
 			return new CallProvisionTable()
@@ -47,6 +53,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				CallPrice = DataAccess.IfDbNull<decimal>(row["callPrice"])
 			};
 		}
+
+		[Transaction]
 		public CallProvisionTable Clone()
 		{
 			return new CallProvisionTable()
@@ -56,10 +64,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				CallPrice = this.CallPrice
 			};
 		}
+
+		[Transaction]
 		public static List<CallProvisionTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CallProvisionTable.FromDataRow(r)).ToList();
 		}
+
+		[Transaction]
 		public static DataTable ToTable(List<CallProvisionTable> list)
 		{
 			var table = new DataTable();
@@ -69,6 +81,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.IsMandatoryCall, l.CallPrice));
 			return table;
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -92,6 +106,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public int AllocationID { get; set; }   // 1
 		public int AffiliateID { get; set; }    // 2
 		public decimal Allocation { get; set; } // 3
+
+		[Transaction]
 		public static CarveOutAllocationTable FromDataRow(DataRow row)
 		{
 			return new CarveOutAllocationTable()
@@ -102,6 +118,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				Allocation = DataAccess.IfDbNull<decimal>(row["allocation"])
 			};
 		}
+
+		[Transaction]
 		public CarveOutAllocationTable Clone()
 		{
 			return new CarveOutAllocationTable()
@@ -112,10 +130,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				Allocation = this.Allocation
 			};
 		}
+
+		[Transaction]
 		public static List<CarveOutAllocationTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CarveOutAllocationTable.FromDataRow(r)).ToList();
 		}
+
+		[Transaction]
 		public static DataTable ToTable(List<CarveOutAllocationTable> list)
 		{
 			var table = new DataTable();
@@ -126,6 +148,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.AllocationID, l.AffiliateID, l.Allocation));
 			return table;
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 
@@ -151,6 +175,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal StartV { get; set; } // 2
 		public decimal COValue { get; set; }    // 3
 		public decimal? EndV { get; set; }  // 4
+
+		[Transaction]
 		public static CarveoutRangesTable FromDataRow(DataRow row)
 		{
 			return new CarveoutRangesTable()
@@ -162,6 +188,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				EndV = DataAccess.IfDbNull<decimal?>(row["EndV"])
 			};
 		}
+
+		[Transaction]
 		public CarveoutRangesTable Clone()
 		{
 			return new CarveoutRangesTable()
@@ -173,10 +201,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				EndV = this.EndV
 			};
 		}
+
+		[Transaction]
 		public static List<CarveoutRangesTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CarveoutRangesTable.FromDataRow(r)).ToList();
 		}
+
+		[Transaction]
 		public static DataTable ToTable(List<CarveoutRangesTable> list)
 		{
 			var table = new DataTable();
@@ -188,6 +220,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID/*, l.Ordinal*/, l.StartV, l.COValue, l.EndV));
 			return table;
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -213,6 +247,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal? CostBasis { get; set; }
 		public bool IsRestricted { get; set; }
 		public DateTime? OriginalIssueDate { get; set; }
+
+		[Transaction]
 		public CertificateIssueTable Clone()
 		{
 			return new CertificateIssueTable()
@@ -225,6 +261,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				OriginalIssueDate = this.OriginalIssueDate
 			};
 		}
+
+		[Transaction]
 		public static CertificateIssueTable FromDataRow(DataRow row)
 		{
 			return new CertificateIssueTable()
@@ -237,10 +275,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				OriginalIssueDate = DataAccess.IfDbNull<DateTime?>(row["originalIssueDate"])
 			};
 		}
+
+		[Transaction]
 		public static List<CertificateIssueTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => CertificateIssueTable.FromDataRow(r)).ToList();
 		}
+
+		[Transaction]
 		public static DataTable ToTable(List<CertificateIssueTable> list)
 		{
 			var table = new DataTable();
@@ -253,6 +295,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			list.ForEach(l => table.Rows.Add(l.IssueID, l.TaxID, l.LegalName, l.CostBasis, l.IsRestricted, l.OriginalIssueDate));
 			return table;
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);
@@ -283,6 +327,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		//public DateTime? CapTableLastUpdate { get; set; }
 		//public DateTime? InactiveDate { get; set; }
 		//public DateTime? RebillOverrideDate { get; set; }
+
+		[Transaction]
 		public static ClientTable FromDataRow(DataRow row)
 		{
 			return new ClientTable()
@@ -310,10 +356,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				//RebillOverrideDate = DataAccess.IfDbNull<DateTime?>(row["rebillOverrideDate"])
 			};
 		}
+
+		[Transaction]
 		public static List<ClientTable> FromDataTable(DataTable table)
 		{
 			return table.Rows.Cast<DataRow>().Select(r => ClientTable.FromDataRow(r)).ToList();
 		}
+
+		[Transaction]
 		public static DataTable ToTable(List<ClientTable> list)
 		{
 			var table = new DataTable();
@@ -361,6 +411,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public int? AffiliateGroupID { get; set; }
 		public bool IsPlaceholder { get; set; }
 		public string ExternalKey { get; set; }
+
+		[Transaction]
 		public static ClientAffiliateTable FromDataRow(DataRow row)
 		{
 			return new ClientAffiliateTable()

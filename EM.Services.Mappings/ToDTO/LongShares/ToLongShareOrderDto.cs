@@ -2,6 +2,7 @@
 using EM.BusinessLogic.LongShares;
 using EM.DTO.LongShares;
 using EM.Entities.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.LongShares
 {
@@ -9,6 +10,7 @@ namespace EM.Services.Mappings.ToDTO.LongShares
     {
         private static readonly TransactionEnumTranslator _transactionEnumTranslator = new TransactionEnumTranslator();
 
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<LongShareOrder, LongShareOrderDto>()

@@ -1,4 +1,6 @@
-﻿namespace EM.Utilities.Extensions
+﻿using NewRelic.Api.Agent;
+
+namespace EM.Utilities.Extensions
 {
     public static class NumericExtensions
     {
@@ -7,6 +9,7 @@
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public static decimal ClampToZero(this decimal value)
         {
             decimal output = value;
@@ -19,6 +22,7 @@
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public static int ClampToZero(this int value)
         {
             int output = value;

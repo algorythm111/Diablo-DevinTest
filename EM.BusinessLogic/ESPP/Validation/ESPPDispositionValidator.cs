@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -20,11 +16,10 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.DispositionPrice > 0);
         }
 
+        [Transaction]
         public bool IsDispositionNumberUnique(string dispNumber, int eqhId, int dispId, IESPPValidationRepository repo)
         {
             return repo.IsDispositionNumberUnique(dispNumber, eqhId , dispId);
         }
-
-
     }
 }

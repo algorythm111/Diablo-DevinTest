@@ -2,7 +2,7 @@
 using EM.BusinessLogic.ESPP;
 using EM.DTO.ESPP;
 using EM.Utilities.Extensions;
-using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.ESPP
 {
@@ -14,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPPlanDTO, ESPPPlan>()

@@ -1,22 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Net;
-using System.Net.Http;
-using System.Reflection;
-using System.Threading;
-using System.Threading.Tasks;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Web.Mvc;
-using EM.DTO.Users;
-using EM.UI.MVC.Attributes;
-using EM.UI.MVC.Enums;
-using EM.UI.MVC.Exceptions;
-using EM.UI.MVC.Helpers;
-using EM.UI.MVC.Models.Login;
-using EM.UI.MVC.Models.Session;
-using EM.Utilities.Extensions;
-using Microsoft.Owin.Security.Provider;
-using Newtonsoft.Json;
+
 namespace EM.UI.MVC.Controllers
 {
     public class DocumentResultController : BaseController
@@ -26,12 +11,14 @@ namespace EM.UI.MVC.Controllers
         // authorized. Same applies to DocumentDecline, DocumentLater, DocumentError actions below. 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentSuccess()
         {
             return Redirect("DocumentSuccessWithSession", "DocumentSuccess");
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentSuccessWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -41,12 +28,14 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentDecline()
         {
             return Redirect("DocumentDeclineWithSession", "DocumentDecline");
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentDeclineWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -55,12 +44,14 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentLater()
         {
             return Redirect("DocumentLaterWithSession", "DocumentLater");
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentLaterWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -69,18 +60,21 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentError()
         {
             return Redirect("DocumentErrorWithSession", "DocumentError");
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult DocumentErrorWithSession()
         {
             ViewBag.Url = HttpContext.Request.Url.GetLeftPart(UriPartial.Authority);
             return View("DocumentErrorWithSession");
         }
 
+        [Trace]
         private ActionResult Redirect(string redirectAction, string redirectView)
         {
             if (UserSession.UserId != 0)

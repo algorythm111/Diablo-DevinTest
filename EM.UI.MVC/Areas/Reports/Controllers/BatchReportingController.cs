@@ -3,6 +3,7 @@ using System.Web.Mvc;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
 {
@@ -11,6 +12,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     public class BatchReportingController : Controller
     {
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             //Admin

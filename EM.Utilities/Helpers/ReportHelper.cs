@@ -1,12 +1,13 @@
 using System;
 using System.Data;
 using System.Runtime.InteropServices;
-using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Helpers
 {
     public static class ReportHelper
     {
+        [Transaction]
         public static T GetField<T>(DataRow row, string columnName)
         {
             var columnIndex = row.Table.Columns.IndexOf(columnName);
@@ -26,6 +27,7 @@ namespace EM.Utilities.Helpers
             Decimal
         }
 
+        [Transaction]
         public static string GetDisplay(DataRow row, string columnName, DisplayType formatType , [Optional] string format)
         {
             object columnValue;
@@ -50,6 +52,7 @@ namespace EM.Utilities.Helpers
             return GetDisplay(columnValue, formatType, format);
         }
 
+        [Transaction]
         public static string GetDisplay(object inputValue, DisplayType formatType, [Optional] string format)
         {
             if (inputValue == null) return "";

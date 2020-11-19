@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Security.Cryptography;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.NetSuite
 {
     public class HeadsetCrypto
     {
+        [Transaction]
         public string HeadsetEncrypt(string plainText, string InKey, string InIV, PaddingMode PaddingMode, CipherMode CipherMode)
         {
             byte[] Key = null;
@@ -58,11 +60,13 @@ namespace EM.BusinessLogic.NetSuite
 
         }
 
+        [Transaction]
         public byte[] KeyStringToHexByteArray(string Key)
         {
             return StringToByteArray(StringToHexString(Key));
         }
 
+        [Transaction]
         public byte[] StringToByteArray(string hex)
         {
             int NumberChars = hex.Length;
@@ -75,6 +79,7 @@ namespace EM.BusinessLogic.NetSuite
             return bytes;
         }
 
+        [Transaction]
         public string StringToHexString(string str)
         {
             string functionReturnValue = null;
@@ -87,6 +92,7 @@ namespace EM.BusinessLogic.NetSuite
             return functionReturnValue;
         }
 
+        [Transaction]
         public static int Asc(char c)
         {
             int converted = c;

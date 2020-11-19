@@ -16,17 +16,15 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
-using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Preclearance.Enums;
-using EM.DTO.Preclearance;
 using EM.Entities.Preclearance;
 using EM.Entities.Enums;
 using EM.BusinessLogic.Communications;
 using EM.Entities.Equityholders;
 using EM.Utilities.Extensions;
 using EM.Entities.Views;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -95,6 +93,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Methods: Public
+        [Transaction]
         public IGetPreclearanceSharesForSaleResult GetPreclearanceSharesForSale(int companyId, int roleId, int equityHolderId)
         {
             try
@@ -120,6 +119,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public IGetPreclearanceStockOptionsForSaleResult GetPreclearanceStockOptionsForSale(int companyId, int equityHolderId)
         {
             try
@@ -142,6 +142,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public bool PreclearanceFeatureEnabledForParticipant(decimal companyId, decimal? equityholderId = null)
         {
             var companyFeatureEnabled = _featureRepository
@@ -160,6 +161,7 @@ namespace EM.Entities.Repositories
             return companyFeatureEnabled && equityholderFeatureEnabled;
         }
 
+        [Transaction]
         public async Task<ISaveResult> UpdatePreclearanceRequestStatusAsync(UpdatePreclearanceRequestStatus model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
@@ -200,6 +202,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> ProcessPreclearanceAttestationRequestAsync(PreclearanceAttestionRequest model, decimal companyId)
         {
             var result = new SaveResult();
@@ -278,6 +281,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> CreatePreclearanceRequestsAsync(CreatePreclearanceRequests model, decimal equityHolderId, decimal companyId)
         {
             var result = new SaveResult();
@@ -317,6 +321,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<PreclearanceRequestCompany> GetCompanyPreclearanceRequests(int companyId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -432,6 +437,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> ProcessPreclearanceRequestAsync(int preclearanceId, ProcessPreclearanceRequestModel model, int companyId)
         {
             var result = new SaveResult();
@@ -486,6 +492,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<PptStockOptionsPreclearanceRequest> GetEquityHolderPreclearanceRequestsForStockOptions(int companyId, int equityHolderId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -536,6 +543,8 @@ namespace EM.Entities.Repositories
 
             return result;
         }
+
+        [Transaction]
         public List<PptSharesPreclearanceRequest> GetEquityHolderPreclearanceRequestsForShares(int companyId, int equityHolderId)
         {
             if (!this.PreclearanceFeatureEnabledForParticipant(companyId))
@@ -633,6 +642,7 @@ namespace EM.Entities.Repositories
             return result.ToList();
         }
 
+        [Transaction]
         public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
         {
             var defaultMessage = "By clicking \"Confirm\", you agree that you are not in possession of any material non-public information or there are no legal restrictions preventing you from making this preclearance request.";
@@ -665,11 +675,13 @@ namespace EM.Entities.Repositories
             
         }
 
+        [Transaction]
         public List<Document> GetPreclearanceAttestationDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
         {
             return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
         }
 
+        [Trace]
         private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
             var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>()
@@ -835,6 +847,7 @@ namespace EM.Entities.Repositories
             return dtos;
         }
 
+        [Transaction]
         public async Task<ISaveResult> PreclearanceRequestsCalculateRemaining(PreclearanceRequestsCalculateRemaining model, int equityholderId, int companyId)
         {
             var result = new SaveResult();
@@ -889,6 +902,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
+        [Trace]
         private List<PreclearanceLot> GetPreclearanceSharesRaw(int companyId, int roleId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter, bool checkForBlackouts)
         {
@@ -940,6 +954,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusEqualsFilter">Collection of one or more <see cref="LotStatus"/> values
         /// representing an "if status equals" where clause to apply to the query. Pass <c>null</c> to
         /// disable filtering by lot status.</param>
+        [Trace]
         private IQueryable<LotWithMeta> GetLotDataWithMetaQry(int companyId, int? equityHolderId,
             IEnumerable<LotStatus> statusEqualsFilter)
         {
@@ -1040,6 +1055,7 @@ namespace EM.Entities.Repositories
             return lotWithMeta;
         }
 
+        [Trace]
         private string GetLotSourceId(string source, decimal? pp, string op, string grantNum, string awardNum)
         {
             switch (source)
@@ -1059,6 +1075,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private IEnumerable<PreclearanceGrant> GetGrants(DateTime exerciseDate, int companyId, int equityHolderId)
         {
             var compQry = context.EMS_COMPANY_EXTENDED
@@ -1171,6 +1188,7 @@ namespace EM.Entities.Repositories
             return grantsToExercise;
         }
 
+        [Trace]
         private bool ValidateProcessPreclearanceRequest(ProcessPreclearanceRequestModel request, PRECLEARANCE_REQUEST entity, ISaveResult result)
         {
             var valid = true;

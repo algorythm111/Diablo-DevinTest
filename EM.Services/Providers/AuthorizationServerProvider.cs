@@ -23,6 +23,7 @@ using log4net;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Providers
 {
@@ -53,6 +54,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
+        [Transaction]
         public override async Task GrantResourceOwnerCredentials(OAuthGrantResourceOwnerCredentialsContext context)
         {
             Log.Debug("Received login request from " + context.UserName);
@@ -253,6 +255,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
+        [Transaction]
         public override Task TokenEndpoint(OAuthTokenEndpointContext context)
         {
             foreach (KeyValuePair<string, string> property in context.Properties.Dictionary)
@@ -268,6 +271,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
+        [Transaction]
         public override Task ValidateClientAuthentication(OAuthValidateClientAuthenticationContext context)
         {
             // Resource owner password credentials does not provide a client ID.
@@ -284,6 +288,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="context"></param>
         /// <returns></returns>
+        [Transaction]
         public override Task ValidateClientRedirectUri(OAuthValidateClientRedirectUriContext context)
         {
             if (context.ClientId == _publicClientId)
@@ -307,6 +312,7 @@ namespace EM.Services.Providers
         /// <param name="ipAddress"></param>
         /// <param name="clientIpAddress"></param>
         /// <returns></returns>
+        [Transaction]
         public static AuthenticationProperties CreateProperties(string userName, string suid, string ipAddress, string clientIpAddress)
         {
             IDictionary<string, string> data = new Dictionary<string, string>
@@ -325,6 +331,7 @@ namespace EM.Services.Providers
         /// Used to synchronize files based on vanity URL
         /// </summary>
         /// <param name="uri"></param>
+        [Trace]
         private void RegisterVanityUrl(Uri uri)
         {
             try

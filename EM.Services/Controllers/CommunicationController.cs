@@ -21,11 +21,10 @@ using Newtonsoft.Json;
 using EM.BusinessLogic.Communications.Validation;
 using EM.BusinessLogic.DomainServices;
 using System.Configuration;
-using System.Threading;
-using System.Threading.Tasks;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using EM.DTO.Workflow;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -63,6 +62,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("ogc/options")]
         [ResponseType(typeof(GrantPackageCodeOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRestrictedAwardOptions()
         {
             var options = _communicationRepository.GetOgcOptions(SessionVars.CompanyID);
@@ -79,6 +79,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("ogc/grantpackagedetails/{id}")]
         [ResponseType(typeof(GrantPackage))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetGrantPackageDetails(int id)
         {
             var grantpackage = _communicationRepository.GetGrantPackageDetails(SessionVars.CompanyID, id);
@@ -96,6 +97,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/grantpackagecode/release/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ReleaseGrantPackageToParticipants(int id)
         {
             var result = _communicationRepository.ReleaseGrantPackageToParticipants(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -112,6 +114,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/grantpackagecode/unrelease/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UnreleaseGrantPackageToParticipants(int id)
         {
             var result = _communicationRepository.UnreleaseGrantPackageToParticipants(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -128,6 +131,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("ogc/grantpackagecode/{id}/notification")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SendGrantPackageNotification(OgcNotificationDTO dto, int id)
         {
             OgcNotification ogcNotification;
@@ -164,6 +168,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/stockoption/status/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetStockOptionStatus(int id)
         {
             var result = _communicationRepository.ResetStockOptionStatus(SessionVars.CompanyID, SessionVars.UserID, id);
@@ -180,6 +185,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/perfoption/status/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetPerformanceStockOptionStatus(int id)
         {
             var result = _communicationRepository.ResetPerformanceStockOptionStatus(SessionVars.CompanyID, SessionVars.UserID, id);
@@ -196,6 +202,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/rs/status/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetRestrictedAwardStatus(int id)
         {
             var result = _communicationRepository.ResetRestrictedAwardStatus(SessionVars.CompanyID, SessionVars.UserID, id);
@@ -212,6 +219,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/perfrs/status/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetPerformanceRestrictedAwardStatus(int id)
         {
             var result = _communicationRepository.ResetPerformanceRestrictedAwardStatus(SessionVars.CompanyID, SessionVars.UserID, id);
@@ -227,6 +235,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("ogc/{documentId:int}/upload")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOgcDocument(int documentId)
         {
             var result = new SaveResult();
@@ -274,6 +283,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("ogc/{documentId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteDocument(int documentId)
         {
             var result = _communicationRepository.DeleteOgcDocument(SessionVars.CompanyID, documentId);
@@ -287,6 +297,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("ogc/{documentId:int}/file")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOgcDocument(int documentId, bool viewGrantPackage = false, int grantId = 0, string grantType = "")
         {
 
@@ -371,6 +382,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/rs/actionStatus/{awardId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateGrantActionStatusForRs(int awardId, Dictionary<string, string> specialInstructionsCode, int statusCode)
         {
             var translator = new AwardEnumTranslator();
@@ -390,6 +402,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("ogc/option/actionStatus/{grantId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateGrantActionStatusForOption(int grantId, Dictionary<string, string> specialInstructionsCode, int statusCode)
         {
             var translator = new AwardEnumTranslator();
@@ -407,6 +420,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("ogc/rs/grantPackageResponse/{awardId:int}")]
         [ResponseType(typeof(GrantPackageResponseDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetGrantPackageResponseForRs(int awardId)
         {
             var grantPackageResponse = _communicationRepository.GetGrantPackageResponseForRs(SessionVars.CompanyID, awardId);
@@ -423,6 +437,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("ogc/option/grantPackageResponse/{grantId:int}")]
         [ResponseType(typeof(GrantPackageResponseDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetGrantPackageResponseForOption(int grantId)
         {
             var grantPackageResponse = _communicationRepository.GetGrantPackageResponseForOption(SessionVars.CompanyID, grantId);
@@ -443,6 +458,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/options")]
         [ResponseType(typeof(NotificationCenterOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationCenterOptions()
         {
             var options = _communicationRepository.GetNotificationCenterOptions(SessionVars.CompanyID);
@@ -460,6 +476,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/notifications")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationMessages()
         {
             var messages = _communicationRepository.GetNotifications(SessionVars.CompanyID);
@@ -481,6 +498,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/notifications/{id}")]
         [ResponseType(typeof(NotificationDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationMessage(int id)
         {
             var message = _communicationRepository.GetNotification(SessionVars.CompanyID, id);
@@ -496,6 +514,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("notificationcenter/notification")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveNotificationMessage(NotificationDTO dto)
         {
             Notification notification;
@@ -524,6 +543,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notificationcenter/notification/{notificationId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateNotificationMessage(NotificationDTO dto)
         {
             Notification notification;
@@ -551,6 +571,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("notificationcenter/notification/{notificationListId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteNotificationMessagee(int notificationListId)
         {
             var result = _communicationRepository.DeleteNotification(SessionVars.CompanyID, notificationListId);
@@ -565,6 +586,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/history/list")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             List<WorkflowEmailDTO> dtos = new List<WorkflowEmailDTO>();
@@ -611,6 +633,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/preference")]
         [ResponseType(typeof(NotificationPreferenceDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationPreference()
         {
             var preference = _communicationRepository.GetNotificationPreference(SessionVars.CompanyID);
@@ -626,6 +649,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("notificationcenter/preference")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveNotificationPreference(NotificationPreferenceDTO dto)
         {
             NotificationPreference notificationPreference;
@@ -654,6 +678,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notificationcenter/preference")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateNotificationPreference(NotificationPreferenceDTO dto)
         {
             NotificationPreference notificationPreference;
@@ -684,6 +709,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/activationnoticeoptions")]
         [ResponseType(typeof(ActivationNoticeOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetActivationNoticeOptions()
         {
             var options = _communicationRepository.GetActivationNoticeOptions(SessionVars.CompanyID);
@@ -699,6 +725,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/activationnoticerecipients")]
         [ResponseType(typeof(MetaData<List<ActivationNoticeRecipientsDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetActivationNoticeRecipients(int typeTemplateId)
         {
             var recipients = _communicationRepository.GetActivationNoticeRecipients(SessionVars.CompanyID, SessionVars.RoleID, typeTemplateId);
@@ -717,6 +744,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/notificationconfiguration")]
         [ResponseType(typeof(MetaData<AutomatedNotificationConfigDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAutomatedNotificationConfigurationOptions()
         {
             var configuration = _notificationRepository.GetAutomatedNotificationsConfiguration(SessionVars.CompanyID);
@@ -732,6 +760,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notificationcenter/notificationconfiguration")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfigDTO dto)
         {
             AutomatedNotificationConfiguration automatedNotificationConfiguration;
@@ -762,6 +791,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notificationcenter/notificationStatus")]
         [ResponseType(typeof(MetaData<List<NotificationStatusDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNotificationStatus()
         {
             List<NotificationStatus> notificationStatuses = _notificationRepository.GetNotificationStatusForCompanyParticipants(SessionVars.CompanyID);

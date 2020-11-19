@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class TreasuryStockAcctMethodTranslator
     {
+        [Transaction]
         public static TreasuryStockAcctMethod TranslateTreasuryStock(string acctMethod)
         {
             if (acctMethod.ToUpper().Trim() == "C") return TreasuryStockAcctMethod.Cost;
@@ -13,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + acctMethod + " to a TreasuryStockAcctMethod enum");
         }
 
+        [Transaction]
         public static string TranslateTreasuryStock(TreasuryStockAcctMethod acctMethod)
         {
             if (acctMethod == TreasuryStockAcctMethod.Cost) return "C";

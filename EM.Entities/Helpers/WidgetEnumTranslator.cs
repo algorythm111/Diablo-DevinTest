@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Home.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class WidgetEnumTranslator
     {
+        [Transaction]
         public static WidgetEnum Translate(string inCode)
         {
             var code = inCode;
@@ -25,6 +27,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + "to a Widget enum");
         }
 
+        [Transaction]
         public static string Translate(WidgetEnum inWidget)
         {
             var widget = inWidget;

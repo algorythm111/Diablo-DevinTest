@@ -1,11 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -21,6 +18,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.ForfeiturePct != null);
         }
 
+        [Transaction]
         public bool IsForfeitureExpPercentUnique(DateTime asofdate, int companyId, int experiencegroupId, int ppmonths,IESPPValidationRepository repo)
         {
             return repo.IsForfeitureExpPercentUnique( asofdate,  companyId, experiencegroupId,  ppmonths);

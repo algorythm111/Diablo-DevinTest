@@ -8,6 +8,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -54,6 +55,7 @@ namespace EM.Entities.Repositories
         protected static SecurityEnumTranslator SecurityTranslator { get; }
 
         /// <inheritdoc cref="IDisposable.Dispose"/>
+        [Transaction]
         public void Dispose()
         {
             Dispose(true);
@@ -69,6 +71,7 @@ namespace EM.Entities.Repositories
         /// <paramref name="metaResult"/>.</param>
         /// <remarks><paramref name="metaResult"/> can be <c>null</c>. If it is, a new <see cref="ISaveResult"/>
         /// instance is created.</remarks>
+        [Trace]
         protected static void Combine(ISaveResult metaResult, ISaveResult result)
         {
             if (metaResult == null) {
@@ -92,6 +95,7 @@ namespace EM.Entities.Repositories
         /// only unmanaged resources should be disposed of.</param>
         /// <remarks>If overridden in a child class, this method must be called in order to property dispose
         /// of the <see cref="Context"/> object. That or dispose of <see cref="Context"/> explicitly.</remarks>
+        [Trace]
         protected virtual void Dispose(bool disposing)
         {
             if (disposing) {
@@ -107,6 +111,7 @@ namespace EM.Entities.Repositories
         /// inner-most exception for.</param>
         /// <returns>An <see cref="Exception"/> instance representing the inner-most exception obtained
         /// by following the <see cref="Exception.InnerException"/> property.</returns>
+        [Trace]
         protected static Exception GetInnermostException(Exception exception)
         {
             if (exception == null) {
@@ -128,6 +133,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId">An <see cref="int"/> value to convert.</param>
         /// <returns>One of the <see cref="RoleEnum"/> enumeration values if conversion was successfull;
         /// otherwise <see cref="RoleEnum.Undefined"/>.</returns>
+        [Trace]
         protected static RoleEnum GetRoleFromId(int roleId)
         {
             try {
@@ -145,6 +151,7 @@ namespace EM.Entities.Repositories
         /// to the caller.</param>
         /// <returns>An <see cref="ISaveResult"/> implementation representing the task cancelled save
         /// operation.</returns>
+        [Trace]
         protected static ISaveResult GetTaskCancelledSaveResult(string message = "Task was cancelled")
         {
             return new SaveResult {Warnings = new List<string> {message}};
@@ -155,6 +162,7 @@ namespace EM.Entities.Repositories
         // (i.e. temporal coupling). Base classes are ok but ideally we use AutoMapper
         // to map entity types to business object types and vice versa using AutoMapper
         // resolvers with injectable services
+        [Trace]
         protected static SeedCapitalPayment Map(EMS_SEEDCAPITAL_PAYMENT entity)
         {
             if (entity == null) {
@@ -189,6 +197,7 @@ namespace EM.Entities.Repositories
         /// representative ID.</param>
         /// <param name="companyRepresentativeId">When this method returns, will contain the company
         /// representative ID.</param>
+        [Trace]
         protected static void SetRepresentativeIds(int companyId, int roleId, int userId, int equityHolderId,
             out int employeeRepresentativeId, out int companyRepresentativeId)
         {

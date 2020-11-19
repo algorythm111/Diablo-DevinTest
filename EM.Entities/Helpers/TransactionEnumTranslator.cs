@@ -2,11 +2,13 @@
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class TransactionEnumTranslator : ITransactionEnumTranslator
     {
+        [Transaction]
         public TransactionType TranslateTransactionType(string code, bool useOracleCode = false)
         {
             if (useOracleCode)
@@ -57,6 +59,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
         }
 
+        [Transaction]
         public string TranslateTransactionType(TransactionType code, bool useOracleCode = false, string oracleTable = "")
         {
             if (useOracleCode)
@@ -111,6 +114,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public OrderStatus TranslateOrderStatus(string code, bool useOracleCode = false)
         {
             if (useOracleCode)
@@ -137,6 +141,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderStatus enum");
         }
 
+        [Transaction]
         public string TranslateOrderStatus(OrderStatus code, bool useOracleCode = false)
         {
             if (useOracleCode)
@@ -162,6 +167,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public OrderActionType TranslateOrderActionType(string code, bool useOracleCode = false)
         {
             if (useOracleCode)
@@ -185,6 +191,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderActionType enum");
         }
 
+        [Transaction]
         public string TranslateOrderActionType(OrderActionType code, bool useOracleCode = false)
         {
             if (useOracleCode)
@@ -204,6 +211,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public OrderCancellationReason TranslateOrderCancellationReason(string code)
         {
             if (code == "") return OrderCancellationReason.None;
@@ -223,6 +231,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a OrderCancellationReason enum");
         }
 
+        [Transaction]
         public string TranslateOrderCancellationReason(OrderCancellationReason code)
         {
             if (code == OrderCancellationReason.UserCancelledOrder) return "User Cancelled Order";
@@ -241,6 +250,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public WarrantStatus? TranslateWarrantStatus(string code)
         {
             if (!string.IsNullOrEmpty(code))
@@ -255,6 +265,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateWarrantStatus(WarrantStatus? code)
         {
             if (!code.HasValue)
@@ -267,6 +278,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public OrderType TranslateOrderType(string code)
         {
             if (code == "D") return OrderType.NewOrder;
@@ -275,6 +287,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public FixOrderStatus TranslateFixOrderStatus(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -289,6 +302,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a FixOrderStatus enumeration");
         }
 
+        [Transaction]
         public string TranslateFixOrderStatus(FixOrderStatus status)
         {
             var type = typeof(FixOrderStatus);
@@ -304,6 +318,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)status}, Type: {type.FullName}");
         }
 
+        [Transaction]
         public OrderTransactionTypeCode TranslateOrderTransactionTypeCode(string code)
         {
             var type = typeof(OrderTransactionTypeCode);
@@ -321,6 +336,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
         }
 
+        [Transaction]
         public string TranslateOrderTransactionTypeCode(OrderTransactionTypeCode code)
         {
             var type = typeof(OrderTransactionTypeCode);
@@ -331,6 +347,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
+        [Transaction]
         public FixMessageType TranslateFixMessageType(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -343,6 +360,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a FixMessageType enumeration");
         }
 
+        [Transaction]
         public string TranslateFixMessageType(FixMessageType status)
         {
             var type = typeof(FixMessageType);
@@ -356,6 +374,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)status}, Type: {type.FullName}");
         }
 
+        [Transaction]
         public FixTimeInForce TranslateFixTimeEnforce(decimal? value)
         {
             if (!value.HasValue)
@@ -369,6 +388,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a {1} enumeration", value.HasValue ? value.Value.ToString() : "null", nameof(FixTimeInForce)));
         }
 
+        [Transaction]
         public decimal TranslateFixTimeEnforce(FixTimeInForce code)
         {
             var type = typeof(FixTimeInForce);
@@ -384,6 +404,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public FixSide TranslateFixSide(decimal value)
         {
             var sourceEnumValue = (FixSide)(value - 1);
@@ -399,6 +420,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public decimal TranslateFixSide(FixSide code)
         {
             var type = typeof(FixSide);
@@ -414,6 +436,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public FixOrderType TranslateFixOrderType(decimal value)
         {
             var sourceEnumValue = (FixOrderType)(value - 1);
@@ -429,6 +452,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public decimal TranslateFixOrderType(FixOrderType code)
         {
             var type = typeof(FixOrderType);
