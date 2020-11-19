@@ -41,7 +41,6 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         //	}
 
         [Transaction]
-
         public static DataTable[] GetAnalyticsAll(bool useCaching, int clientId, DateTime exitDate, int scenarioId, int capTableVersionId, AllClientData clientData = null)
         {
 

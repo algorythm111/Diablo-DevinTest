@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Transactions;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Transasctions
@@ -16,7 +17,15 @@ namespace EM.Services.Mappings.ToDTO.Transasctions
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<LongSharesTransaction, LongSharesTransactionDTO>();
+            Mapper.CreateMap<LongSharesTransaction, LongSharesTransactionDTO>()
+                .ForMember(
+                    d => d.transactiontype,
+                    o => o.ResolveUsing(src =>
+                    {
+                        return src.transactiontype.HasValue ?
+                            src.transactiontype.Value.GetDescription() :
+                            null;
+                    }));
         }
     }
 }

@@ -13,6 +13,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Securities;
@@ -4623,12 +4624,12 @@ namespace EM.Entities.Repositories
              * 0. Move this logic to LSRepo
              * 1. LS feature is enabled for caller's company
              */
-
+            var lsEnumTranslator = new LongSharesEnumTranslator();
             var result = context.EMS_LONG_SHARES_LOTS
                 .Where(l => l.COMPANYID == companyId && l.LOTID == lotId)
                 .SelectMany(l => l.EMS_LONG_SHARES_TRANSACTION)
                 .Select(a =>
-                    new LongSharesTransaction
+                    new
                     {
                         transactionid = a.TRANSACTIONID,
                         transactiondate = a.DATETIMECREATED,
@@ -4640,6 +4641,20 @@ namespace EM.Entities.Repositories
                         status = a.STATUS
                     })
                 .OrderBy(a => a.transactiondate)
+                .ToArray()
+                .Select(x => new LongSharesTransaction
+                {
+                    transactionid = x.transactionid,
+                    transactiondate = x.transactiondate,
+                    lotid = x.lotid,
+                    fixorderid = x.fixorderid,
+                    transactiontype = string.IsNullOrEmpty(x.transactiontype) ?
+                        (LSTransactionType?)null :
+                        lsEnumTranslator.TranslateLSTransactionType(x.transactiontype),
+                    transactionshares = x.transactionshares,
+                    marketprice = x.marketprice,
+                    status = x.status
+                })
                 .ToList();
 
             return result;

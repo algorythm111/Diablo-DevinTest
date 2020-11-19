@@ -645,6 +645,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public PreclearanceRequestAttestationMessage GetPreclearanceRequestAttestationMessage(int companyId)
         {
+            var defaultMessage = "By clicking \"Confirm\", you agree that you are not in possession of any material non-public information or there are no legal restrictions preventing you from making this preclearance request.";
             var entity = context.EMS_ATTESTATION_MESSAGES.AsExpandable()
                 .LeftJoin(
                     context.EMS_PARTICIPANT_DOCUMENTS,
@@ -659,14 +660,17 @@ namespace EM.Entities.Repositories
                 return new PreclearanceRequestAttestationMessage()
                 {
                     MessageId = entity.msg.MESSAGEID.ToInt(),
-                    Message = entity.msg.ATTESTATION_MESSAGE,
+                    Message = entity.msg.ATTESTATION_MESSAGE != null ? entity.msg.ATTESTATION_MESSAGE : defaultMessage,
                     DocumentTitle = entity.doc.DOCTITLE,
                     DocumentId = entity.msg.DOCID
                 };
             }
             else
             {
-                return new PreclearanceRequestAttestationMessage();
+                return new PreclearanceRequestAttestationMessage()
+                {
+                    Message = defaultMessage
+                };
             }
             
         }
