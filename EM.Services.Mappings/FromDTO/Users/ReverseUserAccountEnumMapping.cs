@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Users.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Users
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public static UserAccountsYesNo MapUserAccountYesNo(string input)
         {
             return input.GetValueFromDescription<UserAccountsYesNo>();
@@ -23,6 +25,7 @@ namespace EM.Services.Mappings.FromDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public static UserAccountStatus MapuUserAccountStatus(string input)
         {
             return input.GetValueFromDescription<UserAccountStatus>();
@@ -39,6 +42,7 @@ namespace EM.Services.Mappings.FromDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public static SSOFederationMapFieldType MapSsoFederationMapFieldType(string input)
         {
             if (string.IsNullOrWhiteSpace(input))

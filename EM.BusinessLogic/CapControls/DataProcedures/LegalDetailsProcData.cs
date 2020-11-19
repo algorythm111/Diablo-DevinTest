@@ -1,13 +1,11 @@
-﻿//using CapControls.Common;
-//using CapControls.ProcedureMapping;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.AnalyticsCalculation;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -15,6 +13,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		public LedgerDetailsProcData(int clientId, int capTableVersionId) : base(clientId, capTableVersionId) { }
 		public LedgerDetailsProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
+
+		[Transaction]
 		public List<LedgerDetails> spGetLedgerDetails(SecurityMacTypes macType, bool isActive = false, int? affiliateID = null, int? issueID = null, DateTime? calcDate = null, DateTime? terminationDate = null, int? daysAfterTermination = null, Guid? issueGUID = null, bool hideInclusion = false, int? scenarioID = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetLedgerDetails);
@@ -642,6 +642,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool? VotingRights { get; set; } // 56
 		public string IssueName { get; set; }   // 57
 		public string IsLeadInvestor { get; set; } // 58
+
+		[Transaction]
 		public override string ToString()
 		{
 			string d12 = Utility.DecimalFormat(12);

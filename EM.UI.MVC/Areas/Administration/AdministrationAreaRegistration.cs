@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
 
@@ -8,12 +9,14 @@ namespace EM.UI.MVC.Areas.Administration
     {
         public override string AreaName => "Administration";
 
+        [Transaction]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);
             RegisterRoutes(context);
         }
 
+        [Trace]
         private void RegisterRoutes(AreaRegistrationContext context)
         {
             // Conventional routing is disabled in favor of attribute based routing
@@ -24,6 +27,7 @@ namespace EM.UI.MVC.Areas.Administration
             //);
         }
 
+        [Trace]
         private void RegisterBundles(BundleCollection bundles)
         {
             if (bundles == null) { throw new ArgumentNullException(nameof(bundles)); }

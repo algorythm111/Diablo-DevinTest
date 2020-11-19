@@ -1,15 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class ParticipantTaxLocationTranslator
     {
+        [Transaction]
         public static ParticipantTaxLocation TranslateTaxLocation(string taxLocation, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -26,6 +23,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public static string TranslateTaxLocation(ParticipantTaxLocation taxLocation, bool useOracleCode = true)
         {
             if (useOracleCode)

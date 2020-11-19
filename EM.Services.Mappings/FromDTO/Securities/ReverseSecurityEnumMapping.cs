@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="securityType"></param>
         /// <returns></returns>
+        [Transaction]
         public static SecurityType? MapSecurityType(string securityType)
         {
             if (!string.IsNullOrEmpty(securityType))
@@ -28,11 +30,13 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="generalBasis"></param>
         /// <returns></returns>
+        [Transaction]
         public static GeneralBasis MapGeneralBasis(string generalBasis)
         {
             return generalBasis.GetValueFromDescription<GeneralBasis>();
         }
 
+        [Transaction]
         public static ParticipationCapBasis? MapParticipationCapBasis(string participationCapBasisCode)
         {
             if (string.IsNullOrEmpty(participationCapBasisCode))
@@ -43,6 +47,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return participationCapBasisCode.GetValueFromDescription<ParticipationCapBasis>();
         }
 
+        [Transaction]
         public static DividendPayout? MapDividendPayout(string dividendPayoutCode)
         {
             if (string.IsNullOrEmpty(dividendPayoutCode))
@@ -53,6 +58,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return dividendPayoutCode.GetValueFromDescription<DividendPayout>();
         }
 
+        [Transaction]
         public static AccrualDaysType? MapAccrualDaysType(string code)
         {
             if (string.IsNullOrEmpty(code))
@@ -63,6 +69,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return code.GetValueFromDescription<AccrualDaysType>();
         }
 
+        [Transaction]
         public static DividendsPaidIn? MapDividendsPaidIn(string code)
         {
             if (string.IsNullOrEmpty(code))
@@ -78,6 +85,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="issueStatus"></param>
         /// <returns></returns>
+        [Transaction]
         public static IssueStatus MapIssueStatus(string issueStatus)
         {
             return issueStatus.GetValueFromDescription<IssueStatus>();
@@ -88,6 +96,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="issueType"></param>
         /// <returns></returns>
+        [Transaction]
         public static IssueType MapIssueType(string issueType)
         {
             return issueType.GetValueFromDescription<IssueType>();
@@ -98,6 +107,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="issueType"></param>
         /// <returns></returns>
+        [Transaction]
         public static IssueType? MapNullableIssueType(string issueType)
         {
             if (string.IsNullOrEmpty(issueType))
@@ -112,6 +122,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="splitType"></param>
         /// <returns></returns>
+        [Transaction]
         public static SplitType? MapSplitType(string splitType)
         {
             if (string.IsNullOrEmpty(splitType))
@@ -126,6 +137,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// </summary>
         /// <param name="seedCapitalSecurityIssueStatus"></param>
         /// <returns></returns>
+        [Transaction]
         public static SeedCapitalSecurityIssueStatus? MapSeedCapitalSecurityIssueStatus(
             string seedCapitalSecurityIssueStatus)
         {

@@ -10,6 +10,7 @@ using System.Web.Routing;
 using EM.DTO;
 using EM.DTO.Users;
 using EM.LegacyBridge;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -24,6 +25,7 @@ namespace EM.UI.MVC.Helpers
             _bearerToken = bearerToken;
         }
 
+        [Transaction]
         public ActionResult DetermineRedirect(bool isEmployeeOnly, bool useLegacyPortal, HttpRequestBase request, bool isSSO, bool hasMultipleRoles, bool hasMultipleCompanies = false, bool useNewLook = false)
         {
 
@@ -77,6 +79,7 @@ namespace EM.UI.MVC.Helpers
             return new RedirectResult(defaultLocationUriActualLegacyUrl);
         }
 
+        [Transaction]
         public ActionResult DetermineEmRedirect(bool isEmployeeOnly, bool useLegacyPortal, HttpRequestBase request, bool isSso, bool hasMultipleRoles, bool hasMultipleCompanies = false, bool useNewLook = false)
         {
 
@@ -176,6 +179,7 @@ namespace EM.UI.MVC.Helpers
             return GetDefaultLegacyPage(baseUri, suid);
         }
 
+        [Trace]
         private ActionResult GetDefaultLegacyPage(string baseUri, string suid)
         {
             var defaultLocation = baseUri + ConfigurationManager.AppSettings["DEFAULT_LEGACY_PAGE"];

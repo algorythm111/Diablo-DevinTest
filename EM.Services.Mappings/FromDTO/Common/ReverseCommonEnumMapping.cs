@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Common.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Common
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Common
         /// </summary>
         /// <param name="periodicUnitType"></param>
         /// <returns></returns>
+        [Transaction]
         public static CommonDateType? MapPeriodicUnitType(string periodicUnitType)
         {
             if (!string.IsNullOrEmpty(periodicUnitType))

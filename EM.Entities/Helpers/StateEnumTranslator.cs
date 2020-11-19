@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class StateEnumTranslator
     {
+        [Transaction]
         public static State TranslateState(string inState)
         {
             var state = inState;
@@ -15,6 +17,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + state);
         }
 
+        [Transaction]
         public static string TranslateState(State inState)
         {
             var state = inState;

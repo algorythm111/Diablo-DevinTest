@@ -5,6 +5,7 @@ using System.Data;
 using System.Linq;
 using System.Web;
 using System.Web.SessionState;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 {
@@ -39,6 +40,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         //		}
         //	}
 
+        [Transaction]
         public static DataTable[] GetAnalyticsAll(bool useCaching, int clientId, DateTime exitDate, int scenarioId, int capTableVersionId, AllClientData clientData = null)
         {
 
@@ -104,6 +106,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         /// </example>
         /// </param>
         /// <returns>Format String</returns>
+        [Transaction]
         public static string BuildFormatString(int count, params SpecialFormat[] specialFormats)
         {
             Dictionary<int, string> formats = specialFormats == null
@@ -111,6 +114,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 : specialFormats.ToDictionary(k => k.ColumnOrdinal, v => v.Format);
             return string.Join("\t", Enumerable.Range(0, count).Select(r => "{" + r.ToString() + (formats.ContainsKey(r) ? ":" + formats[r] : "") + "}"));
         }
+
+        [Transaction]
         public static string DecimalFormat(int decimalPlaces, bool useComma = false)
         {
             string format = "0." + new string('0', decimalPlaces);

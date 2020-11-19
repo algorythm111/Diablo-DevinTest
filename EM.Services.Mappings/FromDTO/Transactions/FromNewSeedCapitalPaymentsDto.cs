@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.DTO.Securities;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
     public class FromNewSeedCapitalPaymentsDto : Profile
     {
         /// <inheritdoc cref="Profile.Configure"/>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<NewSeedCapitalPaymentsDto, NewSeedCapitalPayments>();

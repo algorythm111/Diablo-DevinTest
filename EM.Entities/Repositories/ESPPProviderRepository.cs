@@ -10,7 +10,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Connectors;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
-using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -20,6 +20,7 @@ namespace EM.Entities.Repositories
 
         public ESPPProviderRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
+        [Transaction]
         public List<ESPPProvider> GetProviderList()
         {
             var providers =
@@ -55,6 +56,7 @@ namespace EM.Entities.Repositories
             return providers;
         }
 
+        [Transaction]
         public ISaveResult SaveConfiguration(ESPPProvider provider)
         {
             if (provider == null || provider.ConnectorId <= 0 || provider.CompanyId <= 0)
@@ -105,6 +107,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void UpdateCompanySchedules(ESPPProvider provider, EMS_SCHEDULE import, EMS_SCHEDULE export)
         {
             // Update import schedule times as necessary
@@ -134,6 +137,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateCompanyFileSchedules(ESPPProvider provider, EMS_SCHEDULE import, EMS_SCHEDULE export)
         {
             // Update import file schedule times as necessary
@@ -171,6 +175,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateTime(EMS_SCHEDULE target, EMS_SCHEDULE source)
         {
             if (target.STARTDATETIME.TimeOfDay < source.STARTDATETIME.TimeOfDay)
@@ -191,6 +196,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Schedule CreateSchedule(EMS_SCHEDULE s)
         {
             return new Schedule
@@ -209,6 +215,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private EMS_SCHEDULE CreateEmsSchedule(Schedule s, decimal companyId)
         {
             var emsSchedule = context.EMS_SCHEDULES.Create();
@@ -228,6 +235,7 @@ namespace EM.Entities.Repositories
             return emsSchedule;
         }
 
+        [Trace]
         private EMS_SCHEDULE GetScheduleForUpdate(Schedule s, decimal companyId)
         {
             EMS_SCHEDULE emsSchedule = null;
@@ -252,6 +260,7 @@ namespace EM.Entities.Repositories
             return emsSchedule;
         }
 
+        [Trace]
         private EMS_CONNECTOR GetConnectorForUpdate(ESPPProvider provider, EMS_SCHEDULE importSchedule, EMS_SCHEDULE exportSchedule)
         {
             // Get connector and relationship from database. It must already exist.
@@ -267,6 +276,7 @@ namespace EM.Entities.Repositories
             return emsConnector;
         }
 
+        [Trace]
         private DateTime ConvertTime(string time)
         {
             // Expects time as "HH:mm" on 24 hour clock

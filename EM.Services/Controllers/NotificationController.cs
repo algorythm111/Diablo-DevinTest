@@ -4,12 +4,10 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Notifications;
-using EM.BusinessLogic.Notifications.Enums;
 using EM.DTO.Notifications;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,6 +15,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -58,6 +57,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("queueNotifications")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage NotifyEquityHolders(int typeTemplateId, [FromBody] List<int> equityHolderIds)
         {
             ISaveResult result;
@@ -101,6 +101,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("attemptNotificationToken")]
         [ResponseType(typeof(NotificationTokenAttemptResultDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AttemptNotificationToken(NotificationTokenDTO notificationTokenDTO)
         {
             try
@@ -177,6 +178,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("requestTwoFactorNotification")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage RequestTwoFactorNotification(int equityHolderId, [FromBody] string notificationTypeCode)
         {
             var result = new SaveResult();

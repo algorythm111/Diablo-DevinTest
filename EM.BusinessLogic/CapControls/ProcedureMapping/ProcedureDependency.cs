@@ -6,13 +6,10 @@ using System.Xml.Linq;
 using System.Xml.XPath;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.ProcedureMapping
 {
-	
-
-	
-
 	public class ProcedureDependency
 	{
 		public class Procedure
@@ -133,6 +130,7 @@ namespace EM.BusinessLogic.CapControls.ProcedureMapping
 		/// <summary>
 		/// Returns true if XML configuration is valid
 		/// </summary>
+		[Transaction]
 		public bool CheckXmlValidity()
 		{
 			//	Check each so failures can be displayed in Output window
@@ -151,6 +149,7 @@ namespace EM.BusinessLogic.CapControls.ProcedureMapping
 			return pass;
 		}
 
+		[Trace]
 		private bool CheckUnusedEnums(XDocument xml)
 		{
 			const string Message = @"*** Unused {0} enum entries
@@ -193,6 +192,7 @@ namespace EM.BusinessLogic.CapControls.ProcedureMapping
 		/// <summary>
 		/// Returns true if every "class" entry is valid within the application
 		/// </summary>
+		[Trace]
 		private bool CheckClassNames(XDocument xml)
 		{
 			var classes = xml.XPathSelectElements("calls/class").Select(e => e.Attribute("name").Value)
@@ -212,6 +212,7 @@ These items are listed as classes, but the class definition can't be found in th
 			return classes.Count == 0;
 		}
 
+		[Trace]
 		private bool CheckDuplicates(XDocument xml)
 		{
 			const string Message = @"*** Duplicate {0} entries
@@ -326,6 +327,7 @@ These items are listed as classes, but the class definition can't be found in th
 		/// <summary>
 		/// Ensure every table enum entry has a "Data" property
 		/// </summary>
+		[Trace]
 		private bool CheckTableEnumToProperty(XDocument xml)
 		{
 			var type = typeof(AllClientData);
@@ -347,6 +349,7 @@ These items do not have a data property in {0}.
 		/// <summary>
 		/// Ensure every table (dataSource) listed has an enum entry
 		/// </summary>
+		[Trace]
 		private bool CheckTableEnum(XDocument xml)
 		{
 			var type = typeof(TableNames);
@@ -368,6 +371,7 @@ These items do not have an enum entry in {0}.
 		/// <summary>
 		/// Ensure every procedure and dependency has an enum entry
 		/// </summary>
+		[Trace]
 		private bool CheckProcedureEnum(XDocument xml)
 		{
 			var type = typeof(ProcedureNames);
@@ -390,6 +394,7 @@ These items do not have an enum entry in {0}.
 		/// <summary>
 		/// Ensure every procedure dependency is also listed as a procedure
 		/// </summary>
+		[Trace]
 		private bool CheckProcDependenciesPresent(XDocument xml)
 		{
 			var dep = xml.XPathSelectElements(ProcDependencyElement).Select(e => e.Attribute(ProcedureAttr).Value)
@@ -410,6 +415,7 @@ These items are listed as dependencies and do not have a <procedure> entry in th
 		/// <summary>
 		/// Ensure every procedure dependency is also listed as a procedure
 		/// </summary>
+		[Trace]
 		private bool CheckClassDependenciesPresent(XDocument xml)
 		{
 			var procs = xml.XPathSelectElements(ProcedureElement).Select(e => e.Attribute(NameAttr).Value).Distinct().ToDictionary(k => k, v => 0);
@@ -438,6 +444,7 @@ These items are listed as dependencies and do not have a <procedure> or <class> 
 		/// Ensure every table (DataSource) has a property in AllClientData
 		/// </summary>
 		/// <returns></returns>
+		[Trace]
 		private bool CheckDataSources(XDocument xml)
 		{
 			var type = typeof(AllClientData);
@@ -465,6 +472,7 @@ These items do not have a ""Table"" property in {0}.
 		/// Returns a Procedure entry
 		/// </summary>
 		/// <param name="procedure">Procedure to get</param>
+		[Transaction]
 		public Procedure GetProcedure(ProcedureNames procedure)
 		{
 			if (_procedures == null)
@@ -477,6 +485,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procName">Procedure Name</param>
 		/// <returns>enum Value or NotFound</returns>
+		[Transaction]
 		public ProcedureNames ProcedureNameToValue(string procName)
 		{
 			return _procedureNameDictionary.ContainsKey(procName) ? _procedureNameDictionary[procName] : ProcedureNames.NotFound;
@@ -487,6 +496,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="tableName">Table Name</param>
 		/// <returns>enum Value or NotFound</returns>
+		[Transaction]
 		public TableNames TableNameToValue(string tableName)
 		{
 			return _tableNameDictionary.ContainsKey(tableName) ? _tableNameDictionary[tableName] : TableNames.NotFound;
@@ -498,6 +508,7 @@ These items do not have a ""Table"" property in {0}.
 		/// <param name="procedure">Procedure to check</param>
 		/// <param name="delimiter"></param>
 		/// <returns>delimited string</returns>
+		[Transaction]
 		public string GetTablesNeeded(ProcedureNames procedure, string delimiter)
 		{
 			return string.Join(delimiter, GetTablesNeeded(procedure));
@@ -508,6 +519,7 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procedure">Procedure to check</param>
 		/// <returns></returns>
+		[Transaction]
 		public List<string> GetTablesNeeded(ProcedureNames procedure)
 		{
 			return GetFullStack(procedure).Values
@@ -516,6 +528,7 @@ These items do not have a ""Table"" property in {0}.
 				.ToList();
 		}
 
+		[Transaction]
 		public DataDependency GetDataDependenciesByClass(Type classType)
 		{
 			var tables = new Dictionary<TableNames, TableNames>();
@@ -537,6 +550,7 @@ These items do not have a ""Table"" property in {0}.
 			return new DataDependency() { Procedures = procs, Tables = tables };
 		}
 
+		[Transaction]
 		public List<TableNames> GetTablesNeeded(Type classType)
 		{
 
@@ -556,6 +570,7 @@ These items do not have a ""Table"" property in {0}.
 			return tables.Keys.ToList();
 		}
 
+		[Trace]
 		private Dictionary<string, ClassDependency> GetClassStack(string className)
 		{
 			var classes = new Dictionary<string, ClassDependency>(StringComparer.Ordinal);
@@ -585,12 +600,14 @@ These items do not have a ""Table"" property in {0}.
 		/// </summary>
 		/// <param name="procedure">Procedure to check</param>
 		/// <returns></returns>
+		[Transaction]
 		public List<Procedure> GetCallStack(ProcedureNames procedure)
 		{
 			return GetFullStack(procedure).Values.ToList();
 		}
 
 		//	Iterate through the call stack to get dependencies
+		[Trace]
 		private Dictionary<ProcedureNames, Procedure> GetFullStack(ProcedureNames procedure)
 		{
 			var procElements = new Dictionary<ProcedureNames, Procedure>();

@@ -1,14 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Companies.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class FeeDescriptionTranslator
     {
+        [Transaction]
         public FeeDescription TranslateFeeDescription(string feeDescription)
         {
             switch (feeDescription.Trim())
@@ -28,6 +26,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateFeeDescription(FeeDescription feeDescription)
         {
             switch (feeDescription)

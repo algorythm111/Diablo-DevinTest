@@ -3,6 +3,7 @@ using System.Web.Mvc;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.Dashboard.Controllers
 {
@@ -11,6 +12,7 @@ namespace EM.UI.MVC.Areas.Dashboard.Controllers
     public class DashboardController : Controller
     {
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());

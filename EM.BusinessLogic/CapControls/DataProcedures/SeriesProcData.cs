@@ -3,8 +3,8 @@ using EM.BusinessLogic.CapControls.ClientData;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -12,6 +12,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		public SeriesProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public SeriesProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
+
+		[Transaction]
 		public List<SeriesDetail> spGetSeries(int? securitySeriesId = null, Guid? securitySeriesGuid = null)
 		{
 
@@ -82,6 +84,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<SeriesDebtInfo> spGetSeriesDebt(int? securitySeriesId = null)
 		{
 
@@ -135,6 +139,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<SeriesCarveOutAllocation> spGetSeriesCarveOutAllocation(int? securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesCarveOutAllocation);
@@ -195,6 +201,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsSeriesRedeemable { get; set; }    // 21
 		public decimal? SeriesSummaryUnits { get; set; }    // 22
 		public decimal? SeriesSummaryOriginalUnits { get; set; }    // 23
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -235,6 +243,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public DateTime DefaultCommencementDate { get; set; }   // 14
 		public bool? IsScheduleDateBased { get; set; }  // 15
 		public byte DaysInYear { get; set; }    // 16
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -263,6 +273,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string InvestorName { get; set; }    // 4
 		public string EmployeeTitle { get; set; }   // 5
 		public Guid AffiliateGUID { get; set; } // 6
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats

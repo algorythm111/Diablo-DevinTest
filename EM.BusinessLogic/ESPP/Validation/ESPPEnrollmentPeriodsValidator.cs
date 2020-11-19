@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -21,15 +18,19 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x).Must(x => x.BeginDate < x.EndDate).WithMessage("Open date should be less than Close date.");
         }
 
+        [Transaction]
         public bool IsEnrollmentNumberValid(int enrollmentPeriodId, decimal enrollmentNumber, int companyId, IESPPValidationRepository repo)
         {
             return repo.IsEnrollmentNumberUnique(enrollmentPeriodId, enrollmentNumber, companyId);
         }
+
+        [Transaction]
         public bool IsCloseDateValid(int offeringPeriodId, DateTime endDate, int? purchasePeriodId, IESPPValidationRepository repo)
         {
             return repo.IsCloseDateValid(offeringPeriodId, endDate, purchasePeriodId);
         }
 
+        [Transaction]
         public bool isAnotherActiveEnrollmentPeriodPresent(int offeringPeriodId, DateTime enrollmentPeriodOpenDate, DateTime enrollmentPeriodCloseDate, int? enrollmentPeriodId, IESPPValidationRepository repo)
         {
             return repo.isAnotherActiveEnrollmentPeriodPresent(offeringPeriodId, enrollmentPeriodOpenDate, enrollmentPeriodCloseDate, enrollmentPeriodId);

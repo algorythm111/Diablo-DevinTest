@@ -1,9 +1,9 @@
 ﻿using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.NewRelic;
-using Certent.EM.AppMonitoring.NewRelic.Interfaces;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
@@ -46,6 +46,7 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Net.Http;
+using Xunit.Abstractions;
 
 namespace EM.Tests
 {
@@ -164,11 +165,11 @@ namespace EM.Tests
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
-        protected BaseTest()
+        protected BaseTest(ITestOutputHelper logger = null)
         {
             if (_container == null)
             {
-                _container = RegisterIOC();
+                _container = RegisterIOC(logger);
                 _scope = _container.CreateScope();
             }
 
@@ -177,13 +178,15 @@ namespace EM.Tests
                 FeatureService, GetLogger<AccountController>());
         }
 
-        private ServiceProvider RegisterIOC()
+        private ServiceProvider RegisterIOC(ITestOutputHelper logger)
         {
             // register IOC
             var collection = new ServiceCollection();
 
             // logger
-            collection.AddLogging(o => o.ClearProviders());
+            collection.AddLogging(o => o.ClearProviders()
+                    .AddProvider(new TestHelperLogProvider(logger))
+                    .SetMinimumLevel(LogLevel.Trace));
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
@@ -315,6 +318,9 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
+            collection.AddScoped<OutcomeScenarioValidator>();
+            collection.AddScoped<CarveOutAllocationsValidator>();
+            collection.AddScoped<AnalyticsEnumTranslator>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
             collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
@@ -324,6 +330,10 @@ namespace EM.Tests
             collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
             collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
                 .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();

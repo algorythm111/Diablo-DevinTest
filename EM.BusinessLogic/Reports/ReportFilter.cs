@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Enums;
-using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -23,24 +22,28 @@ namespace EM.BusinessLogic.Reports
             ReportFilterItems = new List<ReportFilterItem>();
         }
 
+        [Transaction]
         public void LoadFilterItemsFromSQL(string sql, int companyId, IReportRepository repo, string reportCode = "")
         {
             var results = repo.LoadFiltersFromSQL(sql, companyId, reportCode);
             FillReportFilterItems(results);
         }
 
+        [Transaction]
         public void LoadFilterItemsFromSQLWithSearch(string filterName, int companyId, IReportRepository repo, string searchValue = null)
         {
             var results = repo.LoadFilterItemsFromSQLWithSearch(filterName, companyId, searchValue);
             FillReportFilterItems(results);
         }
 
+        [Transaction]
         public void LoadFilterItemsFromFunction(string functionName, string reportCode, IReportRepository repo, int companyId, int roleId)
         {
             var results = repo.LoadFiltersFromFunction(functionName, reportCode, companyId, roleId);
             FillReportFilterItems(results);
         }
 
+        [Trace]
         private void FillReportFilterItems(Dictionary<string, string> results)
         {
             var items = new List<ReportFilterItem>();
@@ -63,6 +66,7 @@ namespace EM.BusinessLogic.Reports
         /// </summary>
         /// <param name="keys">all keys in order</param>
         /// <param name="values">all values in order</param>
+        [Transaction]
         public void LoadFilterItemsFromString(string keys, string values)
         {
             var keyArray = keys.Split(',');
@@ -81,6 +85,5 @@ namespace EM.BusinessLogic.Reports
 
             ReportFilterItems = items;
         }
-
     }
 }

@@ -5,7 +5,6 @@ using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Web.Mvc;
 using System.Xml;
@@ -14,11 +13,11 @@ using EM.DTO;
 using EM.DTO.Menus;
 using EM.DTO.Users;
 using EM.LegacyBridge;
-using EM.UI.MVC.Areas.DeveloperOperations.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Menus;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC.Controllers
@@ -29,16 +28,19 @@ namespace EM.UI.MVC.Controllers
             : base(Log.Logger.ForContext<HeaderController>())
         { }
 
+        [Transaction(Web = true)]
         public ActionResult CompanyName()
         {
             return PartialView("_CompanyName", GetCompanyViewModel());
         }
 
+        [Transaction(Web = true)]
         public ActionResult CompanyID()
         {
             return PartialView("_CompanyID", GetCompanyViewModel());
         }
 
+        [Trace]
         private CompanyViewModel GetCompanyViewModel()
         {
             CompanyViewModel cvm = new CompanyViewModel();
@@ -48,6 +50,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public PartialViewResult Menu()
         {
             _logger.Debug("Loading menus");
@@ -189,6 +192,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public PartialViewResult Navigation()
         {
 
@@ -209,6 +213,7 @@ namespace EM.UI.MVC.Controllers
             return PartialView("_MainHeader", viewModel);
         }
 
+        [Transaction(Web = true)]
         public ActionResult Redirector(string url)
         {
             if (url.ToLower().Contains("help.easiadmin.com"))
@@ -224,6 +229,7 @@ namespace EM.UI.MVC.Controllers
             return Redirect(url);
         }
 
+        [Transaction(Web = true)]
         public void Netsuite()
         {
             const string DefaultLandingUrl = @"https://system.na3.netsuite.com/app/crm/support/caselist.nl";
@@ -243,6 +249,7 @@ namespace EM.UI.MVC.Controllers
             IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrlNewCase);
         }
 
+        [Trace]
         private NavigationViewModel CreateNavItems(List<string> whiteList)
         {
             var model = new NavigationViewModel();
@@ -671,6 +678,5 @@ namespace EM.UI.MVC.Controllers
 
             return model;
         }
-
     }
 }

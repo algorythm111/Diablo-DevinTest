@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -23,6 +24,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="suid">SUID that should exist in the session table</param>
         /// <returns>Timeout in seconds</returns>
+        [Transaction]
         public decimal GetBearerTokenTimeout(string suid)
         {
             decimal expectedTimeout = _userRepository.GetWebsiteSessionTimeout(suid);

@@ -4,6 +4,7 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.DTO.Companies;
 using EM.Utilities;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
@@ -11,6 +12,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
     {
         private LazyEnumLookup<RecipientAuth> _nameLookup = new LazyEnumLookup<RecipientAuth>();
 
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CompanyContactDTO, ICompanyContact>()

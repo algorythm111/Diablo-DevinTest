@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -27,21 +28,25 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
+        [Transaction]
         public override void Release()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public override void Forfeit()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public override void Replace()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public override void Transfer()
         {
             throw new NotImplementedException();

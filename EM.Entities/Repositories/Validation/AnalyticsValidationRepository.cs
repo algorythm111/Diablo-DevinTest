@@ -12,7 +12,7 @@ namespace EM.Entities.Repositories.Validation
         {
         }
 
-        [Trace]
+        [Transaction]
         public bool IsUniqueCarveOutName(ManagementCarveOut carveOut)
         {
             return !context.EMS_CARVE_OUTS

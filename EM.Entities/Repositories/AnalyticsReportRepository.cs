@@ -3,6 +3,7 @@ using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System;
 using System.Data;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -10,6 +11,7 @@ namespace EM.Entities.Repositories
     {
         public AnalyticsReportRepository(IOracleContext dbcontext) : base(dbcontext) { }
 
+        [Transaction]
         public DataSet ReturnCompanyData(int companyId, string tableNames)
         {
             DataSet resultset = new DataSet();

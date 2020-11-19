@@ -1,6 +1,6 @@
-﻿using EM.BusinessLogic.Equityholders.Enums;
-using EM.BusinessLogic.Users.Enums;
+﻿using EM.BusinessLogic.Users.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Users
 {
@@ -14,6 +14,7 @@ namespace EM.Services.Mappings.ToDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public static string MapUserAccountYesNo(UserAccountsYesNo input)
         {
             return input.GetDescription();
@@ -24,6 +25,7 @@ namespace EM.Services.Mappings.ToDTO.Users
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public static string MapuUserAccountStatus(UserAccountStatus input)
         {
             return input.GetDescription();

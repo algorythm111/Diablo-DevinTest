@@ -1,15 +1,13 @@
-﻿using EM.Services.Providers;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.Http;
 using System.Net.Http;
 using System.Web.Http.Description;
-using EM.Services.Attributes;
 using EM.Services.Models;
 using EM.Services.Providers.CurrencyRates;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -42,6 +40,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getCurrencyRateByDateRange")]
         [ResponseType(typeof(CurrencyRatesDTO))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrencyRateByDateRange(DateTime dateFrom, DateTime dateTo)
         {
             var baseCurrencyCode = _currencyRatesProvider.BaseCurrencyCode;

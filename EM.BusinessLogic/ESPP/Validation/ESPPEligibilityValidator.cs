@@ -1,11 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -38,25 +35,28 @@ namespace EM.BusinessLogic.ESPP.Validation
 
         }
 
-
+        [Trace]
         private bool ValidateNewVestingSchedule(IAwardValidationRepository awardValidationRepository, int awardId, DateTime asOf, int errorCode)
         {
             var result = awardValidationRepository.ValidateNewVestingSchedule(awardId, asOf);
             return result != errorCode;
         }
 
+        [Trace]
         private bool IsUnqiueForEligibilityForNew(IESPPValidationRepository validatoinRepository, string equityHolderCode,
             decimal? enrollmentNumber, int companyId)
         {
             return validatoinRepository.IsUnqiueForEligibilityForNew(equityHolderCode, enrollmentNumber, companyId);
         }
 
+        [Trace]
         private bool IsUnqiueForEligibilityForUpdate(IESPPValidationRepository validatoinRepository, string equityHolderCode,
             decimal? enrollmentNumber, int companyId, int eligibilityId)
         {
             return validatoinRepository.IsUnqiueForEligibilityForUpdate(equityHolderCode, enrollmentNumber, companyId, eligibilityId);
         }
 
+        [Trace]
         private bool IsAuthenticationFieldValid(IESPPValidationRepository validatoinRepository, int authenticationFieldNumber, int companyId, string val)
         {
             return validatoinRepository.IsAuthenticationFieldValid(authenticationFieldNumber, companyId, val);

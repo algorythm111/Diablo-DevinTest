@@ -7,6 +7,7 @@ using EM.BusinessLogic.Users;
 using FluentValidation.Results;
 using System;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -29,6 +30,7 @@ namespace EM.BusinessLogic.Equityholders
         public bool GroupMemberManagementEnabled { get; set; }
         public List<EquityHolderGroupMember> GroupMembers { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IEquityHolderGroupRepository equityHolderGroupRepository, int userId, int companyId)
         {
             if (this.IsValid)
@@ -50,6 +52,7 @@ namespace EM.BusinessLogic.Equityholders
             return _errFactory.Value.GetErrorResult(validationResult);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             ValidationResult result = _validator.Value.Validate(this);

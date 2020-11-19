@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using EM.Entities.Enums;
 using EM.Entities.Lookups;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -16,6 +17,8 @@ namespace EM.Entities.Helpers
         {
             _context = databaseContext;
         }
+
+        [Transaction]
         public IQueryable<BS__LOOKUP_VALUE> LookupUsingValue(string lookupValueDesc, LookupCategory lookupCategory, bool useValue, int companyId = 0)
         {
             var lookupCategoryTransaltor = new LookUpCategoryTranslator();
@@ -35,6 +38,7 @@ namespace EM.Entities.Helpers
             return _context.BS__LOOKUP_VALUES.Where(x => x.DESCRIPTION == lookupValueDesc && x.LOOKUPCATEGORYID == lookupCategoryId);
         }
 
+        [Trace]
         private bool CompanyRequired(int lookupCategoryId)
         {
             var companyRequired =

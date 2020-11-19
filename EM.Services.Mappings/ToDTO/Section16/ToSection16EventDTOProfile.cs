@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Section16;
 using EM.DTO.Section16;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Section16
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Section16
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<Section16Event, Section16EventDTO>();

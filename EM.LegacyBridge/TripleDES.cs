@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -11,6 +12,8 @@ namespace EM.LegacyBridge
     {
         
         private static string EncryptKey = "9SkaiaFaalsisKAd";
+
+        [Transaction]
         public static string Encrypt(string Input)
         {
             string result = string.Empty;
@@ -32,8 +35,7 @@ namespace EM.LegacyBridge
             return result;
         }
 
-
-
+        [Transaction]
         public static string Decrypt(string Input)
         {
             string result = string.Empty;

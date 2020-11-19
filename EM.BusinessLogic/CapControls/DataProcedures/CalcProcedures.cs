@@ -1,5 +1,4 @@
-﻿//using CapControls.Common.InboundLogistics.Series.BaseClasses;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
@@ -7,12 +6,10 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.Common;
-
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
-
 {
-
 	public class CalcProcedures : DataProceduresBase
 	{
 		private DateTime _lastSiidDate;
@@ -29,11 +26,13 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			_vestedUnitsIssueCache = new VestedUnitsIssueCache();
 		}
 
+		[Transaction]
 		public void ResetToNoScenario()
 		{
 			spSetupIssueTables(null);
 		}
 
+		[Transaction]
 		public static DateTime? fnGetScheduleStartDate(DateTime? startDate, short? startMonth, DateTime? issueDate)
 		{
 			DateTime? result = null;
@@ -52,6 +51,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return result;
 
 		}
+
+		[Transaction]
 		public static DateTime? fnGetScheduleEndDate(DateTime? startDate, DateTime? endDate, short? endMonth, bool? isExpiring, bool? isOngoing, DateTime? issueDate)
 		{
 			DateTime? result = null;
@@ -78,16 +79,22 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return result;
 
 		}
+
+		[Transaction]
 		public static decimal fnConvertNegativeToZero(decimal? amt)
 		{
 			return amt > 0 ? amt.Value : 0;
 		}
+
+		[Transaction]
 		public static DateTime? fnGetTermDate(DateTime? terminationDate, int? opDaysAfter, int? siDaysAfter)
 		{
 			if (terminationDate == null)
 				return null;
 			return terminationDate.Value.AddDays(siDaysAfter ?? opDaysAfter ?? 0);
 		}
+
+		[Transaction]
 		public string fnGetFullName(string entityName, string firstName, string middleName, string lastName, string suffix)
 		{
 			ClientData.PullData(ProcedureNames.fnGetFullName);
@@ -115,6 +122,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				fullName = fullName.TrimEnd();
 			return fullName;
 		}
+
+		[Transaction]
 		public string fnGetSortName(string entityName, string firstName, string middleName, string lastName, string suffix)
 		{
 			ClientData.PullData(ProcedureNames.fnGetSortName);
@@ -134,6 +143,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return sortName;
 		}
 
+		[Transaction]
 		public DataSet spGetAnalyticsAll(DateTime? calcDate = null, int? scenarioID = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetAnalyticsAll);
@@ -183,6 +193,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
 			return dataSet;
 		}
+
+		[Transaction]
 		public List<VestedUnits> spGetVestUnits(int? issueID, int? affiliateID, int? scheduleID)
 		{
 			ClientData.PullData(ProcedureNames.spGetVestUnits);
@@ -229,6 +241,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			}
 			return data;
 		}
+
+		[Transaction]
 		public List<VestedUnitsScheduleLevel> spGetVestingSchedule(int? issueID, int? affiliateID, DateTime? calcDate, int? scheduleID, DateTime? terminationDate)
 		{
 			ClientData.PullData(ProcedureNames.spGetVestingSchedule);
@@ -732,11 +746,15 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
 			return ClientData.morphSeriesIssueInclusionDatesData;
 		}
+
+		[Transaction]
 		public List<NewIssues> spSetupIssueTables(int? scenarioId)
 		{
 			ClientData.PullData(ProcedureNames.spSetupIssueTables);
 			return ClientData.spSetupIssueTables(scenarioId, _timer);
 		}
+
+		[Transaction]
 		public List<SeriesDebtDetail> spGetSeriesDebtDetail(int? scenarioID, int? affiliateID, DateTime? calcDate, bool showAll = false)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesDebtDetail);
@@ -825,6 +843,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				.ToList();
 
 		}
+
+		[Transaction]
 		public List<CascadeOptionAnalysisDebt> spGetCascadeOptionAnalysisDebt(int? scenarioID, DateTime? calcDate)
 		{
 			ClientData.PullData(ProcedureNames.spGetCascadeOptionAnalysisDebt);
@@ -1680,6 +1700,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
 			return data;
 		}
+
+		[Transaction]
 		public List<CascadeOutcomeConvertDebt> spGetCascadeOutcomeConvertDebt(DateTime? calcDate, int? scenarioID)
 		{
 			ClientData.PullData(ProcedureNames.spGetCascadeOutcomeConvertDebt);
@@ -2117,6 +2139,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return t;
 
 		}
+
+		[Transaction]
 		public List<CascadeOutcomeConvertWarrant> spGetCascadeOutcomeConvertWarrant(DateTime? calcDate, int? scenarioID)
 		{
 			ClientData.PullData(ProcedureNames.spGetCascadeOutcomeConvertWarrant);
@@ -2583,6 +2607,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return t;
 
 		}
+
+		[Transaction]
 		public List<CascadeOptionAnalysis> spGetCascadeOptionAnalysis(DateTime? calcDate, int? scenarioID)
 		{
 			ClientData.PullData(ProcedureNames.spGetCascadeOptionAnalysis);

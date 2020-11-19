@@ -1,12 +1,8 @@
 ﻿
-using EM.BusinessLogic.Interfaces.Persistence;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Data;
-using System.Linq;
-using System.Net.Mail;
-using System.Web;
+using NewRelic.Api.Agent;
 
 //TODO:  This class might not be needed
 namespace EM.BusinessLogic.CapControls.Common
@@ -75,6 +71,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
+		[Trace]
 		private static List<ClientApplicationService> GetApplicationServices(int clientID, int? parentClientID, Guid? parentClientGUID, ClientTypes clientType)
 		{
 			List<ClientApplicationService> lstCAS = new List<ClientApplicationService>();
@@ -101,14 +98,20 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			return lstCAS;
 		}
+
+		[Transaction]
 		public static List<ClientApplicationService> GetApplicationServices(int clientID, Guid parentClientGUID, ClientTypes clientType)
 		{
 			return GetApplicationServices(clientID, null, parentClientGUID, clientType);
 		}
+
+		[Transaction]
 		public static List<ClientApplicationService> GetApplicationServices(int clientID, int? parentClientID, ClientTypes clientType)
 		{
 			return GetApplicationServices(clientID, parentClientID, null, clientType);
 		}
+
+		[Transaction]
 		public static List<ClientApplicationService> GetApplicationServiceListForExport()
 		{
 			List<ClientApplicationService> lstCAS = new List<ClientApplicationService>();
@@ -121,6 +124,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			return lstCAS;
 		}
+
+		[Transaction]
 		public static List<ClientApplicationService> GetClientApplicationServicesAll()
 		{
 			List<ClientApplicationService> lstCAS = new List<ClientApplicationService>();
@@ -134,6 +139,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstCAS;
 		}
 
+		[Transaction]
 		public bool IsRebill(DateTime dtBillingDate)
 		{
 			if (IsInitialBill(dtBillingDate))
@@ -156,6 +162,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public bool IsInitialBill(DateTime dtBillingDate)
 		{
 			return OnDate.Value.Month == dtBillingDate.Month && OnDate.Value.Year == dtBillingDate.Year;

@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Transactions;
-
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Transasctions
 {
@@ -13,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Transasctions
         /// <summary>
         /// Automapper configurationProcessEventsFilters
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ProcessPerfAwardFilters, ProcessPerfAwardFiltersDTO>();

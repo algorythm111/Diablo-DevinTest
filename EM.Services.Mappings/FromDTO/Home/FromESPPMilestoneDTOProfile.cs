@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Home;
 using EM.DTO.Home;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Home
 {  
@@ -16,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Home
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPMilestoneDTO, ESPPMilestone>();

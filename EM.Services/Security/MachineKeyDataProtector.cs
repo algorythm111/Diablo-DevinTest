@@ -1,5 +1,6 @@
 ﻿using System.Web.Security;
 using Microsoft.Owin.Security.DataProtection;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Security
 {
@@ -24,6 +25,7 @@ namespace EM.Services.Security
         /// </summary>
         /// <param name="userData">What you are encrypting</param>
         /// <returns></returns>
+        [Transaction]
         public byte[] Protect(byte[] userData)
         {
             return MachineKey.Protect(userData, _purposes);
@@ -34,6 +36,7 @@ namespace EM.Services.Security
         /// </summary>
         /// <param name="protectedData">encrypted data</param>
         /// <returns></returns>
+        [Transaction]
         public byte[] Unprotect(byte[] protectedData)
         {
             return MachineKey.Unprotect(protectedData, _purposes);

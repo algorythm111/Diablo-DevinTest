@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Integrations;
 using EM.DTO.Integrations;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Integrations
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Integrations
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<IssuerIntegrationImportFilterOptions, IssuerIntegrationImportFilterOptionsDTO>();

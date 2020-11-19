@@ -56,6 +56,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Owin;
@@ -92,6 +93,7 @@ namespace EM.Services
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
+        [Transaction]
         public virtual void Configuration(IAppBuilder app)
         {
             // This must happen FIRST otherwise CORS will not work.
@@ -229,6 +231,7 @@ namespace EM.Services
 
         }
 
+        [Trace]
         private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
         {
             _logger.Debug("Registering IOC");
@@ -513,6 +516,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container ActivateJob
         /// </summary>
+        [Transaction]
         public override object ActivateJob(Type type)
         {
             return _container.GetService(type);
@@ -521,6 +525,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container BeginScope
         /// </summary>
+        [Transaction]
         public override JobActivatorScope BeginScope()
         {
             IServiceScope scope = _container.CreateScope();
@@ -540,11 +545,13 @@ namespace EM.Services
             this._scope = scope;
         }
 
+        [Transaction]
         public override object Resolve(Type type)
         {
             return _scope.ServiceProvider.GetService(type);
         }
 
+        [Transaction]
         public override void DisposeScope()
         {
             _scope.Dispose();
@@ -571,21 +578,25 @@ namespace EM.Services
             _serviceProvider = serviceProvider;
         }
 
+        [Transaction]
         public IDependencyScope BeginScope()
         {
             return new DependencyScope(_serviceProvider.CreateScope());
         }
 
+        [Transaction]
         public void Dispose()
         {
             _serviceProvider.Dispose();
         }
 
+        [Transaction]
         public object GetService(Type serviceType)
         {
             return _serviceProvider.GetService(serviceType);
         }
 
+        [Transaction]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceProvider.GetServices(serviceType);
@@ -601,16 +612,19 @@ namespace EM.Services
             _serviceScope = serviceScope;
         }
 
+        [Transaction]
         public void Dispose()
         {
             _serviceScope.Dispose();
         }
 
+        [Transaction]
         public object GetService(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetService(serviceType);
         }
 
+        [Transaction]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);
@@ -628,6 +642,8 @@ namespace EM.Services
     internal class HangfireNoopLog : Hangfire.Logging.ILog
     {
         public string Name { get; set; }
+
+        [Transaction]
         public bool Log(Hangfire.Logging.LogLevel logLevel, Func<string> messageFunc, Exception exception = null)
         {
             return true;

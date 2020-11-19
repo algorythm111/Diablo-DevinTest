@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -27,6 +28,7 @@ namespace EM.BusinessLogic.Taxes
         public TaxPaymentMethod TaxPaymentMethod { get; set; }
         public bool HasLongSharesLots { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new TaxableEventValidator();
