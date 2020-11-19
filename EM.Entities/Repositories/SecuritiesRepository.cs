@@ -486,41 +486,21 @@ namespace EM.Entities.Repositories
         [Trace]
         private void GetSecuritySchedules(Security security)
         {
-            var schedules = QuerySecuritySchedules(security);
+            var entities = security.IsProposed
+                ? context.BS__EMS_SECURITIES.Single(x => x.SECURITYID == security.Id).BS__EMS_SECURITY_SCHEDULE // TODO
+                : context.BS__EMS_SECURITIES.Single(x => x.SECURITYID == security.Id).BS__EMS_SECURITY_SCHEDULE;
+
+            var schedules = entities.Select(x => new SecuritySchedule()
+            {
+                ExpirationDate = x.EXPIRATIONDATE,
+                ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
+                StartDate = x.STARTDATE,
+                Value = x.VALUE
+            }).ToList();
+
             security.LiquidationRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Liquidation);
             security.RedemptionRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Redemption);
             security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
-        }
-
-        private List<SecuritySchedule> QuerySecuritySchedules(Security security)
-        {
-            if (security.IsProposed)
-            {
-                //return context.EMS_PROPOSED_SECURITIES
-                //    .Single(x => x.SECURITYID == security.Id)
-                //    .BS__EMS_SECURITY_SCHEDULE
-                //    .Select(x => new SecuritySchedule()
-                //    {
-                //        ExpirationDate = x.EXPIRATIONDATE,
-                //        ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
-                //        StartDate = x.STARTDATE,
-                //        Value = x.VALUE
-                //    }).ToList();
-                return new List<SecuritySchedule>();
-            }
-            else
-            {
-                return context.BS__EMS_SECURITIES
-                    .Single(x => x.SECURITYID == security.Id)
-                    .BS__EMS_SECURITY_SCHEDULE
-                    .Select(x => new SecuritySchedule()
-                    {
-                        ExpirationDate = x.EXPIRATIONDATE,
-                        ScheduleType = _securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
-                        StartDate = x.STARTDATE,
-                        Value = x.VALUE
-                    }).ToList();
-            }
         }
 
         [Trace]
