@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Services
 {
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Services
             _companyRepository = companyRepository;
         }
 
+        [Transaction]
         public (byte[] content, string fileName, string contentType) GetOrCompressContent(int companyId, List<(byte[] content, string fileName, string contentType)> files)
         {
             if (!files.Skip(1).Any())

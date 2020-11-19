@@ -2,6 +2,7 @@
 using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -19,6 +20,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         { }
 
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             var accessibleMenus = new List<string>();

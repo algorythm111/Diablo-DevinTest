@@ -1,7 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -20,26 +19,31 @@ namespace EM.BusinessLogic.Awards.Validation
                 "DEU vesting segment cancellation is only possible if the related vesting segment for the grant has Cancel/Forfeit greater than 0.");
         }
 
+        [Trace]
         private bool CancellationDateAndVestingAsOfDateOk(Cancellation cancellation)
         {
             return cancellation.CancellationDate >= cancellation.VestingAsOfdate;
         }
 
+        [Trace]
         private bool EffectiveDateAndCancellationDateOk(Cancellation cancellation)
         {
             return cancellation.EffectiveDate >= cancellation.CancellationDate;
         }
 
+        [Trace]
         private bool CancellationOk(Cancellation cancellation)
         {
             return cancellation.TotalSharesIssued >= cancellation.TotalUnitsAlreadyCancelled + cancellation.TotalUnitsCancelled;
         }
 
+        [Trace]
         private bool CancellationNoSharesOk(Cancellation cancellation)
         {
             return cancellation.TotalUnitsCancelled > 0;
         }
 
+        [Trace]
         private bool DeuCancellationWithCorrespondingGrantCancellationOK(Cancellation cancellation)
         {
             var cancellations = cancellation.VestingSegments.Where(a => a.CancelShares == 0 && !a.Disabled);

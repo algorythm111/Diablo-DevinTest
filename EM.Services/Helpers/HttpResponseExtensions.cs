@@ -3,6 +3,7 @@ using System.Collections;
 using System.Net;
 using System.Net.Http;
 using EM.DTO;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -26,6 +27,7 @@ namespace EM.Services.Helpers
         /// If the page # and page size are not supplied, they will be calculated.
         /// </remarks>
         /// <returns></returns>
+        [Transaction]
         public static HttpResponseMessage CreateResponseMessage<T>(this HttpRequestMessage req, T data,
             int totalRecords = 0,
             HttpStatusCode responseCode = HttpStatusCode.OK,

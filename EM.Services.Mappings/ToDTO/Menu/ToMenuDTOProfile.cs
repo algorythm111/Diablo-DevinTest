@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Menus;
 using EM.DTO.Menus;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Menu
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Menu
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<MenuItem, MenuItemDTO>();

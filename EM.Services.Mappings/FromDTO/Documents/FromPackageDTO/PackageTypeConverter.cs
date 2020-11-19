@@ -4,11 +4,13 @@ using EM.BusinessLogic.Documents.Enums;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
     public class PackageTypeConverter : TypeConverter<PackageDetailDTO, IPackage>
     {
+        [Trace]
         protected override IPackage ConvertCore(PackageDetailDTO source)
         {
             if (source == null)

@@ -8,6 +8,7 @@
 
 using System.Collections.Generic;
 using Antlr.Runtime;
+using NewRelic.Api.Agent;
 using Stack = System.Collections.Generic.Stack<object>;
 using List = System.Collections.IList;
 using ArrayList = System.Collections.Generic.List<object>;
@@ -97,6 +98,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__19"
 	[GrammarRule("T__19")]
+	[Trace]
 	private void mT__19()
 	{
 		Enter_T__19();
@@ -132,6 +134,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__20"
 	[GrammarRule("T__20")]
+	[Trace]
 	private void mT__20()
 	{
 		Enter_T__20();
@@ -168,6 +171,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__21"
 	[GrammarRule("T__21")]
+	[Trace]
 	private void mT__21()
 	{
 		Enter_T__21();
@@ -203,6 +207,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__22"
 	[GrammarRule("T__22")]
+	[Trace]
 	private void mT__22()
 	{
 		Enter_T__22();
@@ -239,6 +244,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__23"
 	[GrammarRule("T__23")]
+	[Trace]
 	private void mT__23()
 	{
 		Enter_T__23();
@@ -274,6 +280,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__24"
 	[GrammarRule("T__24")]
+	[Trace]
 	private void mT__24()
 	{
 		Enter_T__24();
@@ -309,6 +316,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__25"
 	[GrammarRule("T__25")]
+	[Trace]
 	private void mT__25()
 	{
 		Enter_T__25();
@@ -344,6 +352,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__26"
 	[GrammarRule("T__26")]
+	[Trace]
 	private void mT__26()
 	{
 		Enter_T__26();
@@ -379,6 +388,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__27"
 	[GrammarRule("T__27")]
+	[Trace]
 	private void mT__27()
 	{
 		Enter_T__27();
@@ -414,6 +424,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__28"
 	[GrammarRule("T__28")]
+	[Trace]
 	private void mT__28()
 	{
 		Enter_T__28();
@@ -449,6 +460,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__29"
 	[GrammarRule("T__29")]
+	[Trace]
 	private void mT__29()
 	{
 		Enter_T__29();
@@ -484,6 +496,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__30"
 	[GrammarRule("T__30")]
+	[Trace]
 	private void mT__30()
 	{
 		Enter_T__30();
@@ -519,6 +532,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__31"
 	[GrammarRule("T__31")]
+	[Trace]
 	private void mT__31()
 	{
 		Enter_T__31();
@@ -554,6 +568,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__32"
 	[GrammarRule("T__32")]
+	[Trace]
 	private void mT__32()
 	{
 		Enter_T__32();
@@ -589,6 +604,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__33"
 	[GrammarRule("T__33")]
+	[Trace]
 	private void mT__33()
 	{
 		Enter_T__33();
@@ -625,6 +641,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__34"
 	[GrammarRule("T__34")]
+	[Trace]
 	private void mT__34()
 	{
 		Enter_T__34();
@@ -661,6 +678,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__35"
 	[GrammarRule("T__35")]
+	[Trace]
 	private void mT__35()
 	{
 		Enter_T__35();
@@ -697,6 +715,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__36"
 	[GrammarRule("T__36")]
+	[Trace]
 	private void mT__36()
 	{
 		Enter_T__36();
@@ -732,6 +751,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__37"
 	[GrammarRule("T__37")]
+	[Trace]
 	private void mT__37()
 	{
 		Enter_T__37();
@@ -768,6 +788,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__38"
 	[GrammarRule("T__38")]
+	[Trace]
 	private void mT__38()
 	{
 		Enter_T__38();
@@ -803,6 +824,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__39"
 	[GrammarRule("T__39")]
+	[Trace]
 	private void mT__39()
 	{
 		Enter_T__39();
@@ -839,6 +861,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__40"
 	[GrammarRule("T__40")]
+	[Trace]
 	private void mT__40()
 	{
 		Enter_T__40();
@@ -875,6 +898,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__41"
 	[GrammarRule("T__41")]
+	[Trace]
 	private void mT__41()
 	{
 		Enter_T__41();
@@ -910,6 +934,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__42"
 	[GrammarRule("T__42")]
+	[Trace]
 	private void mT__42()
 	{
 		Enter_T__42();
@@ -945,6 +970,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__43"
 	[GrammarRule("T__43")]
+	[Trace]
 	private void mT__43()
 	{
 		Enter_T__43();
@@ -981,6 +1007,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__44"
 	[GrammarRule("T__44")]
+	[Trace]
 	private void mT__44()
 	{
 		Enter_T__44();
@@ -1017,6 +1044,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__45"
 	[GrammarRule("T__45")]
+	[Trace]
 	private void mT__45()
 	{
 		Enter_T__45();
@@ -1053,6 +1081,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__46"
 	[GrammarRule("T__46")]
+	[Trace]
 	private void mT__46()
 	{
 		Enter_T__46();
@@ -1088,6 +1117,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__47"
 	[GrammarRule("T__47")]
+	[Trace]
 	private void mT__47()
 	{
 		Enter_T__47();
@@ -1124,6 +1154,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "T__48"
 	[GrammarRule("T__48")]
+	[Trace]
 	private void mT__48()
 	{
 		Enter_T__48();
@@ -1159,6 +1190,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "TRUE"
 	[GrammarRule("TRUE")]
+	[Trace]
 	private void mTRUE()
 	{
 		Enter_TRUE();
@@ -1195,6 +1227,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "FALSE"
 	[GrammarRule("FALSE")]
+	[Trace]
 	private void mFALSE()
 	{
 		Enter_FALSE();
@@ -1231,6 +1264,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "ID"
 	[GrammarRule("ID")]
+	[Trace]
 	private void mID()
 	{
 		Enter_ID();
@@ -1305,6 +1339,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "INTEGER"
 	[GrammarRule("INTEGER")]
+	[Trace]
 	private void mINTEGER()
 	{
 		Enter_INTEGER();
@@ -1383,6 +1418,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "FLOAT"
 	[GrammarRule("FLOAT")]
+	[Trace]
 	private void mFLOAT()
 	{
 		Enter_FLOAT();
@@ -1600,6 +1636,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "STRING"
 	[GrammarRule("STRING")]
+	[Trace]
 	private void mSTRING()
 	{
 		Enter_STRING();
@@ -1697,6 +1734,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "DATETIME"
 	[GrammarRule("DATETIME")]
+	[Trace]
 	private void mDATETIME()
 	{
 		Enter_DATETIME();
@@ -1781,6 +1819,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "NAME"
 	[GrammarRule("NAME")]
+	[Trace]
 	private void mNAME()
 	{
 		Enter_NAME();
@@ -1865,6 +1904,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "E"
 	[GrammarRule("E")]
+	[Trace]
 	private void mE()
 	{
 		Enter_E();
@@ -1984,6 +2024,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "LETTER"
 	[GrammarRule("LETTER")]
+	[Trace]
 	private void mLETTER()
 	{
 		Enter_LETTER();
@@ -2026,6 +2067,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "DIGIT"
 	[GrammarRule("DIGIT")]
+	[Trace]
 	private void mDIGIT()
 	{
 		Enter_DIGIT();
@@ -2068,6 +2110,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "EscapeSequence"
 	[GrammarRule("EscapeSequence")]
+	[Trace]
 	private void mEscapeSequence()
 	{
 		Enter_EscapeSequence();
@@ -2206,6 +2249,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "HexDigit"
 	[GrammarRule("HexDigit")]
+	[Trace]
 	private void mHexDigit()
 	{
 		Enter_HexDigit();
@@ -2248,6 +2292,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "UnicodeEscape"
 	[GrammarRule("UnicodeEscape")]
+	[Trace]
 	private void mUnicodeEscape()
 	{
 		Enter_UnicodeEscape();
@@ -2287,6 +2332,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 	// $ANTLR start "WS"
 	[GrammarRule("WS")]
+	[Trace]
 	private void mWS()
 	{
 		Enter_WS();
@@ -2330,6 +2376,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 	}
 	// $ANTLR end "WS"
 
+	[Transaction]
 	public override void mTokens()
 	{
 		// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:1:8: ( T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | TRUE | FALSE | ID | INTEGER | FLOAT | STRING | DATETIME | NAME | E | WS )
@@ -2717,6 +2764,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 	DFA7 dfa7;
 	DFA14 dfa14;
 
+	[Trace]
 	protected override void InitDFAs()
 	{
 		base.InitDFAs();
@@ -2779,6 +2827,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 		public override string Description { get { return "252:1: FLOAT : ( ( DIGIT )* '.' ( DIGIT )+ ( E )? | ( DIGIT )+ E );"; } }
 
+		[Transaction]
 		public override void Error(NoViableAltException nvae)
 		{
 			DebugRecognitionException(nvae);
@@ -2923,6 +2972,7 @@ public partial class NCalcLexer : Antlr.Runtime.Lexer
 
 		public override string Description { get { return "1:1: Tokens : ( T__19 | T__20 | T__21 | T__22 | T__23 | T__24 | T__25 | T__26 | T__27 | T__28 | T__29 | T__30 | T__31 | T__32 | T__33 | T__34 | T__35 | T__36 | T__37 | T__38 | T__39 | T__40 | T__41 | T__42 | T__43 | T__44 | T__45 | T__46 | T__47 | T__48 | TRUE | FALSE | ID | INTEGER | FLOAT | STRING | DATETIME | NAME | E | WS );"; } }
 
+		[Transaction]
 		public override void Error(NoViableAltException nvae)
 		{
 			DebugRecognitionException(nvae);

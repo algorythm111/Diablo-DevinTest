@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Preclearance;
 using EM.DTO.Preclearance;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Preclearance
 {
@@ -17,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Preclearance
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<PreclearanceRequestCompany, PreclearanceRequestCompanyDTO>();

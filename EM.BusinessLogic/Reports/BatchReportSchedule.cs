@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Reports.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -52,6 +53,7 @@ namespace EM.BusinessLogic.Reports
 
         public string DaysOfWeek { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IReportRepository reportRepository, int companyId, int userId, int roleId, int batchReportId)
         {
             var validator = new BatchReportScheduleValidator();

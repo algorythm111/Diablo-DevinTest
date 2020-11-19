@@ -13,6 +13,7 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -47,6 +48,7 @@ namespace EM.BusinessLogic.Transactions
             RestrictedAward = new RSA();
         }
 
+        [Transaction]
         public ValidationResult Validate(ITransactionValidationRepository valRepo)
         {
             var validator = new RestrictedStockEventValidator(valRepo);
@@ -55,6 +57,7 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
+        [Transaction]
         public ISaveResult Update(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId)
         {
             var errFac = new ResultErrorFactory();

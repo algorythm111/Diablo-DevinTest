@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.DTO.Accounting.ValuationAssumptions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {
@@ -17,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// <summary>
         /// Automapper Configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<StatisticalVolatilityRateCalculationValuesDTO, StatisticalVolatilityRateCalculationValues>().IgnoreAllNonExisting();

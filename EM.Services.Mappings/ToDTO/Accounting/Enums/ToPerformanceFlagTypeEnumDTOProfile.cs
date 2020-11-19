@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Accounting.Enums
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Accounting.Enums
         /// <summary>
         /// Automapper Configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<PerformanceFlagType, string>().ConvertUsing(src => src.GetDescription());

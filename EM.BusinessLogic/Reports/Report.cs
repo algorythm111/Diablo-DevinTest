@@ -5,6 +5,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Reports.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -145,6 +146,8 @@ namespace EM.BusinessLogic.Reports
 
         // not using base entity as the ID is a string (report code)
         public bool IsValid { get; set; }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new ReportValidator();

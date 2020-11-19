@@ -1,6 +1,7 @@
 using AutoMapper;
 using EM.DTO.Lookup;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Lookup
 {
@@ -10,6 +11,7 @@ namespace EM.Services.Mappings.ToDTO.Lookup
     public class ToLookupValueDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BusinessLogic.Lookup.LookupValueDomain, LookupValueDTO>()

@@ -250,6 +250,38 @@ namespace EM.Services.Controllers
             }
         }
 
+
+        /// <summary>
+        /// Saves a Management Carve-Out
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("carveout/{id:decimal}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
+        {
+            var bo = Mapper.Map<ManagementCarveOut>(model);
+            try
+            {
+                var result = bo.Save(analyticsRepository, validationRepo, CompanyId, UserId, id);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Management Carve-Out", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Management Carve-Out.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
         /// <summary>
         /// Delete the Management Carve-Out
         /// </summary>

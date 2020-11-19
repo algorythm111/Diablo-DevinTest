@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Securities.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -16,6 +17,7 @@ namespace EM.Entities.Helpers
         /// pascal casing (<c>false</c>) or all lower case (<c>true</c>). Default is <c>false</c>.</param>
         /// <returns>A <see cref="string"/> representing the <paramref name="value"/> that can be used to write
         /// to the underlying data store.</returns>
+        [Transaction]
         public static string ToDbString(this DividendsAccrualFrequencyType value, bool pascalCase = false)
         {
             return pascalCase ? value.GetDescription() : value.GetDescription().ToLower();
@@ -29,6 +31,7 @@ namespace EM.Entities.Helpers
         /// <exception cref="ArgumentNullException"><paramref name="value"/> is <c>null</c>.</exception>
         /// <exception cref="ArgumentException"><paramref name="value"/> could not be converted to one of the
         /// <see cref="DividendsAccrualFrequencyType"/> enumeration values.</exception>
+        [Transaction]
         public static DividendsAccrualFrequencyType ToDividendsAccrualFrequencyType(this string value)
         {
             if (value == null) {

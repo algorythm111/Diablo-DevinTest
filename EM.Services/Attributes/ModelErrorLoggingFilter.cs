@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
 {
@@ -18,6 +19,7 @@ namespace EM.Services.Attributes
         /// <summary>
         /// The event gets called after building the DTO objects but before passing them to the controller action.
         /// </summary>
+        [Transaction]
         public override void OnActionExecuting(HttpActionContext actionContext)
         {
             try

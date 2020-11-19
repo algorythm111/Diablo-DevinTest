@@ -1,4 +1,4 @@
-﻿using EM.UI.MVC.Helpers;
+﻿using NewRelic.Api.Agent;
 using System;
 using System.Configuration;
 using System.Web.Mvc;
@@ -13,17 +13,20 @@ namespace EM.UI.MVC.Areas.Reports
             get { return "Reports"; }
         }
 
+        [Transaction]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterBundles(BundleTable.Bundles);
             RegisterRoutes(context);
         }
 
+        [Trace]
         private void RegisterRoutes(AreaRegistrationContext context)
         {
 
         }
 
+        [Trace]
         private void RegisterBundles(BundleCollection bundles)
         {
             if (bundles == null)

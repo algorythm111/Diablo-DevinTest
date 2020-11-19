@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -18,6 +19,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public int YearsBeforeAsOfDate { get; set; }
 
 
+        [Transaction]
         public ICalculationResult Calculate(IAccountingRepository accountingRepository)
         {
             if (IsValid)
@@ -33,6 +35,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             throw new Exception("Unable to save due to validation errors: " + string.Join(",", result.Errors.Select(x => x.ErrorMessage).ToList()));
         }
 
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new StatisticalVolatilityRateCalculationValuesValidator();

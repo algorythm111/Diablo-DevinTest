@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Net;
-using System.Reflection;
 using System.Web.Mvc;
 using EM.DTO;
 using EM.DTO.Users;
@@ -8,6 +7,7 @@ using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC.Controllers
@@ -78,6 +78,7 @@ namespace EM.UI.MVC.Controllers
         /// <param name="userName"></param>
         /// <param name="password"></param>
         /// <returns></returns>
+        [Transaction]
         public bool RequestNewAccessToken(string userName, string password)
         {
             Response.ClearCookies(Request);
@@ -102,6 +103,7 @@ namespace EM.UI.MVC.Controllers
         /// <param name="password"></param>
         /// <param name="community"></param>
         /// <returns></returns>
+        [Transaction]
         public bool RequestNewAccessToken(string userName, string password, string community)
         {
             Response.ClearCookies(Request);
@@ -123,6 +125,7 @@ namespace EM.UI.MVC.Controllers
         /// </summary>
         /// <param name="refreshToken">Valid refresh token</param>
         /// <returns></returns>
+        [Transaction]
         public bool RequestNewAccessToken(string refreshToken)
         {
             Response.ClearCookies(Request);
@@ -138,7 +141,5 @@ namespace EM.UI.MVC.Controllers
 
             return true;
         }
-
-
     }
 }

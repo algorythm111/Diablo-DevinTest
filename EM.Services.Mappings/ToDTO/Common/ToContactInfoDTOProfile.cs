@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Common;
 using EM.DTO.Common;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Common
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Common
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ContactInfo, ContactInfoDTO>();

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.DTO.Accounting.PerformanceFactors;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Accounting
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         /// <summary>
         /// Automapper Configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<EVFPerformanceFactorDTO, EVFPerformanceFactor>()

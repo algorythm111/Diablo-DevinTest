@@ -1,11 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -32,14 +29,16 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.PayrollElections).SetCollectionValidator(new ESPPElectionValidator(validationRepository)).When(x => x.Id == 0); // only for creating enrollment. for creating stand alone elections validation will be handeled in the election object.
         }
 
+        [Trace]
         private bool IsNotDuplicateEnrollment(int offeringPeriodId, int equityholderId, DateTime enrollmentDate, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsNotDuplicateEnrollment(equityholderId, offeringPeriodId, enrollmentDate);
         }
+
+        [Trace]
         private bool IsNoActiveEnrollment(int offeringPeriodId, int equityholderId, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsNoActiveEnrollment(equityholderId, offeringPeriodId);
         }
-
     }
 }

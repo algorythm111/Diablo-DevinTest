@@ -4,6 +4,7 @@ using FluentValidation.Validators;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Common.Validation
 {
@@ -12,12 +13,14 @@ namespace EM.BusinessLogic.Common.Validation
     {
         Dictionary<Type, IValidator> derivedValidators = new Dictionary<Type, IValidator>();
 
+        [Transaction]
         public PolymorphicValidator<TBaseClass> Add<TDerived>(IValidator<TDerived> derivedValidator) where TDerived : TBaseClass
         {
             derivedValidators[typeof(TDerived)] = derivedValidator;
             return this;
         }
 
+        [Transaction]
         public override IEnumerable<ValidationFailure> Validate(PropertyValidatorContext context)
         {
             // bail out if the property is null 

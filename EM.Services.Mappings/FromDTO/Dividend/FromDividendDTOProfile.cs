@@ -3,6 +3,7 @@ using EM.DTO.Dividend;
 using EM.Services.Mappings.FromDTO.Awards;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Dividend
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Dividend
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<DividendDTO, BusinessLogic.Dividends.Dividend>()

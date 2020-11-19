@@ -4,11 +4,13 @@ using System.Linq;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
     public  class CapitalizationSummaryRepository : IVBRepository
     {
+        [Transaction]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             var companyId = result.Report.CompanyId ?? 0;
@@ -60,7 +62,8 @@ namespace EM.Entities.Repositories
 
             return ds;
         }
-        
+
+        [Trace]
         private string GetSelectSql(int companyId, DateTime asOfDate)
         {
             return 

@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Configuration;
-using System.Data;
 using System.Linq;
 using System.Reflection;
 using System.Security.Claims;
@@ -9,6 +8,7 @@ using EM.Entities;
 using EM.Utilities.Extensions;
 using log4net;
 using Microsoft.AspNet.Identity;
+using NewRelic.Api.Agent;
 
 namespace EM.Identity
 {
@@ -38,6 +38,7 @@ namespace EM.Identity
         /// Signs in with a username & password then returns the corresponding EMUser
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public async Task<SignInStatusExtended> PasswordSignin(string userName, string password)
         {
 
@@ -87,6 +88,7 @@ namespace EM.Identity
         /// Creates a ClaimsIdentity out of the user you already signed in. Requires that you sign in first.
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public async Task<ClaimsIdentity> GenerateClaimsIdentity(string authenticationType)
         {
             var identity = await User.GenerateUserIdentityAsync(UserManager, authenticationType);
@@ -97,6 +99,7 @@ namespace EM.Identity
         /// Is the user's account flagged for "password must change"?
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private bool DoesPasswordRequireChange(string userId)
         {
             using (var context = new OracleContext())
@@ -111,6 +114,7 @@ namespace EM.Identity
             }
         }
 
+        [Trace]
         private bool IsPermamentDisable(string userId)
         {
             using (var context = new OracleContext())
@@ -124,6 +128,7 @@ namespace EM.Identity
             }
         }
 
+        [Trace]
         private bool TempPasswordExpired(string userId)
         {
             using (var context = new OracleContext())
@@ -138,6 +143,7 @@ namespace EM.Identity
             }
         }
 
+        [Trace]
         private void RecordLoginTimeStamp(int userId)
         {
             using (var context = new OracleContext())

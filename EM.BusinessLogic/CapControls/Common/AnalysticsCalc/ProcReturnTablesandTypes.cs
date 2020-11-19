@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Data;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 //	This file contains types that are returned by stored procedures or for
 //	internal types that can't be anonymous for one reason or another
@@ -134,6 +135,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public bool? IsRedeemableOnly { get; set; } // 38
         public decimal ConvFactor { get; set; } // 39
         public decimal? RedeemableShares { get; set; }  // 40
+
+        [Transaction]
         public override string ToString()
         {
 
@@ -174,6 +177,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public SeriesIssueStatus SeriesIssueStatusID { get; set; }
         public decimal? UnitsExercised { get; set; }
         public decimal TotalUnits { get; set; }
+
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -203,6 +208,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public int ScheduleID { get; set; }
         public short Ordinal { get; set; }
         public decimal UnitsVested { get; set; }
+
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -227,6 +234,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public int? IssueID { get; set; }
         public int? AffiliateID { get; set; }
         public int? SecuritySeriesID { get; set; }
+
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -268,6 +277,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public DateTime? OriginalIssueDate { get; set; }
         public string SeriesIssueStatusDesc { get; set; }
         public DebtDaysYears DaysInYear { get; set; }
+
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -305,6 +316,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal UnitsIssued { get; set; }
         public decimal ExPrevious { get; set; }
 
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -354,6 +366,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ConvFactor { get; set; }
         public decimal PricePerUnit { get; set; }
 
+        [Transaction]
         public override string ToString()
         {
             string d12 = Utility.DecimalFormat(12);
@@ -404,6 +417,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal ConvFactor { get; set; } // 32
         public decimal PricePerUnit { get; set; }   // 33
 
+        [Transaction]
         public override string ToString()
         {
             string d1 = Utility.DecimalFormat(1);
@@ -436,15 +450,21 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         private int? _scenarioID;
         private DateTime? _terminationDate;
         private List<VestedUnitsIssueLevel> _cache;
+
+        [Transaction]
         public bool IsCached(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return _cache != null && issueID == _issueID && affiliateID == _affiliateID &&
                 calcDate == _calcDate && scenarioID == _scenarioID && terminationDate == _terminationDate;
         }
+
+        [Transaction]
         public List<VestedUnitsIssueLevel> GetCache(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return IsCached(issueID, affiliateID, calcDate, scenarioID, terminationDate) ? _cache : null;
         }
+
+        [Transaction]
         public void SetCache(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate, List<VestedUnitsIssueLevel> data)
         {
             _issueID = issueID;

@@ -14,6 +14,7 @@ using EM.Entities.Results;
 using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -26,16 +27,20 @@ namespace EM.Entities.Repositories
         {
             this.lsQuery = lsQuery;
         }
+        
+        [Transaction]
         public List<TaxItem> GetTaxItems(int companyId)
         {
             return QueryTaxItems(companyId, null);
         }
 
+        [Transaction]
         public TaxItem GetTaxItem(int companyId, int taxItemId)
         {
             return QueryTaxItems(companyId, taxItemId).FirstOrDefault();
         }
 
+        [Transaction]
         public Dictionary<string, string> GetTaxItemTransactionTypes()
         {
             var entities = context.EMS_TRANSACTION_TYPES.Select(x => new
@@ -47,6 +52,7 @@ namespace EM.Entities.Repositories
             return entities.ToDictionary(x => x.transactionTypeCode, x => x.description);
         }
 
+        [Transaction]
         public List<TaxItemTransaction> GetTaxItemTransactions(int companyId)
         {
             var taxItemTransactions = new List<TaxItemTransaction>();
@@ -86,6 +92,7 @@ namespace EM.Entities.Repositories
             return taxItemTransactions;
         }
 
+        [Transaction]
         public ISaveResult SaveTaxItemTransactions(List<TaxItemTransaction> taxItemTransactions, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -122,6 +129,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult SaveTaxItem(TaxItem taxItem, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -200,6 +208,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void SaveTaxItemRates(List<TaxItemRate> rates, int userId, int taxItemId)
         {
             var effectiveDates = new List<DateTime>();
@@ -228,6 +237,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult DeleteTaxItem(int taxItemId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -265,6 +275,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
             var entities = context.EMS_TRANSACTION_TAX_LISTS
@@ -304,6 +315,7 @@ namespace EM.Entities.Repositories
             return taxItems;
         }
 
+        [Transaction]
         public List<TaxWithholding> GetTaxWithholdings(int equityHolderId, int companyId)
         {
             var entities =
@@ -353,6 +365,7 @@ namespace EM.Entities.Repositories
             return withholdings.OrderByDescending(x=>x.TaxYear).ToList();
         }
 
+        [Transaction]
         public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId)
         {
             var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.FirstOrDefault(
@@ -387,7 +400,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Transaction]
         public ISaveResult DeleteTaxWithholding(int withholdingId, int companyId, int equityHolderId, int taxYear, decimal ytdAmount)
         {
             var result = new SaveResult();
@@ -408,6 +421,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId)
         {
             var lotsQry = lsQuery.GetHasLsLotsQry(LotSource.RSRelease);
@@ -487,6 +501,7 @@ namespace EM.Entities.Repositories
         }
 
         // tax item options for particpant tax withholding
+        [Transaction]
         public List<TaxItem> GetSimpleTaxItems(int companyId)
         {
             var taxItems = new List<TaxItem>();
@@ -510,6 +525,7 @@ namespace EM.Entities.Repositories
             return taxItems;
         }
 
+        [Trace]
         private List<TaxItem> QueryTaxItems(int companyId, int? taxItemId)
         {
             var taxItems = new List<TaxItem>();
@@ -591,6 +607,7 @@ namespace EM.Entities.Repositories
             return taxItems;
         }
 
+        [Trace]
         private List<TaxItemRate> GetTaxItemRates(int taxItemId)
         {
             var rates = new List<TaxItemRate>();
@@ -609,6 +626,7 @@ namespace EM.Entities.Repositories
             return rates;
         }
 
+        [Trace]
         private string ShouldAppendToString(string toAppend, bool appendComma = true)
         {
             return string.IsNullOrEmpty(toAppend) ? string.Empty : toAppend.Trim() + (appendComma ? ", " : String.Empty);

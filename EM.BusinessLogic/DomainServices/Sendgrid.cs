@@ -2,19 +2,19 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Notifications;
 using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
+        [Transaction]
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string,string> headers = null)
         {
             var toAddress = new EmailAddress(email);

@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Text;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -14,6 +15,7 @@ namespace EM.Utilities.Extensions
         /// <param name="forceUpper">Want everything returned in upper case?</param>
         /// <param name="stripIDs">If true, remove any URL segments that are all numeric</param>
         /// <returns></returns>
+        [Transaction]
         public static string GetAPIPath(this Uri uri, bool forceUpper = false, bool stripIDs = true)
         {
             if (uri.AbsolutePath.ToLower().Contains("api"))
@@ -54,6 +56,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="httpContext"></param>
         /// <returns></returns>
+        [Transaction]
         public static string GetAPIPath(this HttpContextBase httpContext, bool ignoreAppPath = false)
         {
             var host = httpContext.Request.Url.GetLeftPart(UriPartial.Authority);
@@ -62,6 +65,7 @@ namespace EM.Utilities.Extensions
             return combined;
         }
 
+        [Transaction]
         public static string GetSubdomain(this Uri url)
         {
             string host = url.DnsSafeHost;

@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Common.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class CommonEnumTranslator
     {
+        [Transaction]
         public CommonDateType TranslateCommonDateType(string code)
         {
             if (code.ToUpper().Trim() == "D") return CommonDateType.Days;
@@ -14,6 +16,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a CommonDateType enum");
         }
 
+        [Transaction]
         public string TranslateCommonDateType(CommonDateType code)
         {
             if (code == CommonDateType.Days) return "D";

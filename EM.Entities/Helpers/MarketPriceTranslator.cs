@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class MarketPriceTranslator
     {
+        [Transaction]
         public static MarketPrice TranslateMarketPrice(string marketPrice)
         {
             if (marketPrice.ToUpper().Trim() == "Z") return MarketPrice.ShowZero;
@@ -13,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + marketPrice + " to a MarketPrice enum");
         }
 
+        [Transaction]
         public static string TranslateMarketPrice(MarketPrice marketPrice)
         {
             if (marketPrice == MarketPrice.ShowZero) return "Z";

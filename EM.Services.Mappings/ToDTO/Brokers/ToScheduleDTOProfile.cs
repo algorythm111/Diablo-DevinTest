@@ -2,6 +2,7 @@ using AutoMapper;
 using EM.BusinessLogic.Brokers;
 using EM.DTO.Brokers;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Brokers
 {
@@ -11,6 +12,7 @@ namespace EM.Services.Mappings.ToDTO.Brokers
     public class ToScheduleDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<Schedule, ScheduleDTO>()

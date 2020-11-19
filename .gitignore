@@ -312,17 +312,14 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
 
 # Settings - Securities 
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityGateway.js
 
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/listpage.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
