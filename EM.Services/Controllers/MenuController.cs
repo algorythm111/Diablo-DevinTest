@@ -132,14 +132,13 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Creates a NetSuite's SAML response relative to your account.
         /// </summary>
-        /// <param name="thumbprint">thumbprint for signing certificate</param>
         /// <returns name="samlResponse">Creates a NetSuite's SAML response relative to your account.</returns>
         /// <response code="200">SAMLresponse</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
         [HttpGet]
         [SkipURLCheck]
         [Route("netsuiteSAML")]
-        public string GetNetSuiteResponse(string thumbprint)
+        public string GetNetSuiteResponse()
         {
             if (_userRepo.GetSAMLFlag(SessionVars.UserID))//TODO use only SAML
             {
@@ -156,7 +155,7 @@ namespace EM.Services.Controllers
             attributes.Add("email", email);
             attributes.Add("account", account);
             
-            XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes, thumbprint);
+            XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
 
             return samlResponse.OuterXml;
         }

@@ -224,27 +224,23 @@ namespace EM.UI.MVC.Controllers
             return Redirect(url);
         }
 
-        public ActionResult Netsuite()
+        public void Netsuite()
         {
             const string DefaultLandingUrl = @"https://system.na3.netsuite.com/app/crm/support/caselist.nl";
             const string DefaultLandingUrlNewCase = @"https://system.na3.netsuite.com/app/crm/support/supportcase.nl";
             const string urlForPost = "https://system.netsuite.com/saml2/acs";
             var xml = new XmlDocument();
             HttpStatusCode code;
-
-            var parameters = new List<KeyValuePair<string, string>>();
-            parameters.Add(new KeyValuePair<string, string>("Thumbprint", ConfigurationManager.AppSettings.Get("Thumbprint")));
-
+          
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code, parameters);
+            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
             Uri uriResult;
             if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
             {
-                return Redirect(nsResponse);//TODO use only SAML
+                Redirect(nsResponse);//TODO use only SAML
             }
             xml.LoadXml(nsResponse);
             IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrlNewCase);
-            return Redirect(null);
         }
 
         private NavigationViewModel CreateNavItems(List<string> whiteList)
