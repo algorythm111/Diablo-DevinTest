@@ -224,7 +224,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true, saleDateOverride)
                 .Returns(rawLots);
-            uut.WhenForAnyArgs(u => u.HandleCompletedLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
+            uut.WhenForAnyArgs(u => u.HandleCompletedAndSoldLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
 
             uut.WhenForAnyArgs(u => u.GetCurrentMarketPriceTdaQuote(default, default, default)).DoNotCallBase();
             uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId).Returns((123, "TestTicker"));
@@ -271,7 +271,7 @@ namespace EM.Tests.RepositoryTests
             if (expectSuccess)
             {
                 Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
-                uut.Received(1).HandleCompletedLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
+                uut.Received(1).HandleCompletedAndSoldLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
                 oracleDbContext.Received().SaveChanges();
             }
             else

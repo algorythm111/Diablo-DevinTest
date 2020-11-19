@@ -191,6 +191,10 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
                     RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
+                    // This job is intended to be triggered manually on demand through hangfire dashboard
+                    // As defined, it will trigger around every year on Dec 31 @ 1am
+                    // see https://github.com/HangfireIO/Hangfire/issues/382#issuecomment-465622056
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
                 }
                 else
                 {
