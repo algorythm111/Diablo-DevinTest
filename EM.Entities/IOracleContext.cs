@@ -484,10 +484,10 @@ namespace EM.Entities
         DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
-
+        
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
-        DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITAL { get; set; }
+        DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }

@@ -739,7 +739,7 @@ namespace EM.Entities
         //seed capital
         #region Seed capital
         public DbSet<EmsSeedCapital> SeedCapital { get; set; }
-        public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITAL { get; set; }
+        public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }

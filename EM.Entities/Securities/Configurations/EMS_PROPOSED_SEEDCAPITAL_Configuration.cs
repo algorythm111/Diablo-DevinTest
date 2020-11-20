@@ -5,12 +5,10 @@ namespace EM.Entities.Securities.Configurations
 {
     internal sealed class EMS_PROPOSED_SEEDCAPITAL_Configuration : EntityTypeConfiguration<EMS_PROPOSED_SEEDCAPITAL>
     {
-        public const string DefaultTableName = "EMS_PROPOSED_SEEDCAPITAL";
-
-        public EMS_PROPOSED_SEEDCAPITAL_Configuration(string tableName = DefaultTableName)
+        public EMS_PROPOSED_SEEDCAPITAL_Configuration()
         {
             // Table and key mappings
-            ToTable(tableName).HasKey(s => s.Id);
+            ToTable("EMS_PROPOSED_SEEDCAPITAL").HasKey(s => s.Id);
 
             // Property Mappings
             Property(s => s.AccrualDays)

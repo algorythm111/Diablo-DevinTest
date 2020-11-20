@@ -30,7 +30,7 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
-        private readonly IAnalyticsRepository analyticsRepository;
+        private readonly ICompanyRepository companyRepository;
         private readonly ISecuritiesRepository securitiesRepository;
         private readonly IUserRepository userRepository;
         private readonly IFeatureRepository featureRepository;
@@ -39,13 +39,13 @@ namespace EM.Services.Controllers
         /// Default ctor that requires dependencies
         /// </summary>
         public SecuritiesController(
-            IAnalyticsRepository analyticsRepository,
+            ICompanyRepository companyRepository,
             ISecuritiesRepository securitiesRepository,
             IUserRepository userRepository,
             IFeatureRepository featureRepository
             )
         {
-            this.analyticsRepository = analyticsRepository;
+            this.companyRepository = companyRepository;
             this.securitiesRepository = securitiesRepository;
             this.userRepository = userRepository;
             this.featureRepository = featureRepository;
@@ -128,7 +128,7 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var userId = SessionVars.UserID;
 
-            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
             }
@@ -172,7 +172,7 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var userId = SessionVars.UserID;
 
-            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
             }
@@ -579,7 +579,7 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var userId = SessionVars.UserID;
 
-            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
             }

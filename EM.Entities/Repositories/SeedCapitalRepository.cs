@@ -40,14 +40,17 @@ namespace EM.Entities.Repositories
         private static readonly ILog _log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
         private static readonly SecurityEnumTranslator _securityEnumTranslator = new SecurityEnumTranslator();
 
-        private IAnalyticsRepository analyticsRepository;
+        private readonly ICompanyRepository companyRepository;
+        private readonly IUserRepository userRepository;
 
         public SeedCapitalRepository(
             IOracleContext databaseContext,
-            IAnalyticsRepository analyticsRepository)
-            : base(databaseContext)
+            ICompanyRepository companyRepository,
+            IUserRepository userRepository
+            ) : base(databaseContext)
         {
-            this.analyticsRepository = analyticsRepository;
+            this.companyRepository = companyRepository;
+            this.userRepository = userRepository;
         }
 
         #region public methods
@@ -386,8 +389,14 @@ namespace EM.Entities.Repositories
                 EmsSeedCapital emsSeedCapital = null;
                 EMS_PROPOSED_SEEDCAPITAL emsProposedSeedCapital = null;
 
-                if (seedCapital.IsProposed && analyticsRepository.IsCapTableAnalyticsEnabled(seedCapital.CompanyId, userId))
+                if (seedCapital.IsProposed)
                 {
+                    if (!companyRepository.IsCapTableAnalyticsEnabled(seedCapital.CompanyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
+                    {
+                        result.Errors.Add("You cannot create Proposed Seed Capitals.");
+                        return result;
+                    }
+
                     emsProposedSeedCapital = await SaveProposedSeedCapital(seedCapital, userId, roleId, equityHolderId, token);
                 }
                 else
@@ -500,7 +509,7 @@ namespace EM.Entities.Repositories
                     CompanyId = seedCapital.CompanyId,
                 };
 
-                context.EMS_PROPOSED_SEEDCAPITAL.Add(entity);
+                context.EMS_PROPOSED_SEEDCAPITALS.Add(entity);
             }
 
             entity.AccrualDays = seedCapital.AccrualDays.ToDbString();
@@ -556,8 +565,8 @@ namespace EM.Entities.Repositories
         private IQueryable<EMS_PROPOSED_SEEDCAPITAL> BaseProposedSeedCapitalQuery(int companyId, int? securityId, bool readOnly = true)
         {
             var query = readOnly
-                ? context.EMS_PROPOSED_SEEDCAPITAL/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsNoTracking()
-                : context.EMS_PROPOSED_SEEDCAPITAL/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsQueryable();
+                ? context.EMS_PROPOSED_SEEDCAPITALS/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsNoTracking()
+                : context.EMS_PROPOSED_SEEDCAPITALS/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsQueryable();
 
             var q = query.Where(s => (!securityId.HasValue || s.Id == securityId.Value) &&
                                     s.CompanyId == companyId);

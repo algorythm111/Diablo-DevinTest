@@ -34,16 +34,18 @@ namespace EM.Services.Controllers
     [RoutePrefix("seedcapital")]
     public class SeedCapitalController : BaseController
     {
-        private readonly IAnalyticsRepository analyticsRepository;
+        private readonly ICompanyRepository companyRepository;
         private readonly ISeedCapitalCalculatorService _calculatorService;
+        private readonly ISeedCapitalPaymentsRepository _paymentsRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
-        private readonly ISeedCapitalPaymentsRepository _paymentsRepository;
         private readonly ITransactionRepository _transactionRepository;
+        private readonly IUserRepository userRepository;
 
         /// <summary>
         /// Intializes a new instance of the <see cref="SeedCapitalController"/> class.
         /// </summary>
+        /// <param name="companyRepositry">An implementation of the <see cref="ISeedCapitalRepository"/>
         /// <param name="seedCapitalRepository">An implementation of the <see cref="ISeedCapitalRepository"/>
         /// interface used to query and create seed capital records.</param>
         /// <param name="transactionRepository">An implementation of the <see cref="ITransactionRepository"/>
@@ -51,15 +53,19 @@ namespace EM.Services.Controllers
         /// <param name="seedCapitalTransactionRepository"></param>
         /// <param name="calculatorService"></param>
         /// <param name="paymentsRepository"></param>
+        /// <param name="userRepository"></param>
         /// <inheritdoc/>
-        public SeedCapitalController(ISeedCapitalRepository seedCapitalRepository,
-            IAnalyticsRepository analyticsRepository,
-            ITransactionRepository transactionRepository,
-            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
+        public SeedCapitalController(
+            ICompanyRepository companyRepositry,
             ISeedCapitalCalculatorService calculatorService,
-            ISeedCapitalPaymentsRepository paymentsRepository)
+            ISeedCapitalPaymentsRepository paymentsRepository,
+            ISeedCapitalRepository seedCapitalRepository,
+            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
+            ITransactionRepository transactionRepository,
+            IUserRepository userRepository)
         {
-            this.analyticsRepository = analyticsRepository;
+            this.companyRepository = companyRepositry;
+            this.userRepository = userRepository;
             _calculatorService = calculatorService;
             _paymentsRepository = paymentsRepository;
             _seedCapitalRepository = seedCapitalRepository;
@@ -446,7 +452,7 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var userId = SessionVars.UserID;
 
-            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
             {
                 return Unauthorized();
             }
@@ -526,7 +532,7 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var userId = SessionVars.UserID;
 
-            if (!analyticsRepository.IsCapTableAnalyticsEnabled(companyId, userId))
+            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
             {
                 return Unauthorized();
             }

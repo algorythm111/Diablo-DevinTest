@@ -7,8 +7,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IAnalyticsRepository
     {
-        bool IsCapTableAnalyticsEnabled(int companyId, int? userId);
-
         #region OutcomeScenarios
         IList<OutcomeScenario> GetOutcomeScenarioList(int companyId);
         OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId);
