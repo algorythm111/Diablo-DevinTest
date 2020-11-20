@@ -537,7 +537,9 @@ namespace EM.Entities.Repositories
             //await DeleteVariableInterestRatesAsync(entity, token);
             //await CreateVariableInterestRatesAsync(entity, seedCapital, token);
 
-            entity.SequenceNumber = 123; // TODO calculate on Database
+            // TODO Update the Database trigger when there is a business decision.
+            // Temporary use 1 as a Security Sequence Number.
+            entity.SequenceNumber = 1; 
 
             GetCompanyAndEmployeeRepIds(seedCapital, userId, roleId, equityHolderId, out int companyRepId, out int employeeRepId);
 
