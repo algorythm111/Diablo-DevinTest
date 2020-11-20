@@ -59,6 +59,9 @@ namespace EM.Entities.Repositories
         public List<StockIncentivePlan> GetPlans(int companyId)
         {
             var plans = QueryPlans(companyId, null) ?? new List<StockIncentivePlan>();
+            var proposedPlans = QueryProposedPlans(companyId, null) ?? new List<StockIncentivePlan>();
+            plans.AddRange(proposedPlans);
+
             return plans;
 
         }
@@ -2282,6 +2285,203 @@ namespace EM.Entities.Repositories
 
         }
 
+        private List<StockIncentivePlan> QueryProposedPlans(int companyId, int? planId)
+        {
+            var predicate = PredicateBuilder.True<EMS_PROPOSED_PLAN>();
+            predicate = predicate.And(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (planId.HasValue) predicate = predicate.And(x => x.PROPOSEDPLANID == planId.Value);
 
+            var entities =
+                context.EMS_PROPOSED_PLANS.AsExpandable().Where(predicate).Select(x => new
+                {
+                    Id = x.PROPOSEDPLANID,
+                    SecurityId = x.SECURITYID ?? 0,
+                    PlanName = x.PROPOSEDPLANNAME,
+                    CompanyPlanId = x.CLIENTOPTIONPLANID,
+                    EffectiveDate = x.EFFECTIVEDATE,
+                    PlanExpirationYears = x.EXPIRATIONYEARS,
+                    PricingModel = x.PRICINGMODEL,
+                    UseDividendsInPricing = x.USEDIVIDENDINPRICING == "Y",
+                    PreAdoptionExpenseAllocation = x.PREADOPTIONEXPALLOCMETHOD ?? "S",
+                    PostAdoptionExpenseAllocationNonPerfAwards = x.EXPENSEALLOCATIONMETHOD ?? "S",
+                    PostAdoptionExpenseAllocationPerfAwards = x.EXPENSEALLOCATIONMETHOD4PERF ?? "G",
+                    GrantLifeModel = x.GRANTLIFEMODEL ?? "S",
+                    StraightLineExpensingMethod = x.STRAIGHTLINEMETHOD ?? "GREATER",
+                    GrantNumberLevel = x.NEXTGRANTNBRLOCATION ?? "P",
+                    GrantNumberPrefixLevel = x.GRANTNBRPREFIXLOCATION ?? "P",
+                    GrantNumberSuffixLevel = x.GRANTNBRSUFFIXLOCATION ?? "P",
+                    PlanLevelGrantPrefix = x.GRANTNBRPREFIX,
+                    PlanLevelNextGrantNumbers = x.EMS_PROP_OPTION_GRANT_NEXT_NUM.Where(y => y.OPTIONTYPECODE == "P"),
+                    PlanlevelGrantSuffix = x.GRANTNBRSUFFIX,
+                    CalcVolatilityDynamically = x.COMPUTEVOLATILITYDYNAMICALLY == "Y",
+                    VolatilityLookbackYears = x.DYNAMICVOLATILITYYEARS,
+                    CalculateSharesGrantedFromSalary = x.CALCSHARESGRANTEDFROMSALARY == "Y",
+                    ComputeFVforPerfAsOf = x.FVASOFGRANTORVESTSTARTDATE ?? "G",
+                    ApprovedByShareholders = x.SHAREHOLDERAPPROVED == "Y",
+                    AmortizeExpenseFrom = x.EXPENSINGSTARTDATEFLAG,
+                    AccountingMarketPriceForFMVGrantDate = x.FMVGRANTDATEMETHOD,
+                    DefaultGrantActionSetup = x.GRANTACTIONSETUPCODE,
+                    ParticipateInEarnings = x.PARTICIPATEINEARNINGS == "Y",
+                    WhenApplyDefaultRSTaxPayMethod = x.WHENTOAPPLYDEFAULTTAXMETHOD ?? "G",
+                    ReleaseTermSelection = x.RELEASETERM_TYPE,
+                    ReleaseTermDate = x.RELEASETERM_DATE,
+                    ReleaseTermYears = x.RELEASETERM_YEARS,
+                    UseSalePriceCalcTaxableCompIfSellAll = x.OPTUSESALEPRICESELLALLFLAG == "Y",
+                    UseSalePriceCalcTaxableCompifSellToCover = x.OPTUSESALEPRICESTCFLAG == "Y",
+                    TerminationShouldAccelerateVesting = x.ACCELERATEVESTOVERRIDE == "Y",
+                    TerminationAccelerationYears = x.ACCELERATEVESTADDITIONALYEARS,
+                    SequenceNumber = x.SEQUENCENUM,
+                    PortalInitialTax = x.RSPORTALSELECTTAXELECTIONMSG,
+                    PortalChangeTax = x.RSPORTALCURRENTTAXELECTIONMSG,
+                    PortalSubmitTax = x.RSPORTALSUBMITTAXELECTIONMSG,
+                    SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                    ReserveShares = x.EMS_PROP_PLAN_RESERVE_SHARES,
+                    ExercisePackage = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y => y.VALUE),
+                    SharePrecision = x.SHAREPRECISION,
+                    PiuVestingType = x.PIUVESTINGTYPE ?? "T",
+                    PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
+                    PiuReq100PctVesting = x.PIUREQ100PCTVESTING ?? "N",
+                    PiuWithholdDistAtPayout = x.PIUWITHHOLDDISTATPAYOUT ?? "N",
+                    PiuCashDistAccountingType = x.PIUCASHDISTACCOUNTINGTYPE,
+                    PiuCashDistAccountingMethod = x.PIUCASHDISTACCOUNTINGMETHOD,
+                    PiuStockDistAccountingType = x.PIUSTOCKDISTACCOUNTINGTYPE,
+                    PiuStockDistAccountingMethod = x.PIUSTOCKDISTACCOUNTINGMETHOD,
+                    PiuIncludeRepurchaseInReserveSharesCalculations = x.PIUINCLUDEREPURCHASEDSHARES ?? "N",
+                    UseCalculateVolatilityDynamic = x.USE_CALCVOLATILITYDYNAMIC ?? "N",
+                    CacheExercisePermitted = x.CASHEXERCISEPERMITTED,
+                    VestingOccurs = x.VESTINGOCCURS,
+                    VestingAccelerates = x.VESTINGACCELERATES,
+                    AccelerationPercent = x.ACCELERATIONPERCENT
+                }).ToList();
+
+            var translator = new PlanEnumTranslator();
+            var awardTranslator = new AwardEnumTranslator();
+
+            var plans = new List<StockIncentivePlan>();
+            foreach (var entity in entities)
+            {
+                var plan = new StockIncentivePlan();
+                plan.Id = entity.Id.ToInt();
+                plan.CompanyId = companyId;
+                plan.PlanName = entity.PlanName;
+                plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
+                plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
+                plan.EffectiveDate = entity.EffectiveDate?.Date ?? new DateTime();
+                plan.PricingModel = translator.TranslatePricingModel(entity.PricingModel);
+                plan.UseDividendsInPricing = entity.UseDividendsInPricing;
+                plan.PreAdoptionExpenseAllocation = translator.TranslateExpenseAllocation(entity.PreAdoptionExpenseAllocation);
+                plan.PostAdoptionExpenseAllocationNonPerformanceAwards = translator.TranslateExpenseAllocation(entity.PostAdoptionExpenseAllocationNonPerfAwards);
+                plan.PostAdoptionExpenseAllocationPerformanceAwards = translator.TranslateExpenseAllocation(entity.PostAdoptionExpenseAllocationPerfAwards);
+                plan.GrantLifeModel = translator.TranslateGrantLifeModel(entity.GrantLifeModel);
+                plan.StraightLineExpensingMethod = translator.TranslateStraightLineExpensingMethod(entity.StraightLineExpensingMethod);
+                plan.GrantNumberLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberLevel);
+                plan.GrantNumberPrefixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberPrefixLevel);
+                plan.GrantNumberSuffixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberSuffixLevel);
+                plan.PlanLevelGrantPrefix = entity.PlanLevelGrantPrefix ?? "";
+                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt();
+                plan.PlanlevelGrantSuffix = entity.PlanlevelGrantSuffix ?? "";
+                plan.CalculateVolatilityDynamically = entity.CalcVolatilityDynamically;
+                plan.VolatilityLookbackYears = entity.VolatilityLookbackYears?.ToDecimal();
+                plan.CompanyPlanId = entity.CompanyPlanId ?? "";
+                plan.ComputeFairValueForPerformanceAwardsAsOf = translator.TranslateExpenseStartType(entity.ComputeFVforPerfAsOf);
+                plan.AmortizeExpenseAsOf = translator.TranslateExpenseStartType(entity.AmortizeExpenseFrom);
+                plan.ApprovedByShareholders = entity.ApprovedByShareholders;
+                plan.GrantDateMarketPriceType = translator.TranslateGrantDateMarketPriceType(entity.AccountingMarketPriceForFMVGrantDate);
+                plan.DefaultGrantActionSetup = translator.TranslateGrantActionSetup(entity.DefaultGrantActionSetup.ToInt());
+                plan.ParticipateInEarnings = entity.ParticipateInEarnings;
+                plan.WhenToApplyDefaultRSTaxPaymentMethod = translator.TranslateRSTaxPaymentMethodTiming(entity.WhenApplyDefaultRSTaxPayMethod);
+                plan.UseSalePriceToCalcTaxableCompForSellAll = entity.UseSalePriceCalcTaxableCompIfSellAll;
+                plan.UseSalePriceToCalcTaxableCompForSellToCover = entity.UseSalePriceCalcTaxableCompifSellToCover;
+                plan.TerminationShouldAccelerateVesting = entity.TerminationShouldAccelerateVesting;
+                plan.TerminationAccelerationYears = entity.TerminationAccelerationYears.ToInt();
+                plan.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
+                plan.ExercisePackage = entity.ExercisePackage;
+                plan.PiuVestingType = translator.TranslatePiuVestingType(entity.PiuVestingType);
+                plan.PiuDistributionMethod = translator.TranslatePiuDistributionMethod(entity.PiuDistributionMethod ?? "");
+                plan.PiuReq100PctVesting = entity.PiuReq100PctVesting.ToBoolean();
+                plan.PiuWithholdDistAtPayout = entity.PiuWithholdDistAtPayout.ToBoolean();
+                plan.PiuCashDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuCashDistAccountingType);
+                plan.PiuCashDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuCashDistAccountingMethod);
+                plan.PiuStockDistAccountingType = translator.TranslatePiuDistributionAccountingType(entity.PiuStockDistAccountingType);
+                plan.PiuStockDistAccountingMethod = translator.TranslatePiuDistributionAccountingMethod(entity.PiuStockDistAccountingMethod);
+                plan.PiuIncludeRepurchaseInReserveSharesCalculations =
+                    entity.PiuIncludeRepurchaseInReserveSharesCalculations.ToBoolean();
+                plan.UseCalculateVolatilityDynamic = entity.UseCalculateVolatilityDynamic.ToBoolean();
+                plan.CashExercisePermitted = entity.CacheExercisePermitted.ToBoolean();
+                plan.VestingOccurs = entity.VestingOccurs.ToBoolean();
+                plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
+                plan.AccelerationPercent = entity.AccelerationPercent;
+
+                // only get Grant Naming Rules if getting a specific plan
+                if (planId.ToInt() != 0)
+                {
+                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
+                }
+
+                plan.SharePrecision = entity.SharePrecision.ToInt();
+                try
+                {
+                    plan.ReleaseTerm = new ReleaseTerm
+                    {
+                        ReleaseTermType = translator.TranslateReleaseTermType(entity.ReleaseTermSelection),
+                        ReleaseDate = entity.ReleaseTermDate?.Date ?? new DateTime(),
+                        ReleaseYears = entity.ReleaseTermYears?.ToInt() ?? 0
+                    };
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                }
+
+                plan.TaxElectionText = new TaxElectionText
+                {
+                    InitialTaxElectionText = entity.PortalInitialTax ?? "",
+                    ChangeTaxElectionText = entity.PortalChangeTax ?? "",
+                    SubmitTaxElectionText = entity.PortalSubmitTax ?? ""
+                };
+
+                // oracle function call
+                var reserveShares =
+                    entity.ReserveShares.Where(
+                        x =>
+                            x.RESERVEDATE ==
+                            entity.ReserveShares.Where(y => y.RESERVEDATE <= DateTime.Now)
+                                .OrderByDescending(y => y.RESERVEDATE).Select(y => y.RESERVEDATE)
+                                .FirstOrDefault())
+                        .Select(x => x.RESERVESHARES)
+                        .FirstOrDefault();
+                //var reserveShares = context.Database.SqlQuery<decimal>("SELECT F_BS__EMS_GET_PLAN_RESERVES(:planId,sysdate) FROM DUAL", plan.Id).FirstOrDefault();
+                plan.CurrentReserveShares = reserveShares.ToDecimal();
+
+                if (planId.HasValue)
+                {
+                    // get the linked award types (these have awards already assigned to the plan)
+                    var GrantCodes =
+                        context.BS__EMS_OPTION_GRANTS.Where(y => y.STOCKOPTIONPLANID == plan.Id)
+                            .Select(y => y.OPTIONTYPECODE)
+                            .Distinct();
+                    var AwardCodes =
+                        context.EMS_RS_AWARDS.Where(y => y.STOCKOPTIONPLANID == plan.Id)
+                            .Select(y => y.RESTRICTEDSTOCKTYPECODE)
+                            .Distinct();
+                    foreach (var code in GrantCodes.ToList())
+                    {
+                        AwardType awardType = awardTranslator.TranslateAwardType(code);
+                        if (!plan.LinkedAwardTypes.Contains(awardType)) plan.LinkedAwardTypes.Add(awardType);
+                    }
+                    foreach (var code in AwardCodes.ToList())
+                    {
+                        AwardType awardType = awardTranslator.TranslateAwardType(code);
+                        if (!plan.LinkedAwardTypes.Contains(awardType)) plan.LinkedAwardTypes.Add(awardType);
+                    }
+                }
+
+
+
+                plans.Add(plan);
+            }
+
+            return plans.OrderBy(x => x.SequenceNumber).ToList();
+        }
     }
 }
