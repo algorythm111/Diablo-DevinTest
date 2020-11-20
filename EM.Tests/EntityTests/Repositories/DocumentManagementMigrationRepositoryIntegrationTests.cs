@@ -16,8 +16,8 @@ namespace EM.Tests.EntityTests.Repositories
 
         }
 
-        [Fact(Skip = "Dev Test")]
-        //[Fact]
+        //[Fact(Skip = "Dev Test")]
+        [Fact]
         public void MigrateCompanies()
         {
             this.DocumentManagementMigrationRepository.MigrateCompanies();
