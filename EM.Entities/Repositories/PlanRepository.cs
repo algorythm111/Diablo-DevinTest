@@ -928,6 +928,10 @@ namespace EM.Entities.Repositories
 
         private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew)
         {
+            if (plan.IsProposed)
+            {
+                return PersistProposedPlan(plan, companyId, createNew);
+            }
             var result = new SavePlanResult();
             using (var trans = context.Database.BeginTransaction())
             {
@@ -1128,6 +1132,178 @@ namespace EM.Entities.Repositories
 
                     // handle raw ODP stuff after the save
                     ReloadAllowedTaxPayments(plan.TaxPaymentConfigurations, planId);
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Failed to save plan: " + plan, ex);
+                    result.Errors.Add("Database error during save operation.");
+                    trans.Rollback();
+                }
+            }
+
+            return result;
+        }
+
+        private SavePlanResult PersistProposedPlan(StockIncentivePlan plan, int companyId, bool createNew)
+        {
+            var result = new SavePlanResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                EMS_PROPOSED_PLAN entity;
+                if (createNew)
+                {
+                    entity = new EMS_PROPOSED_PLAN();
+                    var key = context.Database.SqlQuery<Int64>("SELECT SEQ_BS__EMS_STOCK_OPTION_PLAN.NEXTVAL FROM DUAL");
+                    entity.PROPOSEDPLANID = key.FirstOrDefault();
+                    var max = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Max(x => x.SEQUENCENUM);
+                    if (max != null)
+                    {
+                        int nextSeq = max.Value.ToInt() + 1;
+                        entity.SEQUENCENUM = nextSeq;
+                    }
+                }
+                else
+                {
+                    entity =
+                        context.EMS_PROPOSED_PLANS.FirstOrDefault(
+                            x => x.PROPOSEDPLANID == plan.Id && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                    if (entity == null)
+                    {
+                        result.AddError("Cannot find plan");
+                        return result;
+                    }
+                }
+
+                int planId = entity.PROPOSEDPLANID.ToInt();
+                var translator = new PlanEnumTranslator();
+
+                entity.SECURITYID = plan.Security.Id;
+                entity.PROPOSEDPLANNAME = plan.PlanName;
+                entity.CLIENTOPTIONPLANID = plan.CompanyPlanId;
+                entity.EFFECTIVEDATE = plan.EffectiveDate.Date;
+                entity.EXPIRATIONYEARS = plan.PlanExpirationYears;
+                entity.PRICINGMODEL = translator.TranslatePricingModel(plan.PricingModel);
+                entity.USEDIVIDENDINPRICING = plan.UseDividendsInPricing ? "Y" : "N";
+                entity.PREADOPTIONEXPALLOCMETHOD =
+                    translator.TranslateExpenseAllocation(plan.PreAdoptionExpenseAllocation);
+                entity.EXPENSEALLOCATIONMETHOD =
+                    translator.TranslateExpenseAllocation(plan.PostAdoptionExpenseAllocationNonPerformanceAwards);
+                entity.EXPENSEALLOCATIONMETHOD4PERF =
+                    translator.TranslateExpenseAllocation(plan.PostAdoptionExpenseAllocationPerformanceAwards);
+                entity.GRANTLIFEMODEL = translator.TranslateGrantLifeModel(plan.GrantLifeModel);
+                entity.STRAIGHTLINEMETHOD =
+                    translator.TranslateStraightLineExpensingMethod(plan.StraightLineExpensingMethod);
+                entity.NEXTGRANTNBRLOCATION = translator.TranslateGrantNumberLevel(plan.GrantNumberLevel);
+                entity.GRANTNBRPREFIXLOCATION = translator.TranslateGrantNumberLevel(plan.GrantNumberPrefixLevel);
+                entity.GRANTNBRSUFFIXLOCATION = translator.TranslateGrantNumberLevel(plan.GrantNumberSuffixLevel);
+                entity.GRANTNBRPREFIX = plan.PlanLevelGrantPrefix;
+                entity.GRANTNBRSUFFIX = plan.PlanlevelGrantSuffix;
+                entity.COMPUTEVOLATILITYDYNAMICALLY = plan.CalculateVolatilityDynamically ? "Y" : "N";
+                entity.DYNAMICVOLATILITYYEARS = plan.VolatilityLookbackYears;
+                entity.FVASOFGRANTORVESTSTARTDATE =
+                    translator.TranslateExpenseStartType(plan.ComputeFairValueForPerformanceAwardsAsOf);
+                entity.SHAREHOLDERAPPROVED = plan.ApprovedByShareholders ? "Y" : "N";
+                entity.EXPENSINGSTARTDATEFLAG = translator.TranslateExpenseStartType(plan.AmortizeExpenseAsOf);
+                entity.FMVGRANTDATEMETHOD = translator.TranslateGrantDateMarketPriceType(plan.GrantDateMarketPriceType);
+                entity.GRANTACTIONSETUPCODE = translator.TranslateGrantActionSetup(plan.DefaultGrantActionSetup);
+                entity.PARTICIPATEINEARNINGS = plan.ParticipateInEarnings ? "Y" : "N";
+                entity.WHENTOAPPLYDEFAULTTAXMETHOD =
+                    translator.TranslateRSTaxPaymentMethodTiming(plan.WhenToApplyDefaultRSTaxPaymentMethod);
+                entity.RELEASETERM_TYPE = translator.TranslateReleaseTermType(plan.ReleaseTerm.ReleaseTermType);
+                entity.RELEASETERM_DATE = plan.ReleaseTerm.ReleaseDate.Date;
+                entity.RELEASETERM_YEARS = plan.ReleaseTerm.ReleaseYears;
+                entity.OPTUSESALEPRICESELLALLFLAG = plan.UseSalePriceToCalcTaxableCompForSellAll ? "Y" : "N";
+                entity.OPTUSESALEPRICESTCFLAG = plan.UseSalePriceToCalcTaxableCompForSellToCover ? "Y" : "N";
+                entity.ACCELERATEVESTOVERRIDE = plan.TerminationShouldAccelerateVesting ? "Y" : "N";
+                entity.ACCELERATEVESTADDITIONALYEARS = plan.TerminationAccelerationYears;
+                entity.RSUSESALEPRICESELLALLFLAG = "N";
+                entity.RSUSESALEPRICESTCFLAG = "N";
+                entity.RSPORTALSELECTTAXELECTIONMSG = plan.TaxElectionText.InitialTaxElectionText;
+                entity.RSPORTALCURRENTTAXELECTIONMSG = plan.TaxElectionText.ChangeTaxElectionText;
+                entity.RSPORTALSUBMITTAXELECTIONMSG = plan.TaxElectionText.SubmitTaxElectionText;
+                entity.EXERCISEPACKAGECODEID =
+                    context.BS__LOOKUP_VALUES.Where(
+                            x =>
+                                x.VALUE == plan.ExercisePackage && x.COMPANYID == companyId &&
+                                x.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode)
+                        .Select(x => x.LOOKUPID)
+                        .FirstOrDefault();
+                entity.SHAREPRECISION = plan.SharePrecision;
+                entity.PIUVESTINGTYPE = translator.TranslatePiuVestingType(plan.PiuVestingType);
+                entity.PIUDISTRIBUTIONMETHOD = translator.TranslatePiuDistributionMethod(plan.PiuDistributionMethod);
+                entity.PIUREQ100PCTVESTING = plan.PiuReq100PctVesting ? "Y" : "N";
+                entity.PIUWITHHOLDDISTATPAYOUT = plan.PiuWithholdDistAtPayout ? "Y" : "N";
+                entity.PIUCASHDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuCashDistAccountingType);
+                entity.PIUCASHDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuCashDistAccountingMethod);
+                entity.PIUSTOCKDISTACCOUNTINGTYPE = translator.TranslatePiuDistributionAccountingType(plan.PiuStockDistAccountingType);
+                entity.PIUSTOCKDISTACCOUNTINGMETHOD = translator.TranslatePiuDistributionAccountingMethod(plan.PiuStockDistAccountingMethod);
+                entity.PIUINCLUDEREPURCHASEDSHARES = plan.PiuIncludeRepurchaseInReserveSharesCalculations ? "Y" : "N";
+                entity.CASHEXERCISEPERMITTED = plan.CashExercisePermitted ? "Y" : "N";
+                entity.VESTINGOCCURS = plan.VestingOccurs ? "Y" : "N";
+                entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
+                entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
+
+                // vesting rounding rules have special handling
+                var vestingRule =
+                    plan.RoundingRuleDefinitions.FirstOrDefault(x => x.RoundingPurpose.ToLower() == "vesting") ??
+                    new RoundingRuleDefinition();
+                entity.VESTROUNDING = translator.TranslateRoundingRule(vestingRule.RoundingRule,
+                    "BS__EMS_STOCK_OPTION_PLAN");
+
+                if (createNew)
+                {
+                    // save the initial plan so we have an ID to work with
+                    try
+                    {
+                        context.EMS_PROPOSED_PLANS.Add(entity);
+                        result.RecordsChanged += context.SaveChanges();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error("Failed to save plan: " + plan, ex);
+                        result.Errors.Add("Database error during save operation.");
+#if DEBUG
+                        result.Errors.Add("Error saving this plan.");
+#endif
+                        trans.Rollback();
+                        return result;
+                    }
+                }
+
+                UpdateProposedReserveSharesParameter(plan.ReserveSharesParameters, planId, createNew);
+                UpdateProposedReserveShares(plan.ReserveShares, planId);
+
+                foreach (var item in plan.GrantNamingRules)
+                {
+                    // we need the plan to determine the prefix and suffix location since they are not saved to the db yet
+                    UpdateProposedGrantNamingRule(item, planId, plan);
+                }
+
+                context.SaveChanges();
+
+                // plan level grant numbers & pre/suffix live in a separate spot
+                UpdateProposedPlanLevelNextNumber(plan.PlanLevelNextGrantNumber, planId);
+
+                // plan provisions & terms must be updated at the same time since they touch the same entity
+                var termAwardTypes = plan.TerminationConfigurations.Select(x => x.AwardType).Distinct();
+                foreach (var item in termAwardTypes)
+                {
+                    var provItem = plan.PlanProvisions.FirstOrDefault(x => x.AwardType == item);
+                    var termItems = plan.TerminationConfigurations.FirstOrDefault(x => x.AwardType == item);
+                    UpdateProposedPlanProvisionAndTermination(provItem, planId, termItems, item);
+                }
+
+
+                try
+                {
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                    result.CreatedPlanId = entity.PROPOSEDPLANID.ToInt();
+                    result.CreatedSequenceNumber = entity.SEQUENCENUM.ToInt();
+
+                    // handle raw ODP stuff after the save
+                    //!ReloadAllowedTaxPayments(plan.TaxPaymentConfigurations, planId);
 
                 }
                 catch (Exception ex)
@@ -1831,6 +2007,281 @@ namespace EM.Entities.Repositories
 
             return plans.OrderBy(x => x.SequenceNumber).ToList();
         }
+
+        private void UpdateProposedReserveSharesParameter(List<ReserveSharesParameter> items, int planId, bool createNew)
+        {
+            var existingItems = context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId);
+            var currentKeys = items.Select(x => x.Id.ToDecimal());
+            var removalItems = existingItems.Where(x => !currentKeys.Contains(x.PLANRESERVEFACTORID));
+            context.EMS_PROP_PLAN_RESERVE_FACTORS.RemoveRange(removalItems);
+
+            foreach (var item in items)
+            {
+                EMS_PROP_PLAN_RESERVE_FACTOR entity;
+                if (createNew)
+                {
+                    entity = new EMS_PROP_PLAN_RESERVE_FACTOR();
+                    var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_PLAN_RESERVE_FACTOR.NEXTVAL FROM DUAL");
+                    entity.PLANRESERVEFACTORID = key.FirstOrDefault();
+                    entity.PROPOSEDPLANID = planId;
+                    context.EMS_PROP_PLAN_RESERVE_FACTORS.Add(entity);
+                }
+                else
+                {
+                    entity = context.EMS_PROP_PLAN_RESERVE_FACTORS.FirstOrDefault(x => x.PLANRESERVEFACTORID == item.Id);
+                    if (entity == null)
+                    {
+                        entity = new EMS_PROP_PLAN_RESERVE_FACTOR();
+                        var key = context.Database.SqlQuery<long>("SELECT SEQ_EMS_PLAN_RESERVE_FACTOR.NEXTVAL FROM DUAL");
+                        entity.PLANRESERVEFACTORID = key.FirstOrDefault();
+                        entity.PROPOSEDPLANID = planId;
+                        context.EMS_PROP_PLAN_RESERVE_FACTORS.Add(entity);
+                    }
+                }
+
+                var planTranslator = new PlanEnumTranslator();
+                var awardTranslator = new AwardEnumTranslator();
+                var typeCode = awardTranslator.TranslateAwardType(item.AwardType, "EMS_AWARD_TYPE");
+                var emsaward = context.EMS_AWARD_TYPES.FirstOrDefault(x => x.EMSAWARDTYPECODE == typeCode);
+                entity.ASOFDATE = item.AsOfDate.Date;
+                entity.EMS_AWARD_TYPE = emsaward;
+                entity.RESERVEFACTOR = item.ReserveFactor;
+                entity.ROUNDINGCHOICE = planTranslator.TranslateRoundingRule(item.RoundingRule,
+                    "EMS_PLAN_RESERVE_FACTOR");
+                entity.APPLYMAXPERFORMANCEFACTOR = item.ApplyMaximumPerformanceFactor ? "Y" : "N";
+                entity.RETURNPERFCANCELLEDSHARES = item.ReturnPerformanceCancellations ? "Y" : "N";
+                entity.RETURNSHARESONMEASUREMENTDATE = "Y";
+            }
+        }
+
+        private void UpdateProposedReserveShares(List<ReserveShares> items, int planId)
+        {
+            var existingItems = context.EMS_PROP_PLAN_RESERVE_SHARES.Where(x => x.PROPOSEDPLANID == planId);
+            var coveredAsOfDates = items.Select(x => x.AsOfDate.Date);
+            var removalItems = existingItems.Where(x => !coveredAsOfDates.Contains(x.RESERVEDATE));
+            context.EMS_PROP_PLAN_RESERVE_SHARES.RemoveRange(removalItems);
+
+            foreach (var item in items)
+            {
+                EMS_PROP_PLAN_RESERVE_SHARES entity =
+                    context.EMS_PROP_PLAN_RESERVE_SHARES.FirstOrDefault(
+                        x => x.PROPOSEDPLANID == planId && x.RESERVEDATE == item.AsOfDate.Date);
+                if (entity == null)
+                {
+                    entity = new EMS_PROP_PLAN_RESERVE_SHARES();
+                    entity.RESERVEDATE = item.AsOfDate.Date;
+                    entity.PROPOSEDPLANID = planId;
+                    context.EMS_PROP_PLAN_RESERVE_SHARES.Add(entity);
+                }
+
+                entity.RESERVESHARES = item.Shares;
+                entity.COMMENTS = item.Comment;
+            }
+        }
+
+        private void UpdateProposedGrantNamingRule(GrantNamingRule item, int planId, StockIncentivePlan plan)
+        {
+            var translator = new AwardEnumTranslator();
+            var optionCode = translator.TranslateAwardType(item.AwardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
+            EMS_PROP_OPTION_GRANT_NEXT_NUM nextnumEntity =
+                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
+            EMS_PROP_PLAN_PROVISION provisionEntity =
+                context.EMS_PROP_PLAN_PROVISIONS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
+            // plan level settings have not been saved to the db yet, we have to get from UI values passed in
+            var planLevelSettings = new
+            {
+                PrefixLocation = plan.GrantNumberPrefixLevel,
+                SuffixLocation = plan.GrantNumberSuffixLevel
+            };
+
+            if (nextnumEntity == null && item.NextNumber.HasValue)
+            {
+                nextnumEntity = new EMS_PROP_OPTION_GRANT_NEXT_NUM();
+                nextnumEntity.PROPOSEDPLANID = planId;
+                nextnumEntity.OPTIONTYPECODE = optionCode;
+                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
+            }
+
+            if (provisionEntity == null && (!String.IsNullOrEmpty(item.Prefix) || !String.IsNullOrEmpty(item.Suffix)))
+            {
+                provisionEntity = new EMS_PROP_PLAN_PROVISION();
+                provisionEntity.PROPOSEDPLANID = planId;
+                provisionEntity.OPTIONTYPECODE = optionCode;
+                context.EMS_PROP_PLAN_PROVISIONS.Add(provisionEntity);
+            }
+
+            // set nextnumber to 0 if it has no value, this resets any previously entered values
+            if (nextnumEntity != null)
+            {
+                nextnumEntity.LASTMODDATETIME = DateTime.Now;
+                nextnumEntity.NEXTNUMBER = item.NextNumber.HasValue ? item.NextNumber.Value : 0;
+            }
+
+            if (provisionEntity != null && (item.Prefix != null || item.Suffix != null))
+            {
+                provisionEntity.GRANTNBRPREFIX = planLevelSettings.PrefixLocation == GrantNumberLevel.OptionType ? item.Prefix : "";
+                provisionEntity.GRANTNBRSUFFIX = planLevelSettings.SuffixLocation == GrantNumberLevel.OptionType ? item.Suffix : "";
+            }
+        }
+
+        private void UpdateProposedPlanLevelNextNumber(int nextNumber, int planId)
+        {
+            EMS_PROP_OPTION_GRANT_NEXT_NUM nextnumEntity =
+                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == "P");
+
+            if (nextnumEntity == null)
+            {
+                nextnumEntity = new EMS_PROP_OPTION_GRANT_NEXT_NUM();
+                nextnumEntity.PROPOSEDPLANID = planId;
+                nextnumEntity.OPTIONTYPECODE = "P";
+                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
+            }
+
+            nextnumEntity.LASTMODDATETIME = DateTime.Now;
+            nextnumEntity.NEXTNUMBER = nextNumber;
+        }
+
+        private void UpdateProposedPlanProvisionAndTermination(PlanProvision provItem, int planId, AwardTerminationConfiguration termItem, AwardType awardType)
+        {
+            var translator = new AwardEnumTranslator();
+            var optionCode = translator.TranslateAwardType(awardType, "BS__EMS_STK_OPT_PLAN_PROVISION");
+            EMS_PROP_PLAN_PROVISION provisionEntity =
+                context.EMS_PROP_PLAN_PROVISIONS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE == optionCode);
+
+            if (provisionEntity == null)
+            {
+                provisionEntity = new EMS_PROP_PLAN_PROVISION();
+                provisionEntity.PROPOSEDPLANID = planId;
+                provisionEntity.OPTIONTYPECODE = optionCode;
+                // only add the new provision for "option" type awards
+                if (awardType == AwardType.CSAR || awardType == AwardType.ISO || awardType == AwardType.NQSO ||
+                    awardType == AwardType.PNQ || awardType == AwardType.SSAR)
+                {
+                    context.EMS_PROP_PLAN_PROVISIONS.Add(provisionEntity);
+                }
+
+            }
+
+            if (provItem == null)
+            {
+                provItem = new PlanProvision();
+                provItem.AllowEarlyExercise = false;
+                provItem.RequireExerciseApproval = false;
+                provItem.ExpirationDays = 0;
+                provItem.ExpirationMonths = 0;
+                provItem.ExpirationYears = 0;
+            }
+
+            provisionEntity.ALLOWEARLYEXERCISE = provItem.AllowEarlyExercise ? "Y" : "N";
+            provisionEntity.REQUIREEXERCISEAPPROVAL = provItem.RequireExerciseApproval ? "Y" : "N";
+            provisionEntity.EXPIRATIONDAYS = provItem.ExpirationDays;
+            provisionEntity.EXPIRATIONMONTHS = provItem.ExpirationMonths;
+            provisionEntity.EXPIRATIONYEARS = provItem.ExpirationYears;
+
+            if (termItem != null)
+            {
+                var forCauseAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.ForCause) ?? new TerminationConfiguration();
+                var involuntaryAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.Involuntary) ?? new TerminationConfiguration();
+                var voluntaryAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.Voluntary) ?? new TerminationConfiguration();
+                var disabilityAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.Disability) ?? new TerminationConfiguration();
+                var deathAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.Death) ?? new TerminationConfiguration();
+                var retirementAction = termItem.TerminationConfigurations.FirstOrDefault(x => x.TerminationType == TerminationType.Retirement) ?? new TerminationConfiguration();
+
+                provisionEntity.TERMCAUSEEXPDAYS = forCauseAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? forCauseAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMCAUSEEXPMOS = forCauseAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? forCauseAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMINVOLUNTARYEXPDAYS = involuntaryAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? involuntaryAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMINVOLUNTARYEXPMOS = involuntaryAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? involuntaryAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMVOLUNTARYEXPDAYS = voluntaryAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? voluntaryAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMVOLUNTARYEXPMOS = voluntaryAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? voluntaryAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMDISABILITYEXPDAYS = disabilityAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? disabilityAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMDISABILITYEXPMOS = disabilityAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? disabilityAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMDEATHEXPDAYS = deathAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? deathAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMDEATHEXPMOS = deathAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? deathAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMRETIREMENTEXPDAYS = retirementAction.TerminationExercisePeriod == TerminationExercisePeriod.Days ? retirementAction.TerminationExercisePeriodUnits : 0;
+                provisionEntity.TERMRETIREMENTEXPMOS = retirementAction.TerminationExercisePeriod == TerminationExercisePeriod.Months ? retirementAction.TerminationExercisePeriodUnits : 0;
+
+                // lookup table have harded coded termination ID's as follows:
+                // 1 = for cause
+                // 2 = voluntary
+                // 3 = involuntary
+                // 4 = death
+                // 5 = disability
+                // 459 = retirement
+
+                var planTranslator = new PlanEnumTranslator();
+
+                var forCauseEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 1);
+                if (forCauseEntity == null)
+                {
+                    forCauseEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    forCauseEntity.PROPOSEDPLANID = planId;
+                    forCauseEntity.TERMINATIONTYPELOOKUPID = 1;
+                    forCauseEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(forCauseEntity);
+                }
+                forCauseEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(forCauseAction.TerminationAction);
+
+                var voluntaryEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 2);
+                if (voluntaryEntity == null)
+                {
+                    voluntaryEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    voluntaryEntity.PROPOSEDPLANID = planId;
+                    voluntaryEntity.TERMINATIONTYPELOOKUPID = 2;
+                    voluntaryEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(voluntaryEntity);
+                }
+                voluntaryEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(voluntaryAction.TerminationAction);
+
+                var involuntaryEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 3);
+                if (involuntaryEntity == null)
+                {
+                    involuntaryEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    involuntaryEntity.PROPOSEDPLANID = planId;
+                    involuntaryEntity.TERMINATIONTYPELOOKUPID = 3;
+                    involuntaryEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(involuntaryEntity);
+                }
+                involuntaryEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(involuntaryAction.TerminationAction);
+
+                var deathEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 4);
+                if (deathEntity == null)
+                {
+                    deathEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    deathEntity.PROPOSEDPLANID = planId;
+                    deathEntity.TERMINATIONTYPELOOKUPID = 4;
+                    deathEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(deathEntity);
+                }
+                deathEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(deathAction.TerminationAction);
+
+                var disabilityEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 5);
+                if (disabilityEntity == null)
+                {
+                    disabilityEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    disabilityEntity.PROPOSEDPLANID = planId;
+                    disabilityEntity.TERMINATIONTYPELOOKUPID = 5;
+                    disabilityEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(disabilityEntity);
+                }
+                disabilityEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(disabilityAction.TerminationAction);
+
+                var retirementEntity = context.EMS_PROP_PLAN_TERM_ACTIONS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.EMSAWARDTYPECODE == optionCode && x.TERMINATIONTYPELOOKUPID == 459);
+                if (retirementEntity == null)
+                {
+                    retirementEntity = new EMS_PROP_PLAN_TERM_ACTION();
+                    retirementEntity.PROPOSEDPLANID = planId;
+                    retirementEntity.TERMINATIONTYPELOOKUPID = 459;
+                    retirementEntity.EMSAWARDTYPECODE = optionCode;
+                    context.EMS_PROP_PLAN_TERM_ACTIONS.Add(retirementEntity);
+                }
+                retirementEntity.TERMINATIONACTION = planTranslator.TranslateTerminationAction(retirementAction.TerminationAction);
+            }
+
+        }
+
 
     }
 }

@@ -19,6 +19,7 @@ namespace EM.BusinessLogic.Plans
     {
         // public props        
         public int CompanyId { get; set; }
+        public bool IsProposed { get; set; }
         public string PlanName { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
