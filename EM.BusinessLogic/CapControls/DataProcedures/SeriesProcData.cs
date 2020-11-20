@@ -19,13 +19,13 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			ClientData.PullData(ProcedureNames.spGetSeries);
 
-			var siDict = ClientData.SeriesIssueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
+			var siDict = ClientData.v_cc_series_issueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
 
 			var data = ClientData.v_cc_security_series_with_proposedData.Where(ss =>
 					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) /*&&
 					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value)*/)
 				.LeftJoin(
-					ClientData.ClientOutcomeScenarioOverrideData,
+					ClientData.v_cc_ClientOutcomeScenarioOverrideData,
 					ss => ss.SecuritySeriesID,
 					coss => coss.OvrSecuritySeriesID,
 					(ss, coss) => new { ss, coss })
@@ -35,18 +35,18 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.ss, j.coss, p })
 				.LeftJoin(
-					ClientData.vConvertibleWithProposedData,
+					ClientData.v_cc_ConvertibleWithProposedData,
 					j => j.ss.SecuritySeriesID,
 					conv => conv.SecuritySeriesID,
 					(j, conv) => new { j.ss, j.coss, j.p, conv })
 				.LeftJoin(
-					ClientData.vRedemptionWithProposedData,
+					ClientData.v_cc_RedemptionWithProposedData,
 					j => j.ss.SecuritySeriesID,
 					red => red.SecuritySeriesID,
 					(j, red) => new { j.ss, j.coss, j.p, j.conv, red })
 				.Select(j =>
 				{
-					var vavagl = ClientData.SeriesIssueData
+					var vavagl = ClientData.v_cc_series_issueData
 						.Any(si => si.SecuritySeriesID == j.ss.SecuritySeriesID && si.VestAccelerationPercent.HasValue);
 					var isIssued = (
 						(!j.ss.Override && siDict.ContainsKey(j.ss.SecuritySeriesID)) ||
@@ -92,19 +92,19 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			ClientData.PullData(ProcedureNames.spGetSeriesDebt);
 
 			//	Determine what type of schedule a Debt series has (term or date based)
-			var debtScheduleType = ClientData.vDebtWithProposedData
+			var debtScheduleType = ClientData.v_cc_DebtWithProposedData
 				.Join(
-					ClientData.vSecuritySeriesScheduleWithProposedData,
+					ClientData.v_cc_SecuritySeriesScheduleWithProposedData,
 					d => d.SecuritySeriesID,
 					sss => sss.SecuritySeriesID,
 					(d, sss) => new
 					{
 						d.SecuritySeriesID,
-						IsScheduleDateBased = ClientData.ScheduleDefinitionData
+						IsScheduleDateBased = ClientData.v_cc_ScheduleDefinitionData
 							.Any(sd => sd.ScheduleID == sss.ScheduleID && sd.StartDate.HasValue)
 					});
 
-			var data = ClientData.vDebtWithProposedData
+			var data = ClientData.v_cc_DebtWithProposedData
 				.Where(d => securitySeriesId == null || d.SecuritySeriesID == securitySeriesId)
 				.Join(
 					ClientData.v_cc_security_series_with_proposedData,
@@ -150,12 +150,12 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			var data = ClientData.vCarveOutAllocationWithProposedData
 				.Where(co => securitySeriesId == null || co.SecuritySeriesID == securitySeriesId)
 				.Join(
-					ClientData.ClientAffiliateData,
+					ClientData.v_cc_client_affiliateData,
 					co => co.AffiliateID,
 					ca => ca.AffiliateID,
 					(co, ca) => new { co, ca })
 				.LeftJoin(
-					ClientData.EmployeeData,
+					ClientData.v_cc_employeeData,
 					j => j.co.AffiliateID,
 					e => e.AffiliateID,
 					(j, e) => new SeriesCarveOutAllocation()

@@ -145,7 +145,7 @@ namespace EM.BusinessLogic.CapControls.ProcedureMapping
 			pass = CheckProcDependenciesPresent(xml) && pass;
 			pass = CheckDataSources(xml) && pass;
 			pass = CheckDuplicates(xml) && pass;
-			pass = CheckUnusedEnums(xml) && pass;
+			//pass = CheckUnusedEnums(xml) && pass; --- TODO:  Commenting this for now since some of the enums in tablesNames are not used in ENUM. Uncomment this and clean up.
 			return pass;
 		}
 

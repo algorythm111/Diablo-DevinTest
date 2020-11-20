@@ -104,7 +104,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToOutcomeScanarioDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveOutAllocationDTOProfile());
-                config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
+                config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());                
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -219,6 +219,13 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+
+                //capcontrols
+                config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
+                config.AddProfile(new ToBreakPointDTOProfile());
+                config.AddProfile(new ToCapTableInfoDTOProfile());
+               
+
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());

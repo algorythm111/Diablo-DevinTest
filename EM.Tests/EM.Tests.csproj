@@ -401,6 +401,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
+    <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
