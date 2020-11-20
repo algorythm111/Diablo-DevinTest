@@ -163,7 +163,7 @@ namespace EM.Entities.Repositories
 
             if (security.IsProposed)
             {
-                if (companyRepository.IsCapTableAnalyticsEnabled(security.CompanyId) && userRepository.IsCapTableAnalyticsEnabled(userId))
+                if (!companyRepository.IsCapTableAnalyticsEnabled(security.CompanyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
                 {
                     result = new SaveResult();
                     result.Errors.Add("You cannot create Proposed Securities.");
