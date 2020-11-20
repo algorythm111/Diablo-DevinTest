@@ -298,6 +298,21 @@ namespace EM.Entities.BackgroundJobs
         }
 
         [Transaction]
+        public void CompleteUnprocessedSoldLsTransactions()
+        {
+            var soldStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
+            var unprocessedSoldTrxIds = dbContext.EMS_LONG_SHARES_TRANSACTIONS
+                .Where(t => t.STATUS == soldStatus && t.EMS_LONG_SHARES_LOT.COMPANYID > 0)
+                .GroupBy(t => t.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, t => t.LOTID)
+                .ToArray();
+
+            foreach (var kvp in unprocessedSoldTrxIds)
+            {
+                longSharesRepository.CompleteSoldLongShareSales(kvp.Key, kvp.ToList());
+            }
+        }
+
+        [Transaction]
         public void SendBeginProcessingNotification()
         {
             string errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);

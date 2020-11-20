@@ -1119,6 +1119,7 @@ namespace EM.Entities.Repositories
             IQueryable<ESPP_ELIGIBILITY> esppEligibility = context.ESPP_ELIGIBILITIES
                 .AsNoTracking()
                 .Where(ee => equityHolder.EQUITYHOLDERCODE.Equals(ee.EQUITYHOLDERCODE) &&
+                             ee.COMPANYID == equityHolder.COMPANYID &&
                              !ee.TERMINATIONDATE.HasValue &&
                              validEligibilityStatuses.Any(status => ee.ELIGIBILITYSTATUS == status) &&
                              ee.ESPP_ENROLLMENT_PERIOD.ENROLLMENTENDDATE >= DateTime.Now);
