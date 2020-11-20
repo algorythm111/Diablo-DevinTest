@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			List<ClientScenarioAdjustmentsTable> dataCsa;
 			if (dtCSAdj == null)
-				dataCsa = clientData.ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
+				dataCsa = clientData.v_cc_ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
 			else
 				dataCsa = ClientScenarioAdjustmentsTable.FromDataTable(dtCSAdj);
 

@@ -74,6 +74,7 @@ namespace EM.Tests
         public IPathProvider PathProvider => _scope.ServiceProvider.GetService<IPathProvider>();
         public IAccountingRepository AccountingRepository => _scope.ServiceProvider.GetService<IAccountingRepository>();
         public IAwardValidationRepository AwardValidationRepository => _scope.ServiceProvider.GetService<IAwardValidationRepository>();
+        public IAnalyticsValidationRepository AnalyticsValidationRepository => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IAccountingValidationRepository AccountingValidationRepository => _scope.ServiceProvider.GetService<IAccountingValidationRepository>();
         public IEquityHolderValidationRepository EquityHolderValidationRepository => _scope.ServiceProvider.GetService<IEquityHolderValidationRepository>();
         public IPlanValidationRepository PlanValidationRepository => _scope.ServiceProvider.GetService<IPlanValidationRepository>();
@@ -216,6 +217,7 @@ namespace EM.Tests
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IXignite, Xignite>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
+            collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IAccountingValidationRepository, AccountingValidationRepository>();
             collection.AddScoped<IEquityHolderValidationRepository, EquityHolderValidationRepository>();
             collection.AddScoped<IPlanValidationRepository, PlanValidationRepository>();
