@@ -1399,7 +1399,7 @@ namespace EM.Entities.Repositories
                         context.EMS_PROPOSED_SECURITIES.FirstOrDefault(
                             x => x.SECURITYID == security.Id && x.COMPANYID == security.CompanyId);
 
-                    if (entity != null)
+                    if (entity == null)
                     {
                         result.Errors.Add("Security not found");
                         return result;
