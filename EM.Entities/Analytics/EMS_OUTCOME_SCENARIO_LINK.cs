@@ -17,14 +17,16 @@ namespace EM.Entities.Analytics
 
         public decimal? PROPOSEDSECURITYID { get; set; }
         
-        //public decimal? PROPOSEDPLANID { get; set; }
+        public decimal? PROPOSEDPLANID { get; set; }
+        
+        public decimal? PROPOSEDSEEDCAPITALID { get; set; }
 
         public virtual EMS_OUTCOME_SCENARIO EMS_OUTCOME_SCENARIO { get; set; }
 
-        // TODO !!! change to proposed !!!
-        public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
+        public virtual EMS_PROPOSED_SECURITIES EMS_PROPOSED_SECURITIES { get; set; }
 
-        // TODO !!! change to proposed !!!
-        //public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }
+        //public virtual EMS_PROPOSED_PLAN EMS_PROPOSED_PLAN { get; set; }
+
+        public virtual EMS_PROPOSED_SEEDCAPITAL EMS_PROPOSED_SEEDCAPITAL { get; set; }
     }
 }

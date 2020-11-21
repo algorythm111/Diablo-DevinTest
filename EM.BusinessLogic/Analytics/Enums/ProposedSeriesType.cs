@@ -2,7 +2,8 @@
 {
     public enum ProposedSeriesType
     {
-        Security,
         Plan,
+        Security,
+        SeedCapital,
     }
 }

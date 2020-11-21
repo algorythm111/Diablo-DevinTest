@@ -54,7 +54,8 @@ namespace EM.Entities.Repositories
                 .Include(x => x.LASTMODUSER)
                 .Where(x => x.COMPANYID == companyId);
 
-            var result = query.ToList().Select(x => {
+            var result = query.ToList().Select(x =>
+            {
                 var scenarioType = _analyticsEnumTranslator.TranslateOutcomeScenarioType(x.SCENARIOTYPE);
                 return new OutcomeScenario()
                 {
@@ -74,7 +75,7 @@ namespace EM.Entities.Repositories
                     ScenarioTypeName = scenarioType.GetDescription()
                 };
             }).ToList();
-            
+
             return result;
         }
 
@@ -108,17 +109,34 @@ namespace EM.Entities.Repositories
                     AdjustmentAmount = a.ADJUSTMENTAMOUNT,
                     AdjustmentName = a.ADJUSTMENTNAME
                 }),
-                Links = entity.EMS_OUTCOME_SCENARIO_LINKS.Select(x => new ProposedSeries()
+
+                Links = entity.EMS_OUTCOME_SCENARIO_LINKS.Select(x =>
                 {
-                    //Id = (int)(x.PROPOSEDSECURITYID ?? x.PROPOSEDPLANID),
-                    //Name = x.PROPOSEDSECURITYID.HasValue
-                    //    ? x.BS__EMS_SECURITIES.SECURITYNAME // TODO change to proposed
-                    //    : x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,// TODO change to proposed
+                    decimal? Id = null;
+                    string Name = null;
 
-                    Id = (int)(x.PROPOSEDSECURITYID),
-                    Name = x.BS__EMS_SECURITIES.SECURITYNAME
-
-                }).ToList()
+                    if (x.PROPOSEDSECURITYID != null)
+                    {
+                        Id = x.PROPOSEDSECURITYID;
+                        Name = x.EMS_PROPOSED_SECURITIES.SECURITYNAME;
+                    }
+                    else if (x.EMS_PROPOSED_SEEDCAPITAL != null)
+                    {
+                        Id = x.PROPOSEDSEEDCAPITALID;
+                        Name = x.EMS_PROPOSED_SEEDCAPITAL.SecurityName;
+                    }
+                    //else if (x.PROPOSEDPLANID != null)
+                    //{
+                    //    Id = x.PROPOSEDPLANID;
+                    //    Name = x.EMS_PROPOSED_PLAN;
+                    //}
+                    
+                    return new ProposedSeries()
+                    {
+                        Id = Id.ToInt(),
+                        Name = Name,
+                    };
+                }).ToList(),
             };
 
             return scenario;
@@ -226,32 +244,42 @@ namespace EM.Entities.Repositories
 
         public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
         {
-            //TODO !!! Change to proposed !!!
+            var options = new OutcomeScenarioOptions();
 
-            var proposedSecurities = context.BS__EMS_SECURITIES
-                .Where(x => x.COMPANYID == companyId)
-                .Select(x => new ProposedSeries()
-                {
-                    Id = (int)x.SECURITYID,
-                    Name = x.SECURITYNAME,
-                    ProposedSeriesType = ProposedSeriesType.Security,
-                });
+            //options.ProposedSeries.AddRange(
+            //    context.EMS_PROPOSED_PLANS
+            //        .Where(x => x.COMPANYID == companyId)
+            //        .Select(x => new ProposedSeries()
+            //        {
+            //            Id = (int)x.PROPOSEDPLANID,
+            //            Name = x.PROPOSEDPLANNAME,
+            //            ProposedSeriesType = ProposedSeriesType.Plan,
+            //        })
+            //   );
 
-            var proposedPlans = context.BS__EMS_STOCK_OPTION_PLANS
-                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
-                .Select(x => new ProposedSeries()
-                {
-                    Id = (int)x.STOCKOPTIONPLANID,
-                    Name = x.STOCKOPTIONPLANNAME,
-                    ProposedSeriesType = ProposedSeriesType.Plan,
-                });
+            options.ProposedSeries.AddRange(
+                context.EMS_PROPOSED_SECURITIES
+                    .Where(x => x.COMPANYID == companyId)
+                    .Select(x => new ProposedSeries()
+                    {
+                        Id = (int)x.SECURITYID,
+                        Name = x.SECURITYNAME,
+                        ProposedSeriesType = ProposedSeriesType.Security,
+                    })
+               );
 
-            var series = proposedSecurities.Concat(proposedPlans).ToList();
+            options.ProposedSeries.AddRange(
+                context.EMS_PROPOSED_SEEDCAPITALS
+                    .Where(x => x.CompanyId == companyId)
+                    .Select(x => new ProposedSeries()
+                    {
+                        Id = (int)x.Id,
+                        Name = x.SecurityName,
+                        ProposedSeriesType = ProposedSeriesType.SeedCapital,
+                    })
+               );
 
-            return new OutcomeScenarioOptions()
-            {
-                ProposedSeries = series
-            };
+            return options;
         }
 
         #endregion
@@ -549,7 +577,7 @@ namespace EM.Entities.Repositories
 
             var entities = new List<EMS_CARVE_OUT_ALLOCATION>(allocations.Count);
 
-            foreach (var allocation in allocations)   
+            foreach (var allocation in allocations)
             {
                 var allocationId = context.Database.SqlQuery<int>("SELECT SEQ_EMS_CARVE_OUT_ALLOCATION.NEXTVAL FROM DUAL").FirstOrDefault();
                 var entity = new EMS_CARVE_OUT_ALLOCATION()
@@ -566,7 +594,7 @@ namespace EM.Entities.Repositories
                     EQUITYHOLDERID = allocation.EquityHolderId,
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = userId,
-                    PERCENTALLOCATED = allocation.PercentAllocated 
+                    PERCENTALLOCATED = allocation.PercentAllocated
                 };
                 entities.Add(entity);
             }
@@ -745,8 +773,9 @@ namespace EM.Entities.Repositories
             var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
             {
                 SCENARIOID = scenario.SCENARIOID,
-                PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
                 //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
+                PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
+                PROPOSEDSEEDCAPITALID = x.ProposedSeriesType == ProposedSeriesType.SeedCapital ? x.Id : (decimal?)null,
             });
 
             var existingLinks = context.EMS_OUTCOME_SCENARIO_LINKS.Where(x => x.SCENARIOID == scenario.SCENARIOID);
@@ -825,7 +854,8 @@ namespace EM.Entities.Repositories
         {
             var allocations = context.EMS_CARVE_OUT_ALLOCATIONS
                 .Where(x => x.ALLOCATIONID != allocation.AllocationId && x.CARVEOUTID == allocation.CarveOutId)
-                .Select(x => new CarveOutAllocation() {
+                .Select(x => new CarveOutAllocation()
+                {
                     AllocationId = x.ALLOCATIONID,
                     PercentAllocated = x.PERCENTALLOCATED,
                     Allocation = x.ALLOCATION,

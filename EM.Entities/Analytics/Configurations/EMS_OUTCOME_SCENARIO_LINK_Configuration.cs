@@ -19,23 +19,24 @@ namespace EM.Entities.Analytics
                 .HasForeignKey(x => x.SCENARIOID)
                 .WillCascadeOnDelete();
 
-            //Property(e => e.PROPOSEDPLANID)
-            //    .IsOptional()
-            //    .HasPrecision(38, 0);
+            Property(e => e.PROPOSEDPLANID)
+                .IsOptional()
+                .HasPrecision(38, 0);
 
-            // TODO !!! change to proposed !!!
-            // HasOptional(x => x.EMS_PROPOSED_SECURITY) 
-            HasOptional(x => x.BS__EMS_SECURITIES) 
+            HasOptional(x => x.EMS_PROPOSED_SECURITIES)
                 .WithMany()
                 .HasForeignKey(c => c.PROPOSEDSECURITYID)
                 .WillCascadeOnDelete();
 
-            // TODO !!! change to proposed !!!
-            //HasOptional(x => x.EMS_PROPOSED_STOCK_OPTION_PLAN)
-            //HasOptional(x => x.BS__EMS_STOCK_OPTION_PLAN)
+            //HasOptional(x => x.EMS_PROPOSED_PLAN)
             //    .WithMany()
             //    .HasForeignKey(c => c.PROPOSEDPLANID)
             //    .WillCascadeOnDelete();
+
+            HasOptional(x => x.EMS_PROPOSED_SEEDCAPITAL)
+                .WithMany()
+                .HasForeignKey(c => c.PROPOSEDSEEDCAPITALID)
+                .WillCascadeOnDelete();
         }
     }
 }
