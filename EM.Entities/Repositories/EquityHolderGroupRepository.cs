@@ -15,6 +15,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -28,6 +29,7 @@ namespace EM.Entities.Repositories
             _logger = logger;
         }
 
+        [Transaction]
         public List<EquityHolderGroup> GetEquityHolderGroups(int companyId)
         {
             Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> where = PredicateBuilder
@@ -38,6 +40,7 @@ namespace EM.Entities.Repositories
             return groups;
         }
 
+        [Transaction]
         public EquityHolderGroup GetEquityHolderGroup(int companyId, int equityHolderGroupId)
         {
             Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> where = PredicateBuilder
@@ -56,6 +59,7 @@ namespace EM.Entities.Repositories
             return group;
         }
 
+        [Transaction]
         public ISaveResult CreateGroup(int companyId, EquityHolderGroup equityHolderGroup, int userId)
         {
             try
@@ -74,6 +78,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public ISaveResult UpdateGroup(int companyId, EquityHolderGroup equityHolderGroup, int userId)
         {
             try
@@ -92,6 +97,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public SaveResult PersistEquityHolderGroup(int companyId, EquityHolderGroup group, int userId, bool createNew)
         {
             bool IsEquityHolderInCompany(int equityHolderId) => this.context.EMS_EQUITYHOLDERS
@@ -217,6 +223,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public void PersistGroupMembers(int companyId, int eqhGroupId, List<EquityHolderGroupMember> groupMembers, SaveResult saveResult)
         {
             ISequence seqEqhGroupMem = this.context.GetSequence("SEQ_EMS_EQH_GRP_MEMBER");
@@ -281,6 +288,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public List<EquityHolderGroup> QueryGroups(Expression<Func<EMS_EQUITYHOLDER_GROUP, bool>> predicate, int companyId, bool includeGroupMembers)
         {
             IQueryable<EMS_EQUITYHOLDER_GROUP> qGroups = this.context.EMS_EQUITYHOLDER_GROUPS
@@ -326,6 +334,7 @@ namespace EM.Entities.Repositories
             return groups;
         }
 
+        [Trace]
         private EquityHolderGroupMember MapGroupMember(EMS_EQUITYHOLDER_GROUP_MEMBER mem, EMS_EQUITYHOLDER eqh)
         {
             if (mem == null)
@@ -348,6 +357,7 @@ namespace EM.Entities.Repositories
             return groupMember;
         }
 
+        [Trace]
         private User MapUser(BS__EMS_USER u, BS__EMS_CONTACT_INFO ci)
         {
             if (u == null)
@@ -366,6 +376,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private EquityHolder MapEquityHolder(EMS_EQUITYHOLDER eqh)
         {
             if (eqh == null)
@@ -385,6 +396,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public ISaveResult DeleteGroup(int companyId, int equityHolderGroupId)
         {
             SaveResult result = new SaveResult();

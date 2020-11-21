@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -122,6 +123,7 @@ namespace EM.BusinessLogic.Reports
 
         public string StrReportCode { get; set; }
 
+        [Transaction]
         public void UpdateWithFilter(string filterName, bool isMultiselect)
         {
             switch (filterName)
@@ -233,6 +235,7 @@ namespace EM.BusinessLogic.Reports
             }
         }
 
+        [Transaction]
         public string GetSqlForParameter()
         {
             var sql = "";

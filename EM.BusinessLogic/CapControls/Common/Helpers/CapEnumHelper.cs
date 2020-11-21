@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.CapControls.Enum;
+﻿using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -151,6 +147,7 @@ namespace EM.BusinessLogic.CapControls.Common
         //        return s;
         //    }
 
+        [Transaction]
         public static string ToDisplayText(this DividendPaysInStockTypes stockType)
         {
             switch (stockType)
@@ -166,6 +163,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
 
         }
+
+        [Transaction]
         public static string ToDisplayText(this DividendPaysInTypes paysType)
         {
             switch (paysType)
@@ -178,6 +177,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     return string.Empty;
             }
         }
+
+        [Transaction]
         public static string ToDisplayText(this OptionGrantType grantType)
         {
             switch (grantType)
@@ -191,6 +192,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
+        [Transaction]
         public static string GetFrequencyDescription(byte curFrequency)
         {
             Frequency freq = (Frequency)curFrequency;

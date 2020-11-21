@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Orders
 {
@@ -13,6 +9,7 @@ namespace EM.BusinessLogic.Orders
         public string FixErrorMessage { get; set; }
         public bool Success { get; set; }
 
+        [Transaction]
         public static ChangeLimitOrderResult CreateErrorResult(string validationError, string fixErrorCode, string fixErrorMessage)
         {
             return new ChangeLimitOrderResult
@@ -24,6 +21,7 @@ namespace EM.BusinessLogic.Orders
             };
         }
 
+        [Transaction]
         public static ChangeLimitOrderResult CreateSuccessResult()
         {
             return new ChangeLimitOrderResult
@@ -32,6 +30,7 @@ namespace EM.BusinessLogic.Orders
             };
         }
 
+        [Transaction]
         public static ChangeLimitOrderResult CreateErrorResult(string error)
         {
             return new ChangeLimitOrderResult

@@ -7,13 +7,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Text;
 using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
+        [Transaction]
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             var toAddress = new EmailAddress(email);

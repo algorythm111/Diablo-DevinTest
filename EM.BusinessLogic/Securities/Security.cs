@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -103,6 +104,7 @@ namespace EM.BusinessLogic.Securities
             StockExchange = new StockExchange();
         }
 
+        [Transaction]
         public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
         {
             if (IsValid)
@@ -119,6 +121,7 @@ namespace EM.BusinessLogic.Securities
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new SecurityValidator();

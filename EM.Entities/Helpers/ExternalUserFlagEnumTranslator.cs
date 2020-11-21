@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class ExternalUserFlagEnumTranslator
     {
+        [Transaction]
         public static ExternalUserFlag TranslateExternalUserFlag(string inUserFlag)
         {
             var userFlag = inUserFlag;
@@ -14,6 +16,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + userFlag);
         }
 
+        [Transaction]
         public static string TranslateExternalUserFlag(ExternalUserFlag inUserFlag)
         {
             var userFlag = inUserFlag;

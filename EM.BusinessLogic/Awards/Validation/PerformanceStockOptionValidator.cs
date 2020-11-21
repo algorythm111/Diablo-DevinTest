@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -13,6 +14,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(y => PerfScheduleNotExceedVestSchedule(repo, y)).When(x=>x.AwardType.IsBankingModel(x.PerformanceAwardType) && x.Id == 0).WithMessage("Performance schedule not within the vesting schedule");
         }
 
+        [Trace]
         private bool PerfScheduleNotExceedVestSchedule(IAwardValidationRepository repo, PerformanceStockOption option)
         {
             return repo.VerifyScheduleEndDates(option.AwardType, option.PerformanceAwardType, option.PerformanceScheduleId,option.VestingTemplateId) == 1;

@@ -1,5 +1,4 @@
 ﻿using System;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces;
 
 namespace EM.BusinessLogic.Awards

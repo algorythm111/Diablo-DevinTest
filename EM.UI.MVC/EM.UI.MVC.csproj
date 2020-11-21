@@ -56,23 +56,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.3.0.2\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.4.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.3.0.2\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.3.0.2\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.4.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.3.0.2\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.4.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.21.3.0.2\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.21.4.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -1977,7 +1977,7 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.js" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.fmv.js" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.deu.js" />
@@ -3133,7 +3133,7 @@
     <Content Include="Scripts\Angular\modules\gateway\gateway.config.httpinterceptor.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.constants.js" />
     <Content Include="Scripts\Angular\modules\gateway\gateway.module.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\listpage.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
@@ -3169,7 +3169,7 @@
     <Content Include="Areas\Reports\JQWidgets\styles\images\start\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\sunny\Thumbs.db" />
     <Content Include="Content\Styles\tda.scss" />
-    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.js" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.ts" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />

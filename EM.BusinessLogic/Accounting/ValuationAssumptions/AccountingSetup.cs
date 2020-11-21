@@ -5,8 +5,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using FluentValidation.Results;
-using Rebex.Security.Certificates;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -32,6 +31,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime? Asu201807Date { get; set; }
         public bool IntrinsicValueForAwardValuation { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)
@@ -49,6 +49,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             return errFac.GetErrorResult(result);
         }
 
+        [Trace]
         private FluentValidation.Results.ValidationResult Validate()
         {
             var validator = new AccountingSetupValidator();

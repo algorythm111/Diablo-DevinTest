@@ -1,12 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Data;
 using System.Globalization;
 using EM.BusinessLogic.CapControls.Common.Auditing;
-//using CapControls.Common.InboundLogistics.EquityEdge;
-//using CapControls.Common.InboundLogistics.Common;
-//using CapControls.Common.Security;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -132,6 +129,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			get { return addressID; }
 			set { addressID = value; }
 		}
+
+		[Trace]
 		private void LoadInformation(Guid? clientGuid, int parentID)
 		{
 			TotalOptionsAuthorized = 0;
@@ -254,6 +253,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				} //using DataSet
 			}
 		}
+
+		[Trace]
 		private void SetupIsBillable(DataRow row, string columnName)
 		{
 			bool? isBillableClientNullable = null;
@@ -264,6 +265,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			BillingInformation.IsBillableClient = isBillableClientNullable;
 		}
 
+		[Trace]
 		private void LoadBillingInformation(DataRow row)
 		{
 			BillingInformation.CompanyTypeID = (row["CompanyTypeID1"] == DBNull.Value) ? Convert.ToInt32(0) : Convert.ToInt16(row["CompanyTypeID1"]);
@@ -420,6 +422,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		//	}
 		//}
 
+		[Trace]
 		private string GetStringFromClientServicesList(List<string> lstClientServices)
 		{
 			string servicesString = String.Empty;
@@ -434,7 +437,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			return servicesString;
 		}
 
-        private void LogClientServicesAudit(List<string> lstClientServicesRemoved, List<string> lstClientServicesBillableRemoved, Guid userId, string clientName, int clientID)
+		[Trace]
+		private void LogClientServicesAudit(List<string> lstClientServicesRemoved, List<string> lstClientServicesBillableRemoved, Guid userId, string clientName, int clientID)
         {
             try
             {
@@ -464,69 +468,70 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
-        //public void UpdateClientServices(List<int> lstActiveServices, List<int> lstBillableServices, string fullName, string userID, string parentName, bool isPortCo)
-        //{
-        //	Dictionary<string, object> paramList = new Dictionary<string, object>();
-        //	paramList.Add("@nClientID", ClientID);
-        //	paramList.Add("@bIsPortCo", IsPortCo);
-        //	paramList.Add("@xServices", CapWebHelper.GenericListToXml(ClientServices, "services", "service"));
-        //	if (ApplyServicesToCompanies && LSTClientServices != null)
-        //	{
-        //		paramList.Add("@bApplyToChildren", true);
-        //		List<ClientService> lstClientServicesAdd = new List<ClientService>();
-        //		foreach (ClientService csAdd in LSTClientServices.Where(cs => cs.Action == ServiceAction.Add))
-        //		{
-        //			lstClientServicesAdd.Add(csAdd);
-        //		}
+		//public void UpdateClientServices(List<int> lstActiveServices, List<int> lstBillableServices, string fullName, string userID, string parentName, bool isPortCo)
+		//{
+		//	Dictionary<string, object> paramList = new Dictionary<string, object>();
+		//	paramList.Add("@nClientID", ClientID);
+		//	paramList.Add("@bIsPortCo", IsPortCo);
+		//	paramList.Add("@xServices", CapWebHelper.GenericListToXml(ClientServices, "services", "service"));
+		//	if (ApplyServicesToCompanies && LSTClientServices != null)
+		//	{
+		//		paramList.Add("@bApplyToChildren", true);
+		//		List<ClientService> lstClientServicesAdd = new List<ClientService>();
+		//		foreach (ClientService csAdd in LSTClientServices.Where(cs => cs.Action == ServiceAction.Add))
+		//		{
+		//			lstClientServicesAdd.Add(csAdd);
+		//		}
 
-        //		List<ClientService> lstClientServicesRemove = new List<ClientService>();
-        //		foreach (ClientService csRemove in LSTClientServices.Where(cs => cs.Action == ServiceAction.Remove))
-        //		{
-        //			lstClientServicesRemove.Add(csRemove);
-        //		}
-        //		if (lstClientServicesRemove.Count > 0)
-        //		{
-        //			//Get list of NON-OFFABLE services					
-        //			List<ClientApplicationService> lstCASNotOffable = ClientServices.Where(cs => !cs.Offable).ToList();
+		//		List<ClientService> lstClientServicesRemove = new List<ClientService>();
+		//		foreach (ClientService csRemove in LSTClientServices.Where(cs => cs.Action == ServiceAction.Remove))
+		//		{
+		//			lstClientServicesRemove.Add(csRemove);
+		//		}
+		//		if (lstClientServicesRemove.Count > 0)
+		//		{
+		//			//Get list of NON-OFFABLE services					
+		//			List<ClientApplicationService> lstCASNotOffable = ClientServices.Where(cs => !cs.Offable).ToList();
 
-        //			//Build list of Services that are being removed that are not OFFABLE
-        //			List<ClientService> lstClientServicesRemoveNotOffable = lstClientServicesRemove.Where(csr => lstCASNotOffable.Select(co => co.ServiceID).Contains(csr.ServiceID)).ToList();
+		//			//Build list of Services that are being removed that are not OFFABLE
+		//			List<ClientService> lstClientServicesRemoveNotOffable = lstClientServicesRemove.Where(csr => lstCASNotOffable.Select(co => co.ServiceID).Contains(csr.ServiceID)).ToList();
 
-        //			if (lstClientServicesRemoveNotOffable.Count > 0)
-        //			{
-        //				foreach (var group in lstClientServicesRemoveNotOffable.GroupBy(csr => csr.ClientID))
-        //				{
-        //					List<ClientService> lstTemp = new List<ClientService>();
-        //					foreach (var groupedItem in group)
-        //					{
-        //						lstTemp.Add(groupedItem);
-        //					}
-        //					int portCoClientID = group.Key;
-        //					LogClientServicesAudit(lstTemp.Select(cs1 => cs1.ServiceName).ToList(), null, CreatedByGUID, ClientName, portCoClientID);
-        //				}
-        //			}
-        //		}
+		//			if (lstClientServicesRemoveNotOffable.Count > 0)
+		//			{
+		//				foreach (var group in lstClientServicesRemoveNotOffable.GroupBy(csr => csr.ClientID))
+		//				{
+		//					List<ClientService> lstTemp = new List<ClientService>();
+		//					foreach (var groupedItem in group)
+		//					{
+		//						lstTemp.Add(groupedItem);
+		//					}
+		//					int portCoClientID = group.Key;
+		//					LogClientServicesAudit(lstTemp.Select(cs1 => cs1.ServiceName).ToList(), null, CreatedByGUID, ClientName, portCoClientID);
+		//				}
+		//			}
+		//		}
 
-        //		paramList.Add("@xChildrenServiceListAdd", CapWebHelper.GenericListToXml(lstClientServicesAdd, "children", "client"));
-        //		paramList.Add("@xChildrenServiceListRemove", CapWebHelper.GenericListToXml(lstClientServicesRemove, "children", "client"));
-        //	}
+		//		paramList.Add("@xChildrenServiceListAdd", CapWebHelper.GenericListToXml(lstClientServicesAdd, "children", "client"));
+		//		paramList.Add("@xChildrenServiceListRemove", CapWebHelper.GenericListToXml(lstClientServicesRemove, "children", "client"));
+		//	}
 
-        //	List<ClientApplicationService> lstBillableServicesTurnedOff = new List<ClientApplicationService>();
-        //	if (lstBillableServices != null)
-        //	{
-        //		lstBillableServicesTurnedOff = ClientServices.Where(cs => !cs.Billable && lstBillableServices.Contains(cs.ServiceID)).ToList();
-        //	}
+		//	List<ClientApplicationService> lstBillableServicesTurnedOff = new List<ClientApplicationService>();
+		//	if (lstBillableServices != null)
+		//	{
+		//		lstBillableServicesTurnedOff = ClientServices.Where(cs => !cs.Billable && lstBillableServices.Contains(cs.ServiceID)).ToList();
+		//	}
 
-        //	List<ClientApplicationService> lstDeactivatedClientServices = ClientServices.Where(cas1 => !cas1.Active &&
-        //																							   lstActiveServices.Contains(cas1.ServiceID) &&
-        //																							   !cas1.Offable)
-        //																				.ToList();
-        //	LogClientServicesAudit(lstDeactivatedClientServices.Select(cs1 => cs1.ServiceName).ToList(), lstBillableServicesTurnedOff.Select(cs1 => cs1.ServiceName).ToList(), CreatedByGUID, ClientName, ClientID);
+		//	List<ClientApplicationService> lstDeactivatedClientServices = ClientServices.Where(cas1 => !cas1.Active &&
+		//																							   lstActiveServices.Contains(cas1.ServiceID) &&
+		//																							   !cas1.Offable)
+		//																				.ToList();
+		//	LogClientServicesAudit(lstDeactivatedClientServices.Select(cs1 => cs1.ServiceName).ToList(), lstBillableServicesTurnedOff.Select(cs1 => cs1.ServiceName).ToList(), CreatedByGUID, ClientName, ClientID);
 
-        //	(new DataAccess()).ExecuteQuery("spUpdateClientServices", paramList, false);
-        //} //UpdateClientServices
+		//	(new DataAccess()).ExecuteQuery("spUpdateClientServices", paramList, false);
+		//} //UpdateClientServices
 
-        public static int GetClientId(Guid clientGuid)
+		[Transaction]
+		public static int GetClientId(Guid clientGuid)
 		{
 			if (clientGuid.Equals(Guid.Empty))
 				throw new ArgumentException("clientGuid cannot be empty", "clientGuid");
@@ -538,6 +543,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return da.ExecuteQuery("spGetClientIdFromUniqueIdentifier", paramList, true);
 		} //GetClientId
 
+		[Transaction]
 		public static Guid GetClientGuid(int clientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -550,6 +556,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			} //using DataTable
 		} //GetClientGuid
 
+		[Transaction]
 		public static InstallLevelTypes GetClientInstallLevel(int clientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -558,15 +565,15 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (InstallLevelTypes)da.ExecuteQuery("spGetClientInstallLevel", paramList, true);
         } //GetClientInstallLevel
 
-        /// <summary>
-        /// Updates the cap table last update date for a client and logs the information
-        /// </summary>
-        /// <param name = "userId" ></ param >
+		/// <summary>
+		/// Updates the cap table last update date for a client and logs the information
+		/// </summary>
+		/// <param name = "userId" ></ param >
 
-        /// < param name="clientId"></param>
-        /// <param name = "lastUpdateDate" ></ param >
-
-        public static void UpdateCapTableLastUpdate(Guid userId, int clientId, DateTime lastUpdateDate)
+		/// < param name="clientId"></param>
+		/// <param name = "lastUpdateDate" ></ param >
+		[Transaction]
+		public static void UpdateCapTableLastUpdate(Guid userId, int clientId, DateTime lastUpdateDate)
         {
             ClientInformation ci = new ClientInformation(clientId);
 
@@ -584,7 +591,8 @@ namespace EM.BusinessLogic.CapControls.Common
             AuditLogHelper.AddAuditLog(log.ClientId, userId, log);
         } //UpdateCapTableLastUpdate
 
-        public static bool CanUserAccessCompany(int parentClientId, Guid userId, int childClientId)
+		[Transaction]
+		public static bool CanUserAccessCompany(int parentClientId, Guid userId, int childClientId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
 			paramList.Add("@nParentClientID", parentClientId);
@@ -593,6 +601,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (new DataAccess().ExecuteQuery("spCanUserAccessCompany", paramList, true) == 1);
 		} //CanUserAccessCompany
 
+		[Transaction]
 		public static List<ClientInformation> GetCompanyListFromParent(int parentClientID, bool includeInactive, Guid? userGUID)
 		{
 			List<ClientInformation> lstClientInformation = new List<ClientInformation>();
@@ -619,7 +628,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			return lstClientInformation;
 		}
 
-        public static AuditLog BuildAuditLog(ClientInformation oldClient, ClientInformation newClient, Guid userId, bool forCreate)
+		[Transaction]
+		public static AuditLog BuildAuditLog(ClientInformation oldClient, ClientInformation newClient, Guid userId, bool forCreate)
         {
             AuditLog log = null;
             try

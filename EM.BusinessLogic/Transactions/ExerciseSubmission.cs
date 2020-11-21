@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -15,6 +14,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -62,6 +62,7 @@ namespace EM.BusinessLogic.Transactions
         /// Creates a new exercise
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult CreateExercise(ITransactionRepository repo, ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo,
             ILongSharesRepository lsRepo, int companyId, int userId, int roleId)
         {
@@ -98,6 +99,7 @@ namespace EM.BusinessLogic.Transactions
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate(ITransactionValidationRepository valRepo, IEquityHolderRepository eqHolderRepo)
         {
             var validator = new ExerciseSubmissionValidator(valRepo, eqHolderRepo);
@@ -106,6 +108,7 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
+        [Transaction]
         public (bool shouldCreateLot, ISaveResult lotResult) TryCreateExerciseLot(ILongSharesRepository lsRepo, int companyId, int roleId, int equityHolderId, int exerciseId,
             TaxPaymentMethod taxPm, AwardPaymentMethod grantPm, ExerciseStatus exerciseStatus)
         {

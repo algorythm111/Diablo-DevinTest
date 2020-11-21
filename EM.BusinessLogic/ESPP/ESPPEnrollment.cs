@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP.Enums;
@@ -10,6 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -49,6 +49,7 @@ namespace EM.BusinessLogic.ESPP
             PayrollElections = new List<ESPPElection>();
         }
 
+        [Transaction]
         public ISaveResult CreateEnrollment(IESPPValidationRepository validationRepository,
             IESPPOfferingPeriodsRepository offeringPeriodsRepository, int companyId, int userId, int sessionId)
         {
@@ -73,7 +74,7 @@ namespace EM.BusinessLogic.ESPP
         //    var errResult = new ResultErrorFactory();
         //    return errResult.GetErrorResult(validationResult);
         //}
-
+        [Trace]
         private ValidationResult Validate(IESPPValidationRepository validationRepository)
         {
             var validator = new ESPPEnrollmentValidator(validationRepository);

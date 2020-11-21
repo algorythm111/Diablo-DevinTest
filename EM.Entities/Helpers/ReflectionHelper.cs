@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Reflection;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -13,6 +14,7 @@ namespace EM.Entities.Helpers
         /// <param name="property"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentException"><paramref name="property"/> is <c>null</c> or an empty <see cref="string"/>.</exception>
+        [Transaction]
         public static Object GetPropertyValue(Object obj, String property)
         {
             if (string.IsNullOrWhiteSpace(property))
@@ -33,6 +35,5 @@ namespace EM.Entities.Helpers
 
             return obj;
         }
-
     }
 }

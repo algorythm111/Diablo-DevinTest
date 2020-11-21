@@ -2,6 +2,7 @@
 using System.Web.Hosting;
 using EM.Entities;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -18,6 +19,7 @@ namespace EM.Services.Helpers
         /// Overriden entry point that IIS should talk to
         /// </summary>
         /// <param name="parameters"></param>
+        [Transaction]
         public void Preload(string[] parameters)
         {
             log.Debug("Warm up initializer firing");

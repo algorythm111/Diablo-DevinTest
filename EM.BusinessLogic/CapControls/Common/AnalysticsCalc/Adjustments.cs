@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using System.Data;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.AnalyticsCalculation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -67,6 +67,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			displayList = new List<Adjustment>();
 			LoadAdjustments(curLoadDebt, dtCSAdj, dtDebtDet, capTableVersionId, clientData);
 		}
+
+		[Trace]
 		private void LoadAdjustments(bool loadDebt, DataTable dtCSAdj, DataTable dtDebtDet, int capTableVersionId, AllClientData clientData = null)
 		{
 			if (dtCSAdj == null || (loadDebt && dtDebtDet == null))
@@ -78,7 +80,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			List<ClientScenarioAdjustmentsTable> dataCsa;
 			if (dtCSAdj == null)
-				dataCsa = clientData.ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
+				dataCsa = clientData.v_cc_ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
 			else
 				dataCsa = ClientScenarioAdjustmentsTable.FromDataTable(dtCSAdj);
 
@@ -143,6 +145,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				CalculateTotals();
 			}
 		}
+
+		[Transaction]
 		public void AddDefaults()
 		{
 			AdjustmentList.Add(new Adjustment(null, "Cash in Bank", 0, AdjustmentTypes.Positive));
@@ -156,6 +160,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			CalculateTotals();
 		}
+
+		[Transaction]
 		public void CalculateTotals()
 		{
 			TotalPositive = 0;
@@ -189,6 +195,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			RecalcTAEV();
 		}
+
+		[Transaction]
 		public void Delete(Guid internalID)
 		{
 			foreach (Adjustment t in AdjustmentList)
@@ -201,6 +209,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			CalculateTotals();
 		}
+
+		[Transaction]
 		public void Save(int curScenarioID, bool saveAsNew)
 		{
 			DataAccess dt = new DataAccess();
@@ -244,6 +254,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public List<Adjustment> GetDisplayList()
 		{
 			displayList.Clear();
@@ -257,6 +269,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return displayList;
 		}
+
+		[Transaction]
 		public decimal GetNonConDebtAmount()
 		{
 			// Sum up con and non-con debt
@@ -280,6 +294,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return val;
 		}
+
+		[Transaction]
 		public decimal GetConDebtAmount()
 		{
 			// Sum up con and non-con debt
@@ -302,6 +318,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return val;
 		}
+
+		[Transaction]
 		public void RecalcTAEV()
 		{
 			TotalAdjustedEnterpriseValue = enterpriseValue + TotalPositiveAdjustments - TotalNegativeAdjustments - TotalCarveOut - DebtVal;

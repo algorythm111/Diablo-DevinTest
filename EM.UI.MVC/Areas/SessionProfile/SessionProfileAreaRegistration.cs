@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Web.Mvc;
 using System.Web.Optimization;
 
@@ -13,13 +14,15 @@ namespace EM.UI.MVC.Areas.SessionProfile
                 return "SessionProfile";
             }
         }
-        
+
+        [Transaction]
         public override void RegisterArea(AreaRegistrationContext context)
         {
             RegisterRoutes(context);
             RegisterBundles(BundleTable.Bundles);
         }
 
+        [Trace]
         private void RegisterRoutes(AreaRegistrationContext context)
         {
             if (context == null) { throw new ArgumentNullException("context"); }
@@ -29,6 +32,7 @@ namespace EM.UI.MVC.Areas.SessionProfile
         /// Minify stuff specific to this bundle here!
         /// </summary>
         /// <param name="bundles"></param>
+        [Trace]
         private void RegisterBundles(BundleCollection bundles)
         {
             if (bundles == null) { throw new ArgumentNullException("bundles"); }

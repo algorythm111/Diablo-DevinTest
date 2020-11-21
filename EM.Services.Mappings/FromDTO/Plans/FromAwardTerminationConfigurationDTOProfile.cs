@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Plans;
 using EM.DTO.Plans;
 using EM.Services.Mappings.FromDTO.Awards;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Plans
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<AwardTerminationConfigurationDTO, AwardTerminationConfiguration>()

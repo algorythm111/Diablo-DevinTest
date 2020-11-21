@@ -1,5 +1,6 @@
 ﻿using System.Web;
 using EM.BusinessLogic.Interfaces;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -13,6 +14,7 @@ namespace EM.BusinessLogic.DomainServices
         /// </summary>
         /// <param name="path"></param>
         /// <returns></returns>
+        [Transaction]
         public string MapPath(string path)
         {
             return HttpContext.Current.Server.MapPath(path);

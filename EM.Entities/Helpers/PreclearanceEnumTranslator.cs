@@ -1,14 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Preclearance.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class PreclearanceEnumTranslator
     {
+        [Transaction]
         public string TranslatePreclearanceRequestStatus(PreclearanceRequestStatus code)
         {
             switch (code)
@@ -22,6 +20,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public PreclearanceRequestStatus TranslatePreclearanceRequestStatus(string code)
         {
             switch (code.Trim().ToUpper())

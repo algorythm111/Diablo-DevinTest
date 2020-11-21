@@ -4,6 +4,7 @@ using System.Data;
 using System.Globalization;
 using System.Xml;
 using System.IO;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.Auditing
 {
@@ -96,6 +97,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			}
 		} //DetailDataXml
 
+		[Transaction]
 		public string GetAuditDataValue(string dataMnemonic)
 		{
 			AuditLogData data = _dataItems.Find(d => d.DataTypeMnemonic == dataMnemonic);

@@ -48,7 +48,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IGetLongSharesForSaleResult GetLongSharesForSale(int companyId, int roleID, int proxyEquityHolderID);
         void ProcessImportedLots();
         (double lastPrice, string ticker) GetCurrentMarketPriceTdaQuote(int companyId, int equityHolderId, int? brokerId = null);
-        ISaveResult CreateLotFromPptExercise(CreateLongShareLotDto dto, int companyId, int equityHolderId);
         IEnumerable<UtxLongSharesTransaction> GetUtxLongShareTransactionsForEquityHolder(int companyId, RoleEnum roleId, int equityHolderId);
         void CreateLongSharesEventError(int lotId, int eventId, int errorCode);
         List<decimal> CreateBeginProcessingEvents(decimal[] lotIds);
@@ -56,5 +55,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
         UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
         bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource);
+        void HandleCompletedAndSoldLsSales(IEnumerable<decimal> transactionIds);
     }
 }

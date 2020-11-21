@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -34,6 +35,7 @@ namespace EM.BusinessLogic.Transactions
             RestrictedAward = new PIU();
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new PiuRepurchaseEventValidator();
@@ -42,6 +44,7 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
+        [Transaction]
         public ISaveResult Update(ITransactionRepository repo, int companyId, int userId)
         {
             var errFac = new ResultErrorFactory();

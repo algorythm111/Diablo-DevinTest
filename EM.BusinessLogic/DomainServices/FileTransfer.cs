@@ -1,11 +1,12 @@
 ﻿using System;
 using Rebex.Net;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public static class FileTransfer
     {
-
+        [Transaction]
         public static int DeleteFile(string ftpHost, string userName, string password, string remotePath, ref string errMsg)
         {
             var client = new Sftp();

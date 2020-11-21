@@ -1,6 +1,7 @@
 using AutoMapper;
 using EM.DTO.ESPPProvider;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.ESPPProvider
 {
@@ -10,6 +11,7 @@ namespace EM.Services.Mappings.ToDTO.ESPPProvider
     public class ToESPPTransferStatusEventDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BusinessLogic.ESPPProvider.ESPPTransferStatusEvent, ESPPTransferStatusEventDTO>()

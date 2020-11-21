@@ -1,11 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -19,6 +16,8 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.VolatilityDate != null);
             RuleFor(x => x.VolatilityRate != null);
         }
+
+        [Transaction]
         public bool IsVolatilityRateUnique(int securityId, DateTime volatilityDate, int planId, int opId, int ppId,IESPPValidationRepository repo)
         {
             return repo.IsVolatilityRateUnique( securityId,  volatilityDate,  planId,  opId,  ppId);

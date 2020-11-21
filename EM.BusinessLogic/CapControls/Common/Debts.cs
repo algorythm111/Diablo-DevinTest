@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Data;
 using EM.BusinessLogic.CapControls.Schedules;
 using EM.BusinessLogic.CapControls.Enum;
-using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.ClientData;
+using NewRelic.Api.Agent;
 
 
 namespace EM.BusinessLogic.CapControls.Common
@@ -60,6 +58,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Trace]
 		private short GetPeriods(DateTime startDate, DateTime endDate, short periodDiv, DebtFreqency df)
 		{
 			overflow = false;
@@ -104,6 +104,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return Convert.ToInt16(totalMonths / periodDiv);
 		}
 
+		[Transaction]
 		public void CreateDebtSchedule(DebtDaysYears dayYears)
 		{
 			DebtList = new List<Debt>();
@@ -143,6 +144,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			else
 				RunCompounding(Principal, StartDate, periods, InterestRate, freqMonthAdd, freqPeriodPerYear, EndDate, Frequency, dayYears);
 		}
+
+		[Transaction]
 		public void RunNonCompounding(decimal principal, DateTime startDate, short periods, decimal interestRate, short freqMonthAdd, short freqPeriodPerYear, DateTime endDate, DebtFreqency freq, DebtDaysYears dayYears)
 		{
 			decimal curBalance = principal;
@@ -221,6 +224,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				//                }
 			}
 		}
+
+		[Transaction]
 		public void RunCompounding(decimal principal, DateTime startDate, short periods, decimal interestRate, short freqMonthAdd, short freqPeriodPerYear, DateTime endDate, DebtFreqency freq, DebtDaysYears dayYears)
 		{
 			decimal curBalance = principal;
@@ -296,6 +301,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				curDate = (freq == DebtFreqency.Daily) ? startDate.AddDays((i + 1) * freqMonthAdd) : startDate.AddMonths((i + 1) * freqMonthAdd);
 			}
 		}
+
+		[Transaction]
 		public void RunAmortization(decimal principal, DateTime startDate, short periods, decimal interestRate, short freqMonthAdd, short freqPeriodPerYear, DebtFreqency freq, DebtDaysYears dayYears)
 		{
 			decimal curBalance = principal;
@@ -357,6 +364,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				DebtList.Add(curDebt);
 			}
 		}
+
+		[Transaction]
 		public decimal GetDebtValue(DebtCalcType ct, DebtPaymentType paymentTypeID, decimal principal, DateTime closeDate, DebtDaysYears dayYears)
 		{
 			Debt curDebt = GetDebtItem(ct, paymentTypeID, principal, closeDate, dayYears);
@@ -395,6 +404,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return (DDType == DebtDivType.Debt) ? debtVal : Interest;
 		}
+
+		[Trace]
 		private Debt GetDebtItem(DebtCalcType ct, DebtPaymentType paymentTypeID, decimal principal, DateTime closeDate, DebtDaysYears dayYears)
 		{
 			Debt curDebt = null;
@@ -438,6 +449,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return curDebt;
 		}
+
+		[Transaction]
 		public static void CalculateDebtsOverTime(DataTable dt, DateTime closeDate, int clientID, int capTableVersionId,
 			out Dictionary<int, DebtDetail> debtDetail, out Dictionary<int, DebtDetail> debtDetailPref, out decimal totalDebtValue, AllClientData clientData = null)
 		{
@@ -565,6 +578,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public static decimal CalculateDivsOverTime(DateTime closeDate, int clientID, DebtCalcType ct, int secID, DateTime? comDate,
 			decimal principal, DebtFreqency freqID, DebtPaymentType payTypeID, DebtDaysYears dayYears, ScheduleList sl, int capTableVersionId)
 		{
@@ -602,6 +617,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			return curDV;
 		}
+
+		[Transaction]
 		public static Dictionary<decimal, DebtDetail> AggDebtsByPrice(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
 			Dictionary<decimal, DebtDetail> result = new Dictionary<decimal, DebtDetail>();
@@ -639,6 +656,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return result;
 		}
+
+		[Transaction]
 		public static Dictionary<string, DebtDetail> AggDebtsByInvestor(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
 			Dictionary<string, DebtDetail> result = new Dictionary<string, DebtDetail>();
@@ -679,6 +698,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return result;
 		}
+
+		[Transaction]
 		public static Dictionary<int, DebtDetail> AggDebtsBySeries(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
 			Dictionary<int, DebtDetail> result = new Dictionary<int, DebtDetail>();

@@ -75,11 +75,11 @@ using System.Diagnostics;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
 using System.Data;
-using System;
 using EM.Entities.Analytics;
 using EM.Entities.Analytics.Configurations;
 using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities
 {
@@ -141,6 +141,7 @@ namespace EM.Entities
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
+        [Trace]
         private void Connection_StateChange(object sender, System.Data.StateChangeEventArgs e)
         {
             if (_sessionId == 0) return;
@@ -177,6 +178,7 @@ namespace EM.Entities
         /// Used by OWIN as part of ASP Identity to generate a new context. Doesn't need to be used outside of OWIN generally.
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public static OracleContext Create()
         {
             return new OracleContext();
@@ -190,6 +192,7 @@ namespace EM.Entities
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <param name="ipAddress"></param>
+        [Transaction]
         public void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress)
         {
             _sessionId = sessionId;
@@ -803,6 +806,7 @@ namespace EM.Entities
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
         /// </summary>
         /// <param name="modelBuilder">Base builder that is generated from the base class constructor.</param>
+        [Trace]
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
@@ -1513,16 +1517,19 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
         }
 
+        [Transaction]
         public ISequence GetSequence(string sequenceName)
         {
             return new Sequence(this, sequenceName);
         }
 
+        [Transaction]
         public IDbTransaction BeginTransaction()
         {
             return new OracleTransaction(this, IsolationLevel.Unspecified);
         }
 
+        [Transaction]
         public IDbTransaction BeginTransaction(IsolationLevel isolationLevel)
         {
             return new OracleTransaction(this, isolationLevel);

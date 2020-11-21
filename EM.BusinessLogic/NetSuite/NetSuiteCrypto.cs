@@ -3,14 +3,14 @@ using System.IO;
 using System.Numerics;
 using System.Security.Cryptography;
 using System.Text;
-using Microsoft.VisualBasic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.NetSuite
 {
     public class NetSuite
     {
 
-
+        [Transaction]
         //New Case: https://system.na3.netsuite.com/app/crm/support/supportcase.nl
         public static string GenerateNetSuiteCaseURL(string LoginID, string LandingURL = "https://system.na3.netsuite.com/app/crm/support/caselist.nl")
         {
@@ -78,6 +78,7 @@ namespace EM.BusinessLogic.NetSuite
 
         //Note:  If the Keys change, this key below must be changed.  You can use the GetFileBytes 
         //       and showbytes functions to create this array from a private key (der file).
+        [Transaction]
         public static string createAuthToken(string companyID, string mappingString)
         {
             string authToken = "";
@@ -714,11 +715,13 @@ namespace EM.BusinessLogic.NetSuite
         }
 
 
+        [Trace]
         private static byte[] StringToByteArray(string str)
         {
             return System.Text.Encoding.UTF8.GetBytes(str);
         }
 
+        [Trace]
         private static string ByteToString(byte[] bytes)
         {
             string hex = BitConverter.ToString(bytes);
@@ -726,6 +729,7 @@ namespace EM.BusinessLogic.NetSuite
             return hex;
         }
 
+        [Trace]
         private static string hexOf(int i)
         {
             string returnString = "";
@@ -760,6 +764,7 @@ namespace EM.BusinessLogic.NetSuite
             return returnString;
         }
 
+        [Trace]
         private static byte[] privateEncrypt(byte[] toEncrypt, RSAParameters rsaParam)
         {
 
@@ -790,6 +795,7 @@ namespace EM.BusinessLogic.NetSuite
             return encrypted;
         }
 
+        [Trace]
         private static BigInteger modPow(BigInteger @base, BigInteger exponent, BigInteger modulus)
         {
             BigInteger result = 1;
@@ -806,6 +812,7 @@ namespace EM.BusinessLogic.NetSuite
             return result;
         }
 
+        [Trace]
         private static byte[] zeroPad(byte[] raw, int modLength)
         {
             byte[] returnMe = new byte[modLength];
@@ -827,6 +834,7 @@ namespace EM.BusinessLogic.NetSuite
             return returnMe;
         }
 
+        [Trace]
         private static int getSignificantLength(byte[] raw)
         {
             int i = 0;
@@ -837,6 +845,7 @@ namespace EM.BusinessLogic.NetSuite
             return raw.Length - i;
         }
 
+        [Trace]
         private static byte[] pkcs1PrivPad(byte[] raw, int modLength)
         {
             MemoryStream os = new MemoryStream();
@@ -854,6 +863,7 @@ namespace EM.BusinessLogic.NetSuite
             return temp;
         }
 
+        [Trace]
         private static RSAParameters DecodeRSAPrivateKey(byte[] privKey)
         {
             byte[] MODULUS = null;
@@ -937,6 +947,7 @@ namespace EM.BusinessLogic.NetSuite
             return RSAparams;
         }
 
+        [Trace]
         private static int getIntegerSize(BinaryReader binr)
         {
             byte bt = 0;
@@ -991,6 +1002,7 @@ namespace EM.BusinessLogic.NetSuite
 
     public class NetSuiteCrypto
     {
+        [Transaction]
         public string CreateAuthToken(string companyID, string mappingString)
         {
             byte[] privateKey = { 48, 130, 2, 93, 2, 1, 0, 2, 129, 129, 0, 194, 213, 93, 81, 55, 237, 222, 137, 10, 125, 62, 217, 220, 4, 64, 170, 0, 234, 114, 148, 58, 160, 219, 60, 253, 32, 16, 35, 132, 99, 170, 85, 231, 178, 20, 111, 206, 20, 199, 193, 102, 113, 51, 74, 38, 99, 245, 220, 26, 74, 158, 211, 201, 193, 204, 168, 140, 207, 32, 76, 107, 146, 64, 124, 97, 112, 31, 18, 114, 231, 246, 45, 33, 105, 114, 231, 9, 98, 46, 251, 188, 12, 69, 79, 34, 78, 115, 50, 66, 244, 150, 18, 169, 98, 141, 16, 186, 147, 76, 53, 15, 144, 84, 169, 115, 210, 202, 233, 131, 61, 58, 114, 43, 177, 176, 189, 100, 2, 66, 127, 11, 160, 70, 168, 230, 234, 59, 33, 2, 3, 1, 0, 1, 2, 129, 128, 78, 203, 205, 238, 208, 8, 210, 204, 103, 194, 153, 141, 176, 142, 195, 188, 61, 156, 147, 244, 96, 245, 183, 85, 38, 38, 54, 128, 182, 197, 60, 25, 124, 24, 40, 109, 195, 81, 226, 43, 212, 139, 137, 171, 190, 117, 4, 245, 28, 104, 251, 109, 58, 22, 183, 247, 158, 227, 17, 243, 246, 57, 114, 252, 101, 248, 132, 240, 225, 152, 185, 108, 174, 248, 4, 73, 87, 231, 209, 65, 208, 51, 221, 53, 49, 191, 148, 118, 53, 197, 164, 31, 247, 30, 108, 221, 51, 34, 214, 203, 22, 159, 126, 167, 141, 244, 156, 47, 202, 48, 22, 29, 156, 161, 89, 241, 142, 78, 10, 145, 65, 63, 52, 244, 153, 233, 49, 177, 2, 65, 0, 233, 8, 254, 87, 55, 248, 196, 241, 220, 177, 247, 247, 86, 153, 192, 179, 232, 251, 11, 67, 23, 108, 47, 193, 67, 142, 71, 216, 92, 89, 141, 54, 94, 214, 187, 18, 134, 195, 189, 110, 224, 209, 34, 187, 41, 6, 225, 1, 247, 111, 122, 122, 51, 152, 21, 12, 149, 24, 109, 8, 253, 146, 157, 125, 2, 65, 0, 214, 8, 158, 167, 222, 136, 229, 250, 79, 147, 105, 167, 88, 34, 198, 124, 110, 32, 252, 76, 161, 51, 189, 177, 22, 237, 231, 44, 188, 234, 132, 102, 163, 162, 110, 123, 15, 135, 199, 207, 148, 158, 44, 38, 213, 156, 119, 97, 250, 194, 249, 106, 25, 221, 172, 254, 193, 92, 86, 27, 32, 129, 21, 117, 2, 64, 77, 36, 132, 5, 221, 106, 133, 207, 199, 14, 71, 22, 226, 221, 45, 20, 161, 152, 145, 102, 217, 87, 32, 11, 235, 80, 43, 106, 109, 79, 219, 214, 86, 216, 224, 190, 198, 75, 255, 230, 183, 151, 163, 214, 175, 67, 46, 179, 86, 244, 217, 103, 160, 178, 196, 173, 16, 162, 48, 94, 28, 139, 47, 133, 2, 65, 0, 137, 108, 105, 106, 1, 113, 70, 176, 108, 45, 139, 53, 222, 90, 29, 181, 65, 4, 190, 217, 248, 218, 254, 221, 216, 138, 17, 215, 96, 200, 247, 15, 235, 218, 220, 50, 249, 106, 197, 249, 91, 68, 31, 183, 35, 138, 94, 0, 180, 0, 66, 34, 68, 207, 87, 71, 15, 33, 217, 75, 123, 152, 70, 13, 2, 65, 0, 133, 154, 194, 47, 16, 48, 168, 68, 24, 139, 130, 207, 204, 110, 219, 235, 83, 21, 163, 144, 235, 90, 181, 222, 77, 245, 118, 131, 191, 91, 25, 253, 15, 241, 111, 171, 233, 243, 159, 212, 36, 243, 51, 180, 141, 142, 144, 229, 45, 235, 98, 41, 0, 97, 124, 87, 144, 13, 54, 117, 28, 157, 225, 15 };
@@ -1009,6 +1021,7 @@ namespace EM.BusinessLogic.NetSuite
             return authToken;
         }
 
+        [Trace]
         private RSAParameters DecodeRSAPrivateKey(byte[] privateKey)
         {
             MemoryStream mem = new MemoryStream(privateKey);
@@ -1074,6 +1087,7 @@ namespace EM.BusinessLogic.NetSuite
             return RSAparams;
         }
 
+        [Trace]
         private int getIntegerSize(BinaryReader binr)
         {
             int count;
@@ -1112,6 +1126,7 @@ namespace EM.BusinessLogic.NetSuite
             return count;
         }
 
+        [Trace]
         private string ByteToString(byte[] bytes)
         {
             string hex = BitConverter.ToString(bytes);
@@ -1119,6 +1134,7 @@ namespace EM.BusinessLogic.NetSuite
             return hex;
         }
 
+        [Trace]
         private byte[] privateEncrypt(byte[] toEncrypt, RSAParameters rsaParam)
         {
             var bytes = rsaParam.Modulus;
@@ -1141,6 +1157,7 @@ namespace EM.BusinessLogic.NetSuite
             return encrypted;
         }
 
+        [Trace]
         private int getSignificantLength(byte[] raw)
         {
             int i = 0;
@@ -1151,6 +1168,7 @@ namespace EM.BusinessLogic.NetSuite
             return raw.Length - i;
         }
 
+        [Trace]
         private byte[] pkcs1PrivPad(byte[] raw, int modLength)
         {
             MemoryStream os = new MemoryStream();
@@ -1168,6 +1186,7 @@ namespace EM.BusinessLogic.NetSuite
             return temp;
         }
 
+        [Trace]
         private static byte[] zeroPad(byte[] raw, int modLength)
         {
             byte[] returnMe = new byte[modLength];
@@ -1188,6 +1207,5 @@ namespace EM.BusinessLogic.NetSuite
             }
             return returnMe;
         }
-
     }
 }

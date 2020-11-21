@@ -3,12 +3,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.Mvc;
 using EM.DTO.Users;
 using EM.LegacyBridge;
@@ -20,6 +18,7 @@ using EM.Utilities.Extensions;
 using Serilog;
 using EM.UI.MVC.Models.Common;
 using Certent.EM.Logging;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.Home.Controllers
 {
@@ -30,6 +29,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
         { }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public async Task<ActionResult> Index(CancellationToken cancelToken)
         {
             var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);

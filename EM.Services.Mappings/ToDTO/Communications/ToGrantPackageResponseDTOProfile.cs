@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Communications;
 using EM.DTO.Communications;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Communications
 {
@@ -10,6 +11,7 @@ namespace EM.Services.Mappings.ToDTO.Communications
     public class ToGrantPackageResponseDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<GrantPackageResponse, GrantPackageResponseDTO>();

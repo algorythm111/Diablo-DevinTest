@@ -1,10 +1,12 @@
-﻿using System.Web.Mvc;
+﻿using NewRelic.Api.Agent;
+using System.Web.Mvc;
 using System.Web.Routing;
 
 namespace EM.UI.MVC
 {
     public class RouteConfig
     {
+        [Transaction]
         public static void RegisterRoutes(RouteCollection routes)
         {
             routes.IgnoreRoute("{resource}.axd/{*pathInfo}");

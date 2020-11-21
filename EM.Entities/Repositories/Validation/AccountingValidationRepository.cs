@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using System;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -10,6 +11,7 @@ namespace EM.Entities.Repositories.Validation
         {
         }
 
+        [Transaction]
         public bool IsUniqueEVF(int companyId, string awardType, DateTime grantDate, DateTime asOfDate, string awardNumber, decimal evf, int planId, int grantPackageCodeId)
         {
             var count = 0;

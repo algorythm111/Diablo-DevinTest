@@ -361,6 +361,45 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISaveResult UpdateManagementCarveOut(ManagementCarveOut model, decimal carveOutId, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+            var entity = context.EMS_CARVE_OUTS
+                .FirstOrDefault(x => x.CARVEOUTID == carveOutId && x.COMPANYID == x.COMPANYID);
+
+            if (entity == null)
+            {
+                saveResult.AddError($"Cannot find Carve-Out with ID {carveOutId}");
+                return saveResult;
+            }
+
+            entity.CARVEOUTNAME = model.CarveOutName;
+            entity.CARVEOUTBASIS = _analyticsEnumTranslator.TranslateCarveOutBasis(model.CarveOutBasis);
+            entity.PAYOUTBASIS = _analyticsEnumTranslator.TranslatePayoutBasis(model.PayoutBasis);
+            entity.ISSUEDATE = model.IssueDate;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.RATEORAMOUNT = model.RateOrAmount;
+            entity.LASTMODUSERID = userId;
+
+            MergeCarveOutDetails(model.Details, entity);
+
+            context.Entry(entity).State = EntityState.Modified;
+
+            try
+            {
+                saveResult.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception e)
+            {
+                Log.Error("Falied to save Management Carve-Out", e);
+                saveResult.Errors.Add("Error during save operations");
+            }
+
+            return saveResult;
+
+        }
+
+        [Transaction]
         public ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId)
         {
             var result = new SaveResult();
@@ -387,7 +426,6 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-
         #endregion
 
         #region Cerve-Outs Allocation
@@ -666,6 +704,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Methods: Private
+        #region outcome scenario
         [Trace]
         private void CheckCaptableAnalyticsEnabled(int userId)
         {
@@ -759,6 +798,9 @@ namespace EM.Entities.Repositories
             var newItems = scenarioAdjustmentList.Where(i => !scenario.SCENARIO_ADJUSTMENTS.Any(x => x.ADJUSTMENTID == i.AdjustmentId));
             CreateScenarioAdjustments(newItems, scenario.SCENARIOID);
         }
+        #endregion
+
+        #region carve-outs allocation
         [Trace]
         private bool ValidateCarveOutTotalAllocated(IList<CarveOutAllocation> allocationList, int companyId, out decimal maxPercentAllocated)
         {
@@ -801,6 +843,68 @@ namespace EM.Entities.Repositories
             }
             return validateResult;
         }
+        #endregion
+
+        #region carve-outs
+        [Trace]
+        private void MergeCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            var idsToRemove = carveOut.EMS_CARVE_OUT_VALUE_DETAIL
+                .Where(i => !details.Any(x => x.Id == i.CARVEOUTVALUEDETAILID))
+                .Select(x => x.CARVEOUTVALUEDETAILID);
+            RemoveManagementCarveOutDetails(idsToRemove, carveOut);
+
+            var existingIds = carveOut.EMS_CARVE_OUT_VALUE_DETAIL
+                .Where(i => details.Any(x => x.Id == i.CARVEOUTVALUEDETAILID))
+                .Select(x => x.CARVEOUTVALUEDETAILID);
+            UpdateManagementCarveOutDetails(existingIds, details, carveOut);
+
+            var newItems = details.Where(i => !carveOut.EMS_CARVE_OUT_VALUE_DETAIL.Any(x => x.CARVEOUTVALUEDETAILID == i.Id));
+            CreateManagementCarveOutDetails(newItems, carveOut);
+        }
+        [Trace]
+        private void CreateManagementCarveOutDetails(IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            var entities = details.Select(x => new EMS_CARVE_OUT_VALUE_DETAIL()
+            {
+                CARVEOUTVALUEDETAILID = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CARVE_OUT_VALUE_DETAIL.NEXTVAL FROM DUAL").FirstOrDefault(),
+                CARVEOUTID = carveOut.CARVEOUTID,
+                COMPANYID = carveOut.COMPANYID,
+                ENDVALUE = x.EndValue,
+                STARTVALUE = x.StartValue,
+                WITHINVALUERANGE = x.Range,
+            });
+
+            context.EMS_CARVE_OUT_VALUE_DETAILS.AddRange(entities);
+        }
+        [Trace]
+        private void RemoveManagementCarveOutDetails(IEnumerable<decimal> idsToRemove, EMS_CARVE_OUT carveOut)
+        {
+            var ids = idsToRemove.ToArray();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var id = ids[i];
+                var itemToRemove = carveOut.EMS_CARVE_OUT_VALUE_DETAIL.First(x => x.CARVEOUTVALUEDETAILID == id);
+                context.Entry(itemToRemove).State = EntityState.Deleted;
+                context.EMS_CARVE_OUT_VALUE_DETAILS.Remove(itemToRemove);
+            }
+        }
+        [Trace]
+        private void UpdateManagementCarveOutDetails(IEnumerable<decimal> existingIds, IEnumerable<ManagementCarveOutDetail> details, EMS_CARVE_OUT carveOut)
+        {
+            foreach (var id in existingIds)
+            {
+                var newDetail = details.First(x => x.Id == id);
+                var detail = carveOut.EMS_CARVE_OUT_VALUE_DETAIL.First(x => x.CARVEOUTVALUEDETAILID == id);
+
+                detail.ENDVALUE = newDetail.EndValue;
+                detail.STARTVALUE = newDetail.StartValue;
+                detail.WITHINVALUERANGE = newDetail.Range;
+
+                context.Entry(detail).State = EntityState.Modified;
+            }
+        }
+        #endregion
         #endregion
     }
 }

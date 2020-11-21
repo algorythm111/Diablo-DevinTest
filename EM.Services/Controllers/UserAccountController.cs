@@ -16,6 +16,7 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using EM.BusinessLogic.Users.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -44,6 +45,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<UserAccountDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserAccountDetails(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
         {
 
@@ -78,6 +80,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateUserAccounts(List<UserAccountDTO> dtos)
         {
             //map dto object to bo object
@@ -110,6 +113,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("reset")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ResetUserAccountPassword(List<UserAccountDTO> dtos)
         {
             //map dto object to bo object
@@ -143,6 +147,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(UserAccountOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserAccountOptions()
         {
             var options = _userRepository.GetUserAccountOptions(SessionVars.CompanyID);
@@ -159,6 +164,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("notification")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SendNotification(UserAccountNotificationDTO dtos)
         {
             //map dto object to bo object

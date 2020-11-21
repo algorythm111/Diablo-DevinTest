@@ -161,19 +161,42 @@ namespace admin.analytics {
             return promise;
         }
 
-        getCarveOut(id) {
-            var promise = this.analyticsGatewaySvc.getCarveOut(id);
+        getCarveOut(id: number) {
+            var promise = this.analyticsGatewaySvc.getCarveOut(id)
+                .then(res => {
+                    if (res.data && res.data.issueDate) {
+                        res.data.issueDate = this.parseDate(res.data.issueDate as any);
+                    }
+                    return res;
+                });
             return promise;
         }
 
-        createCarveOut(model) {
+        createCarveOut(model: IManagementCarveOut) {
             var promise = this.analyticsGatewaySvc.createCarveOut(model);
             return promise;
         }
 
-        deleteCarveOut(carveOutId) {
+        updateCarveOut(carveOutId: number, model: IManagementCarveOut) {
+            var promise = this.analyticsGatewaySvc.updateCarveOut(carveOutId, model);
+            return promise;
+        }
+
+        deleteCarveOut(carveOutId: number) {
             var promise = this.analyticsGatewaySvc.deleteCarveOut(carveOutId);
             return promise;
+        }
+
+        navigateToCarveOutListPage() {
+            window.location.href = '/em/Administration/Analytics/Index#/ManagementCarveOut';
+        }
+
+        navigateToCarveOutCreatePage() {
+            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
+        }
+
+        navigateToCarveOutEditPage(carveOut: IManagementCarveOut) {
+            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOut.id}`;
         }
         // #endregion
 

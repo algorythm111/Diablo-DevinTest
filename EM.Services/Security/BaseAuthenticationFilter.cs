@@ -10,6 +10,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Services.Providers;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Security
 {
@@ -29,6 +30,7 @@ namespace EM.Services.Security
         /// </summary>
         /// <param name="actionContext"></param>
         /// <returns></returns>
+        [Trace]
         protected override bool IsAuthorized(HttpActionContext actionContext)
         {
             //return base.IsAuthorized(actionContext);
@@ -108,6 +110,7 @@ namespace EM.Services.Security
         /// 
         /// </summary>
         /// <param name="actionContext"></param>
+        [Trace]
         protected override void HandleUnauthorizedRequest(HttpActionContext actionContext)
         {
             try
@@ -144,6 +147,7 @@ namespace EM.Services.Security
         /// Checks to see if AllowAnonymous is present, at which point IsAuthorized is bypassed. This also sets DB Context.
         /// </summary>
         /// <param name="actionContext"></param>
+        [Transaction]
         public override void OnAuthorization(HttpActionContext actionContext)
         {
             // this checks to see if [AllowAnonymous] is present. If not, IsAuthorized is called.

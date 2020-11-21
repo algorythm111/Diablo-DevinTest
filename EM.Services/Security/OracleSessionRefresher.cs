@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using EM.Entities;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Security
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Security
         /// Initiate a timestamp refresh. Fails silently if the SUID has already been purged from BS__EMS_WEB_SITE_SESSIONS
         /// </summary>
         /// <param name="suid"></param>
+        [Transaction]
         public void Refresh(string suid)
         {
             using (var context = new OracleContext())

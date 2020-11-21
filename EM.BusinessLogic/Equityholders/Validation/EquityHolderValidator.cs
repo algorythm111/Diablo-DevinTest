@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using EM.BusinessLogic.Equityholders.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -34,6 +35,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
         }
 
 
+        [Trace]
         private bool IsUniqueTaxId(IEquityHolderValidationRepository repo, string taxId, int companyId, int equityHolderId)
         {
             if (string.IsNullOrEmpty(taxId) || taxId == "000-00-0000") return true;
@@ -41,12 +43,14 @@ namespace EM.BusinessLogic.Equityholders.Validation
 
         }
 
+        [Trace]
         private bool IsUniqueEquityholderCode(IEquityHolderValidationRepository repo, string equityholderCode,
             int companyId, int equityHolderId)
         {
             return repo.IsUniqueEquityholderCode(equityholderCode, companyId, equityHolderId);
         }
 
+        [Trace]
         private bool ValidateTermination(IEquityHolderValidationRepository repo, EquityHolder equityHolder)
         {
             if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
@@ -56,6 +60,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             return true;
         }
 
+        [Trace]
         private bool ValidateTerminationWithRepurchase(IEquityHolderValidationRepository repo, EquityHolder equityHolder)
         {
             if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)
@@ -65,6 +70,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             return true;
         }
 
+        [Trace]
         private bool ValidateTerminationWithEventDate(IEquityHolderValidationRepository repo, EquityHolder equityHolder)
         {
             if (equityHolder.EquityHolderCompanyInfo.Status == EquityHolderStatus.Terminated)

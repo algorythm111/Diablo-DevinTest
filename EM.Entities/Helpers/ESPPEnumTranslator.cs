@@ -1,17 +1,21 @@
 ﻿using EM.BusinessLogic.ESPP.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class ESPPEnumTranslator
     {
         //espp_plan.term_contrib_treatment
+        [Transaction]
         public TerminationContributionTreatment TranslateTerminationContributionTreatment(string code)
         {
             if (code == "R") return TerminationContributionTreatment.Refund;
             if (code == "P") return TerminationContributionTreatment.Purchase;
             throw new ArgumentException("Cannot translate " + code + " to a TerminationContributionTreatment enum");
         }
+
+        [Transaction]
         public string TranslateTerminationContributionTreatment(TerminationContributionTreatment? code)
         {
             if (code == TerminationContributionTreatment.Purchase) return "P";
@@ -19,7 +23,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate TerminationContributionTreatment enum to code.");
         }
 
+
         //espp_employee_enrollment.enrollmentstatus
+        [Transaction]
         public ESPPEnrollmentStatus TranslateEsppEnrollmentStatus(string code)
         {
             if (code == "Y") return ESPPEnrollmentStatus.Enrolled;
@@ -27,6 +33,8 @@ namespace EM.Entities.Helpers
             if (code == "R") return ESPPEnrollmentStatus.RollForward;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPEnrollmentStatus enum");
         }
+
+        [Transaction]
         public string TranslateEnrollmentStatus(ESPPEnrollmentStatus code)
         {
             if (code == ESPPEnrollmentStatus.Enrolled) return "Y";
@@ -35,7 +43,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPEnrollmentStatus enum to code.");
         }
 
+
         //espp_payroll_election.percentordollar
+        [Transaction]
         public ElectionContributionMethod TranslateElectionContributionMethod(string code)
         {
             if (code == "%") return ElectionContributionMethod.Percentage;
@@ -43,6 +53,8 @@ namespace EM.Entities.Helpers
             if (code == "L") return ElectionContributionMethod.LumpSum;
             return ElectionContributionMethod.None;
         }
+
+        [Transaction]
         public string TranslateElectionContributionMethod(ElectionContributionMethod code)
         {
             if (code == ElectionContributionMethod.Dollar) return "$";
@@ -51,7 +63,9 @@ namespace EM.Entities.Helpers
             return string.Empty;
         }
 
+
         //espp_payroll_election.sysentrysource
+        [Transaction]
         public ElectionSource TranslateElectionSource(string code)
         {
             if (code == "UPLD") return ElectionSource.Upload;
@@ -64,7 +78,9 @@ namespace EM.Entities.Helpers
             return ElectionSource.Unknown;
         }
 
+
         //espp_plan.accountingchoice
+        [Transaction]
         public ESPPPlanAccounting TranslatePlanAccounting(string code)
         {
             if (code == "G") return ESPPPlanAccounting.GradedAmort;
@@ -72,6 +88,8 @@ namespace EM.Entities.Helpers
             if (code == "MSL") return ESPPPlanAccounting.ModifiedStraightLine;
             throw new ArgumentException("Cannot translate " + code + " to a PlanAccounting enum");
         }
+
+        [Transaction]
         public string TranslatePlanAccounting(ESPPPlanAccounting? code)
         {
             if (code == ESPPPlanAccounting.GradedAmort) return "G";
@@ -80,13 +98,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanAccounting enum to code.");
         }
 
+
         //espp_plan.blackscholescalctype
+        [Transaction]
         public ESPPPlanBlackScholesCalcType TranslatePlanBlackScholesCalType(string code)
         {
             if (code == "A") return ESPPPlanBlackScholesCalcType.TypeA;
             if (code == "B") return ESPPPlanBlackScholesCalcType.TypeB;
             throw new ArgumentException("Cannot translate " + code + " to a PlanBlackScholesCalcType enum");
         }
+
+        [Transaction]
         public string TranslatePlanBlackScholesCalType(ESPPPlanBlackScholesCalcType? code)
         {
             if (code == ESPPPlanBlackScholesCalcType.TypeA) return "A";
@@ -94,7 +116,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanBlackScholesCalcType enum to code.");
         }
 
+
         //espp_plan_fmv_definition.fmvbasis
+        [Transaction]
         public ESPPPlanFMVBasis TranslatePlanFMVBasis(string code)
         {
             if (code == "A") return ESPPPlanFMVBasis.Average;
@@ -102,6 +126,8 @@ namespace EM.Entities.Helpers
             if (code == "S") return ESPPPlanFMVBasis.Special;
             throw new ArgumentException("Cannot translate " + code + " to a PlanFMVBasis enum");
         }
+        
+        [Transaction]
         public string TranslatePlanFMVBasis(ESPPPlanFMVBasis? code)
         {
             if (code == ESPPPlanFMVBasis.Average) return "A";
@@ -110,13 +136,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanFMVBasis enum to code.");
         }
 
+
         //espp_plan_fmv_definition.fmvclosedmarketrule
+        [Transaction]
         public ESPPPlanFMVClosedMarketRule TranslatePlanFMVClosedMarketRule(string code)
         {
             if (code == "P") return ESPPPlanFMVClosedMarketRule.FirstBusinessDayPrior;
             if (code == "N") return ESPPPlanFMVClosedMarketRule.NextBusinessDayAfter;
             throw new ArgumentException("Cannot translate " + code + " to a PlanFMVClosedMarketRule enum");
         }
+
+        [Transaction]
         public string TranslatePlanFMVClosedMarketRule(ESPPPlanFMVClosedMarketRule? code)
         {
             if (code == ESPPPlanFMVClosedMarketRule.FirstBusinessDayPrior) return "P";
@@ -124,13 +154,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanFMVClosedMarketRule enum to code.");
         }
 
+
         //espp_plan_fmv_definition.fmvdayrule
+        [Transaction]
         public ESPPPlanFMVDayRule TranslatePlanFMVDayRule(string code)
         {
             if (code == "C") return ESPPPlanFMVDayRule.TransactionDay;
             if (code == "P") return ESPPPlanFMVDayRule.PriorDay;
             throw new ArgumentException("Cannot translate " + code + " to a PlanFMVDayRule enum");
         }
+        
+        [Transaction]
         public string TranslatePlanFMVDayRule(ESPPPlanFMVDayRule? code)
         {
             if (code == ESPPPlanFMVDayRule.TransactionDay) return "C";
@@ -138,7 +172,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanFMVDayRule enum to code.");
         }
 
+
         //espp_plan_fmv_definition.fmvtype
+        [Transaction]
         public ESPPPlanFMVDef TranslatePlanFMVDefinition(string code)
         {
             if (code == "EGRANTPRICE") return ESPPPlanFMVDef.GrantDateFMV;
@@ -146,6 +182,8 @@ namespace EM.Entities.Helpers
             if (code == "BEGINOFPERIODS") return ESPPPlanFMVDef.BeginOPFMV;
             throw new ArgumentException("Cannot translate " + code + " to a PlanFMVBasis enum");
         }
+        
+        [Transaction]
         public string TranslatePlanFMVDefinition(ESPPPlanFMVDef? code)
         {
             if (code == ESPPPlanFMVDef.GrantDateFMV) return "EGRANTPRICE";
@@ -154,13 +192,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanFMVDefinition enum to code.");
         }
 
+
         //espp_plan.fractionrefund, espp_plan.overlimitrefund
+        [Transaction]
         public ESPPPlanPostPurchaseResidualHandling TranslatePlanPostPurchaseResidualHandling(string code)
         {
             if (code == "Y") return ESPPPlanPostPurchaseResidualHandling.Refund;
             if (code == "N") return ESPPPlanPostPurchaseResidualHandling.CarryForward;
             throw new ArgumentException("Cannot translate " + code + " to a PlanPostPurchaseResidualHandling enum");
         }
+        
+        [Transaction]
         public string TranslatePlanPostPurchaseResidualHandling(ESPPPlanPostPurchaseResidualHandling? code)
         {
             if (code == ESPPPlanPostPurchaseResidualHandling.Refund) return "Y";
@@ -168,7 +210,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate PlanPostPurchaseResidualHandling enum to code.");
         }
 
+
         //espp_plan.pricebasiscode
+        [Transaction]
         public ESPPPurchasePriceBasis TranslatePlanPurchasePriceBasis(string code)
         {
             if (code == "L") return ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV;
@@ -176,6 +220,8 @@ namespace EM.Entities.Helpers
             if (code == "P") return ESPPPurchasePriceBasis.PurchaseDateFMV;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPurchasePriceBasis enum");
         }
+
+        [Transaction]
         public string TranslatePlanPurchasePriceBasis(ESPPPurchasePriceBasis? code)
         {
             if (code == ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV) return "L";
@@ -183,7 +229,10 @@ namespace EM.Entities.Helpers
             if (code == ESPPPurchasePriceBasis.PurchaseDateFMV) return "P";
             throw new ArgumentException("Cannot translate ESPPPurchasePriceBasis enum to code.");
         }
+
+
         //espp_eligibility.ExerciseTaxTreatment
+        [Transaction]
         public ESPPEligibilityExerciseTaxTreatment TranslateEsppEligibilityExerciseTax(string code)
         {
             if (code == "Payment") return ESPPEligibilityExerciseTaxTreatment.Payment;
@@ -191,6 +240,8 @@ namespace EM.Entities.Helpers
             if (code == "1099") return ESPPEligibilityExerciseTaxTreatment.Form1099;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPurchasePriceBasis enum");
         }
+
+        [Transaction]
         public string TranslateEsppEligibilityExerciseTax(ESPPEligibilityExerciseTaxTreatment? code)
         {
             if (code == ESPPEligibilityExerciseTaxTreatment.Form1099) return "1099";
@@ -199,20 +250,27 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPEligibilityExerciseTaxTreatment enum to code.");
         }
 
+
         //espp_eligibility.relationshiptocompany
+        [Transaction]
         public ESPPEligibilityRelationshiptoCompany TranslateEsppRelationshiptoCompany(string code)
         {
             if (code == "E") return ESPPEligibilityRelationshiptoCompany.E;
             if (code == "N") return ESPPEligibilityRelationshiptoCompany.N;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPEligibilityRelationshiptoCompany enum");
         }
+
+        [Transaction]
         public string TranslateEsppRelationshiptoCompany(ESPPEligibilityRelationshiptoCompany? code)
         {
             if (code == ESPPEligibilityRelationshiptoCompany.E) return "E";
             if (code == ESPPEligibilityRelationshiptoCompany.N) return "N";
             throw new ArgumentException("Cannot translate ESPPEligibilityRelationshiptoCompany enum to code.");
         }
+
+
         //espp_eligibility.eligibilitystatus
+        [Transaction]
         public ESPPEligibilityStatus TranslateEsppEligibilityStatus(int code)
         {
             if (code == 1) return ESPPEligibilityStatus.EligibleToEnroll;
@@ -220,6 +278,8 @@ namespace EM.Entities.Helpers
             if (code == 3) return ESPPEligibilityStatus.EligbleToEnrollAndMakeElections;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPEligibilityStatus enum");
         }
+
+        [Transaction]
         public int TranslateEsppEligibilityStatus(ESPPEligibilityStatus code)
         {
             if (code == ESPPEligibilityStatus.EligibleToEnroll) return 1;
@@ -228,7 +288,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPEligibilityStatus enum to code");
         }
 
+
         //espp_dispositions.dispositiontype
+        [Transaction]
         public ESPPDispositionType TranslateEsppDispositionType(string code)
         {
             if (code == "S") return ESPPDispositionType.Sale;
@@ -244,6 +306,8 @@ namespace EM.Entities.Helpers
             if (code == "T") return ESPPDispositionType.OtherTransfer;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPDispositionType enum");
         }
+
+        [Transaction]
         public string TranslateEsppDispositionType(ESPPDispositionType code)
         {
             if (code == ESPPDispositionType.Sale)  return "S";
@@ -260,7 +324,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPDispositionType enum to code");
         }
 
+
         //espp_plan.grantdatedef
+        [Transaction]
         public ESPPPlanGrantDateDefinition TranslatePlanGrantDateDefinition(string code)
         {
             if (code == "1") return ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod;
@@ -268,6 +334,8 @@ namespace EM.Entities.Helpers
             if (code == "3") return ESPPPlanGrantDateDefinition.EnrollmentDate;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPlanGrantDateDefinition enum");
         }
+        
+        [Transaction]
         public string TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition? code)
         {
             if (code == ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod) return "1";
@@ -276,7 +344,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPPlanGrantDateDefinition enum to code.");
         }
 
+
         //espp_offering_period.mid_cycle_decrease_allowed, espp_offering_period.mid_cycle_dec_allowed_times
+        [Transaction]
         public ESPPPlanMidCycleDecrease TranslatePlanMidCycleDecrease(string code, int decCnt)
         {
             if (code == "Y" && decCnt >=1) return ESPPPlanMidCycleDecrease.LimitDecreasesTo;
@@ -284,6 +354,8 @@ namespace EM.Entities.Helpers
             if (code == "N") return ESPPPlanMidCycleDecrease.NoDecreasesAllowed;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPlanMidCycleDecrease enum");
         }
+        
+        [Transaction]
         public string TranslatePlanMidCycleDecrease(ESPPPlanMidCycleDecrease? code)
         {
             if (code == ESPPPlanMidCycleDecrease.LimitDecreasesTo) return "Y";
@@ -292,7 +364,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPPlanMidCycleDecrease enum to code.");
         }
 
+
         //espp_offering_period.mid_cycle_increase_allowed, espp_offering_period.mid_cycle_inc_allowed_times
+        [Transaction]
         public ESPPPlanMidCycleIncrease TranslatePlanMidCycleIncrease(string code, int incCnt)
         {
             if (code == "Y" && incCnt >=1) return ESPPPlanMidCycleIncrease.LimitIncreasesTo;
@@ -300,6 +374,8 @@ namespace EM.Entities.Helpers
             if (code == "N" ) return ESPPPlanMidCycleIncrease.NoIncreasesAllowed;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPlanMidCycleIncrease enum");
         }
+
+        [Transaction]
         public string TranslatePlanMidCycleIncrease(ESPPPlanMidCycleIncrease? code)
         {
             if (code == ESPPPlanMidCycleIncrease.LimitIncreasesTo) return "Y";
@@ -308,13 +384,16 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPPlanMidCycleDecrease enum to code.");
         }
 
-         public ESPPMidCycleChange TranslatePlanMidCycleChange(string code, int incCnt)
+        [Transaction]
+        public ESPPMidCycleChange TranslatePlanMidCycleChange(string code, int incCnt)
         {
             if (code == "Y" && incCnt >= 1) return ESPPMidCycleChange.LimitChangesTo;
             if (code == "Y") return ESPPMidCycleChange.UnlimitedChanges;
             if (code == "N") return ESPPMidCycleChange.NoChangesAllowed;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPMidCycleChange enum");
         }
+
+        [Transaction]
         public string TranslatePlanMidCycleChange(ESPPMidCycleChange? code)
         {
             if (code == ESPPMidCycleChange.LimitChangesTo) return "Y";
@@ -325,6 +404,7 @@ namespace EM.Entities.Helpers
 
 
         //espp_plan.cease_participate_sel_group
+        [Transaction]
         public ESPPPlanParticpantWdSuspendRefund TranslatePlanParticpantWdSuspendRefund(string code)
         {
             if (code == "1") return ESPPPlanParticpantWdSuspendRefund.Withdraw;
@@ -334,6 +414,8 @@ namespace EM.Entities.Helpers
             if (code == "5") return ESPPPlanParticpantWdSuspendRefund.withdrawMandatoryPurchase;
             throw new ArgumentException("Cannot translate " + code + " to a ESPPPlanParticpantWdSuspendRefund enum");
         }
+
+        [Transaction]
         public string TranslatePlanParticpantWdSuspendRefund(ESPPPlanParticpantWdSuspendRefund? code)
         {
             if (code == ESPPPlanParticpantWdSuspendRefund.Withdraw) return "1";
@@ -344,13 +426,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPPlanParticpantWdSuspendRefund enum to code.");
         }
 
+
         //espp_employee_transaction.contributiontype
+        [Transaction]
         public ESPPContributionType TranslateESPPContributionType(string code)
         {
             if(code == "L") return ESPPContributionType.LumpSum;
             if(code == "P") return ESPPContributionType.Payroll;
             throw new ArgumentException("Cannot translate code to ESPPContributionType enum.");
         }
+
+        [Transaction]
         public string TranslateESPPContributionType(ESPPContributionType code)
         {
             if (code == ESPPContributionType.LumpSum) return "L";
@@ -358,7 +444,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate ESPPContributionType enum to code.");
         }
 
+
         //espp_employee_transaction.transactiontypecode
+        [Transaction]
         public string TranslatESPPEmployeeTransactionType(ESPPEmployeeTransactionType code)
         {
             if (code == ESPPEmployeeTransactionType.EmployeeContribution) return "EECONTRIB";
@@ -374,6 +462,8 @@ namespace EM.Entities.Helpers
             if (code == ESPPEmployeeTransactionType.ShareLimitResidual) return "LIMITRESID";
             throw new ArgumentException("Cannot translate ESPPContributionType enum to code.");
         }
+        
+        [Transaction]
         public ESPPEmployeeTransactionType TranslatESPPEmployeeTransactionType(string code)
         {
             if (code == "EECONTRIB") return ESPPEmployeeTransactionType.EmployeeContribution;
@@ -390,7 +480,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPEmployeeTransactionType enum.");
         }
 
+
         //espp_equityholder_payroll_data.payperiodfrequency
+        [Transaction]
         public string TranslatePayPeriodFrequency(ESPPEquityholderPayPeriod code)
         {
             if (code == ESPPEquityholderPayPeriod.BiWeekly) return "BW";
@@ -399,6 +491,8 @@ namespace EM.Entities.Helpers
             if (code == ESPPEquityholderPayPeriod.Weekly) return "WK";
             throw new ArgumentException("Cannot translate PayPeriodFrequency enum to code.");
         }
+        
+        [Transaction]
         public ESPPEquityholderPayPeriod TranslatePayPeriodFrequency(string code)
         {
             if (code == "BW") return ESPPEquityholderPayPeriod.BiWeekly;
@@ -408,7 +502,9 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate  code to PayPeriodFrequency enum.");
         }
 
+
         //ems_connector_file.name
+        [Transaction]
         public string TranslateESPPFilterType(ESPPFilterType code)
         {
             if (code == ESPPFilterType.Standard) return "S";
@@ -416,6 +512,8 @@ namespace EM.Entities.Helpers
             if (code == ESPPFilterType.TypeTwo) return "II";
             throw new ArgumentException("Cannot translate ESPPFilterType enum to code.");
         }
+       
+        [Transaction]
         public ESPPFilterType TranslateESPPFilterType(string code)
         {
             if (code == "S") return ESPPFilterType.Standard;
@@ -424,13 +522,16 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPFilterType enum.");
         }
 
+
         //espp_plan.applymidcyclechangeto
+        [Transaction]
         public string TranslateESPPApplyMidCycleChangeTo(ESPPApplyMidCycleChangeTo code)
         {
             if (code == ESPPApplyMidCycleChangeTo.OfferingPeriod) return "O";
             if (code == ESPPApplyMidCycleChangeTo.PurchasePeriod) return "P";
             throw new ArgumentException("Cannot translate ESPPApplyMidCycleChangeTo enum to code.");
         }
+        [Transaction]
         public ESPPApplyMidCycleChangeTo TranslateESPPApplyMidCycleChangeTo(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -442,13 +543,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPApplyMidCycleChangeTo enum.");
         }
 
+
         //espp_plan.calendarfiscalyear
+        [Transaction]
         public string TranslateESPPCalendarFiscalYear(ESPPCalendarFiscalYear code)
         {
             if (code == ESPPCalendarFiscalYear.CalendarYear) return "C";
             if (code == ESPPCalendarFiscalYear.FiscalPeriod) return "F";
             throw new ArgumentException("Cannot translate ESPPCalendarFiscalYear enum to code.");
         }
+
+        [Transaction]
         public ESPPCalendarFiscalYear TranslateESPPCalendarFiscalYear(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -460,13 +565,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPCalendarFiscalYear enum.");
         }
 
+
         //espp_plan.rollforwardon
+        [Transaction]
         public string TranslateESPPRollForwardOn(ESPPRollForwardOn code)
         {
             if (code == ESPPRollForwardOn.EnrollmentPeriod) return "E";
             if (code == ESPPRollForwardOn.Purchase) return "P";
             throw new ArgumentException("Cannot translate ESPPRollForwardOn enum to code.");
         }
+
+        [Transaction]
         public ESPPRollForwardOn TranslateESPPRollForwardOn(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -478,13 +587,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPRollForwardOn enum.");
         }
 
+
         //espp_plan.offeringunits
+        [Transaction]
         public string TranslateESPPOfferingUnits(ESPPOfferingUnits code)
         {
             if (code == ESPPOfferingUnits.Day) return "D";
             if (code == ESPPOfferingUnits.Month) return "M";
             throw new ArgumentException("Cannot translate ESPPOfferingUnits enum to code.");
         }
+
+        [Transaction]
         public ESPPOfferingUnits TranslateESPPOfferingUnits(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -496,13 +609,17 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate code to ESPPOfferingUnits enum.");
         }
 
+
         //espp_payroll_election.electiontype & espp_payroll_election_history.electiontype
+        [Transaction]
         public string TranslateESPPPayrollElectionType(ESPPPayrollElectionType code)
         {
             if (code == ESPPPayrollElectionType.EnrollmentPeriodChange) return "E";
             if (code == ESPPPayrollElectionType.MidcycleChange) return "M";
             throw new ArgumentException("Cannot translate ESPPPayrollElectionType enum to code.");
         }
+        
+        [Transaction]
         public ESPPPayrollElectionType TranslateESPPPayrollElectionType(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))

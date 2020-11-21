@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Workflow;
 using EM.DTO.Workflow;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Workflow
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Workflow
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<WorkflowEmailDTO, WorkflowEmail>();

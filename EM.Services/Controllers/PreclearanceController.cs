@@ -2,22 +2,17 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Preclearance;
-using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Preclearance;
 using EM.Services.Helpers;
-using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using EM.BusinessLogic.Features.Enums;
 using EM.DTO.Communications;
 using EM.BusinessLogic.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -50,6 +45,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearancerequests")]
         [ResponseType(typeof(MetaData<List<PreclearanceRequestCompanyDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPreclearanceRequests()
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -66,6 +62,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("preclearancerequest/{preclearanceId:int}/process")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> ProcessPreclearanceRequest(int preclearanceId, ProcessPreclearanceRequestModel model)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -82,6 +79,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("updatepreclearanceattestation")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> ProcessPreclearanceAttestationRequest(PreclearanceAttestionRequest model)
         {
 
@@ -94,6 +92,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearanceRequestAttestationMessage")]
         [ResponseType(typeof(GetPreclearanceRequestsForSharesPptResponse))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPreclearanceRequestAttestationMessage()
         {
             int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
@@ -109,6 +108,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("preclearancedocument")]
         [ResponseType(typeof(MetaData<List<DocumentDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAllDocuments()
         {
             var type = (SessionVars.RoleID == (int)RoleEnum.ESPP_Plan_Admin

@@ -13,6 +13,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -22,6 +23,7 @@ namespace EM.Entities.Repositories
 
         public ESPPEmployeeTransactionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
+        [Transaction]
         public List<ESPPContribution> GetESPPContributionsByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)
@@ -38,6 +40,7 @@ namespace EM.Entities.Repositories
             return QueryESPPContributions(predicate);
         }
 
+        [Transaction]
         public List<ESPPEmployeeTransactionShallow> GetESPPEmployeeTransactions(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -87,6 +90,7 @@ namespace EM.Entities.Repositories
             return employeeTransactions;
         }
 
+        [Transaction]
         public List<ESPPPurchase> GetESPPPurchasesByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)
@@ -103,6 +107,7 @@ namespace EM.Entities.Repositories
             return QueryESPPPurchases(predicate);
         }
 
+        [Trace]
         private List<ESPPContribution> QueryESPPContributions(Expression<Func<ESPP_EMPLOYEE_TRANSACTION, bool>> predicate)
         {
             var contributions = new List<ESPPContribution>();
@@ -160,6 +165,7 @@ namespace EM.Entities.Repositories
             return contributions;
         }
 
+        [Trace]
         private List<ESPPPurchase> QueryESPPPurchases(Expression<Func<ESPP_EMPLOYEE_TRANSACTION, bool>> predicate)
         {
             var purchases = new List<ESPPPurchase>();
