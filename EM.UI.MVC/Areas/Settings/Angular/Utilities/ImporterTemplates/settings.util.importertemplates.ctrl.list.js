@@ -85,7 +85,6 @@
             },
             {
                 type: "Participant",
-
                 templateName: "Terminations",
                 fileName: "terminations.txt",
                 abstract: "Used to load a termination for one or more participants"
