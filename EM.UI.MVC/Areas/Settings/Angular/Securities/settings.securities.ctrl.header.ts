@@ -117,7 +117,7 @@
             private securitySvc: SecuritySvc,
             private uiAlertsService: IUiAlertsService,
         ) {
-            this.accessibleMenus = this.getAccessibleMenusFromLocalStorage(this.$localStorage);
+            this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
             var securityId = $window.location.pathname.split("/").pop();
             this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId);
             this.setValidationContextActiveForm();
@@ -136,7 +136,7 @@
                 this.securitySvc.initializeData(Number(securityId));
             }
 
-            this.$scope.$watch(() => this.getCurrentStateName(), (n, o) => this.onCurrentStateNameChange(n, o));
+            this.$scope.$watch(() => this.$state.current.name, (n, o) => this.onCurrentStateNameChange(n, o));
             this.$scope.$watch(() => this.getCurrentSecurityType(), (n, o) => this.onSecurityTypeChanged(n, o));
             this.$scope.$watch(() => this.$stateParams.proposed, proposed => {
                 if (this.securitySvc.isCreatingNewSecurity) {
@@ -147,28 +147,6 @@
             });
         }
 
-        private createSecurity(shouldExit: boolean) {
-            var combinedSecurity = this.securitySvc.securityDetail;
-            this.securitySvc.isInitialized.initialized = false;
-
-            this.securitySvc.createSecurity(combinedSecurity)
-                .then(response => {
-                    if (shouldExit) {
-                        this.exit();
-                    }
-                    this.securitySvc.isCreatingNewSecurity = false;
-                    this.securitySvc.securityDetail.id = this.securitySvc.securityId = response.createdIds[0];
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
-                    this.securitySvc.navigateToSecurityDetails(combinedSecurity);
-                }).catch(error => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(error);
-                }).finally(() => {
-                    this.securitySvc.isInitialized.initialized = true;
-                });
-        };
-
         public getTabCssClass(formName: string): string {
             if (this.securitySvc.validationContext.hasOwnProperty(formName)) {
                 return this.securitySvc.validationContext[formName]
@@ -177,11 +155,11 @@
                     : "tab-title-error";
             }
             return "";
-        };
+        }
 
         public isInitializing() {
             return !this.securitySvc.isInitialized.initialized;
-        };
+        }
 
         private persistSecurity(shouldExit: boolean) {
             // clear errors
@@ -207,30 +185,82 @@
                 this.uiAlertsService.clearAndError("Security", message);
                 this.$scope.$broadcast("manualValidation", true);
             }
-        };
+        }
+
+        private createSecurity(shouldExit: boolean) {
+            var combinedSecurity = this.securitySvc.securityDetail;
+            this.securitySvc.isInitialized.initialized = false;
+
+            this.securitySvc.createSecurity(combinedSecurity)
+                .then(response => {
+                    this.uiAlertsService.clearAndSuccess('Security');
+                    if (shouldExit) {
+                        this.exit();
+                        return;
+                    }
+                    this.securitySvc.isCreatingNewSecurity = false;
+                    this.securitySvc.securityDetail.id = this.securitySvc.securityId = response.createdIds[0];
+                    this.securitySvc.navigateToSecurityDetails(combinedSecurity);
+                }).catch(error => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(error);
+                }).finally(() => {
+                    this.securitySvc.isInitialized.initialized = true;
+                });
+        }
 
         private updateSecurity(shouldExit: boolean) {
-            this.securitySvc.isInitialized.initialized = false;
-            var combinedSecurity = this.securitySvc.securityDetail;
-            console.log(combinedSecurity);
+            var security = this.securitySvc.securityDetail;
 
-            var promise = this.securitySvc.updateSecurity(combinedSecurity);
-            promise.then(() => {
+            this.securitySvc.isInitialized.initialized = false;
+            this.securitySvc.updateSecurity(security).then(() => {
                 if (shouldExit) {
                     this.exit();
+                    return;
                 }
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavedAlert();
-                this.securitySvc.initializeData(combinedSecurity.id);
-            });
-            promise.catch(err => {
+                this.securitySvc.initializeData(security.id);
+            }).catch(err => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
-            });
-            promise.finally(() => {
+            }).finally(() => {
                 this.securitySvc.isInitialized.initialized = true;
             });
-        };
+        }
+
+        private persistConvertibleSecurity(shouldExit: boolean) {
+            // clear errors
+            this.uiAlertsService.clearAlerts();
+
+            // check validation
+            const gapsInInterestRatePeriods = this.securitySvc.seedCapital.interestRateVariesOverTime &&
+                this.securitySvc.VariableInterestRate.containGaps(this.securitySvc.seedCapital.interestRates);
+
+            const isValid = this.securitySvc.validationContext.isValid() && !gapsInInterestRatePeriods;
+
+            // reset fields not related to safe if they were set while convertible debt selected
+            if (this.securitySvc.securityDetail.securityType === SecurityType.Safe) {
+                this.resetNonSafeFields();
+            }
+
+            if (isValid) {
+                this.uiAlertsService.createSavingAlert();
+                this.securitySvc.validationContext.persistTabErrors = false;
+                this.createConvertibleSecurity(shouldExit);
+            } else {
+                this.securitySvc.validationContext.persistTabErrors = true;
+                var eventItem = "Convertible Security";
+                if (gapsInInterestRatePeriods) {
+                    this.securitySvc.validationContext.newVariableInterestRateForm = false;
+                    this.uiAlertsService.clearAndError(eventItem, this.errorGapsBetweenInterestRate);
+                } else {
+                    this.securitySvc.validationContext.seedCapitalForm = false;
+                    this.uiAlertsService.clearAndError(eventItem, this.errorInvalidFields);
+                }
+                this.$scope.$broadcast("manualValidation", true);
+            }
+        }
 
         private createConvertibleSecurity(shouldExit: boolean) {
             var seedCapital = angular.extend(this.securitySvc.seedCapital,
@@ -250,10 +280,11 @@
 
                     if (shouldExit) {
                         this.exit();
-                    } else {
-                        seedCapital.id = response.createdIds[0];
-                        this.securitySvc.navigateToSecurityDetails(seedCapital);
+                        return;
                     }
+
+                    seedCapital.id = response.createdIds[0];
+                    this.securitySvc.navigateToSecurityDetails(seedCapital);
                 }).catch(error => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
@@ -272,10 +303,6 @@
             } catch (error) {
                 return null;
             }
-        }
-
-        private getCurrentStateName() {
-            return this.$state.current.name;
         }
 
         private isSeedCapitalTypeSelected() {
@@ -348,51 +375,19 @@
          * @param oldValue The previous value of the security type
          */
         private onSecurityTypeChanged(newValue: SecurityType, oldValue: SecurityType) {
-            const stateTarget = this.enableSeedCapitalView && this.isSeedCapitalTypeSelected()
+            const state = this.enableSeedCapitalView && this.isSeedCapitalTypeSelected()
                 ? 'SeedCapital'
                 : 'General';
 
-            const stateParams = { proposed: this.isProposed };
-            const stateOptions = { reload: false };
+            const params = { proposed: this.isProposed };
+            const options = { reload: false };
 
-            this.$state.go(stateTarget, stateParams, stateOptions);
-        }
-
-        private persistConvertibleSecurity(shouldExit: boolean) {
-            // clear errors
-            this.uiAlertsService.clearAlerts();
-
-            // check validation
-            const gapsInInterestRatePeriods = this.securitySvc.seedCapital.interestRateVariesOverTime &&
-                this.securitySvc.VariableInterestRate.containGaps(this.securitySvc.seedCapital.interestRates);
-
-            const isValid = this.securitySvc.validationContext.isValid() && !gapsInInterestRatePeriods;
-
-            // reset fields not related to safe if they were set while convertible debt selected
-            if (this.securitySvc.securityDetail.securityType === SecurityType.Safe) {
-                this.resetNonSafeFields();
-            }
-
-            if (isValid) {
-                this.uiAlertsService.createSavingAlert();
-                this.securitySvc.validationContext.persistTabErrors = false;
-                this.createConvertibleSecurity(shouldExit);
-            } else {
-                this.securitySvc.validationContext.persistTabErrors = true;
-                var eventItem = "Convertible Security";
-                if (gapsInInterestRatePeriods) {
-                    this.securitySvc.validationContext.newVariableInterestRateForm = false;
-                    this.uiAlertsService.clearAndError(eventItem, this.errorGapsBetweenInterestRate);
-                } else {
-                    this.securitySvc.validationContext.seedCapitalForm = false;
-                    this.uiAlertsService.clearAndError(eventItem, this.errorInvalidFields);
-                }
-                this.$scope.$broadcast("manualValidation", true);
-            }
+            this.$state.go(state, params, options);
         }
 
         private saveSecurity(shouldExit: boolean) {
-            if (this.securitySvc.validationContext.activeForm === "SeedCapital") {
+            //if (this.securitySvc.validationContext.activeForm === "SeedCapital") {
+            if (this.$state.current.name === "SeedCapital") {
                 this.persistConvertibleSecurity(shouldExit);
             } else {
                 this.persistSecurity(shouldExit);
@@ -411,6 +406,7 @@
         }
 
         private setValidationContextActiveForm() {
+            // TODO should read stateName from $state rather than parsing the raw url
             var activeForm, stateName = this.$window.location.href.split("/").pop().trim().toLowerCase();
 
             switch (stateName) {
@@ -453,15 +449,13 @@
 
         /**
          * Retrieves the list of accessible menus/views from local storage.
-         * @param $localStorage The angular local storage service where the list of accessible
-         * menus/views is stored.
-         * @return {Array<string>} An array of strings representing the names of menus/views that 
+         * @return An array of strings representing the names of menus/views that 
          * are accessible for the current user.
          */
-        private getAccessibleMenusFromLocalStorage($localStorage: LocalStorageService): string[] {
-            var accessibleMenus = (angular.isDefined($localStorage.userProfileLocal) &&
-                angular.isDefined($localStorage.userProfileLocal.accessibleMenus))
-                ? $localStorage.userProfileLocal.accessibleMenus
+        private getAccessibleMenusFromLocalStorage(): string[] {
+            var accessibleMenus = (angular.isDefined(this.$localStorage.userProfileLocal) &&
+                angular.isDefined(this.$localStorage.userProfileLocal.accessibleMenus))
+                ? this.$localStorage.userProfileLocal.accessibleMenus
                 : [];
 
             return accessibleMenus;
