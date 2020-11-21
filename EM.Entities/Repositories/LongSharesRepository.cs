@@ -1455,6 +1455,8 @@ namespace EM.Entities.Repositories
                     })
                 .ToArray();
 
+            HandleCompletedAndSoldLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray());
+
             foreach (var lotSale in lotSales)
             {
                 EMS_LONG_SHARES_EVENT_LOG lsEventLog = lotSale.SaleEvent;
@@ -1501,14 +1503,15 @@ namespace EM.Entities.Repositories
                 };
                 updateLotRequests.Add(updLot);
             }
-            context.SaveChanges();
 
             // not lot sale transactions are eligible for a completion, return
             if (!updateLotRequests.Any())
             {
                 _logger.LogWarning("No lot sales are eligible for completion. CompId {companyId}, lotids {lotIds}", companyId, lotIds);
-                return false;
+                return true;
             }
+
+            context.SaveChanges();
 
             try
             {
@@ -1548,13 +1551,17 @@ namespace EM.Entities.Repositories
                 return false;
             }
 
-            HandleCompletedLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray());
             return true;
         }
 
         [Transaction]
-        public virtual void HandleCompletedLsSales(IEnumerable<decimal> transactionIds)
+        public virtual void HandleCompletedAndSoldLsSales(IEnumerable<decimal> transactionIds)
         {
+            if (transactionIds == null || !transactionIds.Any())
+            {
+                return;
+            }
+
             HandleDDCalculationsForCompletedLSTransactions(transactionIds);
             HandleLotDeactivation(transactionIds);
         }
@@ -1608,7 +1615,11 @@ namespace EM.Entities.Repositories
         [Trace]
         private void HandleDDCalculationsForCompletedLSTransactions(IEnumerable<decimal> lotTransactionIds)
         {
-            string completedTrxStatus = _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            var completedOrSoldStatuses = new[]
+            {
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold),
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed)
+            };
             decimal opDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofOfferingPeriod));
             decimal ppDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.BeginningofPurchasePeriod));
             decimal enDateDef = Convert.ToDecimal(_esppEnumTranslator.TranslatePlanGrantDateDefinition(ESPPPlanGrantDateDefinition.EnrollmentDate));
@@ -1676,7 +1687,10 @@ namespace EM.Entities.Repositories
             var transactions = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
                 .Include(l => l.EMS_LONG_SHARES_LOT)
-                .Where(t => lotTransactionIds.Contains(t.TRANSACTIONID) && t.STATUS == completedTrxStatus)
+                .Where(t =>
+                    t.DDCHECKED != "Y" &&
+                    lotTransactionIds.Contains(t.TRANSACTIONID) &&
+                    completedOrSoldStatuses.Contains(t.STATUS))
                 .LeftJoin(
                     esppQry,
                     et => et.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
@@ -1731,6 +1745,7 @@ namespace EM.Entities.Repositories
                     PriceBasis = priceBasis
                 };
                 ProcessLongShareSaleDispositions(lsSaleDDInfo);
+                trx.SaleTransaction.DDCHECKED = "Y";
             }
             context.SaveChanges();
         }
@@ -1954,9 +1969,9 @@ namespace EM.Entities.Repositories
             }
 
             // Create DD record and Deactivate lot if applicable for a successful historic sale record
-            if (saleStatus == completedSaleStatus)
+            if (isHistoricalRecord)
             {
-                HandleCompletedLsSales(sales.Select(s => s.TRANSACTIONID));
+                HandleCompletedAndSoldLsSales(sales.Select(s => s.TRANSACTIONID));
             }
 
             var saleResult = new LotSaleSubmittedResult

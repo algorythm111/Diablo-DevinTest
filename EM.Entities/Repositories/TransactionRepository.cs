@@ -1963,6 +1963,7 @@ namespace EM.Entities.Repositories
 
             entity.STATUS =
                 exerTranslator.TranslateExerciseStatus(s1);
+            entity.SETTLEMENTDATE = entity.STATUS == "S" ? entity.SETTLEMENTDATE ?? DateTime.Now : (DateTime?) null;
             try
             {
                 result.RecordsChanged += context.SaveChanges();

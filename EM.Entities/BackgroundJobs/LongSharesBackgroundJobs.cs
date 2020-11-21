@@ -191,6 +191,7 @@ namespace EM.Entities.BackgroundJobs
 
                     // Process queued requests per partner issuer.
                     var companyTickerLkp = this.companyRepository.GetTickerSymbols(issuersAndEvents.Select(i => i.issuerCompanyId).ToArray());
+                    var completedRsSaleRequestLotIds = new List<decimal>();
                     foreach (var issuerEvents in issuersAndEvents)
                     {
                         int companyId = issuerEvents.issuerCompanyId.ToInt();
@@ -219,7 +220,8 @@ namespace EM.Entities.BackgroundJobs
                             this.longSharesRepository.CompleteSoldLongShareSales(companyId, successfulDepositLotIds);
                         }
                         // Process all queued RS Sale Requests
-                        List<decimal> successfulRsSaleRequestLotIds = this.ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleEvents);
+                        var completedLotIds = this.ProcessQueuedRSSaleItems(partnerApiClient, companyId, rsSaleEvents);
+                        completedRsSaleRequestLotIds.AddRange(completedLotIds);
                     }
 
                     // rssale and deposit success request status
@@ -227,7 +229,10 @@ namespace EM.Entities.BackgroundJobs
                         .SelectMany(i => i.queuedEvents.Select(qe => qe.LOTID))
                         .Distinct()
                         .ToArray();
-                   var lotIds = GetLotsPendingProcessingNotification(batchLotIds);
+                    var lotIds = GetLotsPendingProcessingNotification(batchLotIds)
+                         .Concat(completedRsSaleRequestLotIds)
+                         .Distinct()
+                         .ToArray();
 
                     List<decimal> queuedLotIds = this.longSharesRepository.CreateBeginProcessingEvents(lotIds);
                     if (queuedLotIds.Any())
@@ -295,6 +300,21 @@ namespace EM.Entities.BackgroundJobs
                         CompanyIds = pi.Select(x => x.COMPANYID)
                     })
                 .ToList();
+        }
+
+        [Transaction]
+        public void CompleteUnprocessedSoldLsTransactions()
+        {
+            var soldStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
+            var unprocessedSoldTrxIds = dbContext.EMS_LONG_SHARES_TRANSACTIONS
+                .Where(t => t.STATUS == soldStatus && t.EMS_LONG_SHARES_LOT.COMPANYID > 0)
+                .GroupBy(t => t.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, t => t.LOTID)
+                .ToArray();
+
+            foreach (var kvp in unprocessedSoldTrxIds)
+            {
+                longSharesRepository.CompleteSoldLongShareSales(kvp.Key, kvp.ToList());
+            }
         }
 
         [Transaction]
@@ -404,7 +424,6 @@ namespace EM.Entities.BackgroundJobs
             string requestedLotEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested);
             string rsLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.RSRelease);
             string esppLotSource = longSharesEnumTranslator.TranslateLotSource(LotSource.ESPP);
-            string lotBeginProcEveryType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.BeginProcessing);
 
             return this.dbContext.EMS_LONG_SHARES_EVENT_LOG
                 .AsNoTracking()
@@ -710,8 +729,11 @@ namespace EM.Entities.BackgroundJobs
             {
                 return new List<decimal>();
             }
+            var errorEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+            var completedEventStatus = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed);
 
             var rsReleaseRequests = new List<RSReleaseRequest>();
+            var completedRsRequests = new List<decimal>();
             var pendingLotStatus = longSharesEnumTranslator.TranslateLotStatus(LotStatus.Pending);
             int maxRetries = partnerApiClient.GetMaxApiRetries();
 
@@ -724,6 +746,16 @@ namespace EM.Entities.BackgroundJobs
 
             foreach (var queuedEvent in queuedLsSaleEventsLkp.Values)
             {
+                // Complete request RSSale request if sale/tax amount is zero,
+                // and don't send API request.
+                if (queuedEvent.SALEAMOUNT == 0)
+                {
+                    queuedEvent.EVENTSTATUS = completedEventStatus;
+                    queuedEvent.LASTMODDATETIME = DateTime.Now;
+                    completedRsRequests.Add(queuedEvent.LOTID);
+                    continue;
+                }
+
                 // Process if retry count is less than MAXRETRYCOUNT
                 if (queuedEvent.RETRYCOUNT < maxRetries)
                 {
@@ -739,7 +771,7 @@ namespace EM.Entities.BackgroundJobs
                 }
                 else
                 {
-                    queuedEvent.EVENTSTATUS = longSharesEnumTranslator.TranslateLotEventStatus(LotEventStatus.Error);
+                    queuedEvent.EVENTSTATUS = errorEventStatus;
                 }
             }
             dbContext.SaveChanges();
@@ -750,7 +782,8 @@ namespace EM.Entities.BackgroundJobs
             };
 
             // Send RS Sale Requests
-            return SendRSSaleRequestsAndUpdateStatus(partnerApiClient, rsSaleRequests, queuedLsSaleEventsLkp);
+            SendRSSaleRequestsAndUpdateStatus(partnerApiClient, rsSaleRequests, queuedLsSaleEventsLkp);
+            return completedRsRequests;
         }
 
         [Trace]

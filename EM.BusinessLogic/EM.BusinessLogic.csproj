@@ -323,7 +323,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
-    <Compile Include="Analytics\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
+    <Compile Include="CapControls\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
     <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />

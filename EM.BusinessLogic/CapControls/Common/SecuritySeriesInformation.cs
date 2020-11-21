@@ -1300,7 +1300,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			if (LoadBaseSeriesInfoOnly)
 				return;
 
-			var divData = clientData.vDividendWithProposedData.FirstOrDefault(r => r.SecuritySeriesID == SecuritySeriesID);
+			var divData = clientData.v_cc_DividendWithProposedData.FirstOrDefault(r => r.SecuritySeriesID == SecuritySeriesID);
 			IsDividend = (divData != null);
 
 			if (divData != null)
@@ -1348,7 +1348,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 
-			var convData = clientData.vConvertibleWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var convData = clientData.v_cc_ConvertibleWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsConvertible = (convData != null);
 
 			if (convData != null)
@@ -1360,7 +1360,7 @@ namespace EM.BusinessLogic.CapControls.Common
 					ConversionPrice = convData.ConversionPrice.Value;
 			}
 
-			var preference = clientData.vPreferenceWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var preference = clientData.v_cc_PreferenceWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsLiquidationPref = (preference != null);
 
 			if (preference != null)
@@ -1370,7 +1370,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				IsPrefLimit = (PreferenceLimit != null);
 			}
 
-			var redData = clientData.vRedemptionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var redData = clientData.v_cc_RedemptionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsRedemption = (redData != null);
 			if (redData != null)
 			{
@@ -1399,7 +1399,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			if (IssueTypeID == SecurityIssueTypes.Warrant)
 			{
-				var warData = clientData.vWarrantWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var warData = clientData.v_cc_WarrantWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (warData != null)
 				{
 					WarrantTargetSeriesID = warData.ConvertsIntoSeriesID;
@@ -1494,7 +1494,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			if (IssueTypeID == SecurityIssueTypes.StockAppreciationRight)
 			{
-				var dataSSAR = clientData.vStockAppreciationRightWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var dataSSAR = clientData.v_cc_StockAppreciationRightWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (dataSSAR != null)
 				{
 					SARsName = SeriesName;

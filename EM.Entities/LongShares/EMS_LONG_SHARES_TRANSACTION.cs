@@ -25,6 +25,7 @@ namespace EM.Entities.LongShares
         public DateTime? FULFILLDATETIME { get; set; }
         public decimal? LASTMODUSERID { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
+        public string DDCHECKED { get; set; }
         public virtual EMS_LONG_SHARES_LOT EMS_LONG_SHARES_LOT { get; set; }
         public virtual EMS_ORDER EMS_ORDER { get; set; }
     }

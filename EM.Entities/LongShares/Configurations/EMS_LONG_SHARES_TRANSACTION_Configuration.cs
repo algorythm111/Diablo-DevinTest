@@ -27,6 +27,11 @@ namespace EM.Entities.LongShares.Configurations
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
+            Property(e => e.DDCHECKED)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
             HasOptional(e => e.EMS_ORDER)
                 .WithMany()
                 .HasForeignKey(e => e.ORDERID)
