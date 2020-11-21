@@ -37,12 +37,10 @@
         public static $inject = [
             "$confirm",
             "$q",
-            "$state",
             "$window",
             "profileState",
             "roleEnum",
             "securitySvc",
-            "securityTypeEnum",
             "uiAlertsService",
             "uiGridConstants",
         ];
@@ -50,12 +48,10 @@
         constructor(
             private $confirm: IConfirmFactory,
             private $q: ng.IQService,
-            private $state: ng.ui.IStateService,
             private $window: ng.IWindowService,
             private profileState,
             private roleEnum: RoleEnum,
             private securityService: SecuritySvc,
-            private securityTypeEnum,
             private uiAlertsService: IUiAlertsService,
             private uiGridConstants: uiGrid.IUiGridConstants,
         ) {
