@@ -47,17 +47,9 @@
             ]
         };
 
-        public static readonly securitiesTypes =
-            [
-                { value: "Common Stock", type: "standard" },
-                { value: "Preferred Stock - Convertible", type: "standard" },
-                { value: "Preferred Stock - Nonconvertible", type: "standard" },
-                { value: "Convertible Debt", type: "seedCapital" },
-                { value: "SAFE", type: "seedCapital" }
-            ];
-
         public validationContext = {
-            activeForm: "General",      // which form are we looking at?
+            /** which form are we looking at? */
+            activeForm: "General",
             authsharesForm: true,
             blackoutPeriodsForm: true,
             generalForm: true,
@@ -71,7 +63,8 @@
                     && this.validationContext.rightsForm;
             },
             newVariableInterestRateForm: true,
-            persistTabErrors: false,    // should the tabs stay an ugly red due to errors?
+            /** should the tabs stay an ugly red due to errors? */
+            persistTabErrors: false,
             seedCapitalForm: true,
             splitsForm: true,
             rightsForm: true,
@@ -96,8 +89,8 @@
         /** Injection notation needed for proper minification */
         public static $inject = [
             "$localStorage",
+            "$location",
             "$q",
-            "$state",
             "$window",
             "gatewaySvc",
             "securityGatewaySvc",
@@ -109,8 +102,8 @@
 
         constructor(
             private $localStorage: LocalStorageService,
+            private $location: ng.ILocationService,
             private $q: ng.IQService,
-            private $state: ng.ui.IStateService,
             private $window: ng.IWindowService,
             private gatewaySvc: GatewayService,
             private securityGatewaySvc: SecurityGatewaySvc,
@@ -141,8 +134,8 @@
         }
 
         /**
-         * standard securities are saved in a different table from seed capital
-         * do not allow changing an existing standard security to a seed capital or vice versa
+         * Standard securities are saved in a different table from seed capital.
+         * Do not allow changing an existing standard security to a seed capital or vice versa.
          * @param newTypeSelected
          * @param oldTypeSelected
          */
@@ -173,10 +166,10 @@
             this.uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
-            if (security.securityType === "Preferred Stock - Convertible") {
+            if (security.securityType === SecurityType.PreferredStockConvertible) {
                 security.dividendsPaidNonConvertible = "N";
             }
-            if (security.securityType === "Preferred Stock - Nonconvertible") {
+            if (security.securityType === SecurityType.PreferredStockNonConvertible) {
                 security.dividendsPaidConvertible = "Neither";
             }
 
@@ -217,7 +210,7 @@
                 promises.push(this.seedCapitalGateway.getSeedCapitalList());
             }
 
-            if (this.capTableAnalyticsEnabled) {
+            if (roleId === this.roleEnum.Stock_Option_Admin && this.capTableAnalyticsEnabled) {
                 promises.push(this.securityGatewaySvc.getProposedSecurityListPromise());
                 promises.push(this.seedCapitalGateway.getProposedSeedCapitalList());
             }
@@ -225,8 +218,8 @@
             var deferred = this.$q.defer() as angular.IDeferred<ISecurityOrSeedCapital[]>;
 
             this.$q.all(promises)
-                .then(metaResult => {
-                    var result = metaResult.reduce((a: ISecurityOrSeedCapital[], v) => a.concat(v), []);
+                .then(results => {
+                    var result = results.reduce((a: ISecurityOrSeedCapital[], v) => a.concat(v), []);
                     result.sort((a, b) => a.sequenceNumber - b.sequenceNumber);
                     deferred.resolve(result);
                 });
@@ -248,24 +241,12 @@
                 : this.securityGatewaySvc.getSecurityDetailsPromise(securityId);
         };
 
-        public getSecurityList() {
-            return this.securityGatewaySvc.getSecurityListPromise();
-        };
-
         public getSecurityMarketPrices(securityId: number, page, pageSize, filters, sort) {
             return this.securityGatewaySvc.getSecurityMarketPrices(securityId, page, pageSize, filters, sort);
         };
 
         public getSecurityOptions() {
             return this.securityGatewaySvc.getSecurityOptions();
-        };
-
-        public getSeedCapitalList() {
-            return this.seedCapitalGateway.getSeedCapitalList();
-        };
-
-        public getStockSplits(securityId: number) {
-            return this.securityGatewaySvc.getStockSplits(securityId);
         };
 
         public initializeData(securityId: number) {
@@ -278,8 +259,7 @@
             if (securityId === 0) {
                 this.loadDefaults();
             } else {
-                var isProposed = this.$window.location.hash.indexOf('proposed') > -1; // TODO
-                this.initializeSecurityData(securityId, isProposed);
+                this.initializeSecurityData(securityId);
             }
         };
 
@@ -321,10 +301,10 @@
             this.uiAlertsService.clearAlerts();
             // convert JS true false values to DB YN
             security.dividendsPaidNonConvertible = security.dividendsPaidNonConvertible ? "Y" : "N";
-            if (security.securityType === "Preferred Stock - Convertible") {
+            if (security.securityType === SecurityType.PreferredStockConvertible) {
                 security.dividendsPaidNonConvertible = "N";
             }
-            if (security.securityType === "Preferred Stock - Nonconvertible") {
+            if (security.securityType === SecurityType.PreferredStockNonConvertible) {
                 security.dividendsPaidConvertible = "Neither";
             }
             return this.securityGatewaySvc.updateSecurity(security);
@@ -335,18 +315,18 @@
         };
 
         /** synchronizer that will wait for all async promises to resolve */
-        private initializeSecurityData(securityId: number, isProposed: boolean) {
+        private initializeSecurityData(securityId: number) {
             this.isInitialized.initialized = false;
-            let deferredValue = this.$q.defer(),
-                initializeModelDataPromise;
 
-            if (this.$window.location.hash.indexOf('/SeedCapital') > -1) {
-                initializeModelDataPromise = this.initializeSeedCapitalDetail(securityId, isProposed);
-            } else {
-                initializeModelDataPromise = this.initializeSecurityDetail(securityId, isProposed);
-            }
+            var isSeedCapital = this.$location.path() === '/SeedCapital';
+            var isProposed = this.$location.search().proposed === 'true';
 
-            this.$q.all([initializeModelDataPromise, this.initializeSecurityOptions()])
+            var promise = isSeedCapital
+                ? this.initializeSeedCapitalDetail(securityId, isProposed)
+                : this.initializeSecurityDetail(securityId, isProposed);
+
+            let deferredValue = this.$q.defer();
+            this.$q.all([promise, this.initializeSecurityOptions()])
                 .then(result => {
                     deferredValue.resolve(result);
                     this.isInitialized.initialized = true;
@@ -422,14 +402,14 @@
                     }
 
                     // set db values based on security type selected
-                    if (this.securityDetail.securityType === "Preferred Stock - Convertible") {
+                    if (this.securityDetail.securityType === SecurityType.PreferredStockConvertible) {
                         this.securityDetail.dividendsPaidConvertible = this.securityOptions.dividendsPaidUponTypes.map(item => {
                             return item.value;
                         });
                         // set opposite type to "N"
                         this.securityDetail.dividendsPaidNonConvertible = "N";
                     }
-                    if (this.securityDetail.securityType === "Preferred Stock - Nonconvertible") {
+                    if (this.securityDetail.securityType === SecurityType.PreferredStockNonConvertible) {
                         this.securityDetail.dividendsPaidNonConvertible =
                             (result.data.dividendsPaidNonConvertible === "Y") ? true : false;
                         // set opposite type to "N"

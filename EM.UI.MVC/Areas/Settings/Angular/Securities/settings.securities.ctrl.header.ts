@@ -12,17 +12,16 @@
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
 
         public disabledBtnClass = "";
-        public hasId = true;
 
         public actionList: uic.types.ICallbackAction[] = [
             {
-                action: () => this.saveSecurity(),
+                action: () => this.saveSecurity(false),
                 displayName: "Save",
                 safeForReadOnly: false,
                 disabled: false
             },
             {
-                action: () => this.saveSecurityAndExit(),
+                action: () => this.saveSecurity(true),
                 displayName: "Save & Exit",
                 safeForReadOnly: false,
                 disabled: false
@@ -81,9 +80,14 @@
             return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
         }
 
-        public get isProposed(): boolean {
+        /**
+         * A property indicating if current Security or Seed Capital is proposed.
+         * Returns undefined for production securities, this is to hide 'proposed=false' from the url.
+         * @returns true when proposed, undefined otherwise.
+         * */
+        public get isProposed() {
             return this.securitySvc.securityDetail.isProposed
-                || this.securitySvc.seedCapital.isProposed;
+                || this.securitySvc.seedCapital.isProposed ? true : undefined;
         }
 
         private enableSeedCapitalView: boolean;
@@ -115,7 +119,7 @@
         ) {
             this.accessibleMenus = this.getAccessibleMenusFromLocalStorage(this.$localStorage);
             var securityId = $window.location.pathname.split("/").pop();
-            this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId, this.$localStorage, this.roleEnum);
+            this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId);
             this.setValidationContextActiveForm();
 
             if (this.securitySvc.securityDetail.id > 0) {
@@ -125,15 +129,11 @@
 
             this.securitySvc.isCreatingNewSecurity = this.isNewSecurity(securityId);
 
-            if (securityId === "Detail") {
+            if (this.securitySvc.isCreatingNewSecurity) {
                 this.securitySvc.loadDefaults();
-                this.hasId = false;
+                this.securitySvc.validationContext.generalForm = false;
             } else if (this.securitySvc.securityId != Number(securityId)) {
                 this.securitySvc.initializeData(Number(securityId));
-            }
-
-            if (this.securitySvc.isCreatingNewSecurity) {
-                this.securitySvc.validationContext.generalForm = false;
             }
 
             this.$scope.$watch(() => this.getCurrentStateName(), (n, o) => this.onCurrentStateNameChange(n, o));
@@ -147,13 +147,13 @@
             });
         }
 
-        private createSecurity(shouldExitAfterOperation: boolean) {
+        private createSecurity(shouldExit: boolean) {
             var combinedSecurity = this.securitySvc.securityDetail;
             this.securitySvc.isInitialized.initialized = false;
 
             this.securitySvc.createSecurity(combinedSecurity)
                 .then(response => {
-                    if (shouldExitAfterOperation) {
+                    if (shouldExit) {
                         this.exit();
                     }
                     this.securitySvc.isCreatingNewSecurity = false;
@@ -209,14 +209,14 @@
             }
         };
 
-        private updateSecurity(shouldExitAfterOperation: boolean) {
+        private updateSecurity(shouldExit: boolean) {
             this.securitySvc.isInitialized.initialized = false;
             var combinedSecurity = this.securitySvc.securityDetail;
             console.log(combinedSecurity);
 
             var promise = this.securitySvc.updateSecurity(combinedSecurity);
             promise.then(() => {
-                if (shouldExitAfterOperation) {
+                if (shouldExit) {
                     this.exit();
                 }
                 this.uiAlertsService.clearAlerts();
@@ -232,7 +232,7 @@
             });
         };
 
-        private createConvertibleSecurity(shouldExitAfterOperation: boolean) {
+        private createConvertibleSecurity(shouldExit: boolean) {
             var seedCapital = angular.extend(this.securitySvc.seedCapital,
                 { securityType: this.securitySvc.securityDetail.securityType }) as ISeedCapital;
             this.securitySvc.isInitialized.initialized = false;
@@ -248,7 +248,7 @@
 
                     this.uiAlertsService.clearAndSuccess(eventItem);
 
-                    if (shouldExitAfterOperation) {
+                    if (shouldExit) {
                         this.exit();
                     } else {
                         seedCapital.id = response.createdIds[0];
@@ -263,19 +263,29 @@
         }
 
         private exit() {
-            this.$window.location.href = this.hasId ? "../Index" : "Index";
+            this.$window.location.href = this.securitySvc.isCreatingNewSecurity ? "Index" : "../Index";
         }
 
-        private getCurrentSecurityType(): string {
+        private getCurrentSecurityType(): SecurityType {
             try {
                 return this.securitySvc.securityDetail.securityType;
             } catch (error) {
-                return "";
+                return null;
             }
         }
 
         private getCurrentStateName() {
             return this.$state.current.name;
+        }
+
+        private isSeedCapitalTypeSelected() {
+            return this.getCurrentSecurityType() === SecurityType.ConvertibleDebt ||
+                this.getCurrentSecurityType() === SecurityType.Safe;
+        }
+
+        private isPreferredStockTypeSelected() {
+            return this.getCurrentSecurityType() === SecurityType.PreferredStockNonConvertible ||
+                this.getCurrentSecurityType() === SecurityType.PreferredStockConvertible;
         }
 
         private isAuthorizedSharesTabAllowed() {
@@ -284,24 +294,6 @@
 
         private isBlackoutPeriodsTabAllowed() {
             return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS") >= 0;
-        }
-
-        private isSeedCapitalTypeSelected() {
-            try {
-                return this.getCurrentSecurityType().toLowerCase().trim() === "convertible debt" ||
-                    this.getCurrentSecurityType().toLowerCase().trim() === "safe";
-            } catch (error) {
-                return false;
-            }
-        }
-
-        private isPreferredStockTypeSelected() {
-            try {
-                return this.getCurrentSecurityType().toLowerCase().trim() === "preferred stock - nonconvertible" ||
-                    this.getCurrentSecurityType().toLowerCase().trim() === "preferred stock - convertible";
-            } catch (error) {
-                return false;
-            }
         }
 
         private isGeneralTabAllowed() {
@@ -355,30 +347,29 @@
          * @param newValue The current value of the security type
          * @param oldValue The previous value of the security type
          */
-        private onSecurityTypeChanged(newValue: string, oldValue: string) {
-            // if handler is triggered by initialization new and old will be equal. if that's the case simply return
-            if (newValue === oldValue) return;
+        private onSecurityTypeChanged(newValue: SecurityType, oldValue: SecurityType) {
+            const stateTarget = this.enableSeedCapitalView && this.isSeedCapitalTypeSelected()
+                ? 'SeedCapital'
+                : 'General';
 
-            // if convertible security / seed capital view isn't enabled, simply return
-            if (!this.enableSeedCapitalView) return;
+            const stateParams = { proposed: this.isProposed };
+            const stateOptions = { reload: false };
 
-            if (typeof newValue === "string" && (newValue.toLowerCase().trim() === "convertible debt" || newValue.toLowerCase().trim() === "safe")) {
-                this.$state.go("SeedCapital", { proposed: this.isProposed }, { reload: false });
-            } else if (typeof oldValue === "string" && (oldValue.toLowerCase().trim() === "convertible debt" || oldValue.toLowerCase().trim() === "safe")) {
-                this.$state.go("General", { proposed: this.isProposed }, { reload: false });
-            }
+            this.$state.go(stateTarget, stateParams, stateOptions);
         }
 
         private persistConvertibleSecurity(shouldExit: boolean) {
             // clear errors
             this.uiAlertsService.clearAlerts();
+
             // check validation
-            var gapsInInterestRatePeriods = this.securitySvc.seedCapital.interestRateVariesOverTime &&
-                this.securitySvc.VariableInterestRate.containGaps(this.securitySvc.seedCapital.interestRates),
-                isValid = this.securitySvc.validationContext.isValid() && !gapsInInterestRatePeriods;
+            const gapsInInterestRatePeriods = this.securitySvc.seedCapital.interestRateVariesOverTime &&
+                this.securitySvc.VariableInterestRate.containGaps(this.securitySvc.seedCapital.interestRates);
+
+            const isValid = this.securitySvc.validationContext.isValid() && !gapsInInterestRatePeriods;
 
             // reset fields not related to safe if they were set while convertible debt selected
-            if (this.securitySvc.securityDetail.securityType.toLowerCase().trim() === "safe") {
+            if (this.securitySvc.securityDetail.securityType === SecurityType.Safe) {
                 this.resetNonSafeFields();
             }
 
@@ -400,19 +391,11 @@
             }
         }
 
-        private saveSecurity() {
+        private saveSecurity(shouldExit: boolean) {
             if (this.securitySvc.validationContext.activeForm === "SeedCapital") {
-                this.persistConvertibleSecurity(false);
+                this.persistConvertibleSecurity(shouldExit);
             } else {
-                this.persistSecurity(false);
-            }
-        }
-
-        private saveSecurityAndExit() {
-            if (this.securitySvc.validationContext.activeForm === "SeedCapital") {
-                this.persistConvertibleSecurity(true);
-            } else {
-                this.persistSecurity(true);
+                this.persistSecurity(shouldExit);
             }
         }
 
@@ -495,25 +478,19 @@
 
         /**
          * Determines whether or not the Seed Capital view should be enabled given specified security ID.
-         * @param securityId     The unique ID of the current security if applicable.
-         * @param $localStorage  Local Storage Service
-         * @param roleEnum       Roles enum
-         * @returns {boolean}    true if the Seed Capital view should be allowed; otherwise, false.
+         * @param securityId The unique ID of the current security if applicable.
+         * @returns          true if the Seed Capital view should be allowed; otherwise, false.
          */
-        private shouldEnableSeedCapitalView(
-            securityId: number | string,
-            $localStorage: LocalStorageService,
-            roleEnum: RoleEnum
-        ): boolean {
-            if (angular.isUndefined($localStorage.userProfileLocal) ||
-                angular.isUndefined($localStorage.userProfileLocal.enableSeedCapital) ||
-                !$localStorage.userProfileLocal.enableSeedCapital) {
+        private shouldEnableSeedCapitalView(securityId: number | string): boolean {
+            if (angular.isUndefined(this.$localStorage.userProfileLocal) ||
+                angular.isUndefined(this.$localStorage.userProfileLocal.enableSeedCapital) ||
+                !this.$localStorage.userProfileLocal.enableSeedCapital) {
                 return false;
             }
 
             // if current role is ESPP Plan Admin or ESPP accounting admin, disable the Seed Capital view
-            if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin
-                || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
+            if (this.$localStorage.userProfileLocal.roleId === this.roleEnum.ESPP_Plan_Admin
+                || this.$localStorage.userProfileLocal.roleId === this.roleEnum.ESPP_ACCOUNTING_ADMIN) {
                 return false;
             }
 

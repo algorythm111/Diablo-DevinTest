@@ -1150,93 +1150,94 @@ namespace EM.Entities.Repositories
                 DividendStartDate = x.DIVIDENDSTARTDATE,
                 DividendExpirationDate = x.DIVIDENDEXPIRATIONDATE,
                 DividendsPaidIn = x.DIVIDENDSPAIDIN,
-                DividendRateVariesOverTime = x.DIVIDENDRATEVARIESOVERTIME == null ? (bool?)null : x.DIVIDENDRATEVARIESOVERTIME == "Y",
-                DividendPaidUponLiquidation = x.DIVIDENDPAIDUPONLIQUIDATION == null ? (bool?)null : x.DIVIDENDPAIDUPONLIQUIDATION == "Y",
-                DividendPaidUponConversion = x.DIVIDENDPAIDUPONCONVERSION == null ? (bool?)null : x.DIVIDENDPAIDUPONCONVERSION == "Y",
-                DividendPaidUponRedemption = x.DIVIDENDPAIDUPONREDEMPTION == null ? (bool?)null : x.DIVIDENDPAIDUPONREDEMPTION == "Y",
+                DividendRateVariesOverTime = x.DIVIDENDRATEVARIESOVERTIME,
+                DividendPaidUponLiquidation = x.DIVIDENDPAIDUPONLIQUIDATION,
+                DividendPaidUponConversion = x.DIVIDENDPAIDUPONCONVERSION,
+                DividendPaidUponRedemption = x.DIVIDENDPAIDUPONREDEMPTION,
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
             foreach (var entity in entities)
             {
-                var security = new Security();
-
-                security.CurrentDividendRate = entity.CurrentDividendRate;
-                security.CurrentDividendAmount = entity.CurrentDividendAmount;
-                security.TotalOutstandingShares = entity.OutstandingShares;
-                security.CurrentAuthorizedShares = entity.CurrentAuthorizedShares;
-
-                security.Id = entity.SecurityId.ToInt();
-                security.SecurityName = entity.SecurityName;
-                security.SecurityType = string.IsNullOrEmpty(entity.SecurityType) ? (SecurityType?)null : securityEnumTranslator.TranslateSecurityType(entity.SecurityType);
-                security.Series = entity.Series ?? "";
-                security.TickerSymbol = entity.TickerSymbol ?? "";
-                security.ISIN = entity.ISIN ?? "";
-                security.StockExchange = new StockExchange
+                var security = new Security
                 {
-                    XIExchangeId = entity.XiExchangeId,
-                    Name = entity.StockExchange
+                    CurrentDividendRate = entity.CurrentDividendRate,
+                    CurrentDividendAmount = entity.CurrentDividendAmount,
+                    TotalOutstandingShares = entity.OutstandingShares,
+                    CurrentAuthorizedShares = entity.CurrentAuthorizedShares,
+
+                    Id = entity.SecurityId.ToInt(),
+                    SecurityName = entity.SecurityName,
+                    SecurityType = string.IsNullOrEmpty(entity.SecurityType) ? (SecurityType?)null : securityEnumTranslator.TranslateSecurityType(entity.SecurityType),
+                    Series = entity.Series ?? "",
+                    TickerSymbol = entity.TickerSymbol ?? "",
+                    ISIN = entity.ISIN ?? "",
+                    StockExchange = new StockExchange
+                    {
+                        XIExchangeId = entity.XiExchangeId,
+                        Name = entity.StockExchange
+                    },
+                    NextCertificateNumber = entity.NextCertificateNumber.ToInt(),
+                    DateCreated = entity.DateCreated ?? new DateTime(),
+                    OriginalPrice = entity.OriginalPrice ?? 0,
+                    CertificatePrefix = entity.CertificatePrefix ?? "",
+                    VotingRights = entity.VotingRights,
+                    ClientSecurityId = entity.ClientSecurityId ?? "",
+                    IncludeInBrokerInterface = entity.IncludeInBrokerInterface,
+                    ConversionPrice = entity.ConversionPrice ?? 0,
+                    ConversionSecurityId = (int?)entity.ConversionSecurityId,
+                    ConversionShares = entity.ConversionShares ?? 0,
+                    AdditionalConversionCostPerShare = entity.ExtraConvCost ?? 0,
+                    ParValue = entity.ParValue ?? 0,
+                    PrinicipalSum = entity.PrincipalSum ?? 0,
+                    InterestRate = entity.InterestRate ?? 0,
+                    TermMonths = entity.TermMonths?.ToInt() ?? 0,
+                    GeneratedStockCertLink = entity.GenerateStockLink,
+                    //security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
+                    GeneralBasis = securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C"),
+                    SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0,
+                    ClosedDate = entity.ClosedDate,
+                    DividendsPaidConvertible = entity.DividendsPaidConvertible.ToDividendsPaidUponType(),
+                    DividendsPaidNonConvertible = entity.DividendsPaidNonConvertible,
+                    Seniority = entity.Seniority.ToInt(),
+                    DividendCompounding = entity.DividendCompounding,
+                    Participation = entity.Participation,
+                    DividendsAccrualFrequency = entity.DividendsAccrualFrequency.ToDividendsAccrualFrequencyType(),
+                    LiquidationPrefMultiple = entity.LiquidationPrefMultiple,
+                    DividendYield = entity.DividendYield,
+                    ParticipationCapMultiple = entity.ParticipationCapMultiple,
+                    PreMoneyValuation = entity.PreMoneyValuation,
+                    PostMoneyValuation = entity.PostMoneyValuation,
+                    VotingMultiple = entity.VotingMultiple,
+                    ParticipationCap = entity.ParticipationCap,
+                    ParticipationCapBasis = securityEnumTranslator.TranslateParticipationCapBasis(entity.ParticipationCapBasis),
+
+                    LiquidationPreference = entity.LiquidationPreference,
+                    LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate,
+                    LiquidationPrefExpirationDate = entity.LiquidationPrefExpirationDate,
+                    LiquidationPrefPricePerShare = entity.LiquidationPrefPricePerShare,
+                    LiquidationPrefVariesOverTime = entity.LiquidationPrefVariesOverTime,
+
+                    RedemptionRights = entity.RedemptionRights,
+                    RedemptionMultiple = entity.RedemptionMultiple,
+                    //security.RedemptionBeginDate = entity.RedemptionBeginDate;
+                    //security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
+                    //security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
+
+                    DividendRights = entity.DividendRights,
+                    DividendPayout = securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout),
+                    DividendRate = entity.DividendRate,
+                    DividendAccuralDays = entity.DividendAccuralDays.ToAccrualDaysType(),
+                    DividendStartDate = entity.DividendStartDate,
+                    DividendExpirationDate = entity.DividendExpirationDate,
+                    DividendsPaidIn = securityEnumTranslator.TranslateDividendsPaidIn(entity.DividendsPaidIn),
+                    DividendRateVariesOverTime = entity.DividendRateVariesOverTime.ToNullableBoolean(),
+                    DividendPaidUponLiquidation = entity.DividendPaidUponLiquidation.ToNullableBoolean(),
+                    DividendPaidUponConversion = entity.DividendPaidUponConversion.ToNullableBoolean(),
+                    DividendPaidUponRedemption = entity.DividendPaidUponRedemption.ToNullableBoolean(),
+
+                    IsProposed = true
                 };
-                security.NextCertificateNumber = entity.NextCertificateNumber.ToInt();
-                security.DateCreated = entity.DateCreated ?? new DateTime();
-                security.OriginalPrice = entity.OriginalPrice ?? 0;
-                security.CertificatePrefix = entity.CertificatePrefix ?? "";
-                security.VotingRights = entity.VotingRights;
-                security.ClientSecurityId = entity.ClientSecurityId ?? "";
-                security.IncludeInBrokerInterface = entity.IncludeInBrokerInterface;
-                security.ConversionPrice = entity.ConversionPrice ?? 0;
-                security.ConversionSecurityId = (int?)entity.ConversionSecurityId;
-                security.ConversionShares = entity.ConversionShares ?? 0;
-                security.AdditionalConversionCostPerShare = entity.ExtraConvCost ?? 0;
-                security.ParValue = entity.ParValue ?? 0;
-                security.PrinicipalSum = entity.PrincipalSum ?? 0;
-                security.InterestRate = entity.InterestRate ?? 0;
-                security.TermMonths = entity.TermMonths?.ToInt() ?? 0;
-                security.GeneratedStockCertLink = entity.GenerateStockLink;
-                //security.DefaultLongShareSecurity = entity.IsDefaultLongSharesSecurityId;
-                security.GeneralBasis = securityEnumTranslator.TranslateGeneralBasis(entity.GeneralBasis ?? "C");
-                security.SequenceNumber = entity.SequenceNumber?.ToInt() ?? 0;
-                security.ClosedDate = entity.ClosedDate;
-                security.DividendsPaidConvertible = entity.DividendsPaidConvertible.ToDividendsPaidUponType();
-                security.DividendsPaidNonConvertible = entity.DividendsPaidNonConvertible;
-                security.Seniority = entity.Seniority.ToInt();
-                security.DividendCompounding = entity.DividendCompounding;
-                security.Participation = entity.Participation;
-                security.DividendsAccrualFrequency = entity.DividendsAccrualFrequency.ToDividendsAccrualFrequencyType();
-                security.LiquidationPrefMultiple = entity.LiquidationPrefMultiple;
-                security.DividendYield = entity.DividendYield;
-                security.ParticipationCapMultiple = entity.ParticipationCapMultiple;
-                security.PreMoneyValuation = entity.PreMoneyValuation;
-                security.PostMoneyValuation = entity.PostMoneyValuation;
-                security.VotingMultiple = entity.VotingMultiple;
-                security.ParticipationCap = entity.ParticipationCap;
-                security.ParticipationCapBasis = securityEnumTranslator.TranslateParticipationCapBasis(entity.ParticipationCapBasis);
-
-                security.LiquidationPreference = entity.LiquidationPreference;
-                security.LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate;
-                security.LiquidationPrefExpirationDate = entity.LiquidationPrefExpirationDate;
-                security.LiquidationPrefPricePerShare = entity.LiquidationPrefPricePerShare;
-                security.LiquidationPrefVariesOverTime = entity.LiquidationPrefVariesOverTime;
-
-                security.RedemptionRights = entity.RedemptionRights;
-                security.RedemptionMultiple = entity.RedemptionMultiple;
-                //security.RedemptionBeginDate = entity.RedemptionBeginDate;
-                //security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
-                //security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
-
-                security.DividendRights = entity.DividendRights;
-                security.DividendPayout = securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout);
-                security.DividendRate = entity.DividendRate;
-                security.DividendAccuralDays = entity.DividendAccuralDays.ToAccrualDaysType();
-                security.DividendStartDate = entity.DividendStartDate;
-                security.DividendExpirationDate = entity.DividendExpirationDate;
-                security.DividendsPaidIn = securityEnumTranslator.TranslateDividendsPaidIn(entity.DividendsPaidIn);
-                security.DividendRateVariesOverTime = entity.DividendRateVariesOverTime;
-                security.DividendPaidUponLiquidation = entity.DividendPaidUponLiquidation;
-                security.DividendPaidUponConversion = entity.DividendPaidUponConversion;
-                security.DividendPaidUponRedemption = entity.DividendPaidUponRedemption;
-
-                security.IsProposed = true;
 
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
