@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Analytics;
 using EM.Entities.Lookups;
 
 namespace EM.Entities.Securities
@@ -13,11 +14,8 @@ namespace EM.Entities.Securities
     {
         public EMS_PROPOSED_SEEDCAPITAL()
         {
-            // ReSharper disable VirtualMemberCallInConstructor
             //InterestRates = new List<EmsVariableInterestRate>();
             //SeedCapitalConversions = new List<EMS_SEEDCAPITAL_CONVERSIONS>();
-            //SeedCapitalIssuances = new List<EMS_SEEDCAPITAL_SECURITY_ISSUE>();
-            // ReSharper enable VirtualMemberCallInConstructor
         }
 
         public string AccrualDays { get; set; }
@@ -40,7 +38,6 @@ namespace EM.Entities.Securities
         public string InterestCompounding { get; set; }
         public string InterestPaymentMethod { get; set; }
         public decimal? InterestRate { get; set; }
-        //public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }
         public string InterestRateVariesOverTime { get; set; }
         public decimal? LastModfiedCompanyId { get; set; }
         public DateTime? LastModifiedDateTime { get; set; }
@@ -53,10 +50,13 @@ namespace EM.Entities.Securities
         public string SecurityName { get; set; }
         public virtual BS__LOOKUP_VALUE SecurityType { get; set; }
         public decimal SecurityTypeId { get; set; }
-        //public virtual ICollection<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
-        //public virtual ICollection<EMS_SEEDCAPITAL_SECURITY_ISSUE> SeedCapitalIssuances { get; set; }
         public int SeedCapitalStartingNumber { get; set; }
         public decimal SequenceNumber { get; set; }
         public decimal? ValuationCap { get; set; }
+
+        //public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }
+        //public virtual ICollection<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
+
+        public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();
     }
 }

@@ -176,6 +176,11 @@ namespace EM.Entities.Securities.Configurations
             HasRequired(s => s.SecurityType)
                 .WithMany()
                 .HasForeignKey(s => s.SecurityTypeId);
+
+            HasMany(e => e.EMS_OUTCOME_SCENARIO_LINK)
+                .WithRequired(e => e.EMS_PROPOSED_SEEDCAPITAL)
+                .HasForeignKey(e => e.PROPOSEDSEEDCAPITALID)
+                .WillCascadeOnDelete();
         }
     }
 }
