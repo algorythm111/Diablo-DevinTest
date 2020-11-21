@@ -6,182 +6,139 @@ namespace EM.Entities.Securities.Configurations
     {
         public EMS_PROPOSED_SECURITIES_Configuration()
         {
-            
-                Property(e => e.COMPANYID)
+            Property(e => e.COMPANYID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SECURITYID)
+            Property(e => e.SECURITYID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SECURITYNAME)
+            Property(e => e.SECURITYNAME)
                 .IsUnicode(false);
 
-            
-                Property(e => e.SECURITYTYPELOOKUPID)
+            Property(e => e.SECURITYTYPELOOKUPID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SERIES)
+            Property(e => e.SERIES)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.AUTHORIZEDSHARES)
+            Property(e => e.AUTHORIZEDSHARES)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.CONVERSIONRATIO)
+            Property(e => e.CONVERSIONRATIO)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.OUTSTANDINGPUBLICSHARES)
+            Property(e => e.OUTSTANDINGPUBLICSHARES)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.PARVALUE)
+            Property(e => e.PARVALUE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.VOTINGRIGHTS)
+            Property(e => e.VOTINGRIGHTS)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.INTERESTRATE)
+            Property(e => e.INTERESTRATE)
                 .HasPrecision(6, 4);
 
-            
-                Property(e => e.CERTIFICATEPREFIX)
+            Property(e => e.CERTIFICATEPREFIX)
                 .IsUnicode(false);
 
-            
-                Property(e => e.LASTMODROLEID)
+            Property(e => e.LASTMODROLEID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.LASTMODCOMPANYFIRMID)
+            Property(e => e.LASTMODCOMPANYFIRMID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.NEXTCERTIFICATENUMBER)
+            Property(e => e.NEXTCERTIFICATENUMBER)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.LASTMODEMPSALESREPID)
+            Property(e => e.LASTMODEMPSALESREPID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.CONVERSIONSECURITYID)
+            Property(e => e.CONVERSIONSECURITYID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.ADDITIONALCONVERSIONCOST)
+            Property(e => e.ADDITIONALCONVERSIONCOST)
                 .HasPrecision(10, 4);
 
-            
-                Property(e => e.PRINCIPALSUM)
+            Property(e => e.PRINCIPALSUM)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.DEBTTERMMONTHS)
+            Property(e => e.DEBTTERMMONTHS)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.SEQUENCENUM)
+            Property(e => e.SEQUENCENUM)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.ORIGINALPRICE)
+            Property(e => e.ORIGINALPRICE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.CONVERSIONPRICE)
+            Property(e => e.CONVERSIONPRICE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.CLIENTSECURITYID)
+            Property(e => e.CLIENTSECURITYID)
                 .IsUnicode(false);
 
-            
-                Property(e => e.LASTMODUSERID)
+            Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.DEFAULTMARKETPRICECOLUMN)
+            Property(e => e.DEFAULTMARKETPRICECOLUMN)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.XIEXCHANGEID)
+            Property(e => e.XIEXCHANGEID)
                 .IsUnicode(false);
 
-            
-                Property(e => e.TICKERSYMBOL)
+            Property(e => e.TICKERSYMBOL)
                 .IsUnicode(false);
 
-            
-                Property(e => e.SENIORITY)
+            Property(e => e.SENIORITY)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.LIQUIDATIONPREFMULTIPLIER)
+            Property(e => e.LIQUIDATIONPREFMULTIPLIER)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.PARTICIPATION)
+            Property(e => e.PARTICIPATION)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.PARTICIPATIONCAPMULTIPLE)
+            Property(e => e.PARTICIPATIONCAPMULTIPLE)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.DIVIDENDSPAIDCONVERTIBLE)
-                .IsUnicode(false);
+            Property(e => e.DIVIDENDSPAIDCONVERTIBLE)
+             .IsUnicode(false);
 
-            
-                Property(e => e.DIVIDENDSPAIDNONCONVERTIBLE)
+            Property(e => e.DIVIDENDSPAIDNONCONVERTIBLE)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.DIVIDENDCOMPOUNDING)
+            Property(e => e.DIVIDENDCOMPOUNDING)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                Property(e => e.DIVIDENDCOMPOUNDINGFREQUENCY)
+            Property(e => e.DIVIDENDCOMPOUNDINGFREQUENCY)
                 .IsUnicode(false);
 
-            
-                Property(e => e.DIVIDENDYIELD)
+            Property(e => e.DIVIDENDYIELD)
                 .HasPrecision(38, 0);
 
-            
-                Property(e => e.ISDISPGENCERT)
+            Property(e => e.ISDISPGENCERT)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            
-                //HasMany(e => e.BS__EMS_SECURITY_SCHEDULE)
-                //.WithRequired(e => e.BS__EMS_SECURITIES)
-                //.WillCascadeOnDelete();
+            HasMany(e => e.EMS_PROPOSED_SECURITY_SCHEDULE)
+                .WithRequired(e => e.EMS_PROPOSED_SECURITIES)
+                .WillCascadeOnDelete();
 
+            HasMany(e => e.EMS_PROPOSED_SECURITY_AUTH_SHARES)
+                .WithRequired(e => e.EMS_PROPOSED_SECURITIES)
+                .WillCascadeOnDelete();
 
-            
-                //HasMany(e => e.BS__EMS_SECURITIES1)
-                //.WithOptional(e => e.BS__EMS_SECURITIES2)
-                //.HasForeignKey(e => e.CONVERSIONSECURITYID)
-                //.WillCascadeOnDelete();
-
-            
-                //HasMany(e => e.EMS_COMPANY_EXTENDED)
-                //.WithOptional(e => e.BS__EMS_SECURITIES)
-                //.HasForeignKey(e => e.PPTPORTALMARKETPRICESECURITYID)
-                //.WillCascadeOnDelete();
+            //HasMany(e => e.EMS_COMPANY_EXTENDED)
+            //.WithOptional(e => e.BS__EMS_SECURITIES)
+            //.HasForeignKey(e => e.PPTPORTALMARKETPRICESECURITYID)
+            //.WillCascadeOnDelete();
         }
     }
 }

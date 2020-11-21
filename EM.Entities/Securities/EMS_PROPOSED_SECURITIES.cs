@@ -11,9 +11,7 @@ namespace EM.Entities.Securities
     {
         public EMS_PROPOSED_SECURITIES()
         {
-            //BS__EMS_SECURITIES_AUTH_SHARES = new HashSet<BS__EMS_SECURITIES_AUTH_SHARES>();
             //EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
-            //BS__EMS_SECURITY_SCHEDULE = new HashSet<BS__EMS_SECURITY_SCHEDULE>();
         }
 
         public decimal? COMPANYID { get; set; }
@@ -181,7 +179,7 @@ namespace EM.Entities.Securities
         public string DIVIDENDRIGHTS { get; set; }
 
         public string DIVIDENDPAYOUT { get; set; }
-        
+
         public decimal? DIVIDENDRATE { get; set; }
 
         public string DIVIDENDACCURALDAYS { get; set; }
@@ -218,13 +216,13 @@ namespace EM.Entities.Securities
         public string DIVIDENDPAIDUPONREDEMPTION { get; set; }
 
 
-        //public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
+        public virtual ICollection<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULE { get; set; }
+            = new HashSet<EMS_PROPOSED_SECURITY_SCHEDULE>();
 
         //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
-        //public virtual ICollection<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
-
-        //public virtual ICollection<BS__EMS_SECURITIES> BS__EMS_SECURITIES1 { get; set; }
+        public virtual ICollection<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
+            = new HashSet<EMS_PROPOSED_SECURITY_AUTH_SHARES>();
 
         //public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES2 { get; set; }
 

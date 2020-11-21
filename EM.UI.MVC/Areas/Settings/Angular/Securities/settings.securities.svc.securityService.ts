@@ -437,8 +437,7 @@
                     }
                     this.securityDetail = result.data;
                 }).catch(error => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(error);
+                    this.uiAlertsService.clearAndError(null, 'Error loading security data');
                 });
         }
 

@@ -492,9 +492,19 @@ namespace EM.Entities.Repositories
         [Trace]
         private void GetSecuritySchedules(Security security)
         {
-            var entities = security.IsProposed
-                ? context.BS__EMS_SECURITIES.Single(x => x.SECURITYID == security.Id).BS__EMS_SECURITY_SCHEDULE // TODO
-                : context.BS__EMS_SECURITIES.Single(x => x.SECURITYID == security.Id).BS__EMS_SECURITY_SCHEDULE;
+            var schedules = security.IsProposed
+                ? QueryProposedSecuritySchedules(security.Id)
+                : QuerySecuritySchedules(security.Id);
+
+            security.LiquidationRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Liquidation);
+            security.RedemptionRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Redemption);
+            security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
+        }
+
+        private List<SecuritySchedule> QuerySecuritySchedules(int securityId)
+        {
+            var entities = context.BS__EMS_SECURITIES
+                .Single(x => x.SECURITYID == securityId).BS__EMS_SECURITY_SCHEDULE;
 
             var schedules = entities.Select(x => new SecuritySchedule()
             {
@@ -504,13 +514,27 @@ namespace EM.Entities.Repositories
                 Value = x.VALUE
             }).ToList();
 
-            security.LiquidationRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Liquidation);
-            security.RedemptionRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Redemption);
-            security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
+            return schedules;
+        }
+
+        private List<SecuritySchedule> QueryProposedSecuritySchedules(int proposedSecurityId)
+        {
+            var entities = context.EMS_PROPOSED_SECURITIES
+                .Single(x => x.SECURITYID == proposedSecurityId).EMS_PROPOSED_SECURITY_SCHEDULE;
+
+            var schedules = entities.Select(x => new SecuritySchedule()
+            {
+                ExpirationDate = x.EXPIRATIONDATE,
+                ScheduleType = securityEnumTranslator.TranslateSecurityScheduleType(x.SCHEDULETYPE),
+                StartDate = x.STARTDATE,
+                Value = x.VALUE
+            }).ToList();
+
+            return schedules;
         }
 
         [Trace]
-        private IList<SecuritySchedule> GetSecuritySchedules(IList<SecuritySchedule> schedules, SecurtiyScheduleType securtiyScheduleType)
+        private IList<SecuritySchedule> GetSecuritySchedules(IEnumerable<SecuritySchedule> schedules, SecurtiyScheduleType securtiyScheduleType)
         {
             return schedules
                 .Where(x => x.ScheduleType == securtiyScheduleType)
@@ -601,6 +625,28 @@ namespace EM.Entities.Repositories
                 authShare.Shares = entity.sharesAuthorized;
                 authorizedShares.Add(authShare);
             }
+            return authorizedShares;
+        }
+
+        [Transaction]
+        public List<AuthorizedShares> GetAuthorizedSharesForProposedSecurity(int securityId)
+        {
+            var entities = context.EMS_PROPOSED_SECURITY_AUTH_SHARES.Where(x => x.PROPOSEDSECURITYID == securityId).Select(x => new
+            {
+                securityId = x.PROPOSEDSECURITYID,
+                authorizationDate = x.AUTHORIZATIONDATE,
+                sharesAuthorized = x.AUTHORIZEDSHARES,
+                comments = x.COMMENTS
+            }).ToList();
+
+            var authorizedShares = entities.Select(entity => new AuthorizedShares
+            {
+                SecurityId = entity.securityId.ToInt(),
+                AuthorizationDate = entity.authorizationDate,
+                Comment = entity.comments,
+                Shares = entity.sharesAuthorized
+            }).ToList();
+
             return authorizedShares;
         }
 
@@ -1036,7 +1082,6 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId);
             if (securityId.HasValue) predicate = predicate.And(x => x.SECURITYID == securityId.Value);
 
-            var issueTypeCodes = new[] { "S", "N" };
             var entities = context.EMS_PROPOSED_SECURITIES.AsExpandable().Where(predicate).Select(x => new
             {
                 SecurityId = x.SECURITYID,
@@ -1069,18 +1114,6 @@ namespace EM.Entities.Repositories
                 CurrentDividendAmount = OracleFunctions.F_EMS_DIVIDEND_PER_SHARE(x.SECURITYID, DateTime.Now),
                 OutstandingShares = OracleFunctions.F_BS__EMS_GET_OUTSTND_SHARES(x.SECURITYID, DateTime.Now),
                 CurrentAuthorizedShares = OracleFunctions.F_BS__EMS_GET_AUTHSHRS(x.SECURITYID, DateTime.Now),
-                //NegativeTreasureShares = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicateForShares)
-                //                          where si.TREASURYSHARES != null
-                //                          && issueTypeCodes.Contains(si.ISSUETYPECODE) && si.CANCELLATIONREFERENCEID == null
-                //                          select si.TREASURYSHARES * (-1)).Sum(),
-                //PositiveTreasureShares = (from si in context.BS__EMS_SECURITY_ISSUES.AsExpandable().Where(predicateForShares)
-                //                          where si.TREASURYSHARES != null
-                //                          && si.ISSUETYPECODE == "P"
-                //                          select si.TREASURYSHARES).Sum(),
-                IssueTypeCode = (from si in context.BS__EMS_SECURITY_ISSUES
-                                 where si.SECURITYID == x.SECURITYID
-                                 && (si.ISSUETYPECODE == "P" || issueTypeCodes.Contains(si.ISSUETYPECODE) && si.CANCELLATIONREFERENCEID == null)
-                                 select si.ISSUETYPECODE).FirstOrDefault(),
                 ClosedDate = x.CLOSEDDATE,
                 DividendsPaidConvertible = x.DIVIDENDSPAIDCONVERTIBLE,
                 DividendsPaidNonConvertible = x.DIVIDENDSPAIDNONCONVERTIBLE,
@@ -1128,7 +1161,6 @@ namespace EM.Entities.Repositories
             {
                 var security = new Security();
 
-                //security.TreasuryShares = entity.NegativeTreasureShares.ToDecimal() + entity.PositiveTreasureShares.ToDecimal();
                 security.CurrentDividendRate = entity.CurrentDividendRate;
                 security.CurrentDividendAmount = entity.CurrentDividendAmount;
                 security.TotalOutstandingShares = entity.OutstandingShares;
@@ -1209,10 +1241,9 @@ namespace EM.Entities.Repositories
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
                 {
-                    security.AuthorizedShares = GetAuthorizedShares(securityId.Value);
+                    security.AuthorizedShares = GetAuthorizedSharesForProposedSecurity(securityId.Value);
                     GetSecuritySchedules(security);
                 }
-
                 securities.Add(security);
             }
 
@@ -1476,8 +1507,7 @@ namespace EM.Entities.Repositories
                 entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
 
                 SetSecurityDividendPropertyValues(security, entity);
-                // SetSecuritySchedules(security, entity);
-
+                SetSecuritySchedules(security, entity);
 
                 try
                 {
@@ -1498,7 +1528,7 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    SaveAuthorizedShares(security.AuthorizedShares, security.Id, userId, roleId, empSRepId, companyFirmId);
+                    SaveAuthorizedSharesForProposedSecurity(security.AuthorizedShares, security.Id, userId, roleId, empSRepId, companyFirmId);
                     result.RecordsChanged += context.SaveChanges();
                 }
                 catch (DuplicateNameException ex)
@@ -1511,14 +1541,10 @@ namespace EM.Entities.Repositories
                 {
                     Log.Error("Database error while saving proposed security related records.", ex);
                     var errResult = new SaveResult();
-                    errResult.Errors.Add("Error while saving proposed security." + ex.Message);
+                    errResult.Errors.Add("Error while saving proposed security.");
                     trans.Rollback();
                     return errResult;
                 }
-
-                // update default ls security on the company if Long Shares feature is enabled
-                //result.RecordsChanged += _companyRepository.UpdateCompanyDefaultLongShareSecurity(
-                //    entity.SECURITYID, security.DefaultLongShareSecurity);
 
                 trans.Commit();
             }
@@ -1577,6 +1603,25 @@ namespace EM.Entities.Repositories
 
             entity.BS__EMS_SECURITY_SCHEDULE.Clear();
             entity.BS__EMS_SECURITY_SCHEDULE.AddRange(schedules);
+        }
+
+        [Trace]
+        private void SetSecuritySchedules(Security security, EMS_PROPOSED_SECURITIES entity)
+        {
+            var schedules = security.LiquidationRightsSchedules
+                .Concat(security.RedemptionRightsSchedules)
+                .Concat(security.DividendRightsSchedules)
+                .Select(x => new EMS_PROPOSED_SECURITY_SCHEDULE()
+                {
+                    EXPIRATIONDATE = x.ExpirationDate,
+                    STARTDATE = x.StartDate,
+                    VALUE = x.Value,
+                    SCHEDULETYPE = securityEnumTranslator.TranslateSecurityScheduleType(x.ScheduleType),
+                    PROPOSEDSECURITYID = security.Id,
+                });
+
+            entity.EMS_PROPOSED_SECURITY_SCHEDULE.Clear();
+            entity.EMS_PROPOSED_SECURITY_SCHEDULE.AddRange(schedules);
         }
 
         [Transaction]
@@ -1946,6 +1991,41 @@ namespace EM.Entities.Repositories
             context.BS__EMS_SECURITIES_AUTH_SHARES.RemoveRange(
                 context.BS__EMS_SECURITIES_AUTH_SHARES.Where(
                     x => x.SECURITYID == securityId && !authDates.Contains(x.AUTHORIZATIONDATE)));
+        }
+
+        [Trace]
+        private void SaveAuthorizedSharesForProposedSecurity(
+            List<AuthorizedShares> authorizedShares,
+            int proposedSecurityId,
+            int userId,
+            int roleId,
+            int empSRepId,
+            int companyFirmId)
+        {
+            var authDates = new List<DateTime>();
+            foreach (var share in authorizedShares)
+            {
+                var entity =
+                    context.EMS_PROPOSED_SECURITY_AUTH_SHARES.FirstOrDefault(
+                        x => x.AUTHORIZATIONDATE == share.AuthorizationDate.Date && x.PROPOSEDSECURITYID == proposedSecurityId);
+                if (entity == null)
+                {
+                    entity = new EMS_PROPOSED_SECURITY_AUTH_SHARES();
+                    entity.PROPOSEDSECURITYID = proposedSecurityId;
+                    context.EMS_PROPOSED_SECURITY_AUTH_SHARES.Add(entity);
+                }
+                entity.AUTHORIZATIONDATE = share.AuthorizationDate.Date;
+                entity.AUTHORIZEDSHARES = share.Shares;
+                entity.COMMENTS = share.Comment;
+                entity.LASTMODROLEID = roleId;
+                entity.LASTMODCOMPANYFIRMID = companyFirmId;
+                entity.LASTMODEMPSALESREPID = empSRepId;
+                entity.LASTMODUSERID = userId;
+                authDates.Add(entity.AUTHORIZATIONDATE);
+            }
+            context.EMS_PROPOSED_SECURITY_AUTH_SHARES.RemoveRange(
+                context.EMS_PROPOSED_SECURITY_AUTH_SHARES.Where(
+                    x => x.PROPOSEDSECURITYID == proposedSecurityId && !authDates.Contains(x.AUTHORIZATIONDATE)));
         }
 
         [Trace]
