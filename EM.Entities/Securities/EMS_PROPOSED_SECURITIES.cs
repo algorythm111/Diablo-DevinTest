@@ -1,4 +1,5 @@
-﻿using EM.Entities.Companies;
+﻿using EM.Entities.Analytics;
+using EM.Entities.Companies;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
@@ -229,5 +230,7 @@ namespace EM.Entities.Securities
         //public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public decimal? POSTMONEYVALUATION { get; set; }
         public decimal? PREMONEYVALUATION { get; set; }
+
+        public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();
     }
 }

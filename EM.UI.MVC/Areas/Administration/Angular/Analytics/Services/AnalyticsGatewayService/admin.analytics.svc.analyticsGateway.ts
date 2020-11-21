@@ -151,7 +151,7 @@ namespace admin.analytics {
         // #endregion
 
         //#region Waterfall Analysis
-        getWaterfallAnalysisOptions(): ng.IPromise<{ data: WaterfallanalysOptions }> {
+        getWaterfallAnalysisOptions(): ng.IPromise<{ data: WaterfallAnalysOptions }> {
             var resource = this.gatewaySvc.createResource('/EM/api/analytics/waterfallanalysisoptions');
             return resource.query().$promise;
         }

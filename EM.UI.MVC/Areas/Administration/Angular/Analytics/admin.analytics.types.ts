@@ -28,8 +28,9 @@ declare namespace admin.analytics {
     }
 
     const enum ProposedSeriesType {
-        Security = "Securtiy",
         Plan = "Plan",
+        Security = "Securtiy",
+        SeedCapital = "SeedCapital",
     }
 
     export interface IManagementCarveOut {
@@ -92,10 +93,10 @@ declare namespace admin.analytics {
         lastModDateTime?: Date;
     }
 
-    export interface WaterfallanalysOptions {
-        securities: Array<Map<number, string>>; // TODO this type is wrong. should be { key: number, value: string }[]
-        participants: Array<Map<number, string>>;
-        outcomeScenarios: Array<Map<number, string>>;
+    export interface WaterfallAnalysOptions {
+        securities: { key: number, value: string }[];
+        participants: { key: number, value: string }[];
+        outcomeScenarios: { key: number, value: string }[];
     }
 
     const enum OutcomeScenarioType {
