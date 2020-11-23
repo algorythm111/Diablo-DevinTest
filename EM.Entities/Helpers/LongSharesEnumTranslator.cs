@@ -2,11 +2,13 @@
 using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Orders;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class LongSharesEnumTranslator
     {
+        [Transaction]
         public string TranslateLotEventStatus(LotEventStatus code)
         {
             switch (code)
@@ -22,6 +24,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public LotEventStatus TranslateLotEventStatus(string code)
         {
             switch (code.Trim().ToUpper())
@@ -37,6 +40,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateLotEventType(LotEventType code)
         {
             switch (code)
@@ -52,6 +56,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateLSTransactionType(LSTransactionType code)
         {
             switch (code)
@@ -65,6 +70,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public LSTransactionType TranslateLSTransactionType(string code)
         {
             switch (code.Trim().ToUpper())
@@ -78,6 +84,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public LotEventType TranslateLotEventType(string code)
         {
             switch (code.Trim().ToUpper())
@@ -93,6 +100,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateLotSource(LotSource code)
         {
             switch (code)
@@ -108,6 +116,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public LotSource TranslateLotSource(string code)
         {
             switch (code.Trim().ToUpper())
@@ -123,6 +132,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateLotStatus(LotStatus code)
         {
             switch (code)
@@ -144,6 +154,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public LotStatus TranslateLotStatus(string code)
         {
             switch (code.Trim().ToUpper())
@@ -165,6 +176,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateLSTransactionStatus(LSTransactionStatus code)
         {
             var type = typeof(LSTransactionStatus);
@@ -175,6 +187,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Enumeration not defined (Integer Value: {(int)code}, Type: {type.FullName}");
         }
 
+        [Transaction]
         public LSTransactionStatus TranslateLSTransactionStatus(string code)
         {
             var type = typeof(LSTransactionStatus);
@@ -192,6 +205,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Unable to translate \"{code ?? "null"}\" to a {type.FullName} enumeration");
         }
 
+        [Transaction]
         public string TranslateTaxSource(string code)
         {
             if (string.IsNullOrEmpty(code)) return "None";
@@ -215,6 +229,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public OrderActionType TranslateSaleOrderTypeToOrderAction(SaleOrderType orderType)
         {
             switch (orderType)
@@ -230,6 +245,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public string TranslateSaleAmountUnits(SaleAmountUnits code)
         {
             switch (code)

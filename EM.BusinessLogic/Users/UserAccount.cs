@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -75,6 +76,7 @@ namespace EM.BusinessLogic.Users
 
         public string EquityHolderCode { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new UserAccountValidator();
@@ -86,6 +88,7 @@ namespace EM.BusinessLogic.Users
 
         #region overrides of objects
 
+        [Transaction]
         public override string ToString()
         {
             #if DEBUG
@@ -95,11 +98,13 @@ namespace EM.BusinessLogic.Users
             #endif
         }
 
+        [Trace]
         protected bool Equals(UserAccount other)
         {
             return Id == other.Id && CompanyId == other.CompanyId && RoleId == other.RoleId;
         }
 
+        [Transaction]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -108,6 +113,7 @@ namespace EM.BusinessLogic.Users
             return Equals((UserAccount)obj);
         }
 
+        [Transaction]
         public override int GetHashCode()
         {
             unchecked

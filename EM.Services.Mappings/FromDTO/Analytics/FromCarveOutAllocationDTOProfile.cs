@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
 using EM.DTO.Analytics;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Analytics
 {
@@ -17,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Analytics
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CarveOutAllocationDTO, CarveOutAllocation>();

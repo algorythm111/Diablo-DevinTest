@@ -1,15 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
 using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class SemiNumericComparer : IComparer<string>
     {
+        [Transaction]
         public int Compare(string s1, string s2)
         {
             int s1r, s2r;

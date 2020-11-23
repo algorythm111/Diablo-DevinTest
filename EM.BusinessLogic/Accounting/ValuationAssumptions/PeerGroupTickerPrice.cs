@@ -1,6 +1,6 @@
 ﻿using System;
-using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -10,6 +10,8 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public string TickerName { get; set; }
         public decimal TickerPrice { get; set; }
         public DateTime PriceDate { get; set; }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

@@ -24,6 +24,7 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -45,6 +46,7 @@ namespace EM.Entities.Repositories
         /// get filter graph to process restricted awards and performance awards/options events
         /// </summary>
         /// <param name="processAward"></param>
+        [Trace]
         private ReportFilterGraph GetOverridesForProcessFilterGraph<T>(T processAward) where T : ProcessOverride
         {
             var filterGraph = new ReportFilterGraph { Filters = new List<ReportFilter>() };
@@ -119,6 +121,7 @@ namespace EM.Entities.Repositories
         /// <param name="value"></param>
         /// <param name="fromDate"></param>
         /// <param name="toDate"></param>
+        [Trace]
         private void InsertXmlParams(string code, float? id, string value, DateTime? fromDate = null,
             DateTime? toDate = null)
         {
@@ -156,6 +159,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <param name="trucateTempTables"></param>
+        [Trace]
         private void SaveReportParameters(ReportFilterGraph filterGraph, bool trucateTempTables = true)
         {
             //open a transaction
@@ -190,8 +194,6 @@ namespace EM.Entities.Repositories
                     trans.Rollback();
                 }
             }
-
-
         }
 
         /// <summary>
@@ -199,6 +201,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <returns></returns>
+        [Trace]
         private List<ReportParameter> GetReportParameters(ReportFilterGraph filterGraph)
         {
 
@@ -261,6 +264,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="processEventsFilters"></param>
         /// <param name="isPiuDistribution"></param>
+        [Trace]
         private void GenerateRestrictedAwardsTemporaryData(int companyId, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             var restrictedStockTypeCodeFilter = new ReportFilter
@@ -396,6 +400,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="taxEventTypeCode"></param>
         /// <param name="processingType"></param>
+        [Trace]
         private void PreviewTaxableEvents(int companyId, string taxEventTypeCode, string processingType)
         {
             var p1 = new OracleParameter("InCompanyID", companyId);
@@ -418,6 +423,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessInterimAward GetRestrictedAwards(int companyId, int pageSize, int page, ProcessEventsFilters processEventsFilters, bool isPiuDistribution = false)
         {
             //create process award
@@ -462,6 +468,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessAwardOptions GetRestictedAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -479,6 +486,7 @@ namespace EM.Entities.Repositories
         /// get sql query string  to display restricted awards to process events
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private string GetRsAwardsQueryString()
         {
 
@@ -653,6 +661,7 @@ namespace EM.Entities.Repositories
         /// Get RS Event Types
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetEventTypes()
         {
             var data = new Dictionary<string, string>
@@ -674,6 +683,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetGrantPackageCodesForRsEvents(int companyId)
         {
             var result =
@@ -687,7 +697,7 @@ namespace EM.Entities.Repositories
         #endregion Get
 
         #region Process
-         
+
         /// <summary>
         /// process rs events for selected records
         /// </summary>
@@ -696,6 +706,7 @@ namespace EM.Entities.Repositories
         /// <param name="processAward"></param>
         /// <param name="isPiuDistribution"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveAwardsProcessingResult ProcessRestrictedAwards(int companyId, int userId, ProcessInterimSelectedAward processAward, bool isPiuDistribution = false)
         {
             var result = new SaveAwardsProcessingResult();
@@ -831,6 +842,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="awards"></param>
         /// <param name="exists"></param>
+        [Trace]
         private void DeleteFromTemporaryTaxableEvents(List<ProcessSelectedRsAward> awards, bool exists)
         {
             var index = 0;
@@ -860,6 +872,7 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// truncate temporary tables
         /// </summary>
+        [Trace]
         private void TruncateTemporaryTablesForRsAwards()
         {
             context.Database.Truncate("EMS_TEMP_RS_TAXABLE_EVENT");
@@ -873,6 +886,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private bool IsPlansWithoutFmvRecords(int companyId)
         {
             //get plan definition count
@@ -893,6 +907,7 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// Delete taxable events
         /// </summary>
+        [Transaction]
         public ISaveResult DeleteTaxableEvents(int companyId, int userId, int taxableEventId)
         {
 
@@ -936,6 +951,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessInterimPerformanceAward GetPerformanceAwards(int companyId, int userId, ProcessPerfAwardFilters perfAwardFilters)
         {
             var result = new ProcessInterimPerformanceAward();
@@ -1092,6 +1108,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessPerformanceAwardOptions GetPerformanceAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -1443,6 +1460,7 @@ namespace EM.Entities.Repositories
         /// <param name="vestBeginDate"></param>
         /// <param name="vestEndDate"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimPerformanceAward> GetAwardsToProcessForPIUPerformanceTrueUpBankingEvent(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate)
         {
             var awards = new List<InterimPerformanceAward>();
@@ -1631,7 +1649,6 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
-
         /// <summary>
         /// Get awards to process for banking options
         /// </summary>
@@ -1640,6 +1657,7 @@ namespace EM.Entities.Repositories
         /// <param name="vestBeginDate"></param>
         /// <param name="vestEndDate"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimPerformanceAward> GetAwardsToProcessForBankingOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime vestBeginDate, DateTime vestEndDate)
         {
             var awards = new List<InterimPerformanceAward>();
@@ -1834,6 +1852,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="predicate"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimPerformanceAward> GetAwardsToProcessForDeferredReleaseOption(int companyId, Expression<Func<EMS_RS_AWARD, bool>> predicate)
         {
             var awards = new List<InterimPerformanceAward>();
@@ -2008,6 +2027,7 @@ namespace EM.Entities.Repositories
         /// <param name="vestEndDate"></param>
         /// <param name="grantNumber"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimPerformanceAward> GetAwardsToProcessForPerformanceNqVestingOption(int companyId, DateTime vestBeginDate, DateTime vestEndDate, string grantNumber)
         {
             var awards = new List<InterimPerformanceAward>();
@@ -2146,6 +2166,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantNumber"></param>
         /// <param name="predicate"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimPerformanceAward> GetBankingAwardsToProcess(int companyId, decimal? performanceFactor, DateTime? beginDate, DateTime? endDate, Expression<Func<EMS_RS_AWARD, bool>> predicate, Expression<Func<BS__EMS_OPTION_GRANT, bool>> optionPredicate)
         {
             var awards = new List<InterimPerformanceAward>();
@@ -2529,6 +2550,7 @@ namespace EM.Entities.Repositories
         /// Get Performance Event Types
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetPerformanceEventTypes()
         {
             var data = Enum.GetValues(typeof(PerformanceEventType))
@@ -2542,6 +2564,7 @@ namespace EM.Entities.Repositories
         /// Get Performance Override Accounting Effective Date Types
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetPerformanceOverrideAcctEffectiveDateTypes()
         {
             var data = Enum.GetValues(typeof(PerformanceOverrideAcctEffectiveDateType))
@@ -2555,6 +2578,7 @@ namespace EM.Entities.Repositories
         /// Get PerformanceAwardType enum as Performance Model for Event processing
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetPerformanceModelOptions()
         {
             var data = Enum.GetValues(typeof(PerformanceAwardType))
@@ -2578,6 +2602,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="performanceFactor"></param>
         /// <returns></returns>
+        [Transaction]
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(ProcessInterimPerformanceAward processAward,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, int companyId,
             int userId, decimal? performanceFactor = 100)
@@ -2649,6 +2674,7 @@ namespace EM.Entities.Repositories
         /// <param name="performanceFactor"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void ProcessPerformanceTrueUpForPIUBankingEvent(InterimPerformanceAward award, int companyId, int userId)
         {
             var p1 = new OracleParameter("in_companyid", companyId);
@@ -2683,6 +2709,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private SavePerformanceEventsProcessingResult ProcessPIUPerformanceTrueUpBankingEventOption(ProcessInterimPerformanceAward processAward, int companyId, int userId)
         {
             var result = new SavePerformanceEventsProcessingResult();
@@ -2715,6 +2742,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private SavePerformanceEventsProcessingResult ProcessPerformanceBankingEventOption(
             ProcessInterimPerformanceAward processAward, decimal? performanceFactor, int companyId, int userId)
         {
@@ -2781,6 +2809,7 @@ namespace EM.Entities.Repositories
         /// <param name="performanceFactor"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void ProcessPerformanceAwardBankingEvent(InterimPerformanceAward award, PerformanceEventType performanceEventType, decimal? performanceFactor, int companyId, int userId)
         {
             var p1 = new OracleParameter("in_companyid", companyId);
@@ -2816,6 +2845,7 @@ namespace EM.Entities.Repositories
         /// <param name="performanceFactor"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void ProcessPerformanceOptionBankingEvent(InterimPerformanceAward award, decimal? performanceFactor, int companyId,
             int userId)
         {
@@ -2849,6 +2879,7 @@ namespace EM.Entities.Repositories
         /// <param name="processAward"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private SavePerformanceEventsProcessingResult ProcessPerformanceNqVestingOption(
             ProcessInterimPerformanceAward processAward, int userId)
         {
@@ -2894,6 +2925,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void OverrideAccountingEffectiveDate(int overrideAcctEffectiveDateType, DateTime? overrideAccountingEffectiveDate, InterimPerformanceAward award, int userId, SavePerformanceEventsProcessingResult result)
         {
             var awardTrans = new AwardEnumTranslator();
@@ -2933,6 +2965,7 @@ namespace EM.Entities.Repositories
         /// <summary>
         /// Process Performance NQ Vesting Event
         /// </summary>
+        [Trace]
         private void ProcessPerformanceNqVestingEvent(InterimPerformanceAward award, int userId)
         {
             var p1 = new OracleParameter("ingrantid", award.Id);
@@ -2962,6 +2995,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private SavePerformanceEventsProcessingResult ProcessPerformanceDeferredReleaseOption(
             ProcessInterimPerformanceAward processAward, int companyId, int userId)
         {
@@ -2992,6 +3026,7 @@ namespace EM.Entities.Repositories
         /// <param name="award"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void ProcessPerformanceDeferredReleaseEvent(InterimPerformanceAward award, int companyId, int userId)
         {
             var p1 = new OracleParameter("in_companyid", companyId);
@@ -3020,6 +3055,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private SavePerformanceEventsProcessingResult ProcessPerformanceEventsOptions(ProcessInterimPerformanceAward processAward, PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType, decimal? performanceFactor, int companyId, int userId)
         {
             var result = new SavePerformanceEventsProcessingResult();
@@ -3109,6 +3145,7 @@ namespace EM.Entities.Repositories
         /// <param name="sharesAdjustment"></param>
         /// <param name="deusVested"></param>
         /// <param name="deusAdjustment"></param>
+        [Trace]
         private void ProcessPerformanceEvents(int companyId, int userId, int awardId, DateTime? vestDate, decimal? sharesVesting, decimal? performanceFactor, decimal? sharesAdjustment, decimal? deusVested, decimal? deusAdjustment)
         {
             var p1 = new OracleParameter("in_companyid", companyId);
@@ -3150,6 +3187,7 @@ namespace EM.Entities.Repositories
         /// <param name="lastModRoleId"></param>
         /// <param name="lastModCompanyFirmId"></param>
         /// <param name="lastModEmpSalesRepId"></param>
+        [Trace]
         private void ProcessPerformanceAndCreateRepurchaseForTaxes(int awardId, decimal? sharesForTaxes, DateTime? transactionDate, int userId, int? lastModRoleId, int? lastModCompanyFirmId, int? lastModEmpSalesRepId)
         {
             var p1 = new OracleParameter("inrsawardid", awardId);
@@ -3184,6 +3222,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="grantTypeCode"></param>
         /// <returns></returns>
+        [Trace]
         private decimal GetMarketPriceForPerformanceEventPreProcess(DateTime? asOfDate, int planId, string grantTypeCode)
         {
             var p1 = new OracleParameter("grantDate", asOfDate);
@@ -3216,6 +3255,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="grantTypeCode"></param>
         /// <returns></returns>
+        [Trace]
         private DateTime? GetMarketPriceDateForPerfEventPreProcess(DateTime? asOfDate, int planId, string grantTypeCode)
         {
             var p1 = new OracleParameter("grantDate", asOfDate);
@@ -3246,6 +3286,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="rsAwardId"></param>
         /// <returns></returns>
+        [Trace]
         private string VerifyAllBankingProcessed(int rsAwardId)
         {
             var p1 = new OracleParameter("rsAwardId", rsAwardId);
@@ -3271,6 +3312,7 @@ namespace EM.Entities.Repositories
         /// Get Piu Event Types
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetPiuEventTypes()
         {
             var data = Enum.GetValues(typeof(PiuEventType))
@@ -3285,6 +3327,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessPerformanceAwardOptions GetPiuAwardOptions(int companyId)
         {
             //get options for user accounts
@@ -3307,6 +3350,7 @@ namespace EM.Entities.Repositories
         /// <param name="page"></param>
         /// <param name="processEventsFilters"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessInterimAward GetPiuAwards(int companyId, int pageSize, int page,  ProcessEventsFilters processEventsFilters)
         {
             var awards = GetRestrictedAwards(companyId, pageSize, page, processEventsFilters, true);
@@ -3320,6 +3364,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="perfAwardFilters"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessInterimPerformanceAward GetPerformanceBasedPiuAwards(int companyId, int userId, ProcessPiuAwardFilters perfAwardFilters)
         {
             //TODO: Not complete. Just the piu banking will work
@@ -3335,6 +3380,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="processAward"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveAwardsProcessingResult ProcessPIUAwards(int companyId, int userId, ProcessInterimSelectedAward processAward)
         {
             processAward.EventsFilters.TaxEventTypeCode = "PIU";
@@ -3356,6 +3402,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
+        [Transaction]
         public ProcessInterimAward GetPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters)
         {
             var processAward = new ProcessInterimAward();
@@ -3379,6 +3426,7 @@ namespace EM.Entities.Repositories
         /// <param name="processEventsFilters"></param>
         /// <param name="filters"></param>
         /// <returns></returns>
+        [Transaction]
         public int CountAllPiuAwardsForRepurchase(int companyId, ProcessEventsFilters processEventsFilters, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -3515,6 +3563,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
+        [Trace]
         private List<InterimAward> QueryPiuAwardsForRepurchase(ProcessEventsFilters processEventsFilters, Expression<Func<EMS_RS_AWARD, bool>> predicate)
         {
             var awards = new List<InterimAward>();
@@ -3721,6 +3770,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        [Transaction]
         public ISaveResult ProcessPiuRepurchase(int companyId, int userId, ProcessInterimAward  processAward)
         {
             var result = new SaveResult();
@@ -3763,6 +3813,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="repurchaseEventId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeletePiuRepurchaseEvent(int repurchaseEventId)
         {
             var result = new SaveResult();
@@ -3790,6 +3841,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private string ParsePiuRepurchaseSortColumn(string sortCol)
         {
             if (sortCol == "name") return "Name";
@@ -3806,6 +3858,7 @@ namespace EM.Entities.Repositories
             return "Id";
         }
 
+        [Trace]
         private Expression<Func<EMS_RS_AWARD, bool>> BuildPiuRepurchasePredicate(Dictionary<string, List<string>> filters,
             int companyId)
         {

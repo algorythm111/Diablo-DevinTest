@@ -1,4 +1,5 @@
 ﻿using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -8,6 +9,7 @@ namespace EM.Utilities.Extensions
 
     public static class DataTableExtensions
     {
+        [Transaction]
         public static void SafeLoad(this DataTable dt, string sql, OracleConnection conn)
         {
             using (var cmd = new OracleCommand(sql, conn))
@@ -16,6 +18,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
+        [Transaction]
         public static void CmdSafeLoad(this DataTable dt, OracleCommand cmd)
         {
             using (var reader = cmd.ExecuteReader())

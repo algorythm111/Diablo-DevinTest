@@ -1,11 +1,11 @@
 ﻿using System;
 using System.Linq;
 using System.Collections.Generic;
-using System.Web;
 using System.Data;
 using EM.BusinessLogic.CapControls.ClientData;
 using System.Collections.ObjectModel;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Schedules
 {
@@ -129,10 +129,13 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			isPublic = true;
 		}
 
+		[Transaction]
 		public void Clear()
 		{
 			schedule.Clear();
 		}
+
+		[Transaction]
 		public void AddRow(short startMonth, short endMonth, decimal inputVar, short totalMonths, byte freqValue, string freqName, bool instantVest, bool onGoing, bool expires, bool asYears, DateTime? curStartDate, DateTime? curEndDate)
 		{
 			ScheduleDefinition row = new ScheduleDefinition();
@@ -185,6 +188,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			CalculateDays();
 			CalculateMonths();
 		}
+
+		[Transaction]
 		public void CalculateDays()
 		{
 			// The first record starts vesting on the start of the second day of the month
@@ -213,6 +218,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 				}
 			}
 		}
+
+		[Transaction]
 		public void CalculateMonths()
 		{
 			totalInputVar = 0;
@@ -255,6 +262,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 				schedule[i].Cumulative = totalInputVar;
 			}
 		}
+
+		[Transaction]
 		public void CalculateVesting(DateTime issueDate, decimal units, bool trueUp)
 		{
 			DateTime dtCurDate;
@@ -306,6 +315,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			}
 		}
 
+		[Trace]
 		private Dictionary<string, object> GetSaveParameters(int curClientID, int curSecuritySeriesID, bool isOverrideCreate, bool isSaveAsNew, int capTableVersionId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -336,6 +346,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			return paramList;
 		}
 
+		[Transaction]
 		public int Save(int curClientID, int curSecuritySeriesID, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -367,6 +378,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			return scheduleID;
 		}
 
+		[Transaction]
 		public int SaveBulk(int curClientID, int curSecuritySeriesID, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges)
 		{
 			int prevScheduleID = scheduleID;
@@ -391,6 +403,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			return scheduleID;
 		}
 
+		[Transaction]
 		public void Load(int curClientID, int capTableVersionId, AllClientData clientData = null)
 		{
 
@@ -420,7 +433,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 				isAssignedGrants = dataDetail.IsAssignedGrants;
 			}
 
-			clientData.ScheduleDefinitionData.Where(d => d.ScheduleID == scheduleID).OrderBy(d => d.Ordinal).ToList()
+			clientData.v_cc_ScheduleDefinitionData.Where(d => d.ScheduleID == scheduleID).OrderBy(d => d.Ordinal).ToList()
 				.ForEach(defItem =>
 				{
 					ScheduleDefinition sd = new ScheduleDefinition();
@@ -442,6 +455,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 					schedule.Add(sd);
 				});
 		}
+		
+		[Transaction]
 		public void Delete(int curClientID, int curSecuritySeriesID, int? curIssueID, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -459,6 +474,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 		}
 		// Used by the Covertible Debt Schedule Grid to determine
 		// if the custom schedule is Term (Months) based or Date based
+		[Transaction]
 		public bool IsDateBased()
 		{
 			bool isDateBased = false;

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.DataHandler.Serializer;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="ticket"></param>
         /// <returns></returns>
+        [Transaction]
         public static byte[] SerializeTicket(AuthenticationTicket ticket)
         {
             var serializer = new TicketSerializer();
@@ -25,6 +27,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="serializedTicket"></param>
         /// <returns></returns>
+        [Transaction]
         public static AuthenticationTicket DeserializeTicket(byte[] serializedTicket)
         {
             var serializer = new TicketSerializer();

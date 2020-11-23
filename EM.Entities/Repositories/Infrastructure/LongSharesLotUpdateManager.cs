@@ -3,9 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using Hangfire;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Infrastructure
 {
@@ -18,6 +16,7 @@ namespace EM.Entities.Repositories.Infrastructure
             CompanyLots = new Dictionary<decimal, List<decimal>>();
         }
 
+        [Transaction]
         public void Add(decimal companyId, decimal lotId)
         {
             if (companyId <= 0)
@@ -44,6 +43,7 @@ namespace EM.Entities.Repositories.Infrastructure
             }
         }
 
+        [Transaction]
         public void EnqueueUpdates()
         {
             foreach (var keyValue in CompanyLots)

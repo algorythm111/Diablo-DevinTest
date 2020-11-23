@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Companies;
 using EM.DTO.Companies;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
@@ -14,6 +10,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ParticipantPortalSettingsDTO, ParticipantPortalSettings>();

@@ -1,5 +1,6 @@
 ﻿using EM.UI.MVC;
 using Microsoft.Owin;
+using NewRelic.Api.Agent;
 using Owin;
 using Serilog;
 
@@ -14,6 +15,7 @@ namespace EM.UI.MVC
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
+        [Transaction]
         public void Configuration(IAppBuilder app)
         {
             _logger.Information("MVC OWIN is starting");

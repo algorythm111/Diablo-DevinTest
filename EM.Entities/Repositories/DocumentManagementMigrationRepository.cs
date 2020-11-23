@@ -589,6 +589,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private IEnumerable<DOCUMENT_PACKAGE> ProcessAsDistributionWithPublicFlag(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             yield return new DocumentPackageDistribution()

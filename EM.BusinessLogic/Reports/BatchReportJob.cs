@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Workflow.Enums;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -19,6 +20,7 @@ namespace EM.BusinessLogic.Reports
         public string ServiceName { get; set; }
         public string MachineName { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

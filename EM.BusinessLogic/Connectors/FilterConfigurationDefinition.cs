@@ -1,13 +1,11 @@
-﻿using System;
-using EM.BusinessLogic.Connectors.Validation;
+﻿using EM.BusinessLogic.Connectors.Validation;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
-using Newtonsoft.Json.Linq;
 using System.Collections.Generic;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Connectors
 {
@@ -48,6 +46,8 @@ namespace EM.BusinessLogic.Connectors
         public FilterConfigurationDefinition DefaultFilter { get; set; }
         [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
         public FilterConfigurationDefinition DefaultConfiguration { get; set; }
+
+        [Transaction]
         public ISaveResult Save(int companyId, int userId, ConnectorCompanyProfile connector, IConnectorRepository repo, FilterConfigurationDefinition filterConfigurations)
         {
             var validationResult = Validate();
@@ -58,6 +58,8 @@ namespace EM.BusinessLogic.Connectors
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validationResult);
         }
+
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new FilterConfigurationValidator();

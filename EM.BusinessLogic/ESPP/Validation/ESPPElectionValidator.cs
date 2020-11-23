@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -34,18 +31,25 @@ namespace EM.BusinessLogic.ESPP.Validation
         }
 
 
+        [Trace]
         private bool IsNotOverSingleContributionLimit(int offeringPeriodId, decimal electionAmount, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsNotOverSingleContributionLimit(offeringPeriodId,  electionAmount);
         }
+
+        [Trace]
         private bool IsValidElectionDate(int offeringPeriodId, int? enrollmentPeriodId, DateTime electionDate, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsValidElectionDate(offeringPeriodId, enrollmentPeriodId, electionDate);
         }
+
+        [Trace]
         private bool IsElectiongreaterthanOPorPlanSetting(decimal? Election, ElectionContributionMethod electiontype, int? enrollmentPeriodId, IESPPValidationRepository validationRepo)
         {
             return validationRepo.IsElectiongreaterthanOPorPlanSetting(Election, electiontype, enrollmentPeriodId);
         }
+
+        [Trace]
         private bool IsPurchaseonLastDateOfOP(int offeringPeriodId, DateTime electionDate, IESPPValidationRepository validationRepository)
         {
             return validationRepository.IsPurchaseonLastDateOfOP(offeringPeriodId,  electionDate);

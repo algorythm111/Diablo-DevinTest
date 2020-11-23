@@ -4,11 +4,13 @@ using System.Globalization;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.xiGlobalHistoricalV3;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Xignite : IXignite
     {
+        [Transaction]
         public bool IsTickerSymbolValid(string xigniteUsername, string xignitePassword, string tickerSymbol, string exchangeId, ref string tickerName, ref string marketName)
         {
             var globalHistoricalV3 = new XigniteGlobalHistorical
@@ -43,6 +45,7 @@ namespace EM.BusinessLogic.DomainServices
             return false;
         }
 
+        [Transaction]
         public bool IsISINValid(string xigniteUsername, string xignitePassword, string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
             var globalHistoricalV3 = new XigniteGlobalHistorical
@@ -68,7 +71,8 @@ namespace EM.BusinessLogic.DomainServices
             }
             return false;
         }
-        
+
+        [Transaction]
         public bool IsTickerISINComboValid(string xigniteUsername, string xignitePassword, string tickerSymbol, string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
             var globalHistoricalV3 = new XigniteGlobalHistorical
@@ -98,6 +102,7 @@ namespace EM.BusinessLogic.DomainServices
             return false;
         }
 
+        [Transaction]
         public string Combine(string tickerSymbol, string exchangeId)
         {
             string symbol = tickerSymbol;
@@ -108,6 +113,7 @@ namespace EM.BusinessLogic.DomainServices
             return symbol.ToUpper();
         }
 
+        [Transaction]
         public GlobalHistoricalQuotes GetPricesForTickerUsingV3(string xigniteUsername,
             string xignitePassword, string tickerSymbol, DateTime beginDate, DateTime endDate)
         {
@@ -124,6 +130,7 @@ namespace EM.BusinessLogic.DomainServices
 
         }
 
+        [Transaction]
         public xiBATSRealTime.RealQuote GetRealQuote(string xigniteUsername, string xignitePassword, string tickerSymbol)
         {
             var header = new xiBATSRealTime.Header
@@ -136,6 +143,7 @@ namespace EM.BusinessLogic.DomainServices
             return rtQuote.GetRealQuote(tickerSymbol);
         }
 
+        [Transaction]
         public bool ValidateTickerSymbols(string xigniteUsername, string xignitePassword, ref List<StockExchange.TickerExchange> tickerSymbols)
         {
             var globalHistoricalV3 = new XigniteGlobalHistorical

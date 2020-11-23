@@ -5,7 +5,7 @@ using Newtonsoft.Json;
 namespace EM.DTO.CapControls
 {
 
-	public class OutcomeScenarioDTO
+	public class OutcomeScenarioForReportsDTO
 	{
 		public int? ScenarioID { get; set; }
 		[JsonIgnore]

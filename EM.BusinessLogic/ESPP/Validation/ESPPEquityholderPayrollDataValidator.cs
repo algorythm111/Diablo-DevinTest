@@ -1,12 +1,8 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -20,6 +16,9 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.AnnualSalary != null);
             RuleFor(x => x.AsOfDate != null);
         }
+
+
+        [Transaction]
         public bool IsPayrollDataUnique(int equityholderId, DateTime asOfDate, IESPPValidationRepository repo)
         {
             return repo.IsPayrollDataUnique(equityholderId, asOfDate);

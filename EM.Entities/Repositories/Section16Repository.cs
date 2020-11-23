@@ -9,6 +9,7 @@ using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -23,6 +24,7 @@ namespace EM.Entities.Repositories
         }
 
 
+        [Transaction]
         public List<Section16Event> GetSection16Events(int companyId, int pageSize, int pageNum)
         {
             var entities = context.EMS_SECTION16_EVENT_LOG.Where(x => x.COMPANYID == companyId && x.TRANSACTIONTYPECODE == "o").Select(x => new
@@ -121,6 +123,7 @@ namespace EM.Entities.Repositories
             return events;
         }
 
+        [Transaction]
         public ISaveResult UpdateFilingDate(int companyId, int section16EventId, DateTime filingDate)
         {
             var ev = context.EMS_SECTION16_EVENT_LOG.FirstOrDefault(x=>x.COMPANYID == companyId && x.SECTION16EVENTLOGID == section16EventId);
@@ -145,6 +148,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteSection16Event(int companyId, int section16EventId)
         {
             var ev = context.EMS_SECTION16_EVENT_LOG.FirstOrDefault(x => x.COMPANYID == companyId && x.SECTION16EVENTLOGID == section16EventId);

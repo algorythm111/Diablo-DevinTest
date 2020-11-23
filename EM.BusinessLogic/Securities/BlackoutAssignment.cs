@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -13,6 +14,7 @@ namespace EM.BusinessLogic.Securities
         public bool Directors { get; set; }
         public bool TenPercentShareholders { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new BlackoutAssignmentValidator();

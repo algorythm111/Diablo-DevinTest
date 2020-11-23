@@ -1,10 +1,10 @@
-﻿using System;
-using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -16,6 +16,7 @@ namespace EM.BusinessLogic.Users
         public string OfficePhone { get; set; }
         public string LoginId { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IUserManagementRepository userManagementRepository, int userId)
         {
             if (IsValid)
@@ -41,12 +42,14 @@ namespace EM.BusinessLogic.Users
 
         }
 
+        [Transaction]
         public ISaveResult Delete(IUserManagementRepository userManagementRepository, int userId)
         {
             var result = userManagementRepository.DeleteUser(userId);
             return result;
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new UserValidator();
@@ -57,6 +60,7 @@ namespace EM.BusinessLogic.Users
 
         #region overrides
 
+        [Transaction]
         public override string ToString()
         {
             #if DEBUG
@@ -66,11 +70,13 @@ namespace EM.BusinessLogic.Users
             #endif
         }
 
+        [Trace]
         protected bool Equals(User other)
         {
             return Id == other.Id && FirstName == other.FirstName && LastName == other.LastName;
         }
 
+        [Transaction]
         public override bool Equals(object obj)
         {
             if (ReferenceEquals(null, obj)) return false;
@@ -79,6 +85,7 @@ namespace EM.BusinessLogic.Users
             return Equals((User) obj);
         }
 
+        [Transaction]
         public override int GetHashCode()
         {
             unchecked

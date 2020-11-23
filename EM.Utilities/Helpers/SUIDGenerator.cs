@@ -1,9 +1,11 @@
 ﻿using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Helpers
 {
     public static class SUIDGenerator
     {
+        [Transaction]
         public static string GenerateSuid()
         {
             byte[] b = null;

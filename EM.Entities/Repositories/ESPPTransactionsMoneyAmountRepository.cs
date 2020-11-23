@@ -9,12 +9,9 @@ using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
 using System.Linq.Expressions;
-using System.Text;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.Results;
-using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using EM.Entities.Functions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -26,6 +23,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public int CountTransactions(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var translator = new ESPPEnumTranslator();
@@ -60,6 +58,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<ESPPTransactionsMoneyAmount> GetTransactionsAmounts(int companyId, int pageSize, int page,
             Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = true)
         {
@@ -159,6 +158,7 @@ namespace EM.Entities.Repositories
             return events;
         }
 
+        [Trace]
         private String GetSortforEvents(String sortCol)
         {
             if (sortCol == "equityHolderName") return "LastName";
@@ -182,7 +182,7 @@ namespace EM.Entities.Repositories
             return "LastName";
         }
 
-
+        [Trace]
         private Expression<Func<ESPP_EMPLOYEE_TRANSACTION, bool>> BuildFilterPredicateForEvents(Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_TRANSACTION>();

@@ -2,8 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
-using System.Web;
-//using CapControls.Common.Security;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -55,6 +54,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			LoadClientSettings(capTableVersionId);
 		}
 
+		[Trace]
 		private void LoadClientSettings(int capTableVersionId)
 		{
 			DataAccess data = new DataAccess();

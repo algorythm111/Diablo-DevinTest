@@ -12,6 +12,7 @@ using EM.DTO;
 using EM.DTO.Taxes;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -46,6 +47,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<TaxItemDTO>>))]
         [Route("items")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxItems()
         {
             var items = _taxRepository.GetTaxItems(SessionVars.CompanyID);
@@ -64,6 +66,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<TaxItemDTO>>))]
         [Route("simpleitems")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSimpleTaxItems()
         {
             var items = _taxRepository.GetSimpleTaxItems(SessionVars.CompanyID);
@@ -83,6 +86,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("items/{id}/detail")]
         [ResponseType(typeof(TaxItemDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxItemDetail(int id)
         {
             var item = _taxRepository.GetTaxItem(SessionVars.CompanyID, id);
@@ -101,6 +105,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("items/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateTaxItem(TaxItemDTO taxItem)
         {
             TaxItem item;
@@ -136,6 +141,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("items/{id}/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveTaxItem(TaxItemDTO taxItem, int id)
         {
             TaxItem item;
@@ -167,6 +173,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("items/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxItem(int id)
         {
             var result = _taxRepository.DeleteTaxItem(id, SessionVars.CompanyID, SessionVars.UserID);
@@ -186,6 +193,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("items/transactions")]
         [ResponseType(typeof(MetaData<List<TaxItemTransactionsDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxItemTransactions()
         {
             var transactions = _taxRepository.GetTaxItemTransactions(SessionVars.CompanyID);
@@ -202,6 +210,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("items/transactions")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveTaxItemTransactions(List<TaxItemTransactionsDTO> transactions)
         {
             List<TaxItemTransaction> transactionsList;

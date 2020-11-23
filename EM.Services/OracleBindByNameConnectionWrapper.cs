@@ -1,6 +1,7 @@
 ﻿using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Data;
+using NewRelic.Api.Agent;
 
 namespace EM.Services
 {
@@ -47,6 +48,7 @@ namespace EM.Services
         /// Begin a transaction with the default isolation level
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public IDbTransaction BeginTransaction()
         {
             return _conn.Value.BeginTransaction();
@@ -57,6 +59,7 @@ namespace EM.Services
         /// </summary>
         /// <param name="il"></param>
         /// <returns></returns>
+        [Transaction]
         public IDbTransaction BeginTransaction(IsolationLevel il)
         {
             return _conn.Value.BeginTransaction(il);
@@ -66,6 +69,7 @@ namespace EM.Services
         /// Switch to a different database
         /// </summary>
         /// <param name="databaseName"></param>
+        [Transaction]
         public void ChangeDatabase(string databaseName)
         {
             _conn.Value.ChangeDatabase(databaseName);
@@ -74,6 +78,7 @@ namespace EM.Services
         /// <summary>
         /// Close the connection
         /// </summary>
+        [Transaction]
         public void Close()
         {
             _conn.Value.Close();
@@ -83,6 +88,7 @@ namespace EM.Services
         /// Create an OracleCommand with BindByName = true
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public IDbCommand CreateCommand()
         {
             OracleCommand cmd = _conn.Value.CreateCommand();
@@ -93,6 +99,7 @@ namespace EM.Services
         /// <summary>
         /// Dispose this connection
         /// </summary>
+        [Transaction]
         public void Dispose()
         {
             _conn.Value.Dispose();
@@ -101,6 +108,7 @@ namespace EM.Services
         /// <summary>
         /// Open this connection
         /// </summary>
+        [Transaction]
         public void Open()
         {
             _conn.Value.Open();

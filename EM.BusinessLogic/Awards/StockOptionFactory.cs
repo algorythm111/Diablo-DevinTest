@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Awards.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
     public class StockOptionFactory 
     {
+        [Transaction]
         public IStockOption ConstructOption(AwardType awardType)
         {
             if (awardType == AwardType.ISO) return new ISO();

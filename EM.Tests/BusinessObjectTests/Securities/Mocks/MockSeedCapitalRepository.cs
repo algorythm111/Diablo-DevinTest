@@ -303,6 +303,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             return Task.Run(() => GetSeedCapital(companyId), token);
         }
 
+        public Task<List<SeedCapital>> GetProposedSeedCapitalAsync(int companyId, CancellationToken token)
+        {
+            throw new NotImplementedException();
+        }
+
         public SeedCapital GetSeedCapital(int securityId, int companyId)
         {
             return _store.FirstOrDefault(d => d.Id == securityId && d.CompanyId == companyId);
@@ -541,6 +546,11 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         }
 
         public ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<SeedCapital> GetProposedSeedCapitalAsync(int securityId, int companyId, CancellationToken token)
         {
             throw new NotImplementedException();
         }

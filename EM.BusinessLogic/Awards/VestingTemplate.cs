@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -22,6 +23,7 @@ namespace EM.BusinessLogic.Awards
             VestingTemplateSegments = new List<VestingTemplateSegment>();
         }
 
+        [Transaction]
         public ISaveResult Save(IAwardRepository awardRepository, IAwardValidationRepository awardValidationRepository,
             int companyId, int userId, int roleId, int equityholderId, bool recalculate)
         {
@@ -35,6 +37,7 @@ namespace EM.BusinessLogic.Awards
             return errResult.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate(IAwardValidationRepository awardValidationRepository, int companyId)
         {
             var validator = new VestingTemplateValidator(awardValidationRepository, companyId);

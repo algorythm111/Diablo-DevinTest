@@ -1,6 +1,9 @@
 ﻿using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Analytics.Enums;
+using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Securities.Enums;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Xunit;
 
@@ -9,16 +12,29 @@ namespace EM.Tests.RepositoryTests
     [Trait("TestCategory", "IntegrationTest")]
     public class AnalyticsRepositoryTests : BaseTest, IDisposable
     {
-        private readonly int companyId = 111751; // AAA Demo Company
-        private readonly int userId = 5376304; // ENGR
-        private readonly string LoginId = "ENGR"; // 5376304
-        private readonly string carveOutName = Guid.NewGuid().ToString();
+        private static readonly string companyName = "AAA Demo Company"; // id: 111751, different per environment?
+        private static readonly string loginId = "ENGR"; // id: 5376304, but may be different per environment?
+
+        private readonly string uniqueEntityName = Guid.NewGuid().ToString();
+
+        private readonly int companyId;
+        private readonly int userId;
+
+        public AnalyticsRepositoryTests()
+        {
+            companyId = (int)Database.BS__EMS_COMPANIES.First(x => x.COMPANYNAME == companyName).COMPANYID;
+            userId = (int)Database.BS__EMS_USERS.First(x => x.LOGINID == loginId).USERID;
+        }
 
         public new void Dispose()
         {
             AnalyticsRepository.GetManagementCarveOutList(companyId)
-                .Where(x => x.CarveOutName == carveOutName).ToList()
+                .Where(x => x.CarveOutName == uniqueEntityName).ToList()
                 .ForEach(x => AnalyticsRepository.DeleteManagementCarveOut(x.Id, companyId));
+
+            AnalyticsRepository.GetOutcomeScenarioList(companyId)
+                .Where(x => x.Name == uniqueEntityName).ToList()
+                .ForEach(x => AnalyticsRepository.DeleteOutcomeScenarios(new[] { x.ScenarioId }, companyId, userId));
 
             base.Dispose();
         }
@@ -93,7 +109,93 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        public void CreatecarveOutWithDuplicateName()
+        public void CreateAndUpdateManagementCarveOutTest()
+        {
+            var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
+            model.CarveOutName = Guid.NewGuid().ToString();
+            var saveRes = model.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId);
+            var id = saveRes.CreatedIds.Single();
+
+            var carveOut = AnalyticsRepository.GetManagementCarveOut(id);
+            Assert.NotNull(carveOut);
+
+            var newCarveOutName = Guid.NewGuid().ToString();
+            var newRateOrAmount = 90;
+            carveOut.CarveOutName = newCarveOutName;
+            carveOut.CarveOutBasis = CarveOutBasis.FixedRate;
+            carveOut.RateOrAmount = newRateOrAmount;
+            carveOut.PayoutBasis = PayoutBasis.EnterpriseValue;
+
+            var result = carveOut.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId, id);
+
+            var updatedCarveOut = AnalyticsRepository.GetManagementCarveOut(id);
+
+            Assert.True(result.Successful);
+            Assert.Equal(1, result.RecordsChanged);
+            Assert.Equal(newCarveOutName, updatedCarveOut.CarveOutName);
+            Assert.Equal(newRateOrAmount, updatedCarveOut.RateOrAmount);
+            Assert.Equal(CarveOutBasis.FixedRate, updatedCarveOut.CarveOutBasis);
+            Assert.Equal(PayoutBasis.EnterpriseValue, updatedCarveOut.PayoutBasis);
+        }
+
+        [Fact]
+        public void CreateAndUpdateManagementCarveOutWithDetailsTest()
+        {
+            var model = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.VariableAmount);
+            model.CarveOutName = Guid.NewGuid().ToString();
+            model.Details.Clear();
+            model.Details.Add(new ManagementCarveOutDetail()
+            {
+                EndValue = 100,
+                StartValue = 0,
+                Range = 1
+            });
+            model.Details.Add(new ManagementCarveOutDetail()
+            {
+                EndValue = 200,
+                StartValue = 101,
+                Range = 2
+            });
+
+            var saveRes = model.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId);
+            var id = saveRes.CreatedIds.Single();
+
+            var carveOut = AnalyticsRepository.GetManagementCarveOut(id);
+            Assert.NotNull(carveOut);
+            Assert.Equal(2, carveOut.Details.Count);
+
+            carveOut.Details.First().StartValue = 1000;
+            carveOut.Details.First().EndValue = 2000;
+            carveOut.Details.First().Range = 15;
+
+            carveOut.Details.RemoveAt(1);
+
+            carveOut.Details.Add(new ManagementCarveOutDetail()
+             {
+                 EndValue = 3000,
+                 StartValue = 2001,
+                 Range = 5
+             });
+
+            var result = carveOut.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId, id);
+
+            var updatedCarveOut = AnalyticsRepository.GetManagementCarveOut(id);
+
+            Assert.True(result.Successful);
+            Assert.Equal(4, result.RecordsChanged);
+            Assert.Equal(2, updatedCarveOut.Details.Count);
+            Assert.Equal(1000, updatedCarveOut.Details.ElementAt(0).StartValue);
+            Assert.Equal(2000, updatedCarveOut.Details.ElementAt(0).EndValue);
+            Assert.Equal(15, updatedCarveOut.Details.ElementAt(0).Range);
+
+            Assert.Equal(2001, updatedCarveOut.Details.ElementAt(1).StartValue);
+            Assert.Equal(3000, updatedCarveOut.Details.ElementAt(1).EndValue);
+            Assert.Equal(5, updatedCarveOut.Details.ElementAt(1).Range);
+        }
+
+
+        [Fact]
+        public void CreateCarveOutWithDuplicateName()
         {
             var model1 = CreateCarveOut(PayoutBasis.DistributableEquity, CarveOutBasis.FixedAmount);
             var model2 = CreateCarveOut(PayoutBasis.EnterpriseValue, CarveOutBasis.VariableAmount);
@@ -107,13 +209,147 @@ namespace EM.Tests.RepositoryTests
             Assert.Contains("already exists", result2.Errors.Single());
         }
 
+        [Fact]
+        public void CreateAndGetOutcomeScenarioTest()
+        {
+            var outcomeScenario = CreateOutcomeScenario();
+            var result = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
+            Assert.True(result.Successful);
+            var id = result.CreatedIds.Single();
+
+            var createdOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+            Assert.Equal(outcomeScenario.Name, createdOutcomeScenario.Name);
+            Assert.Equal(outcomeScenario.CompanyId, createdOutcomeScenario.CompanyId);
+            Assert.Equal(outcomeScenario.ExitDate, createdOutcomeScenario.ExitDate);
+            Assert.Equal(outcomeScenario.EnterpriseValue, createdOutcomeScenario.EnterpriseValue);
+            Assert.Empty(outcomeScenario.Links);
+            Assert.NotEmpty(outcomeScenario.ScenarioAdjustmentList);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void CreateOutcomeScenarioWithSecurityLinkTest(int numberOfSecurityLinks)
+        {
+            var securities = SecuritiesRepository.GetSecurityList(companyId);
+            var links = securities.Select(x => new ProposedSeries()
+            {
+                Id = x.Id,
+                Name = x.SecurityName,
+                ProposedSeriesType = ProposedSeriesType.Security
+            }).Take(numberOfSecurityLinks);
+
+            var outcomeScenario = CreateOutcomeScenario();
+            outcomeScenario.Links.AddRange(links);
+            var result = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
+            Assert.True(result.Successful);
+            var id = result.CreatedIds.Single();
+
+            var createdOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+
+            Assert.Equal(outcomeScenario.Name, createdOutcomeScenario.Name);
+            Assert.Equal(outcomeScenario.CompanyId, createdOutcomeScenario.CompanyId);
+            Assert.Equal(outcomeScenario.ExitDate, createdOutcomeScenario.ExitDate);
+            Assert.Equal(outcomeScenario.EnterpriseValue, createdOutcomeScenario.EnterpriseValue);
+            Assert.Equal(outcomeScenario.Links.Count, createdOutcomeScenario.Links.Count);
+
+            outcomeScenario.Links.OrderBy(x => x.Id)
+                .Zip(createdOutcomeScenario.Links.OrderBy(x => x.Id), (expected, actual) => new { expected, actual })
+                .ToList().ForEach(x =>
+                {
+                    Assert.Equal(x.expected.Id, x.actual.Id);
+                    Assert.Equal(x.expected.Name, x.actual.Name);
+                });
+        }
+
+        [Fact]
+        public void UpdateOutcomeScenarioWithSecurityLinkTest()
+        {
+            // Get options
+            var options = AnalyticsRepository.GetOutcomeScenarioOptions(companyId);
+            var series = options.ProposedSeries.Take(1);
+
+            // Create
+            var outcomeScenario = CreateOutcomeScenario();
+            outcomeScenario.Links.AddRange(series);
+            var createResult = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
+            Assert.True(createResult.Successful);
+            var id = createResult.CreatedIds.Single();
+
+            // Update
+            outcomeScenario.Links.Clear();
+            var updateResult = AnalyticsRepository.UpdateOutcomeScenario(id, outcomeScenario, companyId, userId);
+            Assert.True(updateResult.Successful);
+
+            // Get and verify
+            var createdOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+            Assert.Equal(outcomeScenario.Name, createdOutcomeScenario.Name);
+            Assert.Equal(outcomeScenario.CompanyId, createdOutcomeScenario.CompanyId);
+            Assert.Equal(outcomeScenario.ExitDate, createdOutcomeScenario.ExitDate);
+            Assert.Equal(outcomeScenario.EnterpriseValue, createdOutcomeScenario.EnterpriseValue);
+            Assert.Equal(outcomeScenario.Links.Count, createdOutcomeScenario.Links.Count);
+        }
+
+        [Fact]
+        public void DeleteLinkedSecurity()
+        {
+            // Create Security
+            var security = CreateSecurity(companyId);
+            var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
+            security.Id = securityResult.CreatedIds.Single();
+
+            // Create proposed series
+            var series = new ProposedSeries()
+            {
+                Id = security.Id,
+                Name = security.SecurityName,
+                ProposedSeriesType = ProposedSeriesType.Security,
+            };
+
+            // Create outcome scenario
+            var outcomeScenario = CreateOutcomeScenario();
+            outcomeScenario.Links.Add(series);
+            var createResult = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
+            Assert.True(createResult.Successful);
+            var id = createResult.CreatedIds.Single();
+
+            // Delete security
+            SecuritiesRepository.DeleteSecurity(series.Id, companyId);
+
+            // See what happens
+            var updatedOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+            Assert.Empty(updatedOutcomeScenario.Links);
+        }
+
+        private OutcomeScenario CreateOutcomeScenario()
+        {
+            var outcomeScenario = new OutcomeScenario()
+            {
+                CompanyId = companyId,
+                Name = uniqueEntityName,
+                ExitDate = DateTime.Today.AddYears(1),
+                EnterpriseValue = 0m,
+                ScenarioAdjustmentList = new List<ScenarioAdjustment>()
+                {
+                    new ScenarioAdjustment()
+                    {
+                        AdjustmentAmount = 0,
+                        AdjustmentName = "AdjustmentName",
+                    }
+                }
+            };
+
+            return outcomeScenario;
+        }
+
         private ManagementCarveOut CreateCarveOut(PayoutBasis payoutBasis, CarveOutBasis carveOutBasis)
         {
             var carveOut = new ManagementCarveOut()
             {
                 CarveOutBasis = carveOutBasis,
-                CarveOutName = carveOutName,
-                CreatedBy = LoginId,
+                CarveOutName = uniqueEntityName,
+                CreatedBy = loginId,
                 IssueDate = DateTime.Today,
                 PayoutBasis = payoutBasis,
             };
@@ -133,6 +369,26 @@ namespace EM.Tests.RepositoryTests
             }
 
             return carveOut;
+        }
+
+        public static Security CreateSecurity(int companyId)
+        {
+            var security = new Security
+            {
+                CompanyId = companyId,
+                SecurityType = SecurityType.CommonStock,
+                SecurityName = Guid.NewGuid().ToString(),
+                OriginalPrice = 100,
+                GeneralBasis = GeneralBasis.Average,
+                PrinicipalSum = 10m,
+                InterestRate = 2.2m,
+                TermMonths = 3,
+                IncludeInBrokerInterface = false,
+                DateCreated = DateTime.Now.AddYears(-3),
+                ParticipationCapMultiple = 1,
+            };
+
+            return security;
         }
     }
 }

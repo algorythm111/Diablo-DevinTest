@@ -3,8 +3,8 @@ using EM.BusinessLogic.CapControls.ClientData;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -12,14 +12,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		public ScheduleProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public ScheduleProcData(int clientId, AllClientData clientData, int capTableVersionId) : base(clientId, clientData, capTableVersionId) { }
+
+		[Transaction]
 		public List<ScheduleInfo> spGetSchedule(int? securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSchedule);
 
-			var data = ClientData.ScheduleData
+			var data = ClientData.v_cc_ScheduleData
 				.Where(s => s.IsPublic)
 				.Join(
-					ClientData.vSecuritySeriesScheduleWithProposedData
+					ClientData.v_cc_SecuritySeriesScheduleWithProposedData
 						.Where(sss => securitySeriesId == null || sss.SecuritySeriesID == securitySeriesId),
 					s => s.ScheduleID,
 					sss => sss.ScheduleID,
@@ -31,9 +33,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						IsPublic = s.IsPublic,
 						UsedScheduleWizard = s.UsedScheduleWizard,
 						IsAssigned =
-							ClientData.SeriesIssueScheduleData
+							ClientData.v_cc_SeriesIssueScheduleData
 								.Join(
-									ClientData.SeriesIssueData,
+									ClientData.v_cc_series_issueData,
 									sis => sis.IssueID,
 									ss => ss.IssueID,
 									(sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
@@ -44,14 +46,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<ScheduleDetail> spGetScheduleDetail(int? scheduleId = null, Guid? scheduleGuid = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetScheduleDetail);
 
-			var data = ClientData.ScheduleData
+			var data = ClientData.v_cc_ScheduleData
 				.Where(s => (scheduleId == null || s.ScheduleID == scheduleId) && (scheduleGuid == null || s.ScheduleGUID == scheduleGuid))
 				.Join(
-					ClientData.SecuritySeriesScheduleData,
+					ClientData.v_cc_securitySeriesScheduleData,
 					s => s.ScheduleID,
 					sss => sss.ScheduleID,
 					(s, sss) => new ScheduleDetail()
@@ -62,8 +66,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ScheduleDesc = s.ScheduleDesc,
 						IsPublic = s.IsPublic,
 						UsedScheduleWizard = s.UsedScheduleWizard,
-						IsAssigned = ClientData.SeriesIssueScheduleData
-							.Join(ClientData.SeriesIssueData,
+						IsAssigned = ClientData.v_cc_SeriesIssueScheduleData
+							.Join(ClientData.v_cc_series_issueData,
 								sis => sis.IssueID, ss => ss.IssueID, (sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
 							.Any(sq => sq.SecuritySeriesID == sss.SecuritySeriesID && sq.ScheduleID == sss.ScheduleID),
 						IsAssignedGrants = ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
@@ -84,6 +88,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool UsedScheduleWizard { get; set; }    // 5
 		public bool IsAssigned { get; set; }    // 6
 		public bool IsAssignedGrants { get; set; }  // 7
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Build format string
@@ -102,6 +108,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool UsedScheduleWizard { get; set; }    // 4
 		public bool IsAssigned { get; set; }    // 5
 		public bool IsAssignedGrants { get; set; }  // 6
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Build format string

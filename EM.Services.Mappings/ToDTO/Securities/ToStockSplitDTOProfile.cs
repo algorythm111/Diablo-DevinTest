@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Securities
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.ToDTO.Securities
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<StockSplit, StockSplitDTO>().IgnoreAllNonExisting();

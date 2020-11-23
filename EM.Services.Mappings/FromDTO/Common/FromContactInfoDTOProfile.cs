@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Common;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Common
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Common
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ContactInfoDTO, ContactInfo>().IgnoreAllNonExisting();

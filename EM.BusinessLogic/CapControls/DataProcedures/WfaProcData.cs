@@ -61,11 +61,11 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				//	Delete overriden carve-outs that aren't assigned to this scenario
 				carveOut.RemoveAll(co =>
 					co.IsOverride &&
-					!ClientData.ClientOutcomeScenarioOverrideData.Any(coso =>
+					!ClientData.v_cc_ClientOutcomeScenarioOverrideData.Any(coso =>
 						coso.ScenarioID == scenarioId &&
 						coso.OvrSecuritySeriesID == co.SecuritySeriesID));
 
-				//Ramya - Commented the below 2 sections since ClientOutcomeScenarioOverrideData and ClientOutcomeScenarioCarveOutData not in EM
+				//TODO: Ramya - Commented the below 2 sections since ClientOutcomeScenarioOverrideData and ClientOutcomeScenarioCarveOutData not in EM
 				//	Set the user-inputted carve-out amount
 				//carveOut
 				//	.Join(
@@ -102,7 +102,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			ClientData.PullData(ProcedureNames.spGetOutcomeScenarioOverrides);
 
 			var cosoDict = (scenarioId.HasValue
-				? ClientData.ClientOutcomeScenarioOverrideData.Where(coso => coso.ScenarioID == scenarioId.Value).Select(coso => coso.OrgSecuritySeriesID)
+				? ClientData.v_cc_ClientOutcomeScenarioOverrideData.Where(coso => coso.ScenarioID == scenarioId.Value).Select(coso => coso.OrgSecuritySeriesID)
 				: new int[0]).Distinct().ToDictionary(k => k);
 
 			var data = ClientData.v_cc_securityseriesData.Where(ss =>
@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (scenarioId.HasValue)
 			{
-				var union = ClientData.ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId.Value)
+				var union = ClientData.v_cc_ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId.Value)
 					.Join(
 						ClientData.v_cc_security_series_with_proposedData,
 						cso => cso.OrgSecuritySeriesID,
@@ -189,8 +189,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			ClientData.PullData(ProcedureNames.spGetClientOutcomeScenario);
 
 			//	Get the scenario record
-			ClientOutcomeScenarioTable cosRecord = ClientData.v_cc_outcome_scenarioData.FirstOrDefault(cos =>
-				cos.ScenarioID == scenarioId /*|| cos.ScenarioGUID == scenarioGuid*/);
+			ClientOutcomeScenarioTable cosRecord = ClientData.v_cc_outcome_scenarioData.Where(x => x.ScenarioID == scenarioId).FirstOrDefault();			
 
 			//	If no record, return empty result
 			if (cosRecord == null)
@@ -257,7 +256,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			var c = ClientData.v_cc_clientData.First();
 
-			var data = ClientData.vOptionPlanWithProposedData
+			var data = ClientData.v_cc_OptionPlanWithProposedData
 				.Where(op => op.SecuritySeriesID == securitySeriesId)
 				.Join(
 					ClientData.v_cc_security_series_with_proposedData,
@@ -327,7 +326,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			var data = ClientData.ClientAffiliateControllingPartyData
 				.Join(
-					ClientData.ClientAffiliateData,
+					ClientData.v_cc_client_affiliateData,
 					cp => cp.ControlledPartyAffiliateID,
 					ca => ca.AffiliateID,
 					(cp, ca) => new ControlledParty()

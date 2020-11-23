@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.ESPP.Validation;
 using EM.BusinessLogic.Interfaces;
@@ -9,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -40,6 +40,9 @@ namespace EM.BusinessLogic.ESPP
         public string historyDeleted { get; set; }
         public bool canDelete { get; set; }
         public ElectionContributionMethod RolloverContributionMethod { get; set; }
+
+
+        [Transaction]
         public ISaveResult AddMidCycleElection(int companyId, int offeringPeriodId, int enrollmentId, int userId, int sessionId,
             IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepo, bool isDateChanged, string type)
         {
@@ -52,6 +55,7 @@ namespace EM.BusinessLogic.ESPP
             return errFactor.GetErrorResult(validationResult);
         }
 
+        [Trace]
         private ValidationResult Validate(IESPPValidationRepository validationRepository)
         {
             var validator = new ESPPElectionValidator(validationRepository);

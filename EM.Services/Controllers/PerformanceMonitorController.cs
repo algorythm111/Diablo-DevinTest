@@ -2,14 +2,13 @@
 using EM.DTO;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.PerformanceMonitor;
 using System.Net.Http;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -35,6 +34,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("cacheloads")]
         [ResponseType(typeof(MetaData<List<BdbiCacheLoads>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getCacheLoads(int pageNum, DateTime? start, DateTime? end)
         {
             var cacheloads = _metricsRepository.getCacheLoads(pageNum, start, end);
@@ -48,6 +48,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dailydetail")]
         [ResponseType(typeof(MetaData<List<BdbiDailyDetail>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getDailyDetail(int pageNum, DateTime? start, DateTime? end)
         {
             var dailydetail = _metricsRepository.getDailyDetail(pageNum, start, end);
@@ -62,6 +63,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("brokernames")]
         [ResponseType(typeof(MetaData<List<String>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getBrokerNames()
         {
             var brokerNames = _metricsRepository.getBrokerNames();
@@ -76,6 +78,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("companynames")]
         [ResponseType(typeof(MetaData<List<String>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getCompanyNames(int connectorTypeId)
         {
             var companyNames = _metricsRepository.getCompanyNames(connectorTypeId);
@@ -90,6 +93,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("brokeractivitydailydetail")]
         [ResponseType(typeof(MetaData<List<BdbiBrokerActivityDailyDetail>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getBrokerActivityDailyDetail(int pageNum, [FromUri] string selectedBrokerNames, [FromUri] string selectedDays = "")
         {
             var deserializedBrokerNames = JsonConvert.DeserializeObject<Dictionary<string, List<String>>>(selectedBrokerNames) ??
@@ -110,6 +114,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("hrpcactivity")]
         [ResponseType(typeof(MetaData<List<BdbiHrpcActivity>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getHrpcActivity(int pageNum, DateTime? start, DateTime? end)
         {
             var hrpcActivity = _metricsRepository.getHrpcActivity(pageNum, start, end);
@@ -124,6 +129,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dailydetailforcompaniesonselecteddays")]
         [ResponseType(typeof(MetaData<List<BdbiDailyDetail>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getDailyDetailForCompaniesOnSelectedDays(int pageNum, int timeFrom, int timeTo, [FromUri] string selectedCompanyNames, [FromUri] string selectedDays = "", DateTime? endDay = null )
         {
             var deserializedComapaniesNames = JsonConvert.DeserializeObject<Dictionary<string, List<String>>>(selectedCompanyNames) ??
@@ -144,6 +150,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dailysummary")]
         [ResponseType(typeof(MetaData<List<BdbiDailySummary>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getDailySummary(int pageNum)
         {
             var dailysummary = _metricsRepository.getDailySummary(pageNum);
@@ -158,6 +165,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("filetransfers")]
         [ResponseType(typeof(MetaData<List<BdbiFileTransfers>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage getFileTransfers(int pageNum)
         {
             var filetransfers = _metricsRepository.getFileTransfers(pageNum);
@@ -173,6 +181,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("tfstoken")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTfsToken()
         {
             return Request.CreateResponseMessage(

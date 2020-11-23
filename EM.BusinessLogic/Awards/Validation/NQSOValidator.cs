@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -14,10 +15,10 @@ namespace EM.BusinessLogic.Awards.Validation
                 .WithMessage("Expiration date must be after the grant date.");
         }
 
+        [Trace]
         private bool ValidateNewOptionExpirationDate(IAwardValidationRepository repo, StockOption model)
         {
             return repo.ValidateNewOptionExpirationDate(model.OptionExpirationDate, model.GrantDate);
         }
-
     }
 }

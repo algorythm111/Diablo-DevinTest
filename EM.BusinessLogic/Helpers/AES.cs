@@ -2,18 +2,18 @@
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Helpers
 {
     public static class AES
     {
-
         public static string Decrypt(string InCipherText, string InKey, string InIV)
         {
             return Decrypt(InCipherText, InKey, InIV, PaddingMode.Zeros, CipherMode.CBC);
         }
 
-
+        [Transaction]
         public static string Decrypt(string InCipherText, string InKey, string InIV, PaddingMode PaddingMode, CipherMode CipherMode)
         {
             // Check arguments.
@@ -80,13 +80,13 @@ namespace EM.BusinessLogic.Helpers
 
         }
 
-
+        [Transaction]
         public static string Encrypt(string plainText, string InKey, string InIV)
         {
             return Encrypt(plainText, InKey, InIV, PaddingMode.Zeros, CipherMode.CBC);
         }
 
-
+        [Transaction]
         public static string Encrypt(string plainText, string InKey, string InIV, PaddingMode PaddingMode, CipherMode CipherMode)
         {
             // Check arguments.
@@ -138,8 +138,5 @@ namespace EM.BusinessLogic.Helpers
             // Return the encrypted bytes from the memory stream.
             return Convert.ToBase64String(encrypted);
         }
-
-
-
     }
 }

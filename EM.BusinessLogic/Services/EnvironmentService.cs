@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
 using System;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Services
 {
@@ -10,6 +11,8 @@ namespace EM.BusinessLogic.Services
         {
 
         }
+
+        [Transaction]
         public string GetEnvironmentUrl()
         {
             return HttpContext.Current.Request.Url.GetLeftPart(UriPartial.Authority);

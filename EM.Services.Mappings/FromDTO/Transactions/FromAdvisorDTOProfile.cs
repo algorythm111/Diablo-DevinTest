@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Brokers;
 using EM.DTO.Brokers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<AdvisorDTO, Advisor>();

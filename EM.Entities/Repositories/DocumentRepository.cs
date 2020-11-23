@@ -16,6 +16,7 @@ using EM.BusinessLogic.DomainServices;
 using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using EM.Entities.Documents;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -25,22 +26,26 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
         public DocumentRepository(IOracleContext databaseContext) : base (databaseContext) { }
-        
+
+        [Transaction]
         public List<Document> GetAllDocuments(int companyId, string type)
         {
             return QueryDocuments(companyId, type);
         }
 
+        [Transaction]
         public List<Document> GetDocumentList(int companyId, string type, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId = null)
         {
             return QueryDocuments(companyId, type, null, linkedTo, linkDescription, documentName, notDeleted, sourceId);
         }
 
+        [Transaction]
         public Document GetDocumentById(int companyId, int docId, string type, bool viewGrantPackage = false, int? grantId = null, bool? optionType = null)
         {
             return QueryDocuments(companyId, type, docId, viewGrantPackage:viewGrantPackage, grantId:grantId, optionType: optionType ).FirstOrDefault();
         }
 
+        [Trace]
         private List<Document> QueryDocuments(int companyId, string type = null, int? docId = null, string linkedTo = null, string linkDescription = null, string documentName = null, bool notDeleted = true, int? sourceId=null, bool viewGrantPackage=false, int? grantId = null, bool? optionType = null)
         {
             var docPredicate = PredicateBuilder.True<EMS_PARTICIPANT_DOCUMENT>()
@@ -177,7 +182,8 @@ namespace EM.Entities.Repositories
             }
             return documents;
         }
-       
+
+        [Transaction]
         public ISaveResult PersistDocument(int companyId, int userId, int docId, Document document, byte[] fileData = null)
         {
             ISaveResult result = new SaveResult();
@@ -265,6 +271,7 @@ namespace EM.Entities.Repositories
             return !addFileToBoxResult.Successful ? addFileToBoxResult : result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDocument(int companyId, int docId)
         {
             var result = new SaveResult();
@@ -285,6 +292,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult AddLink(int companyId, int docId, string linkType, int linkId, bool commitChanges = true)
         {
             var result = new SaveResult();
@@ -375,6 +383,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateLinks(int companyId, int docId, Document document, bool commitChanges = true)
         {
             ISaveResult result = new SaveResult();
@@ -396,21 +405,25 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult DeleteLink(int companyId, int docId, int typeId, int linkId)
         {
             return DeleteLinks(companyId, docId, linkId, typeId);
         }
 
+        [Transaction]
         public ISaveResult DeleteAllLinks(int companyId, int docId, bool commitChanges)
         {
             return DeleteLinks(companyId, docId, commitChanges: commitChanges);
         }
 
+        [Transaction]
         public ISaveResult DeleteLinkType(int companyId, int docId, int linkTypeId)
         {
             return DeleteLinks(companyId, docId, null, linkTypeId);
         }
 
+        [Trace]
         private ISaveResult DeleteLinks(int companyId, int docId, int? linkId = null, int? linkTypeId = null, bool commitChanges = false)
         {
             var result = new SaveResult();
@@ -487,6 +500,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private EMS_PARTICIPANT_DOCUMENT_CNTR GetDocumentCounter(int companyId, int docId)
         {
             var ctr = context.EMS_PARTICIPANT_DOCUMENT_CNTR.FirstOrDefault(x => x.COMPANYID == companyId);
@@ -501,6 +515,7 @@ namespace EM.Entities.Repositories
             return ctr;
         }
 
+        [Trace]
         private SaveResult AddFileToBoxAndUpdate(byte[] fileData, int companyId, int docId)
         {
             var result = new SaveResult();
@@ -532,6 +547,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private Vendor GetVendor(byte[] fileData, int companyId, string svcType)
         {
             var predicate = PredicateBuilder.True<EMS_VENDOR_SERVICE>()
@@ -561,6 +577,7 @@ namespace EM.Entities.Repositories
         }
 
         #region DOCUMENT OPTIONS
+        [Transaction]
         public Dictionary<int, string> GetDocumentParticipants(int companyId, int docId)
         {
             var entities = (from pd in context.EMS_PARTICIPANT_DOCUMENT_LINKS
@@ -584,16 +601,19 @@ namespace EM.Entities.Repositories
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Name, x => !string.IsNullOrEmpty(x.Name));
         }
 
+        [Transaction]
         public Dictionary<int, string> GetDocumentGrants(int companyId, int docId)
         {
             return GetAwardsOrGrants(companyId, docId, "o", "grant");
         }
 
+        [Transaction]
         public Dictionary<int, string> GetDocumentAwards(int companyId, int docId)
         {
             return GetAwardsOrGrants(companyId, docId, "r", "rsaward");
         }
 
+        [Trace]
         private Dictionary<int, string> GetAwardsOrGrants(int companyId, int docId, string awardType, string sourceType)
         {
             var entities = (from g in context.V_EMS_ALL_STATUS_AWARDS
@@ -621,6 +641,7 @@ namespace EM.Entities.Repositories
             return kvPair.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
+        [Transaction]
         public Dictionary<int, string> GetDocumentExercises(int companyId, int docId)
         {
             var entities = (from e in context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -646,6 +667,7 @@ namespace EM.Entities.Repositories
             return kvPair.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
+        [Transaction]
         public Dictionary<int, string> GetDocumentSecurityIssue(int companyId, int docId)
         {
             var entities = (from si in context.BS__EMS_SECURITY_ISSUES
@@ -674,6 +696,7 @@ namespace EM.Entities.Repositories
             return kvPairs.ToSafeDictionary(x => x.Id.ToInt(), x => x.Display, x => !string.IsNullOrEmpty(x.Display));
         }
 
+        [Transaction]
         public Dictionary<int, string> GetDocumentSecurity(int companyId, int docId)
         {
             var entities = context.BS__EMS_SECURITIES.Where(sec => sec.COMPANYID == companyId)
@@ -692,6 +715,7 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region SEARCH OPTIONS
+        [Transaction]
         public Dictionary<int, string> GetAvailableCategories()
         {
             var entities = context.EMS_PARTICIPANT_DOCUMENT_CAT.Select(x => new
@@ -701,7 +725,9 @@ namespace EM.Entities.Repositories
             }).ToList();
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Category, x => !string.IsNullOrEmpty(x.Category));
         }
+        
         //package codes
+        [Transaction]
         public Dictionary<int, string> GetAvailableGrantPackageCodes(int companyId, string type)
         {
             var entities = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 29)
@@ -714,7 +740,9 @@ namespace EM.Entities.Repositories
                                     }).OrderBy(lv => lv.Value).ToList();
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Value, x => !string.IsNullOrEmpty(x.Value));
         }
+        
         //exercise package codes
+        [Transaction]
         public Dictionary<int, string> GetAvailableExercisePackageCodes(int companyId)
         {
             var entities = context.BS__LOOKUP_VALUES
@@ -724,7 +752,9 @@ namespace EM.Entities.Repositories
 
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Value, x => !string.IsNullOrEmpty(x.Value));
         }
+        
         //plans
+        [Transaction]
         public Dictionary<int, string> GetAvailablePlans(int companyId)
         {
             var entities = context.BS__EMS_SECURITIES.Where(sec => sec.COMPANYID == companyId)
@@ -740,6 +770,7 @@ namespace EM.Entities.Repositories
             return entities.ToSafeDictionary(x => x.Id.ToInt(), x => x.Name, x => !string.IsNullOrEmpty(x.Name));
         }
 
+        [Transaction]
         public Dictionary<string, Dictionary<int, string>> GetAvailableOptions(int companyId, string type = "LTIP")
         {
             var options = new Dictionary<string, Dictionary<int, string>>();
@@ -753,6 +784,7 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
+        [Transaction]
         public void TestPackageLink()
         {
             var a = context.DOCUMENT_PKG_RCPT_LINKS.OrderBy(x => x.DOCUMENTPKGRCPTLINKID).FirstOrDefault();

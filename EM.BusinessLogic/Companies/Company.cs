@@ -7,6 +7,7 @@ using EM.BusinessLogic.Companies.Validation;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Companies
 {
@@ -90,6 +91,7 @@ namespace EM.BusinessLogic.Companies
 
         #endregion
 
+        [Transaction]
         public ValidationResult Validate(ICompanyValidationRepository repo)
         {
             var validator = new CompanyValidator(repo);

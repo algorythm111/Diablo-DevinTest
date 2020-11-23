@@ -15,6 +15,7 @@ using LinqKit;
 using EM.Entities.Exercises;
 using EM.Entities.Views;
 using EM.Entities.Securities;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -28,6 +29,7 @@ namespace EM.Entities.Repositories
         }
 
 
+        [Transaction]
         public List<SearchResult> SearchRestrictedAwards(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -96,6 +98,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
+        [Transaction]
         public List<SearchResult> SearchOptions(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -149,6 +152,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
+        [Transaction]
         public List<SearchResult> SearchEquityholders(int companyId, string searchText, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
@@ -194,6 +198,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
+        [Transaction]
         public List<SearchResult> SearchReports(int companyId, string searchText, Dictionary<string, List<string>> filters, int roleId, int userId)
         {
             //update the object below when userid level control is implemented for ems_report_company
@@ -273,7 +278,7 @@ namespace EM.Entities.Repositories
                 }
             }
             return results;
-        }        
+        }
 
         /// <summary>
         /// 
@@ -281,6 +286,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
+        [Transaction]
         public List<SearchResult> SearchGrants(int companyID, string searchText)
         {
             return QueryAwardOrGrant(companyID, searchText, "o");
@@ -291,11 +297,13 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
+        [Transaction]
         public List<SearchResult> SearchAwards(int companyID, string searchText)
         {
             return QueryAwardOrGrant(companyID, searchText, "r");
         }
 
+        [Trace]
         private List<SearchResult> QueryAwardOrGrant(int companyID, string searchText, string awardType)
         {
             
@@ -349,6 +357,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
+        [Transaction]
         public List<SearchResult> SearchExercises(int companyID, string searchText)
         {
             var searchItems = searchText.ToLower().Split(',');
@@ -402,6 +411,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyID"></param>
         /// <param name="searchText"></param>
         /// <returns></returns>
+        [Transaction]
         public List<SearchResult> SearchSecurityIssues(int companyID, string searchText)
         {
             var searchItems = searchText.ToLower().Split(',');
@@ -449,6 +459,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
+        [Transaction]
         public List<SearchResult> GetAllSecurities(int companyId, string searchText)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITIES>()
@@ -464,6 +475,7 @@ namespace EM.Entities.Repositories
             return entities.ToList();
         }
 
+        [Trace]
         private Expression<Func<EMS_RS_AWARD, bool>> BuildAwardFilterPredicate(Dictionary<string, List<string>> filters, string searchText)
         {
             var mainText = searchText.ToLower();
@@ -488,6 +500,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionFilterPredicate(Dictionary<string, List<string>> filters, string searchText)
         {
             var mainText = searchText.ToLower();
@@ -512,6 +525,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private Expression<Func<EMS_EQUITYHOLDER, bool>> BuildEquityholderFilterPredicate(Dictionary<string, List<string>> filters, string searchText)
         {
             var mainText = searchText.ToLower();
@@ -535,6 +549,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private Expression<Func<EMS_REPORT, bool>> BuildReportFilterPredicate(Dictionary<string, List<string>> filters, string searchText)
         {
             var mainText = searchText.ToLower();
@@ -558,6 +573,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private bool CheckMatchForIndividualWord(string sourceText, string searchedText)
         {
             var splitWords = sourceText.ToLower().Split(' ');

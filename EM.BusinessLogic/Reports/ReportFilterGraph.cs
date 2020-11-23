@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -25,6 +26,7 @@ namespace EM.BusinessLogic.Reports
             Filters = new List<ReportFilter>();
         }
 
+        [Transaction]
         public void Update(string reportCode, string filtersXml)
         {
             ReportCode = reportCode;

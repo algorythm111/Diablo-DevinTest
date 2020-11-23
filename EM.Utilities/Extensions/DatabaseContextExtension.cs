@@ -4,6 +4,7 @@ using System.Data.Entity;
 using System.Dynamic;
 using System.Linq;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -14,11 +15,13 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="database"></param>
         /// <param name="tableName"></param>
+        [Transaction]
         public static void Truncate(this Database database, string tableName)
         {
             database.ExecuteSqlCommand($"TRUNCATE TABLE {tableName}");
         }
 
+        [Transaction]
         public static IEnumerable<dynamic> DynamicSqlQuery(this Database database, string sql, params object[] parameters)
         {
             using (var con = new OracleConnection(database.Connection.ConnectionString))
@@ -40,6 +43,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
+        [Transaction]
         public static IEnumerable<dynamic> DynamicAuditSqlQuery(this Database database, string sql, params object[] parameters)
         {
             using (var con = new OracleConnection(database.Connection.ConnectionString))
@@ -65,6 +69,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
+        [Trace]
         private static dynamic GetDynamicData(OracleDataReader reader)
         {
             var expandoObject = new ExpandoObject() as IDictionary<string, object>;

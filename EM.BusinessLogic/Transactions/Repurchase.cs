@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.Transactions
         public decimal SharesToRepurchase { get; set; }
         public decimal RepurchasePrice { get; set; }
 
+        [Transaction]
         public ISaveResult ProcessRepurchase(ITransactionRepository repo, int companyId)
         {
             var validationResult = Validate(repo);
@@ -26,6 +28,7 @@ namespace EM.BusinessLogic.Transactions
             return errFac.GetErrorResult(validationResult);
         }
 
+        [Trace]
         private ValidationResult Validate(ITransactionRepository repo)
         {
             var validator = new RepurchaseValidator(repo);

@@ -4,8 +4,8 @@ using EM.BusinessLogic.ESPP.Validation;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -30,6 +30,8 @@ namespace EM.BusinessLogic.ESPP
         public string OfferingPeriodRange { get; set; }
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
+
+        [Transaction]
         public ISaveResult Save(IESPPOfferingPeriodsRepository repo, int companyId, int offeringPeriodId)
         {
             var validationResult = Validate();
@@ -40,6 +42,8 @@ namespace EM.BusinessLogic.ESPP
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validationResult);
         }
+
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new ESPPPurchasePeriodValidator();

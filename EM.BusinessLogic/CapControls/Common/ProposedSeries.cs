@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -27,6 +28,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			SecurityType = _securityType;
 			IsExisting = _isExisting;
 		}
+
+		[Transaction]
 		public ProposedSeries DeepCopy()
 		{
 			ProposedSeries copy = new ProposedSeries();
@@ -42,6 +45,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return copy;
 		}
+
+		[Transaction]
 		public void Save(int clientID)
 		{
 			// Get the list of proposed series from the database

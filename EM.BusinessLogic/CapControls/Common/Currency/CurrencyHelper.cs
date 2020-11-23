@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Globalization;
-using System.Linq;
-//using Telerik.Web.UI;
+﻿using System.Globalization;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -14,6 +10,8 @@ namespace EM.BusinessLogic.CapControls.Common
         //    public const string DefaultISOCurrency = "USD";
         //    public const string DefaultCurrencySymbol = "$";
         //    public const string DefaultToken = "_";
+
+        [Transaction]
         public void SetThreadCultureCurrency(ClientCurrency currency)
         {
             if (currency == null || string.IsNullOrEmpty(currency.Symbol))
@@ -24,6 +22,7 @@ namespace EM.BusinessLogic.CapControls.Common
             System.Threading.Thread.CurrentThread.CurrentUICulture = defaultCulture;
         }
 
+        [Transaction]
         public static CultureInfo GetCultureInfo(string currencySymbol)
         {
             CultureInfo defaultCulture = new CultureInfo(DefaultCulture);

@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Transactions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Transasctions
 {
@@ -16,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Transasctions
         /// <summary>
         /// Automapper Configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SecurityTransfer, SecurityTransferDTO>();

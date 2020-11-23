@@ -1,5 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.Users.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -9,7 +10,7 @@ namespace EM.Entities.Helpers
         /// translate the string input to Yes No Enum
         /// </summary>
         /// <param name="input"></param>
-        /// <returns></returns>
+        [Transaction] /// <returns></returns>
         public UserAccountsYesNo TranslateUserAccountsYesNo(string input)
         {
             if(input.ToUpper().Trim() == "N") return UserAccountsYesNo.No;
@@ -22,6 +23,7 @@ namespace EM.Entities.Helpers
         /// </summary>
         /// <param name="input"></param>
         /// <returns></returns>
+        [Transaction]
         public string TranslateUserAccountsYesNo(UserAccountsYesNo input)
         {
             if (input == UserAccountsYesNo.No) return "N";

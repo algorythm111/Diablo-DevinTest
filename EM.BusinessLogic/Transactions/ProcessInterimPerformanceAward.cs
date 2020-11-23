@@ -4,6 +4,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -25,6 +26,7 @@ namespace EM.BusinessLogic.Transactions
         public bool AwardsOutsideRangeFlag => AwardsOutsideRange.Count > 0;
 
 
+        [Transaction]
         public ISavePerformanceEventsProcessingResult ProcessPerformanceEvents(
             IEventRepository eventRepository, int companyId, int userId,
             PerformanceEventType performanceEventType, PerformanceAwardType? performanceAwardType,
@@ -34,6 +36,7 @@ namespace EM.BusinessLogic.Transactions
                 companyId, userId, performanceFactor);
         }
 
+        [Transaction]
         public ISavePerformanceEventsProcessingResult ProcessPerformancePiuEvents(IEventRepository eventRepository,
             int companyId, int userId, PiuEventType performanceEventType, PerformanceAwardType? performanceAwardType,
             decimal? performanceFactor)

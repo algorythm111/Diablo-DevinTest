@@ -42,6 +42,9 @@
     <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
       <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
     </Reference>
+    <Reference Include="NewRelic.Api.Agent, Version=8.50.0.0, Culture=neutral, PublicKeyToken=06552fced0b33d87, processorArchitecture=MSIL">
+      <HintPath>..\packages\NewRelic.Agent.Api.8.30.0\lib\net45\NewRelic.Api.Agent.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Web" />
@@ -75,6 +78,7 @@
     <Compile Include="FromDTO\Analytics\FromEquityDetailDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromManagementCarveOutDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromOutcomeScanarioDTOProfile.cs" />
+    <Compile Include="FromDTO\Analytics\FromProposedSeriesDTOProfile.cs" />
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
@@ -395,13 +399,16 @@
     <Compile Include="ToDTO\Accounting\ToPerformanceFlagDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToStatisticalVolatilityRatePricingDetailsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToVolatilityRateDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\Enums\ToProposedSeriesTypeDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToCarveOutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\Enums\ToPayoutBasisDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToCarveOutAllocationDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToEquityDetailDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToManagementCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToProposedSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToOutcomeScanarioDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToScenarioAdjustmentDTOProfile.cs" />
+    <Compile Include="ToDTO\Analytics\ToOutcomeScenarioOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Analytics\ToWaterfallAnalysisOptionDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditNodeDTOProfile.cs" />
     <Compile Include="ToDTO\Audits\ToAuditSectionDTOProfile.cs" />
@@ -497,6 +504,7 @@
     <Compile Include="ToDTO\CapControls\ToOptionPlanExerciseDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOptionPlanOwnershipDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOptionPlanSeriesDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToOutcomeScenarioReportResultDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredConvertibleSeriesDTO.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredNonConvertibleSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredOwnershipDTOProfile.cs" />
