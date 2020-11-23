@@ -501,6 +501,7 @@ namespace EM.Entities.Repositories
             security.DividendRightsSchedules = GetSecuritySchedules(schedules, SecurtiyScheduleType.Dividend);
         }
 
+        [Trace]
         private List<SecuritySchedule> QuerySecuritySchedules(int securityId)
         {
             var entities = context.BS__EMS_SECURITIES
@@ -517,6 +518,7 @@ namespace EM.Entities.Repositories
             return schedules;
         }
 
+        [Trace]
         private List<SecuritySchedule> QueryProposedSecuritySchedules(int proposedSecurityId)
         {
             var entities = context.EMS_PROPOSED_SECURITIES
@@ -1076,6 +1078,7 @@ namespace EM.Entities.Repositories
             return securities;
         }
 
+        [Trace]
         private List<Security> QueryProposedSecurities(int companyId, int? securityId)
         {
             var predicate = PredicateBuilder.True<EMS_PROPOSED_SECURITIES>();
