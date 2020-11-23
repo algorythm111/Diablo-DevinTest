@@ -439,6 +439,7 @@ namespace EM.Entities.Repositories
 
         #region private methods
 
+        [Trace]
         private async Task<EmsSeedCapital> SaveSeedCapital(SeedCapital seedCapital, int userId, int roleId, int equityHolderId, CancellationToken token)
         {
             var entity = await BaseSeedCapitalQuery(seedCapital.CompanyId, seedCapital.Id, false)
@@ -497,6 +498,7 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
+        [Trace]
         private async Task<EMS_PROPOSED_SEEDCAPITAL> SaveProposedSeedCapital(SeedCapital seedCapital, int userId, int roleId, int equityHolderId, CancellationToken token)
         {
             var entity = await BaseProposedSeedCapitalQuery(seedCapital.CompanyId, seedCapital.Id, false)
