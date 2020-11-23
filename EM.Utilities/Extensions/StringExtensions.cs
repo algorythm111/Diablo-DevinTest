@@ -246,5 +246,21 @@ namespace EM.Utilities.Extensions
             throw new ArgumentException($"Unable to convert '{value}' to a boolean value",
                 nameof(value));
         }
+
+        [Transaction]
+        public static bool? ToNullableBoolean(this string value)
+        {
+            switch(value)
+            {
+                case "Y":
+                case "y":
+                    return true;
+                case "N":
+                case "n":
+                    return false;
+                default:
+                    return null;
+            }
+        }
     }
 }

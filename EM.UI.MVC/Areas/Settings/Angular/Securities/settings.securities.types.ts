@@ -1,10 +1,15 @@
 declare namespace settings.securities {
 
-    export interface ISecurity {
+    export interface ISecurityOrSeedCapital {
         id: number;
+        securityType: SecurityType;
+        isProposed: boolean;
         sequenceNumber: number;
-        displaySecurityName: string;
         securityName: string;
+    }
+
+    export interface ISecurity extends ISecurityOrSeedCapital {
+        displaySecurityName: string;
         tickerSymbol: string;
         dateCreated: Date;
         currentAuthorizedShared: number;
@@ -18,6 +23,10 @@ declare namespace settings.securities {
         participationCapBasis: ParticipationCapBasis;
         participationCapMultiple: number;
 
+        dividendsPaidConvertible: string;
+        dividendsPaidNonConvertible: string | boolean;
+        currentAuthorizedShares: number;
+
         series: string;
         isin: string;
         nextCertificateNumber: number;
@@ -28,7 +37,6 @@ declare namespace settings.securities {
         blackoutPeriods: [];
         marketPrices: [];
         stockSplits: [];
-        securityType: SecurityType;
         stockExchange: any;
 
         liquidationRightsSchedules: ISecurtiySchedule[];
@@ -62,6 +70,44 @@ declare namespace settings.securities {
         dividendPaidUponLiquidation: boolean;
         dividendPaidUponConversion: boolean;
         dividendPaidUponRedemption: boolean;
+    }
+
+    export interface ISeedCapital extends ISecurityOrSeedCapital {
+        accrualDays: AccrualDaysType;
+        additionalConversionCost?: number;
+        boardApprovalDate: Date;
+        companyId: number;
+        conversionPrice: number;
+        conversionSecurityId: number;
+        convertAccruedInterest: boolean;
+        debtMaturityDate?: Date;
+        discountPercentage?: number;
+        fractionalSharePayoutMethod: any; //FractionalPayoutMethodType;
+        interestCalculationFrequency: any; //InterestCalculationFrequencyType;
+        interestCompounding: boolean;
+        interestPaymentMethod: any; //InterestPaymentMethodType;
+        interestRate?: number;
+        interestRates: any[]; // InterestRate[];
+        interestRateVariesOverTime: boolean;
+        maxAuthorizedPrincipal: number;
+        postMoneyValuation?: number;
+        preMoneyValuation?: number;
+        securityTypeId: number;
+        seedCapitalStartingNumber: number;
+        valuationCap?: number;
+    }
+
+    export interface ISecurtiyOptions {
+        conversionSecurities: { [K: number]: string }[];
+        securityTypes: { [K: string]: string }[];
+        stockExchanges: { [K: string]: string }[];
+        departments: { [K: number]: string }[];
+        branches: { [K: number]: string }[];
+        titles: { [K: number]: string }[];
+        sections: { [K: number]: string }[];
+        experienceGroups: { [K: number]: string }[];
+        dividendsPaidUponTypes: { [K: string]: string }[];
+        dividendsAccrualFrequencyTypes: { [K: string]: string }[];
     }
 
     export interface ISecurtiySchedule {
@@ -104,9 +150,9 @@ declare namespace settings.securities {
     const enum SecurityType {
         CommonStock = "Common Stock",
         ConvertibleDebt = "Convertible Debt",
-        Safe = "SAFE",
         PreferredStockConvertible = "Preferred Stock - Convertible",
         PreferredStockNonConvertible = "Preferred Stock - Nonconvertible",
+        Safe = "SAFE",
     }
 
     const enum AccrualDaysType {

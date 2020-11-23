@@ -98,6 +98,8 @@ namespace EM.DTO.Securities
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
 
+        public bool isProposed { get; set; }
+
         public SecurityDTO()
         {
             MarketPrices = new List<MarketPriceDTO>();

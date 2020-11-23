@@ -88,5 +88,7 @@ namespace EM.DTO.Securities
             get { return null; }
         }
         public decimal? ValuationCap { get; set; }
+
+        public bool IsProposed { get; set; }
     }
 }

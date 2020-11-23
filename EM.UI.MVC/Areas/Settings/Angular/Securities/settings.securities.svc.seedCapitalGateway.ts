@@ -1,0 +1,61 @@
+﻿namespace settings.securities {
+
+    /** SeedCapital Gateway service */
+    export class SeedCapitalGateway {
+
+        private apiUrlBase = "/em/api/seedcapital/";
+
+        public static $inject = [
+            "gatewaySvc",
+            "$resource",
+            "$q",
+        ];
+
+        constructor(
+            private gatewaySvc: GatewayService,
+            private $resource: ng.resource.IResourceService,
+            private $q: IQService,
+        ) {
+
+        }
+
+        public createConvertibleSecurity(seedCapital: ISeedCapital): IPromise<ISaveResult>{
+            var resource = this.gatewaySvc.createResource(this.apiUrlBase + "detail");
+            return resource.set(seedCapital).$promise;
+        }
+
+        public getSeedCapitalDetails(id: number): IPromise<any> {
+            var resource = this.gatewaySvc.createResourceWithParams(this.apiUrlBase + "detail/:id", { id: id });
+            return resource.query().$promise;
+        }
+
+        public getProposedSeedCapitalDetails(id: number): IPromise<any> {
+            var resource = this.gatewaySvc.createResourceWithParams(this.apiUrlBase + "detail/proposed/:id", { id: id });
+            return resource.query().$promise;
+        }
+
+        public getSeedCapitalList(): IPromise<ISeedCapital[]>{
+            var deferred = this.$q.defer() as angular.IDeferred<ISeedCapital[]>;
+            this.gatewaySvc.createResource(this.apiUrlBase).query().$promise
+                .then(function (result) {
+                    deferred.resolve(result.data);
+                });
+            return deferred.promise;
+        }
+
+        public getProposedSeedCapitalList(): IPromise<ISeedCapital[]> {
+            var deferred = this.$q.defer() as angular.IDeferred<ISeedCapital[]>;
+            var path = `${this.apiUrlBase}proposed`;
+            this.gatewaySvc.createResource(path).query().$promise
+                .then(function (result) {
+                    deferred.resolve(result.data);
+                });
+            return deferred.promise;
+        }
+    }
+
+    (function () {
+        angular.module("settings.securities")
+            .service("seedCapitalGateway", SeedCapitalGateway);
+    })();
+}

@@ -425,8 +425,11 @@ namespace EM.Entities
         // securities
         #region Securities
         public DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITIES> EMS_PROPOSED_SECURITIES { get; set; }
         public DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULES { get; set; }
         public DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
         public DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
         public DbSet<BS__EMS_SECURITY_MARKET_PRICE> BS__EMS_SECURITY_MARKET_PRICES { get; set; }
         public DbSet<BS__EMS_SECURITY_SPLIT> BS__EMS_SECURITY_SPLITS { get; set; }
@@ -738,6 +741,7 @@ namespace EM.Entities
         //seed capital
         #region Seed capital
         public DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
@@ -1126,8 +1130,11 @@ namespace EM.Entities
             // securities
             #region securities
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITIES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SCHEDULE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITY_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_AUTH_SHARES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_MARKET_PRICE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SPLIT_Configuration());
@@ -1433,6 +1440,7 @@ namespace EM.Entities
             //seed capital
             #region seed capital
             modelBuilder.Configurations.Add(new EmsSeedCapitalConfiguration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SEEDCAPITAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());

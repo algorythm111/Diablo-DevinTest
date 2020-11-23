@@ -340,3 +340,8 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longSharesDetail.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js

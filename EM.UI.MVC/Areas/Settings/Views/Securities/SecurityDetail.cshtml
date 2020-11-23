@@ -5,81 +5,106 @@
 
 <div id="settings.securities">
     <div ng-controller="settingsSecurityHeaderController as headerCtrl">
-
         <div class="container-fluid title-bar-container" ng-cloak>
             <div class="row title-bar static-first-row">
-                <div class="col-sm-8 pull-left">
+                <div class="col-sm-10 pull-left">
                     <h1>
                         <!-- TODO: Make disabled gray classes-->
-                        <a style="color: gray" href="@Url.Action("Index", "Securities")">Securities</a>
-                        <i style="color: gray" class="fa fa-angle-right"></i>
-                        <span ng-if="headerCtrl.isNewSecurity" class="ng-cloak">New Security</span>
-                        <span ng-if="!headerCtrl.isNewSecurity" class="ng-cloak">{{headerCtrl.securityService.securityDetail.securityName}}</span>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Securities")">Securities</a>
+                        <i class="disabled-gray fa fa-angle-right"></i>
+                        <span class="ng-cloak">{{headerCtrl.title}}</span>
                     </h1>
                 </div>
-
                 <!-- actions -->
                 <div class="col-sm-2 pull-right text-right">
-                    <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg" disabled-btn-class="headerCtrl.disabledBtnClass"></actions-dropdown>
+                    <actions-dropdown action-list="headerCtrl.actionList"
+                                      action-menu-name="ACTIONS"
+                                      btn-sz-class="btn-lg"
+                                      disabled-btn-class="headerCtrl.disabledBtnClass" />
                 </div>
             </div>
-
-                <div class="row static-third-row-tall">
-                    <!-- alerts -->
-                    <div class="col-sm-6 col-sm-offset-3 ">
-                        <form-alert class="borderless"></form-alert>
-                    </div>
+            <div class="row static-third-row-tall">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3 ">
+                    <form-alert class="borderless"></form-alert>
                 </div>
-
+            </div>
             <div class="row static-second-row-tall">
                 <div class="col-sm-12">
-
-                  <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.seedCapitalGeneral()"
-                        ng-class="headerCtrl.getTabCssClass('seedCapitalForm')">
-                      <a role="tab" ui-sref="SeedCapital" ui-sref-active="tab-title-active">General</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.general()"
-                        ng-class="headerCtrl.getTabCssClass('generalForm')">
-                      <a role="tab" ui-sref="General" ui-sref-active="tab-title-active">General</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.prices()">
-                      <a role="tab" ui-sref="Prices" ui-sref-active="tab-title-active">Prices</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.authorizedShares()"
-                        ng-class="headerCtrl.getTabCssClass('authsharesForm')">
-                      <a role="tab" ui-sref="AuthorizedShares" ui-sref-active="tab-title-active">Authorized Shares</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.splits()"
-                        ng-class="headerCtrl.getTabCssClass('splitsForm')">
-                      <a role="tab" ui-sref="Splits" ui-sref-active="tab-title-active">Splits</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.blackoutPeriods()"
-                        ng-class="headerCtrl.getTabCssClass('blackoutPeriodsForm')">
-                      <a role="tab" ui-sref="BlackoutPeriods" ui-sref-active="tab-title-active">Blackout Periods</a>
-                    </li>
-                    <li role="presentation" ng-if="headerCtrl.tabVisibility.rights()"
-                        ng-class="headerCtrl.getTabCssClass('rightsForm')">
-                      <a role="tab" ui-sref="Rights" ui-sref-active="tab-title-active">Rights</a>
-                    </li>
-                  </ul>
-
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+                        <li role="presentation"
+                            ng-if="headerCtrl.tabVisibility.seedCapitalGeneral()"
+                            ng-class="headerCtrl.getTabCssClass('seedCapitalForm')">
+                            <a role="tab"
+                               ui-sref="SeedCapital({proposed: headerCtrl.isProposed})"
+                               ui-sref-active="tab-title-active">
+                                General
+                            </a>
+                        </li>
+                        <li role="presentation"
+                            ng-if="headerCtrl.tabVisibility.general()"
+                            ng-class="headerCtrl.getTabCssClass('generalForm')">
+                            <a role="tab"
+                               ui-sref="General({proposed: headerCtrl.isProposed})"
+                               ui-sref-active="tab-title-active">
+                                General
+                            </a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.prices()">
+                            <a role="tab"
+                               ui-sref="Prices"
+                               ui-sref-active="tab-title-active">
+                                Prices
+                            </a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.authorizedShares()"
+                            ng-class="headerCtrl.getTabCssClass('authsharesForm')">
+                            <a role="tab"
+                               ui-sref="AuthorizedShares({proposed: headerCtrl.isProposed})"
+                               ui-sref-active="tab-title-active">
+                                Authorized Shares
+                            </a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.splits()"
+                            ng-class="headerCtrl.getTabCssClass('splitsForm')">
+                            <a role="tab"
+                               ui-sref="Splits"
+                               ui-sref-active="tab-title-active">
+                                Splits
+                            </a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.blackoutPeriods()"
+                            ng-class="headerCtrl.getTabCssClass('blackoutPeriodsForm')">
+                            <a role="tab"
+                               ui-sref="BlackoutPeriods"
+                               ui-sref-active="tab-title-active">
+                                Blackout Periods
+                            </a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.tabVisibility.rights()"
+                            ng-class="headerCtrl.getTabCssClass('rightsForm')">
+                            <a role="tab"
+                               ui-sref="Rights({proposed: headerCtrl.isProposed})"
+                               ui-sref-active="tab-title-active">
+                                Rights
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div><!-- End title bar -->
-
         <div class="container static-header-view-container">
-
-          <treasure-overlay-spinner active="headerCtrl.isInitializing()">
-            <div class="row">
-              <div class="col-sm-12">
-
-                <div ui-view></div>
-
-              </div>
-            </div>
-          </treasure-overlay-spinner>
+            <h1 ng-if="headerCtrl.isProposed"
+                class="ng-cloak main-content-message">
+                Proposed Series: For Cap Table Analytics Modeling Only
+            </h1>
+            <treasure-overlay-spinner active="headerCtrl.isInitializing()">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div ui-view></div>
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
         </div>
-
     </div>
 </div>

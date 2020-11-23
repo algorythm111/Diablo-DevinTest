@@ -94,6 +94,8 @@ namespace EM.BusinessLogic.Securities
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
 
+        public bool IsProposed { get; set; }
+
         public Security()
         {
             MarketPrices = new List<MarketPrice>();
