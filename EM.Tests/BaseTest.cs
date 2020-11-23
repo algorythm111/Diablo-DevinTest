@@ -326,6 +326,9 @@ namespace EM.Tests
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
             collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
+            collection.AddScoped<OutcomeScenarioValidator>();
+            collection.AddScoped<CarveOutAllocationsValidator>();
+            collection.AddScoped<AnalyticsEnumTranslator>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
             collection.AddScoped<EventServiceFactory>();

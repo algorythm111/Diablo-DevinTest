@@ -220,6 +220,7 @@ namespace EM.Entities.Securities.Configurations
                 .WithOptional(e => e.BS__EMS_SECURITIES)
                 .HasForeignKey(e => e.PPTPORTALMARKETPRICESECURITYID)
                 .WillCascadeOnDelete();
+
         }
     }
 }

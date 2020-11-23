@@ -6,7 +6,6 @@ namespace EM.Entities.Securities.Configurations
     {
         public EMS_PROPOSED_SEEDCAPITAL_Configuration()
         {
-            // Property Mappings
             Property(s => s.ACCRUALDAYS)
                 .HasMaxLength(10)
                 .IsUnicode(false);
@@ -132,13 +131,10 @@ namespace EM.Entities.Securities.Configurations
                 .WithMany()
                 .HasForeignKey(s => s.SECURITYTYPELOOKUPID);
 
-            //HasMany(s => s.SeedCapitalConversions)
-            //    .WithRequired(c => c.SeedCapital)
-            //    .HasForeignKey(c => c.SeedCapitalId);
-
-            //HasMany(s => s.InterestRates)
-            //    .WithRequired(r => r.SeedCapital)
-            //    .HasForeignKey(r => r.SecurityId);
+            HasMany(e => e.EMS_OUTCOME_SCENARIO_LINK)
+                .WithRequired(e => e.EMS_PROPOSED_SEEDCAPITAL)
+                .HasForeignKey(e => e.PROPOSEDSEEDCAPITALID)
+                .WillCascadeOnDelete();
         }
     }
 }

@@ -127,6 +127,8 @@ namespace EM.Entities.Securities.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            // Navigation properties
+
             HasMany(e => e.EMS_PROPOSED_SECURITY_SCHEDULE)
                 .WithRequired(e => e.EMS_PROPOSED_SECURITIES)
                 .WillCascadeOnDelete();
@@ -135,10 +137,10 @@ namespace EM.Entities.Securities.Configurations
                 .WithRequired(e => e.EMS_PROPOSED_SECURITIES)
                 .WillCascadeOnDelete();
 
-            //HasMany(e => e.EMS_COMPANY_EXTENDED)
-            //.WithOptional(e => e.BS__EMS_SECURITIES)
-            //.HasForeignKey(e => e.PPTPORTALMARKETPRICESECURITYID)
-            //.WillCascadeOnDelete();
+            HasMany(e => e.EMS_OUTCOME_SCENARIO_LINK)
+                .WithRequired(e => e.EMS_PROPOSED_SECURITIES)
+                .HasForeignKey(e => e.PROPOSEDSECURITYID)
+                .WillCascadeOnDelete();
         }
     }
 }

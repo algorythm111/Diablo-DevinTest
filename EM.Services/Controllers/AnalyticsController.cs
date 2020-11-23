@@ -187,6 +187,22 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Get dropdown options for Outcome Scenario
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("outcomescenario/options")]
+        [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetOutcomeScenarioOptions()
+        {
+            var options = analyticsRepository.GetOutcomeScenarioOptions(CompanyId);
+            var dtos = Mapper.Map<OutcomeScenarioOptionsDTO>(options);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
         #endregion
 
         #region Management Carve-Out
