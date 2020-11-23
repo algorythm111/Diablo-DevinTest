@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Analytics;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -156,16 +157,6 @@ namespace EM.Entities.Securities
 
         public decimal? REDEMPTIONMULTIPLE { get; set; }
 
-        //public DateTime? REDEMPTIONBEGINDATE { get; set; }
-
-        //public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
-
-        ///// <summary>
-        ///// </summary>
-        ///// <remarks>Y = Yes, N = No</remarks>
-        //[StringLength(1)]
-        //public string REDEMPTIONVARIESOVERTIME { get; set; }
-
         /// <summary>
         /// </summary>
         /// <remarks>Y = Yes, N = No</remarks>
@@ -214,10 +205,6 @@ namespace EM.Entities.Securities
 
         public virtual ICollection<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULE { get; set; }
             = new HashSet<EMS_PROPOSED_SECURITY_SCHEDULE>();
-
-        //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
-        //public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES2 { get; set; }
-        //public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; } = new HashSet<EMS_COMPANY_EXTENDED>();
 
         public decimal? POSTMONEYVALUATION { get; set; }
 

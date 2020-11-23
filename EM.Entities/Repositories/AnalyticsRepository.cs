@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
                     else if (x.EMS_PROPOSED_SEEDCAPITAL != null)
                     {
                         Id = x.PROPOSEDSEEDCAPITALID;
-                        Name = x.EMS_PROPOSED_SEEDCAPITAL.SecurityName;
+                        Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
                     }
                     //else if (x.PROPOSEDPLANID != null)
                     //{
@@ -184,7 +184,7 @@ namespace EM.Entities.Repositories
         {
             CheckCaptableAnalyticsEnabled(userId);
             var saveResult = new SaveResult();
-            var scenario = context.EMS_OUTCOME_SCENARIOS/*.AsNoTracking()*/
+            var scenario = context.EMS_OUTCOME_SCENARIOS
                 .Include(x => x.SCENARIO_ADJUSTMENTS)
                 .Include(x => x.EMS_OUTCOME_SCENARIO_LINKS)
                 .FirstOrDefault(x => x.SCENARIOID == scenarioId && x.COMPANYID == companyId);
@@ -207,8 +207,6 @@ namespace EM.Entities.Repositories
             scenario.INVESTORBUYINVALUE = newScenario.InvestorBuyInValue;
             scenario.LASTMODUSERID = userId;
             scenario.LASTMODDATETIME = DateTime.Now.Date;
-
-            //context.Entry(scenario).State = EntityState.Modified;
 
             MergeScenarioAdjustments(newScenario.ScenarioAdjustmentList, scenario);
             UpdateScenarioLinks(newScenario.Links, scenario);
@@ -233,7 +231,6 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                //context.Entry(scenario).State = EntityState.Deleted;
                 context.EMS_OUTCOME_SCENARIOS.Remove(scenario);
             }
 
@@ -270,11 +267,11 @@ namespace EM.Entities.Repositories
 
             options.ProposedSeries.AddRange(
                 context.EMS_PROPOSED_SEEDCAPITALS
-                    .Where(x => x.CompanyId == companyId)
+                    .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
-                        Id = (int)x.Id,
-                        Name = x.SecurityName,
+                        Id = (int)x.ID,
+                        Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.SeedCapital,
                     })
                );
@@ -792,7 +789,6 @@ namespace EM.Entities.Repositories
             {
                 var id = ids[i];
                 var itemToRemove = scenario.SCENARIO_ADJUSTMENTS.First(x => x.ADJUSTMENTID == id);
-                //context.Entry(itemToRemove).State = EntityState.Deleted;
                 context.EMS_SCENARIO_ADJUSTMENTS.Remove(itemToRemove);
             }
         }
