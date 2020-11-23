@@ -33,6 +33,7 @@ namespace EM.Entities.Repositories
         private const string _seq_document_pkg_rcpt_link = "seq_document_pkg_rcpt_link";
         private const string _seq_document_package = "seq_document_package";
         private const string _seq_document_envelope = "seq_document_envelope";
+        private const string _seq_document_envelope_event = "seq_document_envelope_event";
         private const string _seq_document_envelope_recipient = "seq_document_envelope_rcpt";
         private const string _seq_document_envelope_document = "seq_document_envelope_document";
         private const string _seq_ems_participant_docs = "seq_ems_participant_docs";
@@ -287,13 +288,14 @@ namespace EM.Entities.Repositories
             }
 
             _logger.LogInformation("Deleting {count} projects: {packageIds}", packages.Count, packages.Select(p => p.DOCUMENTPACKAGEID));
-            _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS))));
-            _oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS));
-            _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
             _oracleContext.EMS_PARTICIPANT_DOCUMENTS.RemoveRange(packages.OfType<DocumentPackageGrantAcceptance>()
                 .SelectMany(x => x.DOCUMENT_ENVELOPES)
                 .SelectMany(x => x.DOCUMENT_ENVELOPE_DOCUMENTS)
-                .SelectMany(x => new EMS_PARTICIPANT_DOCUMENT[] { x.EMS_PARTICIPANT_DOCUMENT_Signed, x.EMS_PARTICIPANT_DOCUMENT_Certificate, x.EMS_PARTICIPANT_DOCUMENT }));
+                .SelectMany(x => new EMS_PARTICIPANT_DOCUMENT[] { x.EMS_PARTICIPANT_DOCUMENT_Signed, x.EMS_PARTICIPANT_DOCUMENT_Certificate, x.EMS_PARTICIPANT_DOCUMENT })
+                .Where(x => x != null));
+            _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS))));
+            _oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS));
+            _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
             _oracleContext.SaveChanges();
         }
 
@@ -1259,13 +1261,29 @@ namespace EM.Entities.Repositories
                     {
                         new DOCUMENT_ENVELOPE_EVENT()
                         {
-                            DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence(_seq_document_envelope).GetNextVal(),
+                            DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence(_seq_document_envelope_event).GetNextVal(),
+                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                            EnvelopeEventType = EnvelopeEventType.Created,
+                            EnvelopeMessageType = null,
+                            PERFORMEDBY = ConstantProvider.SystemUserName,
+                            USERID = 0,
+                            TIMESTAMP = DateTimeOffset.Now,
+                            DOCUMENTENVELOPERECIPIENTID = null,
+                            NOTIFICATIONQUEUEID = null,
+                            ROLEID = null,
+                        },
+                        new DOCUMENT_ENVELOPE_EVENT()
+                        {
+                            DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence(_seq_document_envelope_event).GetNextVal(),
                             EnvelopeEventStatus = EnvelopeEventStatus.Processed,
                             EnvelopeEventType = EnvelopeEventType.Migration,
                             EnvelopeMessageType = null,
                             PERFORMEDBY = ConstantProvider.SystemUserName,
                             USERID = 0,
                             TIMESTAMP = DateTimeOffset.Now,
+                            DOCUMENTENVELOPERECIPIENTID = null,
+                            NOTIFICATIONQUEUEID = null,
+                            ROLEID = null,
                         }
                     },
                     DOCUMENT_ENVELOPE_RECIPIENTS = new List<DOCUMENT_ENVELOPE_RECIPIENT>()
