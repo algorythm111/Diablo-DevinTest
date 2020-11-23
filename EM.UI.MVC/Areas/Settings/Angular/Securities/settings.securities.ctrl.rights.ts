@@ -84,11 +84,6 @@
         public static $inject: string[] = [
             "$localStorage",
             "$scope",
-            "$state",
-            "$stateParams",
-            "$timeout",
-            "$uibModal",
-            "$window",
             "deleteService",
             "securitySvc",
             "uiAlertsService",
@@ -98,13 +93,8 @@
         constructor(
             private $localStorage: LocalStorageService,
             private $scope: ng.IScope,
-            private $state: ng.ui.IState,
-            private $stateParams: ng.ui.IStateService,
-            private $timeout: ng.ITimeoutService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $window: ng.IWindowService,
             private deleteService: util.interfaces.IDeleteService,
-            private securitySvc: any,
+            private securitySvc: SecuritySvc,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
         ) {

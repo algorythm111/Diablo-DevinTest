@@ -97,7 +97,7 @@
             "seedCapitalGateway",
             "uiAlertsService",
             "variableInterestRate",
-            "roleEnum"
+            "roleEnum",
         ];
 
         constructor(
