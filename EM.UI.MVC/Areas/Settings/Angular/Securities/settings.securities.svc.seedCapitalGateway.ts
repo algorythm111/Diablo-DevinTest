@@ -7,13 +7,11 @@
 
         public static $inject = [
             "gatewaySvc",
-            "$resource",
             "$q",
         ];
 
         constructor(
             private gatewaySvc: GatewayService,
-            private $resource: ng.resource.IResourceService,
             private $q: IQService,
         ) {
 
