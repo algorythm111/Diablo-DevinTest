@@ -192,7 +192,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        [Route("outcomescenariooptions")]
+        [Route("outcomescenario/options")]
         [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetOutcomeScenarioOptions()

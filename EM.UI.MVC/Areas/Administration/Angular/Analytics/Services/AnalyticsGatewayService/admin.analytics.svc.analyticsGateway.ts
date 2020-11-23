@@ -72,7 +72,7 @@ namespace admin.analytics {
         }
 
         getOutcomeScenarioOptions(): ng.IPromise<{ data: OutcomeScenarioOptions }> {
-            var resource = this.gatewaySvc.createResource('/EM/api/analytics/outcomescenariooptions');
+            var resource = this.gatewaySvc.createResource('/EM/api/analytics/outcomescenario/options');
             return resource.query().$promise;
         }
 
