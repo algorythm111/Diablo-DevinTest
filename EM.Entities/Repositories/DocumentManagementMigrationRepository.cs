@@ -12,6 +12,7 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
+using EM.Utilities;
 using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -234,6 +235,10 @@ namespace EM.Entities.Repositories
             List<DOCUMENT_PACKAGE> packages = _migrationScheduleDal.GetMigratedPackages(companyId)
                 .Include(p => p.DOCUMENT_PACKAGE_DOCUMENTS)
                 .Include(p => p.DOCUMENT_ENVELOPES)
+                .Include($"{nameof(DOCUMENT_PACKAGE.DOCUMENT_ENVELOPES)}.{nameof(DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS)}")
+                .Include($"{nameof(DOCUMENT_PACKAGE.DOCUMENT_ENVELOPES)}.{nameof(DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS)}.{nameof(DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT)}")
+                .Include($"{nameof(DOCUMENT_PACKAGE.DOCUMENT_ENVELOPES)}.{nameof(DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS)}.{nameof(DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Certificate)}")
+                .Include($"{nameof(DOCUMENT_PACKAGE.DOCUMENT_ENVELOPES)}.{nameof(DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS)}.{nameof(DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed)}")
                 .ToList();
 
             var migratedDocuments = _migrationScheduleDal.GetMigratedPackageDocuments(companyId)
@@ -285,6 +290,10 @@ namespace EM.Entities.Repositories
             _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS))));
             _oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS));
             _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
+            _oracleContext.EMS_PARTICIPANT_DOCUMENTS.RemoveRange(packages.OfType<DocumentPackageGrantAcceptance>()
+                .SelectMany(x => x.DOCUMENT_ENVELOPES)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_DOCUMENTS)
+                .SelectMany(x => new EMS_PARTICIPANT_DOCUMENT[] { x.EMS_PARTICIPANT_DOCUMENT_Signed, x.EMS_PARTICIPANT_DOCUMENT_Certificate, x.EMS_PARTICIPANT_DOCUMENT }));
             _oracleContext.SaveChanges();
         }
 
@@ -1185,36 +1194,47 @@ namespace EM.Entities.Repositories
         private List<DOCUMENT_ENVELOPE> GetGrantAcceptancePackageEnvelopes(decimal companyId, decimal grantPackageCodeId, decimal packageRecipientId)
         {
             decimal maxReleaseCount = _oracleContext.DOCUMENT_PACKAGE_RELEASES.Where(x => x.COMPANYID == companyId).Select(x => x.COUNTER).DefaultIfEmpty(0).Max() + 1;
-            var links = _oracleContext.EMS_PARTICIPANT_DOCUMENTS
-            .AsNoTracking()
-            .Where(c => c.COMPANYID == companyId)
-            .Join(_oracleContext.V_EMS_P_DOC_LINK.Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
-                d => d.DOCID,
-                l => l.DOCID,
-                (d, l) => new { d, l });
+            EMS_PARTICIPANT_DOCUMENT_CNTR docCounter = _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.FirstOrDefault(x => x.COMPANYID == companyId) ??
+                _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(new EMS_PARTICIPANT_DOCUMENT_CNTR()
+                {
+                    COMPANYID = companyId,
+                    NEXTNUMBER = 1,
+                    LASTMODUSERID = 0,
+                    LASTMODDATETIME = DateTime.Now
+                });
 
-            return links
-                .Join(_oracleContext.BS__EMS_OPTION_GRANTS.Where(g => g.COMPANYID == companyId)
-                    .Where(g => g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ||
+            var links = _oracleContext.EMS_PARTICIPANT_DOCUMENTS
+                .AsNoTracking()
+                .Where(c => c.COMPANYID == companyId)
+                .Join(_oracleContext.V_EMS_P_DOC_LINK.Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
+                    d => d.DOCID,
+                    l => l.DOCID,
+                    (d, l) => new { d, l });
+            //var a1 = links
+            //    .LeftJoin(_oracleContext.EMS_GRANT_DOCUMENTS, x => x.d.DOCID, gd => gd.DOCID,
+            //        (x, gd) => new { x.d, x.l, gd });
+
+            IQueryable<BS__EMS_OPTION_GRANT> grants = _oracleContext.BS__EMS_OPTION_GRANTS.Where(g => g.COMPANYID == companyId)
+                .Where(g => g.GRANTPACKAGECODEID == grantPackageCodeId)
+                .Where(g => g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ||
                     g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ||
-                    g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined),
-                    x => x.l.SOURCEID,
-                    g => g.GRANTPACKAGECODEID,
-                    (x, g) => new { x.d, x.l, g, rs = (EMS_RS_AWARD)null })
+                    g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined);
+            IQueryable<EMS_RS_AWARD> awards = _oracleContext.EMS_RS_AWARDS.Where(g => g.COMPANYID == companyId)
+                .Where(g => g.GRANTPACKAGECODEID == grantPackageCodeId)
+                .Where(g => g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ||
+                    g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ||
+                    g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined);
+
+            var a = links
+                .Join(grants, x => x.l.SOURCEID, g => g.GRANTPACKAGECODEID, (x, g) => new { x.d, x.l, g, rs = (EMS_RS_AWARD)null, gd = x.d.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == g.GRANTID) })
                 .Concat(links
-                    .Join(_oracleContext.EMS_RS_AWARDS.Where(g => g.COMPANYID == companyId)
-                        .Where(rs => rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ||
-                        rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ||
-                        rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined),
-                        x => x.l.SOURCEID,
-                        rs => rs.GRANTPACKAGECODEID,
-                        (x, rs) => new { x.d, x.l, g = (BS__EMS_OPTION_GRANT)null, rs }))
-                .Join(_oracleContext.EMS_GRANT_DOCUMENTS,
-                    x => new { GRANTID = (decimal?)x.g.GRANTID, RSAWARDID = (decimal?)x.rs.RSAWARDID },
-                    gd => new { gd.GRANTID, gd.RSAWARDID },
-                    (x, gd) => new { x.d, x.l, x.g, x.rs, gd })
+                    .Join(awards, x => x.l.SOURCEID, rs => rs.GRANTPACKAGECODEID,
+                        (x, rs) => new { x.d, x.l, g = (BS__EMS_OPTION_GRANT)null, rs, gd = x.d.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.RSAWARDID == rs.RSAWARDID) }));
+            var b = a
                 .GroupBy(x => new { x.g, x.rs })
-                .AsEnumerable()
+                .ToList();
+
+            return b
                 .Select((x, xIndex) => new DOCUMENT_ENVELOPE()
                 {
                     DOCUMENTENVELOPEID = _oracleContext.GetSequence(_seq_document_envelope).GetNextVal(),
@@ -1235,7 +1255,19 @@ namespace EM.Entities.Repositories
                         DOCUMENTPACKAGERELEASEID = _oracleContext.GetSequence(_seq_document_package_release).GetNextVal(),
                         COUNTER = maxReleaseCount + xIndex
                     },
-                    DOCUMENT_ENVELOPE_EVENTS = new List<DOCUMENT_ENVELOPE_EVENT>(),
+                    DOCUMENT_ENVELOPE_EVENTS = new List<DOCUMENT_ENVELOPE_EVENT>()
+                    {
+                        new DOCUMENT_ENVELOPE_EVENT()
+                        {
+                            DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence(_seq_document_envelope).GetNextVal(),
+                            EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                            EnvelopeEventType = EnvelopeEventType.Migration,
+                            EnvelopeMessageType = null,
+                            PERFORMEDBY = ConstantProvider.SystemUserName,
+                            USERID = 0,
+                            TIMESTAMP = DateTimeOffset.Now,
+                        }
+                    },
                     DOCUMENT_ENVELOPE_RECIPIENTS = new List<DOCUMENT_ENVELOPE_RECIPIENT>()
                     {
                         new DOCUMENT_ENVELOPE_RECIPIENT()
@@ -1289,40 +1321,34 @@ namespace EM.Entities.Repositories
                     DOCUMENT_ENVELOPE_DOCUMENTS = x.Select((y, yIndex) =>
                     {
                         var docId = _oracleContext.GetSequence(_seq_ems_participant_docs).GetNextVal();
-                        var docFile = new EMS_PARTICIPANT_DOCUMENT_FILE()
-                        {
-                            COMPANYID = y.d.COMPANYID,
-                            DOCUMENT = y.gd != null ? y.gd.DOCUMENT : y.d.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
-                            DOCID = docId
-                        };
                         var doc = new EMS_PARTICIPANT_DOCUMENT()
                         {
-                            ACCEPTANCEREQUIRED = y.d.ACCEPTANCEREQUIRED,
                             DOCID = docId,
-                            ASOFDATE = y.d.ASOFDATE,
-                            BS__EMS_COMPANY = y.d.BS__EMS_COMPANY,
-                            CATEGORYID = y.d.CATEGORYID,
-                            COMPANYID = y.d.COMPANYID,
-                            CONTENTTYPE = y.d.CONTENTTYPE,
-                            DELETEDFLAG = y.d.DELETEDFLAG,
-                            DESCR = y.d.DESCR,
-                            DOCNUMBER = y.d.DOCNUMBER,
+                            DOCNUMBER = docCounter.NEXTNUMBER++,
+                            COMPANYID = companyId,
+                            DELETEDFLAG = "N",
                             DOCTITLE = y.d.DOCTITLE,
-                            //EMS_PARTICIPANT_DOCUMENT_CAT = y.d.EMS_PARTICIPANT_DOCUMENT_CAT,
-                            EMS_PARTICIPANT_DOCUMENT_FILE = null,
-                            EMS_PARTICIPANT_DOCUMENT_LINK = null,
-                            EMS_GRANT_DOCUMENT = null,
-                            EXTSVC_EXTID = null,
-                            EXTSVC_VENDOR_SERVICE_ID = null,
+                            CATEGORYID = y.d.CATEGORYID,
+                            DESCR = y.d.DESCR,
                             FILENAME = y.d.FILENAME,
+                            CONTENTTYPE = y.d.CONTENTTYPE,
                             FILESIZE = y.d.FILESIZE,
+                            MERGETYPEDOCUMENT = y.d.MERGETYPEDOCUMENT,
                             ISRESTRICTED = "N",
+                            ACCEPTANCEREQUIRED = "N",
+                            ASOFDATE = y.d.ASOFDATE,
+                            PUBLICFLAG = y.d.PUBLICFLAG,
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = 0,
-                            MERGETYPEDOCUMENT = y.d.MERGETYPEDOCUMENT,
-                            PUBLICFLAG = y.d.PUBLICFLAG,
-                            TYPE = y.d.TYPE,
                         };
+
+                        _oracleContext.EMS_PARTICIPANT_DOCUMENT_FILES.Add(new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCID = docId,
+                            COMPANYID = companyId,
+                            DOCUMENT = y.gd?.DOCUMENT ?? y.d.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT
+                        });
+
                         return new DOCUMENT_ENVELOPE_DOCUMENT()
                         {
                             CERTIFICATEDOCID = null,
