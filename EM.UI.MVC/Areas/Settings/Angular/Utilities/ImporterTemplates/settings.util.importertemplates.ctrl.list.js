@@ -79,7 +79,12 @@
             },
             {
                 type: "Participant",
-
+                templateName: "Participant Update",
+                fileName: "pptupdate.txt",
+                abstract: "Used to selectively update participant demographic information"
+            },
+            {
+                type: "Participant",
                 templateName: "Terminations",
                 fileName: "terminations.txt",
                 abstract: "Used to load a termination for one or more participants"
