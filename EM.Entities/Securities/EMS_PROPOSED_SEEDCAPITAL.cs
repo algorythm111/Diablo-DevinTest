@@ -1,62 +1,82 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using EM.Entities.Lookups;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Analytics;
-using EM.Entities.Lookups;
 
 namespace EM.Entities.Securities
 {
     /// <summary>
     /// Represents a convertible security entity.
     /// </summary>
+    [Table("EMS_PROPOSED_SEEDCAPITAL")]
     public class EMS_PROPOSED_SEEDCAPITAL
     {
-        public EMS_PROPOSED_SEEDCAPITAL()
-        {
-            //InterestRates = new List<EmsVariableInterestRate>();
-            //SeedCapitalConversions = new List<EMS_SEEDCAPITAL_CONVERSIONS>();
-        }
-
-        public string AccrualDays { get; set; }
-        public decimal? AdditionalConversionCost { get; set; }
-        public DateTime BoardApprovalDate { get; set; }
-        public decimal CompanyId { get; set; }
-        public decimal ConversionPrice { get; set; }
-        public virtual BS__EMS_SECURITIES ConversionSecurity { get; set; }
-        public decimal ConversionSecurityId { get; set; }
-        public string ConvertAccruedInterest { get; set; }
-        public DateTime? DebtMaturityDate { get; set; }
-        public decimal? DiscountPercentage { get; set; }
-        public string FractionalSharePayoutMethod { get; set; }
-
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal Id { get; set; }
+        public decimal ID { get; set; }
+
+        public string ACCRUALDAYS { get; set; }
+
+        public decimal? ADDITIONALCONVERSIONCOST { get; set; }
+
+        public DateTime BOARDAPPROVALDATE { get; set; }
+
+        public decimal COMPANYID { get; set; }
+
+        public decimal CONVERSIONPRICE { get; set; }
+
+        public decimal CONVERSIONSECURITYID { get; set; }
+
+        public string CONVERTACCRUEDINTEREST { get; set; }
+
+        public DateTime? DEBTMATURITYDATE { get; set; }
+
+        public decimal? DISCOUNTPERCENTAGE { get; set; }
+
+        public string FRACTIONALSHAREPAYOUTMETHOD { get; set; }
         
-        public string InterestCalculationFrequency { get; set; }
-        public string InterestCompounding { get; set; }
-        public string InterestPaymentMethod { get; set; }
-        public decimal? InterestRate { get; set; }
-        public string InterestRateVariesOverTime { get; set; }
-        public decimal? LastModfiedCompanyId { get; set; }
-        public DateTime? LastModifiedDateTime { get; set; }
-        public decimal? LastModifiedRoleId { get; set; }
-        public decimal? LastModifiedSalesRepId { get;set; }
-        public decimal? LastModifiedUserId { get; set; }
-        public decimal MaxAuthorizedPrincipal { get; set; }
-        public decimal? PostMoneyValuation { get; set; }
-        public decimal? PreMoneyValuation { get; set; }
-        public string SecurityName { get; set; }
+        public string INTERESTCALCULATIONFREQUENCY { get; set; }
+
+        public string INTERESTCOMPOUNDING { get; set; }
+
+        public string INTERESTPAYMENTMETHOD { get; set; }
+
+        public decimal? INTERESTRATE { get; set; }
+
+        public string INTERESTRATEVARIES { get; set; }
+
+        public decimal? LASTMODCOMPANYID { get; set; }
+
+        public DateTime? LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODROLEID { get; set; }
+
+        public decimal? LASTMODEMPSALESREPID { get;set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
+        public decimal MAXAUTHORIZEDPRINCIPAL { get; set; }
+
+        public decimal? POSTMONEYVALUATION { get; set; }
+
+        public decimal? PREMONEYVALUATION { get; set; }
+
+        public string SECURITYNAME { get; set; }
+
+        public decimal SECURITYTYPELOOKUPID { get; set; }
+
+        public int SEEDCAPITALSTARTNUMBER { get; set; }
+
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public decimal SEQUENCENUM { get; set; }
+
+        public decimal? VALUATIONCAP { get; set; }
+
         public virtual BS__LOOKUP_VALUE SecurityType { get; set; }
-        public decimal SecurityTypeId { get; set; }
-        public int SeedCapitalStartingNumber { get; set; }
-        public decimal SequenceNumber { get; set; }
-        public decimal? ValuationCap { get; set; }
 
-        //public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }
-        //public virtual ICollection<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
+        public virtual BS__EMS_SECURITIES ConversionSecurity { get; set; }
 
-        public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();
+        //public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }  = new List<EmsVariableInterestRate>();
+        //public virtual ICollection<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; } = new List<EMS_SEEDCAPITAL_CONVERSIONS>();
     }
 }

@@ -1,6 +1,4 @@
-﻿using EM.Entities.Analytics;
-using EM.Entities.Companies;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -10,11 +8,6 @@ namespace EM.Entities.Securities
     [Table("EMS_PROPOSED_SECURITIES")]
     public partial class EMS_PROPOSED_SECURITIES
     {
-        public EMS_PROPOSED_SECURITIES()
-        {
-            //EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
-        }
-
         public decimal? COMPANYID { get; set; }
 
         [Key]
@@ -216,19 +209,18 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string DIVIDENDPAIDUPONREDEMPTION { get; set; }
 
+        public virtual ICollection<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
+            = new HashSet<EMS_PROPOSED_SECURITY_AUTH_SHARES>();
 
         public virtual ICollection<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULE { get; set; }
             = new HashSet<EMS_PROPOSED_SECURITY_SCHEDULE>();
 
         //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
-
-        public virtual ICollection<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
-            = new HashSet<EMS_PROPOSED_SECURITY_AUTH_SHARES>();
-
         //public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES2 { get; set; }
+        //public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; } = new HashSet<EMS_COMPANY_EXTENDED>();
 
-        //public virtual ICollection<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public decimal? POSTMONEYVALUATION { get; set; }
+
         public decimal? PREMONEYVALUATION { get; set; }
 
         public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();

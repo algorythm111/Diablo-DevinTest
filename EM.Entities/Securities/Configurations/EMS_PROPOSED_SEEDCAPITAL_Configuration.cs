@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.Data.Entity.ModelConfiguration;
+﻿using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Securities.Configurations
 {
@@ -7,167 +6,135 @@ namespace EM.Entities.Securities.Configurations
     {
         public EMS_PROPOSED_SEEDCAPITAL_Configuration()
         {
-            // Table and key mappings
-            ToTable("EMS_PROPOSED_SEEDCAPITAL").HasKey(s => s.Id);
-
             // Property Mappings
-            Property(s => s.AccrualDays)
-                .HasColumnName("ACCRUALDAYS")
+            Property(s => s.ACCRUALDAYS)
                 .HasMaxLength(10)
                 .IsUnicode(false);
 
-            Property(s => s.AdditionalConversionCost)
-                .HasColumnName("ADDITIONALCONVERSIONCOST")
+            Property(s => s.ADDITIONALCONVERSIONCOST)
                 .HasPrecision(10, 4);
 
-            Property(s => s.BoardApprovalDate)
-                .HasColumnName("BOARDAPPROVALDATE")
+            Property(s => s.BOARDAPPROVALDATE)
                 .IsRequired();
 
-            Property(s => s.CompanyId)
-                .HasColumnName("COMPANYID")
+            Property(s => s.COMPANYID)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.ConversionPrice)
-                .HasColumnName("CONVERSIONPRICE")
+            Property(s => s.CONVERSIONPRICE)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.ConversionSecurityId)
-                .HasColumnName("CONVERSIONSECURITYID")
+            Property(s => s.CONVERSIONSECURITYID)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.ConvertAccruedInterest)
-                .HasColumnName("CONVERTACCRUEDINTEREST")
+            Property(s => s.CONVERTACCRUEDINTEREST)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsRequired()
                 .IsUnicode(false);
 
-            Property(s => s.DebtMaturityDate)
-                .HasColumnName("DEBTMATURITYDATE")
+            Property(s => s.DEBTMATURITYDATE)
                 .IsOptional();
 
-            Property(s => s.DiscountPercentage)
-                .HasColumnName("DISCOUNTPERCENTAGE");
+            Property(s => s.DISCOUNTPERCENTAGE)
+                .IsOptional();
 
-            Property(s => s.FractionalSharePayoutMethod)
-                .HasColumnName("FRACTIONALSHAREPAYOUTMETHOD")
+            Property(s => s.FRACTIONALSHAREPAYOUTMETHOD)
                 .HasMaxLength(15)
                 .IsUnicode(false);
 
-            Property(s => s.Id)
-                .HasColumnName("ID")
-                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
+            Property(s => s.ID)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.InterestCalculationFrequency)
-                .HasColumnName("INTERESTCALCULATIONFREQUENCY")
+            Property(s => s.INTERESTCALCULATIONFREQUENCY)
                 .HasMaxLength(25)
                 .IsUnicode(false);
 
-            Property(s => s.InterestCompounding)
-                .HasColumnName("INTERESTCOMPOUNDING")
+            Property(s => s.INTERESTCOMPOUNDING)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsRequired()
                 .IsUnicode(false);
 
-            Property(s => s.InterestRate)
-                .HasColumnName("INTERESTRATE")
+            Property(s => s.INTERESTRATE)
                 .HasPrecision(6, 4)
                 .IsOptional();
 
-            Property(s => s.InterestRateVariesOverTime)
-                .HasColumnName("INTERESTRATEVARIES")
+            Property(s => s.INTERESTRATEVARIES)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsRequired()
                 .IsUnicode(false);
 
-            Property(s => s.InterestPaymentMethod)
-                .HasColumnName("INTERESTPAYMENTMETHOD")
+            Property(s => s.INTERESTPAYMENTMETHOD)
                 .HasMaxLength(25)
                 .IsUnicode(false);
 
-            Property(s => s.LastModfiedCompanyId)
-                .HasColumnName("LASTMODCOMPANYID")
+            Property(s => s.LASTMODCOMPANYID)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.LastModifiedDateTime)
-                .HasColumnName("LASTMODDATETIME")
+            Property(s => s.LASTMODDATETIME)
                 .IsOptional();
 
-            Property(s => s.LastModifiedRoleId)
-                .HasColumnName("LASTMODROLEID")
+            Property(s => s.LASTMODROLEID)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.LastModifiedSalesRepId)
-                .HasColumnName("LASTMODEMPSALESREPID")
+            Property(s => s.LASTMODEMPSALESREPID)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.LastModifiedUserId)
-                .HasColumnName("LASTMODUSERID")
+            Property(s => s.LASTMODUSERID)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.MaxAuthorizedPrincipal)
-                .HasColumnName("MAXAUTHORIZEDPRINCIPAL")
+            Property(s => s.MAXAUTHORIZEDPRINCIPAL)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.PostMoneyValuation)
-                .HasColumnName("POSTMONEYVALUATION")
+            Property(s => s.POSTMONEYVALUATION)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.PreMoneyValuation)
-                .HasColumnName("PREMONEYVALUATION")
+            Property(s => s.PREMONEYVALUATION)
                 .HasPrecision(38, 0)
                 .IsOptional();
 
-            Property(s => s.SecurityName)
-                .HasColumnName("SECURITYNAME")
+            Property(s => s.SECURITYNAME)
                 .HasMaxLength(50)
                 .IsRequired()
                 .IsUnicode(false);
 
-            Property(s => s.SecurityTypeId)
-                .HasColumnName("SECURITYTYPELOOKUPID")
+            Property(s => s.SECURITYTYPELOOKUPID)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(s => s.SeedCapitalStartingNumber)
-                .HasColumnName("SEEDCAPITALSTARTNUMBER")
+            Property(s => s.SEEDCAPITALSTARTNUMBER)
                 .IsRequired();
 
-            Property(s => s.SequenceNumber)
-                .HasColumnName("SEQUENCENUM")
-                .HasPrecision(38, 0)
-                /*.HasDatabaseGeneratedOption(DatabaseGeneratedOption.Computed)*/;
+            Property(s => s.SEQUENCENUM)
+                .HasPrecision(38, 0);
 
-            Property(s => s.ValuationCap)
-                .HasColumnName("VALUATIONCAP")
+            Property(s => s.VALUATIONCAP)
                 .HasPrecision(38, 0);
 
             // Navigation Properties
-            //HasMany(s => s.SeedCapitalConversions)
-            //    .WithRequired(c => c.SeedCapital)
-            //    .HasForeignKey(c => c.SeedCapitalId);
-
-            //HasMany(s => s.SeedCapitalIssuances)
-            //    .WithRequired(i => i.EmsSeedCapital)
-            //    .HasForeignKey(i => i.SEEDCAPITALID);
 
             HasRequired(s => s.ConversionSecurity)
                 .WithMany()
-                .HasForeignKey(s => s.ConversionSecurityId);
+                .HasForeignKey(s => s.CONVERSIONSECURITYID);
+
+            HasRequired(s => s.SecurityType)
+                .WithMany()
+                .HasForeignKey(s => s.SECURITYTYPELOOKUPID);
+
+            //HasMany(s => s.SeedCapitalConversions)
+            //    .WithRequired(c => c.SeedCapital)
+            //    .HasForeignKey(c => c.SeedCapitalId);
 
             //HasMany(s => s.InterestRates)
             //    .WithRequired(r => r.SeedCapital)

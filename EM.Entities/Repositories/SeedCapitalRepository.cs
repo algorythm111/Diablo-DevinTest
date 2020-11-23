@@ -407,7 +407,7 @@ namespace EM.Entities.Repositories
                 try
                 {
                     result.RecordsChanged += await context.SaveChangesAsync(token);
-                    var id = emsSeedCapital != null ? emsSeedCapital.Id : emsProposedSeedCapital.Id;
+                    var id = emsSeedCapital != null ? emsSeedCapital.Id : emsProposedSeedCapital.ID;
                     result.CreatedIds.Add(id.ToInt());
                 }
                 catch (AggregateException exception)
@@ -439,6 +439,7 @@ namespace EM.Entities.Repositories
 
         #region private methods
 
+        [Trace]
         private async Task<EmsSeedCapital> SaveSeedCapital(SeedCapital seedCapital, int userId, int roleId, int equityHolderId, CancellationToken token)
         {
             var entity = await BaseSeedCapitalQuery(seedCapital.CompanyId, seedCapital.Id, false)
@@ -497,6 +498,7 @@ namespace EM.Entities.Repositories
             return entity;
         }
 
+        [Trace]
         private async Task<EMS_PROPOSED_SEEDCAPITAL> SaveProposedSeedCapital(SeedCapital seedCapital, int userId, int roleId, int equityHolderId, CancellationToken token)
         {
             var entity = await BaseProposedSeedCapitalQuery(seedCapital.CompanyId, seedCapital.Id, false)
@@ -506,48 +508,44 @@ namespace EM.Entities.Repositories
             {
                 entity = new EMS_PROPOSED_SEEDCAPITAL
                 {
-                    CompanyId = seedCapital.CompanyId,
+                    COMPANYID = seedCapital.CompanyId,
                 };
 
                 context.EMS_PROPOSED_SEEDCAPITALS.Add(entity);
             }
 
-            entity.AccrualDays = seedCapital.AccrualDays.ToDbString();
-            entity.AdditionalConversionCost = seedCapital.AdditionalConversionCost;
-            entity.BoardApprovalDate = seedCapital.BoardApprovalDate.Date;
-            entity.ConversionPrice = seedCapital.ConversionPrice;
-            entity.ConversionSecurityId = seedCapital.ConversionSecurityId;
-            entity.ConvertAccruedInterest = seedCapital.ConvertAccruedInterest.ToDbString();
-            entity.DebtMaturityDate = seedCapital.DebtMaturityDate?.Date ?? seedCapital.DebtMaturityDate;
-            entity.DiscountPercentage = seedCapital.DiscountPercentage;
-            entity.FractionalSharePayoutMethod = seedCapital.FractionalSharePayoutMethod.ToDbString();
-            entity.InterestCalculationFrequency = seedCapital.InterestCalculationFrequency.ToDbString();
-            entity.InterestCompounding = seedCapital.InterestCompounding.ToDbString();
-            entity.InterestPaymentMethod = seedCapital.InterestPaymentMethod.ToDbString();
-            entity.InterestRate = seedCapital.InterestRate;
-            entity.InterestRateVariesOverTime = seedCapital.InterestRateVariesOverTime.ToDbString();
-            entity.MaxAuthorizedPrincipal = seedCapital.MaxAuthorizedPrincipal;
-            entity.PostMoneyValuation = seedCapital.PostMoneyValuation;
-            entity.PreMoneyValuation = seedCapital.PreMoneyValuation;
-            entity.SecurityName = seedCapital.SecurityName;
-            entity.SecurityTypeId = _securityEnumTranslator.TranslateSecurityType(seedCapital.SecurityType);
-            entity.SeedCapitalStartingNumber = seedCapital.SeedCapitalStartingNumber;
-            entity.ValuationCap = seedCapital.ValuationCap;
+            entity.ACCRUALDAYS = seedCapital.AccrualDays.ToDbString();
+            entity.ADDITIONALCONVERSIONCOST = seedCapital.AdditionalConversionCost;
+            entity.BOARDAPPROVALDATE = seedCapital.BoardApprovalDate.Date;
+            entity.CONVERSIONPRICE = seedCapital.ConversionPrice;
+            entity.CONVERSIONSECURITYID = seedCapital.ConversionSecurityId;
+            entity.CONVERTACCRUEDINTEREST = seedCapital.ConvertAccruedInterest.ToDbString();
+            entity.DEBTMATURITYDATE = seedCapital.DebtMaturityDate?.Date ?? seedCapital.DebtMaturityDate;
+            entity.DISCOUNTPERCENTAGE = seedCapital.DiscountPercentage;
+            entity.FRACTIONALSHAREPAYOUTMETHOD = seedCapital.FractionalSharePayoutMethod.ToDbString();
+            entity.INTERESTCALCULATIONFREQUENCY = seedCapital.InterestCalculationFrequency.ToDbString();
+            entity.INTERESTCOMPOUNDING = seedCapital.InterestCompounding.ToDbString();
+            entity.INTERESTPAYMENTMETHOD = seedCapital.InterestPaymentMethod.ToDbString();
+            entity.INTERESTRATE = seedCapital.InterestRate;
+            entity.INTERESTRATEVARIES = seedCapital.InterestRateVariesOverTime.ToDbString();
+            entity.MAXAUTHORIZEDPRINCIPAL = seedCapital.MaxAuthorizedPrincipal;
+            entity.POSTMONEYVALUATION = seedCapital.PostMoneyValuation;
+            entity.PREMONEYVALUATION = seedCapital.PreMoneyValuation;
+            entity.SECURITYNAME = seedCapital.SecurityName;
+            entity.SECURITYTYPELOOKUPID = _securityEnumTranslator.TranslateSecurityType(seedCapital.SecurityType);
+            entity.SEEDCAPITALSTARTNUMBER = seedCapital.SeedCapitalStartingNumber;
+            entity.VALUATIONCAP = seedCapital.ValuationCap;
 
             //await DeleteVariableInterestRatesAsync(entity, token);
             //await CreateVariableInterestRatesAsync(entity, seedCapital, token);
 
-            // TODO Update the Database trigger when there is a business decision.
-            // Temporary use 1 as a Security Sequence Number.
-            entity.SequenceNumber = 1; 
-
             GetCompanyAndEmployeeRepIds(seedCapital, userId, roleId, equityHolderId, out int companyRepId, out int employeeRepId);
 
-            entity.LastModfiedCompanyId = companyRepId;
-            entity.LastModifiedDateTime = DateTime.Now;
-            entity.LastModifiedSalesRepId = employeeRepId;
-            entity.LastModifiedRoleId = roleId;
-            entity.LastModifiedUserId = userId;
+            entity.LASTMODCOMPANYID = companyRepId;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODEMPSALESREPID = employeeRepId;
+            entity.LASTMODROLEID = roleId;
+            entity.LASTMODUSERID = userId;
 
             return entity;
         }
@@ -570,8 +568,8 @@ namespace EM.Entities.Repositories
                 ? context.EMS_PROPOSED_SEEDCAPITALS/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsNoTracking()
                 : context.EMS_PROPOSED_SEEDCAPITALS/*.Include(d => d.InterestRates)*/.Include(s => s.SecurityType).AsQueryable();
 
-            var q = query.Where(s => (!securityId.HasValue || s.Id == securityId.Value) &&
-                                    s.CompanyId == companyId);
+            var q = query.Where(s => (!securityId.HasValue || s.ID == securityId.Value) &&
+                                    s.COMPANYID == companyId);
             return q;
         }
 
@@ -638,32 +636,31 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static void GetCompanyAndEmployeeRepIds(SeedCapital security, int userId, int roleId,
-            int equityHolderId, out int companyRepId, out int employeeRepId)
+        private static void GetCompanyAndEmployeeRepIds(
+            SeedCapital security,
+            int userId,
+            int roleId,
+            int equityHolderId,
+            out int companyRepId,
+            out int employeeRepId)
         {
             var role = GetRole(roleId);
 
             switch (role)
             {
                 case RoleEnum.Employee:
-                    {
-                        companyRepId = security.CompanyId;
-                        employeeRepId = equityHolderId;
-                        break;
-                    }
+                    companyRepId = security.CompanyId;
+                    employeeRepId = equityHolderId;
+                    break;
                 case RoleEnum.Implementation_Admin:
                 case RoleEnum.Stock_Option_Admin:
-                    {
-                        companyRepId = 0;
-                        employeeRepId = userId;
-                        break;
-                    }
+                    companyRepId = 0;
+                    employeeRepId = userId;
+                    break;
                 default:
-                    {
-                        companyRepId = 0;
-                        employeeRepId = 0;
-                        break;
-                    }
+                    companyRepId = 0;
+                    employeeRepId = 0;
+                    break;
             }
         }
 
@@ -834,33 +831,33 @@ namespace EM.Entities.Repositories
 
             var seedCapital = new SeedCapital
             {
-                AccrualDays = entity.AccrualDays.ToAccrualDaysType(),
-                AdditionalConversionCost = entity.AdditionalConversionCost,
-                BoardApprovalDate = entity.BoardApprovalDate.Date,
-                CompanyId = entity.CompanyId.ToInt(),
-                ConversionPrice = entity.ConversionPrice,
-                ConversionSecurityId = entity.ConversionSecurityId.ToInt(),
-                ConvertAccruedInterest = entity.ConvertAccruedInterest.ToBoolean(),
-                DebtMaturityDate = entity.DebtMaturityDate?.Date ?? entity.DebtMaturityDate,
-                DiscountPercentage = entity.DiscountPercentage,
-                FractionalSharePayoutMethod = entity.FractionalSharePayoutMethod
+                AccrualDays = entity.ACCRUALDAYS.ToAccrualDaysType(),
+                AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
+                BoardApprovalDate = entity.BOARDAPPROVALDATE.Date,
+                CompanyId = entity.COMPANYID.ToInt(),
+                ConversionPrice = entity.CONVERSIONPRICE,
+                ConversionSecurityId = entity.CONVERSIONSECURITYID.ToInt(),
+                ConvertAccruedInterest = entity.CONVERTACCRUEDINTEREST.ToBoolean(),
+                DebtMaturityDate = entity.DEBTMATURITYDATE?.Date ?? entity.DEBTMATURITYDATE,
+                DiscountPercentage = entity.DISCOUNTPERCENTAGE,
+                FractionalSharePayoutMethod = entity.FRACTIONALSHAREPAYOUTMETHOD
                                       .ToFractionalPayoutMethodType(),
-                Id = entity.Id.ToInt(),
-                InterestCalculationFrequency = entity.InterestCalculationFrequency
+                Id = entity.ID.ToInt(),
+                InterestCalculationFrequency = entity.INTERESTCALCULATIONFREQUENCY
                                       .ToInterestCalculationFrequencyType(),
-                InterestCompounding = entity.InterestCompounding.ToBoolean(),
-                InterestPaymentMethod = entity.InterestPaymentMethod.ToInterestPaymentMethodType(),
-                InterestRate = entity.InterestRate,
-                InterestRateVariesOverTime = entity.InterestRateVariesOverTime.ToBoolean(),
-                MaxAuthorizedPrincipal = entity.MaxAuthorizedPrincipal,
-                PostMoneyValuation = entity.PostMoneyValuation,
-                PreMoneyValuation = entity.PreMoneyValuation,
-                SecurityName = entity.SecurityName,
+                InterestCompounding = entity.INTERESTCOMPOUNDING.ToBoolean(),
+                InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD.ToInterestPaymentMethodType(),
+                InterestRate = entity.INTERESTRATE,
+                InterestRateVariesOverTime = entity.INTERESTRATEVARIES.ToBoolean(),
+                MaxAuthorizedPrincipal = entity.MAXAUTHORIZEDPRINCIPAL,
+                PostMoneyValuation = entity.POSTMONEYVALUATION,
+                PreMoneyValuation = entity.PREMONEYVALUATION,
+                SecurityName = entity.SECURITYNAME,
                 SecurityType = _securityEnumTranslator.TranslateSecurityType(entity.SecurityType.VALUE),
-                SecurityTypeId = entity.SecurityTypeId.ToInt(),
-                SeedCapitalStartingNumber = entity.SeedCapitalStartingNumber,
-                SequenceNumber = entity.SequenceNumber.ToInt(),
-                ValuationCap = entity.ValuationCap,
+                SecurityTypeId = entity.SECURITYTYPELOOKUPID.ToInt(),
+                SeedCapitalStartingNumber = entity.SEEDCAPITALSTARTNUMBER,
+                SequenceNumber = entity.SEQUENCENUM.ToInt(),
+                ValuationCap = entity.VALUATIONCAP,
 
                 IsProposed = true,
             };
