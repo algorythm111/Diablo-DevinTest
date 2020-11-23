@@ -7,7 +7,8 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Analytics
 {
-    public class OutcomeScenario/* : BaseEntity*/
+    // TODO OutcomeScenario should be inherited from BaseEntity
+    public class OutcomeScenario
     {
         public decimal ScenarioId { get; set; }
         public OutcomeScenarioType ScenarioType { get; set; }
