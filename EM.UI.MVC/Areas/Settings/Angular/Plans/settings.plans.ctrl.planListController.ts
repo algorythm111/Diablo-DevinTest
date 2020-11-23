@@ -15,7 +15,7 @@
         detailRelativeUrl = '/em/Settings/Plan/Detail/';
 
         // Data load
-        datasourcePromise = this.planService.getPlanList();
+        datasourcePromise = this.planService.getPlanList(this.capTableAnalyticsEnabled);
 
         // name of the page to be passed into the list page directive
         pageName = 'Plans';

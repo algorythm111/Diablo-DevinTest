@@ -28,13 +28,45 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IPlanRepository _planRepository;
+        private readonly ICompanyRepository _companyRepository;
+        private readonly IUserRepository _userRepository;
+
+        private int UserId
+        {
+            get {
+                return SessionVars.UserID;
+            }
+        }
+
+        private int CompanyId
+        {
+            get {
+                return SessionVars.ProxyCompanyID == 0
+                    ? SessionVars.ProxyCompanyID
+                    : SessionVars.CompanyID;
+            }
+        }
+
+        private bool CapTablesAnalyticsEnabled
+        {
+            get {
+                return _companyRepository.IsCapTableAnalyticsEnabled(CompanyId)
+                    && _userRepository.IsCapTableAnalyticsEnabled(UserId);
+            }
+        }
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public PlanController(IPlanRepository planRepository)
+        public PlanController(
+            IPlanRepository planRepository,
+            ICompanyRepository companyRepository,
+            IUserRepository userRepository
+        )
         {
             _planRepository = planRepository;
+            _companyRepository = companyRepository;
+            _userRepository = userRepository;
         }
 
 
@@ -79,9 +111,9 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<StockIncentivePlanDTO>>))]
-        public HttpResponseMessage GetPlanList()
+        public HttpResponseMessage GetPlanList(bool includeProposed = false)
         {
-            var plans = _planRepository.GetPlans(SessionVars.CompanyID);
+            var plans = _planRepository.GetPlans(CompanyId, includeProposed);
             var dtos = Mapper.Map<List<StockIncentivePlanDTO>>(plans);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -319,6 +351,13 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SavePlanResult))]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
+            if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
+            {
+                var exResult = new SavePlanResult();
+                exResult.AddError("Cannot update Plan - Cap Tables Analytics Feature is Not Enabled");
+                var exResponse = Request.CreateResponse(HttpStatusCode.BadRequest, exResult);
+                return exResponse;
+            }
             StockIncentivePlan plan;
             try
             {
@@ -364,6 +403,13 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SavePlanResult))]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
+            if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
+            {
+                var exResult = new SavePlanResult();
+                exResult.AddError("Cannot update plan - Cap Tables Analytics Feature is Not Enabled");
+                var exResponse = Request.CreateResponse(HttpStatusCode.BadRequest, exResult);
+                return exResponse;
+            }
             if (planId != planDTO.Id)
             {
                 var errors = new List<string> {"Plan ID mismatch"};

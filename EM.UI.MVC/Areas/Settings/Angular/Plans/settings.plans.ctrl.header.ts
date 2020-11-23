@@ -40,7 +40,8 @@
         }
 
         get combinedPlan(): StockIncentivePlanDTO {
-            const combinedPlan = { ...this.planSvc.planDetail, isProposed: this.isProposed } as StockIncentivePlanDTO;
+            const isProposed = this.isNewPlan ? this.isProposed : this.planSvc.planDetail.isProposed;
+            const combinedPlan = { ...this.planSvc.planDetail, isProposed } as StockIncentivePlanDTO;
             combinedPlan.reserveShares = this.planSvc.planReserveShares;
             combinedPlan.reserveSharesParameters = this.planSvc.planReserveShareParameters;
             combinedPlan.grantNamingRules = this.planSvc.planGrantNamingRules;
@@ -60,22 +61,26 @@
 
         get accountingTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ACCOUNTING') > -1
-                && !this.isProposed;
+                && !this.isProposed
+                && !this.planService.isProposed;
         }
 
         get fmvTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > -1
-                && !this.isProposed;
+                && !this.isProposed
+                && !this.planService.isProposed;
         }
 
         get roundingTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > -1
-                && !this.isProposed;
+                && !this.isProposed
+                && !this.planService.isProposed;
         }
 
         get dividendEquivalentsTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS') > -1
-                && !this.isProposed;
+                && !this.isProposed
+                && !this.planService.isProposed;
         }
 
         get transactionsTabVisible() {

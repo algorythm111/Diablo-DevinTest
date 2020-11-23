@@ -56,11 +56,14 @@ namespace EM.Entities.Repositories
 
         }
 
-        public List<StockIncentivePlan> GetPlans(int companyId)
+        public List<StockIncentivePlan> GetPlans(int companyId, bool includeProposed= false)
         {
             var plans = QueryPlans(companyId, null) ?? new List<StockIncentivePlan>();
-            var proposedPlans = QueryProposedPlans(companyId, null) ?? new List<StockIncentivePlan>();
-            plans.AddRange(proposedPlans);
+            if (includeProposed)
+            {
+                var proposedPlans = QueryProposedPlans(companyId, null) ?? new List<StockIncentivePlan>();
+                plans.AddRange(proposedPlans);
+            }
 
             return plans;
 
@@ -68,15 +71,22 @@ namespace EM.Entities.Repositories
 
         public StockIncentivePlan GetPlan(int planId, int companyId)
         {
-            var plan = QueryPlans(companyId, planId).FirstOrDefault() ?? new StockIncentivePlan();
+            var isProposed = IsProposed(planId);
+            var plan = isProposed
+                ? QueryProposedPlans(companyId, planId).FirstOrDefault() ?? new StockIncentivePlan()
+                : QueryPlans(companyId, planId).FirstOrDefault() ?? new StockIncentivePlan();
             return plan;
         }
 
         public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId)
         {
+            if (IsProposed(planId))
+            {
+                return GetProposedPlanOptionGrantNamingRules(planId, companyId);
+            }
             // intentionally leaving out P, as that is plan level and only options are stored in Grant Naming Rules
-            var planLevelSettings =
-                context.BS__EMS_STOCK_OPTION_PLANS.Where(
+            var planLevelSettings = context.BS__EMS_STOCK_OPTION_PLANS
+                .Where(
                     x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
                     {
                         GrantNumberLocation = x.NEXTGRANTNBRLOCATION,
@@ -141,16 +151,28 @@ namespace EM.Entities.Repositories
 
         public List<PlanProvision> GetPlanProvisions(int planId, int companyId)
         {
-            var entities = GetPlanProvisionsQuery(companyId, planId)
-                .Select(x => new
-                {
-                    OptionCode = x.OPTIONTYPECODE,
-                    AllowEarlyExercise = x.ALLOWEARLYEXERCISE == "Y",
-                    RequireExerciseApproval = x.REQUIREEXERCISEAPPROVAL == "Y",
-                    ExpirationDays = x.EXPIRATIONDAYS,
-                    ExpirationMonths = x.EXPIRATIONMONTHS,
-                    ExpirationYears = x.EXPIRATIONYEARS
-                }).ToList();
+            var qry = IsProposed(planId)
+                ? GetProposedPlanProvisionsQuery(companyId, planId)
+                    .Select(x => new
+                    {
+                        OptionCode = x.OPTIONTYPECODE,
+                        AllowEarlyExercise = x.ALLOWEARLYEXERCISE == "Y",
+                        RequireExerciseApproval = x.REQUIREEXERCISEAPPROVAL == "Y",
+                        ExpirationDays = x.EXPIRATIONDAYS,
+                        ExpirationMonths = x.EXPIRATIONMONTHS,
+                        ExpirationYears = x.EXPIRATIONYEARS
+                    })
+                : GetPlanProvisionsQuery(companyId, planId)
+                    .Select(x => new
+                    {
+                        OptionCode = x.OPTIONTYPECODE,
+                        AllowEarlyExercise = x.ALLOWEARLYEXERCISE == "Y",
+                        RequireExerciseApproval = x.REQUIREEXERCISEAPPROVAL == "Y",
+                        ExpirationDays = x.EXPIRATIONDAYS,
+                        ExpirationMonths = x.EXPIRATIONMONTHS,
+                        ExpirationYears = x.EXPIRATIONYEARS
+                    });
+            var entities = qry.ToList();
 
             var provisions = new List<PlanProvision>();
             var translator = new AwardEnumTranslator();
@@ -448,10 +470,32 @@ namespace EM.Entities.Repositories
 
         public List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId)
         {
-            var entities = context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(
-                x =>
-                    x.STOCKOPTIONPLANID == planId &&
-                    x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            var isProposed = IsProposed(planId);
+            var entities = isProposed
+                ? context.EMS_PROP_PLAN_PROVISIONS.Where(x => x.PROPOSEDPLANID == planId && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new
+                    {
+                        AwardCode = x.OPTIONTYPECODE,
+                        TermDaysForCause = x.TERMCAUSEEXPDAYS ?? 0,
+                        TermDaysVoluntary = x.TERMVOLUNTARYEXPDAYS ?? 0,
+                        TermDaysInvoluntary = x.TERMINVOLUNTARYEXPDAYS ?? 0,
+                        TermDaysDeath = x.TERMDEATHEXPDAYS ?? 0,
+                        TermDaysDisability = x.TERMDISABILITYEXPDAYS ?? 0,
+                        TermDaysRetirement = x.TERMRETIREMENTEXPDAYS ?? 0,
+                        TermMonthsForCause = x.TERMCAUSEEXPMOS ?? 0,
+                        TermMonthsVoluntary = x.TERMVOLUNTARYEXPMOS ?? 0,
+                        TermMonthsInvoluntary = x.TERMINVOLUNTARYEXPMOS ?? 0,
+                        TermMonthsDeath = x.TERMDEATHEXPMOS ?? 0,
+                        TermMonthsDisability = x.TERMDISABILITYEXPMOS ?? 0,
+                        TermMonthsRetirement = x.TERMRETIREMENTEXPMOS ?? 0,
+                        TerminationActions = context.EMS_PROP_PLAN_TERM_ACTIONS.Where(y => y.PROPOSEDPLANID == planId && y.EMSAWARDTYPECODE == x.OPTIONTYPECODE).Select(y => new
+                        {
+                            TermActionCode = y.TERMINATIONACTION,
+                            TermTypeCode = y.TERMINATIONTYPELOOKUPID
+                        })
+                    })
+                : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new
                     {
                         AwardCode = x.OPTIONTYPECODE,
                         TermDaysForCause = x.TERMCAUSEEXPDAYS ?? 0,
@@ -731,10 +775,11 @@ namespace EM.Entities.Repositories
 
         public List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId)
         {
-            var entities = context.EMS_PLAN_RESERVE_FACTORS.Where(
-                x =>
-                    x.STOCKOPTIONPLANID == planId &&
-                    x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            var isProposed = IsProposed(planId);
+            var entities = isProposed
+                ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
+                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new
                     {
                         Id = x.PLANRESERVEFACTORID,
                         AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
@@ -743,7 +788,19 @@ namespace EM.Entities.Repositories
                         RoundRuleCode = x.ROUNDINGCHOICE,
                         ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
                         ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
-                    });
+                    })
+                : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
+                   && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new
+                {
+                    Id = x.PLANRESERVEFACTORID,
+                    AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
+                    AsOfDate = x.ASOFDATE,
+                    ReserveFactor = x.RESERVEFACTOR,
+                    RoundRuleCode = x.ROUNDINGCHOICE,
+                    ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
+                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
+                });
 
             var awardTranslator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
@@ -767,10 +824,19 @@ namespace EM.Entities.Repositories
 
         public List<ReserveShares> GetPlanReserveShares(int planId, int companyId)
         {
-            var entities = context.BS__EMS_PLAN_RESERVE_SHARES.Where(
-                x =>
-                    x.STOCKOPTIONPLANID == planId &&
-                    x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
+            var isProposed = IsProposed(planId);
+            var entities = isProposed 
+                ? context.EMS_PROP_PLAN_RESERVE_SHARES.Where(x => x.PROPOSEDPLANID == planId
+                    && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new
+                    {
+                        AsOfDate = x.RESERVEDATE,
+                        Shares = x.RESERVESHARES ?? 0,
+                        Comment = x.COMMENTS ?? ""
+                    })
+                : context.BS__EMS_PLAN_RESERVE_SHARES.Where(x => x.STOCKOPTIONPLANID == planId
+                    && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new
                     {
                         AsOfDate = x.RESERVEDATE,
                         Shares = x.RESERVESHARES ?? 0,
@@ -2362,6 +2428,7 @@ namespace EM.Entities.Repositories
             {
                 var plan = new StockIncentivePlan();
                 plan.Id = entity.Id.ToInt();
+                plan.IsProposed = true;
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
@@ -2483,5 +2550,88 @@ namespace EM.Entities.Repositories
 
             return plans.OrderBy(x => x.SequenceNumber).ToList();
         }
+
+        private bool IsProposed(int planId)
+        {
+            var proposedPlan = context.EMS_PROPOSED_PLANS.FirstOrDefault(x => x.PROPOSEDPLANID == planId);
+            return proposedPlan != null;
+        }
+
+        private List<GrantNamingRule> GetProposedPlanOptionGrantNamingRules(int planId, int companyId)
+        {
+            // intentionally leaving out P, as that is plan level and only options are stored in Grant Naming Rules
+            var planLevelSettings = context.EMS_PROPOSED_PLANS
+                .Where(x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => new
+                {
+                    GrantNumberLocation = x.NEXTGRANTNBRLOCATION,
+                    GrantPrefixLocation = x.GRANTNBRPREFIXLOCATION,
+                    GrantSuffixLocation = x.GRANTNBRSUFFIXLOCATION
+                }).First();
+
+
+            var entities = from nextnums in context.EMS_PROP_OPTION_GRANT_NEXT_NUMS
+                           where nextnums.PROPOSEDPLANID == planId
+                                 && nextnums.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
+                                 && nextnums.OPTIONTYPECODE.Trim() != "P"
+                           select new
+                           {
+                               NextNumber = nextnums.NEXTNUMBER,
+                               OptionCode = nextnums.OPTIONTYPECODE
+                           };
+
+
+            var namingRules = new List<GrantNamingRule>();
+            var translator = new AwardEnumTranslator();
+            // get next number for options only, next number for plan stored elsewhere
+            foreach (var entity in entities.ToList())
+            {
+                var rule = new GrantNamingRule();
+                rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
+                rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
+
+                namingRules.Add(rule);
+            }
+
+
+            var namingEntities = GetProposedPlanProvisionsQuery(companyId, planId).Select(x => new
+            {
+                OptionCode = x.OPTIONTYPECODE,
+                Prefix = x.GRANTNBRPREFIX,
+                Suffix = x.GRANTNBRSUFFIX
+            }).ToList();
+            // get prefix and suffix for options only, plan level stored elsewhere
+            foreach (var entity in namingEntities)
+            {
+                var awardType = translator.TranslateAwardType(entity.OptionCode);
+                var rule = namingRules.FirstOrDefault(x => x.AwardType == awardType);
+                if (rule != null)
+                {
+                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "O" ? entity.Prefix : "";
+                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "O" ? entity.Suffix : "";
+                }
+                else
+                {
+                    rule = new GrantNamingRule();
+                    rule.AwardType = awardType;
+                    rule.Prefix = planLevelSettings.GrantPrefixLocation == "O" ? entity.Prefix : "";
+                    rule.Suffix = planLevelSettings.GrantSuffixLocation == "O" ? entity.Suffix : "";
+                    namingRules.Add(rule);
+                }
+            }
+            return namingRules;
+        }
+
+        private IQueryable<EMS_PROP_PLAN_PROVISION> GetProposedPlanProvisionsQuery(int companyId, int planId)
+        {
+            var optionCodesFilter = new string[] { "PSA", "UKA", "UKU" };
+
+            return context.EMS_PROP_PLAN_PROVISIONS.Where(
+                     x =>
+                         x.PROPOSEDPLANID == planId &&
+                         x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
+                                                    .Where(x => !optionCodesFilter.Contains(x.OPTIONTYPECODE));
+        }
+
     }
 }

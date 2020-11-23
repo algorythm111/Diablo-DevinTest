@@ -98,8 +98,8 @@
             return securityListPromise;
         }
 
-        getPlanList() {
-            const planListPromise = this.planGatewaySvc.getPlanListPromise();
+        getPlanList(includeProposed = false) {
+            const planListPromise = this.planGatewaySvc.getPlanListPromise(includeProposed);
             return planListPromise;
         }
 
@@ -385,6 +385,7 @@
                     });
                 }
                 this.planDetail = result;
+                this.isProposed = result.isProposed;
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {};
@@ -611,22 +612,25 @@
         private _initializeData() {
             const deferredValue = this.$q.defer();
 
-            const promise1 = this.initializePlanDetail();
-            const promise2 = this.initializePlanReserveShareParameters();
-            const promise3 = this.initializePlanGrantNamingRules();
-            const promise4 = this.initializePlanProvisions();
-            const promise5 = this.initializePlanFMVDefinitions();
-            const promise6 = this.initializePlanRoundingRules();
-            const promise7 = this.initializePlanTaxPaymentConfigs();
-            const promise8 = this.initializePlanDEUConfigs();
-            const promise9 = this.initializePlanTerminationConfigs();
-            const promise10 = this.initializePlanExercisePaymentShareElections();
-            const promise11 = this.initializeSecurityList();
-            const promise12 = this.initializePlanReserveShares();
-            const promise13 = this.initializePlanExercisePackages();
+            const promises = [];
+            promises.push(this.initializePlanDetail());
+            promises.push(this.initializePlanReserveShareParameters());
+            promises.push(this.initializePlanGrantNamingRules());
+            promises.push(this.initializePlanProvisions());
+            if (!this.isProposed) {
+                promises.push(this.initializePlanFMVDefinitions());
+                promises.push(this.initializePlanRoundingRules());
+                promises.push(this.initializePlanDEUConfigs());
+            }
+            promises.push(this.initializePlanTaxPaymentConfigs());
+            promises.push(this.initializePlanTerminationConfigs());
+            promises.push(this.initializePlanExercisePaymentShareElections());
+            promises.push(this.initializeSecurityList());
+            promises.push(this.initializePlanReserveShares());
+            promises.push(this.initializePlanExercisePackages());
 
             // everything in here will run after all data loads have finished
-            this.$q.all([promise1, promise2, promise3, promise4, promise5, promise6, promise7, promise8, promise9, promise10, promise11, promise12, promise13]).then(() => {
+            this.$q.all(promises).then(() => {
                 // done!
                 this.isInitialized.initialized = true;
                 deferredValue.resolve();

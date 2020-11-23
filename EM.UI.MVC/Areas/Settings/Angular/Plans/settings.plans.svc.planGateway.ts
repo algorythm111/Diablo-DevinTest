@@ -19,8 +19,8 @@
             return deferredValue.promise;
         };
 
-        getPlanListPromise() {
-            const planListResource = this.gatewaySvc.createResource('/EM/api/plan');
+        getPlanListPromise(includeProposed = false) {
+            const planListResource = this.gatewaySvc.createResourceWithParams('/EM/api/plan', { includeProposed });
             const deferredValue = this.$q.defer();
             const actualPromise = planListResource.query().$promise;
             actualPromise.then((result) => {

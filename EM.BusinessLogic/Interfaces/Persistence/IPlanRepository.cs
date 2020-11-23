@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         int PlansWithoutFMVRecords(int companyId);
         int PlansWithoutexercisePaymentRounding(int companyId);
-        List<StockIncentivePlan> GetPlans(int companyId);
+        List<StockIncentivePlan> GetPlans(int companyId, bool includeProposed = false);
         StockIncentivePlan GetPlan(int planId, int companyId);
         List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId);
         List<PlanProvision> GetPlanProvisions(int planId, int companyId);
