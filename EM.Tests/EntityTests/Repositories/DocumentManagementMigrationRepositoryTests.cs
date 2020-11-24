@@ -99,7 +99,10 @@ namespace EM.Tests.EntityTests.Repositories
             IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
             IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
             IOracleContext oracleContext = Substitute.For<IOracleContext>()
-                .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>());
+                .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
+                .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
 
             migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
                 .Returns(migrationSchedules.AsQueryable());
@@ -178,6 +181,9 @@ namespace EM.Tests.EntityTests.Repositories
             IOracleContext oracleContext = Substitute.For<IOracleContext>()
                 .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
                 .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
                 .WithMockSequence("seq_document_package", 1)
                 .WithMockSequence("seq_document_package_recipient", 100)
                 .WithMockSequence("seq_document_pkg_rcpt_link", 200)
@@ -295,6 +301,9 @@ namespace EM.Tests.EntityTests.Repositories
             IOracleContext oracleContext = Substitute.For<IOracleContext>()
                 .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
                 .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
                 .WithMockSequence("seq_document_package", 1)
                 .WithMockSequence("seq_document_package_recipient", 100)
                 .WithMockSequence("seq_document_pkg_rcpt_link", 200)
@@ -363,84 +372,84 @@ namespace EM.Tests.EntityTests.Repositories
         {
             [Fact]
             public void MigrateCompanies_Should_Migrate_If_Distribution_EquityHolders()
-         => this.MigrateCompanies_Should_Migrate_DistributionPackages(new Document()
-         {
-             Links = new List<DocumentLink>()
-             {
-                    new DocumentLink()
+                => this.MigrateCompanies_Should_Migrate_DistributionPackages(new Document()
+                {
+                    Links = new List<DocumentLink>()
                     {
-                        Id = 1112,
-                        Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder
-                    },
-                     new DocumentLink()
-                    {
-                        Id = 1113,
-                        Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder
-                    }
-             },
-             Id = 11112,
-             CompanyId = (int)companyId,
-             DocumentName = "Distribution Package",
-             EffectiveDate = DateTime.Now
-         },
-             oc => oc
-             .WithMockSequence("seq_document_package", 1)
-             .WithMockSequence("seq_document_package_recipient", 100)
-             .WithMockSequence("seq_document_pkg_rcpt_link", 200)
-             .WithMockSequence("seq_mig_migrated_data", 300),
-         new DocumentPackageDistribution()
-         {
-             COMPANYID = companyId,
-             DESCRIPTION = null,
-             DOCUMENTPACKAGEID = 1,
-             DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-             EFFECTIVEDATE = DateTime.Now,
-             ISDELETED = null,
-             LASTMODDATETIME = DateTime.Now,
-             LASTMODUSERID = 0,
-             NAME = "Distribution Package",
-             DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
-             {
-                    new DOCUMENT_PACKAGE_DOCUMENT()
-                    {
-                        DOCID = 11112,
-                        DOCUMENTINDEX = 1,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 0,
-                    }
-             },
-             DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-             {
-                    new DocumentPackageRecipientDynamic()
-                    {
-                        DOCUMENTPACKAGERECIPIENTID = 100,
-                        LASTMODUSERID = 0,
-                        LASTMODDATETIME = DateTime.Now,
-                        RecipientAuth= RecipientAuth.Portal,
-                        RecipientDynamicType = RecipientDynamicType.LinkedEquityHolders,
-                        RECIPIENTINDEX = 1,
-                        RecipientRole = RecipientRole.CarbonCopy,
-                        SIGNORDER = 1,
-                        DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                        new DocumentLink()
                         {
-                            new DocumentPackageRecipientLinkEquityHolder()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 200,
-                                EQUITYHOLDERID = 1112,
-                                 LASTMODDATETIME = DateTime.Now,
-                                 LASTMODUSERID = 0,
-                            },
-                             new DocumentPackageRecipientLinkEquityHolder()
-                            {
-                                DOCUMENTPKGRCPTLINKID = 201,
-                                EQUITYHOLDERID = 1113,
-                                 LASTMODDATETIME = DateTime.Now,
-                                 LASTMODUSERID = 0,
-                            }
+                            Id = 1112,
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder
                         },
+                            new DocumentLink()
+                        {
+                            Id = 1113,
+                            Type = DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder
+                        }
+                    },
+                    Id = 11112,
+                    CompanyId = (int)companyId,
+                    DocumentName = "Distribution Package",
+                    EffectiveDate = DateTime.Now
+                },
+                oc => oc
+                .WithMockSequence("seq_document_package", 1)
+                .WithMockSequence("seq_document_package_recipient", 100)
+                .WithMockSequence("seq_document_pkg_rcpt_link", 200)
+                .WithMockSequence("seq_mig_migrated_data", 300),
+                new DocumentPackageDistribution()
+                {
+                    COMPANYID = companyId,
+                    DESCRIPTION = null,
+                    DOCUMENTPACKAGEID = 1,
+                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
+                    EFFECTIVEDATE = DateTime.Now,
+                    ISDELETED = null,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                    NAME = "Distribution Package",
+                    DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                    {
+                        new DOCUMENT_PACKAGE_DOCUMENT()
+                        {
+                            DOCID = 11112,
+                            DOCUMENTINDEX = 1,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = 0,
+                        }
+                    },
+                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENTPACKAGERECIPIENTID = 100,
+                            LASTMODUSERID = 0,
+                            LASTMODDATETIME = DateTime.Now,
+                            RecipientAuth= RecipientAuth.Portal,
+                            RecipientDynamicType = RecipientDynamicType.LinkedEquityHolders,
+                            RECIPIENTINDEX = 1,
+                            RecipientRole = RecipientRole.CarbonCopy,
+                            SIGNORDER = 1,
+                            DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                            {
+                                new DocumentPackageRecipientLinkEquityHolder()
+                                {
+                                    DOCUMENTPKGRCPTLINKID = 200,
+                                    EQUITYHOLDERID = 1112,
+                                        LASTMODDATETIME = DateTime.Now,
+                                        LASTMODUSERID = 0,
+                                },
+                                    new DocumentPackageRecipientLinkEquityHolder()
+                                {
+                                    DOCUMENTPKGRCPTLINKID = 201,
+                                    EQUITYHOLDERID = 1113,
+                                        LASTMODDATETIME = DateTime.Now,
+                                        LASTMODUSERID = 0,
+                                }
+                            },
+                        }
                     }
-             }
-         }, DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder);
+                }, DocumentManagementMigrationRepository.DocumentLinkType.EquityHolder);
 
             [Fact]
             public void MigrateCompanies_Should_Migrate_If_Distribution_Plans()
@@ -744,7 +753,10 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
                 IOracleContext oracleContext = Substitute.For<IOracleContext>()
                     .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                    .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -869,7 +881,10 @@ namespace EM.Tests.EntityTests.Repositories
                 IAppMonitoringEventService appMonitoringEventService = Substitute.For<IAppMonitoringEventService>();
                 IOracleContext oracleContext = Substitute.For<IOracleContext>()
                     .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                    .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -1278,7 +1293,10 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
                 IOracleContext oracleContext = Substitute.For<IOracleContext>()
                     .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                    .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -1385,7 +1403,10 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
                 IOracleContext oracleContext = Substitute.For<IOracleContext>()
                     .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                    .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -1682,7 +1703,11 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentRepository documentRepository = Substitute.For<IDocumentRepository>();
                 IOracleContext oracleContext = Substitute.For<IOracleContext>()
                     .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
-                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>());
+                    .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
+                    .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                    ;
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -2018,277 +2043,6 @@ namespace EM.Tests.EntityTests.Repositories
                     });
             }
 
-            //[Fact]
-            //public void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_Mix()
-            //{
-            //    int gpcId = 11;
-            //    string expectedPhone = "the phone";
-            //    var equityHolder = new EMS_EQUITYHOLDER()
-            //    {
-            //        FIRSTNAME = "fname",
-            //        LASTNAME = "lname",
-            //        EQUITYHOLDERCODE = "eqh code",
-            //        EMAILADDRESS = "the email",
-            //        EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
-            //        {
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-3),
-            //                CELLPHONE = "123456789",
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-2),
-            //                CELLPHONE = expectedPhone,
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-1),
-            //                CELLPHONE = "159483726",
-            //                LOCATIONTYPECODE = "W"
-            //            }
-            //        }
-            //    };
-            //    this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage(gpcId,
-            //        expectedPhone,
-            //        equityHolder,
-            //        new List<decimal>()
-            //        {
-            //            1
-            //        },
-            //        new List<BS__EMS_OPTION_GRANT>()
-            //        {
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 10,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Accepted,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 11,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Acknowledged,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 12,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Declined,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 13,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.None,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 14,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Pending,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //        },
-            //        new List<EMS_RS_AWARD>()
-            //        {
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 10,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Accepted,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 11,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Acknowledged,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 12,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Declined,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 13,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.None,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 14,
-            //                GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Pending,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            },
-            //        },
-            //        new List<EnvelopeStatus>()
-            //        {
-            //            EnvelopeStatus.Completed,
-            //            EnvelopeStatus.Completed,
-            //            EnvelopeStatus.Declined,
-            //            EnvelopeStatus.Completed,
-            //            EnvelopeStatus.Completed,
-            //            EnvelopeStatus.Declined,
-            //        },
-            //        new List<RecipientStatus>()
-            //        {
-            //            RecipientStatus.Completed,
-            //            RecipientStatus.Completed,
-            //            RecipientStatus.Declined,
-            //            RecipientStatus.Completed,
-            //            RecipientStatus.Completed,
-            //            RecipientStatus.Declined,
-            //        });
-            //}
-
-            //[Theory]
-            //[InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            //[InlineData(GrantActionStatus.Declined, EnvelopeStatus.Declined, RecipientStatus.Declined)]
-            //[InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            //public void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_StockOptionGrants(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
-            //{
-            //    int gpcId = 11;
-            //    string expectedPhone = "the phone";
-            //    var equityHolder = new EMS_EQUITYHOLDER()
-            //    {
-            //        FIRSTNAME = "fname",
-            //        LASTNAME = "lname",
-            //        EQUITYHOLDERCODE = "eqh code",
-            //        EMAILADDRESS = "the email",
-            //        EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
-            //        {
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-3),
-            //                CELLPHONE = "123456789",
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-2),
-            //                CELLPHONE = expectedPhone,
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-1),
-            //                CELLPHONE = "159483726",
-            //                LOCATIONTYPECODE = "W"
-            //            }
-            //        }
-            //    };
-            //    this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
-            //        expectedPhone,
-            //        equityHolder,
-            //        new List<BS__EMS_OPTION_GRANT>()
-            //        {
-            //            new BS__EMS_OPTION_GRANT()
-            //            {
-            //                GRANTID = 10,
-            //                GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            }
-            //        },
-            //        new List<EMS_RS_AWARD>()
-            //        {
-
-            //        }, new List<EnvelopeStatus>()
-            //        {
-            //            envelopeStatus
-            //        },
-            //        new List<RecipientStatus>()
-            //        {
-            //            recipientStatus
-            //        });
-            //}
-
-            //[Theory]
-            //[InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            //[InlineData(GrantActionStatus.Declined, EnvelopeStatus.Declined, RecipientStatus.Declined)]
-            //[InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            //public void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_RsAwardGrants(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
-            //{
-            //    int gpcId = 11;
-            //    string expectedPhone = "the phone";
-            //    var equityHolder = new EMS_EQUITYHOLDER()
-            //    {
-            //        FIRSTNAME = "fname",
-            //        LASTNAME = "lname",
-            //        EQUITYHOLDERCODE = "eqh code",
-            //        EMAILADDRESS = "the email",
-            //        EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
-            //        {
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-3),
-            //                CELLPHONE = "123456789",
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-2),
-            //                CELLPHONE = expectedPhone,
-            //                LOCATIONTYPECODE = "R"
-            //            },
-            //            new EMS_EQUITYHOLDER_LOCATION()
-            //            {
-            //                ASOFDATE = DateTime.Now.AddDays(-1),
-            //                CELLPHONE = "159483726",
-            //                LOCATIONTYPECODE = "W"
-            //            }
-            //        }
-            //    };
-            //    this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
-            //        expectedPhone,
-            //        equityHolder,
-            //        new List<BS__EMS_OPTION_GRANT>()
-            //        {
-            //        },
-            //        new List<EMS_RS_AWARD>()
-            //        {
-            //            new EMS_RS_AWARD()
-            //            {
-            //                RSAWARDID = 10,
-            //                GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
-            //                GRANTPACKAGECODEID = gpcId,
-            //                COMPANYID = companyId,
-            //                EMS_EQUITYHOLDER = equityHolder,
-            //            }
-            //        }, new List<EnvelopeStatus>()
-            //        {
-            //            envelopeStatus
-            //        },
-            //        new List<RecipientStatus>()
-            //        {
-            //            recipientStatus
-            //        });
-            //}
-
             private void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(
                 int gpcId,
                 string expectedPhone,
@@ -2550,7 +2304,7 @@ namespace EM.Tests.EntityTests.Repositories
                                 DOCUMENT_ENVELOPE_DOCUMENTS = documents.Select((document, docIndex) => new DOCUMENT_ENVELOPE_DOCUMENT()
                                 {
                                     DOCUMENTENVELOPEDOCUMENTID = seq_document_envelope_document + docIndex,
-                                    DOCUMENTINDEX = docIndex,
+                                    DOCUMENTINDEX = docIndex + 1,
                                     EXTERNALID = null,
                                     EMS_PARTICIPANT_DOCUMENT = new EMS_PARTICIPANT_DOCUMENT()
                                     {
