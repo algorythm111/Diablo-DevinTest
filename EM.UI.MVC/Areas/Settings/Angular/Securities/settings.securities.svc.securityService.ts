@@ -93,11 +93,12 @@
             "$q",
             "$window",
             "gatewaySvc",
+            "profileState",
+            "roleEnum",
             "securityGatewaySvc",
             "seedCapitalGateway",
             "uiAlertsService",
             "variableInterestRate",
-            "roleEnum"
         ];
 
         constructor(
@@ -106,14 +107,17 @@
             private $q: ng.IQService,
             private $window: ng.IWindowService,
             private gatewaySvc: GatewayService,
+            private profileState: any,
+            private roleEnum: RoleEnum,
             private securityGatewaySvc: SecurityGatewaySvc,
             private seedCapitalGateway: SeedCapitalGateway,
             private uiAlertsService: IUiAlertsService,
             private variableInterestRate,
-            private roleEnum: RoleEnum,
         ) {
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
-            this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled;
+
+            this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
+                && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
 
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
@@ -155,12 +159,12 @@
 
         public createBlackoutPeriod(blackout, securityId) {
             return this.securityGatewaySvc.createBlackoutPeriod(blackout, securityId);
-        };
+        }
 
         public createConvertibleSecurity(seedCapital: ISeedCapital) {
             this.uiAlertsService.clearAlerts();
             return this.seedCapitalGateway.createConvertibleSecurity(seedCapital);
-        };
+        }
 
         public createSecurity(security) {
             this.uiAlertsService.clearAlerts();
@@ -174,27 +178,40 @@
             }
 
             return this.securityGatewaySvc.createSecurity(security);
-        };
+        }
 
         public createSecurityMarketPrice(price) {
             return this.securityGatewaySvc.createSecurityMarketPrice(this.securityId, price);
-        };
+        }
 
         public deleteBlackoutPeriod(securityId: number, periodId: number) {
             return this.securityGatewaySvc.deleteBlackoutPeriod(securityId, periodId);
-        };
+        }
 
-        public deleteSecurity(securityId: number) {
-            return this.securityGatewaySvc.deleteSecurity(securityId);
-        };
+        public deleteSecurity(securityOrSeedCapital: ISecurityOrSeedCapital) {
+            if (securityOrSeedCapital.securityType === SecurityType.Safe
+                || securityOrSeedCapital.securityType === SecurityType.ConvertibleDebt) {
+                return securityOrSeedCapital.isProposed
+                    ? this.seedCapitalGateway.deleteProposedSeedCapital(securityOrSeedCapital.id)
+                    : this.seedCapitalGateway.deleteSeedCapital(securityOrSeedCapital.id)
+            } else {
+                return securityOrSeedCapital.isProposed
+                    ? this.securityGatewaySvc.deleteProposedSecurity(securityOrSeedCapital.id)
+                    : this.securityGatewaySvc.deleteSecurity(securityOrSeedCapital.id)
+            }
+        }
 
         public deleteProposedSecurity(securityId: number) {
             return this.securityGatewaySvc.deleteProposedSecurity(securityId);
-        };
+        }
+
+        public deleteProposedSeedCapital(seedCapitalId: number) {
+            return this.seedCapitalGateway.deleteProposedSeedCapital(seedCapitalId);
+        }
 
         public deleteSecurityMarketPrice(securityId: number, priceDate) {
             return this.securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
-        };
+        }
 
         /**
          * Returns a promise that, when resolved, contains a combined array of all security
@@ -210,7 +227,7 @@
                 promises.push(this.seedCapitalGateway.getSeedCapitalList());
             }
 
-            if (roleId === this.roleEnum.Stock_Option_Admin && this.capTableAnalyticsEnabled) {
+            if (this.capTableAnalyticsEnabled) {
                 promises.push(this.securityGatewaySvc.getProposedSecurityListPromise());
                 promises.push(this.seedCapitalGateway.getProposedSeedCapitalList());
             }
@@ -225,29 +242,29 @@
                 });
 
             return deferred.promise;
-        };
+        }
 
         public getBlackoutPeriods(securityId: number) {
             return this.securityGatewaySvc.getBlackoutPeriods(securityId);
-        };
+        }
 
         public getBlackoutPeriodDetails(securityId: number, periodId: number) {
             return this.securityGatewaySvc.getBlackoutPeriodDetails(securityId, periodId);
-        };
+        }
 
         public getSecurityDetail(securityId: number, isProposed: boolean) {
             return isProposed
                 ? this.securityGatewaySvc.getProposedSecurityDetailsPromise(securityId)
                 : this.securityGatewaySvc.getSecurityDetailsPromise(securityId);
-        };
+        }
 
         public getSecurityMarketPrices(securityId: number, page, pageSize, filters, sort) {
             return this.securityGatewaySvc.getSecurityMarketPrices(securityId, page, pageSize, filters, sort);
-        };
+        }
 
         public getSecurityOptions() {
             return this.securityGatewaySvc.getSecurityOptions();
-        };
+        }
 
         public initializeData(securityId: number) {
             if (this.isInitialized.initialized === true) {
@@ -261,7 +278,7 @@
             } else {
                 this.initializeSecurityData(securityId);
             }
-        };
+        }
 
         /** load default data for new plans */
         public loadDefaults() {
@@ -291,11 +308,11 @@
             this.initializeSecurityOptions().then(() => {
                 this.isInitialized.initialized = true;
             });
-        };
+        }
 
         public saveStockSplits(securityId: number, splits) {
             return this.securityGatewaySvc.saveStockSplits(securityId, splits);
-        };
+        }
 
         public updateSecurity(security: ISecurity) {
             this.uiAlertsService.clearAlerts();
@@ -308,11 +325,11 @@
                 security.dividendsPaidConvertible = "Neither";
             }
             return this.securityGatewaySvc.updateSecurity(security);
-        };
+        }
 
         public updateSecurityMarketPrice(securityId: number, price) {
             return this.securityGatewaySvc.updateSecurityMarketPrice(securityId, price);
-        };
+        }
 
         /** synchronizer that will wait for all async promises to resolve */
         private initializeSecurityData(securityId: number) {

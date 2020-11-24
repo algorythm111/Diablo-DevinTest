@@ -554,5 +554,15 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyID, int id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public ISaveResult DeleteProposedSeedCapital(int companyId, int seedCapitalId)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

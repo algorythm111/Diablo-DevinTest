@@ -267,6 +267,28 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public ISaveResult DeleteProposedSeedCapital(int companyId, int seedCapitalId)
+        {
+            return DeleteProposedSeedCapitalAsync(companyId, seedCapitalId).Result;
+        }
+
+        public async Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyId, int seedCapitalId)
+        {
+            var result = new SaveResult();
+            var entity = context.EMS_PROPOSED_SEEDCAPITALS.SingleOrDefault(x => x.COMPANYID == companyId);
+
+            if (entity == null)
+            {
+                result.Errors.Add("Proposed Seed Capital not found");
+                return result;
+            }
+
+            context.EMS_PROPOSED_SEEDCAPITALS.Remove(entity);
+            result.RecordsChanged += await context.SaveChangesAsync();
+
+            return result;
+        }
+
         #endregion
 
         #region internal methods (internal for unit test access)
