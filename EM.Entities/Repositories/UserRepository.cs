@@ -233,6 +233,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Transaction]
         public bool HasInvestorRole(int userId)
         {
             return context.BS__EMS_USER_ROLES.Any(x => 

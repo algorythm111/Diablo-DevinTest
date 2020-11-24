@@ -26,7 +26,15 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public ActionResult DetermineRedirect(bool isEmployeeOnly, bool useLegacyPortal, HttpRequestBase request, bool isSSO, bool hasMultipleRoles, bool hasMultipleCompanies = false, bool useNewLook = false)
+        public ActionResult DetermineRedirect(bool isEmployeeOnly, 
+            bool useLegacyPortal, 
+            HttpRequestBase request, 
+            bool isSSO, 
+            bool hasMultipleRoles, 
+            bool hasMultipleCompanies = false, 
+            bool useNewLook = false,
+            bool hasInvestorViewRole = false,
+            string investorViewUrl = null)
         {
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
