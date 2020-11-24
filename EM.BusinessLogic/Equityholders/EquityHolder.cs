@@ -12,6 +12,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -84,6 +85,7 @@ namespace EM.BusinessLogic.Equityholders
         }
 
 
+        [Transaction]
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo,IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
             // date fixup (any change here should apply to bulk edit as well!)
@@ -159,12 +161,14 @@ namespace EM.BusinessLogic.Equityholders
         /// </summary>
         /// <param name="equityHolderRepo"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult Delete(IEquityHolderRepository equityHolderRepo)
         {
             var result = equityHolderRepo.DeleteEquityHolder(Id, CompanyId);
             return result;
         }
 
+        [Transaction]
         public ValidationResult Validate(IEquityHolderValidationRepository validationRepo, bool neverBeenTerminated = false)
         {
             var validator = new EquityHolderValidator(validationRepo, neverBeenTerminated);
@@ -173,6 +177,7 @@ namespace EM.BusinessLogic.Equityholders
             return result;
         }
 
+        [Transaction]
         public List<DateTime> GetUniqueAsOfDates()
         {
             List<DateTime> asOfDates = new []
@@ -209,6 +214,7 @@ namespace EM.BusinessLogic.Equityholders
         /// <param name="awardRepo"></param>
         /// <param name="equityHolderRepo"></param>
         /// <param name="userId"></param>
+        [Transaction]
         public void ProcessNonEmployeeStatus(IAwardRepository awardRepo, IEquityHolderRepository equityHolderRepo, int userId)
         {
             // are they not an employee anymore?
@@ -227,6 +233,7 @@ namespace EM.BusinessLogic.Equityholders
             }
         }
 
+        [Trace]
         private void SetHireDates()
         {
             // sets all as-of-dates to the hire date. used for creating a new participant typically
@@ -269,6 +276,7 @@ namespace EM.BusinessLogic.Equityholders
         /// <param name="awardRepo">Data store</param>
         /// <param name="valRepo"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void Terminate(IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId)
         {
             if (!IsValid)
@@ -290,6 +298,7 @@ namespace EM.BusinessLogic.Equityholders
             //awardRepo.ForfeitAwards(CompanyId, Id, EquityHolderCompanyInfo.TerminationDate.Value);
         }
 
+        [Trace]
         private void Unterminate()
         {
             // this lives in Oracle today

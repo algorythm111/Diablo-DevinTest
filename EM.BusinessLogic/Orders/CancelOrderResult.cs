@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Orders
 {
@@ -17,6 +14,7 @@ namespace EM.BusinessLogic.Orders
             Errors = new List<string>();
         }
 
+        [Transaction]
         public static CancelOrderResult CreateErrorResult(int userId, params string[] errors)
         {
             var result = new CancelOrderResult()
@@ -28,6 +26,7 @@ namespace EM.BusinessLogic.Orders
             return result;
         }
 
+        [Transaction]
         public static CancelOrderResult CreateSuccessResult(int userId, decimal? fixOrderId = null)
         {
             return new CancelOrderResult()

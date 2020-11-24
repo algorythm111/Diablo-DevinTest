@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Users.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class UserManagementTranslator
     {
+        [Transaction]
         public string TranslateSsoFederationMapFieldType(SSOFederationMapFieldType code)
         {
             if (code == SSOFederationMapFieldType.EquityholderCode) return "E";
@@ -13,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public SSOFederationMapFieldType TranslateSsoFederationMapFieldType(string code)
         {
             if (code.ToUpper().Trim() == "E") return SSOFederationMapFieldType.EquityholderCode;

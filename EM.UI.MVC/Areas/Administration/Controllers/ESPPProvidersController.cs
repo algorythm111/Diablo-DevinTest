@@ -1,4 +1,5 @@
-﻿using System.Web.Mvc;
+﻿using NewRelic.Api.Agent;
+using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
 {
@@ -7,6 +8,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class ESPPProvidersController : Controller
     {
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             return View();

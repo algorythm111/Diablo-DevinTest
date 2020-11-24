@@ -1,15 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Dividends;
-using EM.BusinessLogic.Dividends.Enums;
+﻿using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.Entities.Helpers;
-using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -23,6 +16,7 @@ namespace EM.Entities.Repositories.Validation
             _dividendRepository = dividendRepository;
         }
 
+        [Transaction]
         public bool HasTaxEventBeenProcessed(DEUVestingScheduleDetails deuVestingScheduleDetails) 
         {
             //get latest vesting segments to prevent a tax event is processed in another page or screen while de vesting schedule modal is open in another

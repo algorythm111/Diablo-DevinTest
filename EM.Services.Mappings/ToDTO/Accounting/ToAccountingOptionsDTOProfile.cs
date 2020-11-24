@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Accounting;
 using EM.DTO.Accounting;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Accounting
 {
@@ -8,10 +9,11 @@ namespace EM.Services.Mappings.ToDTO.Accounting
     /// AccountingOptions DTO to AccountingOptions
     /// </summary>
     public class ToAccountingOptionsDTOProfile : Profile
-    {   
+    {
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<AccountingOptions, AccountingOptionsDTO>();

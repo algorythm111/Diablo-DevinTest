@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -30,6 +31,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(object))]
         [Route("isfeatureenabled")]
+        [Transaction(Web = true)]
         public HttpResponseMessage IsFeatureEnabledForCompany(string featureCode)
         {
             IsFeatureEnabledResult result = _featureRepository.IsFeatureEnabled(featureCode, SessionVars.CompanyID);

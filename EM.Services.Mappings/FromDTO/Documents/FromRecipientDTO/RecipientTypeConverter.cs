@@ -4,11 +4,13 @@ using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {
     public class RecipientTypeConverter : TypeConverter<RecipientDTO, IRecipient>
     {
+        [Trace]
         protected override IRecipient ConvertCore(RecipientDTO source)
         {
             if (source == null)

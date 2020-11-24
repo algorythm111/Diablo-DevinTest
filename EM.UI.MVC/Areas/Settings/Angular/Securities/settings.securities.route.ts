@@ -1,9 +1,8 @@
-﻿(function() {
+﻿(function () {
     angular.module("settings.securities").config(routeConfig);
-
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
 
-    function routeConfig($stateProvider, $urlRouterProvider) {
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
 
         // default route
         //ESPP role only has prices tab
@@ -14,22 +13,22 @@
         }
 
         $stateProvider.state("SeedCapital", {
-                controller: "settingsSecuritiesSeedCapitalController",
-                controllerAs: "capital",
-                onEnter: function() {
-                    currentContext.set("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL");
-                },
-                templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.seedcapital.html",
-                url: "/SeedCapital"
-            });
+            controller: "settingsSecuritiesSeedCapitalController",
+            controllerAs: "capital",
+            onEnter: function () {
+                currentContext.set("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL");
+            },
+            templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.seedcapital.html",
+            url: "/SeedCapital?proposed"
+        });
 
         $stateProvider.state("General", {
-            url: "/General",
+            url: "/General?proposed",
             templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.general.html",
             controller: "settingsSecuritiesGeneralController as ctrl",
             onEnter: function () {
                 currentContext.set("SETTINGS.SECURITIES.GENERAL");
-            }
+            },
         });
 
         $stateProvider.state("Prices", {
@@ -42,7 +41,7 @@
         });
 
         $stateProvider.state("AuthorizedShares", {
-            url: "/AuthorizedShares",
+            url: "/AuthorizedShares?proposed",
             templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.authshares.html",
             controller: "settingsSecuritiesAuthorizedSharesController as ctrl",
             onEnter: function () {
@@ -78,7 +77,7 @@
         });
 
         $stateProvider.state("Rights", {
-            url: "/Rights",
+            url: "/Rights?proposed",
             templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.rights.html",
             controller: "SettingsSecuritiesRightsController as ctrl",
             onEnter: function () {

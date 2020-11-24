@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -20,7 +21,7 @@ namespace EM.BusinessLogic.Awards
         public decimal SharesAwarded { get; set; }
         public decimal SharesCancelled { get; set; }
 
-
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new DividendEquivalentValidator();

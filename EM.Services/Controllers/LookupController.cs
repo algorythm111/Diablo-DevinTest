@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
@@ -12,10 +11,9 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Lookup;
-using EM.Entities.Helpers;
 using EM.Entities.Results;
-using EM.Services.Attributes;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -54,6 +52,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("categories")]
         [ResponseType(typeof(List<LookupCategoryDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCategories()
         {
             IList<LookupCategoryDomain> categories = _lookupRepository.GetLookups(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -79,6 +78,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("esppcategories")]
         [ResponseType(typeof(List<LookupCategoryDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppCategories()
         {
             var categories = _lookupRepository.GetEsppLookups(SessionVars.CompanyID, SessionVars.UserID);
@@ -101,6 +101,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("esppcategory/{lookupCategoryId:int}")]
         [ResponseType(typeof(LookupCategoryDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppLookupByLookupCategory(int lookupCategoryId)
         {
             var categoryDomain = _lookupRepository.GetEsppLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
@@ -124,6 +125,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("category/{lookupCategoryId:int}")]
         [ResponseType(typeof(LookupCategoryDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetLookupByLookupCategory(int lookupCategoryId)
         {
             var categoryDomain = _lookupRepository.GetLookupCategoriesByLookupId(lookupCategoryId, SessionVars.CompanyID);
@@ -146,6 +148,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{lookupValueId:int}")]
         [ResponseType(typeof(LookupCategoryValueDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetLookupCategoryValueDomainByLookupValueId(int lookupValueId)
         {
             var lookupDomain = _lookupRepository.GetLookupCategoryValueDomainByLookupValueId(lookupValueId, SessionVars.CompanyID);
@@ -167,6 +170,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("detail")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveChanges(LookupCategoryValueDTO dto)
         {
 
@@ -196,6 +200,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("details")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveAllChanges(LookupCategoryValueDTO dto)
         {
             LookupCategoryValueDomain lookup;
@@ -223,6 +228,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("detail/{lookupValueId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteLookup(int lookupValueId)
         {
             var result = _lookupRepository.DeleteLookup(lookupValueId, SessionVars.CompanyID);
@@ -238,6 +244,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("details/{lookupId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteAllLookups(int lookupId)
         {
             var result = _lookupRepository.DeleteAllLookup(lookupId, SessionVars.CompanyID);
@@ -253,6 +260,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(LookupOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetLookupOptions()
         {
             var options = _lookupRepository.GetLookupOptions(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -268,6 +276,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rates")]
         [ResponseType(typeof(List<LookupExchangeRateDateDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExchangeRates()
         {
             var rates = _lookupRepository.GetExchangeRates(SessionVars.CompanyID);
@@ -309,6 +318,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rates/detail/{date:long}")]
         [ResponseType(typeof(List<LookupExchangeRateDateDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExchangeRateDetails(long date)
         {
             var dt = new DateTime(1970, 01, 01).AddMilliseconds(date);
@@ -333,6 +343,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rates/options")]
         [ResponseType(typeof(ExchangeRateOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExchangeRateOptions()
         {
             var options = _lookupRepository.GetExhcangeRateOptions(SessionVars.CompanyID);
@@ -349,6 +360,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("rates/details")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveExchangeRatesChanges(LookupExchangeRateChangesDTO dto)
         {
 

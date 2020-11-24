@@ -17,6 +17,7 @@ using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -47,6 +48,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("validation")]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage PlanValidation()
         {
             StringBuilder alertBuilder = new StringBuilder();
@@ -79,6 +81,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<StockIncentivePlanDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanList()
         {
             var plans = _planRepository.GetPlans(SessionVars.CompanyID);
@@ -96,6 +99,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("names")]
         [ResponseType(typeof(List<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanNamesList()
         {
             var names = _planRepository.GetPlanNames(SessionVars.CompanyID);
@@ -112,6 +116,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("exercisepackages")]
         [ResponseType(typeof(List<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExercisePackagesList()
         {
             var packages = _planRepository.GetExercisePackages(SessionVars.CompanyID);
@@ -128,6 +133,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(StockIncentivePlanDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlan(int planId)
         {
             var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID);
@@ -146,6 +152,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/ReserveShareParameters")]
         [ResponseType(typeof(MetaData<List<ReserveSharesParameterDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanReserveShareParameters(int planId)
         {
             var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID);
@@ -163,6 +170,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/ReserveShares")]
         [ResponseType(typeof(MetaData<List<ReserveSharesDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanReserveShares(int planId)
         {
             var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID);
@@ -180,6 +188,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/GrantNamingRules")]
         [ResponseType(typeof(MetaData<List<GrantNamingRuleDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanGrantNamingRules(int planId)
         {
             var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID);
@@ -197,6 +206,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/PlanProvisions")]
         [ResponseType(typeof(MetaData<List<PlanProvisionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanProvisions(int planId)
         {
             var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID);
@@ -214,6 +224,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/FairMarketValueDefinitions")]
         [ResponseType(typeof(MetaData<List<FairMarketValueDefinitionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFairMarketValueDefinitions(int planId)
         {
             var fmvds = _planRepository.GetFairMarketValueDefinitions(planId, SessionVars.CompanyID);
@@ -231,6 +242,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/RoundingRuleDefinitions")]
         [ResponseType(typeof(MetaData<List<RoundingRuleDefinitionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRoundingRuleDefinitions(int planId)
         {
             var rules = _planRepository.GetRoundingRuleDefinitions(SessionVars.CompanyID, planId);
@@ -248,6 +260,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/TaxPaymentConfigurations")]
         [ResponseType(typeof(MetaData<List<TaxPaymentConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxPaymentConfigurations(int planId)
         {
             var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID);
@@ -265,6 +278,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/DividendEquivalentConfigurations")]
         [ResponseType(typeof(MetaData<List<DividendEquivalentConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDividendEquivalentConfigurations(int planId)
         {
             var deuConfigs = _planRepository.GetPlanDividendEquivalentConfigurations(planId, SessionVars.CompanyID);
@@ -282,6 +296,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/TerminationConfigurations")]
         [ResponseType(typeof(MetaData<List<AwardTerminationConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTerminationConfigurations(int planId)
         {
             var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID);
@@ -299,6 +314,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("detail/{planId:int}/ExercisePaymentShareElections")]
         [ResponseType(typeof(MetaData<List<ExercisePaymentShareElectionConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExercisePaymentShareElections(int planId)
         {
             var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID);
@@ -317,6 +333,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SavePlanResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
             StockIncentivePlan plan;
@@ -362,6 +379,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SavePlanResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
             if (planId != planDTO.Id)
@@ -400,6 +418,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePlan(int planId)
         {
             var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID);
@@ -422,6 +441,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        [Trace]
         private HttpResponseMessage CreateErrResponse(IList<string> errors)
         {
             var errResult = new SavePlanResult();

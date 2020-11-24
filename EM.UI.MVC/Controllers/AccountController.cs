@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Mvc;
@@ -30,6 +29,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public async Task<ViewResult> Login(string community, CancellationToken cancelToken)
         {
             try
@@ -114,7 +114,7 @@ namespace EM.UI.MVC.Controllers
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
         [MultipleButton(Name = "LoginSubmit", Argument = "Login")]
-        [Transaction]
+        [Transaction(Web = true)]
         public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken cancelToken)
         {
             _logger.Debug("Starting POST of login attempt");
@@ -213,6 +213,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public async Task<ActionResult> Logout()
         {
             var result = string.Empty;
@@ -236,6 +237,7 @@ namespace EM.UI.MVC.Controllers
         [HttpPost]
         [AllowAnonymous]
         [MultipleButton(Name = "LoginSubmit", Argument = "Change")]
+        [Transaction(Web = true)]
         public ActionResult ChangePassword(LoginUserViewModel loginModel)
         {
             var model = new ChangePasswordViewModel();
@@ -251,6 +253,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [AllowAnonymous]
+        [Transaction(Web = true)]
         public ActionResult ChangePassword()
         {
             var model = new ChangePasswordViewModel();
@@ -259,6 +262,7 @@ namespace EM.UI.MVC.Controllers
 
         [HttpPost]
         [AllowAnonymous]
+        [Transaction(Web = true)]
         public ActionResult ChangePasswordSubmit(ChangePasswordViewModel model)
         {
 
@@ -289,6 +293,7 @@ namespace EM.UI.MVC.Controllers
         [HttpPost]
         [AllowAnonymous]
         [MultipleButton(Name = "LoginSubmit", Argument = "Forgot")]
+        [Transaction(Web = true)]
         public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
@@ -338,13 +343,14 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult SignInProfile()
         {
             return View("SignInProfile");
         }
 
         [HttpGet]
-        [Transaction]
+        [Transaction(Web = true)]
         public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
             _logger.Debug("Starting POST of login and selecting profile");
@@ -375,6 +381,7 @@ namespace EM.UI.MVC.Controllers
 
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult SessionTimeout()
         {
             var isSsoEnabled = UserSession.IsSsoEnabled;
@@ -383,11 +390,13 @@ namespace EM.UI.MVC.Controllers
 
 
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult LoggedOff()
         {
             return View("LoggedOff");
         }
 
+        [Trace]
         private async Task<bool> ShouldUseNewLook()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
@@ -401,6 +410,7 @@ namespace EM.UI.MVC.Controllers
             return false;
         }
 
+        [Trace]
         private async Task<string> LogoutResults()
         {
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());

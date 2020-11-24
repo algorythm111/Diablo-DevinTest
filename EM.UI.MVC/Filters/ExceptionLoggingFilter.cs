@@ -1,11 +1,11 @@
 ﻿using System.Net;
-using System.Reflection;
 using System.Web.Mvc;
 using System.Web.Routing;
 using EM.UI.MVC.Exceptions;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC.Filters
@@ -24,6 +24,7 @@ namespace EM.UI.MVC.Filters
             _logger = logger.ForContext<ExceptionLoggingFilter>();
         }
 
+        [Transaction]
         public override void OnException(ExceptionContext filterContext)
         {
             var expired = IsSessionExpired(filterContext);
@@ -92,6 +93,7 @@ namespace EM.UI.MVC.Filters
             base.OnException(filterContext);
         }
 
+        [Trace]
         private bool IsSessionExpired(ExceptionContext filterContext)
         {
             try

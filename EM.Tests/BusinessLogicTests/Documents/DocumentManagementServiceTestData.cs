@@ -7384,7 +7384,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantActionSetup = GrantActionSetup.None,
                                 GrantPackageCode = "gpc",
                                 Id = 1,
-                                IssueDate = DateTime.Now,
+                                IssueDate = now,
                                 SecurityName = "sec",
                             };
                             d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery();
@@ -7400,7 +7400,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantActionSetup = GrantActionSetup.None,
                                 GrantPackageCode = "gpc",
                                 Id = 1,
-                                IssueDate = DateTime.Now,
+                                IssueDate = now,
                                 SecurityName = "sec",
                             };
                             d.EquityHolder = d.EquityHolder ?? new EquityHolderQuery();

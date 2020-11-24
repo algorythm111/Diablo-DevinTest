@@ -2,11 +2,13 @@
 using EM.BusinessLogic.Equityholders;
 using EM.DTO.Equityholders;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Equityholders
 {
     class FromTaxDistributionEntryDTOProfile : Profile
     {
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<TaxDistributionEntryDTO, TaxDistributionEntry>()

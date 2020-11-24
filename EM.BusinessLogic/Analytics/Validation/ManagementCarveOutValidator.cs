@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Analytics.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -28,11 +29,13 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleForEach(x => x.Details).SetValidator(x => new ManagementCarveOutDetailValidator(x));
         }
 
+        [Trace]
         private bool IsMonotonicallyIncreasing(IList<ManagementCarveOutDetail> x)
         {
             return x.Zip(x.Skip(1), (a, b) => new { a, b }).All(p => p.a.EndValue < p.b.StartValue);
         }
 
+        [Trace]
         private bool IsFixedCarveOutBasis(ManagementCarveOut x)
         {
             return x.CarveOutBasis == CarveOutBasis.FixedAmount ||

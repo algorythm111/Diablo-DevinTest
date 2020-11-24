@@ -2,6 +2,7 @@
 using System.Reflection;
 using System.Web.Http.Filters;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Security
 {
@@ -16,6 +17,7 @@ namespace EM.Services.Security
         /// Tacks on a response header to all outgoing HTTP responses
         /// </summary>
         /// <param name="actionExecutedContext"></param>
+        [Transaction]
         public override void OnActionExecuted(HttpActionExecutedContext actionExecutedContext)
         {
             try

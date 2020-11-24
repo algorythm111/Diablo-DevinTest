@@ -2,13 +2,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Text.RegularExpressions;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc.Domain
 {
-
-
     public class EvaluationVisitor : LogicalExpressionVisitor
     {
         private delegate T Func<T>();
@@ -26,11 +24,15 @@ namespace EM.NCalc.Domain
         public object ExcelNativeFormulaResult { get; private set; }
         public bool SkipActualEvaluation { get; set; }
         public Type DataType { get; set; }
+
+        [Trace]
         private object Evaluate(LogicalExpression expression)
         {
             expression.Accept(this);
             return Result;
         }
+
+        [Trace]
         private object GetNativeExcelFormula(LogicalExpression expression)
         {
             ExcelNativeFormulaResult = "";
@@ -42,6 +44,8 @@ namespace EM.NCalc.Domain
             return ExcelNativeFormulaResult;
 
         }
+
+        [Transaction]
         public override void Visit(LogicalExpression expression)
         {
             throw new Exception("The method or operation is not implemented.");
@@ -55,6 +59,7 @@ namespace EM.NCalc.Domain
         /// <param name="a">Type a.</param>
         /// <param name="b">Type b.</param>
         /// <returns></returns>
+        [Trace]
         private static Type GetMostPreciseType(Type a, Type b)
         {
             foreach (Type t in CommonTypes)
@@ -68,12 +73,14 @@ namespace EM.NCalc.Domain
             return a;
         }
 
+        [Transaction]
         public int CompareUsingMostPreciseType(object a, object b)
         {
             Type mpt = GetMostPreciseType(a.GetType(), b.GetType());
             return Comparer.Default.Compare(Convert.ChangeType(a, mpt), Convert.ChangeType(b, mpt));
         }
 
+        [Transaction]
         public override void Visit(TernaryExpression expression)
         {
             // Evaluates the left expression and saves the value
@@ -90,17 +97,22 @@ namespace EM.NCalc.Domain
             }
         }
 
+        [Trace]
         private static bool IsReal(object value)
         {
             var typeCode = Type.GetTypeCode(value.GetType());
 
             return typeCode == TypeCode.Decimal || typeCode == TypeCode.Double || typeCode == TypeCode.Single;
         }
+
+        [Trace]
         private static bool IsNumber(object value)
         {
             double n;
             return double.TryParse(value.ToString(), out n);
         }
+
+        [Trace]
         private static string CheckDate(String date)
         {
             try
@@ -113,6 +125,8 @@ namespace EM.NCalc.Domain
                 return date;
             }
         }
+
+        [Transaction]
         public override void Visit(BinaryExpression expression)
         {
             // simulate Lazy<Func<>> behavior for late evaluation
@@ -452,6 +466,7 @@ namespace EM.NCalc.Domain
             }
         }
 
+        [Transaction]
         public override void Visit(UnaryExpression expression)
         {
             // Recursively evaluates the underlying expression
@@ -473,11 +488,13 @@ namespace EM.NCalc.Domain
             }
         }
 
+        [Transaction]
         public override void Visit(ValueExpression expression)
         {
             Result = expression.Value;
         }
 
+        [Transaction]
         public override void Visit(Function function)
         {
             var args = new FunctionArgs
@@ -1631,11 +1648,15 @@ namespace EM.NCalc.Domain
                         function.Identifier.Name);
             }
         }
+
+        [Trace]
         private static bool IsNumeric(string s)
         {
             double Result;
             return double.TryParse(s, out Result);  // TryParse routines were added in Framework version 2.0.
         }
+
+        [Trace]
         private void CheckCase(string function, string called)
         {
             if (IgnoreCase)
@@ -1656,13 +1677,14 @@ namespace EM.NCalc.Domain
 
         public event EvaluateFunctionHandler EvaluateFunction;
 
+        [Trace]
         private void OnEvaluateFunction(string name, FunctionArgs args)
         {
             if (EvaluateFunction != null)
                 EvaluateFunction(name, args);
         }
 
-
+        [Transaction]
         public override void Visit(Identifier parameter)
         {
             if (SkipActualEvaluation)
@@ -1711,6 +1733,7 @@ namespace EM.NCalc.Domain
 
         public event EvaluateParameterHandler EvaluateParameter;
 
+        [Trace]
         private void OnEvaluateParameter(string name, ParameterArgs args)
         {
             if (EvaluateParameter != null)
@@ -1719,12 +1742,14 @@ namespace EM.NCalc.Domain
 
         public Dictionary<string, object> Parameters { get; set; }
 
+        [Transaction]
         public static DateTime StartOfWeek(DateTime dt, DayOfWeek startOfWeek)
         {
             int diff = (7 + (dt.DayOfWeek - startOfWeek)) % 7;
             return dt.AddDays(-1 * diff).Date;
         }
 
+        [Trace]
         private static int GetQuarter(int nMonth)
         {
             if (nMonth <= 3)
@@ -1736,6 +1761,7 @@ namespace EM.NCalc.Domain
             return 4;
         }
 
+        [Trace]
         private static long Round(double dVal)
         {
             if (dVal >= 0)
@@ -1743,6 +1769,7 @@ namespace EM.NCalc.Domain
             return (long)Math.Ceiling(dVal);
         }
 
+        [Trace]
         private static int NumberOfWeeks(DateTime dateFrom, DateTime dateTo)
         {
             TimeSpan Span = dateTo.Subtract(dateFrom);

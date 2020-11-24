@@ -11,6 +11,7 @@ using EM.Entities.Audits;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -23,12 +24,14 @@ namespace EM.Entities.Repositories
         }
 
         #region audit table lookups
+        [Transaction]
         public List<dynamic> GetDeveloperOperationsAuditTableLookups(int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             var auditTableLookups = GetDeveloperOptionsData("AH_OBJECT_SOURCE", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "tblparent" : sortColumn, sortDescending).ToList();
             return auditTableLookups;
         }
 
+        [Transaction]
         public int GetDeveloperOperationsAuditTableLookupsCount(Dictionary<string, List<string>> filters = null)
         {
             var sql = new StringBuilder("select count(1) from AH_OBJECT_SOURCE");
@@ -49,13 +52,14 @@ namespace EM.Entities.Repositories
         #endregion audit table lookups
 
         #region audit tables
+        [Transaction]
         public List<dynamic> GetDeveloperOperationsAuditTableRecords(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             var auditTableLookups = GetDeveloperOptionsData($"{tableName}@ah1prod.dblink", pageSize, page, filters, string.IsNullOrEmpty(sortColumn) ? "transdate" : sortColumn, sortDescending).ToList();
             return auditTableLookups;
         }
 
-
+        [Transaction]
         public List<dynamic> GetAuditTableRecords(int pageSize, int page, int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null,
             bool sortDescending = false)
         {
@@ -63,6 +67,7 @@ namespace EM.Entities.Repositories
             return auditTableRecords;
         }
 
+        [Transaction]
         public int GetDeveloperOperationsAuditTableRecordsCount(string tableName, Dictionary<string, List<string>> filters = null)
         {
             var sql = new StringBuilder($"select count(1) from {tableName}@ah1.dblink");
@@ -77,6 +82,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int GetAuditTableRecordsCount(int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
@@ -517,6 +523,7 @@ namespace EM.Entities.Repositories
             return data == null ? 0 : (int)data.COUNT;
         }
 
+        [Transaction]
         public List<AuditTabCount> GetOpenTabCount(int nodeId, int companyId, Dictionary<string, List<string>> filters = null)
         {
             var nodeInfo = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(a => a.NODEID == nodeId);
@@ -574,6 +581,7 @@ namespace EM.Entities.Repositories
         #endregion audit tables
 
         #region audit table detail
+        [Transaction]
         public dynamic GetDeveloperOperationsAuditTableDetail(int auditId)
         {
             var customfilter = new Dictionary<string, List<string>> { { "AUDID", new List<string> { auditId.ToString() } } };
@@ -583,6 +591,7 @@ namespace EM.Entities.Repositories
         #endregion audit table detail
 
         #region web site log
+        [Transaction]
         public List<dynamic> GetDeveloperOperationsWebsiteLogRecords(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null,
             bool sortDescending = false)
         {
@@ -597,6 +606,7 @@ namespace EM.Entities.Repositories
             return log;
         }
 
+        [Transaction]
         public int GetDeveloperOperationsWebsiteLogRecordsCount(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var sql = new StringBuilder($"select count(1) from u_readonly.ems_web_site_log where companyid = {companyId}");
@@ -613,6 +623,7 @@ namespace EM.Entities.Repositories
         #endregion web site log
 
         #region get options
+        [Transaction]
         public IDictionary<int, string> GetCompanies()
         {
             var result = context.BS__EMS_COMPANIES.Where(a => a.COMPANYID > 0 && (a.COMPANYTYPEID == 1 || a.COMPANYTYPEID == 2))
@@ -621,7 +632,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Transaction]
         public List<dynamic> GetColumns(string auditTableName)
         {
             var sql = new StringBuilder();
@@ -665,6 +676,7 @@ namespace EM.Entities.Repositories
 
         #endregion get options
 
+        [Trace]
         private IEnumerable<dynamic> GetDeveloperOptionsData(string tableName, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             using (var con = new OracleConnection(context.Database.Connection.ConnectionString))
@@ -709,6 +721,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private IEnumerable<dynamic> GetData(int pageSize, int page, int rootNodeId, int nodeId, int companyId, Dictionary<string, List<string>> filters = null, string sortColumn = null, bool sortDescending = false)
         {
             //var dbLink = _schemaPropertiesRepository.GetSchemaPropertyValueByName("AUDIT_TABLE_DB_LINK", "ah1.dblink");
@@ -1165,18 +1178,21 @@ namespace EM.Entities.Repositories
             return data;
         }
 
+        [Transaction]
         public List<AuditSection> GetAuditTypes()
         {
             var auditTypes = QueryAuditTypes() ?? new List<AuditSection>();
             return auditTypes;
         }
 
+        [Transaction]
         public AuditSection GetAuditType(int? auditTypeId)
         {
             var auditType = QueryAuditTypes(auditTypeId).FirstOrDefault() ?? new AuditSection();
             return auditType;
         }
 
+        [Transaction]
         public List<dynamic> GetCurrentRecord(int nodeId, int companyId, Dictionary<string, string> filters)
         {
             var entity = context.AH_AUDIT_TYPE_NODE.FirstOrDefault(x => x.NODEID == nodeId);
@@ -1285,6 +1301,7 @@ namespace EM.Entities.Repositories
             return records;
         }
 
+        [Trace]
         private List<AuditSection> QueryAuditTypes(int? auditTypeId = null)
         {
             var predicate = PredicateBuilder.True<AH_AUDIT_TYPE>();
@@ -1322,6 +1339,7 @@ namespace EM.Entities.Repositories
             return sectionList;
         }
 
+        [Trace]
         private dynamic GetDynamicData(OracleDataReader reader)
         {
             var expandoObject = new ExpandoObject() as IDictionary<string, object>;
@@ -1332,6 +1350,7 @@ namespace EM.Entities.Repositories
             return expandoObject;
         }
 
+        [Trace]
         private string BuildDeveloperOperationsFilters(string tableName, Dictionary<string, List<string>> filters)
         {
             var result = new StringBuilder();
@@ -1352,6 +1371,7 @@ namespace EM.Entities.Repositories
             return result.ToString();
         }
 
+        [Trace]
         private List<string> SplitIntoChunks(string text, int chunkSize)
         {
             List<string> chunks = new List<string>();
@@ -1365,6 +1385,7 @@ namespace EM.Entities.Repositories
             return chunks;
         }
 
+        [Trace]
         private string BuildFilters(Dictionary<string, List<string>> filters, Dictionary<string, string> dataTypes, out List<object> parms, bool isWhere=true, string alias="")
         {
             var result = new StringBuilder();
@@ -1466,6 +1487,7 @@ namespace EM.Entities.Repositories
             return result.ToString();
         }
 
+        [Trace]
         private string TranslateFilterValue(KeyValuePair<string, List<string>> filter)
         {
             if (string.Equals(filter.Key, "transtype", StringComparison.OrdinalIgnoreCase))
@@ -1487,6 +1509,7 @@ namespace EM.Entities.Repositories
             return filter.Value[0];
         }
 
+        [Trace]
         private string ReplaceLinkString(string overrideJoin, string tableName, string auditTableName, string defaultSelect, string dbLink)
         {
             string auditJoin;
@@ -1505,6 +1528,7 @@ namespace EM.Entities.Repositories
             return auditJoin;
         }
 
+        [Trace]
         private DateTime ToDateTimeFromFilters(string source, bool addEodtimeIfEodIsNull = false)
         {
             try
@@ -1529,6 +1553,5 @@ namespace EM.Entities.Repositories
             }
             
         }
-
     }
 }

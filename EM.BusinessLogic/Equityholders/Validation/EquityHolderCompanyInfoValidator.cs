@@ -2,6 +2,7 @@
 using FluentValidation;
 using System;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -18,6 +19,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.EarliestHireStatusAsOf).Must((eq, earliestHireStatusAsOf) => IsValidDate(eq, earliestHireStatusAsOf, neverBeenTerminated)).WithMessage("{0}", x => $"Can't save date before the earliest hire date: {x.EarliestHireStatusAsOf.ToShortDateString()}");
         }
 
+        [Transaction]
         public bool IsValidDate(EquityHolderCompanyInfo eqh, DateTime? earliestHireStatusAsOf, bool neverBeenTerminated = false)
         {
             var dates = eqh.GetUniqueAsOfDates(neverBeenTerminated, eqh.Status);

@@ -3,6 +3,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -13,6 +14,7 @@ namespace EM.BusinessLogic.Awards
     {
         public override AwardType AwardType => AwardType.NQSO;
 
+        [Transaction]
         public override ValidationResult Validate(IAwardValidationRepository repo)
         {
             var validator = new NQSOValidator(repo);
@@ -21,21 +23,25 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
+        [Transaction]
         public override void Exercise()
         {
             // TODO exercise the NQSO
         }
 
+        [Transaction]
         public override void Forfeit()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public override void Transfer()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public override void Reprice()
         {
             // TODO reprice the NQSO 

@@ -2,6 +2,7 @@
 using EM.DTO.Reports;
 using EM.Utilities.Extensions;
 using EM.BusinessLogic.Communications;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Reports
 {
@@ -15,6 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Reports
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<Document, ReportPoolingResultDTO>().IgnoreAllNonExisting();

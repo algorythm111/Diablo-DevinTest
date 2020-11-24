@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Users;
 using EM.DTO.Users;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Users
 {
@@ -11,6 +12,7 @@ namespace EM.Services.Mappings.FromDTO.Users
     public class FromUserAccountNotificationDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<UserAccountNotificationDTO, UserAccountNotification>().IgnoreAllNonExisting();

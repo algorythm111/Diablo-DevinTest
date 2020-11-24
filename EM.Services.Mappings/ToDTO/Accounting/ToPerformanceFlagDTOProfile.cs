@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.PerformanceFactors;
 using EM.DTO.Accounting.PerformanceFactors;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Accounting
 {
@@ -16,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Accounting
         /// <summary>
         /// Performance Flag to Performance Flag DTO
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<PerformanceFlag, PerformanceFlagsDto>();

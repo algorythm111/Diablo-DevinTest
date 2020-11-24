@@ -7,6 +7,7 @@ using EM.Utilities.Extensions;
 using log4net;
 using Microsoft.Owin;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Identity
 {
@@ -17,6 +18,7 @@ namespace EM.Identity
     {
         private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
 
+        [Transaction]
         public bool RegisterOracleSession(string suid, IOwinRequest webContext, ClaimsIdentity userIdentity)
         {
             try
@@ -55,6 +57,5 @@ namespace EM.Identity
             }
             return true;
         }
-
     }
 }

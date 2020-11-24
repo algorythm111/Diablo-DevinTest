@@ -2,7 +2,7 @@
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
-using System.Globalization;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.Envelopes.Validation
 {
@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.Documents.Envelopes.Validation
                 .WithMessage("Event message can only have 1000 characters.");
         }
 
+        [Transaction]
         public static bool IsRecipientEvent(EnvelopeEventType envelopeEvent)
         {
             return envelopeEvent == EnvelopeEventType.RecipientApproved

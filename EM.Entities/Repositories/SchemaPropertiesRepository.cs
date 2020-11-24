@@ -2,6 +2,7 @@
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.SchemaProperties;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -11,6 +12,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public List<SchemaProperty> GetSchemaProperties(string schemaName)
         {
             var subQuery = from master in context.EMS_SCHEMA_PROPERTY_MAST_NAME
@@ -59,12 +61,14 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="name"></param>
         /// <returns></returns>
+        [Transaction]
         public string GetSchemaPropertyValueByName(string name)
         {
             var prop = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME == name);
             return prop == null ? "OFF" : prop.VALUE;
         }
 
+        [Transaction]
         public string GetSchemaPropertyValueByName(string name, string defaultValue)
         {
             var prop = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME == name);

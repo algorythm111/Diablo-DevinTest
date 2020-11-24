@@ -11,6 +11,7 @@ using System.Net.Http;
 using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Providers.CurrencyRates
 {
@@ -40,6 +41,7 @@ namespace EM.Services.Providers.CurrencyRates
         /// Available currencies fro FX Rates
         /// </summary>
         /// <returns>An Array of Currency</returns>
+        [Transaction]
         public IEnumerable<Currency> GetAvailableCurrencies()
         {
             return AvailableCurrencies == null
@@ -54,6 +56,7 @@ namespace EM.Services.Providers.CurrencyRates
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
         /// <returns>CurrencyRateResponse</returns>
+        [Transaction]
         public async Task<CurrencyRateResponse> GetCurrencyRateByDateRange(Currency currency, DateTime startDate, DateTime endDate)
         {
             var response = new CurrencyRateResponse();
@@ -123,6 +126,7 @@ namespace EM.Services.Providers.CurrencyRates
             return response;
         }
 
+        [Trace]
         private IEnumerable<CurrencyRate> ConvertCurrencyRateResponseData(
             CurrencyRateResponseData[] data, Currency currency)
         {
@@ -141,6 +145,7 @@ namespace EM.Services.Providers.CurrencyRates
             return rates;
         }
 
+        [Trace]
         private CurrencyRateByDateRangeRequest GetCurrencyRateByDateRangeRequest(
             Currency currency, DateTime startDate, DateTime endDate)
         {
@@ -159,6 +164,7 @@ namespace EM.Services.Providers.CurrencyRates
             return request;
         }
 
+        [Trace]
         private IEnumerable<Currency> RetrieveAvailableCurrencies()
         {
             string baseUrl = CurrencyRateServiceUrl;

@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ESPP.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -37,6 +38,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? SecurityId { get; set; }
         public string StrCombine { get; set; }
 
+        [Transaction]
         public ISaveResult Save(int companyId, int userId, IESPPValidationRepository validationRepo,
             IESPPVolatilityRateRepository repo)
         {
@@ -64,12 +66,13 @@ namespace EM.BusinessLogic.ESPP
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validationResult);
         }
+
+        [Transaction]
         public ValidationResult Validate(IESPPValidationRepository repo, int companyId)
         {
             var validator = new ESPPVolatilityRateValidator(repo);
             var validationResult = validator.Validate(this);
             return validationResult;
         }
-
     }
 }

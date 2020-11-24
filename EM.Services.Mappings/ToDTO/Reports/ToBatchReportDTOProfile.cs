@@ -1,10 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Reports;
 using EM.DTO.Reports;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Reports
 {
@@ -16,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Reports
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BatchReport, BatchReportDTO>();

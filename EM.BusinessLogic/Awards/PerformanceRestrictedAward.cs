@@ -7,6 +7,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -81,7 +82,7 @@ namespace EM.BusinessLogic.Awards
             PerformanceCycleSegments = new List<PerformanceCycleSegment>();
         }
 
-
+        [Transaction]
         public override ISaveResult Delete(IAwardRepository repo, int companyId, int userId)
         {
             // unwind modification if this is a re-grant
@@ -91,6 +92,7 @@ namespace EM.BusinessLogic.Awards
             return result;
         }
 
+        [Transaction]
         public override ISaveResult Save(IAwardRepository repo, IAwardValidationRepository valRepo, IPlanRepository planRepo, int userId, int companyId)
         {
             if (IsValid)

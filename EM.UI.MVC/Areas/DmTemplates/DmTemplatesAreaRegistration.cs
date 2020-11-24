@@ -1,4 +1,5 @@
-﻿using System.Web.Mvc;
+﻿using NewRelic.Api.Agent;
+using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.DmTemplates
 {
@@ -12,6 +13,7 @@ namespace EM.UI.MVC.Areas.DmTemplates
             }
         }
 
+        [Transaction]
         public override void RegisterArea(AreaRegistrationContext context) 
         {
             context.MapRoute(

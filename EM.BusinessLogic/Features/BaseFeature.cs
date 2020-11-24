@@ -5,6 +5,7 @@ using EM.BusinessLogic.Lookup;
 using EM.DTO.Users;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -16,32 +17,38 @@ namespace EM.BusinessLogic.Features
             _featureFilterRepository = featureFilterRepository;
         }
 
+        [Transaction]
         public virtual IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
         {
             return accessibleMenus;
         }
 
+        [Transaction]
         public virtual IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
             return categories;
         }
 
+        [Transaction]
         public virtual IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             return notificationConfigurations;
         }
 
+        [Transaction]
         public virtual IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
         {
             yield break;
         }
 
+        [Trace]
         protected IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(FeatureFilterKey featureFilterKey, IEnumerable<LookupCategoryDomain> categories)
         {
             var filteredLookupTableCategories = new HashSet<string>(_featureFilterRepository.GetFilteredLookupTableCategories(featureFilterKey));
             return categories.Where(c => !filteredLookupTableCategories.Contains(c.Category));
         }
 
+        [Trace]
         protected IEnumerable<string> FilterAccessibleMenus(FeatureFilterKey featureFilterKey, IEnumerable<string> accessibleMenus)
         {
             var routesToFilter = new HashSet<string>(_featureFilterRepository.GetFilteredAccessibleMenus(featureFilterKey));

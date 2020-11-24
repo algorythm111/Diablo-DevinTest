@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -24,6 +25,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public List<ESPPPlan> GetEsppPlans(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_PLAN>();
@@ -31,6 +33,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans_1(predicate);
         }
 
+        [Transaction]
         public List<ESPPPlan> GetEsppPlansbySecurity(int companyId, int securityId)
         {
             var predicate = PredicateBuilder.True<ESPP_PLAN>();
@@ -42,6 +45,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans(predicate);
         }
 
+        [Transaction]
         public List<ESPPPlanShallow> GetEsppPlansByEquityHolderCode(int companyId, string equityHolderCode)
         {
             var begin = DateTime.Now;
@@ -65,6 +69,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
+        [Transaction]
         public List<ESPPPlan> GetEsppPlansByEquityHolderId(int companyId, int equityHolderId)
         {
             if (companyId <= 0)
@@ -94,6 +99,7 @@ namespace EM.Entities.Repositories
             return QueryEsppPlans(predicate);
         }
 
+        [Transaction]
         public List<ESPPPlanShallow> GetEsppPlansByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -117,6 +123,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
+        [Trace]
         private List<ESPPPlanShallow> MapRawToBusinessObject(List<ESPPPlanRaw> raw)
         {
             var plans = new List<ESPPPlanShallow>();
@@ -243,21 +250,25 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
+        [Transaction]
         public ESPPPlan GetEsppPlan(int planId)
         {
             return QueryEsppPlan(planId);
         }
 
+        [Transaction]
         public List<ESPPPlanReserve> GetEsppPlanReserves(int planId)
         {
             return QueryPlanReserves(planId);
         }
 
+        [Transaction]
         public List<ESPPPlanFMVDefinition> GetEsppPlansFmvDefiniton(int planId)
         {
             return QueryPlanFmvDefinition(planId);
         }
 
+        [Trace]
         private List<ESPPPlan> QueryEsppPlans(Expression<Func<ESPP_PLAN, bool>> predicate)
         {
             var translator = new ESPPEnumTranslator();
@@ -484,6 +495,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
+        [Trace]
         private List<ESPPPlan> QueryEsppPlans_1(Expression<Func<ESPP_PLAN, bool>> predicate)
         {
             var entities = context.ESPP_PLANS.AsExpandable().Where(predicate).Select(x => new
@@ -534,6 +546,7 @@ namespace EM.Entities.Repositories
             return plans;
         }
 
+        [Trace]
         private ESPPPlan QueryEsppPlan(int planId)
         {
             ESPPPlan plan = new ESPPPlan();
@@ -774,6 +787,7 @@ namespace EM.Entities.Repositories
             return plan;
         }
 
+        [Trace]
         private List<ESPPPlanFMVDefinition> QueryPlanFmvDefinition(int planId)
         {
             var planFmvDefinitions = new List<ESPPPlanFMVDefinition>();
@@ -799,6 +813,7 @@ namespace EM.Entities.Repositories
             return planFmvDefinitions;
         }
 
+        [Trace]
         private List<ESPPPlanReserve> QueryPlanReserves(int planId)
         {
             var planReserves = new List<ESPPPlanReserve>();
@@ -819,11 +834,13 @@ namespace EM.Entities.Repositories
             return planReserves;
         }
 
+        [Transaction]
         public ISaveResult SaveEsppPlan(int userId, ESPPPlan plan)
         {
             return PersistEsppPlan(userId, plan, plan.Id == 0);
         }
 
+        [Transaction]
         public ISaveResult DeleteEsppPlan(int esppPlanId)
         {
             var result = new SaveResult();
@@ -848,6 +865,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult PersistEsppPlan(int userId, ESPPPlan plan, bool createNew)
         {
             var result = new SavePlanResult();
@@ -1074,6 +1092,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateSharePrecision(int planId, int precision)
         {
             var entity = context.ESPP_RNDG_AND_PRCSN.FirstOrDefault(x => x.PURPOSEID == 1 && x.ESPPPLANID == planId);
@@ -1087,6 +1106,7 @@ namespace EM.Entities.Repositories
             entity.PRECISION = precision;
         }
 
+        [Trace]
         private void UpdateReserveShares(List<ESPPPlanReserve> planReserves, int planId, int userId)
         {
             var reserveDates = new List<DateTime>();
@@ -1110,6 +1130,7 @@ namespace EM.Entities.Repositories
                     x => x.ESPPPLANID == planId && !reserveDates.Contains(x.RESERVEDATE)));
         }
 
+        [Trace]
         private void UpdatePlanFmvDefinitions(List<ESPPPlanFMVDefinition> fmvDefinitions, int planId, int userId)
         {
             var fmvTypes = new List<string>();

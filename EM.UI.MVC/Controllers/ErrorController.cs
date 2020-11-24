@@ -2,6 +2,7 @@ using System;
 using System.Web.Mvc;
 using EM.UI.MVC.Exceptions;
 using EM.UI.MVC.Models;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Controllers
 {
@@ -14,6 +15,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult Unauthorized()
         {
             return View("Unauthorized");
@@ -21,6 +23,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult SessionTimeout()
         {
             return View("SessionTimeout");
@@ -28,6 +31,7 @@ namespace EM.UI.MVC.Controllers
 
         [AllowAnonymous]
         [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult UnexpectedError(ExceptionDetail ex)
         {
             var model = new UnexpectedErrorViewModel();
@@ -51,8 +55,6 @@ namespace EM.UI.MVC.Controllers
             {
                 return View("UnexpectedError", model);
             }
-
         }
-
     }
 }

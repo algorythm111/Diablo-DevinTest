@@ -1,9 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Securities;
 using FluentValidation.Results;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
@@ -11,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ESPP.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -32,6 +30,7 @@ namespace EM.BusinessLogic.ESPP
 
         public string PayFrequency { get; set; }
 
+        [Transaction]
         public ISaveResult Save(int companyId, int userId, IESPPValidationRepository validationRepo, IESPPEquityholderPayrollDataRepository repo, bool createnew)
         {
             var validationResult = Validate(validationRepo, companyId);
@@ -58,6 +57,8 @@ namespace EM.BusinessLogic.ESPP
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validationResult);
         }
+
+        [Transaction]
         public ValidationResult Validate( IESPPValidationRepository repo, int companyId)
         {
             var validator = new ESPPEquityholderPayrollDataValidator(repo);

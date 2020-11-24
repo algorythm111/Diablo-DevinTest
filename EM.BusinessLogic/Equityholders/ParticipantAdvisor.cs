@@ -1,5 +1,4 @@
 ﻿using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders.Validation;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -7,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.Equityholders
             AccountTypeCode = "X";
         }
 
+        [Transaction]
         public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -57,6 +58,7 @@ namespace EM.BusinessLogic.Equityholders
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ISaveResult SaveAdvisor(IEquityHolderRepository equityHolderRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
         {
             if (IsValid)
@@ -80,6 +82,7 @@ namespace EM.BusinessLogic.Equityholders
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate(IEquityHolderValidationRepository validationRepo, int companyId)
         {
             var validator = new ParticipantAdvisorValidator(validationRepo, companyId);

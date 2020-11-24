@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Reflection;
 using System.Web;
 using System.Web.Mvc;
 using System.Web.Routing;
@@ -7,9 +6,7 @@ using Certent.EM.Logging;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Security;
 using EM.Utilities.Extensions;
-using Microsoft.Extensions.Hosting;
 using NewRelic.Api.Agent;
-using Newtonsoft.Json;
 using Serilog;
 
 namespace EM.UI.MVC.Filters

@@ -2,9 +2,9 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Securities.Enums;
 using FluentValidation;
-using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities.Validation
 {
@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.BlackoutMethods).Must((period, methods) => ValidateLongShares(methods, featureRepository, companyId));
         }
 
+        [Trace]
         private bool ValidateLongShares(List<BlackoutTransactionType> methods, IFeatureRepository featureRepository, int companyId)
         {
             if (methods.All(m => m != BlackoutTransactionType.LongShares))

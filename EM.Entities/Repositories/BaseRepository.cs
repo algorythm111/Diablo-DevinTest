@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Data.Entity;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -15,6 +16,8 @@ namespace EM.Entities.Repositories
 
 
         private bool disposed;
+        
+        [Trace]
         private void Dispose(bool disposing)
         {
             if (!disposed)
@@ -27,12 +30,14 @@ namespace EM.Entities.Repositories
             disposed = true;
         }
 
+        [Transaction]
         public void Dispose()
         {
             Dispose(true);
             GC.SuppressFinalize(this);
-        } 
+        }
 
+        [Transaction]
         public bool ReadyState()
         {
             if (context.Database.Connection.State != System.Data.ConnectionState.Open)
@@ -43,6 +48,7 @@ namespace EM.Entities.Repositories
             return context.Database.Connection.State == System.Data.ConnectionState.Open;
         }
 
+        [Transaction]
         public bool EntityAddedOrHasChanges<T>(T entity)
         {
             //call before save context to determine if there are changes, this will include Added and Modified states

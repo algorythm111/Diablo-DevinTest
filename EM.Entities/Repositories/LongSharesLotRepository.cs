@@ -9,8 +9,7 @@ using EM.Entities.Results;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -33,6 +32,7 @@ namespace EM.Entities.Repositories
             this.featureRepository = featureRepository;
         }
 
+        [Transaction]
         public ISaveResult RecalculateLotSharesForRSEvent(int rsEventId, int companyId)
         {
             if (!this.featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled)
@@ -58,6 +58,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public virtual RsLotRecalcData GetRsLotInformation(decimal rsEventId)
         {
             string createdLotStatus = this.lsEnumTranslator.TranslateLotStatus(LotStatus.Created);
@@ -79,6 +80,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
+        [Transaction]
         public void UpdateLotStatus(decimal lotId, LotStatus lotStatus)
         {
             var lot = this.dbContext.EMS_LONG_SHARES_LOTS.Find(lotId);

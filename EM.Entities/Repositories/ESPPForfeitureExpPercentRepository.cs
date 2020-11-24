@@ -10,6 +10,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -21,6 +22,8 @@ namespace EM.Entities.Repositories
         {
             _reverseLookup = new ReverseLookup(dbContext);
         }
+        
+        [Transaction]
         public ISaveResult DeleteEsppForfeitureExpPercent(int forfeitureExpPctId)
         {
             var result = new SaveResult();
@@ -44,21 +47,25 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ESPPForfeitureExpPercent GetEsppForfeitureExpPercent(int companyId,int forfeitureExpPctId)
         {
             return QueryEsppForfeitureExpPercent(companyId, forfeitureExpPctId).FirstOrDefault();
         }
 
+        [Transaction]
         public List<ESPPForfeitureExpPercent> GetEsppForfeitureExpPercents(int companyId)
         {
             return QueryEsppForfeitureExpPercent(companyId, null);
         }
 
+        [Transaction]
         public ISaveResult SaveEsppForfeitureExpPercent(int companyId, int userId, ESPPForfeitureExpPercent forfeitureExpPercent)
         {
             return PersistForfeitureExpPercent(companyId, userId, forfeitureExpPercent, forfeitureExpPercent.Id == 0);
         }
 
+        [Transaction]
         public ESPPForfeitureOptions GetEsppForfeitureOptions(int companyId)
         {
             var esppForfeitureOptions = new ESPPForfeitureOptions();
@@ -82,6 +89,7 @@ namespace EM.Entities.Repositories
             return esppForfeitureOptions;
         }
 
+        [Trace]
         private ISaveResult PersistForfeitureExpPercent(int companyId, int userId, ESPPForfeitureExpPercent forfeitureExpPercent, bool createNew)
         {
             var result = new SaveResult();
@@ -150,6 +158,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private List<ESPPForfeitureExpPercent> QueryEsppForfeitureExpPercent(int companyId, int? forfeitureExpPctId)
         {
             var forfeitureExpPercents = new List<ESPPForfeitureExpPercent>();

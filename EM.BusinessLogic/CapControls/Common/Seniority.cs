@@ -6,6 +6,7 @@ using System.Linq;
 using System.Web;
 using EM.BusinessLogic.CapControls.Common.Auditing;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -30,6 +31,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			Overridden = overridden;
 			Proposed = proposed;
 		}
+
+		[Transaction]
 		public void Save(int? ScenarioID, Guid userId)
 		{
 			DataAccess da = new DataAccess();
@@ -51,6 +54,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			da.ExecuteQuery("spEditSeniority", paramList, false);
 		}
 
+		[Trace]
 		private void LogSeniorityChange(Guid userId)
 		{
 			try
@@ -77,6 +81,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
+		[Transaction]
 		public static byte GetSeniorityForSeries(int clientID, int securitySeriesID, int? scenarioID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -91,6 +96,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //GetSeniorityForSeries
 
+		[Transaction]
 		public static Dictionary<int, Seniority> GetScenarioSeriesSeniority(int clientId, int? scenarioId, OutcomeScenarioForReports os, Dictionary<int, Seniority> seriesSeniority)
 		{
 			if (seriesSeniority == null)
@@ -155,20 +161,26 @@ namespace EM.BusinessLogic.CapControls.Common
 			return seriesSeniority;
 		} //GetScenarioSeriesSeniority
 
+		[Transaction]
 		public static void DeleteScenarioSeniority(int clientId, int scenarioId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>() { { "@nClientID", clientId }, { "@nScenarioID", scenarioId } };
 			(new DataAccess()).ExecuteQuery("spDeleteOutcomeScenarioSeniority", paramList, false);
 		}
 
+		[Transaction]
 		public static Dictionary<int, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, int capTableVersionId)
 		{
 			return CreateSeniorityDictionary(true, childClientId, inScenarioWizard, scenarioID, false, null, false, false, Guid.Empty, capTableVersionId);
 		}
+
+		[Transaction]
 		public static Dictionary<int, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
 		{
 			return CreateSeniorityDictionary(false, childClientId, inScenarioWizard, scenarioID, isCreate, currentSeriesName, currentSeriesIsOverride, currentSeriesIsProposed, currentSeriesGUID, capTableVersionId);
 		}
+
+		[Trace]
 		private static Dictionary<int, Seniority> CreateSeniorityDictionary(bool createDictionaryOnly, int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
 		{
 			Dictionary<int, Seniority> seriesSeniority = null;
@@ -243,6 +255,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// <summary>
 		/// Renumbers the seniority levels and sets the descriptions
 		/// </summary>
+		[Transaction]
 		public static IEnumerable<Seniority> Renumber(this IEnumerable<Seniority> items)
 		{
 			const string PariPassu = "Pari Passu";
@@ -296,6 +309,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// <summary>
 		/// Saves all non-zero items
 		/// </summary>
+		[Transaction]
 		public static void Save(this IEnumerable<Seniority> items, Guid userId, int? scenarioId = null)
 		{
 			// Save all the records but the new security series. We have to wait until we know the security series ID
@@ -306,6 +320,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// <summary>
 		/// Adds a new Seniority item to the dictionary with the highest seniority (moving everything else down).
 		/// </summary>
+		[Transaction]
 		public static Dictionary<int, Seniority> AddToTop(this Dictionary<int, Seniority> seniority, Seniority newItem)
 		{
 			if (!seniority.ContainsKey(newItem.SecuritySeriesID))

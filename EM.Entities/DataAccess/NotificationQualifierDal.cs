@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.DataAccess
 {
@@ -21,6 +22,7 @@ namespace EM.Entities.DataAccess
             _context = context;
         }
 
+        [Transaction]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIdsFromWorkFlowContainingOptionGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
@@ -55,6 +57,7 @@ namespace EM.Entities.DataAccess
                 .Select(x=> (NotificationQueueType.GrantId, x.GRANTID));
         }
 
+        [Transaction]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetRsAwardIdsFromWorkFlowContainingRsAwardGrantedNotQueued(decimal companyID, decimal typeTemplateId, string queueStateCode, string grantStatus, string workflowItemCode, DateTime onOrAfter)
         {
             if (string.IsNullOrWhiteSpace(queueStateCode) || string.IsNullOrWhiteSpace(grantStatus) || string.IsNullOrWhiteSpace(workflowItemCode))
@@ -89,6 +92,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => (NotificationQueueType.RsAwardId, x.RSAWARDID)); ;
         }
 
+        [Transaction]
         public IEnumerable<decimal> GetEquityHolderIdsWithNotificationQueueRecordsNotInGivenState(decimal typeTemplateId, decimal queueStateId, NotificationQueueType notificationQueueType)
         {
             //This method excludes NotificationQueueType.DocumentEnvelopeRecipientId and should not be used for document management notifications.
@@ -116,6 +120,7 @@ namespace EM.Entities.DataAccess
             }
         }
 
+        [Transaction]
         public IEnumerable<decimal> GetEquityHolderIds_PkgNotification_SpGetValidData(decimal brokerId, decimal companyId, string notificationTypeCode)
         {
             return _context.Database.SqlQuery<Onboarding>(
@@ -129,6 +134,7 @@ namespace EM.Entities.DataAccess
                 .Select(o => o.equityholderid);
         }
 
+        [Transaction]
         public decimal? GetNotificationQueueSateId(string notificationQueueState)
         {
             NOTIFICATION_QUEUE_STATE entity = null;
@@ -146,6 +152,7 @@ namespace EM.Entities.DataAccess
             return entity?.QUEUESTATEID;
         }
 
+        [Transaction]
         public string GetNotificationTypeTemplateTypeCode(decimal typeTemplateId)
         {
             return _context.NOTIFICATION_TYPE_TEMPLATES
@@ -155,6 +162,7 @@ namespace EM.Entities.DataAccess
                 .FirstOrDefault();
         }
 
+        [Transaction]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetGrantIds_OptionsExpiring(decimal companyId, DateTime dateAfter, DateTime dateBefore, decimal typeTemplateId, decimal queueStateId, string grantStatus)
         {
             if (string.IsNullOrWhiteSpace(grantStatus))
