@@ -378,6 +378,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_WARRANT> BS__EMS_WARRANTS { get; set; }
         public DbSet<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUMS { get; set; }
         public DbSet<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHODS { get; set; }
+        public DbSet<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHODS { get; set; }
         public DbSet<EMS_TAX_PAYMENT_METHOD_TYPE> EMS_TAX_PAYMENT_METHOD_TYPES { get; set; }
         public DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         public DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
@@ -472,6 +473,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
         public DbSet<BS__EMS_STK_OPT_PLAN_PROVISION> BS__EMS_STK_OPT_PLAN_PROVISIONS { get; set; }
         public DbSet<EMS_PLAN_PAYMENT_METHOD> EMS_PLAN_PAYMENT_METHODS { get; set; }
+        public DbSet<EMS_PROP_PLAN_PAYMENT_METHOD> EMS_PROP_PLAN_PAYMENT_METHODS { get; set; }
         public DbSet<EMS_PAYMENT_METHOD> EMS_PAYMENT_METHODS { get; set; }
         public DbSet<EMS_ROUNDING> EMS_ROUNDINGS { get; set; }
         public DbSet<EMS_ROUNDING_PURPOSE> EMS_ROUNDING_PURPOSES { get; set; }
@@ -1086,6 +1088,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_WARRANT_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_OPTION_GRANT_NEXT_NUM_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_TAX_PMNT_METHOD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_RS_TAX_PMNT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAX_PAYMENT_METHOD_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSACTION_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_Configuration());
@@ -1180,6 +1183,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_RESTRICTION_EXEMPTED_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STK_OPT_PLAN_PROVISION_Configuration());
             modelBuilder.Configurations.Add(new EMS_PLAN_PAYMENT_METHOD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_PAYMENT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_PAYMENT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_ROUNDING_Configuration());
             modelBuilder.Configurations.Add(new EMS_ROUNDING_PURPOSE_Configuration());
