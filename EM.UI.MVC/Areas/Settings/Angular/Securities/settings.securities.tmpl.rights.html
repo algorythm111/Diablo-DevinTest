@@ -63,7 +63,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card">
+            <div class="card" ng-if="ctrl.isParticipationRightsDetailsDisplayed">
                 <div class="card-heading">
                     Participation Rights Details
                 </div>
@@ -126,6 +126,21 @@
                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
                                        ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple"
                                        ng-required="ctrl.isParticipationCapBasisAmountRequired" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participationCap">
+                                    INCLUDE DIVIDENDS IN CAP
+                                </label>
+                                <select id="participationIncludeDividendsInCap"
+                                        name="participationIncludeDividendsInCap"
+                                        class="form-control input-sm"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
+                                        ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap" />
                             </div>
                         </div>
                     </div>

@@ -68,6 +68,7 @@ namespace EM.DTO.Securities
         public decimal? VotingMultiple { get; set; }
         public bool ParticipationCap { get; set; }
         public string ParticipationCapBasis { get; set; } // enum
+        public bool ParticipationIncludeDividendsInCap { get; set; }
 
         public IList<SecurityScheduleDTO> LiquidationRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
         public IList<SecurityScheduleDTO> RedemptionRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
