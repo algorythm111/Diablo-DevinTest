@@ -20,5 +20,6 @@ namespace EM.DTO.Analytics
         public decimal EnterpriseValue { get; set; }
         public decimal? InvestorBuyInValue { get; set; }
         public IEnumerable<ScenarioAdjustmentDTO> ScenarioAdjustmentList { get; set; }
+        public IEnumerable<ProposedSeriesDTO> Links { get; set; }
     }
 }

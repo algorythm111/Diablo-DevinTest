@@ -6,15 +6,11 @@
         public static $inject = [
             "gatewaySvc",
             "$q",
-            "seedCapitalGateway",
-            "roleEnum"
         ];
 
         constructor(
             private gatewaySvc: GatewayService,
             private $q: IQService,
-            private seedCapitalGateway: SeedCapitalGateway,
-            private roleEnum: RoleEnum
         ) {
 
         }
@@ -40,7 +36,7 @@
         };
 
         public getProposedSecurityListPromise(): IPromise<ISecurity[]> {
-            var securityListResource = this.gatewaySvc.createResource('/EM/api/securities/proposed'); // TODO cahnge URL
+            var securityListResource = this.gatewaySvc.createResource('/EM/api/securities/proposed');
             var deferredValue = this.$q.defer() as angular.IDeferred<ISecurity[]>;
             var actualPromise = securityListResource.query().$promise;
             actualPromise.then(result => {

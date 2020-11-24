@@ -1,5 +1,7 @@
-﻿using EM.Entities.Lookups;
+﻿using EM.Entities.Analytics;
+using EM.Entities.Lookups;
 using System;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -76,7 +78,6 @@ namespace EM.Entities.Securities
 
         public virtual BS__EMS_SECURITIES ConversionSecurity { get; set; }
 
-        //public virtual ICollection<EmsVariableInterestRate> InterestRates { get; set; }  = new List<EmsVariableInterestRate>();
-        //public virtual ICollection<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; } = new List<EMS_SEEDCAPITAL_CONVERSIONS>();
+        public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; }  = new List<EMS_OUTCOME_SCENARIO_LINK>();
     }
 }
