@@ -5,9 +5,9 @@
     }
 
     export interface ICallbackAction {
-        action?: (() => void);
+        action: (() => void);
         disabled?: (() => boolean) | boolean;
-        displayName?: string;
+        displayName: string;
         hide?: (() => boolean) | boolean;
         safeForReadOnly?: boolean;
         title?: string;
