@@ -5,10 +5,12 @@
     }
 
     export interface ICallbackAction {
-        displayName: string;
-        action: () => void;
-        disabled: boolean | Function;
+        action?: () => void;
+        disabled?: () => boolean | boolean;
+        displayName?: string;
+        hide?: () => boolean | boolean;
         safeForReadOnly?: boolean;
+        title?: string;
     }
 
     export interface ISort {
