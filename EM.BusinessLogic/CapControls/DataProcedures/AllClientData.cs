@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.CapControls.Common;
+﻿using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ProcedureMapping;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -8,7 +9,7 @@ using System.Data;
 using System.Linq;
 using System.Runtime.Caching;
 
-namespace EM.BusinessLogic.CapControls.ClientData
+namespace EM.BusinessLogic.CapControls.DataProcedures
 {
     public class AllClientData
 	{

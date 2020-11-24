@@ -102,7 +102,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
                 config.AddProfile(new ToOutcomeScanarioDTOProfile());
-                config.AddProfile(new ToProposedSeriesDTOProfile());
+                config.AddProfile(new ToDTO.Analytics.ToProposedSeriesDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveOutAllocationDTOProfile());
                 config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
@@ -227,6 +227,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
                 config.AddProfile(new ToBreakPointDTOProfile());
                 config.AddProfile(new ToCapTableInfoDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioForReportsDTOProfile());
+                config.AddProfile(new ToDTO.CapControls.ToProposedSeriesDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioCarveOutDTOProfile());
+                config.AddProfile(new ToAdjustmentDTOProfile());
                
 
 

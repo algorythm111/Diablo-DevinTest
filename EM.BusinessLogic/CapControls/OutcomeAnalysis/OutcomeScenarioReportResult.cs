@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System.Collections.Generic;
@@ -23,6 +24,10 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<CarveOutAdjustment> CarveOutAdjustmentsToEVTable;
         public List<PreferredStockAnalysis> PreferredStockAnalysisTable;
         public List<PreferredStockDecisionResults> PreferredStockDecisionResultsTable;
+        public List<ProceedSecurities> ProceedsFromOptions;
+        public List<ProceedSecurities> ProceedsFromWarrants;
+        public List<ProceedSecurities> ProceedsFromPreferredWarrants;
+        public List<ProceedSAR> ProceedsFromSAR;
 
         public class CarveOutAdjustment
         {
@@ -54,6 +59,24 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal Outcome { get; set; }
         }
 
+        public class ProceedSecurities
+        {
+            public string ProceedsName { get; set; }
+            public decimal Exercisable { get; set; }
+            public decimal ExerciseAmount { get; set; }
+            public decimal Exercised { get; set; }
+            public decimal ExerciseProceeds { get; set; }
+        }
+
+        public class ProceedSAR
+        {
+            public string ProceedsName { get; set; }
+            public decimal RightsAvailable { get; set; }
+            public decimal RightsExercised { get; set; }
+            public decimal RightsAmount { get; set; } //TODO:  Check the column name
+            public decimal PayoutsForStockRights { get; set; }
+        }
+
 
         public OutcomeScenarioReportResult(int companyId, int scenarioId, IAnalyticsReportRepository capControlsRep)
         {
@@ -70,13 +93,28 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             Scenario = calcEngine.Scenario;
             PositiveAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Positive && x.Description != "Cap Table Debt").ToList();
             NegativeAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Negative && x.Description != "Cap Table Debt").ToList();
-            TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositive;
-            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegative;
+            TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositiveAdjustments;
+            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;
             GetDistributableEquityTable(); //Distributable Equity $
             GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
-            GetPreferredStockAnalysisTable(); //Preferred Stock Analysis
-            GetPreferredStockDecisionResultsTable(); //Preferred Stock Decision Results
+            
+            if (!calcEngine.Liquidation) GetPreferredStockAnalysisTable(); //Preferred Stock Analysis
+            if (!calcEngine.Liquidation)
+            {
+                GetPreferredStockDecisionResultsTable(); //Preferred Stock Decision Results
+                GetProceedsFromOptionsTable(); //Proceeds from exercisable (OPtions)
+                GetProceedsFromWarrantsTable();//Proceeds from exercisable (Warrants)
+                GetProceedsFromPreferredWarrantsTable(); //Proceeds from exercisable (PreferredWarrants)
+                GetProceedsFromSARTable();//Proceeds from exercisable (SAR)
+            }
+            else
+            {
+                //Code for SetUpPSDLE()
+            }
+
+            //if (!calcEngine.Liquidation)
+                //SetupCSA();
         }
 
         private void GetDistributableEquityTable()
@@ -241,19 +279,183 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             }
         }
 
-        private void GetProceedsFromExercisableAndConvertibleSecuritiesTable() // TODO: Finish this and others
+        private void GetProceedsFromOptionsTable()
         {
             bool hasOption = (calcEngine.ExercisesOptions.Count != 0);
+            if ((!hasOption)) return; // If no options exit
+            decimal optExTotal = 0;
+            decimal optExDollars = 0;
+            decimal optInExDollars = 0;
+            if (hasOption)
+            {
+                foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesOptions)
+                {
+                    Exercise o = v.Value;
+                    ProceedSecurities optionProceeds = new ProceedSecurities();
+                    optionProceeds.ProceedsName = "$" + o.Price.ToString() + " Options";
+                    optionProceeds.Exercisable = o.Shares;
+                    optionProceeds.ExerciseAmount = o.Amount;
+                    optExTotal += o.Shares;
+                    optExDollars += o.Amount;
+                    if (calcEngine.Exercises[o.Price].Include)
+                    {
+                        optionProceeds.Exercised = o.Shares;
+                        optionProceeds.ExerciseProceeds = o.Amount;
+                        optInExDollars += o.Amount;
+                    }
+                    ProceedsFromOptions.Add(optionProceeds);
+                }
+
+                if (calcEngine.ExercisesOptions.Count > 0)
+                {
+                    ProceedSecurities optionProceedsTotal = new ProceedSecurities();
+                    optionProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
+                    optionProceedsTotal.Exercisable = optExTotal;
+                    optionProceedsTotal.ExerciseAmount = optExDollars;
+                    optionProceedsTotal.Exercised = calcEngine.ExercisesObj.TotalSharesFromOpt;
+                    optionProceedsTotal.ExerciseProceeds = optInExDollars;
+                    ProceedsFromOptions.Add(optionProceedsTotal);
+                }
+            }
+        }
+
+        private void GetProceedsFromWarrantsTable()
+        {
             bool hasWarrant = (calcEngine.ExercisesWarrants.Count != 0);
-            bool hasSAR = (calcEngine.ExercisesSARS.Count != 0);
-            bool hasCon = (calcEngine.ExercisesDebt.Count != 0);
+            if ((!hasWarrant)) return; // If no warrants exist
+            decimal warExTotal = 0;
+            decimal warExDollars = 0;
+            decimal warInExDollars = 0;
+            if (hasWarrant)
+            {
+                foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesWarrants)
+                {
+                    Exercise o = v.Value;
+                    ProceedSecurities warrantsProceeds = new ProceedSecurities();
+                    warrantsProceeds.ProceedsName = "$" + o.Price.ToString() + " Warrants";
+                    warrantsProceeds.Exercisable = o.Shares;
+                    warrantsProceeds.ExerciseAmount = o.Amount;
+                    warExTotal += o.Shares;
+                    warExDollars += o.Amount;
+                    if (calcEngine.Exercises[o.Price].Include)
+                    {
+                        warrantsProceeds.Exercised = o.Shares;
+                        warrantsProceeds.ExerciseProceeds = o.Amount;
+                        warInExDollars += o.Amount;
+                    }
+                    ProceedsFromWarrants.Add(warrantsProceeds);
+                }
+
+                if (calcEngine.ExercisesWarrants.Count > 0)
+                {
+                    ProceedSecurities warrantProceedsTotal = new ProceedSecurities();
+                    warrantProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
+                    warrantProceedsTotal.Exercisable = warExTotal;
+                    warrantProceedsTotal.ExerciseAmount = warExDollars;
+                    warrantProceedsTotal.Exercised = calcEngine.ExercisesObj.TotalSharesFromWar;
+                    warrantProceedsTotal.ExerciseProceeds = warInExDollars;
+                    ProceedsFromWarrants.Add(warrantProceedsTotal);
+                }
+            }
+        }
+
+        private void GetProceedsFromPreferredWarrantsTable()
+        {
             bool hasWarrantPref = (calcEngine.ExercisesObj.WarrantPrefAggList.Count != 0);
+            if ((!hasWarrantPref)) return; // If no preferred warrants exist
+            decimal warExPrefTotal = 0;
+            decimal warExPrefDollars = 0;
+            decimal warInExPrefDollars = 0;
+            decimal warInExPrefShares = 0;
+
+            if (hasWarrantPref)
+            {
+                foreach (KeyValuePair<string, Exercise> v in calcEngine.ExercisesObj.WarrantPrefAggList)
+                {
+                    Exercise o = v.Value;
+                    ProceedSecurities warPrefProceeds = new ProceedSecurities();
+                    warPrefProceeds.ProceedsName = "$" + o.Price.ToString() + o.ConvertsSeriesName;
+                    warPrefProceeds.Exercisable = o.Shares;
+                    warPrefProceeds.ExerciseAmount = o.Amount;
+                    warExPrefTotal += o.Shares;
+                    warExPrefDollars += o.Amount;
+
+                    bool include = false;
+                    include = v.Value.Include;
+
+                    if (include)
+                    {
+                        warPrefProceeds.Exercised = o.Shares;
+                        warPrefProceeds.ExerciseProceeds = o.Amount;
+                        warInExPrefDollars += o.Amount;
+                        warInExPrefShares += o.Shares;
+                    }
+                    ProceedsFromPreferredWarrants.Add(warPrefProceeds);
+                }
+
+                if (calcEngine.ExercisesObj.WarrantPrefAggList.Count > 0)
+                {
+                    ProceedSecurities warPrefProceedsTotal = new ProceedSecurities();
+                    warPrefProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
+                    warPrefProceedsTotal.Exercisable = warExPrefTotal;
+                    warPrefProceedsTotal.ExerciseAmount = warExPrefDollars;
+                    warPrefProceedsTotal.Exercised = warInExPrefShares;
+                    warPrefProceedsTotal.ExerciseProceeds = warInExPrefDollars;
+                    ProceedsFromPreferredWarrants.Add(warPrefProceedsTotal);
+                }
+            }           
+        }
+
+        private void GetProceedsFromSARTable()
+        {
+            bool hasSAR = (calcEngine.ExercisesSARS.Count != 0);
+            if ((!hasSAR)) return; // If no preferred warrants exist
+            decimal sarAvail = 0;
+            decimal sarEx = 0;
+            decimal sarPay = 0;
+            
+            if (hasSAR)
+            {
+                foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesSARS)
+                {
+                    Exercise o = v.Value;
+                    ProceedSAR sarProceeds = new ProceedSAR();
+                    sarProceeds.ProceedsName = "$" + o.Price.ToString() + " Rights";
+                    sarProceeds.RightsAvailable = o.Rights; 
+                    sarProceeds.RightsExercised = o.Price;
+                    sarAvail += o.Rights;
+
+                    if (calcEngine.Exercises[o.Price].Include)
+                    {
+                        sarProceeds.RightsAmount = o.Rights;
+                        sarProceeds.PayoutsForStockRights = o.SARTotalCash;
+                        sarEx += o.Rights;
+                        sarPay += o.SARTotalCash;
+                    }
+                    ProceedsFromSAR.Add(sarProceeds);
+                }
+
+                if (calcEngine.ExercisesSARS.Count > 0)
+                {
+                    ProceedSAR sarProceedsTotal = new ProceedSAR();
+                    sarProceedsTotal.ProceedsName = "TOTAL PAYOUTS";
+                    sarProceedsTotal.RightsAvailable = sarAvail;
+                    sarProceedsTotal.RightsExercised = sarEx;
+                    sarProceedsTotal.PayoutsForStockRights = sarPay;                    
+                    ProceedsFromSAR.Add(sarProceedsTotal);
+                }
+            }
+        }
+
+        private void GetProceedsFromConPrefTable()
+        {
+            bool hasCon = (calcEngine.ExercisesDebt.Count != 0);
+
             bool hasDebtPref = (calcEngine.ExercisesObj.DebtPrefAggList.Count != 0);
 
             // If no options, warrants exit
-            if ((!hasOption) && (!hasWarrant) && (!hasSAR) && (!hasCon) && (!hasWarrantPref) && (!hasDebtPref))
+            if ((!hasCon)  && (!hasDebtPref))
                 return;
         }
-
     }
 }

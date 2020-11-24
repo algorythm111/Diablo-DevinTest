@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
 

@@ -14,18 +14,18 @@ namespace EM.DTO.CapControls
         public decimal? TotalNegativeAdjuments;
         public Dictionary<string, decimal> DistributableEquityTable;
         public Dictionary<string, decimal> ProjectedBalanceOfNonConvertibleDebtTable;
-        public List<CarveOutAdjustment> CarveOutAdjustmentsToEVTable;
-        public List<PreferredStockAnalysis> PreferredStockAnalysisTable;
-        public List<PreferredStockDecisionResults> PreferredStockDecisionResultsTable;
+        public List<CarveOutAdjustmentDTO> CarveOutAdjustmentsToEVTable;
+        public List<PreferredStockAnalysisDTO> PreferredStockAnalysisTable;
+        public List<PreferredStockDecisionResultsDTO> PreferredStockDecisionResultsTable;
 
-        public class CarveOutAdjustment
+        public class CarveOutAdjustmentDTO
         {
             public string carveOutName { get; set; }
             public string carveOutDescription { get; set; }
             public decimal carveOutAmount { get; set; }
         }
 
-        public class PreferredStockAnalysis
+        public class PreferredStockAnalysisDTO
         {
             public string SeriesDisplayName { get; set; }
             public decimal RedemptionDividend { get; set; }
@@ -40,7 +40,7 @@ namespace EM.DTO.CapControls
             public decimal CcpTotal { get; set; }
         }
 
-        public class PreferredStockDecisionResults
+        public class PreferredStockDecisionResultsDTO
         {
             public string SeriesName { get; set; }
             public string OptimalDecision { get; set; }
