@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System;

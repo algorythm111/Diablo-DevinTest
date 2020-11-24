@@ -6,6 +6,7 @@ using System.Linq;
 using System.Web;
 using System.Web.SessionState;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 {

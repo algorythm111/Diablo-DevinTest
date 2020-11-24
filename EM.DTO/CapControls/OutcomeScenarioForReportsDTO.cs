@@ -23,8 +23,8 @@ namespace EM.DTO.CapControls
 		public List<OutcomeScenarioCarveOutDTO> CarveOuts { get; set; }
 		[JsonIgnore]
 		public Dictionary<int, ProposedSeriesDTO> ProposedSeriesList { get; set; } // The key is SecuritySeriesID
-		[JsonIgnore]
-		public Dictionary<int, SecuritySeriesOverrideDTO> SecuritySeriesOverrideList { get; set; }  // The key is SecuritySeriesID
+		//[JsonIgnore]
+		//public Dictionary<int, SecuritySeriesOverrideDTO> SecuritySeriesOverrideList { get; set; }  // The key is SecuritySeriesID
 		[JsonIgnore]
 		public Dictionary<int, bool> SecuritySeriesOverrideCreatedList { get; set; } // the key is SecuritySeriesID, the value is if we created it (true) or modified it(false). We use the true/false to determine if we should delete the override when the cancel button is pressed.
 		[JsonIgnore]

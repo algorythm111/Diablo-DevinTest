@@ -4,6 +4,7 @@ using EM.BusinessLogic.CapControls.Schedules;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 { 

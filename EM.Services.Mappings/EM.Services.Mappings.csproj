@@ -495,6 +495,7 @@
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToCompanyBrokerTierScheduleDTOProfile.cs" />
     <Compile Include="ToDTO\Brokers\ToScheduleDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToAdjustmentDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToBreakPointDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonOwnershipDTOProfile.cs" />
@@ -504,10 +505,13 @@
     <Compile Include="ToDTO\CapControls\ToOptionPlanExerciseDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOptionPlanOwnershipDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOptionPlanSeriesDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToOutcomeScenarioCarveOutDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToOutcomeScenarioForReportsDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOutcomeScenarioReportResultDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredConvertibleSeriesDTO.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredNonConvertibleSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredOwnershipDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToProposedSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToSharesNotSentDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToTransferDataResultDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToVestingSchedulesDTOProfile.cs" />

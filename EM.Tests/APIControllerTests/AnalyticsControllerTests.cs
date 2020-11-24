@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests
 
             var result = controller.OutcomeScenarioReport(scenarioId);
             var OSResult = result.Content.ReadAsAsync<OutcomeScenarioReportResultDTO>().Result;
-                       
+
             Assert.NotNull(OSResult);
             Assert.Equal(154526, OSResult.CompanyId);
             Assert.Equal(1000043, OSResult.Scenario.ScenarioID);
