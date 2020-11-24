@@ -201,14 +201,6 @@
             }
         }
 
-        public deleteProposedSecurity(securityId: number) {
-            return this.securityGatewaySvc.deleteProposedSecurity(securityId);
-        }
-
-        public deleteProposedSeedCapital(seedCapitalId: number) {
-            return this.seedCapitalGateway.deleteProposedSeedCapital(seedCapitalId);
-        }
-
         public deleteSecurityMarketPrice(securityId: number, priceDate) {
             return this.securityGatewaySvc.deleteSecurityMarketPrice(securityId, priceDate);
         }
