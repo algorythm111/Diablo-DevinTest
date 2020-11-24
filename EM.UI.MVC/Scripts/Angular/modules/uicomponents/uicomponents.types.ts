@@ -5,10 +5,10 @@
     }
 
     export interface ICallbackAction {
-        action?: () => void;
-        disabled?: () => boolean | boolean;
+        action?: (() => void);
+        disabled?: (() => boolean) | boolean;
         displayName?: string;
-        hide?: () => boolean | boolean;
+        hide?: (() => boolean) | boolean;
         safeForReadOnly?: boolean;
         title?: string;
     }
