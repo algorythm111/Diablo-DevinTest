@@ -134,9 +134,15 @@
                                     d.eventTypeDetail.description,
                                 message: d.message,
                                 performedBy: d.performedBy,
-                                timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
-                            }
+                                timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp).toDateString()
+                            } 
                         });
+                        var distinctEnvEvents = [];
+                        this.vm.envelopeEvents.map(x => distinctEnvEvents.filter(a => a.eventType == x.eventType
+                            && a.message == x.message
+                            && a.performedBy == x.performedBy
+                            && a.timeStamp == x.timeStamp).length > 0 ? null : distinctEnvEvents.push(x));
+                        this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
 
