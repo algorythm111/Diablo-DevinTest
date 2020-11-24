@@ -221,6 +221,17 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        public bool HasInvestorRole(int userId)
+        {
+            return context.BS__EMS_USER_ROLES.Any(x => 
+                x.USERID == userId && (
+                x.ROLEID == (int)RoleEnum.InvestorAdmin ||
+                x.ROLEID == (int)RoleEnum.InvestorPartner ||
+                x.ROLEID == (int)RoleEnum.InvestorSysAdmin || 
+                x.ROLEID == (int)RoleEnum.InvestorAssociate)
+            );
+        }
+
         public int GetRoleCount(int userId)
         {
             //var companyRolesCount = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Distinct().Count();
