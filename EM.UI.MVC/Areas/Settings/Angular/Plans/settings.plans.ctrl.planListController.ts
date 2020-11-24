@@ -27,6 +27,7 @@
             { field: 'security.securityName', name: 'securityName', displayName: 'SECURITY NAME', visible: true, filter: { type: 'select' } },
             { field: 'effectiveDate', cellFilter: 'date:\'MM/dd/yyyy\'', type: 'date', displayName: 'EFFECTIVE DATE', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'currentReserveShares', displayName: 'CURRENT RESERVE SHARES', type: 'number', visible: true, cellFilter: this.planSvc.formatShareNumber(), filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'isProposed', displayName: 'PROPOSED', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
             { field: 'planExpirationYears', displayName: 'PLAN EXPIRATION (YEARS)', type: 'number', visible: false },
             { field: 'pricingModel', displayName: 'PRICING MODEL', visible: false },
             { field: 'preAdoptionExpenseAllocation', displayName: 'PRE-ADOPTION EXPENSE ALLOCATION', visible: false },
@@ -43,7 +44,7 @@
             { field: 'grantDateMarketPriceType', displayName: 'GRANT DATE MARKET PRICE TYPE', visible: false },
             { field: 'defaultGrantActionSetup', displayName: 'DEFAULT GRANT ACTION SETUP', visible: false },
             { field: 'participateInEarnings', displayName: 'PARTICIPATE IN EARNINGS', visible: false },
-            { field: 'sharePrecision', displayName: 'SHARE PRECISION', visible: false }
+            { field: 'sharePrecision', displayName: 'SHARE PRECISION', visible: false },
         ];
 
         // action list to be passed into the list page directive
