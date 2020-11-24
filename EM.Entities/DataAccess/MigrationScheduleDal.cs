@@ -5,6 +5,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
 using System.Linq;
 using NewRelic.Api.Agent;
+using EM.Entities.Views;
 
 namespace EM.Entities.DataAccess
 {
@@ -26,6 +27,18 @@ namespace EM.Entities.DataAccess
         }
 
         [Transaction]
+        public IQueryable<DOCUMENT_PACKAGE_RELEASE> GetDocumentPackageReleases(decimal companyId)
+        {
+            return _oracleContext.DOCUMENT_PACKAGE_RELEASES.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<DOCUMENT_PACKAGE> GetDocumentPackages(decimal companyId)
+        {
+            return _oracleContext.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetDocumentsForMigration(decimal companyId)
         {
             IQueryable<decimal?> filterIds = _oracleContext.DOCUMENT_ENVELOPE_DOCUMENTS.Select(d => d.SIGNEDDOCID)
@@ -39,6 +52,24 @@ namespace EM.Entities.DataAccess
                 .Where(d => d.DELETEDFLAG != "Y")
                 .Where(d => d.TYPE != "ESPP")
                 .Where(d => !filterIds.Contains(d.DOCID));
+        }
+
+        [Transaction]
+        public IQueryable<EMS_PARTICIPANT_DOCUMENT_CNTR> GetEmsParticipantDocumentCounters(decimal companyId)
+        {
+            return _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetEmsParticipantDocuments(decimal companyId)
+        {
+            return _oracleContext.EMS_PARTICIPANT_DOCUMENTS.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<DocumentPackageRecipientLinkGrantPackageCode> GetGrantPackageCodeLinks()
+        {
+            return _oracleContext.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>();
         }
 
         [Transaction]
@@ -66,6 +97,12 @@ namespace EM.Entities.DataAccess
                 .Where(d => d.MIGMIGRATEDDATATYPE == MigratedDataType.DocumentPackage)
                 .Where(d => d.DOCMGMT_DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Select(d => d.DOCMGMT_DOCUMENT_PACKAGE);
+        }
+
+        [Transaction]
+        public IQueryable<V_EMS_P_DOC_LINK> GetViewEmsParticipantDocumentLink(decimal companyId)
+        {
+            return _oracleContext.V_EMS_P_DOC_LINK.Where(x => x.COMPANYID == companyId);
         }
     }
 }

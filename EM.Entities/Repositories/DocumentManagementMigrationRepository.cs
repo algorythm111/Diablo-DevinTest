@@ -939,7 +939,8 @@ namespace EM.Entities.Repositories
         private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsGrantAcceptance(Document document, Document documentTypeNull, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
             int gpcId = documentTypeNull.Links.FirstOrDefault().Id;
-            DOCUMENT_PACKAGE existingPackage = _oracleContext.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+
+            DOCUMENT_PACKAGE existingPackage = _migrationScheduleDal.GetGrantPackageCodeLinks()
                 .Where(x => x.GRANTPACKAGECODEID == gpcId)
                 .Select(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE)
                 .Where(x => x.COMPANYID == documentTypeNull.CompanyId && x is DocumentPackageGrantAcceptance)
@@ -950,10 +951,6 @@ namespace EM.Entities.Repositories
             {
                 yield break;
             }
-
-            decimal releaseCounter = _oracleContext.DOCUMENT_PACKAGE_RELEASES.Select(r => r.COUNTER)
-                .DefaultIfEmpty(0)
-                .Max() + 1;
 
             decimal packageRecipientId = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal();
             List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments = this.GetGrantAcceptancePackageDocuments(documentTypeNull.CompanyId, gpcId);
@@ -1162,7 +1159,7 @@ namespace EM.Entities.Repositories
             string docName = document.DocumentName;
             decimal companyId = document.CompanyId;
             if (allDocuments.Where(d => d.DOCID != document.Id).Any(d => d.DOCTITLE == docName) ||
-                _oracleContext.DOCUMENT_PACKAGES.Any(p => p.COMPANYID == companyId && p.NAME == docName && p.ISDELETED != "Y"))
+                _migrationScheduleDal.GetDocumentPackages(companyId).Any(p => p.NAME == docName && p.ISDELETED != "Y"))
             {
                 return $"{docName}{document.DocumentCode}";
             }
@@ -1175,10 +1172,10 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<DOCUMENT_PACKAGE_DOCUMENT> GetGrantAcceptancePackageDocuments(decimal companyId, decimal grantPackageCodeId)
         {
-            return _oracleContext.EMS_PARTICIPANT_DOCUMENTS
+            return _migrationScheduleDal.GetEmsParticipantDocuments(companyId)
                 .AsNoTracking()
-                .Where(c => c.COMPANYID == companyId)
-                .Join(_oracleContext.V_EMS_P_DOC_LINK.Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
+                .Join(_migrationScheduleDal.GetViewEmsParticipantDocumentLink(companyId)
+                    .Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
                     d => d.DOCID,
                     l => l.DOCID,
                     (d, l) => new { d, l })
@@ -1196,8 +1193,9 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<DOCUMENT_ENVELOPE> GetGrantAcceptancePackageEnvelopes(decimal companyId, decimal grantPackageCodeId, decimal packageRecipientId)
         {
-            decimal maxReleaseCount = _oracleContext.DOCUMENT_PACKAGE_RELEASES.Where(x => x.COMPANYID == companyId).Select(x => x.COUNTER).DefaultIfEmpty(0).Max() + 1;
-            EMS_PARTICIPANT_DOCUMENT_CNTR docCounter = _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.FirstOrDefault(x => x.COMPANYID == companyId) ??
+            decimal maxReleaseCount = _migrationScheduleDal.GetDocumentPackageReleases(companyId).Select(x => x.COUNTER).DefaultIfEmpty(0).Max() + 1;
+
+            EMS_PARTICIPANT_DOCUMENT_CNTR docCounter = _migrationScheduleDal.GetEmsParticipantDocumentCounters(companyId).FirstOrDefault() ??
                 _oracleContext.EMS_PARTICIPANT_DOCUMENT_CNTR.Add(new EMS_PARTICIPANT_DOCUMENT_CNTR()
                 {
                     COMPANYID = companyId,
@@ -1206,16 +1204,13 @@ namespace EM.Entities.Repositories
                     LASTMODDATETIME = DateTime.Now
                 });
 
-            var links = _oracleContext.EMS_PARTICIPANT_DOCUMENTS
+            var links = _migrationScheduleDal.GetEmsParticipantDocuments(companyId)
                 .AsNoTracking()
-                .Where(c => c.COMPANYID == companyId)
-                .Join(_oracleContext.V_EMS_P_DOC_LINK.Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
+                .Join(_migrationScheduleDal.GetViewEmsParticipantDocumentLink(companyId)
+                    .Where(l => l.SOURCEID == grantPackageCodeId && l.SOURCETYPE == DocumentLinkType.GrantPackageCode),
                     d => d.DOCID,
                     l => l.DOCID,
                     (d, l) => new { d, l });
-            //var a1 = links
-            //    .LeftJoin(_oracleContext.EMS_GRANT_DOCUMENTS, x => x.d.DOCID, gd => gd.DOCID,
-            //        (x, gd) => new { x.d, x.l, gd });
 
             IQueryable<BS__EMS_OPTION_GRANT> grants = _oracleContext.BS__EMS_OPTION_GRANTS.Where(g => g.COMPANYID == companyId)
                 .Where(g => g.GRANTPACKAGECODEID == grantPackageCodeId)
@@ -1228,16 +1223,15 @@ namespace EM.Entities.Repositories
                     g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ||
                     g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined);
 
-            var a = links
+            var envelopes = links
                 .Join(grants, x => x.l.SOURCEID, g => g.GRANTPACKAGECODEID, (x, g) => new { x.d, x.l, g, rs = (EMS_RS_AWARD)null, gd = x.d.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == g.GRANTID) })
                 .Concat(links
                     .Join(awards, x => x.l.SOURCEID, rs => rs.GRANTPACKAGECODEID,
-                        (x, rs) => new { x.d, x.l, g = (BS__EMS_OPTION_GRANT)null, rs, gd = x.d.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.RSAWARDID == rs.RSAWARDID) }));
-            var b = a
+                        (x, rs) => new { x.d, x.l, g = (BS__EMS_OPTION_GRANT)null, rs, gd = x.d.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.RSAWARDID == rs.RSAWARDID) }))
                 .GroupBy(x => new { x.g, x.rs })
                 .ToList();
 
-            return b
+            return envelopes
                 .Select((x, xIndex) => new DOCUMENT_ENVELOPE()
                 {
                     DOCUMENTENVELOPEID = _oracleContext.GetSequence(_seq_document_envelope).GetNextVal(),
@@ -1306,7 +1300,15 @@ namespace EM.Entities.Repositories
                             RecipientAuth = RecipientAuth.Portal,
                             RECIPIENTINDEX = 1,
                             RecipientRole = RecipientRole.Signer,
-                            RecipientStatus = RecipientStatus.Completed,
+                            RecipientStatus =  x.Key.g != null ? (x.Key.g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ? RecipientStatus.Completed :
+                                    x.Key.g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ? RecipientStatus.Completed :
+                                    x.Key.g.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined ? RecipientStatus.Declined :
+                                    throw new Exception($"Grant Action Status Code {x.Key.g.GRANTACTIONSTATUSCODE} is not handled.")) :
+                                x.Key.rs != null ? (x.Key.rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ? RecipientStatus.Completed :
+                                    x.Key.rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ? RecipientStatus.Completed :
+                                    x.Key.rs.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined ? RecipientStatus.Declined :
+                                    throw new Exception($"Grant Action Status Code {x.Key.rs.GRANTACTIONSTATUSCODE} is not handled.")) :
+                                throw new Exception("Could not determine grant type"),
                             RecipientType = RecipientType.Dynamic,
                             SIGNORDER = 1,
                             SMSPHONE =x.Key.g != null ? x.Key.g.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION
@@ -1359,6 +1361,7 @@ namespace EM.Entities.Repositories
                             PUBLICFLAG = y.d.PUBLICFLAG,
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = 0,
+                            TYPE = null
                         };
 
                         _oracleContext.EMS_PARTICIPANT_DOCUMENT_FILES.Add(new EMS_PARTICIPANT_DOCUMENT_FILE()
