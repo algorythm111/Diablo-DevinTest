@@ -18,6 +18,9 @@
         sortColumn: string;
     }
 
+    /**
+     * DEPRECATED! Use uiGrid.ISortInfo
+     */
     export interface IDefaultSort {
         direction: string,
         priority: number
