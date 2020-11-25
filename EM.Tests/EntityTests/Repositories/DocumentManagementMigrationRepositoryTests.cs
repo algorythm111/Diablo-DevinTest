@@ -102,6 +102,7 @@ namespace EM.Tests.EntityTests.Repositories
                 .WithMockData(o => o.DOCUMENT_PACKAGES, new List<DOCUMENT_PACKAGE>())
                 .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                 .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>())
                 .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
 
             migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -184,6 +185,7 @@ namespace EM.Tests.EntityTests.Repositories
                 .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                 .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
                 .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>())
                 .WithMockSequence("seq_document_package", 1)
                 .WithMockSequence("seq_document_package_recipient", 100)
                 .WithMockSequence("seq_document_pkg_rcpt_link", 200)
@@ -304,6 +306,7 @@ namespace EM.Tests.EntityTests.Repositories
                 .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                 .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
                 .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>())
                 .WithMockSequence("seq_document_package", 1)
                 .WithMockSequence("seq_document_package_recipient", 100)
                 .WithMockSequence("seq_document_pkg_rcpt_link", 200)
@@ -756,7 +759,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
                     .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                     .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
-                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -1296,7 +1300,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(o => o.MIG_MIGRATED_DATAS, new List<MIG_MIGRATED_DATA>())
                     .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                     .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
-                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>());
+                    .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>());
                 configure(oracleContext);
 
                 migrationScheduleDal.GetActiveMigrations(MigrationType.DocumentManagement)
@@ -1707,6 +1712,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENTS, new List<EMS_PARTICIPANT_DOCUMENT>())
                     .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
                     .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>())
                     ;
                 configure(oracleContext);
 
@@ -2556,6 +2562,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(o => o.DOCUMENT_ENVELOPE_RCPT_LINKS, new List<DOCUMENT_ENVELOPE_RCPT_LINK>())
                     .WithMockData(o => o.DOCUMENT_PACKAGE_DOCUMENTS, new List<DOCUMENT_PACKAGE_DOCUMENT>())
                     .WithMockData(o => o.EMS_PARTICIPANT_DOCUMENT_FILES, new List<EMS_PARTICIPANT_DOCUMENT_FILE>())
+                    .WithMockData(o => o.DOCUMENT_ENVELOPE_EVENTS, new List<DOCUMENT_ENVELOPE_EVENT>())
                     // DEV NOTE: Explicitly calling out to not set EMS_PARITICIPANT_DOCUMENT_CNTR as we want it to be null. 
                     // In practice, this entity should never need to be populated and should therefor never need to not be null
                     //.WithMockData(o => o.EMS_PARTICIPANT_DOCUMENT_CNTR, null as List<EMS_PARTICIPANT_DOCUMENT_CNTR>) 
