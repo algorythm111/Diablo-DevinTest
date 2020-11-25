@@ -134,14 +134,11 @@
                                     d.eventTypeDetail.description,
                                 message: d.message,
                                 performedBy: d.performedBy,
-                                timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp).toDateString()
+                                timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
                             } 
                         });
-                        var distinctEnvEvents = [];
-                        this.vm.envelopeEvents.map(x => distinctEnvEvents.filter(a => a.eventType == x.eventType
-                            && a.message == x.message
-                            && a.performedBy == x.performedBy
-                            && a.timeStamp == x.timeStamp).length > 0 ? null : distinctEnvEvents.push(x));
+
+                        var distinctEnvEvents =_.uniq(this.vm.envelopeEvents, v => [v.eventType, v.message, v.performedBy, new Date(v.timeStamp).toDateString()].join());
                         this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
