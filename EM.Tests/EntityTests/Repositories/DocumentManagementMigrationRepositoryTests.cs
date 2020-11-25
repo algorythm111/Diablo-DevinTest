@@ -2194,6 +2194,7 @@ namespace EM.Tests.EntityTests.Repositories
                 List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)> stockOptions,
                 List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)> awards)
             {
+                // sequence variable names must match name in db. Currently re-using variable name for sequence in mock.
                 const int seq_document_package = 20;
                 const int seq_document_package_recipient = 30;
                 const int seq_document_package_recipient_link = 40;
@@ -2507,7 +2508,6 @@ namespace EM.Tests.EntityTests.Repositories
 
             private void Migrate_Companies_Should_Migrate_GrantAcceptancePackage(
                 List<EMS_PARTICIPANT_DOCUMENT> documents,
-                //List<EMS_GRANT_DOCUMENT> grantDocuments,
                 Action<IOracleContext> configure,
                 Action<IDocumentRepository, EMS_PARTICIPANT_DOCUMENT> configureDocumentRepository,
                 Action<IMigrationScheduleDal> configureDal,
