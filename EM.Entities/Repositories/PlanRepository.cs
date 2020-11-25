@@ -74,9 +74,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public StockIncentivePlan GetPlan(int planId, int companyId)
+        public StockIncentivePlan GetPlan(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             var plan = isProposed
                 ? QueryProposedPlans(companyId, planId).FirstOrDefault() ?? new StockIncentivePlan()
                 : QueryPlans(companyId, planId).FirstOrDefault() ?? new StockIncentivePlan();
@@ -84,9 +83,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId)
+        public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId, bool isProposed)
         {
-            if (IsProposed(planId))
+            if (isProposed)
             {
                 return GetProposedPlanOptionGrantNamingRules(planId, companyId);
             }
@@ -153,9 +152,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<PlanProvision> GetPlanProvisions(int planId, int companyId)
+        public List<PlanProvision> GetPlanProvisions(int planId, int companyId, bool isProposed)
         {
-            var qry = IsProposed(planId)
+            var qry = isProposed
                 ? GetProposedPlanProvisionsQuery(companyId, planId)
                     .Select(x => new
                     {
@@ -316,9 +315,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId)
+        public List<TaxPaymentConfiguration> GetPlanTaxPaymentConfigurations(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             if (isProposed)
             {
                 return GetProposedPlanTaxPaymentConfigurations(planId, companyId);
@@ -483,9 +481,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId)
+        public List<AwardTerminationConfiguration> GetPlanTerminationConfigurations(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             var entities = isProposed
                 ? context.EMS_PROP_PLAN_PROVISIONS.Where(x => x.PROPOSEDPLANID == planId && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                     .Select(x => new
@@ -671,9 +668,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId)
+        public List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             var entities = true 
                 ? context.EMS_PROP_PLAN_PAYMENT_METHODS.Where(x => x.PROPOSEDPLANID == planId
                       && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
@@ -799,9 +795,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId)
+        public List<ReserveSharesParameter> GetPlanReserveShareParameters(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             var entities = isProposed
                 ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
                     && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
@@ -849,9 +844,8 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<ReserveShares> GetPlanReserveShares(int planId, int companyId)
+        public List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed)
         {
-            var isProposed = IsProposed(planId);
             var entities = isProposed 
                 ? context.EMS_PROP_PLAN_RESERVE_SHARES.Where(x => x.PROPOSEDPLANID == planId
                     && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
@@ -2110,7 +2104,7 @@ namespace EM.Entities.Repositories
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
-                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
+                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId, false);
                 }
 
                 plan.SharePrecision = entity.SharePrecision.ToInt();
@@ -2737,7 +2731,7 @@ namespace EM.Entities.Repositories
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
-                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId);
+                    plan.GrantNamingRules = GetPlanOptionGrantNamingRules(planId.ToInt(), companyId, true);
                 }
 
                 plan.SharePrecision = entity.SharePrecision.ToInt();
@@ -2804,13 +2798,6 @@ namespace EM.Entities.Repositories
             }
 
             return plans.OrderBy(x => x.SequenceNumber).ToList();
-        }
-
-        [Trace]
-        private bool IsProposed(int planId)
-        {
-            var exist = context.EMS_PROPOSED_PLANS.Any(x => x.PROPOSEDPLANID == planId);
-            return exist;
         }
 
         [Trace]

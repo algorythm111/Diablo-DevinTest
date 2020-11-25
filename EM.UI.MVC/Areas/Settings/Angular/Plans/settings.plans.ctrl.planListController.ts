@@ -68,6 +68,14 @@
             }
         ];
 
+        get clickFn() {
+            return (entity: StockIncentivePlanDTO) => {
+                const detailRelativeUrl = this.detailRelativeUrl + entity.id;
+                const url = entity.isProposed ? detailRelativeUrl + '?proposed=true' : detailRelativeUrl;
+                window.location.href = url
+            }
+        }
+
         get planService() {
             return this.planSvc;
         }

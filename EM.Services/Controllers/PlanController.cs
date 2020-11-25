@@ -166,9 +166,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(StockIncentivePlanDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlan(int planId)
+        public HttpResponseMessage GetPlan(int planId, bool isProposed = false)
         {
-            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID);
+            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID, isProposed);
             var dto = Mapper.Map<StockIncentivePlanDTO>(plan);
             var response = Request.CreateResponse(dto);
             return response;
@@ -185,9 +185,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ReserveShareParameters")]
         [ResponseType(typeof(MetaData<List<ReserveSharesParameterDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanReserveShareParameters(int planId)
+        public HttpResponseMessage GetPlanReserveShareParameters(int planId, bool isProposed = false)
         {
-            var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ReserveSharesParameterDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -203,9 +203,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ReserveShares")]
         [ResponseType(typeof(MetaData<List<ReserveSharesDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanReserveShares(int planId)
+        public HttpResponseMessage GetPlanReserveShares(int planId, bool isProposed = false)
         {
-            var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID);
+            var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ReserveSharesDTO>>(reserveShares);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -221,9 +221,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/GrantNamingRules")]
         [ResponseType(typeof(MetaData<List<GrantNamingRuleDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanGrantNamingRules(int planId)
+        public HttpResponseMessage GetPlanGrantNamingRules(int planId, bool isProposed = false)
         {
-            var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<GrantNamingRuleDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -239,9 +239,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/PlanProvisions")]
         [ResponseType(typeof(MetaData<List<PlanProvisionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanProvisions(int planId)
+        public HttpResponseMessage GetPlanProvisions(int planId, bool isProposed = false)
         {
-            var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID);
+            var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<PlanProvisionDTO>>(provisions);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -293,9 +293,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/TaxPaymentConfigurations")]
         [ResponseType(typeof(MetaData<List<TaxPaymentConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTaxPaymentConfigurations(int planId)
+        public HttpResponseMessage GetTaxPaymentConfigurations(int planId, bool isProposed = false)
         {
-            var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID);
+            var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<TaxPaymentConfigurationDTO>>(taxPayments);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -329,9 +329,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/TerminationConfigurations")]
         [ResponseType(typeof(MetaData<List<AwardTerminationConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTerminationConfigurations(int planId)
+        public HttpResponseMessage GetTerminationConfigurations(int planId, bool isProposed = false)
         {
-            var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID);
+            var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<AwardTerminationConfigurationDTO>>(termConfigs);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -347,9 +347,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ExercisePaymentShareElections")]
         [ResponseType(typeof(MetaData<List<ExercisePaymentShareElectionConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetExercisePaymentShareElections(int planId)
+        public HttpResponseMessage GetExercisePaymentShareElections(int planId, bool isProposed = false)
         {
-            var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID);
+            var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ExercisePaymentShareElectionConfigurationDTO>>(configs);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -465,9 +465,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeletePlan(int planId)
+        public HttpResponseMessage DeletePlan(int planId, bool isProposed = false)
         {
-            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID);
+            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID, isProposed);
             ISaveResult result = new SaveResult();
             try
             {

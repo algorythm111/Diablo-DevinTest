@@ -104,27 +104,27 @@
         }
 
         getPlanDetail(planId) {
-            const planDetailPromise = this.planGatewaySvc.getPlanDetailPromise(planId);
+            const planDetailPromise = this.planGatewaySvc.getPlanDetailPromise(planId, this.isProposed);
             return planDetailPromise;
         }
 
         getPlanReserveShareParameters(planId) {
-            const planReserveShareParametersPromise = this.planGatewaySvc.getPlanReserveShareParametersPromise(planId);
+            const planReserveShareParametersPromise = this.planGatewaySvc.getPlanReserveShareParametersPromise(planId, this.isProposed);
             return planReserveShareParametersPromise;
         }
 
         getPlanReserveShares(planId) {
-            const planReserveSharesPromise = this.planGatewaySvc.getPlanReserveSharesPromise(planId);
+            const planReserveSharesPromise = this.planGatewaySvc.getPlanReserveSharesPromise(planId, this.isProposed);
             return planReserveSharesPromise;
         }
 
         getPlanGrantNamingRules(planId) {
-            const planGrantNamingRulesPromise = this.planGatewaySvc.getPlanGrantNamingRulesPromise(planId);
+            const planGrantNamingRulesPromise = this.planGatewaySvc.getPlanGrantNamingRulesPromise(planId, this.isProposed);
             return planGrantNamingRulesPromise;
         }
 
         getPlanProvisions(planId) {
-            const planProvisionsPromise = this.planGatewaySvc.getPlanProvisionsPromise(planId);
+            const planProvisionsPromise = this.planGatewaySvc.getPlanProvisionsPromise(planId, this.isProposed);
             return planProvisionsPromise;
         }
 
@@ -139,7 +139,7 @@
         }
 
         getPlanTaxPaymentConfigs(planId) {
-            const planTaxPaymentConfigsPromise = this.planGatewaySvc.getPlanTaxPaymentConfigsPromise(planId);
+            const planTaxPaymentConfigsPromise = this.planGatewaySvc.getPlanTaxPaymentConfigsPromise(planId, this.isProposed);
             return planTaxPaymentConfigsPromise;
         }
 
@@ -149,12 +149,12 @@
         }
 
         getPlanTerminationConfigs(planId) {
-            const planTerminationConfigsPromise = this.planGatewaySvc.getPlanTerminationConfigsPromise(planId);
+            const planTerminationConfigsPromise = this.planGatewaySvc.getPlanTerminationConfigsPromise(planId, this.isProposed);
             return planTerminationConfigsPromise;
         }
 
         getPlanExercisePaymentShareElections(planId) {
-            const planExercisePaymentShareElectionsPromise = this.planGatewaySvc.getPlanExercisePaymentShareElectionsPromise(planId);
+            const planExercisePaymentShareElectionsPromise = this.planGatewaySvc.getPlanExercisePaymentShareElectionsPromise(planId, this.isProposed);
             return planExercisePaymentShareElectionsPromise;
         }
 
@@ -174,7 +174,7 @@
         }
 
         deletePlan(planId) {
-            const deletePromise = this.planGatewaySvc.deletePlan(planId);
+            const deletePromise = this.planGatewaySvc.deletePlan(planId, this.isProposed);
             return deletePromise;
         }
 
