@@ -2069,7 +2069,8 @@ namespace EM.Tests.EntityTests.Repositories
                                 DOCID = 1,
                                 FILENAME = "stock option grant doc 1",
                                 GRANTDOCID = 1100,
-                                DOCUMENT = new byte[]{ 9, 8, 7 }
+                                DOCUMENT = new byte[]{ 9, 8, 7 },
+                                CONTENTTYPE = "so grant doc content type 1",
                             },
                             new EMS_GRANT_DOCUMENT()
                             {
@@ -2078,7 +2079,8 @@ namespace EM.Tests.EntityTests.Repositories
                                 DOCID = 1,
                                 FILENAME = "rsaward grant doc 1",
                                 GRANTDOCID = 1102,
-                                DOCUMENT = new byte[]{ 9, 8, 7 }
+                                DOCUMENT = new byte[]{ 9, 8, 7 },
+                                CONTENTTYPE = "rs grant doc content type 1"
                             },
                         }),
                         (2, new List<EMS_GRANT_DOCUMENT>()
@@ -2088,18 +2090,20 @@ namespace EM.Tests.EntityTests.Repositories
                                 GRANTID = 10,
                                 COMPANYID = companyId,
                                 DOCID = 2,
-                                FILENAME = "stock option grant doc 1",
+                                FILENAME = "stock option grant doc 2",
                                 GRANTDOCID = 1101,
-                                DOCUMENT = new byte[]{ 19, 18, 17 }
+                                DOCUMENT = new byte[]{ 19, 18, 17 },
+                                CONTENTTYPE = "so grant doc content type 2"
                             },
                             new EMS_GRANT_DOCUMENT()
                             {
                                 RSAWARDID = 11,
                                 COMPANYID = companyId,
                                 DOCID = 2,
-                                FILENAME = "rsaward grant doc 1",
+                                FILENAME = "rsaward grant doc 2",
                                 GRANTDOCID = 1103,
-                                DOCUMENT = new byte[]{ 19, 18, 17 }
+                                DOCUMENT = new byte[]{ 19, 18, 17 },
+                                CONTENTTYPE = "rs grant doc content type 2"
                             }
                         }),
                     },
@@ -2410,7 +2414,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         ASOFDATE = document.ASOFDATE,
                                         CATEGORYID = document.CATEGORYID,
                                         COMPANYID = companyId,
-                                        CONTENTTYPE = document.CONTENTTYPE,
+                                        CONTENTTYPE = document.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == x.EntityId || gd.RSAWARDID == x.EntityId)?.CONTENTTYPE ?? document.CONTENTTYPE,
                                         DELETEDFLAG = "N",
                                         DESCR = null,
                                         DOCNUMBER = docNumber + (documents.Count * i) + 1 + docIndex,
@@ -2418,7 +2422,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         DOCTITLE = document.DOCTITLE,
                                         EXTSVC_EXTID = null,
                                         EXTSVC_VENDOR_SERVICE_ID = null,
-                                        FILENAME = document.FILENAME,
+                                        FILENAME = document.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == x.EntityId || gd.RSAWARDID == x.EntityId)?.FILENAME ?? document.FILENAME,
                                         FILESIZE = document.FILESIZE,
                                         ISRESTRICTED = "N",
                                         LASTMODDATETIME = DateTime.Now,
@@ -2429,7 +2433,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
                                         {
                                             DOCID = seq_ems_participant_docs + (documents.Count * i) + docIndex,
-                                            DOCUMENT = document.EMS_GRANT_DOCUMENT.FirstOrDefault()?.DOCUMENT ?? document.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
+                                            DOCUMENT = document.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == x.EntityId || gd.RSAWARDID == x.EntityId)?.DOCUMENT ?? document.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
                                             COMPANYID = companyId,
                                         }
                                     },
@@ -2439,7 +2443,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         ASOFDATE = document.ASOFDATE,
                                         CATEGORYID = document.CATEGORYID,
                                         COMPANYID = companyId,
-                                        CONTENTTYPE = document.CONTENTTYPE,
+                                        CONTENTTYPE = document.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == x.EntityId || gd.RSAWARDID == x.EntityId)?.CONTENTTYPE ?? document.CONTENTTYPE,
                                         DELETEDFLAG = "N",
                                         DESCR = null,
                                         DOCNUMBER = docNumber + (documents.Count * i) + 1 + docIndex,
@@ -2447,7 +2451,7 @@ namespace EM.Tests.EntityTests.Repositories
                                         DOCTITLE = document.DOCTITLE,
                                         EXTSVC_EXTID = null,
                                         EXTSVC_VENDOR_SERVICE_ID = null,
-                                        FILENAME = document.FILENAME,
+                                        FILENAME = document.EMS_GRANT_DOCUMENT.FirstOrDefault(gd => gd.GRANTID == x.EntityId || gd.RSAWARDID == x.EntityId)?.FILENAME ?? document.FILENAME,
                                         FILESIZE = document.FILESIZE,
                                         ISRESTRICTED = "N",
                                         LASTMODDATETIME = DateTime.Now,

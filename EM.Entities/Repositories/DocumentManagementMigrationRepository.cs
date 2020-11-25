@@ -293,6 +293,7 @@ namespace EM.Entities.Repositories
                 .SelectMany(x => x.DOCUMENT_ENVELOPE_DOCUMENTS)
                 .SelectMany(x => new EMS_PARTICIPANT_DOCUMENT[] { x.EMS_PARTICIPANT_DOCUMENT_Signed, x.EMS_PARTICIPANT_DOCUMENT_Certificate, x.EMS_PARTICIPANT_DOCUMENT })
                 .Where(x => x != null));
+            _oracleContext.DOCUMENT_ENVELOPE_EVENTS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES).SelectMany(e => e.DOCUMENT_ENVELOPE_EVENTS));
             _oracleContext.DOCUMENT_ENVELOPE_RCPT_LINKS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS))));
             _oracleContext.DOCUMENT_PACKAGE_DOCUMENTS.RemoveRange(packages.SelectMany(p => p.DOCUMENT_PACKAGE_DOCUMENTS));
             _oracleContext.DOCUMENT_PACKAGES.RemoveRange(packages);
@@ -1357,8 +1358,8 @@ namespace EM.Entities.Repositories
                             DOCTITLE = y.d.DOCTITLE,
                             CATEGORYID = y.d.CATEGORYID,
                             DESCR = y.d.DESCR,
-                            FILENAME = y.d.FILENAME,
-                            CONTENTTYPE = y.d.CONTENTTYPE,
+                            FILENAME = y.gd?.FILENAME ?? y.d.FILENAME,
+                            CONTENTTYPE = y.gd?.CONTENTTYPE ?? y.d.CONTENTTYPE,
                             FILESIZE = y.d.FILESIZE,
                             MERGETYPEDOCUMENT = y.d.MERGETYPEDOCUMENT,
                             ISRESTRICTED = "N",
