@@ -132,6 +132,13 @@ namespace EM.Entities.Securities
         public string PARTICIPATIONCAPBASIS { get; set; }
 
         /// <summary>
+        /// Participant include dividends in CAP
+        /// </summary>
+        /// <remarks>Y = Yes, N = No (default)</remarks>
+        [StringLength(1)]
+        public string PARTICIPANTINCDIVINCAP { get; set; }
+
+        /// <summary>
         /// </summary>
         /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]

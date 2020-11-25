@@ -51,6 +51,14 @@ namespace EM.Services.Controllers
             this.featureRepository = featureRepository;
         }
 
+        private bool IsCapTableAnalyticsEnabled
+        {
+            get
+            {
+                return companyRepository.IsCapTableAnalyticsEnabled(SessionVars.CompanyID)
+                    && userRepository.IsCapTableAnalyticsEnabled(SessionVars.UserID);
+            }
+        }
 
         /// <summary>
         /// Looks for securities without a default market price set. True is a problem.
@@ -125,12 +133,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetProposedSecuritiesList()
         {
-            var companyId = SessionVars.CompanyID;
-            var userId = SessionVars.UserID;
-
-            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
+            if (!IsCapTableAnalyticsEnabled)
             {
-                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+                return Request.CreateResponse(HttpStatusCode.Forbidden);
             }
 
             var securities = securitiesRepository.GetProposedSecurityList(SessionVars.CompanyID, SessionVars.UserID);
@@ -152,6 +157,12 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetSecurity(int securityId)
         {
             var security = securitiesRepository.GetSecurity(securityId, SessionVars.CompanyID);
+
+            if (security == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+
             var dto = Mapper.Map<SecurityDTO>(security);
             var response = Request.CreateResponseMessage(dto);
             return response;
@@ -169,15 +180,18 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetProposedSecurity(int securityId)
         {
-            var companyId = SessionVars.CompanyID;
-            var userId = SessionVars.UserID;
-
-            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
+            if (!IsCapTableAnalyticsEnabled)
             {
-                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+                return Request.CreateResponse(HttpStatusCode.Forbidden);
             }
 
             var security = securitiesRepository.GetProposedSecurity(securityId, SessionVars.CompanyID, SessionVars.UserID);
+
+            if (security == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+
             var dto = Mapper.Map<SecurityDTO>(security);
             var response = Request.CreateResponseMessage(dto);
             return response;
@@ -576,12 +590,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteProposedSecurity(int securityId)
         {
-            var companyId = SessionVars.CompanyID;
-            var userId = SessionVars.UserID;
-
-            if (!companyRepository.IsCapTableAnalyticsEnabled(companyId) || !userRepository.IsCapTableAnalyticsEnabled(userId))
+            if (!IsCapTableAnalyticsEnabled)
             {
-                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "");
+                return Request.CreateResponse(HttpStatusCode.Forbidden);
             }
 
             var result = securitiesRepository.DeleteProposedSecurity(securityId, SessionVars.CompanyID, SessionVars.UserID);

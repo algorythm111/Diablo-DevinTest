@@ -76,6 +76,10 @@
             return !this.securitySvc.securityDetail.participation || !this.securitySvc.securityDetail.participationCap;
         }
 
+        public get isParticipationRightsDetailsDisplayed(): boolean {
+            return this.securitySvc.securityDetail.securityType === SecurityType.PreferredStockConvertible;
+        }
+
         public get isLiquidationRightsDetailsDisplayed(): boolean {
             return this.securitySvc.securityDetail.securityType === SecurityType.PreferredStockConvertible;
         }
@@ -113,6 +117,7 @@
 
             if (!security.participation) {
                 security.participationCap = undefined;
+                security.participationIncludeDividendsInCap = undefined;
             } else if (security.participationCap === undefined) {
                 security.participationCap = false;
             }
@@ -120,8 +125,10 @@
             if (!security.participationCap) {
                 security.participationCapBasis = undefined;
                 security.participationCapMultiple = undefined;
+                security.participationIncludeDividendsInCap = undefined;
             } else {
                 security.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
+                security.participationIncludeDividendsInCap = false;
                 this.onParticipationCapBasisChange();
             }
         }
