@@ -963,6 +963,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
 
@@ -989,6 +990,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<string> GetPlanNames(int companyId)
         {
             var names =
@@ -1474,6 +1476,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void UpdateReserveSharesParameter(List<ReserveSharesParameter> items, int planId, bool createNew)
         {
             var existingItems = context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId);
@@ -2176,6 +2179,7 @@ namespace EM.Entities.Repositories
             return plans.OrderBy(x => x.SequenceNumber).ToList();
         }
 
+        [Trace]
         private void UpdateProposedReserveSharesParameter(List<ReserveSharesParameter> items, int planId, bool createNew)
         {
             var existingItems = context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId);
@@ -2222,6 +2226,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateProposedReserveShares(List<ReserveShares> items, int planId)
         {
             var existingItems = context.EMS_PROP_PLAN_RESERVE_SHARES.Where(x => x.PROPOSEDPLANID == planId);
@@ -2247,6 +2252,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateProposedGrantNamingRule(GrantNamingRule item, int planId, StockIncentivePlan plan)
         {
             var translator = new AwardEnumTranslator();
@@ -2294,6 +2300,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateProposedPlanLevelNextNumber(int nextNumber, int planId)
         {
             EMS_PROP_OPTION_GRANT_NEXT_NUM nextnumEntity =
@@ -2311,6 +2318,7 @@ namespace EM.Entities.Repositories
             nextnumEntity.NEXTNUMBER = nextNumber;
         }
 
+        [Trace]
         private void UpdateProposedPlanProvisionAndTermination(PlanProvision provItem, int planId, AwardTerminationConfiguration termItem, AwardType awardType)
         {
             var translator = new AwardEnumTranslator();
@@ -2450,6 +2458,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private void UpdateProposedTaxPaymentConfiguration(TaxPaymentConfiguration item, int planId)
         {
             var awardTranslator = new AwardEnumTranslator();
@@ -2486,6 +2495,7 @@ namespace EM.Entities.Repositories
             taxEntity.PIUVESTINGTYPE = piuVestingType;
         }
 
+        [Trace]
         private void ReloadProposedAllowedTaxPayments(List<TaxPaymentConfiguration> taxConfigurations, int planId)
         {
             var taxTranslator = new TaxEnumTranslator();
@@ -2543,6 +2553,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private void UpdateProposedExercisePaymentShareElection(ExercisePaymentShareElectionConfiguration item, int planId)
         {
             var awardTranslator = new AwardEnumTranslator();
@@ -2594,6 +2605,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private List<StockIncentivePlan> QueryProposedPlans(int companyId, int? planId)
         {
             var predicate = PredicateBuilder.True<EMS_PROPOSED_PLAN>();
@@ -2794,12 +2806,14 @@ namespace EM.Entities.Repositories
             return plans.OrderBy(x => x.SequenceNumber).ToList();
         }
 
+        [Trace]
         private bool IsProposed(int planId)
         {
             var proposedPlan = context.EMS_PROPOSED_PLANS.FirstOrDefault(x => x.PROPOSEDPLANID == planId);
             return proposedPlan != null;
         }
 
+        [Trace]
         private List<GrantNamingRule> GetProposedPlanOptionGrantNamingRules(int planId, int companyId)
         {
             // intentionally leaving out P, as that is plan level and only options are stored in Grant Naming Rules
@@ -2865,6 +2879,7 @@ namespace EM.Entities.Repositories
             return namingRules;
         }
 
+        [Trace]
         private IQueryable<EMS_PROP_PLAN_PROVISION> GetProposedPlanProvisionsQuery(int companyId, int planId)
         {
             var optionCodesFilter = new string[] { "PSA", "UKA", "UKU" };
@@ -2876,6 +2891,7 @@ namespace EM.Entities.Repositories
                                                     .Where(x => !optionCodesFilter.Contains(x.OPTIONTYPECODE));
         }
 
+        [Trace]
         private List<TaxPaymentConfiguration> GetProposedPlanTaxPaymentConfigurations(int planId, int companyId)
         {
             var hasBlackoutPeriods = false;
@@ -2990,6 +3006,7 @@ namespace EM.Entities.Repositories
             return defs;
         }
 
+        [Trace]
         private decimal? GetMaxSeqNumber(int companyId)
         {
             var planQry = context.BS__EMS_STOCK_OPTION_PLANS
