@@ -267,11 +267,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteProposedSeedCapital(int companyId, int seedCapitalId)
         {
             return DeleteProposedSeedCapitalAsync(companyId, seedCapitalId).Result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyId, int seedCapitalId)
         {
             var result = new SaveResult();
