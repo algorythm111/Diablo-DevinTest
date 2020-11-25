@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Brokers
 {
@@ -146,6 +147,7 @@ namespace EM.BusinessLogic.Brokers
             FacilitationAccountNbr = facilitationAccountNbr;
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

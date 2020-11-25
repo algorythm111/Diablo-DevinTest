@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -16,6 +17,7 @@ namespace EM.BusinessLogic.Features
             _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
+        [Transaction]
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
         {
             if (this.IsFeatureEnabled(companyId))
@@ -26,6 +28,7 @@ namespace EM.BusinessLogic.Features
             return this.FilterAccessibleMenus(FeatureFilterKey.ParticipantUserGroupingAccessibleMenus, accessibleMenus);
         }
 
+        [Trace]
         private bool IsFeatureEnabled(int companyId)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";

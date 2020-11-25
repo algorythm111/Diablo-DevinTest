@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -56,6 +57,7 @@ namespace EM.BusinessLogic.Users
             _legacyRepository = legacyRepository;
         }
 
+        [Transaction]
         public string InputReturnURL(string encryptedPayload)
         {
             string payload = AES.Decrypt(encryptedPayload, EncryptionKey, "1234567890123456");
@@ -65,6 +67,7 @@ namespace EM.BusinessLogic.Users
             return returnUrl;
         }
 
+        [Transaction]
         public string ModifiedReturnURL(string inputUrl)
         {
             string returnUrl = inputUrl;
@@ -83,23 +86,24 @@ namespace EM.BusinessLogic.Users
             return returnUrl;
         }
 
+        [Transaction]
         public string ReadSavedReturnURL()
         {
             string returnUrl = _legacyRepository.ReadSessionVar(SUID, "RETURNURL");
             return returnUrl;
         }
 
+        [Transaction]
         public void Register()
         {
             FederatedCompanyId = _userRepository.RegisterCommunityUser(Session.UserId, Session.Company.Id);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new CommunitySessionValidator();
             return validator.Validate(this);
         }
-
-
     }
 }

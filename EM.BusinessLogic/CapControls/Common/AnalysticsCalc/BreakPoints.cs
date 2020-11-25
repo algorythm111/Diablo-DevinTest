@@ -4,10 +4,11 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
-using System.Web;
 //using Telerik.Web.UI;
 using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 {
@@ -56,6 +57,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             Cost = cost;
             IssType = isType;
         }
+
         public InvFairValueDetail(DataRow row)
         {
             if (DataAccess.IsColumnAvailable(row, "OrgPrice", true))
@@ -108,6 +110,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             Cost = cost;
             IssType = isType;
         }
+
         public SeriesFairValueDetail(DataRow row)
         {
             if (DataAccess.IsColumnAvailable(row, "OrgPrice", true))
@@ -286,6 +289,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         //	Convert "key" to security series ID (or null)
+        [Trace]
         private int? GetSeriesIdFromKey(string key)
         {
             int seriesId;
@@ -294,12 +298,14 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         //	If we have a conversion factor for the series return it, if not return 1
+        [Trace]
         private decimal GetConversionFactor(int? seriesId)
         {
             return seriesId.HasValue && _conversionFactors.ContainsKey(seriesId.Value) ? _conversionFactors[seriesId.Value] : 1;
         }
 
         //public void FindBreakPoints(AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
+        [Transaction]
         public void FindBreakPoints(AllClientData clientData = null, int capTableVersionId = 0)
         {
             AllBreakPoints = new List<SeriesBreakPoint>();
@@ -339,6 +345,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 RemoveDuplicateBP();
             }
         }
+
+        [Transaction]
         public void RemoveDuplicateBP()
         {
             decimal? prev = null;
@@ -389,6 +397,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
             }
         }
+
+        [Transaction]
         public void FixZeroBP()
         {
             if (!AggBreakPoints.ContainsKey(0))
@@ -397,6 +407,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 AddBreakPoints(0, "", "", BreakPointTypes.OutMoney, zeroCalc, 0, SecurityIssueTypes.Common);
             }
         }
+
+        [Transaction]
         public void FindPrefBP()
         {
 
@@ -526,6 +538,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
             }
         }
+
+        [Trace]
         private void AddBreakPoints(decimal ev, string key, string name, BreakPointTypes bpType, WICalc wiCalc, decimal calcEV, SecurityIssueTypes issType)
         {
             // Quist does not need pro-rata breakpoints
@@ -687,6 +701,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             }
         }
 
+        [Transaction]
         public void FindNonConBP()
         {
             WICalc wiCalc = new WICalc(ClientID, ScenarioID);
@@ -715,6 +730,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         //        context.CurrentOperationText = text;
         //    }
         //}
+
+        [Transaction]
         public MinMaxEV FindMaxEVRange()
         {
             // Non-Convertible debt range
@@ -763,6 +780,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             return new MinMaxEV(minEV, maxEV, SecurityIssueTypes.Common, true, null, false, null);
         }
+
+        [Trace]
         private decimal FindMaxEV()
         {
 
@@ -853,6 +872,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             BuildShareAgg(wiCalc);
             return MaxEV;
         }
+
+        [Trace]
         private decimal BinarySearchFindMaxEV(decimal min, decimal max, string seriesKey, decimal? price, SecurityIssueTypes? issType, bool toCommon, int? intoID, ref BreakPointTypes curBPType, WICalc wiCalc)
         {
             bool fnd = false;
@@ -883,6 +904,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             curBPType = retBPType;
             return max;
         }
+
+        [Trace]
         private decimal BinarySearchForType(decimal min, decimal max, string seriesKey, BreakPointTypes bpTypeMIN, BreakPointTypes bpTypeMAX, WICalc wiCalc)
         {
             bool fnd = false;
@@ -912,6 +935,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             return max;
         }
+
+        [Trace]
         private decimal BinarySearchForDistE(decimal min, decimal max, WICalc wiCalc)
         {
             bool fnd = false;
@@ -948,7 +973,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             else
                 return max;
         }
-
+        
+        [Trace]
         private void LoadWiBaseData(decimal ev, int capTableVersionId, AllClientData clientData = null)
         {
             scenario = new OutcomeScenarioForReports(ClientID, ScenarioID, false, clientData);
@@ -983,6 +1009,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             outcomes = new Outcomes(ClientID, scenario.CloseDate, exercises.DeltaList, exercises, outDT, warDT, conDT, capTableVersionId, clientData);
 
         }
+
+        [Trace]
         private void Recalc(decimal ev, WICalc wiCalc)
         {
             TotalCalcs++;
@@ -1007,6 +1035,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                     MaxLiq = ev;
 
         }
+
+        [Trace]
         private double erf(double x)
         {
             //A&S formula 7.1.26
@@ -1025,12 +1055,16 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             //Horner's method, takes O(n) operations for nth order polynomial
             return 1 - ((((((a5 * t + a4) * t) + a3) * t + a2) * t) + a1) * t * Math.Exp(-1 * x * x);
         }
+
+        [Transaction]
         public double NORMSDIST(double z)
         {
             double sign = 1;
             if (z < 0) sign = -1;
             return 0.5 * (1.0 + sign * erf(Math.Abs(z) / Math.Sqrt(2)));
         }
+
+        [Trace]
         private void LoadDebugData(WICalc wiCalc)
         {
             var exToIssueType = new Dictionary<ExerciseTypes, SecurityIssueTypes>()
@@ -1106,6 +1140,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             .ToList();
 
         }
+
+        [Transaction]
         public void BuildShareAgg(WICalc wiCalc)
         {
             int commonID = wiCalc.OutcomesObj.CommonSeriesID;

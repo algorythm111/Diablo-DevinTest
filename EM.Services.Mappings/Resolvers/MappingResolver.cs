@@ -1,8 +1,6 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Web.Security.AntiXss;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -16,6 +14,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="unsanitizedString"></param>
         /// <returns></returns>
+        [Transaction]
         public static string SanitizeInput(string unsanitizedString)
         {
             if (!string.IsNullOrEmpty(unsanitizedString))

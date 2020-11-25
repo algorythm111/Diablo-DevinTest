@@ -1,8 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
-using EM.BusinessLogic.Analytics.Enums;
 using EM.DTO.Analytics;
-using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Analytics
 {
@@ -14,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Analytics
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<OutcomeScenario, OutcomeScenarioDTO>();

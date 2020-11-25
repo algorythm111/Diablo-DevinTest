@@ -5,6 +5,7 @@ using System.Data.Entity.Infrastructure;
 using System.Linq;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Users;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -14,6 +15,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public void RegisterMultipleSessionVars(string suid, Dictionary<string, string> vars, bool safetyCheck = true)
         {
 
@@ -37,9 +39,9 @@ namespace EM.Entities.Repositories
             }
 
             context.SaveChanges();
-
         }
 
+        [Transaction]
         public void RegisterMultipleSessionVars(decimal sessionId, decimal userId, Dictionary<string, string> vars, bool safetyCheck = true)
         {
             if (safetyCheck)
@@ -61,6 +63,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void RegisterSessionVar(string suid, string key, string value)
         {
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -71,6 +74,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public string ReadSessionVar(string suid, string key)
         {
             var session = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
@@ -88,6 +92,7 @@ namespace EM.Entities.Repositories
             return "";
         }
 
+        [Transaction]
         public string ReadSessionVar(decimal sessionId, string key)
         {
             var existingEntry =
@@ -102,6 +107,7 @@ namespace EM.Entities.Repositories
             return "";
         }
 
+        [Transaction]
         public void RemoveSessionVar(string suid, string key)
         {
             bool saveFailed;
@@ -136,6 +142,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void RemoveSessionVar(decimal sessionId, string key)
         {
             bool saveFailed;
@@ -166,6 +173,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void RemoveMultipleSessionVars(string suid, List<string> keys)
         {
             bool saveFailed;
@@ -195,6 +203,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void RemoveMultipleSessionVars(decimal sessionId, List<string> keys)
         {
             bool saveFailed;
@@ -219,6 +228,7 @@ namespace EM.Entities.Repositories
             } while (saveFailed);
         }
 
+        [Transaction]
         public void ClearCompanySessionVars(decimal sessionId)
         {
             bool saveFailed;
@@ -260,6 +270,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void ClearRoleSessionVars(decimal sessionId)
         {
             var keys = new List<string>();
@@ -271,6 +282,7 @@ namespace EM.Entities.Repositories
             RemoveMultipleSessionVars(sessionId, keys);
         }
 
+        [Trace]
         private void StageSessionVarSafety(decimal sessionId, decimal userId, string key, string value)
         {
             if (string.IsNullOrEmpty(key)) return;
@@ -314,6 +326,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="key"></param>
         /// <param name="value"></param>
+        [Trace]
         private void StageSessionVar(decimal sessionId, decimal userId, string key, string value)
         {
             if (string.IsNullOrEmpty(key)) return;

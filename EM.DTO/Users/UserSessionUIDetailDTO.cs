@@ -12,5 +12,6 @@
         public bool HasMultipleRoles { get; set; }
         public bool HasMultipleCompanies { get; set; }
         public string InvestorViewUrl { get; set; }
+        public bool HasInvestorViewRole { get; set; }
     }
 }

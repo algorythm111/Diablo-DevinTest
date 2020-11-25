@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Reports.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -77,11 +78,13 @@ namespace EM.BusinessLogic.Reports
         //public PrintLayout PrintLayout { get; set; }
         //public PaperSize PaperSize { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public ISaveResult Save(IReportRepository reportRepository, int companyId, int roleId, int userId)
         {
             var validator = new BatchReportEntryValidator();
@@ -92,6 +95,5 @@ namespace EM.BusinessLogic.Reports
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validation);
         }
-
     }
 }

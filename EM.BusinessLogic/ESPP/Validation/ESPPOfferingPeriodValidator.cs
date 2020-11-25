@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP.Validation
 {
@@ -33,11 +34,13 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .WithMessage("Error in ESPP Sale Restriction Period");
         }
 
+        [Trace]
         private bool HasValidBeginDate(DateTime? beginDate, int planId, IESPPValidationRepository repo)
         {
             return repo.IsValidOfferingPeriodBeginDate(beginDate.Value, planId);
         }
 
+        [Trace]
         private bool IsOfferingPeriodNumberUnique(int planId, string offeringPeriodNumber, IESPPValidationRepository repo, int offeringPeriodId)
         {
             return repo.IsOfferingPeriodUniqueUnderPlan(planId, offeringPeriodNumber, offeringPeriodId);

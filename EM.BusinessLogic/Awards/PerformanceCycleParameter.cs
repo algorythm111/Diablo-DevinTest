@@ -8,6 +8,7 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -29,6 +30,7 @@ namespace EM.BusinessLogic.Awards
             StockOptionPlans = new Dictionary<int, string>();
         }
 
+        [Transaction]
         public ISaveResult Save(IAwardRepository awardRepository, IAwardValidationRepository validationRepository, int companyId, int userId)
         {
             var validationResult = Validate(validationRepository, companyId);
@@ -40,6 +42,8 @@ namespace EM.BusinessLogic.Awards
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(validationResult);
         }
+
+        [Transaction]
         public ValidationResult Validate(IAwardValidationRepository repo, int companyId)
         {
             var validator = new PerformanceCycleParameterValidator(repo, companyId);

@@ -7,17 +7,24 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IAnalyticsRepository
     {
+        #region OutcomeScenarios
         IList<OutcomeScenario> GetOutcomeScenarioList(int companyId);
         OutcomeScenario GetOutcomeScenario(decimal scenarioId, int companyId);
         ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId);
         ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId);
         ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId, int userId);
+        OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId);
+        #endregion
 
+        #region Menegment Carve-Out
         ISaveResult CreateManagementCarveOut(ManagementCarveOut model, int companyId, int userId);
+        ISaveResult UpdateManagementCarveOut(ManagementCarveOut model, decimal carveOutId, int companyId, int userId);
         ISaveResult DeleteManagementCarveOut(int managementCarveOutId, int companyId);
         ManagementCarveOut GetManagementCarveOut(int managementCarveOutId);
         List<ManagementCarveOut> GetManagementCarveOutList(int companyId);
-        
+        #endregion
+
+        #region Carve-Out Allocation
         bool HasCarveOutManagement(int companyId);
         IList<CarveOutAllocation> GetCarveOutAllocationList(int companyId);
         CarveOutAllocation GetCarveOutAllocationById(decimal allocationId, int companyId);
@@ -26,7 +33,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateCarveOutAllocation(CarveOutAllocation allocation, int companyId, int userId);
         ValidationResult ValidateCarveOutAllocations(IList<CarveOutAllocation> allocations, int companyId);
         ISaveResult DeleteCarveOutAllocations(decimal[] ids, int companyId, int userId);
+        #endregion
 
+        #region Waterfall Analysis
         WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
+        #endregion
     }
 }

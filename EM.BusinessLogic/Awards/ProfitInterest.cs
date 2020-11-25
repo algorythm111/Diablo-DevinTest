@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-using EM.BusinessLogic.Plans.Enums;
+﻿using EM.BusinessLogic.Plans.Enums;
 
 namespace EM.BusinessLogic.Awards
 {

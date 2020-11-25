@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.FTP.Enums;
 using Rebex.Net;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.FTP
 {
@@ -9,6 +10,7 @@ namespace EM.BusinessLogic.FTP
         public Sftp sftpClient;
         public Ftp ftpClient;
 
+        [Transaction]
         public ConnectionResult Test(String ftpHost, String userName, String password)
         {
             sftpClient = new Sftp();

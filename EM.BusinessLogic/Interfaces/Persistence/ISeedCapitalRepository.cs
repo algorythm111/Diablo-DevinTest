@@ -10,8 +10,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         List<SeedCapital> GetSeedCapital(int companyId);
         Task<List<SeedCapital>> GetSeedCapitalAsync(int companyId, CancellationToken token);
+        Task<List<SeedCapital>> GetProposedSeedCapitalAsync(int companyId, CancellationToken token);
         SeedCapital GetSeedCapital(int securityId, int companyId);
         Task<SeedCapital> GetSeedCapitalAsync(int securityId, int companyId, CancellationToken token);
+        Task<SeedCapital> GetProposedSeedCapitalAsync(int securityId, int companyId, CancellationToken token);
         SeedCapitalConversion GetSeedCapitalConversion(int id, int companyId);
         Task<SeedCapitalConversion> GetSeedCapitalConversionAsync(int id, int companyId, CancellationToken token);
         SeedCapitalOptions GetSeedCapitalOptions(int companyId);

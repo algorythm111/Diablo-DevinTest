@@ -18,6 +18,7 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -31,6 +32,7 @@ namespace EM.Entities.Repositories
             _awardRepository = awardRepository;
         }
 
+        [Transaction]
         public List<DividendAndDeu> GetDividendAndDeus(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
             DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
         {
@@ -65,6 +67,7 @@ namespace EM.Entities.Repositories
             return dividendAndDeus;
         }
 
+        [Transaction]
         public int GetDividendAndDeuCount(int companyId, Dictionary<string, List<string>> filters)
         {
             var dividends = QueryDividends(companyId, filters);
@@ -91,26 +94,31 @@ namespace EM.Entities.Repositories
             return "Id";
         }
 
+        [Transaction]
         public List<DividendTransaction> GetDivTransactions(int companyId, int pageSize, int page)
         {
             return GetDividendTransactions(companyId, pageSize, page);
         }
 
+        [Transaction]
         public List<DividendTransaction> GetDivEquivTransactions(int companyId, int pageSize, int page)
         {
             return GetDividendEquivalentTransactions(companyId, pageSize, page);
         }
 
+        [Transaction]
         public int GetDividendTransactionsCount(int companyId)
         {
             return context.EMS_DIVIDEND_TRANSACTS.Count(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
         }
 
+        [Transaction]
         public int GetDividendEquivalentTransactionsCount(int companyId)
         {
             return context.EMS_DIV_EQUIVALENTS.Count(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId);
         }
 
+        [Transaction]
         public ISaveResult SaveDividendEquivalent(DEU dividend)
         {
             var result = new SaveResult();
@@ -135,6 +143,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDividend(int dividendId, int userId)
         {
             var result = new SaveResult();
@@ -151,6 +160,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDividendTransaction(int divTransactionId)
         {
             var result = new SaveResult();
@@ -180,6 +190,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDividendEquivalent(int dividendEquivId, int userId)
         {
             var result = new SaveResult();
@@ -210,6 +221,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDividendEquivalentTransaction(int dividendEquivId)
         {
             var result = new SaveResult();
@@ -254,6 +266,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public Dividend GetDividendDetails(int dividendId, int companyId)
         {
             var dividend = new Dividend();
@@ -376,6 +389,7 @@ namespace EM.Entities.Repositories
             return dividend;
         }
 
+        [Transaction]
         public DEU GetDividendEquivalentDetails(int dividendId, int companyId)
         {
             var dividend = new DEU();
@@ -482,7 +496,7 @@ namespace EM.Entities.Repositories
             return dividend;
         }
 
-
+        [Transaction]
         public ISaveResult CreateDividend(Dividend dividend, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -552,6 +566,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult CreateDividendEquivalent(DEU dividend, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -611,7 +626,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Transaction]
         public DEUVestingScheduleDetails GetDeuVestingScheduleDetails(int divEquivId, int companyId)
         {
             var deuVestingScheduleDetails = new DEUVestingScheduleDetails();
@@ -726,6 +741,7 @@ namespace EM.Entities.Repositories
             return deuVestingScheduleDetails;
         }
 
+        [Transaction]
         public List<DEVestingSegment> GetDEVestingSegments(int divEquivId, DateTime asOfDate)
         {
             var segmentGrp = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
@@ -790,6 +806,7 @@ namespace EM.Entities.Repositories
         /// <param name="awardId"></param>
         /// <param name="asOfDate"></param>
         /// <returns></returns>
+        [Transaction]
         public List<DeuCancellation> GetDeuDetailsForCancellations(int awardId, DateTime asOfDate, int companyId)
         {
             var deus = new List<DeuCancellation>();
@@ -895,6 +912,7 @@ namespace EM.Entities.Repositories
             return deus;
         }
 
+        [Transaction]
         public ISaveResult UpdateDeVestingScheduleSegments(int divEquivId, DateTime asOfDate, List<DEVestingSegment> deVestingSegments )
         {
             var result = new SaveResult();
@@ -944,7 +962,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Trace]
         private SaveResult CreateSecurityDividendSet(Dividend dividend, int userId)
         {
             var result = new SaveResult();
@@ -996,6 +1014,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private SaveResult CreatePaymentSet(DEU dividend, AwardType awardType, int userId)
         {
             var result = new SaveResult();
@@ -1082,6 +1101,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private SaveResult CreateDividendSet(Dividend dividend, AwardType awardType, int userId)
         {
             var result = new SaveResult();
@@ -1157,6 +1177,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private void CreateDividendTransaction(DividendTransaction transactions, Dividend dividend, int userId)
         {
             var dividendTranslator = new DividendEnumTranslator();
@@ -1192,6 +1213,7 @@ namespace EM.Entities.Repositories
                                                                         "InUserID => :InUserID); END;", parameters);
         }
 
+        [Trace]
         private int CreateDividendEquivalentTransaction(DividendTransaction transaction, DEU dividend,
             int userId)
         {
@@ -1248,6 +1270,7 @@ namespace EM.Entities.Repositories
             return key;
         }
 
+        [Transaction]
         public List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId)
         {
             var transactions = new List<DividendTransaction>();
@@ -1279,6 +1302,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Transaction]
         public List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId)
         {
             var transactions = new List<DividendTransaction>();
@@ -1313,6 +1337,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Trace]
         private List<DividendTransaction> GetDividendAwardInfo(Dividend dividend, int companyId, OracleConnection conn)
         {
             var transactions = new List<DividendTransaction>();
@@ -1454,6 +1479,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Trace]
         private List<DividendTransaction> GetDividendEquivalentInfo(DEU dividend, int companyId, OracleConnection conn)
         {
             var transactions = new List<DividendTransaction>();
@@ -1539,6 +1565,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Trace]
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
@@ -1605,7 +1632,7 @@ namespace EM.Entities.Repositories
             return cmd.ToString();
         }
 
-
+        [Trace]
         private List<DividendTransaction> GetDividendSecurityInfo(Dividend dividend, int companyId, OracleConnection conn)
         {
             var cmdText = GetDividendSecurityInfoCommandText();
@@ -1666,6 +1693,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Trace]
         private DividendTransaction PopulateDivEquivalentTransactionsFromReader(IDataReader reader)
         {
             var transaction = new DividendTransaction();
@@ -1687,6 +1715,7 @@ namespace EM.Entities.Repositories
             return transaction;
         }
 
+        [Trace]
         private DividendTransaction PopulateDividendTransactionsFromReader(IDataReader reader, bool isGrant = true)
         {
             var transaction = new DividendTransaction();
@@ -1711,6 +1740,7 @@ namespace EM.Entities.Repositories
             return transaction;
         }
 
+        [Trace]
         private string GetDividendSecurityInfoCommandText()
         {
             var cmd = new StringBuilder();
@@ -1740,6 +1770,7 @@ namespace EM.Entities.Repositories
             return cmd.ToString();
         }
 
+        [Trace]
         private List<DividendAndDeu> QueryDividends(int companyId, Dictionary<string, List<string>> filters)
         {
             var divPredicate = PredicateBuilder.True<EMS_DIVIDEND>();
@@ -1834,6 +1865,7 @@ namespace EM.Entities.Repositories
             return dividends;
         }
 
+        [Trace]
         private Expression<Func<EMS_DIVIDEND, bool>> BuildDividendFilterPredicate(Dictionary<string, List<string>> filters)
         {
             var awardTranslator = new AwardEnumTranslator();
@@ -1945,6 +1977,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private List<DividendAndDeu> QueryDividendEquivalents(int companyId, Dictionary<string, List<string>> filters)
         {
             var divEquivPredicate = PredicateBuilder.True<EMS_DIV_EQUIV_PAYMENT>();
@@ -2012,6 +2045,7 @@ namespace EM.Entities.Repositories
             return dividends;
         }
 
+        [Trace]
         private Expression<Func<EMS_DIV_EQUIV_PAYMENT, bool>> BuildDEFilterPredicate(Dictionary<string, List<string>> filters)
         {
             var awardTranslator = new AwardEnumTranslator();
@@ -2117,6 +2151,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Trace]
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();
@@ -2156,6 +2191,7 @@ namespace EM.Entities.Repositories
             return transactions;
         }
 
+        [Trace]
         private List<DividendTransaction> GetDividendEquivalentTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();

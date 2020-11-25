@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using EM.UI.MVC.Enums;
+﻿using EM.UI.MVC.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Helpers
 {
     public static class NgRouteHelper
     {
+        [Transaction]
         public static string AddNgLanding(string controller, int roleId = 0, string roleName = null)
         {
             if ((roleId == (int)RoleEnum.ESPP_Plan_Admin || roleId == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN) && controller.ToLower() == "status" )

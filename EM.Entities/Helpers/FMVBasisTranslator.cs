@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Plans.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class FMVBasisTranslator
     {
+        [Transaction]
         public static FMVBasis TranslateFMVBasis(string fmvBasis, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -23,6 +25,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public static string TranslateFMVBasis(FMVBasis? fmvBasis, bool useOracleCode = true)
         {
             if (useOracleCode)

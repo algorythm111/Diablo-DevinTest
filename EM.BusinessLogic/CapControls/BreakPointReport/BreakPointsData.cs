@@ -1,15 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Data;
-//using CapControls.Common;
-//using CapControls.Interfaces;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using System.Globalization;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Enum;
-using EM.BusinessLogic.CapControls.Common;
+using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -22,6 +19,7 @@ namespace EM.BusinessLogic.CapControls
         public BreakPointsData()
         {
         }
+
 		public BreakPointsData(BreakPointsParams prms, bool loadData, bool cacheAnalyticsProc = false, AllClientData clientData = null)
         {
 			CacheAnalyticsProc = cacheAnalyticsProc;
@@ -29,6 +27,8 @@ namespace EM.BusinessLogic.CapControls
                 if (loadData)
 	                LoadData(prms, clientData);
         }
+
+		[Trace]
 		private void LoadData(BreakPointsParams prms, AllClientData clientData = null)
         {
 			BP = new BreakPoints() { CacheAnalyticsProc = CacheAnalyticsProc };
@@ -42,6 +42,7 @@ namespace EM.BusinessLogic.CapControls
 			BuildDT();
         }
 
+		[Trace]
 		private void BuildDT()
 		{
 			Dictionary<string, bool> dups = new Dictionary<string,bool> ();
@@ -157,9 +158,10 @@ namespace EM.BusinessLogic.CapControls
 
 			} //foreach Document
 		}
-        #region ICapReportData Members
 
-        public void RefreshData(object prms)
+		#region ICapReportData Members
+		[Transaction]
+		public void RefreshData(object prms)
         {
             LoadData((BreakPointsParams) prms);
         }

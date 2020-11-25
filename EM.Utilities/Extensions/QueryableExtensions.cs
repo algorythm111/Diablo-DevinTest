@@ -4,6 +4,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
 using LinqKit;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -49,6 +50,7 @@ namespace EM.Utilities.Extensions
         ///     ...
         /// </example>
         /// </remarks>
+        [Transaction]
         public static IQueryable<TSource> FilterBy<TSource>(this IQueryable<TSource> source, 
             IDictionary<string, List<object>> filters)
         {
@@ -102,6 +104,7 @@ namespace EM.Utilities.Extensions
         /// descending order. The default sort order is 'ascending' or <c>true</c>.</param>
         /// <returns>An <see cref="IOrderedQueryable{TSource}"/> whose elements are sorted according to the property
         /// specified by <paramref name="propertyName"/>.</returns>
+        [Transaction]
         public static IOrderedQueryable<TSource> OrderByProperty<TSource>(this IQueryable<TSource> source,
             string propertyName, bool sortDescending = false)
         {
@@ -117,6 +120,7 @@ namespace EM.Utilities.Extensions
         /// <typeparamref name="TSource"/> to order by.</param>
         /// <returns>An <see cref="IOrderedQueryable{TSource}"/> whose elements are sorted according to the property
         /// specified by <paramref name="propertyName"/>.</returns>
+        [Transaction]
         public static IOrderedQueryable<TSource> OrderByPropertyDescending<TSource>(this IQueryable<TSource> source,
             string propertyName)
         {
@@ -127,6 +131,7 @@ namespace EM.Utilities.Extensions
 
         #region private methods
 
+        [Trace]
         private static MethodInfo GetEqualsMethod(PropertyInfo property)
         {
             if (property == null) {
@@ -140,6 +145,7 @@ namespace EM.Utilities.Extensions
             return property.PropertyType.GetMethod(EqualsMethodName, methodParameterTypes);
         }
 
+        [Trace]
         private static IQueryable<T> GetOrderByExpression<T>(IQueryable<T> source, string propertyName,
             bool sortDescending = false)
         {
@@ -162,6 +168,7 @@ namespace EM.Utilities.Extensions
             );
         }
 
+        [Trace]
         private static Expression<Func<T, bool>> GetPropertyEqualsExpression<T>(PropertyInfo property,
             object value, StringComparison stringComparisonMethod = StringComparison.InvariantCultureIgnoreCase)
         {
@@ -185,6 +192,7 @@ namespace EM.Utilities.Extensions
                     propertyEqualsMethod, equalsMethodArgumentTypes), elementTypeParameterExpression);
         }
 
+        [Trace]
         private static bool TryGetEqualsMethod(PropertyInfo property, out MethodInfo method)
         {
             try {

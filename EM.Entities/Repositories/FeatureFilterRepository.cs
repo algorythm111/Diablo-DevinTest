@@ -1,12 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.Entities.Helpers;
-using EM.Utilities;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -21,6 +18,7 @@ namespace EM.Entities.Repositories
             _featureFilterKeyEnumTranslator = featureFilterKeyEnumTranslator;
         }
 
+        [Transaction]
         public List<string> GetFilteredLookupTableCategories(FeatureFilterKey featureFilterKey)
         {
             string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
@@ -32,6 +30,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
+        [Transaction]
         public List<string> GetFilteredAccessibleMenus(FeatureFilterKey featureFilterKey)
         {
             string filter = _featureFilterKeyEnumTranslator.GetName(featureFilterKey);
@@ -42,7 +41,8 @@ namespace EM.Entities.Repositories
                     (f, s) => s.ROUTE)
                 .ToList();
         }
-        
+
+        [Transaction]
         public List<decimal> GetFeatureNotificationTypeIds(decimal featureId)
         {
             return _oracleContext.NOTIFICATION_GROUPS

@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Securities
 {
@@ -8,6 +9,7 @@ namespace EM.Services.Mappings.ToDTO.Securities
     public sealed class ToSeedCapitalOptionsDtoProfile : Profile
     {
         /// <inheritdoc cref="Profile.Configure"/>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalOptions, SeedCapitalOptionsDto>();

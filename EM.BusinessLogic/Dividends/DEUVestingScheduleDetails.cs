@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Dividends.Validations;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -10,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -39,6 +37,7 @@ namespace EM.BusinessLogic.Dividends
         public List<DEVestingSegment> DEVestingSegments { get; set; }
         public bool IsValid { get; set; }
 
+        [Transaction]
         public ValidationResult Validate(IDividendValidationRepository dividendRepo)
         {
             var validator = new DEUVestingScheduleDetailsValidator(dividendRepo);
@@ -47,6 +46,7 @@ namespace EM.BusinessLogic.Dividends
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateDeVestingScheduleSegments(
             IDividendRepository repo, IDividendValidationRepository validationRepository, DEUVestingScheduleDetails deuVestingScheduleDetails)
         {

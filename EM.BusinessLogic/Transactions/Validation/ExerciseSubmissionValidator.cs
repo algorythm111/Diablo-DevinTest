@@ -1,11 +1,11 @@
 ﻿using System;
-using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
@@ -40,16 +40,19 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x).Must(x => NotSaleAgainstUnvestedShares(x, valRepo)).WithMessage("Cashless and Sell To Cover exercises against Unvested shares are not allowed.");
         }
 
+        [Trace]
         private bool GrantNotExpired(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
         {
             return valRepo.IsGrantExpired(exer.AwardId, exer.ExerciseDate ?? DateTime.Now.Date) == false;
         }
 
+        [Trace]
         private bool ExercisableSharesNotExceeded(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
         {
             return valRepo.MaxSharesForExercise(exer.AwardId,exer.EquityHolderId,exer.CompanyId, exer.ExerciseDate ?? DateTime.Now.Date) >= exer.SharesToExercise;
         }
 
+        [Trace]
         private bool LimitPriceAboveGrantPrice(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
         {
             if (exer.AwardPaymentMethod == AwardPaymentMethod.SellAll &&
@@ -61,6 +64,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             return true;
         }
 
+        [Trace]
         private bool EquityHolderNotInBlackout(ITransactionValidationRepository valRepo, ExerciseSubmission exer)
         {
             if (exer.Is10b51Trade)
@@ -82,6 +86,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             return true;
         }
 
+        [Trace]
         private bool IsValid10b51TradeFlag(IEquityHolderRepository eqHolderRepo, ExerciseSubmission exer)
         {
             if (!exer.Is10b51Trade)
@@ -93,6 +98,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             return latest10b51.Value;
         }
 
+        [Trace]
         private bool NotSaleAgainstUnvestedShares(ExerciseSubmission exer, ITransactionValidationRepository valRepo)
         {
             bool isSale = exer.AwardPaymentMethod == AwardPaymentMethod.SellToCover ||

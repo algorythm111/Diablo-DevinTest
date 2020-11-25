@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Dividends.Validations
 {
@@ -25,11 +21,10 @@ namespace EM.BusinessLogic.Dividends.Validations
                 .WithMessage("One or more of the deu vesting segments have been processed since opening. Please refresh grant details and try again.");
         }
 
+        [Trace]
         private bool HasTaxEventBeenProcessed(IDividendValidationRepository repo, DEUVestingScheduleDetails deuVestingScheduleDetails)
         {
-            
             return repo.HasTaxEventBeenProcessed(deuVestingScheduleDetails);
-            
         }
     }
 }

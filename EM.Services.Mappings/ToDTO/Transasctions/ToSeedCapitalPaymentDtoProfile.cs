@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Transasctions
 {
@@ -15,6 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Transasctions
     public sealed class ToSeedCapitalPaymentDtoProfile : Profile
     {
         /// <inheritdoc cref="Profile.Configure"/>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalPayment, SeedCapitalPaymentDto>().IgnoreAllNonExisting();

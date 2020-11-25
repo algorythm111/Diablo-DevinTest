@@ -23,8 +23,6 @@ namespace EM.Tests.RepositoryTests
 {
     public class TransactionRepositoryTests : BaseTest
     {
-        private SeedCapitalRepository _seedCapitalRepository = new SeedCapitalRepository(new OracleContext());
-
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPendingExercisesAllTest()
@@ -1025,7 +1023,7 @@ namespace EM.Tests.RepositoryTests
                 issue.DebtIssued = 100000M;
                 issue.EquityHolderId = eqhId;
                 issue.EquityHolder = new EquityHolder {Id = eqhId, };
-                issue.SeedCapitalId = _seedCapitalRepository.GetSeedCapital(companyId).First().Id;
+                issue.SeedCapitalId = SeedCapitalRepository.GetSeedCapital(companyId).First().Id;
                 issue.IssueTypeCode = IssueType.ConvertibleDebtIssuance;
                 issue.Status = SeedCapitalSecurityIssueStatus.Active;
                 issue.ErrorInfo = "created seed capital issuance";
@@ -1079,7 +1077,7 @@ namespace EM.Tests.RepositoryTests
                 issue.DebtIssued = 100000M;
                 issue.EquityHolderId = eqhId;
                 issue.EquityHolder = new EquityHolder { Id = eqhId };
-                issue.SeedCapitalId = _seedCapitalRepository.GetSeedCapital(companyId).First().Id;
+                issue.SeedCapitalId = SeedCapitalRepository.GetSeedCapital(companyId).First().Id;
                 issue.IssueTypeCode = IssueType.ConvertibleDebtIssuance;
                 issue.Status = SeedCapitalSecurityIssueStatus.Active;
                 issue.ErrorInfo = "created seed capital issuance";
@@ -1134,7 +1132,7 @@ namespace EM.Tests.RepositoryTests
                 issue.DebtIssued = 100000M;
                 issue.EquityHolderId = eqhId;
                 issue.EquityHolder = new EquityHolder { Id = eqhId };
-                issue.SeedCapitalId = _seedCapitalRepository.GetSeedCapital(companyId).First().Id;
+                issue.SeedCapitalId = SeedCapitalRepository.GetSeedCapital(companyId).First().Id;
                 issue.IssueTypeCode = IssueType.ConvertibleDebtIssuance;
                 issue.Status = SeedCapitalSecurityIssueStatus.Active;
                 issue.ErrorInfo = "created seed capital issuance";
@@ -1175,7 +1173,7 @@ namespace EM.Tests.RepositoryTests
                 issue.DebtIssued = 100000M;
                 issue.EquityHolderId = eqhId;
                 issue.EquityHolder = new EquityHolder {Id = eqhId, FirstName = "Hank", LastName = "Aaron", MiddleName = "H", OwnerName = ""};
-                issue.SeedCapitalId = _seedCapitalRepository.GetSeedCapital(companyId).First().Id;
+                issue.SeedCapitalId = SeedCapitalRepository.GetSeedCapital(companyId).First().Id;
                 issue.IssueTypeCode = IssueType.ConvertibleDebtIssuance;
                 issue.Status = SeedCapitalSecurityIssueStatus.Active;
                 issue.ErrorInfo = "created seed capital issuance";
@@ -1242,7 +1240,7 @@ namespace EM.Tests.RepositoryTests
                 issue.EquityHolder = new EquityHolder
                     {Id = eqhId, FirstName = "Hank", LastName = "Aaron", MiddleName = "H", OwnerName = ""};
                 //get seedCapitalId
-                issue.SeedCapitalId = _seedCapitalRepository.GetSeedCapital(companyId).First().Id;
+                issue.SeedCapitalId = SeedCapitalRepository.GetSeedCapital(companyId).First().Id;
                 issue.IssueTypeCode = IssueType.ConvertibleDebtIssuance;
                 issue.Status = SeedCapitalSecurityIssueStatus.Active;
                 issue.ErrorInfo = "created seed capital issuance";

@@ -1,11 +1,11 @@
-﻿using System.Linq;
+﻿using NewRelic.Api.Agent;
 using System.Web.Optimization;
 
 namespace EM.UI.MVC
 {
     public class BundleConfig
     {
-
+        [Transaction]
         public static void RegisterBundles(BundleCollection bundles)
         {
             bundles.IgnoreList.Ignore("*.spec.js");

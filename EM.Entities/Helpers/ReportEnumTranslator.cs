@@ -1,14 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Reports.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class ReportEnumTranslator
     {
+        [Transaction]
         public ReportSource TranslateReportSource(int code)
         {
             if (code == 0) return ReportSource.Other;
@@ -18,6 +16,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ReportSource enum");
         }
 
+        [Transaction]
         public ReportSource TranslateReportSource(string code)
         {
             if (code == "Other") return ReportSource.Other;
@@ -27,6 +26,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a ReportSource enum");
         }
 
+        [Transaction]
         public int TranslateReportSource(ReportSource code)
         {
             if (code == ReportSource.Other) return 0;
@@ -36,6 +36,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public FilterType TranslateFilterType(string code)
         {
             if (code.ToUpper().Trim() == "TEXTBOXFILTER") return FilterType.Text;

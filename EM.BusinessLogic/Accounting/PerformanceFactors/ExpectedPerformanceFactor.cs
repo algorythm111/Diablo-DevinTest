@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -22,7 +23,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public int GrantPackageCodeId { get; set; }
         public string GrantPackageCode { get; set; }
 
-
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new ExpectedPerformanceFactorValidator();
@@ -31,6 +32,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
             return result;
         }
 
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)

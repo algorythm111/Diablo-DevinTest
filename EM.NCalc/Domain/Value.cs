@@ -1,4 +1,5 @@
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc.Domain
 {
@@ -83,6 +84,7 @@ namespace EM.NCalc.Domain
         public object Value { get; set; }
         public ValueType Type { get; set; }
 
+        [Transaction]
         public override void Accept(LogicalExpressionVisitor visitor)
         {
             visitor.Visit(this);

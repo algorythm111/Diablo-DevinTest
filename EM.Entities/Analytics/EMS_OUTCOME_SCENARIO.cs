@@ -30,7 +30,8 @@ namespace EM.Entities.Analytics
         public BS__EMS_USER LASTMODUSER { get; set; }
         public DateTime? LASTMODDATETIME { get; set; }
 
-        public ICollection<EMS_SCENARIO_ADJUSTMENT> SCENARIO_ADJUSTMENTS { get; set; }
+        public ICollection<EMS_SCENARIO_ADJUSTMENT> SCENARIO_ADJUSTMENTS { get; set; } = new HashSet<EMS_SCENARIO_ADJUSTMENT>();
 
+        public ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINKS { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();
     }
 }

@@ -1,10 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Web;
 using System.Data;
-using System.IO;
-using System.Xml;
-using System.Globalization;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Schedules
 {
@@ -189,6 +186,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
         {
         }
 
+        [Trace]
         private byte GetFrequencyId()
         {
             if (freqID == 0)
@@ -208,6 +206,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
             return freqID;
         }
 
+        [Transaction]
         public static DataTable GetBulkCopyTable(List<ScheduleDefinition> definitions)
         {
             DataTable table = new DataTable();
@@ -261,6 +260,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
             return table;
         }
 
+        [Transaction]
         public void Save(int curScheduleID, int curDefID, int curClientID, int capTableVersionId)
         {
             DataAccess da = new DataAccess();

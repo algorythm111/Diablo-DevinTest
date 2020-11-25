@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
@@ -9,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Securities
             ParticipantGroups = new List<ParticipantGroup>();
         }
 
+        [Transaction]
         public ISaveResult Save(
             ISecuritiesRepository securityRepository, IFeatureRepository featureRepository, int companyId, int securityId, int userId)
         {
@@ -45,6 +46,7 @@ namespace EM.BusinessLogic.Securities
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate(IFeatureRepository featureRepository, int companyId)
         {
             var validator = new BlackoutPeriodValidator(featureRepository, companyId);

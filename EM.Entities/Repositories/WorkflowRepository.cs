@@ -19,6 +19,7 @@ using LinqKit;
 using Oracle.ManagedDataAccess.Client;
 using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -31,7 +32,8 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         {
         }
-        
+
+        [Transaction]
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
             var runLogs =
@@ -73,6 +75,7 @@ namespace EM.Entities.Repositories
                 }).ToList();
         }
 
+        [Transaction]
         public ImportData GetUploadLogData(int companyId, int runlogId)
         {
             this.CleanupCachedUploadLogData(maxAgeInDays: 1);
@@ -82,6 +85,7 @@ namespace EM.Entities.Repositories
             return importData;
         }
 
+        [Trace]
         private void CleanupCachedUploadLogData(int maxAgeInDays)
         {
             context.Database.ExecuteSqlCommand($@"
@@ -89,6 +93,7 @@ namespace EM.Entities.Repositories
                 WHERE createdDate < (sysdate - interval '{maxAgeInDays}' day)");
         }
 
+        [Trace]
         private ImportData GetCachedUploadLogData(int companyId, int runlogId)
         {
             // Check for an existing cached ImportData object
@@ -154,6 +159,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private ImportData CreateUploadLogData(int companyId, int runlogId)
         { 
             var results = new ImportData();
@@ -349,6 +355,7 @@ namespace EM.Entities.Repositories
             return results;
         }
 
+        [Transaction]
         public ISaveResult DeleteUploadLogs(int companyId, int id)
         {
             decimal decId = id.ToDecimal();
@@ -369,6 +376,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<ImportError> GetUploadErrorLogs(int companyId, int importLogId)
         {
             var qEntities = context.IMP_ERRORLOG
@@ -409,6 +417,7 @@ namespace EM.Entities.Repositories
             return errs;
         }
 
+        [Transaction]
         public Dictionary<int, string> GetUploadErrorTypes(int companyId, int importLogId)
         {
             var errLookups =
@@ -431,6 +440,7 @@ namespace EM.Entities.Repositories
             return retVals;
         }
 
+        [Transaction]
         public void WriteExceptionToWorkflow(Exception ex, SessionValues sessionVars, Uri url)
         {
             var workflowItem = new EMS_WORKFLOW_EMAIL();
@@ -486,6 +496,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private bool NotEmpty(object obj)
         {
             return !string.IsNullOrWhiteSpace(obj?.ToString());
@@ -497,6 +508,7 @@ namespace EM.Entities.Repositories
         /// get smtp server name
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private string GetSmtpServerName()
         {
             EMS_WORKFLOW_CONFIGURATION configuration=null;
@@ -530,6 +542,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+        [Transaction]
         public string SendEmail(string toEmailAddress, string fromEmailAddress, string subject, string plainMessage, string htmlMessage, int? workflowQueueId, int? messageTypeId, int? companyId, int? userId, int? roleId)
         {
             //get server Name
@@ -603,6 +616,7 @@ namespace EM.Entities.Repositories
         /// <param name="targetGroup"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public string SendLoginPasswordNotification(string fromEmailAddress, string subject, string plainMessage, string targetGroup,
             int? companyId)
         {
@@ -651,6 +665,7 @@ namespace EM.Entities.Repositories
         /// <param name="sortColumn"></param>
         /// <param name="sortDescending"></param>
         /// <returns></returns>
+        [Transaction]
         public Tuple<int, List<WorkflowEmail>> GetWorkflowEmailHistory(int companyId, int pageSize, int pageNum, 
             Dictionary<string, List<string>> filters = null, string sortColumn = "LASTMODDATETIME", bool sortDescending = true )
         {
@@ -715,6 +730,7 @@ namespace EM.Entities.Repositories
 
         #endregion SMTP/Email Functionality
 
+        [Trace]
         private Expression<Func<EMS_WORKFLOW_EMAIL, bool>> BuildWorkflowEmailFilterPredicate(Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_EMAIL>();

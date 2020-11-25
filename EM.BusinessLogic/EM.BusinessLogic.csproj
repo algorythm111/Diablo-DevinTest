@@ -45,11 +45,11 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.21.3.0.2\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.4.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -221,6 +221,8 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRateCalculationValues.cs" />
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Analytics\CarveOutAllocation.cs" />
+    <Compile Include="Analytics\Enums\ProposedSeriesType.cs" />
+    <Compile Include="Analytics\ProposedSeries.cs" />
     <Compile Include="Analytics\Enums\OutcomeScenarioType.cs" />
     <Compile Include="Analytics\Enums\PayoutBasis.cs" />
     <Compile Include="Analytics\Enums\CarveOutBasis.cs" />
@@ -232,6 +234,7 @@
     <Compile Include="Analytics\Validation\ManagementCarveOutDetailValidator.cs" />
     <Compile Include="Analytics\Validation\ManagementCarveOutValidator.cs" />
     <Compile Include="Analytics\Validation\OutcomeScenarioValidator.cs" />
+    <Compile Include="Analytics\OutcomeScenarioOptions.cs" />
     <Compile Include="AppMonitoring\BaseEvent.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="AppMonitoring\DocumentManagementDocumentMigrationEvent.cs" />
@@ -323,7 +326,7 @@
     <Compile Include="CapControls\BreakPointReport\BreakPointsData.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsParams.cs" />
     <Compile Include="CapControls\BreakPointReport\BreakPointsRpt.cs" />
-    <Compile Include="Analytics\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
+    <Compile Include="CapControls\CapTableAnalyticsCalc\CapTableAnalyticsCalcEngine.cs" />
     <Compile Include="CapControls\Common\Currency\CurrencyHelper.cs" />
     <Compile Include="CapControls\Common\Interfaces\ICapReport.cs" />
     <Compile Include="CapControls\Common\Interfaces\IReportRequest.cs" />

@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, roleId, companyId);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new SecuritiesController(SecuritiesRepository, UserRepository, null) { ControllerContext = context };
+            var controller = new SecuritiesController(CompanyRepository, SecuritiesRepository, UserRepository, null) { ControllerContext = context };
 
             var response = controller.SecuritiesValidation();
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;
@@ -60,7 +60,7 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, testRole, companyIdWithNoWarning);
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new SecuritiesController(SecuritiesRepository, UserRepository, null) { ControllerContext = context };
+            var controller = new SecuritiesController(CompanyRepository, SecuritiesRepository, UserRepository, null) { ControllerContext = context };
 
             var response = controller.SecuritiesValidation();
             var result = response.Content.ReadAsAsync<MetaData<string>>().Result;

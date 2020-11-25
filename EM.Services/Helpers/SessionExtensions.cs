@@ -6,6 +6,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Users;
 using EM.Identity.Claims;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -19,6 +20,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
+        [Transaction]
         public static SessionValues LoadSessionValues(this HttpRequestMessage request)
         {
 
@@ -30,12 +32,13 @@ namespace EM.Services.Helpers
             }
             return sessionVars;
         }
-        
+
         /// <summary>
         /// Rehydrates session variables based on your SUID claim in your HTTP context
         /// </summary>
         /// <param name="actionContext"></param>
         /// <returns></returns>
+        [Transaction]
         public static SessionValues CreateSessionValues(this HttpActionContext actionContext)
         {
             var id = actionContext.RequestContext.Principal.Identity as ClaimsIdentity;
@@ -57,6 +60,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
+        [Transaction]
         public static SessionValues CreateSessionValues(this IIdentity id)
         {
             var claimsIdentity = id as ClaimsIdentity;
@@ -64,6 +68,7 @@ namespace EM.Services.Helpers
             return sessionVars;
         }
 
+        [Trace]
         private static SessionValues LoadValues(ClaimsIdentity id)
         {
             var enrichedId = id.Enrich();
@@ -99,6 +104,7 @@ namespace EM.Services.Helpers
         }
 
         //TODO - review Sean's VB code
+        [Trace]
         private static void vb_code_from_sean()
         {
 

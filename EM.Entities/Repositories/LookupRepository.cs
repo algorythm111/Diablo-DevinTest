@@ -11,7 +11,7 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using Z.EntityFramework.Plus;
-
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -34,6 +34,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public IList<LookupCategoryDomain> GetLookups(int companyId, int userId, int roleId)
         {
 
@@ -168,6 +169,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public IList<LookupCategoryDomain> GetEsppLookups(int companyId, int userId)
         {
 
@@ -204,6 +206,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public LookupCategoryDomain GetEsppLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
         {
             if (lookupCategoryId == 29)
@@ -330,6 +333,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public LookupCategoryDomain GetLookupCategoriesByLookupId(int lookupCategoryId, int companyId)
         {
 
@@ -386,6 +390,7 @@ namespace EM.Entities.Repositories
         /// <param name="lookupValueId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public LookupCategoryValueDomain GetLookupCategoryValueDomainByLookupValueId(int lookupValueId, int companyId)
         {
 
@@ -414,6 +419,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public LookupOptions GetLookupOptions(int companyId, int userId, int roleId)
         {
             var futures = new
@@ -444,6 +450,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ExchangeRateOptions GetExhcangeRateOptions(int companyId)
         {
 
@@ -462,6 +469,7 @@ namespace EM.Entities.Repositories
         /// <param name="compnayId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveExchangeRates(LookupExchangeRateChanges exchangeRates, int compnayId, int userId)
         {
             var result = new SaveResult();
@@ -560,6 +568,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<LookupExchangeRateDate> GetExchangeRates(int companyId)
         {
 
@@ -773,6 +782,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
+        [Transaction]
         public List<LookupExchangeRateDate> GetExchangeRateDetails(DateTime date, int companyId)
         {
             var startDate = date.StartOfWeek(DayOfWeek.Sunday);
@@ -990,6 +1000,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_CATEGORY> GetCategories(int companyId, int userId, int roleId)
         {
             //Check if user has permissions to SOA role
@@ -1015,6 +1026,7 @@ namespace EM.Entities.Repositories
             return categories.Future();
         }
 
+        [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetCountries(int companyId)
         {
             var lookupCountries =
@@ -1027,6 +1039,7 @@ namespace EM.Entities.Repositories
             return lookupCountries.Future();
         }
 
+        [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetCountryCurrencyCountries(int companyId)
         {
             var lookupCountries =
@@ -1058,6 +1071,7 @@ namespace EM.Entities.Repositories
 
         //}
 
+        [Trace]
         private Tuple<QueryFutureEnumerable<BS__LOOKUP_VALUE_CATALOG>, QueryFutureEnumerable<BS__LOOKUP_VALUE>> GetStates(int companyId)
         {
             var lookupStates =
@@ -1074,6 +1088,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetStatesAndCountriesForDistrictRegion(int companyId)
         {
 
@@ -1088,6 +1103,7 @@ namespace EM.Entities.Repositories
             return statesAndCountries.Future();
         }
 
+        [Trace]
         private QueryFutureEnumerable<BS__LOOKUP_VALUE> GetStockExchange(int compnayId)
         {
             var stockExchanges =
@@ -1104,6 +1120,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetCountryCurrency(int companyId)
         {
             var countryCurrencies = new Dictionary<string, string>();
@@ -1134,6 +1151,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveLookup(LookupCategoryValueDomain lookupValue, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -1294,6 +1312,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveLookups(int lookupId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -1448,6 +1467,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult DeleteLookup(int lookupValueId, int companyId)
         {
             var result = new SaveResult();
@@ -1504,6 +1524,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteAllLookup(int lookupId, int companyId)
         {
             var result = new SaveResult();
@@ -1535,16 +1556,19 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public LookupCategoryDomain GetJobTitleOptions(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.JobTitle, companyId);
         }
 
+        [Transaction]
         public LookupCategoryDomain GetDepartmentOptions(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.Department, companyId);
         }
 
+        [Transaction]
         public LookupCategoryDomain GetExperienceGroups(int companyId)
         {
             return this.GetLookupCategoriesByLookupId((int)LookupCategory.ExperienceGroup, companyId);

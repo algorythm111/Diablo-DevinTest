@@ -3,13 +3,14 @@ using System.Collections.Generic;
 
 namespace EM.DTO.CapControls
 {
+    //TODO:  This class is not needed.  Check after testing and remove.
     class OutcomeAnalysisReturnDTO
     {
         public class WICalc
         {
             public int ClientID { get; set; }
             public int ScenarioID { get; set; }
-            public OutcomeScenarioDTO Scenario { get; set; }
+            public OutcomeScenarioForReportsDTO Scenario { get; set; }
             public decimal EnterpriseValue { get; set; }
             public decimal? OVEnterpriseValue { get; set; }
             public DateTime CloseDate { get; set; }

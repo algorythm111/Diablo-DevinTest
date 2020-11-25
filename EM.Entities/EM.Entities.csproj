@@ -35,11 +35,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.3.0.2\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -281,10 +281,12 @@
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\EMS_OUTCOME_SCENARIO_LINK_Configuration.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_ALLOCATION.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
     <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO_LINK.cs" />
     <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
     <Compile Include="Analytics\Configurations\OUTCOME_SCENARIO_Configuration.cs" />
     <Compile Include="Analytics\Configurations\SCENARIO_ADJUSTMENT_Configuration.cs" />
@@ -1149,6 +1151,14 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITY_SCHEDULE.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITY_AUTH_SHARES.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SEEDCAPITAL_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SEEDCAPITAL.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITIES_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITIES.cs" />
     <Compile Include="Securities\BS__EMS_SECURITY_SCHEDULE.cs" />
     <Compile Include="Securities\Configurations\BS__EMS_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Sequence.cs" />

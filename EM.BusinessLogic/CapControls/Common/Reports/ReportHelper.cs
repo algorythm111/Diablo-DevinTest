@@ -1,11 +1,7 @@
-﻿//using CapControls.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Reflection;
-//using Telerik.Web.UI;
+﻿using System;
 using EM.BusinessLogic.CapControls.Interfaces;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -426,7 +422,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		//	removeNodes.ForEach(n => nodes.Remove(n));
 		//} //ValidateOtherUsersFolders
 
-
+		[Transaction]
 		public static void ValidateVCCompany(ICapReportParams reportParams, int parentClientId, Guid userId)
 		{
 			if (reportParams.ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.CompanyAtVC && reportParams.SelectedClientId.HasValue)

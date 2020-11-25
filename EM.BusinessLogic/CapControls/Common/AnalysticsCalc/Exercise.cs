@@ -1,9 +1,9 @@
 ﻿using System;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
+
 namespace EM.BusinessLogic.CapControls.Common
-
 {
-
     [Serializable]
     public class Exercise
     {
@@ -70,6 +70,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             CalculateTotals(0);
         }
+
+        [Transaction]
         public void CalculateTotals(decimal curPPS)
         {
             Amount = Price * Shares;
