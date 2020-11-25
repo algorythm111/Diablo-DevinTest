@@ -51,6 +51,14 @@ namespace EM.Services.Controllers
             this.featureRepository = featureRepository;
         }
 
+        private bool IsCapTableAnalyticsEnabled
+        {
+            get
+            {
+                return companyRepository.IsCapTableAnalyticsEnabled(SessionVars.CompanyID)
+                    && userRepository.IsCapTableAnalyticsEnabled(SessionVars.UserID);
+            }
+        }
 
         /// <summary>
         /// Looks for securities without a default market price set. True is a problem.
@@ -705,15 +713,6 @@ namespace EM.Services.Controllers
             if (!price.HasValue) return Request.CreateResponse(HttpStatusCode.NotFound);
             var response = Request.CreateResponse(HttpStatusCode.OK, price);
             return response;
-        }
-
-        private bool IsCapTableAnalyticsEnabled
-        {
-            get
-            {
-                return companyRepository.IsCapTableAnalyticsEnabled(SessionVars.CompanyID)
-                    && userRepository.IsCapTableAnalyticsEnabled(SessionVars.UserID);
-            }
         }
     }
 }
