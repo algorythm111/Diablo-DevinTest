@@ -946,6 +946,33 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+
+            // make sure we are associated with the plan
+            var entity =
+                context.EMS_PROPOSED_PLANS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.AddError("Company not associated with plan.");
+                return result;
+            }
+
+            try
+            {
+                context.EMS_PROPOSED_PLANS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("Error deleting plan", ex);
+                result.AddError("Unable to delete plan");
+            }
+            return result;
+        }
+
         public List<string> GetPlanNames(int companyId)
         {
             var names =

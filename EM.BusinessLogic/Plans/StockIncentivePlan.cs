@@ -173,7 +173,9 @@ namespace EM.BusinessLogic.Plans
             {
                 throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
             }
-            var result = planRepo.DeletePlan(Id, CompanyId, userId);
+            var result = IsProposed
+                ? planRepo.DeleteProposedPlan(Id, CompanyId, userId)
+                : planRepo.DeletePlan(Id, CompanyId, userId);
             return result;
         }
 
