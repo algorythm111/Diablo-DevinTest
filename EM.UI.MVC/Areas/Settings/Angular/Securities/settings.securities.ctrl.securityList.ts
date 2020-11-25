@@ -16,15 +16,21 @@
                 displayName: "NEW PROPOSED SECURITY",
                 safeForReadOnly: false,
                 disabled: false,
-                hide: () => this.roleId != this.roleEnum.Stock_Option_Admin
-                    || !this.securityService.capTableAnalyticsEnabled,
+                hide: () => !this.securityService.capTableAnalyticsEnabled,
             },
             {
-                action: () => this.deleteSecurities(),
+                action: () => this.deleteSecurities(false),
                 disabled: () => !this.selectedItems.length,
                 displayName: "DELETE SELECTED",
                 safeForReadOnly: false,
                 hide: () => this.roleId !== this.roleEnum.Implementation_Admin
+            },
+            {
+                action: () => this.deleteSecurities(true),
+                disabled: () => !this.selectedItems.length || this.selectedItems.some(x => !x.isProposed),
+                displayName: "DELETE PROPOSED SECURITY",
+                safeForReadOnly: false,
+                hide: () => !this.securityService.capTableAnalyticsEnabled,
             }
         ] as uic.types.ICallbackAction[];
 
@@ -44,7 +50,7 @@
         public refreshAfterDelDirFn: Function;
 
         /** Selected securities */
-        public selectedItems: ISecurity[];
+        public selectedItems: ISecurityOrSeedCapital[];
 
         /**
          * Handles the click event on any ui-grid row.
@@ -89,49 +95,6 @@
             this.columnDefs = this.getColumnDefs();
         }
 
-        public deleteSecurities() {
-            var securityCount = this.selectedItems.length > 1 ? "securities" : "security";
-
-            this.$confirm({
-                text: `Deleting the selected ${securityCount} cannot be reversed. Continue?`
-            }, { size: "sm" }).then(() => {
-                this.uiAlertsService.clearAlerts();
-                this.spinnerStatus.active = true;
-
-                var alert = {
-                    type: "info",
-                    message: `Deleting ${this.selectedItems.length} ${securityCount} ...`
-                } as IAlert;
-                this.uiAlertsService.addNewAlert(alert);
-
-                var promises = this.selectedItems.map(security => {
-                    return security.isProposed
-                        ? this.securityService.deleteProposedSecurity(security.id)
-                        : this.securityService.deleteSecurity(security.id);
-                });
-
-                this.$q.all(promises).then(results => {
-                    var successfulCount = results.filter(result => result.successful).length;
-                    if (successfulCount === promises.length) {
-                        alert.type = "success";
-                        alert.message = `Deleted ${successfulCount} ${securityCount}`;
-                    } else {
-                        alert.type = "warning";
-                        alert.message = `Unable to delete all ${securityCount}`;
-                    }
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert(alert);
-
-                    this.refreshAfterDelDirFn();
-                }).catch(error => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(error);
-                }).finally(() => {
-                    this.spinnerStatus.active = false;
-                });
-            });
-        }
-
         public setRefreshAfterDelFn(directiveFn: Function) {
             this.refreshAfterDelDirFn = directiveFn;
         }
@@ -144,6 +107,50 @@
         /** redirect to the MVC controller */
         public newProposedSecurity() {
             this.$window.location.href = "/em/Settings/Securities/Detail#/General?proposed=true";
+        }
+
+        private deleteSecurities(isProposed: boolean): void {
+            const confirmMessage = isProposed
+                ? 'Deleting a Proposed Security is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?'
+                : 'Deleting a Security is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?';
+
+            this.$confirm({ text: confirmMessage }, { size: 'sm' })
+                .then(() => {
+                    var itemName = (isProposed ? 'proposed ' : "")
+                        + (this.selectedItems.length > 1 ? "securities" : "security");
+
+                    var promises = this.selectedItems
+                        .filter(x => x.isProposed === isProposed)
+                        .map(x => this.securityService.deleteSecurity(x));
+
+                    this.uiAlertsService.addNewAlert({
+                        type: 'info',
+                        message: `Deleting ${promises.length} ${itemName}...`,
+                    });
+
+                    this.spinnerStatus.active = true;
+                    this.$q.all(promises).then(results => {
+                        this.uiAlertsService.clearAlerts();
+                        var successfulCount = results.filter(result => result.successful).length;
+                        if (successfulCount === promises.length) {
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: `Deleted ${successfulCount} ${itemName}.`,
+                            });
+                        } else {
+                            this.uiAlertsService.addNewAlert({
+                                type: "warning",
+                                message: `Unable to delete all ${itemName}.`,
+                            });
+                        }
+                        this.refreshAfterDelDirFn();
+                    }).catch(error => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(`Error deleting ${itemName}`);
+                    }).finally(() => {
+                        this.spinnerStatus.active = false;
+                    });
+                });
         }
 
         private getColumnDefs(): uiGrid.IColumnDef[] {

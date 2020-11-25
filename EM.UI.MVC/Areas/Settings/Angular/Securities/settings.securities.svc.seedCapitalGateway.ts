@@ -50,6 +50,20 @@
                 });
             return deferred.promise;
         }
+
+        public deleteSeedCapital(seedCapitalId: number) {
+            const path = `${this.apiUrlBase}:id`;
+            const params = { id: seedCapitalId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.delete().$promise;
+        }
+
+        public deleteProposedSeedCapital(seedCapitalId: number) {
+            const path = `${this.apiUrlBase}proposed/:id`;
+            const params = { id: seedCapitalId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.delete().$promise;
+        }
     }
 
     (function () {

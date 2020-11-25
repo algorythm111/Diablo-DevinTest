@@ -294,6 +294,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Deletes the proposed seed capital security for the supplied ID
+        /// </summary>
+        /// <returns>ISaveResult</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpDelete]
+        [Route("proposed/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteProposedSeedCapital(int id)
+        {
+            ISaveResult result = _seedCapitalRepository.DeleteProposedSeedCapital(SessionVars.CompanyID, id);
+            var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, result);
+        }
+
+        /// <summary>
         /// Deletes one or more Seed Capital payment entities.
         /// </summary>
         /// <param name="ids">An array of <see cref="int"/> values containing the IDs of the payment entities
