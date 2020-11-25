@@ -1686,7 +1686,6 @@ namespace EM.Entities.Repositories
 
             var transactions = context.EMS_LONG_SHARES_TRANSACTIONS
                 .Include(t => t.EMS_ORDER)
-                .Include(l => l.EMS_LONG_SHARES_LOT)
                 .Where(t =>
                     t.DDCHECKED != "Y" &&
                     lotTransactionIds.Contains(t.TRANSACTIONID) &&
@@ -1708,6 +1707,7 @@ namespace EM.Entities.Repositories
                     (x, GrantData) => new
                     {
                         x.SaleTransaction,
+                        Lot = x.SaleTransaction.EMS_LONG_SHARES_LOT,
                         GrantData,
                         x.espp
                     }
@@ -1726,6 +1726,7 @@ namespace EM.Entities.Repositories
                 var lsSaleDDInfo = new LSSaleDDInfo
                 {
                     Transaction = trx.SaleTransaction,
+
                     GrantId = trx.GrantData?.GRANTID,
                     ExerciseId = trx.GrantData?.EXERCISEID,
                     GrantDate = trx.GrantData?.GRANTDATE,
@@ -4885,12 +4886,19 @@ namespace EM.Entities.Repositories
         [Transaction]
         public virtual void ProcessLongShareSaleDispositions(LSSaleDDInfo sale)
         {
+            var completedOrSoldStatuses = new[]
+            {
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold),
+                _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed)
+            };
+
             if (sale == null ||
                 sale.Transaction == null ||
                 sale.Transaction.EMS_LONG_SHARES_LOT == null ||
-                sale.Transaction.STATUS != _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed))
+                sale.Transaction.DDCHECKED == "Y" ||
+                !completedOrSoldStatuses.Contains(sale.Transaction.STATUS))
             {
-                // ls sale is not completed or invalid, do not create Q/DD
+                // ls sale has been checked already or is not ready for dd creation
                 return;
             }
 
@@ -5199,7 +5207,6 @@ namespace EM.Entities.Repositories
             public ESPPPurchasePriceBasis? PriceBasis { get; set; }
             public decimal? EsppGrantDateFmv { get; internal set; }
             public DateTime? EsppEffectiveGrantDate { get; internal set; }
-
             public bool IsQualified423Plan()
             {
                 return !string.IsNullOrEmpty(Qualified423Plan) &&
