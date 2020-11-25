@@ -365,6 +365,7 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
+    <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
@@ -1078,6 +1079,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_PAYMENT_METHOD_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_PURPOSE_Configuration.cs" />
@@ -1105,6 +1107,20 @@
     <Compile Include="Plans\EMS_ROUNDING.cs" />
     <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
     <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_OPTION_GRANT_NEXT_NUM_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_PROVISION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_RESERVE_FACTOR_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_RESERVE_SHARES_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_PAYMENT_METHOD.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_PROVISION.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_RESERVE_FACTOR.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_RESERVE_SHARES.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROPOSED_PLAN.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_OPTION_GRANT_NEXT_NUM.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_TERM_ACTION.cs" />
+    <Compile Include="Awards\Proposed\EMS_PROP_RS_TAX_PMNT_METHOD.cs" />
     <Compile Include="Preclearance\Configurations\EMS_ATTESTATION_MESSAGE_Configuration.cs" />
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />

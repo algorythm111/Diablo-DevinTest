@@ -1,27 +1,8 @@
 ﻿namespace settings.plans {
-    // TODO: The plan service needs to converted to TypeScript and expose an interface for other TS files to consume.
-    //       Incomplete type
-    export interface PlanService {
-        /// Properties
-        planId: number;
-        planDetail: StockIncentivePlanDTO;
-        securityList: SecurityDTO[];
-        planRoundingRules: RoundingRuleDefinitionDTO[]
-        validationContext: {
-            persistTabErrors: boolean;
-            profitInterestForm: boolean;
-        },
-        planTaxPaymentConfigs: TaxPaymentConfigurationDTO[];
-        planTerminationConfigs: AwardTerminationConfigurationDTO[];
-        planFMVDefinitions: FairMarketValueDefinitionDTO[];
-
-        // Functions
-        loadDefaults: () => void;
-        initializeData: (planId: number) => ng.IPromise<never> | boolean;
-    }
 
     export interface StockIncentivePlanDTO {
         id: number;
+        isProposed: boolean;
         companyId: number;
         planName: string;
         planExpirationYears: number;

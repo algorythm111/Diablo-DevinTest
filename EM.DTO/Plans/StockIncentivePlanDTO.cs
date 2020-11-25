@@ -9,6 +9,8 @@ namespace EM.DTO.Plans
     public class StockIncentivePlanDTO
     {
         public int Id { get; set; }
+
+        public bool IsProposed { get; set; }
         public int CompanyId { get; set; }
         public string PlanName { get; set; }
         public int PlanExpirationYears { get; set; }

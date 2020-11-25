@@ -1,0 +1,345 @@
+﻿namespace settings.plans {
+
+    class SettingsPlansHeaderController {
+
+        shouldExitAfterOperation = false;
+        isNewPlan: boolean;
+        isProposed: boolean;
+
+        actionList: uicomponents.IActionDropdownItem[] = [
+            {
+                displayName: 'Save',
+                action: () => this.savePlan(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'Save & Exit',
+                action: () => this.savePlanAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'Exit without Saving',
+                action: () => this.exit()
+            }
+        ]
+
+        get planService() {
+            return this.planSvc;
+        }
+
+        get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
+
+        get accessibleMenus() {
+            return this.localStorage['accessibleMenus'];
+        }
+
+        get showPiuTab() {
+            return this.localStorage.showPIU;
+        }
+
+        get combinedPlan(): StockIncentivePlanDTO {
+            const isProposed = this.isNewPlan ? this.isProposed : this.planSvc.planDetail.isProposed;
+            const combinedPlan = { ...this.planSvc.planDetail, isProposed } as StockIncentivePlanDTO;
+            combinedPlan.reserveShares = this.planSvc.planReserveShares;
+            combinedPlan.reserveSharesParameters = this.planSvc.planReserveShareParameters;
+            combinedPlan.grantNamingRules = this.planSvc.planGrantNamingRules;
+            combinedPlan.planProvisions = this.planSvc.planProvisions;
+            combinedPlan.fairMarketValueDefinitions = this.planSvc.planFMVDefinitions;
+            combinedPlan.roundingRuleDefinitions = this.planSvc.planRoundingRules;
+            combinedPlan.taxPaymentConfigurations = this.planSvc.planTaxPaymentConfigs;
+            combinedPlan.dividendEquivalentConfigurations = this.planSvc.planDEUConfigs;
+            combinedPlan.terminationConfigurations = this.planSvc.planTerminationConfigs;
+            combinedPlan.exercisePaymentShareElections = this.planSvc.planExercisePaymentShareElections;
+            return combinedPlan;
+        }
+
+        get generalTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.GENERAL') > -1;
+        }
+
+        get accountingTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ACCOUNTING') > -1
+                && !this.isProposed
+                && !this.planService.isProposed;
+        }
+
+        get fmvTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > -1
+                && !this.isProposed
+                && !this.planService.isProposed;
+        }
+
+        get roundingTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > -1
+                && !this.isProposed
+                && !this.planService.isProposed;
+        }
+
+        get dividendEquivalentsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.DIVIDENDEQUIVALENTS') > -1
+                && !this.isProposed
+                && !this.planService.isProposed;
+        }
+
+        get transactionsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TRANSACTIONS') > -1;
+        }
+
+        get terminationTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.TERMINATION') > -1
+        }
+
+        get profitInterestTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.PROFITINTEREST') > -1;
+        }
+
+        get rightsTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > -1;
+        }
+
+        static readonly $inject = ['planSvc', '$scope', 'uiAlertsService', '$localStorage', '$state', 'profileState'];
+        constructor(
+            private planSvc: PlanService,
+            private $scope: ng.IScope,
+            private uiAlertsService: IUiAlertsService,
+            private $localStorage: LocalStorageService,
+            private $state: ng.ui.IStateService,
+            private profileState
+        ) {
+            uiAlertsService.clearAlerts();
+
+            // TODO: update this to use state params
+            const pathArray = window.location.pathname.split('/');
+            const planId = pathArray.pop();
+
+            this.isNewPlan = this.getIsNewPlan(planId);
+            this.isProposed = /proposed/.test(location.search);
+            this.planSvc.isProposed = this.isProposed;
+
+            if (planId === 'Detail') {
+                planSvc.loadDefaults();
+            }
+            else if (this.planService.planId !== Number(planId)) {
+                planSvc.initializeData(Number(planId));
+            }
+
+            if (this.isNewPlan) {
+                this.actionList.pop();
+            }
+        }
+
+        closeAlert(index) {
+            this.uiAlertsService.closeAlert(index);
+        };
+
+        persistPlan(shouldExit) {
+            this.uiAlertsService.clearAlerts();
+
+            // check validation
+            const isValid = this.planService.validationContext.isValid();
+
+            if (isValid) {
+                this.planService.validationContext.persistTabErrors = false;
+                this.shouldExitAfterOperation = shouldExit;
+
+                this.uiAlertsService.addNewAlert({
+                    type:'info',
+                    message: 'Saving...'
+                });
+
+                if (this.planService.planDetail.exercisePackage === '-- None --') {
+                    this.planService.planDetail.exercisePackage = null;
+                }
+
+                // for the 3 rounding purposes below, the residualTreatment and/or rule are changing, so need to update those. 
+                this.planSvc.planRoundingRules.forEach((planRoundingRule) => {
+                    let roundingParams = planRoundingRule.displayName.split(' ');
+                    let roundingTreatment = roundingParams[3];
+                    if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
+                    else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
+
+                    if (planRoundingRule.roundingPurpose === 'Restricted Awards Tax Payment: Withhold to Cover' ||
+                        planRoundingRule.roundingPurpose === 'Handling of DOWN Exercise Residual Amounts' ||
+                        planRoundingRule.roundingPurpose === 'Handling of UP Exercise Residual Amounts') {
+
+                        planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
+                        planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
+                    }
+                });
+
+                if (this.isNewPlan) {
+                    this.createPlan();
+                } else {
+                    this.updatePlan();
+                }
+            } else {
+                this.planService.validationContext.persistTabErrors = true;
+                this.uiAlertsService.addNewAlert({
+                    type: 'danger',
+                    message: 'There are missing fields required for save. See the tabs and fields indicated below.'
+                });
+                this.$scope.$broadcast('manualValidation', true);
+            }
+
+        }
+
+        updatePlan() {
+
+            // clear errors
+            this.uiAlertsService.clearAlerts();
+
+            // check validation
+            const isValid = this.planService.validationContext.isValid();
+            const alert = {};
+            if (isValid) {
+                this.planService.isInitialized.initialized = false;
+                
+                const promise = this.planSvc.updatePlan(this.combinedPlan);
+                promise.then((resp) => {
+                    const saveResult = (resp as ISaveResult);
+                    if (saveResult.successful || saveResult.successfulWithWarnings) {
+                        // reload the user profile to update max share precision for the session
+                        this.profileState.reload(true);
+
+                        if (this.shouldExitAfterOperation) {
+                            this.exit();
+                            return;
+                        }
+
+                        // totango tacking
+                        if (useTotango) {
+                            totango.track('Update Plan', totangoModules.setting);
+                        }
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Update successful'
+                        });
+                        if (saveResult.warnings) {
+                            this.uiAlertsService.createWarningAlerts(saveResult.warnings);
+                        }
+                    } else {
+                        this.uiAlertsService.clearAndErrors(null, (resp as ISaveResult).errors);
+                    }
+                });
+                promise.catch((err) => {
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+                promise.finally(() => {
+                    for (let i = 0; i < this.uiAlertsService.alerts.length; i += 1) {
+                        if (this.uiAlertsService.alerts[i].message === 'Saving...') {
+                            this.uiAlertsService.closeAlert(i);
+                        }
+                    }
+                    this.planService.isInitialized.initialized = true;
+
+                });
+            } else {
+                this.planService.validationContext.persistTabErrors = true;
+                this.uiAlertsService.addNewAlert({
+                    type: 'danger',
+                    message: 'There are missing fields required for save. See the tabs and fields indicated below.'
+                });
+                this.$scope.$broadcast('manualValidation', true);
+            }
+
+
+        }
+
+        createPlan() {
+            this.planService.isInitialized.initialized = false;
+
+            const promise = this.planSvc.createPlan(this.combinedPlan);
+            promise.then(resp => {
+                const saveResult = (resp as ISaveResult);
+                if (saveResult.successful || saveResult.successfulWithWarnings) {
+                    // reload the user profile to update max share precision for the session
+                    this.profileState.reload(true);
+
+                    if (this.shouldExitAfterOperation) {
+                        window.location.href = './Index';
+                        return;
+                    }
+
+                    const alert = {} as IAlert;
+
+                    alert.message = 'Plan created successfully';
+                    this.planService.planDetail.id = resp.createdPlanId;
+                    this.planService.planDetail.sequenceNumber = resp.createdSequenceNumber;
+                    this.isNewPlan = false;
+
+                    // totango tacking
+                    if (useTotango) {
+                        totango.track('Update Plan', totangoModules.setting);
+                    }
+
+                    alert.type = 'success';
+                    this.uiAlertsService.addNewAlert(alert);
+                    if (saveResult.warnings) {
+                        this.uiAlertsService.createWarningAlerts(saveResult.warnings);
+                    }
+                    window.location.href = `/em/Settings/Plan/Detail/${resp.createdPlanId}#/${this.$state.current.name}`;
+                } else {
+                    this.uiAlertsService.clearAndErrors(null, (resp as ISaveResult).errors);
+                }
+
+            });
+            promise.catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(() => {
+                for (let i = 0; i < this.uiAlertsService.alerts.length; i += 1) {
+                    if (this.uiAlertsService.alerts[i].message === 'Saving...') {
+                        this.uiAlertsService.closeAlert(i);
+                    }
+                }
+                this.planService.isInitialized.initialized = true;
+            });
+        }
+
+        savePlan() {
+            this.persistPlan(false);
+        }
+
+        savePlanAndExit() {
+            this.persistPlan(true);
+        }
+
+        exit() {
+            if (this.hasNoId()) {
+                window.location.href = './Index';
+            } else {
+                window.location.href = '../Index';
+            }
+
+        }
+
+        private getIsNewPlan(planId) {
+            if (isNaN(planId)) {
+                return true;
+            } else if (planId > 0) {
+                return false;
+            }
+            return true;
+        }
+
+        private hasNoId() {
+            const currentPathArray = window.location.pathname.split('/');
+            const pathId = Number(currentPathArray.pop());
+            if (isNaN(pathId)) {
+                return true;
+            } else if (pathId > 0) {
+                return false;
+            }
+            return true;
+        }
+    }
+
+    (function () {
+        angular.module('settings.plans')
+            .controller('settingsPlansHeaderController', SettingsPlansHeaderController);
+
+    })();
+
+}
