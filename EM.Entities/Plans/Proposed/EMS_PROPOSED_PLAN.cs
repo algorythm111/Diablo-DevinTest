@@ -14,19 +14,11 @@ namespace EM.Entities.Plans
         {
             EMS_PROP_OPTION_GRANT_NEXT_NUM = new HashSet<EMS_PROP_OPTION_GRANT_NEXT_NUM>();
             EMS_PROP_PLAN_RESERVE_SHARES = new HashSet<EMS_PROP_PLAN_RESERVE_SHARES>();
-            //BS__EMS_RESTRICTION_EXEMPTED = new HashSet<BS__EMS_RESTRICTION_EXEMPTED>();
             EMS_PROP_PLAN_PROVISION = new HashSet<EMS_PROP_PLAN_PROVISION>();
-            //EMS_PLAN_PAYMENT_METHOD = new HashSet<EMS_PLAN_PAYMENT_METHOD>();
-            //EMS_ROUNDING = new HashSet<EMS_ROUNDING>();
-            //EMS_RS_TAX_PMNT_METHOD = new HashSet<EMS_RS_TAX_PMNT_METHOD>();
-            //EMS_RS_AWARD = new HashSet<EMS_RS_AWARD>();
-            //EMS_TRANCHE_ACCELERATION = new HashSet<EMS_TRANCHE_ACCELERATION>();
-            //EMS_PLAN_FMV_DEFINITION = new HashSet<EMS_PLAN_FMV_DEFINITION>();
+            EMS_PROP_PLAN_PAYMENT_METHOD = new HashSet<EMS_PROP_PLAN_PAYMENT_METHOD>();
+            EMS_PROP_RS_TAX_PMNT_METHOD = new HashSet<EMS_PROP_RS_TAX_PMNT_METHOD>();
             EMS_PROP_PLAN_TERM_ACTION = new HashSet<EMS_PROP_PLAN_TERM_ACTION>();
-            //EMS_PERF_SCHEDULE_2_PLAN = new HashSet<EMS_PERF_SCHEDULE_2_PLAN>();
             EMS_PROP_PLAN_RESERVE_FACTOR = new HashSet<EMS_PROP_PLAN_RESERVE_FACTOR>();
-            //EMS_DIV_EQUIV_PAYMENT = new HashSet<EMS_DIV_EQUIV_PAYMENT>();
-            //EMS_PLAN_DIV_EQUIV = new HashSet<EMS_PLAN_DIV_EQUIV>();
         }
 
         [Key]
@@ -217,33 +209,17 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_PROP_OPTION_GRANT_NEXT_NUM> EMS_PROP_OPTION_GRANT_NEXT_NUM { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }
-
-        //public virtual ICollection<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
-
+        
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISION { get; set; }
 
-        //public virtual ICollection<EMS_PLAN_PAYMENT_METHOD> EMS_PLAN_PAYMENT_METHOD { get; set; }
+        public virtual ICollection<EMS_PROP_PLAN_PAYMENT_METHOD> EMS_PROP_PLAN_PAYMENT_METHOD { get; set; }
 
-        //public virtual ICollection<EMS_ROUNDING> EMS_ROUNDING { get; set; }
-
-       // public virtual ICollection<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHOD { get; set; }
-
-        //public virtual ICollection<EMS_RS_AWARD> EMS_RS_AWARD { get; set; }
-
-        //public virtual ICollection<EMS_TRANCHE_ACCELERATION> EMS_TRANCHE_ACCELERATION { get; set; }
-
-        //public virtual ICollection<EMS_PLAN_FMV_DEFINITION> EMS_PLAN_FMV_DEFINITION { get; set; }
+        public virtual ICollection<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHOD { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTION { get; set; }
 
-        //public virtual ICollection<EMS_PERF_SCHEDULE_2_PLAN> EMS_PERF_SCHEDULE_2_PLAN { get; set; }
-
         public virtual ICollection<EMS_PROP_PLAN_RESERVE_FACTOR> EMS_PROP_PLAN_RESERVE_FACTOR { get; set; }
-
-        //public virtual ICollection<EMS_DIV_EQUIV_PAYMENT> EMS_DIV_EQUIV_PAYMENT { get; set; }
-
-        //public virtual ICollection<EMS_PLAN_DIV_EQUIV> EMS_PLAN_DIV_EQUIV { get; set; }
     }
 }
