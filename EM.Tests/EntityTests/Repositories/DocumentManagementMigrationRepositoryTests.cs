@@ -1889,24 +1889,15 @@ namespace EM.Tests.EntityTests.Repositories
                 this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
                     expectedPhone,
                     equityHolder,
-                    new List<decimal>()
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
                     {
-                        1
+                        (1, new List<EMS_GRANT_DOCUMENT>())
                     },
-                    new List<BS__EMS_OPTION_GRANT>()
+                    new List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)>()
                     {
                     },
-                    new List<EMS_RS_AWARD>()
+                    new List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)>()
                     {
-
-                    },
-                    new List<EnvelopeStatus>()
-                    {
-
-                    },
-                    new List<RecipientStatus>()
-                    {
-
                     });
             }
 
@@ -1949,31 +1940,23 @@ namespace EM.Tests.EntityTests.Repositories
                 this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
                     expectedPhone,
                     equityHolder,
-                    new List<decimal>()
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
                     {
-                        1
+                        (1, new List<EMS_GRANT_DOCUMENT>())
                     },
-                    new List<BS__EMS_OPTION_GRANT>()
+                    new List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)>()
                     {
-                        new BS__EMS_OPTION_GRANT()
+                        (new BS__EMS_OPTION_GRANT()
                         {
                             GRANTID = 10,
                             GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
                             GRANTPACKAGECODEID = gpcId,
                             COMPANYID = companyId,
                             EMS_EQUITYHOLDER = equityHolder,
-                        }
+                        }, envelopeStatus, recipientStatus)
                     },
-                    new List<EMS_RS_AWARD>()
+                    new List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)>()
                     {
-
-                    }, new List<EnvelopeStatus>()
-                    {
-                        envelopeStatus
-                    },
-                    new List<RecipientStatus>()
-                    {
-                        recipientStatus
                     });
             }
 
@@ -2016,30 +1999,131 @@ namespace EM.Tests.EntityTests.Repositories
                 this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
                     expectedPhone,
                     equityHolder,
-                    new List<decimal>()
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
                     {
-                        1
+                        (1, new List<EMS_GRANT_DOCUMENT>())
                     },
-                    new List<BS__EMS_OPTION_GRANT>()
+                    new List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)>()
                     {
                     },
-                    new List<EMS_RS_AWARD>()
+                    new List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)>()
                     {
-                        new EMS_RS_AWARD()
+                        (new EMS_RS_AWARD()
                         {
                             RSAWARDID = 10,
                             GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
                             GRANTPACKAGECODEID = gpcId,
                             COMPANYID = companyId,
                             EMS_EQUITYHOLDER = equityHolder,
+                        }, envelopeStatus, recipientStatus)
+                    });
+            }
+
+            [Fact]
+            // This test case is to handle multiple source documents where some of the documents are merge tagged
+            // which generates an ems_grant_document when accepting grant
+
+            public void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_Complex()
+            {
+                int gpcId = 11;
+                string expectedPhone = "the phone";
+                var equityHolder = new EMS_EQUITYHOLDER()
+                {
+                    FIRSTNAME = "fname",
+                    LASTNAME = "lname",
+                    EQUITYHOLDERCODE = "eqh code",
+                    EMAILADDRESS = "the email",
+                    EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
+                    {
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-3),
+                            CELLPHONE = "123456789",
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-2),
+                            CELLPHONE = expectedPhone,
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-1),
+                            CELLPHONE = "159483726",
+                            LOCATIONTYPECODE = "W"
                         }
-                    }, new List<EnvelopeStatus>()
+                    }
+                };
+                this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId,
+                    expectedPhone,
+                    equityHolder,
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
                     {
-                        envelopeStatus
+                        (1, new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                GRANTID = 10,
+                                COMPANYID = companyId,
+                                DOCID = 1,
+                                FILENAME = "stock option grant doc 1",
+                                GRANTDOCID = 1100,
+                                DOCUMENT = new byte[]{ 9, 8, 7 }
+                            },
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                RSAWARDID = 11,
+                                COMPANYID = companyId,
+                                DOCID = 1,
+                                FILENAME = "rsaward grant doc 1",
+                                GRANTDOCID = 1102,
+                                DOCUMENT = new byte[]{ 9, 8, 7 }
+                            },
+                        }),
+                        (2, new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                GRANTID = 10,
+                                COMPANYID = companyId,
+                                DOCID = 2,
+                                FILENAME = "stock option grant doc 1",
+                                GRANTDOCID = 1101,
+                                DOCUMENT = new byte[]{ 19, 18, 17 }
+                            },
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                RSAWARDID = 11,
+                                COMPANYID = companyId,
+                                DOCID = 2,
+                                FILENAME = "rsaward grant doc 1",
+                                GRANTDOCID = 1103,
+                                DOCUMENT = new byte[]{ 19, 18, 17 }
+                            }
+                        }),
                     },
-                    new List<RecipientStatus>()
+                    new List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)>()
                     {
-                        recipientStatus
+                        (new BS__EMS_OPTION_GRANT()
+                        {
+                            GRANTID = 10,
+                            GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Accepted,
+                            GRANTPACKAGECODEID = gpcId,
+                            COMPANYID = companyId,
+                            EMS_EQUITYHOLDER = equityHolder,
+                        }, EnvelopeStatus.Completed, RecipientStatus.Completed)
+                    },
+                    new List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)>()
+                    {
+                        (new EMS_RS_AWARD()
+                        {
+                            RSAWARDID = 11,
+                            GRANTACTIONSTATUSCODE = (decimal)GrantActionStatus.Accepted,
+                            GRANTPACKAGECODEID = gpcId,
+                            COMPANYID = companyId,
+                            EMS_EQUITYHOLDER = equityHolder,
+                        }, EnvelopeStatus.Completed, RecipientStatus.Completed)
                     });
             }
 
@@ -2047,46 +2131,29 @@ namespace EM.Tests.EntityTests.Repositories
                 int gpcId,
                 string expectedPhone,
                 EMS_EQUITYHOLDER equityHolder,
-                List<decimal> docIds,
-                List<BS__EMS_OPTION_GRANT> stockOptions,
-                List<EMS_RS_AWARD> awards,
-                List<EnvelopeStatus> envelopeStatuses,
-                List<RecipientStatus> recipientStatus)
+                List<(decimal, List<EMS_GRANT_DOCUMENT>)> docIds,
+                List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)> stockOptions,
+                List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)> awards)
             {
-                //int docId = 1;
                 int docNumber = 123;
                 int categoryId = 43;
-                int seq_document_package = 20;
-                int seq_document_package_recipient = 30;
-                int seq_document_package_recipient_link = 40;
-                int seq_document_envelope = 50;
-                int seq_document_package_release = 60;
-                int seq_document_envelope_event = 70;
-                int seq_document_envelope_rcpt = 80;
-                int seq_document_envl_rcpt_link = 90;
-                int seq_ems_participant_docs = 100;
-                int seq_document_envelope_document = 110;
-
-                string gpcValue = "gpc code";
-                DateTime asOfDate = DateTime.Now.AddDays(-5);
-
-                var documents = docIds.Select(docId => new EMS_PARTICIPANT_DOCUMENT()
+                var documents = docIds.Select(docData => new EMS_PARTICIPANT_DOCUMENT()
                 {
                     COMPANYID = companyId,
-                    DOCID = docId,
+                    DOCID = docData.Item1,
                     DOCNUMBER = docNumber,
-                    ASOFDATE = asOfDate,
+                    ASOFDATE = DateTime.Now.AddDays(-5),
                     CATEGORYID = categoryId,
-                    CONTENTTYPE = "the content type" + docId,
-                    DOCTITLE = "The doc title" + docId,
-                    FILENAME = "the file name" + docId,
+                    CONTENTTYPE = "the content type" + docData.Item1,
+                    DOCTITLE = "The doc title" + docData.Item1,
+                    FILENAME = "the file name" + docData.Item1,
                     FILESIZE = 1098,
-                    MERGETYPEDOCUMENT = "merge type doc" + docId,
-                    PUBLICFLAG = "the public flag" + docId,
-                    TYPE = "the type" + docId,
+                    MERGETYPEDOCUMENT = "merge type doc" + docData.Item1,
+                    PUBLICFLAG = "the public flag" + docData.Item1,
+                    TYPE = "the type" + docData.Item1,
                     EMS_PARTICIPANT_DOCUMENT_CAT = new EMS_PARTICIPANT_DOCUMENT_CAT()
                     {
-                        PREFIX = "pre" + docId,
+                        PREFIX = "pre" + docData.Item1,
                         CATEGORYID = categoryId,
                     },
                     EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
@@ -2094,31 +2161,52 @@ namespace EM.Tests.EntityTests.Repositories
                             new EMS_PARTICIPANT_DOCUMENT_LINK()
                             {
                                 COMPANYID = companyId,
-                                DOCID = docId,
+                                DOCID = docData.Item1,
                                 GRANTPACKAGECODEID = gpcId,
                                 SOURCETYPE = null
                             }
                         },
-                    EMS_GRANT_DOCUMENT = new List<EMS_GRANT_DOCUMENT>()
-                    {
-
-                    },
+                    EMS_GRANT_DOCUMENT = docData.Item2,
                     EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
                     {
                         DOCUMENT = new byte[] { 1, 2, 3 }
                     }
                 }).ToList();
 
+                this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(gpcId, expectedPhone, equityHolder, documents, stockOptions, awards);
+            }
+
+            private void Migrate_Companies_Should_Migrate_GrantAcceptancePackage_WithGrants(
+                int gpcId,
+                string expectedPhone,
+                EMS_EQUITYHOLDER equityHolder,
+                List<EMS_PARTICIPANT_DOCUMENT> documents,
+                List<(BS__EMS_OPTION_GRANT, EnvelopeStatus, RecipientStatus)> stockOptions,
+                List<(EMS_RS_AWARD, EnvelopeStatus, RecipientStatus)> awards)
+            {
+                const int seq_document_package = 20;
+                const int seq_document_package_recipient = 30;
+                const int seq_document_package_recipient_link = 40;
+                const int seq_document_envelope = 50;
+                const int seq_document_package_release = 60;
+                const int seq_document_envelope_event = 70;
+                const int seq_document_envelope_rcpt = 80;
+                const int seq_document_envl_rcpt_link = 90;
+                const int seq_ems_participant_docs = 100;
+                const int seq_document_envelope_document = 110;
+                decimal docNumber = documents.Max(d => d.DOCNUMBER);
+                string gpcValue = "gpc code";
+
                 this.Migrate_Companies_Should_Migrate_GrantAcceptancePackage(documents,
-                    o => o.WithMockData(x => x.V_EMS_P_DOC_LINK, docIds.Select(docId => new V_EMS_P_DOC_LINK()
+                    o => o.WithMockData(x => x.V_EMS_P_DOC_LINK, documents.Select(d => d.DOCID).Select(docId => new V_EMS_P_DOC_LINK()
                     {
                         DOCID = docId,
                         COMPANYID = companyId,
                         SOURCEID = gpcId,
                         SOURCENAME = DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode
                     }).ToList())
-                        .WithMockData(x => x.BS__EMS_OPTION_GRANTS, stockOptions)
-                        .WithMockData(x => x.EMS_RS_AWARDS, awards)
+                        .WithMockData(x => x.BS__EMS_OPTION_GRANTS, stockOptions.Select(x => x.Item1).ToList())
+                        .WithMockData(x => x.EMS_RS_AWARDS, awards.Select(x => x.Item1).ToList())
                         .WithMockData(x => x.BS__LOOKUP_VALUES, new List<BS__LOOKUP_VALUE>()
                         {
                             new BS__LOOKUP_VALUE()
@@ -2144,21 +2232,21 @@ namespace EM.Tests.EntityTests.Repositories
                         .WithMockSequence(nameof(seq_document_envelope_document), seq_document_envelope_document),
                     (dr, d) =>
                     {
-                        docIds.ForEach(docId =>
+                        documents.ForEach(doc =>
                         {
-                            dr.GetDocumentById((int)companyId, (int)docId, "LTIP").Returns(null as Document);
-                            dr.GetDocumentById((int)companyId, (int)docId, null)
+                            dr.GetDocumentById((int)companyId, (int)doc.DOCID, "LTIP").Returns(null as Document);
+                            dr.GetDocumentById((int)companyId, (int)doc.DOCID, null)
                             .Returns(new Document()
                             {
-                                Id = (int)docId,
+                                Id = (int)doc.DOCID,
                                 CompanyId = (int)companyId,
                                 Links = new List<DocumentLink>()
                                 {
-                                new DocumentLink()
-                                {
-                                    Id = gpcId,
-                                    Type = DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode,
-                                }
+                                    new DocumentLink()
+                                    {
+                                        Id = gpcId,
+                                        Type = DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode,
+                                    }
                                 }
                             });
                         });
@@ -2173,21 +2261,33 @@ namespace EM.Tests.EntityTests.Repositories
                             new EMS_PARTICIPANT_DOCUMENT_CNTR()
                             {
                                 COMPANYID = companyId,
-                                NEXTNUMBER = docNumber+1
+                                NEXTNUMBER = docNumber + 1
                             }
                         }.AsQueryable());
-                        docIds.ForEach(docId =>
+
+                        dal.GetViewEmsParticipantDocumentLink(companyId).Returns(documents.Select(doc => new V_EMS_P_DOC_LINK()
                         {
-                            dal.GetViewEmsParticipantDocumentLink(companyId).Returns(new List<V_EMS_P_DOC_LINK>()
-                        {
-                            new V_EMS_P_DOC_LINK()
+                            SOURCEID = gpcId,
+                            SOURCETYPE = DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode,
+                            DOCID = doc.DOCID
+                        }).AsQueryable());
+
+                        dal.GetGrantPackageCodeLinks()
+                            .Returns(new List<DocumentPackageRecipientLinkGrantPackageCode>().AsQueryable(), new List<DocumentPackageRecipientLinkGrantPackageCode>()
                             {
-                                SOURCEID = gpcId,
-                                SOURCETYPE = DocumentManagementMigrationRepository.DocumentLinkType.GrantPackageCode,
-                                DOCID = docId
-                            }
-                        }.AsQueryable());
-                        });
+                                new DocumentPackageRecipientLinkGrantPackageCode()
+                                {
+                                    GRANTPACKAGECODEID = gpcId,
+                                    DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                                    {
+                                        DOCUMENT_PACKAGE = new DocumentPackageGrantAcceptance()
+                                        {
+                                            COMPANYID = companyId,
+                                            DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                                        }
+                                    }
+                                }
+                            }.AsQueryable());
                     },
                     p =>
                     {
@@ -2234,23 +2334,25 @@ namespace EM.Tests.EntityTests.Repositories
                                 LASTMODDATETIME = DateTime.Now,
                                 LASTMODUSERID = 0
                             }).ToList(),
-                            DOCUMENT_ENVELOPES = envelopeStatuses.Select((envelopeStatus, esi) => new DOCUMENT_ENVELOPE()
+                            DOCUMENT_ENVELOPES = stockOptions.Select(x => new { EntityId = x.Item1.GRANTID, LinkType = RecipientLinkType.StockOption, EnvelopeStatus = x.Item2, RecipientStatus = x.Item3 })
+                            .Concat(awards.Select(x => new { EntityId = x.Item1.RSAWARDID, LinkType = RecipientLinkType.RsAward, EnvelopeStatus = x.Item2, RecipientStatus = x.Item3 }))
+                            .Select((x, i) => new DOCUMENT_ENVELOPE()
                             {
-                                DOCUMENTENVELOPEID = seq_document_envelope + esi,
-                                EnvelopeStatus = envelopeStatus,
+                                DOCUMENTENVELOPEID = seq_document_envelope + i,
+                                EnvelopeStatus = x.EnvelopeStatus,
                                 EXTERNALID = null,
                                 VENDORURL = null,
                                 DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
                                 {
                                     COMPANYID = companyId,
-                                    COUNTER = 1,
-                                    DOCUMENTPACKAGERELEASEID = seq_document_package_release,
+                                    COUNTER = 1 + i,
+                                    DOCUMENTPACKAGERELEASEID = seq_document_package_release + i,
                                 },
                                 DOCUMENT_ENVELOPE_EVENTS = new List<DOCUMENT_ENVELOPE_EVENT>()
                                 {
                                     new DOCUMENT_ENVELOPE_EVENT()
                                     {
-                                        DOCUMENTENVELOPEEVENTID = seq_document_envelope_event,
+                                        DOCUMENTENVELOPEEVENTID = seq_document_envelope_event + (2 * i),
                                         EnvelopeEventStatus = EnvelopeEventStatus.Processed,
                                         EnvelopeEventType = EnvelopeEventType.Created,
                                         PERFORMEDBY = ConstantProvider.SystemUserName,
@@ -2259,7 +2361,7 @@ namespace EM.Tests.EntityTests.Repositories
                                     },
                                     new DOCUMENT_ENVELOPE_EVENT()
                                     {
-                                        DOCUMENTENVELOPEEVENTID = seq_document_envelope_event + 1,
+                                        DOCUMENTENVELOPEEVENTID = seq_document_envelope_event + (2 * i) + 1,
                                         EnvelopeEventStatus = EnvelopeEventStatus.Processed,
                                         EnvelopeEventType = EnvelopeEventType.Migration,
                                         PERFORMEDBY = ConstantProvider.SystemUserName,
@@ -2271,7 +2373,7 @@ namespace EM.Tests.EntityTests.Repositories
                                 {
                                     new DOCUMENT_ENVELOPE_RECIPIENT()
                                     {
-                                        DOCUMENTENVELOPERECIPIENTID = seq_document_envelope_rcpt,
+                                        DOCUMENTENVELOPERECIPIENTID = seq_document_envelope_rcpt + i,
                                         EMAIL = equityHolder.EMAILADDRESS,
                                         EXTERNALID = null,
                                         FIRSTNAME = equityHolder.FIRSTNAME,
@@ -2279,44 +2381,40 @@ namespace EM.Tests.EntityTests.Repositories
                                         RecipientAuth = RecipientAuth.Portal,
                                         RECIPIENTINDEX = 1,
                                         RecipientRole = RecipientRole.Signer,
-                                        RecipientStatus = recipientStatus[esi],
+                                        RecipientStatus = x.RecipientStatus,
                                         RecipientType = RecipientType.Dynamic,
                                         SIGNORDER = 1,
                                         SMSPHONE = expectedPhone,
                                         VENDORURL = null,
-                                        DOCUMENT_ENVELOPE_RCPT_LINKS = stockOptions.Select((x, i) => new DOCUMENT_ENVELOPE_RCPT_LINK()
+                                        DOCUMENT_ENVELOPE_RCPT_LINKS = new List<DOCUMENT_ENVELOPE_RCPT_LINK>()
+                                        {
+                                            new DOCUMENT_ENVELOPE_RCPT_LINK()
                                             {
                                                 DOCUMENTENVELOPERCPTLINKID = seq_document_envl_rcpt_link + i,
                                                 DOCUMENTPACKAGERECIPIENTID = seq_document_package_recipient,
-                                                ENTITYLINKID = x.GRANTID,
-                                                RecipientLinkType = RecipientLinkType.StockOption,
-                                            })
-                                        .Concat(awards.Select((x,i) => new DOCUMENT_ENVELOPE_RCPT_LINK()
-                                        {
-                                                DOCUMENTENVELOPERCPTLINKID = seq_document_envl_rcpt_link + stockOptions.Count + i,
-                                                DOCUMENTPACKAGERECIPIENTID = seq_document_package_recipient,
-                                                ENTITYLINKID = x.RSAWARDID,
-                                                RecipientLinkType = RecipientLinkType.RsAward,
-                                        })).ToList(),
+                                                ENTITYLINKID = x.EntityId,
+                                                RecipientLinkType = x.LinkType,
+                                            }
+                                        },
                                         DOCUMENT_ENVELOPE_EVENTS = new  List<DOCUMENT_ENVELOPE_EVENT>()
                                     }
                                 },
                                 DOCUMENT_ENVELOPE_DOCUMENTS = documents.Select((document, docIndex) => new DOCUMENT_ENVELOPE_DOCUMENT()
                                 {
-                                    DOCUMENTENVELOPEDOCUMENTID = seq_document_envelope_document + docIndex,
+                                    DOCUMENTENVELOPEDOCUMENTID = seq_document_envelope_document + (documents.Count * i) + docIndex,
                                     DOCUMENTINDEX = docIndex + 1,
                                     EXTERNALID = null,
                                     EMS_PARTICIPANT_DOCUMENT = new EMS_PARTICIPANT_DOCUMENT()
                                     {
                                         ACCEPTANCEREQUIRED = "N",
-                                        ASOFDATE = asOfDate,
-                                        CATEGORYID = categoryId,
+                                        ASOFDATE = document.ASOFDATE,
+                                        CATEGORYID = document.CATEGORYID,
                                         COMPANYID = companyId,
                                         CONTENTTYPE = document.CONTENTTYPE,
                                         DELETEDFLAG = "N",
                                         DESCR = null,
-                                        DOCNUMBER = docNumber + 1 + docIndex,
-                                        DOCID = seq_ems_participant_docs,
+                                        DOCNUMBER = docNumber + (documents.Count * i) + 1 + docIndex,
+                                        DOCID = seq_ems_participant_docs + (documents.Count * i) + docIndex,
                                         DOCTITLE = document.DOCTITLE,
                                         EXTSVC_EXTID = null,
                                         EXTSVC_VENDOR_SERVICE_ID = null,
@@ -2325,21 +2423,27 @@ namespace EM.Tests.EntityTests.Repositories
                                         ISRESTRICTED = "N",
                                         LASTMODDATETIME = DateTime.Now,
                                         LASTMODUSERID = 0,
-                                        MERGETYPEDOCUMENT = documents[0].MERGETYPEDOCUMENT,
+                                        MERGETYPEDOCUMENT = document.MERGETYPEDOCUMENT,
                                         PUBLICFLAG = document.PUBLICFLAG,
-                                        TYPE = null
+                                        TYPE = null,
+                                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                                        {
+                                            DOCID = seq_ems_participant_docs + (documents.Count * i) + docIndex,
+                                            DOCUMENT = document.EMS_GRANT_DOCUMENT.FirstOrDefault()?.DOCUMENT ?? document.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
+                                            COMPANYID = companyId,
+                                        }
                                     },
                                     EMS_PARTICIPANT_DOCUMENT_Signed = new EMS_PARTICIPANT_DOCUMENT()
                                     {
                                         ACCEPTANCEREQUIRED = "N",
-                                        ASOFDATE = asOfDate,
-                                        CATEGORYID = categoryId,
+                                        ASOFDATE = document.ASOFDATE,
+                                        CATEGORYID = document.CATEGORYID,
                                         COMPANYID = companyId,
                                         CONTENTTYPE = document.CONTENTTYPE,
                                         DELETEDFLAG = "N",
                                         DESCR = null,
-                                        DOCNUMBER = docNumber + 1 + docIndex,
-                                        DOCID = seq_ems_participant_docs,
+                                        DOCNUMBER = docNumber + (documents.Count * i) + 1 + docIndex,
+                                        DOCID = seq_ems_participant_docs + (documents.Count * i) + docIndex,
                                         DOCTITLE = document.DOCTITLE,
                                         EXTSVC_EXTID = null,
                                         EXTSVC_VENDOR_SERVICE_ID = null,
@@ -2348,9 +2452,15 @@ namespace EM.Tests.EntityTests.Repositories
                                         ISRESTRICTED = "N",
                                         LASTMODDATETIME = DateTime.Now,
                                         LASTMODUSERID = 0,
-                                        MERGETYPEDOCUMENT = documents[0].MERGETYPEDOCUMENT,
+                                        MERGETYPEDOCUMENT = document.MERGETYPEDOCUMENT,
                                         PUBLICFLAG = document.PUBLICFLAG,
-                                        TYPE = null
+                                        TYPE = null,
+                                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                                        {
+                                            DOCID = seq_ems_participant_docs + (documents.Count * i) + docIndex,
+                                            DOCUMENT = document.EMS_GRANT_DOCUMENT.FirstOrDefault()?.DOCUMENT ?? document.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT,
+                                            COMPANYID = companyId,
+                                        }
                                     }
                                 }).ToList()
                             }).ToList()

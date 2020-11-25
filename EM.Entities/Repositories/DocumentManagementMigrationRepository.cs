@@ -1342,6 +1342,12 @@ namespace EM.Entities.Repositories
                     DOCUMENT_ENVELOPE_DOCUMENTS = x.Select((y, yIndex) =>
                     {
                         var docId = _oracleContext.GetSequence(_seq_ems_participant_docs).GetNextVal();
+                        var file = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCID = docId,
+                            COMPANYID = companyId,
+                            DOCUMENT = y.gd?.DOCUMENT ?? y.d.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT
+                        };
                         var doc = new EMS_PARTICIPANT_DOCUMENT()
                         {
                             DOCID = docId,
@@ -1361,15 +1367,11 @@ namespace EM.Entities.Repositories
                             PUBLICFLAG = y.d.PUBLICFLAG,
                             LASTMODDATETIME = DateTime.Now,
                             LASTMODUSERID = 0,
-                            TYPE = null
+                            TYPE = null,
+                            EMS_PARTICIPANT_DOCUMENT_FILE = file
                         };
 
-                        _oracleContext.EMS_PARTICIPANT_DOCUMENT_FILES.Add(new EMS_PARTICIPANT_DOCUMENT_FILE()
-                        {
-                            DOCID = docId,
-                            COMPANYID = companyId,
-                            DOCUMENT = y.gd?.DOCUMENT ?? y.d.EMS_PARTICIPANT_DOCUMENT_FILE.DOCUMENT
-                        });
+                        _oracleContext.EMS_PARTICIPANT_DOCUMENT_FILES.Add(file);
 
                         return new DOCUMENT_ENVELOPE_DOCUMENT()
                         {
