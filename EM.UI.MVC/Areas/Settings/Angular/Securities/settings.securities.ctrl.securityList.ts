@@ -3,7 +3,30 @@
     class SettingsSecurityListController implements ng.IController {
 
         /** action list to be passed into the list page directive */
-        public actionList = [] as uic.types.ICallbackAction[];
+        public actionList = [
+            {
+                action: () => this.newSecurity(),
+                displayName: "NEW SECURITY",
+                safeForReadOnly: false,
+                disabled: false,
+                hide: () => this.roleId === this.roleEnum.ESPP_Plan_Admin
+            },
+            {
+                action: () => this.newProposedSecurity(),
+                displayName: "NEW PROPOSED SECURITY",
+                safeForReadOnly: false,
+                disabled: false,
+                hide: () => this.roleId != this.roleEnum.Stock_Option_Admin
+                    || !this.securityService.capTableAnalyticsEnabled,
+            },
+            {
+                action: () => this.deleteSecurities(),
+                disabled: () => !this.selectedItems.length,
+                displayName: "DELETE SELECTED",
+                safeForReadOnly: false,
+                hide: () => this.roleId !== this.roleEnum.Implementation_Admin
+            }
+        ] as uic.types.ICallbackAction[];
 
         /** data to be passed into the list page directive */
         public datasourcePromise: IPromise<ISecurityOrSeedCapital[]>;
@@ -64,7 +87,6 @@
             this.datasourcePromise = this.securityService.getAllSecuritiesList(this.roleId);
 
             this.columnDefs = this.getColumnDefs();
-            this.actionList = this.getActionList();
         }
 
         public deleteSecurities() {
@@ -122,47 +144,6 @@
         /** redirect to the MVC controller */
         public newProposedSecurity() {
             this.$window.location.href = "/em/Settings/Securities/Detail#/General?proposed=true";
-        }
-
-        private getActionList(): uic.types.ICallbackAction[] {
-            var actionList = [] as uic.types.ICallbackAction[];
-
-            var newSecurity = {
-                action: () => this.newSecurity(),
-                displayName: "NEW SECURITY",
-                safeForReadOnly: false,
-                disabled: false,
-            };
-
-            var newProposedSecurity = {
-                action: () => this.newProposedSecurity(),
-                displayName: "NEW PROPOSED SECURITY",
-                safeForReadOnly: false,
-                disabled: false,
-            };
-
-            var deleteSecurity = {
-                action: () => this.deleteSecurities(),
-                disabled: () => !this.selectedItems.length,
-                displayName: "DELETE SELECTED",
-                safeForReadOnly: false
-            };
-
-            // New Security should not be available for role ESPP Plan Admin
-            if (this.roleId !== this.roleEnum.ESPP_Plan_Admin) {
-                actionList.push(newSecurity);
-
-                // New Proposed Security should only be available when the feature is on
-                if (this.securityService.capTableAnalyticsEnabled) {
-                    actionList.push(newProposedSecurity);
-                }
-            }
-
-            if (this.roleId === this.roleEnum.Implementation_Admin) {
-                actionList.push(deleteSecurity);
-            }
-
-            return actionList;
         }
 
         private getColumnDefs(): uiGrid.IColumnDef[] {
