@@ -2809,8 +2809,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsProposed(int planId)
         {
-            var proposedPlan = context.EMS_PROPOSED_PLANS.FirstOrDefault(x => x.PROPOSEDPLANID == planId);
-            return proposedPlan != null;
+            var exist = context.EMS_PROPOSED_PLANS.Any(x => x.PROPOSEDPLANID == planId);
+            return exist;
         }
 
         [Trace]
