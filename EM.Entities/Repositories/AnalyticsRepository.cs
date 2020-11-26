@@ -242,42 +242,39 @@ namespace EM.Entities.Repositories
         [Transaction]
         public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
         {
-            var options = new OutcomeScenarioOptions();
-
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_PLANS
+            var plans = context.EMS_PROPOSED_PLANS
                     .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.PROPOSEDPLANID,
                         Name = x.PROPOSEDPLANNAME,
                         ProposedSeriesType = ProposedSeriesType.Plan,
-                    })
-               );
+                    });
 
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SECURITIES
+            var securities = context.EMS_PROPOSED_SECURITIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.SECURITYID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.Security,
-                    })
-               );
+                    });
 
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SEEDCAPITALS
+            var seedCapitals = context.EMS_PROPOSED_SEEDCAPITALS
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.ID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.SeedCapital,
-                    })
-               );
+                    });
 
-            return options;
+            var series = plans.Concat(securities).Concat(seedCapitals).ToList();
+
+            return new OutcomeScenarioOptions()
+            {
+                ProposedSeries = series
+            };
         }
 
         #endregion
