@@ -138,7 +138,13 @@
                             } 
                         });
 
-                        var distinctEnvEvents =_.uniq(this.vm.envelopeEvents, v => [v.eventType, v.message, v.performedBy, new Date(v.timeStamp).toDateString()].join());
+                        var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
+                            if (k == 'timeStamp') {
+                                return new Date(v[k]).toDateString();
+                            } else {
+                                return v[k];
+                            }
+                        }).join());
                         this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
