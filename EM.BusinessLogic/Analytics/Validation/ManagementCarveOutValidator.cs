@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.RateOrAmount).GreaterThan(0).When(IsFixedCarveOutBasis);
 
             RuleFor(x => x.Details).Must(IsMonotonicallyIncreasing)
-                .WithMessage("Carve-Out detail segments must increase monotonically.");
+                .WithMessage("Start/End values must be arranged from lower to higher without gaps or overlaps.");
             RuleFor(x => x.Details).Empty().When(IsFixedCarveOutBasis);
             RuleFor(x => x.Details).NotEmpty().When(x => !IsFixedCarveOutBasis(x));
 

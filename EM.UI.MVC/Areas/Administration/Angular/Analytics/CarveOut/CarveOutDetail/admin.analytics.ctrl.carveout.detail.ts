@@ -2,8 +2,8 @@
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
-        private static readonly saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
-        private static readonly carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
+        private static readonly saveErrorMessage = 'There are invalid values or missing fields required for save. See the fields indicated below.';
+        private static readonly carveOutSegmentsMustNotOverlapMessage = 'Start/End values must be arranged from lower to higher without gaps or overlaps.';
 
         public readonly maxDetailValue = 999999999;
         public readonly carveOutForm: IFormController;
