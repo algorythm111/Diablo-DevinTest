@@ -57,7 +57,7 @@ namespace admin.analytics {
         }
 
         get allocationsDto() {
-            const allocationsDto = this.newCarveOutAllocations
+            const allocationsDto = this.newCarveOutAllocations && this.newCarveOutAllocations
                 .filter(x => x.isSelectedToCreate)
                 .map(x => ({
                     allocationDate: x.allocationDate,
