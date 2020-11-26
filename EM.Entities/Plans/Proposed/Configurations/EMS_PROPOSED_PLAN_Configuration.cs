@@ -275,6 +275,11 @@ namespace EM.Entities.Plans.Configurations
             HasMany(e => e.EMS_PROP_PLAN_RESERVE_FACTOR)
             .WithOptional(e => e.EMS_PROPOSED_PLAN)
             .WillCascadeOnDelete();
+
+            HasMany(e => e.EMS_OUTCOME_SCENARIO_LINK)
+                .WithRequired(e => e.EMS_PROPOSED_PLAN)
+                .HasForeignKey(e => e.PROPOSEDPLANID)
+                .WillCascadeOnDelete();
         }
     }
 }
