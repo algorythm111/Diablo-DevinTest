@@ -459,7 +459,7 @@
             // open this security in the new convertible debt/security/SAFE controller and view
             // TODO Move this to a more suitable location and/or logic (localStorage, session, etc.)
             var existingConvertibleDebtSecurityIds = [27255, 27357, 49940, 67100];
-            return !existingConvertibleDebtSecurityIds.includes(Number(securityId));
+            return existingConvertibleDebtSecurityIds.indexOf(Number(securityId)) < 0;
         }
     }
 
