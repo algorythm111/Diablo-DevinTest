@@ -620,7 +620,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new string[] { "Cannot find Carve-Out for this Allocation" } };
             }
 
-            var entity = context.EMS_CARVE_OUT_ALLOCATIONS.AsNoTracking().FirstOrDefault(x => x.ALLOCATIONID == allocation.AllocationId);
+            var entity = context.EMS_CARVE_OUT_ALLOCATIONS.FirstOrDefault(x => x.ALLOCATIONID == allocation.AllocationId);
 
             if (entity == null)
             {
@@ -635,6 +635,7 @@ namespace EM.Entities.Repositories
             entity.EQUITYHOLDERID = allocation.EquityHolderId;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
+            entity.PERCENTALLOCATED = allocation.PercentAllocated;
 
             context.Entry(entity).State = EntityState.Modified;
 
@@ -831,9 +832,10 @@ namespace EM.Entities.Repositories
         {
             var carveOutAllocation = allocationList.FirstOrDefault();
             var carveOutId = carveOutAllocation?.CarveOutId;
+            var allocationIds = allocationList.Select(x => x.AllocationId);
 
             var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
-                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
+                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId && !allocationIds.Contains(x.ALLOCATIONID))
                 .Select(x => x.PERCENTALLOCATED);
             var allocated = allocatedQry.ToList();
             var totalAllocated = allocated.Sum();
@@ -848,17 +850,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ValidationResult ValidateCarveOutAllocation(CarveOutAllocation allocation, int companyId)
         {
-            var allocations = context.EMS_CARVE_OUT_ALLOCATIONS
-                .Where(x => x.ALLOCATIONID != allocation.AllocationId && x.CARVEOUTID == allocation.CarveOutId)
-                .Select(x => new CarveOutAllocation()
-                {
-                    AllocationId = x.ALLOCATIONID,
-                    PercentAllocated = x.PERCENTALLOCATED,
-                    Allocation = x.ALLOCATION,
-                    CarveOutId = x.CARVEOUTID
-                })
-                .ToList();
-            allocations.Add(allocation);
+            var allocations = new CarveOutAllocation[] { allocation };
             var validateResult = _carveOutAllocationsValidator.Validate(allocations);
             decimal maxPercentAllocated;
             var totalAllocationValid = ValidateCarveOutTotalAllocated(allocations, companyId, out maxPercentAllocated);
