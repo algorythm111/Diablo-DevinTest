@@ -1,17 +1,13 @@
 ﻿namespace admin.analytics {
 
-    const saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
-    const carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
-
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
-        //#region  Fields
-        private carveOutId: number;
-        private carveOutJson: string;
-        //#endregion
+        private static readonly saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
+        private static readonly carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
 
-        //#region Properties
-        public maxDetailValue = 999999999;
+        public readonly maxDetailValue = 999999999;
+        public readonly carveOutForm: IFormController;
+        public readonly detailsForm: IFormController;
 
         public detailsTitle: string;
         public detailsStartValueLabel: string;
@@ -25,19 +21,64 @@
         public columnDefs: uiGrid.IColumnDef[] = [];
         public dataSourcePromise: Promise<ICarveOutValueDetail[]>;
 
-        public carveOutForm: IFormController;
-        public detailsForm: IFormController;
-
-        public actions: uic.types.ICallbackAction[] = [
-            { displayName: 'Save', action: () => this.save(), safeForReadOnly: false, disabled: false },
-            { displayName: 'Save and Exit', action: () => this.saveAndExit(), safeForReadOnly: false, disabled: false },
-            { displayName: 'Exit without Saving', action: () => this.exit(), safeForReadOnly: true, disabled: false },
+        public readonly actions: uic.types.ICallbackAction[] = [
+            {
+                displayName: 'Save',
+                action: () => this.save(),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Save and Exit',
+                action: () => this.saveAndExit(),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Exit without Saving',
+                action: () => this.exit(),
+                safeForReadOnly: true,
+            },
         ];
 
         public YNValues = [
             { value: false, label: 'No' },
             { value: true, label: 'Yes' },
         ];
+
+        private carveOutId: number;
+
+        /** Injection notation needed for proper minification */
+        public static $inject: string[] = [
+            '$localStorage',
+            '$scope',
+            '$state',
+            'analyticsSvc',
+            'uiAlertsService',
+            'validationService',
+        ];
+
+        constructor(
+            private $localStorage: LocalStorageService,
+            private $scope: ng.IScope,
+            private $state: ng.ui.IState,
+            private analyticsSvc: AdminAnalyticsService,
+            private uiAlertsService: IUiAlertsService,
+            private validationService: ValidationService,
+        ) {
+            this.carveOutId = Number(this.$state.params.id);
+            analyticsSvc.isInitialized.initialized = true;
+            uiAlertsService.clearAlerts();
+
+            if (this.isNew) {
+                this.initNewCarveOut();
+                this.clearDetail();
+                this.dataSourcePromise = Promise.resolve(this.carveOut.details);
+            } else {
+                this.loadData().then(() => this.dataSourcePromise = Promise.resolve(this.carveOut.details));
+            }
+
+            this.updateLabelsBasedOnSelection();
+            this.updateDetailForm();
+        }
 
         public get isNew(): boolean {
             return !this.carveOutId;
@@ -72,7 +113,6 @@
         public get maxDetailRange(): number {
             return this.isRate ? 100 : this.maxDetailValue;
         }
-        //#endregion
 
         public get isDetailsFormDisabled(): boolean {
             if (!this.carveOut.details.length || !this.isValidDetails()) {
@@ -87,45 +127,6 @@
             return !this.carveOut.details.length || this.isValidDetails();
         }
 
-        private carveOutId: number;
-        private carveOutJson: string;
-
-        // Injection notation needed for proper minification
-        public static $inject: string[] = [
-            '$localStorage',
-            '$scope',
-            '$state',
-            'analyticsSvc',
-            'uiAlertsService',
-            'validationService',
-        ];
-
-        constructor(
-            private $localStorage: LocalStorageService,
-            private $scope: ng.IScope,
-            private $state: ng.ui.IState,
-            private analyticsSvc: AdminAnalyticsService,
-            private uiAlertsService: IUiAlertsService,
-            private validationService: ValidationService,
-        ) {
-            this.carveOutId = Number(this.$state.params.id);
-            analyticsSvc.isInitialized.initialized = true;
-            uiAlertsService.clearAlerts();
-
-            if (this.isNew) {
-                this.initNewCarveOut();
-                this.clearDetail();
-                this.dataSourcePromise = Promise.resolve(this.carveOut.details);
-            } else {
-                this.loadData().then(() => this.dataSourcePromise = Promise.resolve(this.carveOut.details));
-            }
-
-            this.updateLabelsBasedOnSelection();
-            this.updateDetailForm();
-        }
-        //#endregion
-
-        //#region Methods
         public save() {
             return this.persistCarveOut(false);
         }
@@ -143,7 +144,7 @@
                 this.validationService.setFormDirty(this.detailsForm);
             }
             else if (this.isOverlapping(this.detail)) {
-                this.uiAlertsService.clearAndError(null, carveOutSegmentsMustNotOverlapMessage);
+                this.uiAlertsService.clearAndError(null, AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
             }
             else {
                 this.uiAlertsService.clearAlerts();
@@ -239,12 +240,12 @@
             this.sortDetails();
 
             if (this.carveOutForm.$invalid) {
-                this.uiAlertsService.createErrorAlert(saveErrorMessage);
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.saveErrorMessage);
                 return;
             }
 
             if (!this.isValidDetails()) {
-                this.uiAlertsService.createErrorAlert(carveOutSegmentsMustNotOverlapMessage);
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
                 return;
             }
 
@@ -299,20 +300,17 @@
 
         private loadData() {
             this.analyticsSvc.isInitialized.initialized = false;
-            const dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
-            dataPromise.then(result => {
+            const dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId).then(result => {
                 if (this.carveOut && this.dataSourcePromise) {
                     this.carveOut.details.splice(0, this.carveOut.details.length);
                     this.carveOut.details.push(...result.data.details);
                     result.data.details = this.carveOut.details;
                 }
                 this.carveOut = result.data;
-            });
-            dataPromise.catch(response => {
+            }).catch(response => {
                 console.error(response);
                 this.uiAlertsService.createErrorAlert('Error loading Carve-Out');
-            });
-            dataPromise.finally(() => {
+            }).finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
             return dataPromise;
@@ -440,7 +438,6 @@
                 },
             ];
         }
-        //#endregion
     }
 
     (function () {
