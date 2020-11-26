@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.ESPP;
 using EM.DTO.ESPP;
-using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.ESPP
 {
@@ -13,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.ESPP
         /// <summary>
         /// Automapper Configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPOfferingPeriodPurchaseContributionsDTO, ESPPOfferingPeriodPurchaseContributions>().

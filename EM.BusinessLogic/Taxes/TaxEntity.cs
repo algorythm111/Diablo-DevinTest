@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Taxes
 {
@@ -15,6 +16,7 @@ namespace EM.BusinessLogic.Taxes
         public bool CorporateDefault { get; set; }
         public int LastModUserId { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)
@@ -36,6 +38,7 @@ namespace EM.BusinessLogic.Taxes
             return errFac.GetErrorResult(result);
         }
 
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new TaxEntityValidator();

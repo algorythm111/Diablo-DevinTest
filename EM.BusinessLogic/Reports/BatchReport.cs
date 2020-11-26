@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Validation;
 using EM.BusinessLogic.DomainServices;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -48,11 +49,13 @@ namespace EM.BusinessLogic.Reports
             Jobs = new List<BatchReportJob>();
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();
         }
 
+        [Transaction]
         public ISaveResult Save(IReportRepository reportRepository, int companyId, int roleId)
         {
             if(this.CompanyId == 0)

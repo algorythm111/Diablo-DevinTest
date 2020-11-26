@@ -423,13 +423,13 @@
                                         </div>
                                     </td>
                                 </tr>
-                                <tr>
+                                <tr ng-if="!ctrl.planService.isProposed">
                                     <td></td>
                                     <td colspan="3">
                                         <i>OR</i>
                                     </td>
                                 </tr>
-                                <tr ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
+                                <tr ng-if="!ctrl.planService.isProposed" ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
                                     <td><label class="row_leader" for="{{grantName.awardType}}Prefix">{{grantName.awardType}}</label></td>
                                     <td><div class="form form-group"><input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
                                                ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" /></div></td>

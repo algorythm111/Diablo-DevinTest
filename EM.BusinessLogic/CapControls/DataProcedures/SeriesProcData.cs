@@ -3,8 +3,8 @@ using EM.BusinessLogic.CapControls.ClientData;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
 {
@@ -12,39 +12,41 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		public SeriesProcData(int clientId, int capTableVersionId) : this(clientId, null, capTableVersionId) { }
 		public SeriesProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
+
+		[Transaction]
 		public List<SeriesDetail> spGetSeries(int? securitySeriesId = null, Guid? securitySeriesGuid = null)
 		{
 
 			ClientData.PullData(ProcedureNames.spGetSeries);
 
-			var siDict = ClientData.SeriesIssueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
+			var siDict = ClientData.v_cc_series_issueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
 
-			var data = ClientData.vSecuritySeriesWithProposedData.Where(ss =>
-					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) &&
-					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value))
+			var data = ClientData.v_cc_security_series_with_proposedData.Where(ss =>
+					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) /*&&
+					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value)*/)
 				.LeftJoin(
-					ClientData.ClientOutcomeScenarioOverrideData,
+					ClientData.v_cc_ClientOutcomeScenarioOverrideData,
 					ss => ss.SecuritySeriesID,
 					coss => coss.OvrSecuritySeriesID,
 					(ss, coss) => new { ss, coss })
 				.LeftJoin(
-					ClientData.vPreferredWithProposedData,
+					ClientData.v_cc_preferred_with_proposedData,
 					j => j.ss.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.ss, j.coss, p })
 				.LeftJoin(
-					ClientData.vConvertibleWithProposedData,
+					ClientData.v_cc_ConvertibleWithProposedData,
 					j => j.ss.SecuritySeriesID,
 					conv => conv.SecuritySeriesID,
 					(j, conv) => new { j.ss, j.coss, j.p, conv })
 				.LeftJoin(
-					ClientData.vRedemptionWithProposedData,
+					ClientData.v_cc_RedemptionWithProposedData,
 					j => j.ss.SecuritySeriesID,
 					red => red.SecuritySeriesID,
 					(j, red) => new { j.ss, j.coss, j.p, j.conv, red })
 				.Select(j =>
 				{
-					var vavagl = ClientData.SeriesIssueData
+					var vavagl = ClientData.v_cc_series_issueData
 						.Any(si => si.SecuritySeriesID == j.ss.SecuritySeriesID && si.VestAccelerationPercent.HasValue);
 					var isIssued = (
 						(!j.ss.Override && siDict.ContainsKey(j.ss.SecuritySeriesID)) ||
@@ -54,7 +56,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					return new SeriesDetail()
 					{
 						SecuritySeriesID = j.ss.SecuritySeriesID,
-						SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
+						//SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
 						Name = j.ss.Name,
 						UnitsAuthorized = j.ss.UnitsAuthorized,
 						SecurityIssueTypeID = j.ss.SecurityIssueTypeID,
@@ -82,28 +84,30 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<SeriesDebtInfo> spGetSeriesDebt(int? securitySeriesId = null)
 		{
 
 			ClientData.PullData(ProcedureNames.spGetSeriesDebt);
 
 			//	Determine what type of schedule a Debt series has (term or date based)
-			var debtScheduleType = ClientData.vDebtWithProposedData
+			var debtScheduleType = ClientData.v_cc_DebtWithProposedData
 				.Join(
-					ClientData.vSecuritySeriesScheduleWithProposedData,
+					ClientData.v_cc_SecuritySeriesScheduleWithProposedData,
 					d => d.SecuritySeriesID,
 					sss => sss.SecuritySeriesID,
 					(d, sss) => new
 					{
 						d.SecuritySeriesID,
-						IsScheduleDateBased = ClientData.ScheduleDefinitionData
+						IsScheduleDateBased = ClientData.v_cc_ScheduleDefinitionData
 							.Any(sd => sd.ScheduleID == sss.ScheduleID && sd.StartDate.HasValue)
 					});
 
-			var data = ClientData.vDebtWithProposedData
+			var data = ClientData.v_cc_DebtWithProposedData
 				.Where(d => securitySeriesId == null || d.SecuritySeriesID == securitySeriesId)
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					d => d.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(d, ss) => new { d, ss })
@@ -126,7 +130,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ConvertInterestCT = j.d.ConvertInterestCT,
 						IsConvertible = 1,
 						SecurityIssueTypeID = (SecurityIssueTypes)j.ss.SecurityIssueTypeID,
-						DebtIntoCommon = ClientData.vSecuritySeriesWithProposedData
+						DebtIntoCommon = ClientData.v_cc_security_series_with_proposedData
 							.Any(ss => ss.SecuritySeriesID == j.d.ConvertSeriesID && ss.IsCommon),
 						DefaultCommencementDate = j.d.DefaultCommencementDate,
 						IsScheduleDateBased = dst.IsScheduleDateBased,
@@ -135,6 +139,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToList();
 			return data;
 		}
+
+		[Transaction]
 		public List<SeriesCarveOutAllocation> spGetSeriesCarveOutAllocation(int? securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesCarveOutAllocation);
@@ -144,12 +150,12 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			var data = ClientData.vCarveOutAllocationWithProposedData
 				.Where(co => securitySeriesId == null || co.SecuritySeriesID == securitySeriesId)
 				.Join(
-					ClientData.ClientAffiliateData,
+					ClientData.v_cc_client_affiliateData,
 					co => co.AffiliateID,
 					ca => ca.AffiliateID,
 					(co, ca) => new { co, ca })
 				.LeftJoin(
-					ClientData.EmployeeData,
+					ClientData.v_cc_employeeData,
 					j => j.co.AffiliateID,
 					e => e.AffiliateID,
 					(j, e) => new SeriesCarveOutAllocation()
@@ -195,6 +201,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsSeriesRedeemable { get; set; }    // 21
 		public decimal? SeriesSummaryUnits { get; set; }    // 22
 		public decimal? SeriesSummaryOriginalUnits { get; set; }    // 23
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -235,6 +243,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public DateTime DefaultCommencementDate { get; set; }   // 14
 		public bool? IsScheduleDateBased { get; set; }  // 15
 		public byte DaysInYear { get; set; }    // 16
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats
@@ -263,6 +273,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public string InvestorName { get; set; }    // 4
 		public string EmployeeTitle { get; set; }   // 5
 		public Guid AffiliateGUID { get; set; } // 6
+
+		[Transaction]
 		public override string ToString()
 		{
 			//	Create decimal formats

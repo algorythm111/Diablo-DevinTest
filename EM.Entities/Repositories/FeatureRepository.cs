@@ -10,6 +10,7 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -21,6 +22,7 @@ namespace EM.Entities.Repositories
             : base(databaseContext)
         { }
 
+        [Transaction]
         public void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId)
         {
             string featureCodeString = featureCode.ToString().ToUpper();
@@ -45,12 +47,14 @@ namespace EM.Entities.Repositories
             this.context.SaveChanges();
         }
 
+        [Transaction]
         public IsFeatureEnabledResult IsFeatureEnabled(FeatureCode featureCode, decimal companyId)
         {
             var translator = new FeatureCodeEnumTranslator();
             return IsFeatureEnabled(translator.TranslateFeatureCode(featureCode), companyId);
         }
 
+        [Transaction]
         public IsFeatureEnabledResult IsFeatureEnabled(string featureCode, decimal companyId)
         {
             if (string.IsNullOrWhiteSpace(featureCode))
@@ -64,11 +68,13 @@ namespace EM.Entities.Repositories
             return IsFeatureEnabled(featurePredicate, companyId, featureCode);
         }
 
+        [Transaction]
         public IsFeatureEnabledResult IsFeatureEnabled(int featureId, decimal companyId)
         {
             return IsFeatureEnabled((decimal)featureId, companyId);
         }
 
+        [Transaction]
         public IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId)
         {
             var featurePredicate = PredicateBuilder
@@ -77,6 +83,7 @@ namespace EM.Entities.Repositories
             return IsFeatureEnabled(featurePredicate, companyId, featureId.ToString());
         }
 
+        [Trace]
         private IsFeatureEnabledResult IsFeatureEnabled(Expression<Func<EMS_FEATURE, bool>> featurePredicate,
             decimal companyId, string featureId)
         {

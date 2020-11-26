@@ -1,3 +1,5 @@
+using NewRelic.Api.Agent;
+
 namespace EM.NCalc.Domain
 {
 	public class Function : LogicalExpression
@@ -12,7 +14,8 @@ namespace EM.NCalc.Domain
 
 	    public LogicalExpression[] Expressions { get; set; }
 
-	    public override void Accept(LogicalExpressionVisitor visitor)
+		[Transaction]
+		public override void Accept(LogicalExpressionVisitor visitor)
         {
             visitor.Visit(this);
         }

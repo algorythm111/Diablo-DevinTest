@@ -1,0 +1,225 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Awards;
+using EM.Entities.Securities;
+
+namespace EM.Entities.Plans
+{
+    [Table("EMS_PROPOSED_PLAN")]
+    public partial class EMS_PROPOSED_PLAN
+    {
+        public EMS_PROPOSED_PLAN()
+        {
+            EMS_PROP_OPTION_GRANT_NEXT_NUM = new HashSet<EMS_PROP_OPTION_GRANT_NEXT_NUM>();
+            EMS_PROP_PLAN_RESERVE_SHARES = new HashSet<EMS_PROP_PLAN_RESERVE_SHARES>();
+            EMS_PROP_PLAN_PROVISION = new HashSet<EMS_PROP_PLAN_PROVISION>();
+            EMS_PROP_PLAN_PAYMENT_METHOD = new HashSet<EMS_PROP_PLAN_PAYMENT_METHOD>();
+            EMS_PROP_RS_TAX_PMNT_METHOD = new HashSet<EMS_PROP_RS_TAX_PMNT_METHOD>();
+            EMS_PROP_PLAN_TERM_ACTION = new HashSet<EMS_PROP_PLAN_TERM_ACTION>();
+            EMS_PROP_PLAN_RESERVE_FACTOR = new HashSet<EMS_PROP_PLAN_RESERVE_FACTOR>();
+        }
+
+        [Key]
+        public decimal PROPOSEDPLANID { get; set; }
+
+        public decimal? SECURITYID { get; set; }
+
+        [StringLength(50)]
+        public string PROPOSEDPLANNAME { get; set; }
+
+        public DateTime? EFFECTIVEDATE { get; set; }
+
+        [StringLength(1)]
+        public string PRICINGMODEL { get; set; }
+
+        public decimal? EXPIRATIONYEARS { get; set; }
+
+        public DateTime? LASTMODDATETIME { get; set; }
+
+        public decimal? LASTMODROLEID { get; set; }
+
+        public decimal? LASTMODCOMPANYFIRMID { get; set; }
+
+        public decimal? LASTMODEMPSALESREPID { get; set; }
+
+        [StringLength(1)]
+        public string NEXTGRANTNBRLOCATION { get; set; }
+
+        [StringLength(1)]
+        public string GRANTNBRPREFIXLOCATION { get; set; }
+
+        [StringLength(1)]
+        public string GRANTNBRSUFFIXLOCATION { get; set; }
+
+        [StringLength(5)]
+        public string GRANTNBRPREFIX { get; set; }
+
+        [StringLength(5)]
+        public string GRANTNBRSUFFIX { get; set; }
+
+        [StringLength(1)]
+        public string USEDIVIDENDINPRICING { get; set; }
+
+        [StringLength(1)]
+        public string ALLOWTAXWHSHARES { get; set; }
+
+        public decimal? SEQUENCENUM { get; set; }
+
+        [StringLength(1)]
+        public string EXPENSEALLOCATIONMETHOD { get; set; }
+
+        [StringLength(1)]
+        public string COMPUTEVOLATILITYDYNAMICALLY { get; set; }
+
+        public decimal? DYNAMICVOLATILITYYEARS { get; set; }
+
+        [StringLength(10)]
+        public string CLIENTOPTIONPLANID { get; set; }
+
+        [StringLength(1)]
+        public string LIMITSAMEDAYSALE { get; set; }
+
+        [StringLength(1)]
+        public string PREADOPTIONEXPALLOCMETHOD { get; set; }
+
+        [StringLength(1)]
+        public string GRANTLIFEMODEL { get; set; }
+
+        [StringLength(1)]
+        public string FVASOFGRANTORVESTSTARTDATE { get; set; }
+
+        [StringLength(1)]
+        public string RELEASETERM_TYPE { get; set; }
+
+        public DateTime? RELEASETERM_DATE { get; set; }
+
+        public decimal? RELEASETERM_YEARS { get; set; }
+
+        public decimal? LASTMODUSERID { get; set; }
+
+        [StringLength(1)]
+        public string ACCELERATEVESTINGATRETIREMENT { get; set; }
+
+        [StringLength(1)]
+        public string SHAREHOLDERAPPROVED { get; set; }
+
+        [StringLength(1)]
+        public string FMVGRANTDATEMETHOD { get; set; }
+
+        [StringLength(5)]
+        public string VESTROUNDING { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string OPTUSESALEPRICESELLALLFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string OPTUSESALEPRICESTCFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string RSUSESALEPRICESELLALLFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string RSUSESALEPRICESTCFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string ACCELERATEVESTOVERRIDE { get; set; }
+
+        public decimal ACCELERATEVESTADDITIONALYEARS { get; set; }
+
+        public decimal GRANTACTIONSETUPCODE { get; set; }
+
+        [StringLength(10)]
+        public string STRAIGHTLINEMETHOD { get; set; }
+
+        [StringLength(1)]
+        public string PARTICIPATEINEARNINGS { get; set; }
+
+        [StringLength(1)]
+        public string CALCSHARESGRANTEDFROMSALARY { get; set; }
+
+        [StringLength(1000)]
+        public string RSPORTALSELECTTAXELECTIONMSG { get; set; }
+
+        [StringLength(1000)]
+        public string RSPORTALCURRENTTAXELECTIONMSG { get; set; }
+
+        [StringLength(1000)]
+        public string RSPORTALSUBMITTAXELECTIONMSG { get; set; }
+
+        [StringLength(1)]
+        public string WHENTOAPPLYDEFAULTTAXMETHOD { get; set; }
+
+        [StringLength(1)]
+        public string EXPENSINGSTARTDATEFLAG { get; set; }
+
+        public decimal EXERCISEPACKAGECODEID { get; set; }
+
+        [StringLength(1)]
+        public string EXPENSEALLOCATIONMETHOD4PERF { get; set; }
+
+        public decimal SHAREPRECISION { get; set; }
+
+        [StringLength(1)]
+        public string PIUVESTINGTYPE { get; set; } // T = time based, P = performance based
+
+        [StringLength(1)]
+        public string PIUDISTRIBUTIONMETHOD { get; set; } // C = Cash, S = Stock
+
+        [StringLength(1)]
+        public string PIUWITHHOLDDISTATPAYOUT { get; set; } // Y/N
+
+        [StringLength(1)]
+        public string PIUREQ100PCTVESTING { get; set; } // Y/N
+
+        [StringLength(1)]
+        public string PIUCASHDISTACCOUNTINGTYPE { get; set; } // B = Black Scholes Model, I = Intrinsic Value Method
+
+        [StringLength(1)]
+        public string PIUCASHDISTACCOUNTINGMETHOD { get; set; } // V = Variable, F = Fixed
+
+        [StringLength(1)]
+        public string PIUSTOCKDISTACCOUNTINGTYPE { get; set; } // B = Black Scholes Model, I = Intrinsic Value Method
+
+        [StringLength(1)]
+        public string PIUSTOCKDISTACCOUNTINGMETHOD { get; set; } // V = Variable, F = Fixed
+
+        public string PIUINCLUDEREPURCHASEDSHARES { get; set; } // Y/N
+
+        [StringLength(1)]
+        public string USE_CALCVOLATILITYDYNAMIC { get; set; }
+
+        [StringLength(1)]
+        public string CASHEXERCISEPERMITTED { get; set; }
+
+        [StringLength(1)]
+        public string VESTINGOCCURS { get; set; }
+
+        [StringLength(1)]
+        public string VESTINGACCELERATES { get; set; }
+
+        public decimal? ACCELERATIONPERCENT { get; set; }
+
+        public virtual ICollection<EMS_PROP_OPTION_GRANT_NEXT_NUM> EMS_PROP_OPTION_GRANT_NEXT_NUM { get; set; }
+
+        public virtual ICollection<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }
+        
+        public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
+
+        public virtual ICollection<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISION { get; set; }
+
+        public virtual ICollection<EMS_PROP_PLAN_PAYMENT_METHOD> EMS_PROP_PLAN_PAYMENT_METHOD { get; set; }
+
+        public virtual ICollection<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHOD { get; set; }
+
+        public virtual ICollection<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTION { get; set; }
+
+        public virtual ICollection<EMS_PROP_PLAN_RESERVE_FACTOR> EMS_PROP_PLAN_RESERVE_FACTOR { get; set; }
+    }
+}

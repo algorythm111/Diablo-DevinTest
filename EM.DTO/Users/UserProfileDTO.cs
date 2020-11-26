@@ -1,9 +1,16 @@
 using System.Collections.Generic;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace EM.DTO.Users
 {
+    public enum UserProfileFeatures
+    {
+        ExerciseAgreementTypeSelection
+    }
+
     public class UserProfileDTO
     {
         public string UserName { get; set; }
@@ -43,5 +50,7 @@ namespace EM.DTO.Users
         public bool CapTableAnalyticsEnabled { get; set; }
         public string ExerciseAgreementType { get; set; }
         public bool UtxEnabled { get; set; }
+        [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
+        public List<UserProfileFeatures> EnabledFeatures { get; set; }
     }
 }

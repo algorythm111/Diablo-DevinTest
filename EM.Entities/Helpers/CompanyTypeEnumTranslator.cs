@@ -1,11 +1,13 @@
 ﻿using EM.BusinessLogic.Companies.Enums;
 using System;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class CompanyTypeEnumTranslator
     {
+        [Transaction]
         public CompanyType TranslateCompanyType(int companyType)
         {
             if (Enum.IsDefined(typeof(CompanyType), companyType))
@@ -15,6 +17,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentOutOfRangeException($"Cannot translate {companyType} to a CompanyType enumeration", nameof(companyType));
         }
 
+        [Transaction]
         public CompanyType TranslateCompanyType(string companyType)
         {
             if (!string.IsNullOrWhiteSpace(companyType))
@@ -39,6 +42,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Cannot translate {companyType ?? null} to a CompanyType enumeration", nameof(companyType));
         }
 
+        [Transaction]
         public string TranslateCompanyType(CompanyType companyType)
         {
             if (companyType == CompanyType.ChannelPartner) return "Channel Partner";

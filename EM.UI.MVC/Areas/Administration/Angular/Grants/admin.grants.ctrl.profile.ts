@@ -36,7 +36,7 @@
         me.awardSuspensionTypes = ["None", "Termination", "Other"];
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
-        me.isCapTableAnalyticsCompany = $localStorage["userProfileLocal"].isCapTableAnalyticsCompany;
+        me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
 
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {

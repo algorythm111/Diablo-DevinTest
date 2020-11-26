@@ -2,12 +2,7 @@
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Companies;
-using EM.Services.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CompanyContacts
 {
@@ -15,21 +10,25 @@ namespace EM.BusinessLogic.CompanyContacts
     {
         public int EquityHolderId { get; set; }
 
+        [Transaction]
         public override ISaveResultOfT<CompanyContactDTO> Create(ICompanyContactService companyContactService)
         {
             return companyContactService.CreateContact(this);
         }
 
+        [Transaction]
         public override CompanyContactDTO ToDto(ICompanyContactService companyContactService, LookupCategoryDomain companyTitles)
         {
             return companyContactService.CreateContactDTO(this, companyTitles);
         }
 
+        [Transaction]
         public override CompanyContactDTO ToDto(ICompanyContactService companyContactService)
         {
             return companyContactService.CreateContactDTO(this);
         }
 
+        [Transaction]
         public override ISaveResultOfT<CompanyContactDTO> Update(ICompanyContactService companyContactService)
         {
             return companyContactService.UpdateContact(this);

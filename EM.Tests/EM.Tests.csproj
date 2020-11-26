@@ -49,14 +49,14 @@
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.4.0\lib\net45\Castle.Core.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.21.3.0.2\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.4.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.3.0.2\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.4.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -122,8 +122,14 @@
     <Reference Include="Microsoft.Extensions.Logging.Abstractions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Logging.Abstractions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Configuration, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Logging.Configuration.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Logging.Configuration.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.Extensions.Options, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Options.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Options.dll</HintPath>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Options.ConfigurationExtensions, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Extensions.Options.ConfigurationExtensions.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Options.ConfigurationExtensions.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Extensions.Primitives, Version=3.1.6.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.Extensions.Primitives.3.1.6\lib\netstandard2.0\Microsoft.Extensions.Primitives.dll</HintPath>
@@ -395,11 +401,14 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
+    <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
+    <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
+    <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageCreateValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\StandAlonePackageCreateValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTestData.cs" />
@@ -408,7 +417,6 @@
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
-    <Compile Include="BusinessObjectTests\CapControls\CapControlsOutcomeScenarioReportTest.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalTransactionRepository.cs" />
@@ -666,7 +674,7 @@
       <Project>{9bd3b3e1-9d99-4b56-b806-1708a76ef9eb}</Project>
       <Name>EM.Services</Name>
     </ProjectReference>
-     <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
+    <ProjectReference Include="..\EM.UI.MVC\EM.UI.MVC.csproj">
       <Project>{883cde04-b89a-4223-80c5-3315a91c29d1}</Project>
       <Name>EM.UI.MVC</Name>
     </ProjectReference>

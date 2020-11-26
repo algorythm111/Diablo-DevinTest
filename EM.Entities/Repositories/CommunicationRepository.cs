@@ -26,6 +26,7 @@ using System.Data.Entity;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -53,6 +54,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public GrantPackageCodeOption GetOgcOptions(int companyId)
         {
             var options = new GrantPackageCodeOption
@@ -70,6 +72,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ReleaseGrantPackageToParticipants(int grantPackageCodeId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -137,6 +140,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UnreleaseGrantPackageToParticipants(int grantPackageCodeId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -194,6 +198,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantPackageCodeId"></param>
         /// <param name="ogcNotification"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SendGrantPackageNotification(int companyId, int grantPackageCodeId, OgcNotification ogcNotification)
         {
             var result = new SaveResult();
@@ -236,6 +241,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="grantId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ResetStockOptionStatus(int comapanyId, int userId, int grantId)
         {
             var result = ResetStatusForGrants(comapanyId, userId, grantId);
@@ -249,6 +255,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="grantId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ResetPerformanceStockOptionStatus(int comapanyId, int userId, int grantId)
         {
             var result = ResetStatusForGrants(comapanyId, userId, grantId);
@@ -262,6 +269,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="awardId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ResetRestrictedAwardStatus(int comapanyId, int userId, int awardId)
         {
             var result = ResetStatusForAwards(comapanyId, userId, awardId);
@@ -275,6 +283,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="awardId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ResetPerformanceRestrictedAwardStatus(int comapanyId, int userId, int awardId)
         {
             var result = ResetStatusForAwards(comapanyId, userId, awardId);
@@ -287,6 +296,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="grantPackageCodeId"></param>
         /// <returns></returns>
+        [Transaction]
         public GrantPackage GetGrantPackageDetails(int companyId, int grantPackageCodeId)
         {
             var grantPackage = new GrantPackage();
@@ -312,6 +322,7 @@ namespace EM.Entities.Repositories
         /// <param name="document"></param>
         /// <param name="fileData"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveAndUploadOgcDocument(int companyId, int userId, int documentId, Document document, byte[] fileData = null)
         {
             var result = document.SaveOgcDocument(_documentRepository, companyId, userId, fileData);
@@ -333,6 +344,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="documentId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteOgcDocument(int companyId, int documentId)
         {
             return _documentRepository.DeleteDocument(companyId, documentId);
@@ -346,11 +358,13 @@ namespace EM.Entities.Repositories
         /// <param name="viewGrantPackage"></param>
         /// <param name="grantId"></param>
         /// <param name="optionType"></param>
+        [Transaction]
         public Document GetOgcDocument(int companyId, int documentId, bool viewGrantPackage = false, int? grantId = null, bool ? optionType = null)
         {
             return _documentRepository.GetDocumentById(companyId, documentId, null, viewGrantPackage, grantId, optionType);
         }
 
+        [Transaction]
         public Document GetMergeTypeDocument(string returnType, string contentType, Document document, string grantType,
             int grantId, int companyId)
         {
@@ -451,6 +465,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void GenerateGrantMergeTable(string returnType, string grantType,
             int grantId, int companyId)
         {
@@ -467,6 +482,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public DocumentMergeInfo GetDocumentMergeInfo(int documentMergeId)
         {
             // this function accepts a string and searches for embedded tags that is replaces with values
@@ -495,6 +511,7 @@ namespace EM.Entities.Repositories
             return documentMergeInfo;
         }
 
+        [Transaction]
         public Dictionary<string, string> GetDocumentMergeFields(int documentMergeId)
         {
             var fieldEntities = context.EMS_DOCUMENT_MERGE_FIELDS.Where(x => x.DOCUMENTMERGEID == documentMergeId).Select(x => new
@@ -542,6 +559,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="grantId"></param>
         /// <returns></returns>
+        [Trace]
         private ISaveResult ResetStatusForGrants(int comapanyId, int userId, int grantId)
         {
             var result = new SaveResult();
@@ -590,6 +608,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="awardId"></param>
         /// <returns></returns>
+        [Trace]
         private ISaveResult ResetStatusForAwards(int comapanyId, int userId, int awardId)
         {
             var result = new SaveResult();
@@ -637,6 +656,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetGrantPackageCodeOptions(int companyId)
         {
             var result =
@@ -655,6 +675,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantPackageCodeId"></param>
         /// <param name="documentId"></param>
         /// <returns></returns>
+        [Trace]
         private ISaveResult ClearDocumentAcceptence(int companyId, int userId, int grantPackageCodeId, int documentId)
         {
             var result = new SaveResult();
@@ -705,6 +726,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public NotificationCenterOption GetNotificationCenterOptions(int companyId)
         {
             var options = new NotificationCenterOption
@@ -721,6 +743,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public NotificationCenterOption GetESPPNotificationCenterOptions(int companyId)
         {
             var options = new NotificationCenterOption
@@ -738,6 +761,7 @@ namespace EM.Entities.Repositories
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <returns></returns>
+        [Transaction]
         public List<Notification> GetNotifications(int companyId, int pageSize, int page)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -755,6 +779,7 @@ namespace EM.Entities.Repositories
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <returns></returns>
+        [Transaction]
         public List<Notification> GetESPPNotifications(int companyId, int pageSize, int page)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -771,6 +796,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public int CountNotifications(int companyId)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -786,6 +812,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public int CountESPPNotifications(int companyId)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -802,6 +829,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="notificationListId"></param>
         /// <returns></returns>
+        [Transaction]
         public Notification GetNotification(int companyId, int notificationListId)
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -820,6 +848,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveNotification(Notification notification, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -914,6 +943,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="notificationListId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteNotification(int companyId, int notificationListId)
         {
             var result = new SaveResult();
@@ -970,6 +1000,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public NotificationPreference GetNotificationPreference(int companyId)
         {
             var result = new NotificationPreference();
@@ -1010,6 +1041,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveNotificationPreference(NotificationPreference notificationPreference, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -1075,6 +1107,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusCode"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateGrantActionStatusForRs(int awardId, int companyId, int specialInstructionsCode, int statusCode, int userId)
         {
             var result = new SaveResult();
@@ -1119,6 +1152,7 @@ namespace EM.Entities.Repositories
         /// <param name="statusCode"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateGrantActionStatusForOption(int grantId, int companyId, int specialInstructionsCode, int statusCode, int userId)
         {
             var result = new SaveResult();
@@ -1160,6 +1194,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="awardId"></param>
         /// <returns></returns>
+        [Transaction]
         public GrantPackageResponse GetGrantPackageResponseForRs(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -1205,6 +1240,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="grantId"></param>
         /// <returns></returns>
+        [Transaction]
         public GrantPackageResponse GetGrantPackageResponseForOption(int companyId, int grantId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -1250,6 +1286,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private List<WorkflowItem> GetWorkflowItemOptions(int companyId)
         {
             var result =
@@ -1276,6 +1313,7 @@ namespace EM.Entities.Repositories
         /// get notificaiton defaults
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private List<Notification> GetDefaultTemplate()
         {
             var predicate = PredicateBuilder.True<EMS_WORKFLOW_NOTIFICATION_LIST>();
@@ -1340,6 +1378,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private List<WorkflowItem> GetESPPWorkflowItemOptions(int companyId)
         {
             var result =
@@ -1367,6 +1406,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetRoleOptions(int companyId)
         {
             var result =
@@ -1387,6 +1427,7 @@ namespace EM.Entities.Repositories
         /// <param name="page"></param>
         /// <param name="loadAll"></param>
         /// <returns></returns>
+        [Trace]
         private List<Notification> QueryNotifications(Expression<Func<EMS_WORKFLOW_NOTIFICATION_LIST, bool>> predicate, int pageSize, int page, bool loadAll = false)
         {
             //var entities = context.EMS_WORKFLOW_NOTIFICATIONS.AsExpandable()
@@ -1499,6 +1540,7 @@ namespace EM.Entities.Repositories
 
         #region Activation Notification
 
+        [Transaction]
         public ActivationNoticeOptions GetActivationNoticeOptions(int companyId)
         {
             //Activation notifications are tied to the on-boarding feature
@@ -1534,6 +1576,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Trace]
         private List<NOTIFICATION_TYPE_TEMPLATE> GetFeatureNotificationTypeTemplates(decimal featureId, decimal companyId, decimal[] partnerIds)
         {
             return context.NOTIFICATION_GROUPS
@@ -1558,6 +1601,7 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
+        [Transaction]
         public List<ActivationNoticeRecipients> GetActivationNoticeRecipients(int companyId, int roleId, int typeTemplateId)
         {
             //get notification type code from typeTemplateId
@@ -1644,6 +1688,7 @@ namespace EM.Entities.Repositories
             return recipientsList;
         }
 
+        [Transaction]
         public virtual decimal? GetCompanyDedicatedFixBroker(decimal companyId)
         {
             return context.BS__EMS_COMPANIES
@@ -1652,6 +1697,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
+        [Trace]
         private string GetNotificationType(int typeTemplateId)
         {
             string notificationTypecode = context.NOTIFICATION_TYPE_TEMPLATES

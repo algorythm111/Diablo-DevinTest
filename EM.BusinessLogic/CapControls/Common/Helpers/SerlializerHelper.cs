@@ -3,11 +3,14 @@ using System.Xml.Serialization;
 using System.IO;
 using System.Xml;
 using System.Runtime.Serialization.Formatters.Binary;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
     public static class SerializerHelper
     {
+
+        [Transaction]
         public static string SerializeAnObject(object AnObject)
         {
             XmlSerializer Xml_Serializer = new XmlSerializer(AnObject.GetType());
@@ -15,6 +18,8 @@ namespace EM.BusinessLogic.CapControls.Common
             Xml_Serializer.Serialize(Writer, AnObject);
             return Writer.ToString().Trim().Replace("\r\n", "").Replace("\0", "");
         }
+
+        [Transaction]
         public static Object DeSerializeAnObject(string XmlOfAnObject, Type ObjectType)
         {
             StringReader StrReader = new StringReader(XmlOfAnObject);
@@ -35,6 +40,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <summary>
         ///  Creates a DeepClone of the passed in object.
         /// </summary>
+        [Transaction]
         public static T DeepClone<T>(T obj)
         {
             using (var ms = new MemoryStream())

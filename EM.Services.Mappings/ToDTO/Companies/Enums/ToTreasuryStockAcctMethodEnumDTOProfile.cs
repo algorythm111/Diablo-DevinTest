@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Companies.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Companies.Enums
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Companies.Enums
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<TreasuryStockAcctMethod, string>().ConvertUsing(src => src.GetDescription());

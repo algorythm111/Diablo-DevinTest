@@ -1,6 +1,6 @@
 ﻿using System;
 using EM.BusinessLogic.CapControls.Enum;
-
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -152,6 +152,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             SetupOutcome();
         }
+
+        [Transaction]
         public void SetupOutcome()
         {
             UniqueID = Guid.NewGuid();
@@ -177,6 +179,8 @@ namespace EM.BusinessLogic.CapControls.Common
                         CcpDividends = 0;
                     }
         }
+
+        [Transaction]
         public void ResetValues()
         {
             // Reset orginal values for range calc
@@ -201,6 +205,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     }
 
         }
+
+        [Transaction]
         public void CalculateTotals(bool setChoice)
         {
             // Calculate liquidation preference total
@@ -403,6 +409,8 @@ namespace EM.BusinessLogic.CapControls.Common
                         StockDivPIK = Math.Round(StockDivPIK);
                     }
         }
+
+        [Trace]
         private string GetCalcChoiceText()
         {
             string txt = "";

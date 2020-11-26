@@ -2,6 +2,7 @@
 using EM.BusinessLogic.CapControls;
 using EM.DTO.CapControls;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 /// <summary>
 /// Cap Control Break point analysis Value DTO Profile
@@ -10,6 +11,7 @@ namespace EM.Services.Mappings.ToDTO.CapControls
 {
     class ToBreakPointDTOProfile : Profile
     {
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BreakpointReport, BreakpointReportDTO>()

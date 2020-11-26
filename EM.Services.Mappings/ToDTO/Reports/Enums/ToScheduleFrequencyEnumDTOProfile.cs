@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Reports.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Reports.Enums
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Reports.Enums
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ScheduleFrequency, string>().ConvertUsing(src => src.GetDescription());

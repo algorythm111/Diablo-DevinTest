@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -21,6 +22,7 @@ namespace EM.Entities.Repositories
 
         public ESPPEnrollmentRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
+        [Transaction]
         public List<ESPPEmployeeEnrollmentShallow> GetESPPEnrollments(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -61,6 +63,7 @@ namespace EM.Entities.Repositories
             return enrollments;
         }
 
+        [Transaction]
         public List<ESPPEnrollment> GetESPPEnrollmentsByEquityHolderId(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_ENROLLMENT>();
@@ -69,6 +72,7 @@ namespace EM.Entities.Repositories
             return QueryESPPEnrollments(predicate);
         }
 
+        [Trace]
         private List<ESPPEnrollment> QueryESPPEnrollments(Expression<Func<ESPP_EMPLOYEE_ENROLLMENT, bool>> predicate)
         {
             var enrollments = new List<ESPPEnrollment>();

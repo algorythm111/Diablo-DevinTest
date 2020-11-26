@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Lookup
 {
@@ -17,6 +18,7 @@ namespace EM.BusinessLogic.Lookup
         public int? ParentLookupValueId { get; set; }
         public string ParentLookupValue { get; set; }
 
+        [Transaction]
         public ISaveResult Save(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository, int companyId, int userId, int roleId)
         {
             var result = Validate(lookupValidationRepository, companyId);
@@ -29,6 +31,7 @@ namespace EM.BusinessLogic.Lookup
             return errResult.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate(ILookupValidationRepository lookupValidationRepository, int companyId)
         {
             var validator = new LookupCategoryValueDomainValidator(lookupValidationRepository, companyId);

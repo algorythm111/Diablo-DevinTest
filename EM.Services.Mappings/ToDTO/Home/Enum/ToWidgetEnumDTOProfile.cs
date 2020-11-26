@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Home.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Home.Enum
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Home.Enum
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<WidgetEnum, string>().ConvertUsing(src => src.GetDescription());

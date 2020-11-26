@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -10,6 +11,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
     /// </summary>
     public class FromBasicCancellationDTOProfile : Profile
     {
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BasicCancellationDTO, BasicCancellation>().IgnoreAllNonExisting();

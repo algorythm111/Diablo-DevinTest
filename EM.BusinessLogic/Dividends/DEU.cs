@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -44,6 +45,7 @@ namespace EM.BusinessLogic.Dividends
             Transactions = new List<DividendTransaction>();
         }
 
+        [Transaction]
         public ISaveResult SaveDividend(IDividendRepository dividendRepository)
         {
             var result = Validate();
@@ -55,6 +57,7 @@ namespace EM.BusinessLogic.Dividends
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ISaveResult CreateNewDividendEquivalent(IDividendRepository dividendRepository, int companyId, int userId)
         {
             var result = Validate();
@@ -67,6 +70,7 @@ namespace EM.BusinessLogic.Dividends
         }
 
 
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new DEUValidator();

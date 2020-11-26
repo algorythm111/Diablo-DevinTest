@@ -36,10 +36,10 @@ namespace admin.analytics {
         preselectedParticipants: {
             rows: EquityHolder[]
         } = {
-            rows: []
-        }
+                rows: []
+            }
 
-        carveOutOptions: {carveOuts?: IManagementCarveOut[]} = {}
+        carveOutOptions: { carveOuts?: IManagementCarveOut[] } = {}
 
         currentDisplayedRows: number;
         totalAvailableRows: number;
@@ -88,12 +88,12 @@ namespace admin.analytics {
         ) { }
 
         // #region Outcome Scenarios
-        getOutcomeScenarios(): IPromise<{data: OutcomeScenario[]}> {
+        getOutcomeScenarios(): IPromise<{ data: OutcomeScenario[] }> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenarios();
             return promise;
         }
 
-        getOutcomeScenario(outcomeScenarioId: number): IPromise<{data: OutcomeScenario}> {
+        getOutcomeScenario(outcomeScenarioId: number): IPromise<{ data: OutcomeScenario }> {
             var promise = this.analyticsGatewaySvc.getOutcomeScenario(outcomeScenarioId);
             return promise.then(x => {
                 const exitDateVal = Date.parse(x.data && x.data.exitDate as any);
@@ -119,6 +119,11 @@ namespace admin.analytics {
             return promise;
         }
 
+        getOutcomeScenarioOptions() {
+            var promise = this.analyticsGatewaySvc.getOutcomeScenarioOptions();
+            return promise;
+        }
+
         navigateToOutcomeScenarioList() {
             window.location.href = '/em/Administration/Analytics/Index#/OutcomeScenarios';
         }
@@ -129,15 +134,15 @@ namespace admin.analytics {
                 case OutcomeScenarioType.PIU:
                     window.location.href = `/em/Administration/Analytics/OutcomeScenario#/PIUScenario/${scenarioId}`;
                     break;
-                    case OutcomeScenarioType.Standard:
-                    default:
-                        window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
+                case OutcomeScenarioType.Standard:
+                default:
+                    window.location.href = `/em/Administration/Analytics/OutcomeScenario#/Scenario/${scenarioId}`;
                     break;
             }
         }
 
         navigateToOutcomeScenarioCreatePage(scenarioType?: OutcomeScenarioType) {
-            switch(scenarioType) {
+            switch (scenarioType) {
                 case OutcomeScenarioType.PIU:
                     window.location.href = '/em/Administration/Analytics/OutcomeScenario#/NewPIUScenario';
                     break;
@@ -156,19 +161,42 @@ namespace admin.analytics {
             return promise;
         }
 
-        getCarveOut(id) {
-            var promise = this.analyticsGatewaySvc.getCarveOut(id);
+        getCarveOut(id: number) {
+            var promise = this.analyticsGatewaySvc.getCarveOut(id)
+                .then(res => {
+                    if (res.data && res.data.issueDate) {
+                        res.data.issueDate = this.parseDate(res.data.issueDate as any);
+                    }
+                    return res;
+                });
             return promise;
         }
 
-        createCarveOut(model) {
+        createCarveOut(model: IManagementCarveOut) {
             var promise = this.analyticsGatewaySvc.createCarveOut(model);
             return promise;
         }
 
-        deleteCarveOut(carveOutId) {
+        updateCarveOut(carveOutId: number, model: IManagementCarveOut) {
+            var promise = this.analyticsGatewaySvc.updateCarveOut(carveOutId, model);
+            return promise;
+        }
+
+        deleteCarveOut(carveOutId: number) {
             var promise = this.analyticsGatewaySvc.deleteCarveOut(carveOutId);
             return promise;
+        }
+
+        navigateToCarveOutListPage() {
+            window.location.href = '/em/Administration/Analytics/Index#/ManagementCarveOut';
+        }
+
+        navigateToCarveOutCreatePage() {
+            window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
+        }
+
+        navigateToCarveOutEditPage(carveOut: IManagementCarveOut) {
+            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOut.id}`;
         }
         // #endregion
 
@@ -188,12 +216,33 @@ namespace admin.analytics {
         }
 
         getCarveOutAllocations() {
-            var promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocations();
+            return promise;
+        }
+
+        getCarveOutAllocation(id: number) {
+            const promise = this.analyticsGatewaySvc.getCarveOutAllocation(id)
+            .then(res => {
+                if (res.data && res.data.allocationDate) {
+                    res.data.allocationDate = this.parseDate(res.data.allocationDate as any);
+                }
+                return res.data;
+            });
+            return promise;
+        }
+
+        updateCarveOutAllocation(id: number, allocation: CarveOutAllocation) {
+            const promise = this.analyticsGatewaySvc.updateCarveOutAllocation(id, allocation);
             return promise;
         }
 
         getParticipants(pageSize: number, pageNum: number, asOfDate: Date, filters: any) {
-            var promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            const promise = this.analyticsGatewaySvc.getParticipants(pageSize, pageNum, asOfDate, filters);
+            return promise;
+        }
+
+        getProposedSecurities() {
+            var promise = this.analyticsGatewaySvc.getProposedSecurities();
             return promise;
         }
 
@@ -220,6 +269,21 @@ namespace admin.analytics {
             return promise;
         }
 
+        navigateToCarveOutAllocationCreatePage() {
+            window.location.href = '/em/Administration/Analytics/CarveOutAllocation#/ParticipantSelection';
+        }
+
+        navigateToCarveOutAllocationEditPage(allocation: CarveOutAllocation) {
+            window.location.href = `/em/Administration/Analytics/CarveOutAllocationDetail#/Allocation/${allocation.allocationId}`;
+        }
+
+        // #endregion
+
+        // #region Waterfall Analysis
+        getWaterfallAnalysisOptions() {
+            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
+            return promise;
+        }
         // #endregion
 
         //#region Methods: Private
@@ -266,18 +330,16 @@ namespace admin.analytics {
                 })
                 .catch(e => {
                     console.error(e);
-                    this.uiAlertsService.clearAndError('Saving', 'Error while create Allocations',);
+                    this.uiAlertsService.clearAndError('Saving', 'Error while creating Allocations');
                 })
                 .finally(() => this.isLoading = false);
         }
-        //#endregion
-
-        // #region Waterfall Analysis
-        getWaterfallAnalysisOptions() {
-            var promise = this.analyticsGatewaySvc.getWaterfallAnalysisOptions();
-            return promise;
+        private parseDate(dateStr: string): Date {
+            const dateVal = Date.parse(dateStr);
+            const date = dateVal ? new Date(dateVal) : null;
+            return date;
         }
-        // #endregion
+        //#endregion
     }
 
     (function () {

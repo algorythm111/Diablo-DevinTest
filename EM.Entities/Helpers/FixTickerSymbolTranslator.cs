@@ -1,11 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.Taxes.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class FixTickerSymbolTranslator
     {
+        [Transaction]
         public static FixTickerSymbol TranslateFixTickerSymbol(string code)
         {
             switch (code.ToUpper().Trim())
@@ -20,6 +21,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a FixTickerSymbol enum");
         }
 
+        [Transaction]
         public static string TranslateFixTickerSymbol(FixTickerSymbol code)
         {
             if (code == FixTickerSymbol.AGX) return "AGX";

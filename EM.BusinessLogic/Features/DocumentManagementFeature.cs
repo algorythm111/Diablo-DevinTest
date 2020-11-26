@@ -2,12 +2,10 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
-using EM.Utilities.Extensions;
-using System;
+using EM.DTO.Users;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -27,6 +25,7 @@ namespace EM.BusinessLogic.Features
             _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
+        [Transaction]
         public override IEnumerable<LookupCategoryDomain> FilterLookupTableCategories(int companyId, IEnumerable<LookupCategoryDomain> categories)
         {
             if (this.IsFeatureEnabled(companyId).enabled)
@@ -36,6 +35,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterLookupTableCategories(FeatureFilterKey.DocumentManagementLookupTable, categories);
         }
 
+        [Transaction]
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
         {
             if (this.IsFeatureEnabled(companyId).enabled)
@@ -45,6 +45,7 @@ namespace EM.BusinessLogic.Features
             return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenus, accessibleMenus);
         }
 
+        [Transaction]
         public override IEnumerable<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations)
         {
             var (enabled, result) = this.IsFeatureEnabled(companyId);
@@ -57,6 +58,17 @@ namespace EM.BusinessLogic.Features
             return base.FilterNotifications(companyId, notificationConfigurations);
         }
 
+        [Transaction]
+        public override IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        {
+            if (this.IsFeatureEnabled(companyId).enabled)
+            {
+                return new List<UserProfileFeatures>() { UserProfileFeatures.ExerciseAgreementTypeSelection }.Concat(base.GetUserProfileFeatures(companyId));
+            }
+            return base.GetUserProfileFeatures(companyId);
+        }
+
+        [Trace]
         private (bool enabled, IsFeatureEnabledResult result) IsFeatureEnabled(decimal companyId)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";

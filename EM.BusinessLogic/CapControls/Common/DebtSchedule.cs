@@ -1,12 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Data;
 using EM.BusinessLogic.CapControls.Schedules;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Enum;
-
+using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 { 
@@ -31,6 +29,8 @@ namespace EM.BusinessLogic.CapControls.Common
         {
             DebtSchedule = new List<DebtScheduleItem>();
         }
+
+        [Transaction]
         public void LoadSchedule(int clientID, int securitySeriesID, int capTableVersionId, DateTime? comDate, ScheduleTypes sType, DateTime? closeDate, ScheduleList tSL = null, AllClientData clientData = null)
         {
             ScheduleList sl;
@@ -82,10 +82,14 @@ namespace EM.BusinessLogic.CapControls.Common
                 DebtSchedule.Add(new DebtScheduleItem(startDate, endDate, sd.InputVar));
             }
         }
+
+        [Transaction]
         public void AddItem(DateTime startDate, DateTime endDate, decimal intRate)
         {
             DebtSchedule.Add(new DebtScheduleItem(startDate, endDate, intRate));
         }
+
+        [Transaction]
         public decimal GetInterestRate(DateTime curDate, int period, short freqMonthAdd, short freqPeriodPerYear, bool inRemain, DebtFreqency freq, DebtDaysYears dayYears)
         {
             if (DebtSchedule.Count < 0)

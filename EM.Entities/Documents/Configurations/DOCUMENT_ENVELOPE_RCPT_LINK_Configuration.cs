@@ -14,7 +14,7 @@ namespace EM.Entities.Documents.Configurations
             ToTable("DOCUMENT_ENVELOPE_RCPT_LINK");
             HasKey(x => x.DOCUMENTENVELOPERCPTLINKID);
             HasRequired(x => x.DOCUMENT_ENVELOPE_RECIPIENT)
-                .WithMany()
+                .WithMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
                 .HasForeignKey(x => x.DOCUMENTENVELOPERECIPIENTID);
             HasRequired(x => x.DOCUMENT_PACKAGE_RECIPIENT)
                 .WithMany()

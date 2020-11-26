@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -21,6 +22,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime? PriceDate { get; set; }
         public decimal WeightedVolatility => Math.Round((PeriodVolatility ?? 0) * (TickerWeightingPercent ?? 0) / 100, 6);
 
+        [Transaction]
         public ISaveResult AddTicker(IAccountingRepository accountingRepository, int companyId, int userId)
         {
             if (IsValid)
@@ -37,6 +39,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             return errResult.GetErrorResult(result);
         }
 
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new PeerGroupCalcTickerValidator();

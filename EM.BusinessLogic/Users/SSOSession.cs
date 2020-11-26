@@ -19,6 +19,7 @@ using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -70,8 +71,7 @@ namespace EM.BusinessLogic.Users
             _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
-
-
+        [Transaction]
         public SSOSignInResult SAMLSignIn(XmlElement samlResponseXml, string ipAddress, int ssoLogId = -1)
         {
             // deserialize xml to a response object
@@ -530,6 +530,7 @@ namespace EM.BusinessLogic.Users
             return loginResult;
         }
 
+        [Transaction]
         public SSOSignInResult StockCrossSignIn(string hashedQueryString, string ipAddress)
         {
             if (string.IsNullOrEmpty(hashedQueryString)) return SSOSignInResult.NO_DATA;
@@ -586,6 +587,7 @@ namespace EM.BusinessLogic.Users
             return loginResult;
         }
 
+        [Trace]
         private SSOSignInResult SSOLogin(string ipAddress, int roleId = 0, int companyId = 0, SSOLoginType loginType = SSOLoginType.Undefined)
         {
 
@@ -697,12 +699,14 @@ namespace EM.BusinessLogic.Users
             return SSOSignInResult.SUCCESS;
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new SSOSessionValidator();
             return validator.Validate(this);
         }
 
+        [Transaction]
         public void SetSessionIdentifier(int ssoLogId, int messageCount)
         {
             _ssoLogId = ssoLogId;

@@ -1,12 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
 using System.Data;
 using System.Globalization;
-using System.Xml.Serialization;
 using System.IO;
 using System.Xml;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.Auditing
 {
@@ -57,24 +54,31 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			IsVisibleOnUI = Convert.ToBoolean(detailRow["isVisibleOnUI"]);
 		} //AuditLogDetail
 
+		[Transaction]
 		public void SetValues(decimal? oldDecimal, decimal? newDecimal)
 		{
 			string oldValue = (oldDecimal.HasValue ? oldDecimal.Value.ToString("#,###.############") : string.Empty);
 			string newValue = (newDecimal.HasValue ? newDecimal.Value.ToString("#,###.############") : string.Empty);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetValues(DateTime? oldDateTime, DateTime? newDateTime)
 		{
 			string oldValue = (oldDateTime.HasValue ? oldDateTime.Value.ToShortDateString() : string.Empty);
 			string newValue = (newDateTime.HasValue ? newDateTime.Value.ToShortDateString() : string.Empty);
 			SetValues(oldValue, newValue);
 		} //SetValues
+
+		[Transaction]
 		public void SetValues(int? oldInt, int? newInt)
 		{
 			string oldValue = (oldInt.HasValue ? oldInt.Value.ToString() : string.Empty);
 			string newValue = (newInt.HasValue ? newInt.Value.ToString() : string.Empty);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetValues(string oldValue, string newValue)
 		{
 			OldValue = (oldValue == null ? string.Empty : oldValue);
@@ -86,18 +90,24 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 				NewValue = string.Empty;
 			}
 		} //SetValues
+
+		[Transaction]
 		public void SetCurrencyValues(decimal? oldDecimal, decimal? newDecimal)
 		{
 			string oldValue = (oldDecimal.HasValue ? oldDecimal.Value.ToString("C") : string.Empty);
 			string newValue = (newDecimal.HasValue ? newDecimal.Value.ToString("C") : string.Empty);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetCurrencyValues(double? oldDouble, double? newDouble)
 		{
 			string oldValue = (oldDouble.HasValue ? oldDouble.Value.ToString("C") : string.Empty);
 			string newValue = (newDouble.HasValue ? newDouble.Value.ToString("C") : string.Empty);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetPercentValues(double? oldDouble, double? newDouble, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			double o = oldDouble.GetValueOrDefault(0);
@@ -113,6 +123,8 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			string newValue = (newDouble.HasValue ? n.ToString(format) : string.Empty);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetPercentValues(double oldDouble, double newDouble, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			if (!valueIsPercentage)
@@ -124,10 +136,14 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			format = format.PadRight(decimalPlaces + 2, Convert.ToChar("#")) + "%";
 			SetValues(oldDouble.ToString(format), newDouble.ToString(format));
 		}
+
+		[Transaction]
 		public void SetPercentValues(decimal? oldDecimal, decimal? newDecimal, bool valueIsPercentage, int decimalPlaces = 2)
 		{
 			SetPercentValues((double?)oldDecimal, (double?)newDecimal, valueIsPercentage, decimalPlaces);
 		}
+
+		[Transaction]
 		public void SetMultiplesValues(double? oldDouble, double? newDouble, string oldStat, string newStat)
 		{
 			string oldValue = (oldDouble.HasValue ? oldDouble.Value.ToString() + "x" : string.Empty);
@@ -138,12 +154,16 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 				newValue += " (" + newStat + ")";
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetBooleanValues(bool oldBoolean, bool newBoolean, string trueString = "Yes", string falseString = "No")
 		{
 			string oldValue = (oldBoolean ? trueString : falseString);
 			string newValue = (newBoolean ? trueString : falseString);
 			SetValues(oldValue, newValue);
 		}
+
+		[Transaction]
 		public void SetBooleanValues(bool? oldBoolean, bool? newBoolean, string trueString = "Yes", string falseString = "No")
 		{
 			string oldValue = string.Empty;
@@ -155,6 +175,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			SetValues(oldValue, newValue);
 		}
 
+		[Transaction]
 		public string ToXml()
 		{
 			using (var sw = new StringWriter())

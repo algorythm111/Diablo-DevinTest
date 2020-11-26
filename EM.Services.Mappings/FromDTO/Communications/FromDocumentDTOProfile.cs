@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Communications;
 using EM.DTO.Communications;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Communications
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.FromDTO.Communications
         /// <summary>
         /// automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<DocumentDTO, Document>();

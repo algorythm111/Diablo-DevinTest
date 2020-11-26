@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
@@ -27,6 +28,7 @@ namespace EM.BusinessLogic.Users
         }
 
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new RoleValidator();

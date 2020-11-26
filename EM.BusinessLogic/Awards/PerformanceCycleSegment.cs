@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -32,6 +33,7 @@ namespace EM.BusinessLogic.Awards
             PerformanceMetricSegments = new List<PerformanceMetricSegment>();
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new PerformanceCycleSegmentValidator();

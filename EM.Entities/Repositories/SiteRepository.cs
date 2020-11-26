@@ -20,6 +20,7 @@ using EM.Entities.Companies;
 using System.Configuration;
 using EM.BusinessLogic.Features.Enums;
 using Serilog;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -57,6 +58,7 @@ namespace EM.Entities.Repositories
             _companyRepository = companyRepository;
         }
 
+        [Transaction]
         public List<string> GetAccessibleMenus(int roleId, int companyId, int userId)
         {
             var paths = context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N").Select(x => x.ROUTE).ToList();
@@ -106,6 +108,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="roleId"></param>
         /// <returns></returns>
+        [Transaction]
         public List<string> GetReadonlyMenusForRole(int roleId)
         {
             var paths = context.EMS_VIEW_ROUTE_SECURITY
@@ -114,6 +117,7 @@ namespace EM.Entities.Repositories
             return paths;
         }
 
+        [Transaction]
         public List<DashboardMessage> GetDashboardMessages(int roleId)
         {
             var today = DateTime.Now;
@@ -151,6 +155,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages;
         }
 
+        [Transaction]
         public ISaveResult SaveDashboardMessage(DashboardMessage messageItem)
         {
             var result = new SaveResult();
@@ -198,6 +203,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteDashboardMessage(int messageId)
         {
             var result = new SaveResult();
@@ -222,6 +228,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<DashboardMessage> GetAllDashboardMessages()
         {
             var today = DateTime.Now;
@@ -257,6 +264,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages;
         }
 
+        [Transaction]
         public List<ESPPUploadStatus> GetESPPUploadStatus(int companyId)
         {
             var entities = context.IMP_RUNLOG.Where(x => x.COMPANYID == companyId && x.FILENAME.ToUpper().Contains("ESPP")).Select(x => new
@@ -291,6 +299,7 @@ namespace EM.Entities.Repositories
             return logs;
         }
 
+        [Transaction]
         public List<ESPPMilestone> GetESPPMilestones(int companyId)
         {
             var today = DateTime.Now.Date;
@@ -506,6 +515,7 @@ namespace EM.Entities.Repositories
             return dashboardMessages.OrderBy(x => x.MilestoneDate).ToList();
         }
 
+        [Transaction]
         public byte[] DownloadImage(int imageType)
         {
             var companyId = 0; // Set to 0 since a company is required to fullfill table requirement. 
@@ -520,6 +530,7 @@ namespace EM.Entities.Repositories
             return image.FirstOrDefault()?.img;
         }
 
+        [Transaction]
         public ISaveResult UploadImage(int userId, string fileName, byte[] imageAsByteArray, int imageType)
         {
             var result = new SaveResult();
@@ -575,6 +586,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteImage(int userID, int imageType)
         {
             var result = new SaveResult();
@@ -615,6 +627,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<MenuItem> GetMenuItems(string suid, int companyId)
         {
             // no direct link between BS__EMS_WEB_SITE_SESSIONS and BS__EMS_ROLE_MENU_ITEMS, so we're using old school long form LINQ
@@ -687,6 +700,7 @@ namespace EM.Entities.Repositories
             return headers;
         }
 
+        [Transaction]
         public List<MenuSearchResult> SearchForLinks(string suid, int companyId, string prefixText, int searchLimit)
         {
             // heat up a temp table with a sproc. need to use a raw connection due to Oracle temp table handling.
@@ -760,6 +774,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public string GetHomePageText(int roleId, string suid)
         {
             var message = context.Database.SqlQuery<string>("SELECT f_ems_homepagemsg(:roleid) FROM dual", roleId).FirstOrDefault() ?? "";
@@ -767,6 +782,7 @@ namespace EM.Entities.Repositories
             return message;
         }
 
+        [Transaction]
         public string GetVersionInfo()
         {
             try
@@ -787,6 +803,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public IEnumerable<int> GetCustomCSSIds(string suid = "", int companyId = 0)
         {
             var companyIds = context.EMS_COMPANY_FILES.Where(x => x.COMPANYID == companyId && x.CONTENTTYPE == "text/css").Select(x => (int)x.COMPANYID).Distinct();
@@ -801,6 +818,7 @@ namespace EM.Entities.Repositories
             return ids.Distinct();
         }
 
+        [Transaction]
         public int GetChannelPartnerId(string urlDomainPrefix, int companyId = 0)
         {
             var entity =
@@ -830,12 +848,14 @@ namespace EM.Entities.Repositories
             return channelPartnerId;
         }
 
+        [Transaction]
         public bool IsNameReserved(string dnsSubDomain)
         {
             var count = context.EMS_DNS_RESERVED_NAMES.Count(x => x.NAME.ToLower() == dnsSubDomain.ToLower());
             return count > 0;
         }
 
+        [Transaction]
         public SiteSessionConfig GetSiteSessionConfiguration(Uri request, string suid = "")
         {
             var config = new SiteSessionConfig(this, _userRepository, request, suid);
@@ -854,6 +874,7 @@ namespace EM.Entities.Repositories
             return config;
         }
 
+        [Transaction]
         public string IsNewLoginEnabled()
         {
             var entity = context.EMS_APP_DEPLOYMENTS.FirstOrDefault(x => x.KEYNAME == "UXLOGIN");
@@ -862,6 +883,7 @@ namespace EM.Entities.Repositories
             return "N";
         }
 
+        [Transaction]
         public bool ShowClassicExperienceSwitcher(int companyId, int roleId)
         {
             var environmentFlag =
@@ -872,7 +894,5 @@ namespace EM.Entities.Repositories
                     .Select(x => x.ENABLECLASSICUX).FirstOrDefault();
             return environmentFlag == "ON" && companyLevelFlag == "Y";
         }
-
-
     }
 }

@@ -2,6 +2,7 @@ using AutoMapper;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Lookup;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Lookup
 {
@@ -11,6 +12,7 @@ namespace EM.Services.Mappings.FromDTO.Lookup
     public class FromLookupCategoryValueDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<LookupCategoryValueDTO, LookupCategoryValueDomain>().IgnoreAllNonExisting();
@@ -23,6 +25,7 @@ namespace EM.Services.Mappings.FromDTO.Lookup
     public class FromLookupExchangeRateChangesChangesetDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<LookupExchangeRateChangesChangesetDTO, LookupExchangeRateChangesChangeset>().IgnoreAllNonExisting();
@@ -35,6 +38,7 @@ namespace EM.Services.Mappings.FromDTO.Lookup
     public class FromLookupExchangeRateChangesDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<LookupExchangeRateChangesDTO, LookupExchangeRateChanges>().IgnoreAllNonExisting();

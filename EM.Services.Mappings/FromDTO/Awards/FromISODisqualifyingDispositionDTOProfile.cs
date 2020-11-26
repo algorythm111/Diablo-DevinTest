@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Transactions;
-using EM.DTO.Awards;
 using EM.DTO.Transactions;
 using EM.Services.Mappings.FromDTO.Transactions;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -15,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ISODisqualifyingDispositionDTO, ISODisqualifyingDisposition>()

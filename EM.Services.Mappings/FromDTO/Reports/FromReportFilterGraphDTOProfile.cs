@@ -3,6 +3,7 @@ using EM.BusinessLogic.Reports;
 using EM.DTO.Reports;
 using EM.Utilities.Extensions;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Reports
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Reports
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ReportFilterGraphDTO, ReportFilterGraph>()

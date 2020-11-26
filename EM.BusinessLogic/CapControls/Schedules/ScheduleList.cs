@@ -4,12 +4,14 @@ using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Common;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Schedules
 {
     [Serializable]
     public class ScheduleList
     {
+        [Transaction]
         public static ScheduleTypes GetScheduleType(SecurityIssueTypes issueType)
         {
             ScheduleTypes scheduleType;
@@ -75,6 +77,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
             schedules = new List<Schedule>();
             displaySchedules = new List<Schedule>();
         }
+
+        [Transaction]
         public void Add(Schedule curSchedule, int internalID)
         {
             if (internalID != -1)
@@ -88,6 +92,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
                 curSchedule.InternalID = schedules.Count - 1;
             }
         }
+
+        [Transaction]
         public void Save(SecuritySeriesInformation curSeries, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges, int capTableVersionId)
         {
             for (int i = 0; i < schedules.Count; i++)
@@ -102,6 +108,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
                     schedules[i].Save(curSeries.ClientID, curSeries.SecuritySeriesID, isOverrideCreate, isSaveAsNew, scheduleIDChanges, capTableVersionId);
             }
         }
+        
+        [Transaction]
         public void ClearAssign()
         {
             for (int i = 0; i < schedules.Count; i++)
@@ -110,10 +118,14 @@ namespace EM.BusinessLogic.CapControls.Schedules
                 schedules[i].isAssignedGrants = false;
             }
         }
+
+        [Transaction]
         public void Load(int curClientID, int capTableVersionId, AllClientData clientData = null)
         {
             Load(curClientID, null, capTableVersionId, clientData);
         }
+
+        [Transaction]
         public void Load(int curClientID, int? curSecID, int capTableVersionId, AllClientData clientData = null)
         {
             if (clientData == null)
@@ -135,10 +147,14 @@ namespace EM.BusinessLogic.CapControls.Schedules
                     schedules.Add(newSchedule);
                 });
         }
+
+        [Transaction]
         public void MarkForDelete(int internalID)
         {
             schedules[internalID].MarkForDelete = true;
         }
+
+        [Transaction]
         public List<Schedule> GetDisplaySchedules(ScheduleTypes? scheduleTypeID)
         {
             displaySchedules.Clear();
@@ -153,6 +169,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 
             return displaySchedules;
         }
+
+        [Transaction]
         public Schedule FindScheduleByScheduleID(int scheduleID)
         {
             Schedule s = null;
@@ -167,6 +185,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
             }
             return s;
         }
+
+        [Transaction]
         public Schedule FindScheduleByScheduleType(ScheduleTypes curType)
         {
             Schedule s = null;

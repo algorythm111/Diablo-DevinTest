@@ -1,9 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.ESPP.Validation;
 using EM.BusinessLogic.Interfaces;
@@ -11,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -25,6 +21,8 @@ namespace EM.BusinessLogic.ESPP
         public int? PurchasePeriodId { get; set; }
         public int OfferingPeriodId { get; set; }
         public string AppliesToPurchasePeriod { get; set; }
+
+        [Transaction]
         public ISaveResult Save(IESPPValidationRepository validationRepo, IESPPOfferingPeriodsRepository repo, int companyId, int offeringPeriodId, int? enrollmentPeriodId)
         {
             var validationResult = Validate(validationRepo, companyId, enrollmentPeriodId);
@@ -36,6 +34,7 @@ namespace EM.BusinessLogic.ESPP
             return errFac.GetErrorResult(validationResult);
         }
 
+        [Trace]
         private ValidationResult Validate(IESPPValidationRepository repo, int companyId, int? enrollmentPeriodId)
         {
             var validator = new ESPPEnrollmentPeriodsValidator(repo, companyId, enrollmentPeriodId);

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Net.Http;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -18,6 +19,7 @@ namespace EM.BusinessLogic.DomainServices
             _log = log;
         }
 
+        [Transaction]
         public IPartnerAPIClient GetPartnerAPIClient(Dictionary<string, string> partnerDictionary)
         {
             return new PartnerAPIClient(httpClient, _log, tokenCache, partnerDictionary);

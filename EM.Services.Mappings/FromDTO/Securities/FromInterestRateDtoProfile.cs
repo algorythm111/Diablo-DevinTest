@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {
@@ -17,6 +18,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
         /// Configures the mapping profile.
         /// </summary>
         /// <inheritdoc cref="Profile.Configure"/>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<InterestRateDto, InterestRate>().IgnoreAllNonExisting();

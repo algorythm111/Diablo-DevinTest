@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
 using System.Linq.Expressions;
 using System.Web.Mvc;
@@ -7,6 +8,7 @@ namespace EM.UI.MVC.Helpers
 {
     public static class DatePickerHelper
     {
+        [Transaction]
         public static MvcHtmlString DatePicker(this HtmlHelper helper,string name)
         {
             TagBuilder tag = new TagBuilder("input");
@@ -19,6 +21,7 @@ namespace EM.UI.MVC.Helpers
             return html;
         }
 
+        [Transaction]
         public static MvcHtmlString DatePicker(this HtmlHelper helper,string name, DateTime value)
         {
             TagBuilder tag = new TagBuilder("input");
@@ -31,6 +34,7 @@ namespace EM.UI.MVC.Helpers
             return html;
         }
 
+        [Transaction]
         public static MvcHtmlString DatePickerFor<TModel, TProperty>(this HtmlHelper<TModel> helper,Expression<Func<TModel, TProperty>> expression)
         {
             string datePickerName = ExpressionHelper.GetExpressionText(expression);
@@ -56,7 +60,5 @@ namespace EM.UI.MVC.Helpers
             MvcHtmlString html = new MvcHtmlString(tag.ToString(TagRenderMode.SelfClosing));
             return html;
         }
-
-
     }
 }
