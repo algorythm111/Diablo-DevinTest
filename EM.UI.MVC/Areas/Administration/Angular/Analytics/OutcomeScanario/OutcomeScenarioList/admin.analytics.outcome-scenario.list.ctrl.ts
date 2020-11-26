@@ -31,12 +31,12 @@
         displayName: 'Execute',
         action: () => this.modalOutcomeScenarios(),
         safeForReadOnly: false
-        },
-        {
-            displayName: 'Break Point Analyzer',
-            action: () => this.breakPointAnalyzer(),
-            safeForReadOnly: false
-        },
+      },
+      {
+        displayName: 'Break Point Analyzer',
+        action: () => this.breakPointAnalyzer(),
+        safeForReadOnly: false
+      },
       {
         displayName: 'Fully Diluted Cap Table',
         action: () => this.modalFullyDiluted(),
@@ -45,6 +45,11 @@
       {
         displayName: 'Terms & Conditions',
         action: () => this.modalTermsConditions(),
+        safeForReadOnly: false
+      },
+      {
+        displayName: 'PIU Exit Table-Summary',
+        action: () => this.modalPIUExitTableSummary(),
         safeForReadOnly: false
       },
       {
@@ -74,7 +79,7 @@
     get piuScenarioAvailable() {
       return this.$localStorage['userProfileLocal'].showPIU;
     }
- 
+
     //#endregion
 
     public static readonly $inject = [
@@ -125,14 +130,14 @@
     }
 
     breakPointAnalyzer() {
-        var uibModalInstance = this.openReportModal({
-            data: () => ({
-                title: 'Break Point Analyzer',
-                reportCode: 'Break_Point_Analyzer',
-                filterCodes: ['ReportDateRange', 'ReportType'],
-                isInteractive: false
-            } as IAnalyticsReportModal)
-        });
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'Break Point Analyzer',
+          reportCode: 'Break_Point_Analyzer',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
+        } as IAnalyticsReportModal)
+      });
     }
 
     modalFullyDiluted() {
@@ -153,6 +158,17 @@
           reportCode: 'Outcome_Scenarios',
           filterCodes: ['ReportType'],
           isInteractive: true
+        } as IAnalyticsReportModal)
+      });
+    }
+
+    modalPIUExitTableSummary() {
+      var uibModalInstance = this.openReportModal({
+        data: () => ({
+          title: 'PIU Exit Table-Summary',
+          reportCode: 'PIU_EXIT_TABLE_SUMMARY',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
         } as IAnalyticsReportModal)
       });
     }
