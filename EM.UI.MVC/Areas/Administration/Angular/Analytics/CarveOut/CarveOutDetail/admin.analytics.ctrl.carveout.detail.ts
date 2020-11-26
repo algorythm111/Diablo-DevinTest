@@ -1,16 +1,14 @@
 ﻿namespace admin.analytics {
 
-    const saveErrorMessage = 'There are missing fields or wrong values required for save. See the fields indicated below.';
-    const carveOutSegmentsMustNotOverlapMessage = 'Carve-Out detail segments must increase monotonically.';
-
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
-        //#region  Fields
-        private carveOutId: number;
-        private carveOutJson: string;
-        //#endregion
+        private static readonly saveErrorMessage = 'There are invalid values or missing fields required for save. See the fields indicated below.';
+        private static readonly carveOutSegmentsMustNotOverlapMessage = 'Start/End values must be arranged from lower to higher without gaps or overlaps.';
 
-        //#region Properties
+        public readonly maxDetailValue = 999999999;
+        public readonly carveOutForm: IFormController;
+        public readonly detailsForm: IFormController;
+
         public detailsTitle: string;
         public detailsStartValueLabel: string;
         public detailsEndValueLabel: string;
@@ -23,13 +21,22 @@
         public columnDefs: uiGrid.IColumnDef[] = [];
         public dataSourcePromise: Promise<ICarveOutValueDetail[]>;
 
-        public carveOutForm: IFormController;
-        public detailsForm: IFormController;
-
-        public actions: uic.types.ICallbackAction[] = [
-            { displayName: 'Save', action: () => this.save(), safeForReadOnly: false, disabled: false },
-            { displayName: 'Save and Exit', action: () => this.saveAndExit(), safeForReadOnly: false, disabled: false },
-            { displayName: 'Exit without Saving', action: () => this.exit(), safeForReadOnly: true, disabled: false },
+        public readonly actions: uic.types.ICallbackAction[] = [
+            {
+                displayName: 'Save',
+                action: () => this.save(),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Save and Exit',
+                action: () => this.saveAndExit(),
+                safeForReadOnly: false,
+            },
+            {
+                displayName: 'Exit without Saving',
+                action: () => this.exit(),
+                safeForReadOnly: true,
+            },
         ];
 
         public YNValues = [
@@ -37,42 +44,9 @@
             { value: true, label: 'Yes' },
         ];
 
-        public get isNew(): boolean {
-            return !this.carveOutId;
-        }
+        private carveOutId: number;
 
-        public get isVariable(): boolean {
-            return this.carveOut.carveOutBasis === CarveOutBasis.VariableAmount ||
-                this.carveOut.carveOutBasis === CarveOutBasis.VariableRates;
-        }
-
-        public get isRate(): boolean {
-            return this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ||
-                this.carveOut.carveOutBasis === CarveOutBasis.FixedRate;
-        }
-
-        public get safeForReadOnly(): boolean {
-            return this.$localStorage.userProfileLocal.securityLevel >= 2;
-        }
-
-        public get minRateOrAmount(): number {
-            return this.isRate ? 0 : 0.01;
-        }
-
-        public get maxRateOrAmount(): number {
-            return this.isRate ? 100 : Number.MAX_SAFE_INTEGER;
-        }
-
-        public get minDetailEndValue(): number {
-            return Number((this.detail.startValue + 0.01).toFixed(2));
-        }
-
-        public get maxDetailRange(): number {
-            return this.isRate ? 100 : 999999999;
-        }
-        //#endregion
-
-        //#region Ctor
+        /** Injection notation needed for proper minification */
         public static $inject: string[] = [
             '$localStorage',
             '$scope',
@@ -103,10 +77,56 @@
             }
 
             this.updateLabelsBasedOnSelection();
+            this.updateDetailForm();
         }
-        //#endregion
 
-        //#region Methods
+        public get isNew(): boolean {
+            return !this.carveOutId;
+        }
+
+        public get isVariable(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableAmount ||
+                this.carveOut.carveOutBasis === CarveOutBasis.VariableRates;
+        }
+
+        public get isRate(): boolean {
+            return this.carveOut.carveOutBasis === CarveOutBasis.VariableRates ||
+                this.carveOut.carveOutBasis === CarveOutBasis.FixedRate;
+        }
+
+        public get safeForReadOnly(): boolean {
+            return this.$localStorage.userProfileLocal.securityLevel >= 2;
+        }
+
+        public get minRateOrAmount(): number {
+            return this.isRate ? 0 : 0.01;
+        }
+
+        public get maxRateOrAmount(): number {
+            return this.isRate ? 100 : Number.MAX_SAFE_INTEGER;
+        }
+
+        public get minDetailEndValue(): number {
+            return this.detail.startValue + 1;
+        }
+
+        public get maxDetailRange(): number {
+            return this.isRate ? 100 : this.maxDetailValue;
+        }
+
+        public get isDetailsFormDisabled(): boolean {
+            if (!this.carveOut.details.length || !this.isValidDetails()) {
+                return false;
+            }
+
+            let lastEndValue = this.carveOut.details[this.carveOut.details.length - 1].endValue;
+            return lastEndValue == null || lastEndValue === this.maxDetailValue;
+        }
+
+        public get isStartValueDisabled(): boolean {
+            return !this.carveOut.details.length || this.isValidDetails();
+        }
+
         public save() {
             return this.persistCarveOut(false);
         }
@@ -123,13 +143,13 @@
             if (this.detailsForm.$invalid) {
                 this.validationService.setFormDirty(this.detailsForm);
             }
-            else if (this.isInvalidDetail()) {
-                this.uiAlertsService.clearAndError(null, carveOutSegmentsMustNotOverlapMessage);
+            else if (this.isOverlapping(this.detail)) {
+                this.uiAlertsService.clearAndError(null, AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
             }
             else {
                 this.uiAlertsService.clearAlerts();
                 this.carveOut.details.push({ ...this.detail });
-                this.carveOut.details.sort((a, b) => a.startValue - b.startValue);
+                this.sortDetails();
                 this.clearDetail();
                 this.initNextDetail();
                 this.detailsForm.$setPristine();
@@ -160,29 +180,72 @@
         }
 
         private clearDetail(): void {
-            this.detail = <ICarveOutValueDetail>{};
+            this.detail = {
+                endValue: null,
+                startValue: null,
+                range: null,
+            };
         }
 
-        private initNextDetail(): void {
-            const endValues = this.carveOut.details
-                .map(x => x.endValue === null ? Number.POSITIVE_INFINITY : x.endValue);
-            const maxValue = Math.max(...endValues);
-            if (maxValue !== Number.POSITIVE_INFINITY) {
-                this.detail.startValue = maxValue + 1;
+        private initNextDetail(): number {
+            let details = this.getSortedDetails();
+
+            // start value is not zero
+            if (details.every(x => x.startValue !== 0)) {
+                this.detail.startValue = 0;
+                if (details.length) {
+                    let minStartValue = Math.min(...details.map(x => x.startValue));
+                    if (minStartValue > 0) {
+                        this.detail.endValue = minStartValue - 1;
+                    }
+                }
+                return;
             }
+
+            // gap
+            for (let i = 0, len = details.length; i < len - 1; i++) {
+                if (details[i + 1].startValue - details[i].endValue > 1) {
+                    this.detail.startValue = details[i].endValue + 1;
+                    this.detail.endValue = details[i + 1].startValue - 1;
+                    return;
+                }
+            }
+
+            var endValues = details.map(x => x.endValue);
+            if (endValues.every(x => x !== null)) {
+                var nextStartValue = Math.max(...endValues) + 1;
+                if (nextStartValue < this.maxDetailValue) {
+                    this.detail.startValue = nextStartValue;
+                }
+            } else {
+                this.clearDetail();
+            }
+        }
+
+        private sortDetails(): void {
+            this.sort(this.carveOut.details);
+        }
+
+        private getSortedDetails(): ICarveOutValueDetail[] {
+            return this.sort([...this.carveOut.details]);
+        }
+
+        private sort(details: ICarveOutValueDetail[]): ICarveOutValueDetail[] {
+            return details.sort((a, b) => a.startValue - b.startValue);
         }
 
         private persistCarveOut(shouldExit: boolean) {
             this.uiAlertsService.clearAlerts();
             this.validationService.setFormDirty(this.carveOutForm);
+            this.sortDetails();
 
             if (this.carveOutForm.$invalid) {
-                this.uiAlertsService.createErrorAlert(saveErrorMessage);
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.saveErrorMessage);
                 return;
             }
 
-            if (!this.isValidDetails(this.carveOut.details)) {
-                this.uiAlertsService.createErrorAlert(carveOutSegmentsMustNotOverlapMessage);
+            if (!this.isValidDetails()) {
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
                 return;
             }
 
@@ -237,53 +300,55 @@
 
         private loadData() {
             this.analyticsSvc.isInitialized.initialized = false;
-            const dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId);
-            dataPromise.then(result => {
+            const dataPromise = this.analyticsSvc.getCarveOut(this.carveOutId).then(result => {
                 if (this.carveOut && this.dataSourcePromise) {
                     this.carveOut.details.splice(0, this.carveOut.details.length);
                     this.carveOut.details.push(...result.data.details);
                     result.data.details = this.carveOut.details;
                 }
                 this.carveOut = result.data;
-            });
-            dataPromise.catch(response => {
+            }).catch(response => {
                 console.error(response);
                 this.uiAlertsService.createErrorAlert('Error loading Carve-Out');
-            });
-            dataPromise.finally(() => {
+            }).finally(() => {
                 this.analyticsSvc.isInitialized.initialized = true;
             });
             return dataPromise;
         }
 
-        private isInvalidDetail(): boolean {
-            let startValue = this.detail.startValue;
-            let endValue = this.detail.endValue == null ? Infinity : this.detail.endValue;
-            let range = this.detail.range;
-
-            if (this.isRate && (range < 0 || range > 100)) {
-                return true;
-            }
-
-            return range == null ||
-                startValue == null ||
-                startValue >= endValue ||
-                this.carveOut.details.some(x => {
-                    let xEndValue = x.endValue == null ? Infinity : x.endValue;
-                    return (startValue >= x.startValue && startValue <= xEndValue) ||
-                        (endValue >= x.startValue && endValue <= xEndValue) ||
-                        (startValue <= x.startValue && endValue >= xEndValue);
-                });
+        private isOverlapping(detail: ICarveOutValueDetail): boolean {
+            let startValue = detail.startValue;
+            let endValue = detail.endValue == null ? Infinity : this.detail.endValue;
+            return this.carveOut.details.some(x => !(x.endValue < startValue || endValue < x.startValue));
         }
 
-        private isValidDetails(details: ICarveOutValueDetail[]): boolean {
-            for (let i = 0, len = details.length - 1; i < len; i++) {
-                if (details[i].endValue >= details[i + 1].startValue) {
+        public isValidDetails(): boolean {
+            let details = this.getSortedDetails().map(x => {
+                let d = { ...x };
+                if (d.endValue == null) d.endValue = Number.POSITIVE_INFINITY;
+                return d;
+            });
+
+            for (let i = 0, len = details.length; i < len; i++) {
+
+                // startValue of the first segment is not zero
+                if (i === 0 && details[i].startValue !== 0) {
+                    return false;
+                }
+
+                // last entry reached
+                if (i === len - 1) {
+                    break;
+                }
+
+                // gap
+                let difference = details[i + 1].startValue - details[i].endValue;
+                if (difference <= 0 || difference > 1) {
                     return false;
                 }
             }
 
-            return details.every(x => x.startValue < x.endValue);
+            return details.length && details.every(x => x.startValue < x.endValue);
         }
 
         private updateLabelsBasedOnSelection(): void {
@@ -331,7 +396,21 @@
                     });
 
                     this.clearDetail();
+                    this.initNextDetail();
                 });
+        }
+
+        private updateDetailForm(): void {
+            this.$scope.$watchCollection(
+                () => this.getDetailsAsFlattenArray(),
+                () => this.initNextDetail()
+            );
+        }
+
+        private getDetailsAsFlattenArray(): number[] {
+            return this.carveOut.details
+                .map(x => [x.startValue, x.endValue])
+                .reduce((a, x) => a.concat(x), []);
         }
 
         private getColumns(): uiGrid.IColumnDef[] {
@@ -351,7 +430,7 @@
                     type: 'number',
                 },
                 {
-                    cellFilter: this.isRate ? 'percentage' : null,
+                    cellFilter: this.isRate ? 'percentage' : 'customCurrency',
                     displayName: this.detailsRangeLabel,
                     enableCellEdit: this.safeForReadOnly,
                     field: nameof<ICarveOutValueDetail>('range'),
@@ -359,7 +438,6 @@
                 },
             ];
         }
-        //#endregion
     }
 
     (function () {

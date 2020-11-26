@@ -42,7 +42,7 @@
                                     <div class="row">
                                         <div class="col-sm-4">
                                             <div class="form-group">
-                                                <label class="form-label" for="carveOutName">CARVE OUT NAME</label>
+                                                <label class="form-label" for="carveOutName">CARVE-OUT NAME</label>
                                                 <input class="form-control input-sm" id="carveOutName"
                                                        type="text" minlength="1" maxlength="60"
                                                        element-modifier="inputValModifier"
@@ -73,7 +73,7 @@
                                     <div class="row">
                                         <div class="col-sm-4">
                                             <div class="form-group">
-                                                <label class="form-label" for="carveOutBasis">CARVE OUT BASIS</label>
+                                                <label class="form-label" for="carveOutBasis">CARVE-OUT BASIS</label>
                                                 <select class="form-control input-sm" id="carveOutBasis"
                                                         ng-model="ctrl.carveOut.carveOutBasis"
                                                         ng-disabled="ctrl.carveOut.details.length"
@@ -84,10 +84,11 @@
                                         <div class="col-sm-4" ng-if="!ctrl.isVariable">
                                             <div class="form-group">
                                                 <label class="form-label" for="fixedRateOrAmount">{{ctrl.rateOrAmountLabel}}</label>
-                                                <input type="number" min="{{ctrl.minRateOrAmount}}" max="{{ctrl.maxRateOrAmount}}"
+                                                <input type="text" min="{{ctrl.minRateOrAmount}}" max="{{ctrl.maxRateOrAmount}}"
                                                        element-modifier="inputValModifier"
                                                        ng-model="ctrl.carveOut.rateOrAmount"
                                                        class="form-control input-sm" id="fixedRateOrAmount"
+                                                       format-numbers
                                                        required />
                                             </div>
                                         </div>
@@ -108,18 +109,22 @@
                                             <div class="form-group">
                                                 <label class="form-label" for="startValue">{{ctrl.detailsStartValueLabel}}</label>
                                                 <input class="form-control input-sm" id="startValue"
-                                                       type="number" min="0" max="999999999"
+                                                       type="number" min="0" max="{{ctrl.maxDetailValue}}"
+                                                       pattern="^[0-9,]+$"
                                                        ng-model="ctrl.detail.startValue"
                                                        element-modifier="inputValModifier"
+                                                       ng-disabled="ctrl.isStartValueDisabled"
                                                        required />
                                             </div>
                                         </div>
                                         <div class="col-sm-3">
                                             <div class="form-group">
                                                 <label class="form-label" for="endValue">{{ctrl.detailsEndValueLabel}}</label>
-                                                <input class="form-control input-sm" type="number" id="endValue"
-                                                       min="{{ctrl.minDetailEndValue}}" max="999999999"
+                                                <input class="form-control input-sm" type="text" id="endValue"
+                                                       min="{{ctrl.minDetailEndValue}}" max="{{ctrl.maxDetailValue}}"
+                                                       format-numbers
                                                        ng-model="ctrl.detail.endValue"
+                                                       ng-disabled="ctrl.isDetailsFormDisabled"
                                                        element-modifier="inputValModifier" />
                                             </div>
                                         </div>
@@ -127,9 +132,11 @@
                                             <div class="form-group">
                                                 <label class="form-label" for="rangeRateOrAmount">{{ctrl.detailsRangeLabel}}</label>
                                                 <input class="form-control input-sm" id="rangeRateOrAmount"
-                                                       type="number" min="0" max="{{ctrl.maxDetailRange}}"
+                                                       type="text" min="0" max="{{ctrl.maxDetailRange}}"
                                                        element-modifier="inputValModifier"
                                                        ng-model="ctrl.detail.range"
+                                                       ng-disabled="ctrl.isDetailsFormDisabled"
+                                                       format-numbers
                                                        required />
                                             </div>
                                         </div>
@@ -137,6 +144,7 @@
                                             <div class="form form-group">
                                                 <label class="form-label"></label>
                                                 <button type="button" class="form-control input-sm btn btn-primary"
+                                                        ng-disabled="ctrl.isDetailsFormDisabled"
                                                         ng-click="ctrl.addNew()">
                                                     ADD NEW
                                                 </button>
