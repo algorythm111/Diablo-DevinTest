@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool GetSAMLFlag(int userId)
+        public bool IsSamlSooEnabled(int userId)
         {
             return !(context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SAMLSSO == "Y");
         }

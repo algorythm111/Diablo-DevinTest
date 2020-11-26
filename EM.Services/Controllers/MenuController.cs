@@ -47,7 +47,7 @@ namespace EM.Services.Controllers
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
-            _userRepo = _userRepository;
+            _userRepo = _userRepository;           
         }
 
         /// <summary>
@@ -144,7 +144,7 @@ namespace EM.Services.Controllers
         [Route("netsuiteSAML")]
         public string GetNetSuiteResponse()
         {
-            if (_userRepo.GetSAMLFlag(SessionVars.UserID))//TODO use only SAML
+            if (_userRepo.IsSamlSooEnabled(SessionVars.UserID))//TODO use only SAML
             {
                 return GetNetSuiteLink();
             }
