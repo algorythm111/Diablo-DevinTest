@@ -94,10 +94,11 @@
             </div>
         </div><!-- End title bar -->
         <div class="container static-header-view-container">
-            <h1 ng-if="headerCtrl.isProposed"
-                class="ng-cloak main-content-message">
-                Proposed Series: For Cap Table Analytics Modeling Only
-            </h1>
+            <div class="row text-center" ng-if="headerCtrl.isProposed">
+                <h1 class="ng-cloak text-primary panel-heading">
+                    Proposed Series: For Cap Table Analytics Modeling Only
+                </h1>
+            </div>
             <treasure-overlay-spinner active="headerCtrl.isInitializing()">
                 <div class="row">
                     <div class="col-sm-12">
