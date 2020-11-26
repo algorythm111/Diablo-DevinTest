@@ -53,6 +53,11 @@
         safeForReadOnly: false
       },
       {
+        displayName: 'PIU Exit Table-Detail',
+        action: () => this.modalPIUExitTableDetail(),
+        safeForReadOnly: false
+      },
+      {
         displayName: 'Delete Selected',
         action: () => this.deleteSelected(),
         disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
@@ -163,10 +168,21 @@
     }
 
     modalPIUExitTableSummary() {
-      var uibModalInstance = this.openReportModal({
+      this.openReportModal({
         data: () => ({
           title: 'PIU Exit Table-Summary',
           reportCode: 'PIU_EXIT_TABLE_SUMMARY',
+          filterCodes: ['ReportDateRange', 'ReportType'],
+          isInteractive: false
+        } as IAnalyticsReportModal)
+      });
+    }
+
+    modalPIUExitTableDetail() {
+      this.openReportModal({
+        data: () => ({
+          title: 'PIU Exit Table-Detail',
+          reportCode: 'PIU_EXIT_TABLE_DETAIL',
           filterCodes: ['ReportDateRange', 'ReportType'],
           isInteractive: false
         } as IAnalyticsReportModal)
