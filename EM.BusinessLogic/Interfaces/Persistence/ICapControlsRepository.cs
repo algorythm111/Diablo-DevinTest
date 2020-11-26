@@ -4,6 +4,7 @@ using EM.BusinessLogic.InboundLogistics;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Data;
+using EM.BusinessLogic.CapControls.PiuExitTableReport;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -31,6 +32,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate);
+        IList<PiuExitTableReportSummary> GetPiuExitTableReportSummary();
+        IList<PiuExitTableReportDetail> GetPiuExitTableReportDetail();
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId);
         List<WaterfallAnalysis> GetWaterfalAnalysis();

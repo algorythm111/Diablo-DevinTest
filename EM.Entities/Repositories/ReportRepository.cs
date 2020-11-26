@@ -170,15 +170,22 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly IUserRepository _userRepo;
         private readonly ICompanyRepository _companyRepo;
+        private readonly ICapControlsRepository _capControlsRepository;
 
-        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository, IUserRepository userRepository,
-            ICompanyRepository companyRepository)
-            : base(databaseContext)
+        public ReportRepository(
+            IOracleContext databaseContext,
+            ICommunicationRepository communicationRepository,
+            IFeatureRepository featureRepository,
+            IUserRepository userRepository,
+            ICompanyRepository companyRepository,
+            ICapControlsRepository capControlsRepository
+        ) : base(databaseContext)
         {
             _communicationRepository = communicationRepository;
             _featureRepository = featureRepository;
             _userRepo = userRepository;
             _companyRepo = companyRepository;
+            _capControlsRepository = capControlsRepository;
         }
 
         #region Batch Report 
@@ -3781,6 +3788,18 @@ namespace EM.Entities.Repositories
             batch.Reports.Add(batchEntry);
             result.Report.Batch = batch;
 
+            if (result.Report.ReportCode == "PIU_EXIT_TABLE_SUMMARY")
+            {
+                var reportData = _capControlsRepository.GetPiuExitTableReportSummary();
+                var reportJsonData = JsonConvert.SerializeObject(reportData);
+                var reportJsonDataParameter = new ReportParameter()
+                {
+                    ParamCode = "REPORT_JSON_DATA",
+                    ReportJsonData = reportJsonData
+                };
+                result.ReportParameters.Add(reportJsonDataParameter);
+            }
+
             //fv.SaveFiltersForReportRun ems_reports_launch_page.aspx ln 1165
             var saveReportParamsResult = SaveBatchReportParameters(result.ReportParameters, sessionId,
                 result.Report.ReportCode, batchEntry.Id, result.Report.UserId);
@@ -5125,6 +5144,7 @@ namespace EM.Entities.Repositories
                 batchParam.PARAMCODE = param.ParamCode;
                 batchParam.LASTMODUSERID = userId;
                 batchParam.LASTMODDATETIME = DateTime.Now;
+                batchParam.REPORTJSONDATA = param.ReportJsonData;
 
                 //MUST ADD NEW CHECKBOXES HERE IN ORDER TO WORK WITH HANDS FREE!!!
                 if (new[] { "AwardNumber", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
