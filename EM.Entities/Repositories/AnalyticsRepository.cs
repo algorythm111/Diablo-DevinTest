@@ -125,12 +125,12 @@ namespace EM.Entities.Repositories
                         Id = x.PROPOSEDSEEDCAPITALID;
                         Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
                     }
-                    //else if (x.PROPOSEDPLANID != null)
-                    //{
-                    //    Id = x.PROPOSEDPLANID;
-                    //    Name = x.EMS_PROPOSED_PLAN;
-                    //}
-                    
+                    else if (x.PROPOSEDPLANID != null)
+                    {
+                        Id = x.PROPOSEDPLANID;
+                        Name = x.EMS_PROPOSED_PLAN.PROPOSEDPLANNAME;
+                    }
+
                     return new ProposedSeries()
                     {
                         Id = Id.ToInt(),
@@ -239,20 +239,21 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
         {
             var options = new OutcomeScenarioOptions();
 
-            //options.ProposedSeries.AddRange(
-            //    context.EMS_PROPOSED_PLANS
-            //        .Where(x => x.COMPANYID == companyId)
-            //        .Select(x => new ProposedSeries()
-            //        {
-            //            Id = (int)x.PROPOSEDPLANID,
-            //            Name = x.PROPOSEDPLANNAME,
-            //            ProposedSeriesType = ProposedSeriesType.Plan,
-            //        })
-            //   );
+            options.ProposedSeries.AddRange(
+                context.EMS_PROPOSED_PLANS
+                    .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new ProposedSeries()
+                    {
+                        Id = (int)x.PROPOSEDPLANID,
+                        Name = x.PROPOSEDPLANNAME,
+                        ProposedSeriesType = ProposedSeriesType.Plan,
+                    })
+               );
 
             options.ProposedSeries.AddRange(
                 context.EMS_PROPOSED_SECURITIES
@@ -770,7 +771,7 @@ namespace EM.Entities.Repositories
             var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
             {
                 SCENARIOID = scenario.SCENARIOID,
-                //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
+                PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
                 PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
                 PROPOSEDSEEDCAPITALID = x.ProposedSeriesType == ProposedSeriesType.SeedCapital ? x.Id : (decimal?)null,
             });
