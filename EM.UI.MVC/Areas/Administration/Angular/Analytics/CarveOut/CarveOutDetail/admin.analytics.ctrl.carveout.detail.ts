@@ -2,8 +2,10 @@
 
     class AdminAnalyticsCarveOutDetailController implements ng.IController {
 
-        private static readonly saveErrorMessage = 'There are invalid values or missing fields required for save. See the fields indicated below.';
-        private static readonly carveOutSegmentsMustNotOverlapMessage = 'Start/End values must be arranged from lower to higher without gaps or overlaps.';
+        private static readonly errorMissingOrInvalidFields = 'There are invalid values or missing fields required for save. See the fields indicated below.';
+        private static readonly errorCarveOutSegmentsMustNotOverlap = 'Start/End values must be arranged from lower to higher without gaps or overlaps.';
+        private static readonly errorCarveOutSegmentsMustNotBeEmpty = 'Add at least one Variable Detail record.';
+        private static readonly errorCreatingCarveOut = 'Error creating Carve-Out';
 
         public readonly maxDetailValue = 999999999;
         public readonly carveOutForm: IFormController;
@@ -15,7 +17,9 @@
         public detailsRangeLabel: string;
         public rateOrAmountLabel: string;
 
-        public carveOut: IManagementCarveOut = {} as any;
+        public carveOut = {
+            details: [] as ICarveOutValueDetail[],
+        } as IManagementCarveOut;
         public detail: ICarveOutValueDetail;
         public selectedItems: ICarveOutValueDetail[] = [];
         public columnDefs: uiGrid.IColumnDef[] = [];
@@ -127,6 +131,11 @@
             return !this.carveOut.details.length || this.isValidDetails();
         }
 
+        public onCarveOutBasisChange() {
+            this.uiAlertsService.clearAlerts();
+            this.carveOut.rateOrAmount = undefined;
+        }
+
         public save() {
             return this.persistCarveOut(false);
         }
@@ -144,7 +153,7 @@
                 this.validationService.setFormDirty(this.detailsForm);
             }
             else if (this.isOverlapping(this.detail)) {
-                this.uiAlertsService.clearAndError(null, AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
+                this.uiAlertsService.clearAndError(null, AdminAnalyticsCarveOutDetailController.errorCarveOutSegmentsMustNotOverlap);
             }
             else {
                 this.uiAlertsService.clearAlerts();
@@ -188,6 +197,8 @@
         }
 
         private initNextDetail(): number {
+            if (!this.isVariable) return;
+
             let details = this.getSortedDetails();
 
             // start value is not zero
@@ -240,12 +251,17 @@
             this.sortDetails();
 
             if (this.carveOutForm.$invalid) {
-                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.saveErrorMessage);
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.errorMissingOrInvalidFields);
+                return;
+            }
+
+            if (this.isVariable && !this.carveOut.details.length) {
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.errorCarveOutSegmentsMustNotBeEmpty);
                 return;
             }
 
             if (!this.isValidDetails()) {
-                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.carveOutSegmentsMustNotOverlapMessage);
+                this.uiAlertsService.createErrorAlert(AdminAnalyticsCarveOutDetailController.errorCarveOutSegmentsMustNotOverlap);
                 return;
             }
 
@@ -265,7 +281,9 @@
                     if (shouldExit) {
                         this.exit();
                     } else if (result.createdIds && result.createdIds[0]) {
-                        this.analyticsSvc.navigateToCarveOutEditPage({ ...this.carveOut, id: result.createdIds[0] });
+                        this.analyticsSvc.navigateToCarveOutEditPage(result.createdIds[0]);
+                    } else {
+                        this.uiAlertsService.clearAndError(null, AdminAnalyticsCarveOutDetailController.errorCreatingCarveOut);
                     }
                 })
                 .catch(response => {
@@ -277,9 +295,6 @@
         }
 
         private updateCarveOut(shouldExit: boolean) {
-            if (this.isVariable) {
-                this.carveOut.rateOrAmount = null;
-            }
             return this.analyticsSvc.updateCarveOut(this.carveOutId, this.carveOut)
                 .then(result => {
                     this.uiAlertsService.clearAlerts();
@@ -293,7 +308,6 @@
                 .catch(response => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(response);
-                }).finally(() => {
                     this.analyticsSvc.isInitialized.initialized = true;
                 });
         }
@@ -348,7 +362,7 @@
                 }
             }
 
-            return details.length && details.every(x => x.startValue < x.endValue);
+            return details.every(x => x.startValue < x.endValue);
         }
 
         private updateLabelsBasedOnSelection(): void {
