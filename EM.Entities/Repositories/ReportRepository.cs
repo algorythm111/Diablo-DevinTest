@@ -3794,7 +3794,7 @@ namespace EM.Entities.Repositories
                 var reportJsonData = JsonConvert.SerializeObject(reportData);
                 var reportJsonDataParameter = new ReportParameter()
                 {
-                    ParamCode = "REPORT_JSON_DATA",
+                    ParamCode = "ReportJsonData",
                     ReportJsonData = reportJsonData
                 };
                 result.ReportParameters.Add(reportJsonDataParameter);
@@ -5161,6 +5161,10 @@ namespace EM.Entities.Repositories
                     {
                         batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                     }
+                }
+                else if (param.ParamCode == "ReportJsonData")
+                {
+                    batchParam.PARAMVALUE = batchParam.REPORTBATCHPARAMID.ToString();
                 }
                 else
                 {
