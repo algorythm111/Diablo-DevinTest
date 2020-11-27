@@ -77,6 +77,7 @@
                                                 <select class="form-control input-sm" id="carveOutBasis"
                                                         ng-model="ctrl.carveOut.carveOutBasis"
                                                         ng-disabled="ctrl.carveOut.details.length"
+                                                        ng-change="ctrl.onCarveOutBasisChange()"
                                                         ng-options="type.value as type.value for type in ctrl.analyticsSvc.availableCarveOutBases">
                                                 </select>
                                             </div>
@@ -109,7 +110,8 @@
                                             <div class="form-group">
                                                 <label class="form-label" for="startValue">{{ctrl.detailsStartValueLabel}}</label>
                                                 <input class="form-control input-sm" id="startValue"
-                                                       type="number" min="0" max="{{ctrl.maxDetailValue}}"
+                                                       type="text" min="0" max="{{ctrl.maxDetailValue}}"
+                                                       format-numbers
                                                        pattern="^[0-9,]+$"
                                                        ng-model="ctrl.detail.startValue"
                                                        element-modifier="inputValModifier"

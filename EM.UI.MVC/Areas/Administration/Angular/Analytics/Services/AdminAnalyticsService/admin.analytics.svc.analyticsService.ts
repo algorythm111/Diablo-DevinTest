@@ -195,8 +195,8 @@ namespace admin.analytics {
             window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
         }
 
-        navigateToCarveOutEditPage(carveOut: IManagementCarveOut) {
-            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOut.id}`;
+        navigateToCarveOutEditPage(carveOutId: number) {
+            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOutId}`;
         }
         // #endregion
 
