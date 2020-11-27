@@ -27,5 +27,6 @@ namespace EM.BusinessLogic.Reports
         public DateTime? ParamToDate { get; set; }
         public decimal? ParamNumeric { get; set; }
         public string ParamName { get; set; }
+        public string ReportJsonData { get; set; }
     }
 }

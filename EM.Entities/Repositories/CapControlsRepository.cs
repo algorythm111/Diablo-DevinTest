@@ -12,6 +12,7 @@ using Oracle.ManagedDataAccess.Client;
 using Z.EntityFramework.Plus;
 using System.IO;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.PiuExitTableReport;
 
 namespace EM.Entities.Repositories
 {
@@ -636,6 +637,24 @@ namespace EM.Entities.Repositories
             brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000, "Test Debt - Term Loan", "Principal and and interest paid in full"));
 
             return brList;
+        }
+
+        [Transaction]
+        public IList<PiuExitTableReportSummary> GetPiuExitTableReportSummary()
+        {
+            return new List<PiuExitTableReportSummary>()
+            {
+                new PiuExitTableReportSummary() { Name = "Name #1", CommonUnits = new Random().Next() },
+                new PiuExitTableReportSummary() { Name = "Name #2", CommonUnits = new Random().Next() },
+            };
+        }
+        public IList<PiuExitTableReportDetail> GetPiuExitTableReportDetail()
+        {
+            return new List<PiuExitTableReportDetail>()
+            {
+                new PiuExitTableReportDetail() { Name = "Name #1", CommonUnits = new Random().Next() },
+                new PiuExitTableReportDetail() { Name = "Name #2", CommonUnits = new Random().Next() },
+            };
         }
 
         [Transaction]
