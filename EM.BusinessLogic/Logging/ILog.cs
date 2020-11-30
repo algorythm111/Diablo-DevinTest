@@ -6,5 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Logging
 {
-    public interface ILog<T> : log4net.ILog { }
+    public interface ILog<T>
+    {
+    }
 }

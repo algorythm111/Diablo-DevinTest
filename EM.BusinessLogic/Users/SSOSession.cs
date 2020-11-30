@@ -18,14 +18,13 @@ using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.Utilities.Extensions;
 using FluentValidation.Results;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Users
 {
     public class SSOSession : BaseEntity
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly IUserRepository _userRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly ILegacyRepository _legacyRepository;
