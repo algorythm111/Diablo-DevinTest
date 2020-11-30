@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories
 {
     public class ConnectorRepository : SessionInfoRepository, IConnectorRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         public ConnectorRepository(IOracleContext databaseContext)
             : base(databaseContext)

@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories
 {
     public class CapControlsRepository : SessionInfoRepository, ICapControlsRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
         private int _commandTimeout;
         public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)

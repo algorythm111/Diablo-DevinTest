@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
 {
     public class FeatureRepository : SessionInfoRepository, IFeatureRepository
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         public FeatureRepository(IOracleContext databaseContext)
             : base(databaseContext)
@@ -96,7 +96,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null)
             {
-                log.Warn($"Feature code {featureId} does not exist for company {companyId}.");
+                log.Warning($"Feature code {featureId} does not exist for company {companyId}.");
                 return new IsFeatureEnabledResult();
             }
 

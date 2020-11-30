@@ -23,7 +23,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -43,7 +42,7 @@ namespace EM.Entities.Repositories
 
         static SeedCapitalTransactionRepository()
         {
-            Logger = LogManager.GetLogger(typeof(SeedCapitalTransactionRepository));
+            Logger = Serilog.Log.Logger;
             _equityHolderTranslator = new EquityHolderEnumTranslator();
 
             _seedCapitalTransactionEntityTypeProperties = new List<string>(

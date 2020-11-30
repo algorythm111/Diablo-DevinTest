@@ -34,8 +34,7 @@ namespace EM.Entities.Repositories
 {
     public class AwardRepository : SessionInfoRepository, IAwardRepository
     {
-        private static readonly log4net.ILog Log =
-            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
@@ -1205,7 +1204,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -1249,7 +1248,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -9125,7 +9124,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    Log.Warn($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
+                    Log.Warning($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
                     result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                 }
             }
@@ -9167,7 +9166,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.Warn($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
+                        Log.Warning($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
                         result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                     }
                 }

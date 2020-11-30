@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
     public class AnalyticsRepository : SessionInfoRepository, IAnalyticsRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
         private static readonly decimal MaxAllowedCarvOutAllocations = 100m;
 
         private readonly OutcomeScenarioValidator _outcomeScenarioValidator;

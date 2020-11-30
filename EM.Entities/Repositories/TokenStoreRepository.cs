@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class TokenStoreRepository : SessionInfoRepository, ITokenStoreRepository
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         private const int MaxLength = 64;
 
@@ -272,7 +272,7 @@ namespace EM.Entities.Repositories
 
             if (count > 1)
             {
-                log.WarnFormat("Token Store Collision: Successfully created tokenStoreId {0} after {1} collisions", entity.TOKENSTOREID, count - 1);
+                log.Warning($"Token Store Collision: Successfully created tokenStoreId {entity.TOKENSTOREID} after {count - 1} collisions");
             }
             return MapToken(entity);
         }

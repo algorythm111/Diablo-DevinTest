@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 {
     public class BrokerRepository : SessionInfoRepository, IBrokerRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         public BrokerRepository(IOracleContext databaseContext)
             : base(databaseContext)
@@ -101,7 +101,7 @@ namespace EM.Entities.Repositories
                 var brokerIds = context.EMS_COMPANY_BROKERS.Where(x => x.COMPANYID == companyId).Select(x => x.BROKERID).Distinct().ToList();
                 if (brokerIds.Count > 1)
                 {
-                    Log.WarnFormat("Company has multiple broker relationships in the ems_company_broker table (CompanyId: {0})", companyId);
+                    Log.Warning($"Company has multiple broker relationships in the ems_company_broker table (CompanyId: {companyId})");
                 }
                 relation.FixBrokerId = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYDEDICATEDFIXBROKER?.ToInt();
                 var trans = new ConnectorEnumTranslator();
@@ -120,8 +120,7 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-                            Log.WarnFormat("Company's dedicated fix broker is not associated to the company in the ems_company_broker table (CompanyId: {0}, CompanyDedicatedFixBroker: {1})",
-                                companyId, relation.FixBrokerId.Value);
+                            Log.Warning($"Company's dedicated fix broker is not associated to the company in the ems_company_broker table (CompanyId: {companyId}, CompanyDedicatedFixBroker: {relation.FixBrokerId.Value}");
                         }
                     }
                     else if (brokerIds.Count == 1)
@@ -150,8 +149,7 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                Log.WarnFormat("Company's broker connector does not match the dedicated fix broker (CompanyId: {0}, ConnectorId: {1}, CompanyDedicatedFixBroker: {2})",
-                                    companyId, relation.ConnectorId.Value, relation.FixBrokerId.Value);
+                                Log.Warning($"Company's broker connector does not match the dedicated fix broker (CompanyId: {companyId}, ConnectorId: {relation.ConnectorId.Value}, CompanyDedicatedFixBroker: {relation.FixBrokerId.Value})");
                             }
                         }
                         else
@@ -162,13 +160,12 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.WarnFormat("Company's broker connector is not associated to the company in the ems_company_broker table (CompanyId: {0}, ConnectorId: {1})",
-                            companyId, relation.ConnectorId.Value);
+                        Log.Warning($"Company's broker connector is not associated to the company in the ems_company_broker table (CompanyId: {companyId}, ConnectorId: {relation.ConnectorId.Value}");
                     }
                 }
                 else
                 {
-                    Log.WarnFormat("Company has multiple broker connectors (CompanyId: {0})", companyId);
+                    Log.Warning($"Company has multiple broker connectors (CompanyId: {companyId})");
                     var intersection = brokerIds.Intersect(connectors.Select(x => x.COMPANYID)).ToList();
                     if ((intersection.Count == 1))
                     {
@@ -184,7 +181,7 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                Log.WarnFormat("Company's broker connector does not match the dedicated fix broker (CompanyId: {0}, ConnectorId: {1}, CompanyDedicatedFixBroker: {2})",
+                                Log.Warning("Company's broker connector does not match the dedicated fix broker (CompanyId: {0}, ConnectorId: {1}, CompanyDedicatedFixBroker: {2})",
                                     companyId, relation.ConnectorId.HasValue ? relation.ConnectorId.Value.ToString() : "null", relation.FixBrokerId.Value);
                             }
                         }
@@ -206,7 +203,7 @@ namespace EM.Entities.Repositories
                             }
                             else
                             {
-                                Log.WarnFormat("Company's dedicated fix broker does not match any of the multiple broker connectors found (CompanyId: {0}, CompanyDedicatedFixBroker: {1})",
+                                Log.Warning("Company's dedicated fix broker does not match any of the multiple broker connectors found (CompanyId: {0}, CompanyDedicatedFixBroker: {1})",
                                     companyId, relation.FixBrokerId.Value);
                             }
                         }

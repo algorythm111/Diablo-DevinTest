@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPEnrollmentPeriodRepository : SessionInfoRepository, IESPPEnrollmentPeriodRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         public ESPPEnrollmentPeriodRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
@@ -39,8 +39,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERCODE", equityHolderCode),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var enrollmentPeriods = MapRawToBusinessObject(enrollmentPeriodsRaw);
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, enrollmentPeriods.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {enrollmentPeriods.Count}");
             return enrollmentPeriods;
         }
 
@@ -74,8 +73,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var enrollmentPeriods = MapRawToBusinessObject(enrollmentPeriodsRaw);
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, enrollmentPeriods.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {enrollmentPeriods.Count}");
             return enrollmentPeriods;
         }
 

@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
     {
         private readonly ReverseLookup _reverseLookup;
         private readonly IXignite _xignite;
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         public AccountingRepository(IOracleContext databaseContext, IXignite xIgnite)
             : base(databaseContext)
@@ -1460,7 +1460,7 @@ namespace EM.Entities.Repositories
                 {
                     warningMessages.ForEach(message =>
                     {
-                        Log.Warn(message);
+                        Log.Warning(message);
                         result.Warnings.Add(message);
                     });
                 }

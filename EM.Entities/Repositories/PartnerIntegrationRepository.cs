@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class PartnerIntegrationRepository : SessionInfoRepository, IPartnerIntegrationRepository
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         private readonly IBrokerRepository _brokerRepository;
         private const int MaxLength = 64;
@@ -96,7 +96,7 @@ namespace EM.Entities.Repositories
             if (entity == null || !entity.Any()) return false;
             if (entity.Count > 1)
             {
-                log.Warn($"More than one partner is associated with the notification type template (Type Template ID: {typetemplateid}).");
+                log.Warning($"More than one partner is associated with the notification type template (Type Template ID: {typetemplateid}).");
                 return false;
             }
             partner = Map(entity[0]);

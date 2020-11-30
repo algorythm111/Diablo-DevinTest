@@ -41,7 +41,7 @@ namespace EM.Entities.Repositories
 {
     public class EquityHolderRepository : SessionInfoRepository, IEquityHolderRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
@@ -490,8 +490,8 @@ namespace EM.Entities.Repositories
                 equityHolderDatum.Status = translator.TranslateEquityHolderStatus(entity.STATUSCODE);
                 equityHolderData.Add(equityHolderDatum);
             }
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, equityHolderData.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {equityHolderData.Count}");
+            
             return equityHolderData;
         }
 

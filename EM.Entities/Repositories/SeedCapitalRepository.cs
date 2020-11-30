@@ -21,7 +21,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
-using log4net;
 using NewRelic.Api.Agent;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
@@ -37,7 +36,7 @@ namespace EM.Entities.Repositories
     /// <seealso cref="ISeedCapitalRepository"/>
     public sealed class SeedCapitalRepository : BaseRepository, ISeedCapitalRepository
     {
-        private static readonly ILog _log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger _log = Serilog.Log.Logger;
         private static readonly SecurityEnumTranslator _securityEnumTranslator = new SecurityEnumTranslator();
 
         private readonly ICompanyRepository companyRepository;

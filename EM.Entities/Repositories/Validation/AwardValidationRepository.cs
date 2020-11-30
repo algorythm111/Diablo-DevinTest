@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories.Validation
 {
     public class AwardValidationRepository : BaseRepository,IAwardValidationRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
