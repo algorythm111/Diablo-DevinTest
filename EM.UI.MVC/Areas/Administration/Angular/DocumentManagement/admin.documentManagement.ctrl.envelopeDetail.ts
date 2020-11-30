@@ -139,7 +139,9 @@
                         });
 
                         var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
-                            if (k == 'timeStamp') {
+                            if (k === nameof<IEnvelopeDetailEventVM>('timeStamp') &&
+                                new Date(v[k]).toDateString() !== undefined &&
+                                new Date(v[k]).toDateString() !== null) {
                                 return new Date(v[k]).toDateString();
                             } else {
                                 return v[k];
