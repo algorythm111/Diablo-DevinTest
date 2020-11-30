@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("participantportal")]
     public class ParticipantPortalController : BaseController
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly ILongSharesRepository _longSharesRepository;
         private readonly IPreclearanceRepository _preclearanceRepository;
         private readonly IFeatureRepository _featureRepository;

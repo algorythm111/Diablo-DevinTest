@@ -29,8 +29,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("home")]
     public class HomeController : BaseController
     {
-        private static readonly log4net.ILog log =
-            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         private readonly ISiteRepository _siteRepository;        
         private readonly IUserRepository _userRepository;

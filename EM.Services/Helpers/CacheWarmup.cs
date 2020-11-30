@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using System.Web.Hosting;
 using EM.Entities;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
@@ -13,7 +12,7 @@ namespace EM.Services.Helpers
     /// </summary>
     public class CacheWarmup : IProcessHostPreloadClient
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         /// <summary>
         /// Overriden entry point that IIS should talk to

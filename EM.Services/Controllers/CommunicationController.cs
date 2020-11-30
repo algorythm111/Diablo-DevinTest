@@ -34,7 +34,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("communication")]
     public class CommunicationController : BaseController
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;

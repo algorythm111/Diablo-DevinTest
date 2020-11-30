@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("company")]
     public class CompanyController : BaseController
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly ICompanyRepository _companyRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
         private readonly ICompanyValidationRepository _companyValidationRepository;

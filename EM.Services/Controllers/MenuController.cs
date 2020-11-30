@@ -18,7 +18,6 @@ using EM.Entities;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
@@ -29,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("menu")]
     public class MenuController : BaseController
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;

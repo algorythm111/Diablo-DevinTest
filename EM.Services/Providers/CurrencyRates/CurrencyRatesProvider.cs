@@ -1,6 +1,5 @@
 ﻿using EM.Services.Enums.CurrencyRates;
 using EM.Services.Models;
-using log4net;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using System;
@@ -23,7 +22,7 @@ namespace EM.Services.Providers.CurrencyRates
         private readonly IHttpClientFactory _httpClientFactory;
         public string BaseCurrencyCode { get; protected set; } = "USD";
 
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         private string CurrencyProvider = string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider"))
                 ? ProviderType.XIgnite.ToString()

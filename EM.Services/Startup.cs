@@ -47,8 +47,6 @@ using EM.Utilities.Extensions;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
-using log4net;
-using log4net.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -493,7 +491,7 @@ namespace EM.Services
             }
 
             //register logger with container
-            collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
+            collection.AddSingleton(isp => Serilog.Log.Logger);
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();

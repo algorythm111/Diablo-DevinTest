@@ -21,7 +21,7 @@ namespace EM.Services.Security
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class BaseAuthenticationFilter : AuthorizeAttribute
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private string _responseReason = "";
 
         /// <summary>
@@ -43,11 +43,11 @@ namespace EM.Services.Security
             // set session information in SessionExtensions.
             log.Debug("Creating session values");
             var sessionVars = actionContext.CreateSessionValues();
-            log.Info(sessionVars);
+            log.Information(nameof(SessionValues), sessionVars);
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
                 _responseReason = "Missing session";
-                log.Info(_responseReason);
+                log.Information(_responseReason);
                 return false;
             }
 
@@ -63,7 +63,7 @@ namespace EM.Services.Security
             log.Debug("Timeout check = " + isTimedOut);
             if (isTimedOut)
             {
-                log.Warn("User session has timed out");
+                log.Warning("User session has timed out");
                 _responseReason = "Session timed out";
                 return false;
             }
@@ -81,14 +81,14 @@ namespace EM.Services.Security
             var validator = new IPValidator(userRepo);
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
-                log.Warn("Cross origin request for Bearer token detected. Original IP = " + originalIp + ", Current IP = " + currentIp + ", OriginalClientIP " + originalClientIp + ".");
+                log.Warning("Cross origin request for Bearer token detected. Original IP = " + originalIp + ", Current IP = " + currentIp + ", OriginalClientIP " + originalClientIp + ".");
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
 
             // should we skip the route check? Needed for base company/role routes.
             var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
-            log.Info("Skipping URL attribute = " + skip);
+            log.Information("Skipping URL attribute = " + skip);
             if (skip) return base.IsAuthorized(actionContext);
 
             var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
@@ -126,11 +126,11 @@ namespace EM.Services.Security
                 {
                     log.Debug("Unable to read session vars from unauthorized handler",ex);
                 }
-                log.Warn("Authentication failure at " + actionContext.Request.RequestUri + " Controller: " + controllerName + " Action: " + actionName + " SessionVars: " + sessionVars);
+                log.Warning("Authentication failure at " + actionContext.Request.RequestUri + " Controller: " + controllerName + " Action: " + actionName + " SessionVars: " + sessionVars);
             }
             catch (Exception ex)
             {
-                log.Warn("Authentication failure at " + actionContext.Request.RequestUri,ex);
+                log.Warning("Authentication failure at " + actionContext.Request.RequestUri,ex);
             }
             
             

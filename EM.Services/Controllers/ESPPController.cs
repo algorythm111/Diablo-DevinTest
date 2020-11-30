@@ -36,7 +36,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("espp")]
     public class ESPPController : BaseController
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly ICompanyRepository _companyRepository;
         private readonly IESPPDispositionsRepository _dispositionsRepository;
         private readonly IESPPEligibilityRepository _esppEligibilityRepository;
@@ -2645,8 +2645,7 @@ namespace EM.Services.Controllers
                 includeEnrollmentPeriods, includeEquityHolderData, includeEquityHolderPayrollData, includeOfferingPeriods, includePayrollElections, includePlans,
                 includePurchasePeriods, includePurchases)));
             var response = Request.CreateResponseMessage(dto);
-            if (log.IsDebugEnabled) log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
+            log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds");
             return response;
         }
 

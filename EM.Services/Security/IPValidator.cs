@@ -8,7 +8,7 @@ namespace EM.Services.Security
     /// </summary>
     public class IPValidator
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private string _serverIp = "";
         private readonly IUserRepository _userRepository;
 
@@ -57,7 +57,7 @@ namespace EM.Services.Security
            
             if (validIPs.Count == 0) return true;
             if (validIPs.Contains(currentIp.ToUpper())) return true;
-            log.Info("IP is not in allowable range. Company = " + companyId + " Role = " + roleId);
+            log.Information("IP is not in allowable range. Company = " + companyId + " Role = " + roleId);
             return false;
         }
 

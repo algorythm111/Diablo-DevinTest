@@ -39,8 +39,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("reports")]
     public class ReportController : BaseController
     {
-        private static readonly log4net.ILog log =
-            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         private readonly IReportRepository _reportRepository;
         // Below line added by Shravan 

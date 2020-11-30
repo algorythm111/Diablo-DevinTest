@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("securities")]
     public class SecuritiesController : BaseController
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
 
         private readonly ICompanyRepository companyRepository;
         private readonly ISecuritiesRepository securitiesRepository;
@@ -705,7 +705,7 @@ namespace EM.Services.Controllers
             if (result == CompanyAccessResult.Forbidden) return Request.CreateResponse(HttpStatusCode.Forbidden);
             if (result == CompanyAccessResult.NotFound)
             {
-                Log.Warn($"Ticker symbol not found (Ticker Symbol: {tickerSymbol ?? "null"}).");
+                Log.Warning($"Ticker symbol not found (Ticker Symbol: {tickerSymbol ?? "null"}).");
                 return Request.CreateResponse(HttpStatusCode.NotFound);
             }
 
