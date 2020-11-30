@@ -17,6 +17,15 @@ namespace EM.DTO.CapControls
         public List<CarveOutAdjustmentDTO> CarveOutAdjustmentsToEVTable;
         public List<PreferredStockAnalysisDTO> PreferredStockAnalysisTable;
         public List<PreferredStockDecisionResultsDTO> PreferredStockDecisionResultsTable;
+        public List<ProceedSecuritiesDTO> ProceedsFromOptions;
+        public List<ProceedSecuritiesDTO> ProceedsFromWarrants;
+        public List<ProceedSecuritiesDTO> ProceedsFromPreferredWarrants;
+        public List<ProceedSARDTO> ProceedsFromSAR;
+        public List<ProceedConvertibleDebtDTO> ProceedsFromDebt;
+        public List<PrefStockDecisionResultsForLiquidationDTO> PSDForLiquidation;
+        public List<TotalCommonAfterConversionDTO> CSATotalCommonAfterConversions;
+        public List<TotalDollarsAvailableToCommonDTO> CSATotalDollarsAvailableToCommon;
+        public decimal PricePerCommonShare;
 
         public class CarveOutAdjustmentDTO
         {
@@ -46,6 +55,63 @@ namespace EM.DTO.CapControls
             public string OptimalDecision { get; set; }
             public decimal CommonShares { get; set; }
             public decimal Outcome { get; set; }
+        }
+
+        public class PrefStockDecisionResultsForLiquidationDTO
+        {
+            public string SeriesName { get; set; }
+            public string Seniority { get; set; }
+            public string OptimalDecision { get; set; }
+            public decimal TotalPrefDividends { get; set; }
+            public decimal TotalPrefPreferences { get; set; }
+            public decimal TotalPrefTotal { get; set; }
+            public decimal AllocatedPrefDividends { get; set; }
+            public decimal AllocatedPrefPreferences { get; set; }
+            public decimal AllocatedPrefPaid { get; set; }
+
+        }
+
+        public class ProceedSecuritiesDTO
+        {
+            public string ProceedsName { get; set; }
+            public decimal Exercisable { get; set; }
+            public decimal ExerciseAmount { get; set; }
+            public decimal Exercised { get; set; }
+            public decimal ExerciseProceeds { get; set; }
+        }
+
+        public class ProceedSARDTO
+        {
+            public string ProceedsName { get; set; }
+            public decimal RightsAvailable { get; set; }
+            public decimal RightsExercised { get; set; }
+            public decimal RightsAmount { get; set; } //TODO:  Check the column name
+            public decimal PayoutsForStockRights { get; set; }
+        }
+
+        public class ProceedConvertibleDebtDTO
+        {
+            public string ProceedsName { get; set; }
+            public decimal OutstandingConvDebt { get; set; }
+            public decimal DebtAvailabletoConvert { get; set; }
+            public decimal AsIfConverted { get; set; }
+            public decimal SharesToConvert { get; set; }
+            public decimal ConversionProceeds { get; set; }
+            public decimal RemainingDebt { get; set; }
+        }
+
+        //Common Stock Analysis Section
+        public class TotalCommonAfterConversionDTO
+        {
+            public string Description { get; set; }
+            public decimal Shares { get; set; }
+            public decimal Dollars { get; set; }
+        }
+
+        public class TotalDollarsAvailableToCommonDTO
+        {
+            public string Description { get; set; }
+            public decimal Dollars { get; set; }
         }
     }
 }

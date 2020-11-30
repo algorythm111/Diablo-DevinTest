@@ -4,6 +4,7 @@ using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -28,12 +29,21 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<ProceedSecurities> ProceedsFromWarrants;
         public List<ProceedSecurities> ProceedsFromPreferredWarrants;
         public List<ProceedSAR> ProceedsFromSAR;
+        public List<ProceedConvertibleDebt> ProceedsFromDebt;
+        public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
+        public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
+        public List<TotalDollarsAvailableToCommon> CSATotalDollarsAvailableToCommon;
+        public decimal PricePerCommonShare;
+
+        private decimal conShares = 0;
+        private decimal sarPay = 0;
 
         public class CarveOutAdjustment
         {
-           public string carveOutName { get; set; }
-           public string carveOutDescription { get; set; }
-           public decimal carveOutAmount { get; set; }
+            public string carveOutName { get; set; }
+            public string carveOutDescription { get; set; }
+            public decimal carveOutAmount { get; set; }
+            public decimal carveOutAllocation { get; set; }
         }
 
         public class PreferredStockAnalysis
@@ -59,6 +69,20 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal Outcome { get; set; }
         }
 
+        public class PrefStockDecisionResultsForLiquidation
+        {
+            public string SeriesName { get; set; }
+            public string Seniority { get; set; }
+            public string OptimalDecision { get; set; }
+            public decimal TotalPrefDividends { get; set; }
+            public decimal TotalPrefPreferences { get; set; }
+            public decimal TotalPrefTotal { get; set; }
+            public decimal AllocatedPrefDividends { get; set; }
+            public decimal AllocatedPrefPreferences { get; set; }
+            public decimal AllocatedPrefPaid { get; set; }
+
+        }
+
         public class ProceedSecurities
         {
             public string ProceedsName { get; set; }
@@ -75,6 +99,31 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal RightsExercised { get; set; }
             public decimal RightsAmount { get; set; } //TODO:  Check the column name
             public decimal PayoutsForStockRights { get; set; }
+        }
+
+        public class ProceedConvertibleDebt
+        {
+            public string ProceedsName { get; set; }
+            public decimal OutstandingConvDebt { get; set; }
+            public decimal DebtAvailabletoConvert { get; set; }
+            public decimal AsIfConverted { get; set; }
+            public decimal SharesToConvert { get; set; }
+            public decimal ConversionProceeds { get; set; }
+            public decimal RemainingDebt { get; set; }
+        }
+
+        //Common Stock Analysis Section
+        public class TotalCommonAfterConversion
+        {
+            public string Description { get; set; }
+            public decimal Shares { get; set; }
+            public decimal Dollars { get; set; }
+        }
+
+        public class TotalDollarsAvailableToCommon
+        {
+            public string Description { get; set; }            
+            public decimal Dollars { get; set; }
         }
 
 
@@ -98,23 +147,36 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             GetDistributableEquityTable(); //Distributable Equity $
             GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
-            
-            if (!calcEngine.Liquidation) GetPreferredStockAnalysisTable(); //Preferred Stock Analysis
+                        
             if (!calcEngine.Liquidation)
             {
+                GetPreferredStockAnalysisTable(); //Preferred Stock Analysis
                 GetPreferredStockDecisionResultsTable(); //Preferred Stock Decision Results
                 GetProceedsFromOptionsTable(); //Proceeds from exercisable (OPtions)
                 GetProceedsFromWarrantsTable();//Proceeds from exercisable (Warrants)
-                GetProceedsFromPreferredWarrantsTable(); //Proceeds from exercisable (PreferredWarrants)
+                GetProceedsFromPreferredWarrantsTable(false); //Proceeds from exercisable (PreferredWarrants)
                 GetProceedsFromSARTable();//Proceeds from exercisable (SAR)
+                GetProceedsFromDebtTable(false, false); //"Common Convertible Debt" Proceeds
+                GetProceedsFromDebtTable(true, false); //"Preferred Convertible Debt" Proceeds
+                GetCSATotalCommonAfterConversionsTable();
+                GetCSATotalDollarsAvailableTable();
+                PricePerCommonShare = calcEngine.PricePerCommonShare;
             }
             else
             {
-                //Code for SetUpPSDLE()
+                GetPreferredStockDecisionResultsForLiquidationTable();
+                if (calcEngine.ExercisesObj.WarrantPrefAggList.Count > 0)
+                {
+                    GetProceedsFromPreferredWarrantsTable(true);
+                }
+                if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
+                {
+                    GetProceedsFromDebtTable(true, true);
+                }
+                //If Liquidation, the below text is shown in CC
+                // "Since liquidation preferences were greater than or equal to the enterprise value, 
+                //any options and common warrants are out of the money, and common stock is worthless.";
             }
-
-            //if (!calcEngine.Liquidation)
-                //SetupCSA();
         }
 
         private void GetDistributableEquityTable()
@@ -155,14 +217,14 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
         //Debt
         private void GetProjectedBalanceOfNonConvertibleDebt()
-        {   
+        {
             Dictionary<string, decimal> projectedBalOfNonConvDebt = new Dictionary<string, decimal>();
             if (calcEngine.AdjustmentsObj.TotalNonConDebtBySeries > 0)
             {
-                foreach(KeyValuePair<int, DebtDetail> nonConDebt in calcEngine.AdjustmentsObj.DebtAggBySeries)
+                foreach (KeyValuePair<int, DebtDetail> nonConDebt in calcEngine.AdjustmentsObj.DebtAggBySeries)
                 {
                     DebtDetail item = nonConDebt.Value;
-                    if(item.SecIssueType != SecurityIssueTypes.ConDebt)
+                    if (item.SecIssueType != SecurityIssueTypes.ConDebt)
                     {
                         projectedBalOfNonConvDebt.Add(item.DebtDesc, item.OustandingDebtValue);
                     }
@@ -170,7 +232,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 //Total line
                 projectedBalOfNonConvDebt.Add("Total", calcEngine.AdjustmentsObj.GetNonConDebtAmount());
             }
-            ProjectedBalanceOfNonConvertibleDebtTable =  projectedBalOfNonConvDebt;            
+            ProjectedBalanceOfNonConvertibleDebtTable = projectedBalOfNonConvDebt;
         }
 
         private void GetCarveOutAdjustmentsToEnterpriseValue()
@@ -193,13 +255,13 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
             }
             //Add Total
-            if(calcEngine.Scenario.CarveOuts.Count > 0)
+            if (calcEngine.Scenario.CarveOuts.Count > 0)
             {
                 CarveOutAdjustment coAdjTotal = new CarveOutAdjustment();
                 coAdjTotal.carveOutName = "Total";
                 coAdjTotal.carveOutAmount = (calcEngine.Liquidation) ? totalAlloc : totalCO;
                 CarveOutAdjustmentsToEVTable.Add(coAdjTotal);
-            }            
+            }
         }
 
         private void GetPreferredStockAnalysisTable()
@@ -233,7 +295,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         private void GetPreferredStockDecisionResultsTable()
         {
             bool hasPrefered = (calcEngine.OutcomesObj.PrefCount != 0);
-            
+
             // If no prefered exit
             if ((!hasPrefered)) return;
 
@@ -277,6 +339,88 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     PreferredStockDecisionResultsTable.Add(psdTotal);
                 }
             }
+        }
+
+        private void GetPreferredStockDecisionResultsForLiquidationTable()
+        {
+            decimal poDividendTotal = 0;
+            decimal poPrefTotal = 0;
+            decimal poTotal = 0;
+
+            decimal odTotal = 0;
+            decimal odDividendTotal = 0;
+            decimal odBaseTotal = 0;
+            for (int i = 1; i < calcEngine.OutcomesObj.MaxSeniority + 1; i++)
+            {
+                foreach (KeyValuePair<string, Outcome> v in calcEngine.Outcomes)
+                {
+                    Outcome o = v.Value;
+                    if ((o.IsPrefered) && (o.Seniority == i))
+                    {
+                        PrefStockDecisionResultsForLiquidation psdLiq = new PrefStockDecisionResultsForLiquidation();
+                        psdLiq.SeriesName = o.SeriesDisplayName; ;
+                        psdLiq.Seniority = o.SeniorityDesc;
+                        if (o.LiquidationDecision == OptDecision.Liquidation)
+                            psdLiq.OptimalDecision = "Liquidation";
+                        else if (o.LiquidationDecision == OptDecision.Redemption)
+                            psdLiq.OptimalDecision = "Redemption";
+                        else if (o.LiquidationDecision == OptDecision.ProRata)
+                            psdLiq.OptimalDecision = "Allocated Pro-Rata";
+                        else
+                            psdLiq.OptimalDecision = "Out of the Money";
+
+                        bool redemption = (o.RedemptionTotal >= o.LpTotal);
+                        odDividendTotal += (redemption) ? o.RedemptionDividend : o.LpDividends;
+                        psdLiq.TotalPrefDividends = (redemption) ? o.RedemptionDividend : o.LpDividends;
+
+                        odBaseTotal += (redemption) ? o.RedemptionBasePreference : o.LpBasePreference;
+                        psdLiq.TotalPrefPreferences = (redemption) ? o.RedemptionBasePreference : o.LpBasePreference;
+
+                        odTotal += (redemption) ? o.RedemptionTotal : o.LpTotal;
+                        psdLiq.TotalPrefTotal = (redemption) ? o.RedemptionTotal : o.LpTotal;
+
+                        if ((o.LiquidationDecision == OptDecision.Liquidation) || (o.LiquidationDecision == OptDecision.Redemption))
+                        {
+                            // lp Dividend
+                            psdLiq.AllocatedPrefDividends =  o.PoDividend;
+                            poDividendTotal += o.PoDividend;
+
+                            // Lp Base Pref
+                            psdLiq.AllocatedPrefPreferences = o.PoPreference;
+                            poPrefTotal += o.PoPreference;
+                        }
+
+                        psdLiq.AllocatedPrefPaid = o.PoTotal;
+                        poTotal += o.PoTotal;
+
+                        PSDForLiquidation.Add(psdLiq);
+                    }
+                }
+            }
+            // Handle remainder from allocation
+            decimal curTAEV = calcEngine.TAEV;
+            curTAEV = calcEngine.DistE;
+
+            if (Math.Round(curTAEV, 0) > Math.Round(poTotal, 0))
+            {
+                PrefStockDecisionResultsForLiquidation psdUnallocated = new PrefStockDecisionResultsForLiquidation();
+                psdUnallocated.SeriesName = "Unallocated";
+                psdUnallocated.AllocatedPrefPaid = curTAEV - poTotal;
+                poTotal += curTAEV - poTotal;
+                PSDForLiquidation.Add(psdUnallocated);
+            }
+
+            if (PSDForLiquidation.Count > 0)
+            {
+                PrefStockDecisionResultsForLiquidation psdTotal = new PrefStockDecisionResultsForLiquidation();
+                psdTotal.SeriesName = "TOTAL PREFERRED PAYOUTS";
+                psdTotal.TotalPrefDividends = odDividendTotal;
+                psdTotal.TotalPrefPreferences = odBaseTotal;
+                psdTotal.TotalPrefTotal = odTotal;
+                psdTotal.AllocatedPrefPaid = poTotal;
+                PSDForLiquidation.Add(psdTotal);
+            }
+
         }
 
         private void GetProceedsFromOptionsTable()
@@ -359,7 +503,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             }
         }
 
-        private void GetProceedsFromPreferredWarrantsTable()
+        private void GetProceedsFromPreferredWarrantsTable(bool fromLiquidation)
         {
             bool hasWarrantPref = (calcEngine.ExercisesObj.WarrantPrefAggList.Count != 0);
             if ((!hasWarrantPref)) return; // If no preferred warrants exist
@@ -381,7 +525,16 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     warExPrefDollars += o.Amount;
 
                     bool include = false;
-                    include = v.Value.Include;
+                    if (fromLiquidation)
+                    {
+                        string key = v.Value.ConvertsInto.ToString() + "|" + v.Value.Price.ToString();
+                        key = calcEngine.ExercisesObj.BuildConvertsKey(v.Value);
+                        Outcome ot = calcEngine.OutcomesObj.WarrantOutcomeList[key];
+                        include = ot.IncludeInLiq;
+                    }
+                    else
+                        include = v.Value.Include;
+                   
 
                     if (include)
                     {
@@ -403,7 +556,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     warPrefProceedsTotal.ExerciseProceeds = warInExPrefDollars;
                     ProceedsFromPreferredWarrants.Add(warPrefProceedsTotal);
                 }
-            }           
+            }
         }
 
         private void GetProceedsFromSARTable()
@@ -412,8 +565,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             if ((!hasSAR)) return; // If no preferred warrants exist
             decimal sarAvail = 0;
             decimal sarEx = 0;
-            decimal sarPay = 0;
             
+
             if (hasSAR)
             {
                 foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesSARS)
@@ -421,7 +574,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     Exercise o = v.Value;
                     ProceedSAR sarProceeds = new ProceedSAR();
                     sarProceeds.ProceedsName = "$" + o.Price.ToString() + " Rights";
-                    sarProceeds.RightsAvailable = o.Rights; 
+                    sarProceeds.RightsAvailable = o.Rights;
                     sarProceeds.RightsExercised = o.Price;
                     sarAvail += o.Rights;
 
@@ -441,21 +594,288 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     sarProceedsTotal.ProceedsName = "TOTAL PAYOUTS";
                     sarProceedsTotal.RightsAvailable = sarAvail;
                     sarProceedsTotal.RightsExercised = sarEx;
-                    sarProceedsTotal.PayoutsForStockRights = sarPay;                    
+                    sarProceedsTotal.PayoutsForStockRights = sarPay;
                     ProceedsFromSAR.Add(sarProceedsTotal);
                 }
             }
         }
 
-        private void GetProceedsFromConPrefTable()
+        private void GetProceedsFromDebtTable(bool isPreference, bool fromLiquidation)
         {
             bool hasCon = (calcEngine.ExercisesDebt.Count != 0);
-
             bool hasDebtPref = (calcEngine.ExercisesObj.DebtPrefAggList.Count != 0);
 
             // If no options, warrants exit
-            if ((!hasCon)  && (!hasDebtPref))
+            if ((!hasCon) && (!hasDebtPref))
                 return;
+
+            if ((hasDebtPref && isPreference) || (hasCon && !isPreference))
+            {
+                
+                decimal conProceed = 0;
+                decimal conConvert = 0;
+                decimal outTotal = 0;
+                decimal totalPay = 0;
+                decimal conPrefProceedIn = 0;
+                string key;
+                
+                if (isPreference)
+                {
+                    foreach (KeyValuePair<string, Exercise> v in calcEngine.ExercisesObj.DebtPrefAggList)
+                    {
+                        Outcome ot = null;
+                        Exercise o = v.Value;
+                        bool include;
+                        key = calcEngine.ExercisesObj.BuildConvertsKey(o);
+
+                        if (calcEngine.OutcomesObj.ConOutcomeList.ContainsKey(key))
+                            ot = calcEngine.OutcomesObj.ConOutcomeList[key];
+                        else
+                            break;
+
+                        ProceedConvertibleDebt debt = new ProceedConvertibleDebt();
+                        debt.ProceedsName = "$" + o.Price +" " + o.ConvertsSeriesName;
+                        decimal outstanding =  calcEngine.AdjustmentsObj.DebtAggPref[(decimal)ot.FromPrice].OustandingDebtValue;
+                        debt.OutstandingConvDebt = outstanding;
+                        outTotal += outstanding;
+
+                        debt.DebtAvailabletoConvert = o.ConAvailableToConvert;
+                        conConvert += o.ConAvailableToConvert;
+
+                        if (fromLiquidation)
+                        {
+                            debt.AsIfConverted = ot.PoTotal;
+                            conProceed += ot.PoTotal;
+                        }
+                        else
+                        {
+                            debt.AsIfConverted = ot.OptTotal;
+                            conProceed += ot.OptTotal;
+                        }
+                        if (fromLiquidation)
+                        {
+                            include = ot.IncludeInLiq;
+                        }
+                        else
+                            include = o.Include;
+
+                        if (include)
+                        {
+                            debt.SharesToConvert = o.ConShares;
+                            conShares += o.ConShares;
+                            
+                            if (fromLiquidation)
+                            {
+                                debt.ConversionProceeds = ot.PoTotal;
+                                conPrefProceedIn += ot.PoTotal;
+                            }
+                            else
+                            {
+                                debt.ConversionProceeds = ot.OptTotal;
+                                conPrefProceedIn += ot.OptTotal;
+                            }
+
+                            debt.RemainingDebt = o.TotalConDebtToPay;
+                            totalPay += o.TotalConDebtToPay;
+                        }
+                        else
+                        {
+                            debt.RemainingDebt = o.TotalConDebtToPay;
+                            totalPay += o.TotalConDebtToPay;
+                        }
+                        ProceedsFromDebt.Add(debt);
+                    }
+
+                    if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
+                    {
+                        ProceedConvertibleDebt debtTotal = new ProceedConvertibleDebt();
+                        debtTotal.ProceedsName = "TOTAL PAYOUTS";
+                        debtTotal.OutstandingConvDebt = outTotal;
+                        debtTotal.DebtAvailabletoConvert = conConvert;
+                        debtTotal.AsIfConverted = conProceed;
+                        debtTotal.SharesToConvert = conShares;
+                        debtTotal.ConversionProceeds = conPrefProceedIn;
+                        debtTotal.RemainingDebt = totalPay;
+                        ProceedsFromDebt.Add(debtTotal);
+                    }
+                }
+                else
+                {
+                    foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesDebt)
+                    {
+                        Exercise o = v.Value;
+                        bool include;
+                        
+                        ProceedConvertibleDebt debt = new ProceedConvertibleDebt();
+                        debt.ProceedsName = "$" + o.Price + " Price";
+                        decimal outstanding = calcEngine.AdjustmentsObj.DebtAgg[o.Price].OustandingDebtValue;
+                        debt.OutstandingConvDebt = outstanding;
+                        outTotal += outstanding;
+
+                        debt.DebtAvailabletoConvert = o.ConAvailableToConvert;
+                        conConvert += o.ConAvailableToConvert;
+                                              
+                        debt.AsIfConverted = calcEngine.Exercises[o.Price].ConProceeds;
+                        conProceed += calcEngine.Exercises[o.Price].ConProceeds;
+
+                        include = calcEngine.Exercises[o.Price].Include;
+
+                        if (include)
+                        {
+                            debt.SharesToConvert = o.ConShares;
+                            conShares += o.ConShares;
+                                                       
+                            debt.ConversionProceeds = calcEngine.Exercises[o.Price].ConProceeds;
+                            conPrefProceedIn += calcEngine.Exercises[o.Price].ConProceeds;
+                            
+                            debt.RemainingDebt = o.TotalConDebtToPay;
+                            totalPay += o.TotalConDebtToPay;
+                        }
+                        else
+                        {
+                            debt.RemainingDebt = o.TotalConDebtToPay;
+                            totalPay += o.TotalConDebtToPay;
+                        }
+                        ProceedsFromDebt.Add(debt);
+                    }
+
+                    if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
+                    {
+                        ProceedConvertibleDebt debtTotal = new ProceedConvertibleDebt();
+                        debtTotal.ProceedsName = "TOTAL PAYOUTS";
+                        debtTotal.OutstandingConvDebt = outTotal;
+                        debtTotal.DebtAvailabletoConvert = conConvert;
+                        debtTotal.AsIfConverted = conProceed;
+                        debtTotal.SharesToConvert = conShares;
+                        debtTotal.ConversionProceeds = conPrefProceedIn;
+                        debtTotal.RemainingDebt = totalPay;
+                        ProceedsFromDebt.Add(debtTotal);
+                    }
+                }
+            }
+        }
+
+        private void GetCSATotalCommonAfterConversionsTable()
+        {
+            decimal totShares = 0;
+            decimal totDollars = 0;
+
+            TotalCommonAfterConversion totalCommon = new TotalCommonAfterConversion();
+            totalCommon.Description = "Common Shares (Before any conversions)";
+            totalCommon.Shares = calcEngine.CommonShares;
+            totalCommon.Dollars = calcEngine.PricePerCommonShare * calcEngine.CommonShares;
+            totShares += calcEngine.CommonShares;
+            totDollars += calcEngine.PricePerCommonShare * calcEngine.CommonShares;
+
+            CSATotalCommonAfterConversions.Add(totalCommon);
+
+            if (calcEngine.OutcomesObj.HasStockDiv)
+            {
+                TotalCommonAfterConversion totalStockDiv = new TotalCommonAfterConversion();
+                totalStockDiv.Description = "Paid-in-Kind Dividends (Common Shares):";
+                totalStockDiv.Shares = calcEngine.OutcomesObj.TotalStockDivPIK;
+                totalStockDiv.Dollars = calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
+                totShares += calcEngine.OutcomesObj.TotalStockDivPIK;
+                totDollars += calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
+                CSATotalCommonAfterConversions.Add(totalStockDiv);
+            }
+
+            if (calcEngine.OutcomesObj.HasRestricted)
+            {
+                TotalCommonAfterConversion totalRestricted = new TotalCommonAfterConversion();
+                totalRestricted.Description = "Restricted Common";
+                totalRestricted.Shares = calcEngine.RestrictedCommon;
+                totalRestricted.Dollars = calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
+                totShares += calcEngine.RestrictedCommon;
+                totDollars += calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
+                CSATotalCommonAfterConversions.Add(totalRestricted);
+            }
+
+            if (calcEngine.ExercisesOptions.Count != 0)
+            {
+                TotalCommonAfterConversion totalExercises = new TotalCommonAfterConversion();
+                totalExercises.Description = "Total Options Exercised into Common";
+                totalExercises.Shares = calcEngine.ExercisesObj.TotalSharesFromOpt;
+                totalExercises.Dollars = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
+                totShares += calcEngine.ExercisesObj.TotalSharesFromOpt;
+                totDollars += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
+                CSATotalCommonAfterConversions.Add(totalExercises);
+            }
+
+            if (calcEngine.ExercisesWarrants.Count != 0)
+            {
+                TotalCommonAfterConversion totalWarrants = new TotalCommonAfterConversion();
+                totalWarrants.Description = "Total Warrants Exercised into Common";
+                totalWarrants.Shares = calcEngine.ExercisesObj.TotalSharesFromWar;
+                totalWarrants.Dollars = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
+                totShares += calcEngine.ExercisesObj.TotalSharesFromWar;
+                totDollars += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
+                CSATotalCommonAfterConversions.Add(totalWarrants);
+            }
+
+            if (calcEngine.ExercisesDebt.Count != 0)
+            {
+                TotalCommonAfterConversion totalDebt = new TotalCommonAfterConversion();
+                totalDebt.Description = "Proceeds from Converted Debt";
+                totalDebt.Shares = conShares ;
+                totalDebt.Dollars = calcEngine.PricePerCommonShare * conShares;
+                totShares += conShares;
+                totDollars += calcEngine.PricePerCommonShare * conShares;
+                CSATotalCommonAfterConversions.Add(totalDebt);
+            }
+
+            if (calcEngine.OutcomesObj.PrefCount != 0)
+            {
+                TotalCommonAfterConversion totalPreferred = new TotalCommonAfterConversion();
+                totalPreferred.Description = "Total Preferred Converted into Common";
+                totalPreferred.Shares = calcEngine.TotalPreferredConvertedToCommon;
+                totalPreferred.Dollars = calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
+                totShares += calcEngine.TotalPreferredConvertedToCommon;
+                totDollars += calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
+                CSATotalCommonAfterConversions.Add(totalPreferred);
+            }
+
+            //Total line
+            TotalCommonAfterConversion total = new TotalCommonAfterConversion();
+            total.Description = "TOTAL COMMON AFTER ALL CONVERSIONS";
+            total.Shares = totShares;
+            total.Dollars = totDollars;            
+            CSATotalCommonAfterConversions.Add(total);
+        }
+
+        private void GetCSATotalDollarsAvailableTable()
+        {
+            TotalDollarsAvailableToCommon totalDistEquity = new TotalDollarsAvailableToCommon();
+            totalDistEquity.Description = "Total Distributable Equity $";
+            totalDistEquity.Dollars = calcEngine.DistE;
+            CSATotalDollarsAvailableToCommon.Add(totalDistEquity);
+
+            if (calcEngine.OutcomesObj.PrefCount != 0)
+            {
+                TotalDollarsAvailableToCommon LessTotal = new TotalDollarsAvailableToCommon();
+                if (calcEngine.OutcomesObj.HasCap)
+                    LessTotal.Description = "Less Total Dividends,  Preference  and Participation Cap Payouts";
+                else
+                    LessTotal.Description = "Less Total Dividend and Preference Payouts";
+
+                LessTotal.Dollars = calcEngine.OutcomesObj.TotalDividendPreferencePayout * -1;
+                CSATotalDollarsAvailableToCommon.Add(LessTotal);
+            }
+
+            bool hasSAR = (calcEngine.ExercisesSARS.Count != 0);
+            if (hasSAR)
+            {
+                TotalDollarsAvailableToCommon LessSAR = new TotalDollarsAvailableToCommon();
+                LessSAR.Description = "Less Stock Appreciation Rights Payouts";
+                LessSAR.Dollars = sarPay * -1;
+                CSATotalDollarsAvailableToCommon.Add(LessSAR);
+            }
+
+            //Total Line
+            TotalDollarsAvailableToCommon Total = new TotalDollarsAvailableToCommon();
+            Total.Description = "TOTAL AVAILABLE TO COMMON";
+            Total.Dollars = (calcEngine.DistE) - calcEngine.OutcomesObj.TotalDividendPreferencePayout - sarPay;
+            CSATotalDollarsAvailableToCommon.Add(Total);
         }
     }
 }
