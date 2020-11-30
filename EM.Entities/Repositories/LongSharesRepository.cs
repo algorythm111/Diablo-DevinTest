@@ -777,7 +777,11 @@ namespace EM.Entities.Repositories
             var lotSource = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
             var lotEventType = _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             var lotEventStatus = _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Queued);
-            var whtcPaymentMethod = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover);
+            var createOnSettleMethods = new HashSet<string>()
+            {
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover),
+                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.WithholdToCover)
+            };
             var settled = _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled);
 
             //Get all long shares lots with status of 'Created' for OptionExercise source only
@@ -792,42 +796,41 @@ namespace EM.Entities.Repositories
                                 l.EVENTSTATUS == lotEventStatus))
                 .ToList();
 
-            foreach (EMS_LONG_SHARES_LOT entity in entities)
+            foreach (EMS_LONG_SHARES_LOT lot in entities)
             {
                 try
                 {
-                    // Special lot processing for WHTC exercises
-                    if (entity.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD == whtcPaymentMethod ||
-                        entity.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD == whtcPaymentMethod)
-                    {
-                        // Skip/Delay shares deposit request for lots created from WHTC exercises that are not in 'Settled' (S) state
-                        if (entity.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
+                    // Special lot processing for CASH and WHTC exercises
+                    if (createOnSettleMethods.Contains(lot.BS__EMS_STOCK_OPTION_EXERCISE.TAXPAYMENTMETHOD) ||
+                        createOnSettleMethods.Contains(lot.BS__EMS_STOCK_OPTION_EXERCISE.GRANTPRICEPAYMENTMETHOD))
+                    {   
+                        if (lot.BS__EMS_STOCK_OPTION_EXERCISE.STATUS != settled)
                         {
                             continue;
                         }
 
                         /* Re-Compute for net shares */
-                        var netshares = entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED
-                                      - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESSWAPTOTAL
-                                      - entity.BS__EMS_STOCK_OPTION_EXERCISE.SHARESWHTOTAL;
+                        var netshares = lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESEXERCISED
+                                      - lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESSWAPTOTAL
+                                      - lot.BS__EMS_STOCK_OPTION_EXERCISE.SHARESWHTOTAL;
 
                         // Update the lot created from exercise with the latest netshares and marketprice
-                        entity.NUMBEROFSHARES = netshares;
-                        entity.COSTBASIS = entity.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE;
-                        entity.LASTMODUSERID = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
-                        entity.LASTMODDATETIME = entity.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
+                        lot.NUMBEROFSHARES = netshares;
+                        lot.COSTBASIS = lot.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.GRANTPRICE;
+                        lot.LASTMODUSERID = lot.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODUSERID;
+                        lot.LASTMODDATETIME = lot.BS__EMS_STOCK_OPTION_EXERCISE.LASTMODDATETIME;
                     }
 
                     // Queue Long Shares Lot Deposit Transaction
-                    QueueLongSharesLots(entity, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
+                    QueueLongSharesLots(lot, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit));
 
                     // Set lot status to 'Queued'
-                    entity.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
+                    lot.STATUS = _lsEnumTranslator.TranslateLotStatus(LotStatus.Queued);
                     context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Hangfire: Unable to queue lot {LOTID} for processing", entity.LOTID);
+                    _logger.LogError(ex, "Hangfire: Unable to queue lot {LOTID} for processing", lot.LOTID);
                 }
             }
         }
@@ -1881,7 +1884,6 @@ namespace EM.Entities.Repositories
                 }
                 AwardPaymentMethod method = _awardEnumTranslator.TranslateAwardPaymentMethod(methodStr);
                 return method == AwardPaymentMethod.FromAccount ||
-                    method == AwardPaymentMethod.CashCheck ||
                     method == AwardPaymentMethod.Loan ||
                     method == AwardPaymentMethod.PayrollWithholding ||
                     method == AwardPaymentMethod.SellToCover ||
@@ -3998,19 +4000,32 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    // Do not create/update lot for Option Type Code = 'CSAR'
-                    // or exercise status not in ['T' (Transacted), 'S' (Settled)]
-                    string[] allowedExerciseStatus = new string[]
-                    {
-                        _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Transacted),
-                        _exerciseEnumTranslator.TranslateExerciseStatus(ExerciseStatus.Settled)
-                    };
-                    if (exerciseData.OptionTypeCode == "CSAR" || !allowedExerciseStatus.Contains(exerciseData.Status))
+                    if (exerciseData.OptionTypeCode == "CSAR")
                     {
                         continue;
                     }
 
-                    /* Compute for net shares */
+                    var tpm = _taxEnumTranslator.TranslateTaxPaymentMethod(exerciseData.TaxPaymentMethod);
+                    var gpm = _awardEnumTranslator.TranslateAwardPaymentMethod(exerciseData.GrantPaymentMethod);
+                    var status = _exerciseEnumTranslator.TranslateExerciseStatus(exerciseData.Status);
+                    switch (status)
+                    {
+                        case ExerciseStatus.Transacted:
+                            if (tpm == TaxPaymentMethod.CashCheck || tpm == TaxPaymentMethod.WithholdToCover ||
+                                gpm == AwardPaymentMethod.CashCheck || gpm == AwardPaymentMethod.WithholdToCover)
+                            {
+                                continue;
+                            }
+                            break;
+
+                        case ExerciseStatus.Settled:
+                            break;
+
+                        default:
+                            continue;
+                    };
+
+                    // Compute for net shares
                     var netshares = exerciseData.SharesExercised - exerciseData.SharesSwapTotal - exerciseData.SharesWhTotal;
 
                     // Check if lot is already created.
@@ -4392,13 +4407,13 @@ namespace EM.Entities.Repositories
 
             // get all companies' LS feature flags and partnerids lookup
             var companyPartnerLkp = exerciseDataWithoutLots.Select(e => e.COMPANYID.GetValueOrDefault()).Distinct()
-                .Select(cid => new
+                .Select(companyId => new
                 {
-                    cid,
-                    Feature = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, cid.ToInt())
+                    companyId,
+                    Feature = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId.ToInt())
                 })
                 .Where(x => x.Feature.Enabled && x.Feature.PartnerIds != null)
-                .ToDictionary(x => x.cid, x => new HashSet<int>(x.Feature.PartnerIds));
+                .ToDictionary(x => x.companyId, x => new HashSet<int>(x.Feature.PartnerIds));
 
             decimal? lotId = null;
             decimal? transactionId = null;
