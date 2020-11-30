@@ -39,31 +39,31 @@
         public tabVisibility = {
             authorizedShares: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isAuthorizedSharesTabAllowed();
+                    this.securitySvc.isAuthorizedSharesTabAllowed;
             },
             blackoutPeriods: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isBlackoutPeriodsTabAllowed() && !this.securitySvc.securityDetail.isProposed;
+                    this.securitySvc.isBlackoutPeriodsTabAllowed && !this.securitySvc.securityDetail.isProposed;
             },
             general: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isGeneralTabAllowed();
+                    this.securitySvc.isGeneralTabAllowed;
             },
             prices: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isPricesTabAllowed() && !this.securitySvc.securityDetail.isProposed;
+                    this.securitySvc.isPricesTabAllowed && !this.securitySvc.securityDetail.isProposed;
             },
             seedCapitalGeneral: () => {
                 return this.enableSeedCapitalView && this.isSeedCapitalTypeSelected() &&
-                    this.isSeedCapitalGeneralTabAllowed();
+                    this.securitySvc.isSeedCapitalGeneralTabAllowed;
             },
             splits: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isSplitsTabAllowed() && !this.securitySvc.securityDetail.isProposed;
+                    this.securitySvc.isSplitsTabAllowed && !this.securitySvc.securityDetail.isProposed;
             },
             rights: () => {
                 return (!this.enableSeedCapitalView || !this.isSeedCapitalTypeSelected()) &&
-                    this.isPreferredStockTypeSelected() && this.isRightsTabAllowed();
+                    this.isPreferredStockTypeSelected() && this.securitySvc.isRightsTabAllowed;
             }
         };
 
@@ -83,7 +83,7 @@
         /**
          * A property indicating if current Security or Seed Capital is proposed.
          * Returns undefined for production securities, this is to hide 'proposed=false' from the url.
-         * @returns true when proposed, undefined otherwise.
+         * @returns true when current security is proposed, undefined otherwise.
          * */
         public get isProposed() {
             return this.securitySvc.securityDetail.isProposed
@@ -91,7 +91,6 @@
         }
 
         private enableSeedCapitalView: boolean;
-        private accessibleMenus: any;
 
         /**
          * Injection notation needed for proper minification
@@ -117,7 +116,6 @@
             private securitySvc: SecuritySvc,
             private uiAlertsService: IUiAlertsService,
         ) {
-            this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
             var securityId = $window.location.pathname.split("/").pop();
             this.enableSeedCapitalView = this.shouldEnableSeedCapitalView(securityId);
             this.setValidationContextActiveForm();
@@ -315,34 +313,6 @@
                 this.getCurrentSecurityType() === SecurityType.PreferredStockConvertible;
         }
 
-        private isAuthorizedSharesTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES") >= 0;
-        }
-
-        private isBlackoutPeriodsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS") >= 0;
-        }
-
-        private isGeneralTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL") >= 0;
-        }
-
-        private isPricesTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.PRICES") >= 0;
-        }
-
-        private isSeedCapitalGeneralTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL") >= 0;
-        }
-
-        private isSplitsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS") >= 0;
-        }
-
-        private isRightsTabAllowed() {
-            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS") >= 0;
-        }
-
         private onCurrentStateNameChange(newValue: string, oldValue: string) {
             if (oldValue === newValue) { return; }
             var newState = typeof newValue === "undefined" || newValue === null
@@ -375,18 +345,23 @@
          * @param oldValue The previous value of the security type
          */
         private onSecurityTypeChanged(newValue: SecurityType, oldValue: SecurityType) {
-            const state = this.enableSeedCapitalView && this.isSeedCapitalTypeSelected()
-                ? 'SeedCapital'
-                : 'General';
+            if (!oldValue || newValue === oldValue) return;
+
+            const isOldSeedCapital = this.securitySvc.isSeedCapitalSecurityType(oldValue);
+            const isNewSeedCapital = this.securitySvc.isSeedCapitalSecurityType(newValue);
+
+            if (isOldSeedCapital === isNewSeedCapital) return;
 
             const params = { proposed: this.isProposed };
             const options = { reload: false };
+            const state = this.enableSeedCapitalView && this.isSeedCapitalTypeSelected()
+                ? 'SeedCapital'
+                : 'General';
 
             this.$state.go(state, params, options);
         }
 
         private saveSecurity(shouldExit: boolean) {
-            //if (this.securitySvc.validationContext.activeForm === "SeedCapital") {
             if (this.$state.current.name === "SeedCapital") {
                 this.persistConvertibleSecurity(shouldExit);
             } else {
@@ -447,20 +422,6 @@
             this.securitySvc.validationContext.activeForm = activeForm;
         }
 
-        /**
-         * Retrieves the list of accessible menus/views from local storage.
-         * @return An array of strings representing the names of menus/views that 
-         * are accessible for the current user.
-         */
-        private getAccessibleMenusFromLocalStorage(): string[] {
-            var accessibleMenus = (angular.isDefined(this.$localStorage.userProfileLocal) &&
-                angular.isDefined(this.$localStorage.userProfileLocal.accessibleMenus))
-                ? this.$localStorage.userProfileLocal.accessibleMenus
-                : [];
-
-            return accessibleMenus;
-        }
-
         private isNewSecurity(securityId) {
             if (isNaN(securityId)) {
                 return true;
@@ -498,7 +459,7 @@
             // open this security in the new convertible debt/security/SAFE controller and view
             // TODO Move this to a more suitable location and/or logic (localStorage, session, etc.)
             var existingConvertibleDebtSecurityIds = [27255, 27357, 49940, 67100];
-            return !existingConvertibleDebtSecurityIds.includes(Number(securityId));
+            return existingConvertibleDebtSecurityIds.indexOf(Number(securityId)) < 0;
         }
     }
 

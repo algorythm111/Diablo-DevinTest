@@ -23,6 +23,7 @@ interface IUiAlertsService {
     addNewAlert: (alert: IAlert) => void;
     createErrorAlert: (response: string | { status: number } | { data: { errors: string[] } }) => void;
     clearAlerts: () => void;
+    closeAlert: (index: number) => void;
     createSavingAlert: () => void;
     createSavedAlert: () => void;
     clearAndError: (eventItem: string, errorMsg: string) => void;

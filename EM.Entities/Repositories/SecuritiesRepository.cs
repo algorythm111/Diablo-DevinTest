@@ -955,6 +955,7 @@ namespace EM.Entities.Repositories
                 VotingMultiple = x.VOTINGMULTIPLE,
                 ParticipationCap = x.PARTICIPATIONCAP == "Y",
                 ParticipationCapBasis = x.PARTICIPATIONCAPBASIS,
+                ParticipationIncludeDividendsInCap = x.PARTICIPANTINCDIVINCAP == "Y",
 
                 LiquidationPreference = x.LIQUIDATIONPREFERENCE == "Y",
                 LiquidationPrefBeginDate = x.LIQUIDATIONPREFBEGINDATE,
@@ -1037,6 +1038,7 @@ namespace EM.Entities.Repositories
                 security.VotingMultiple = entity.VotingMultiple;
                 security.ParticipationCap = entity.ParticipationCap;
                 security.ParticipationCapBasis = securityEnumTranslator.TranslateParticipationCapBasis(entity.ParticipationCapBasis);
+                security.ParticipationIncludeDividendsInCap = entity.ParticipationIncludeDividendsInCap;
 
                 security.LiquidationPreference = entity.LiquidationPreference;
                 security.LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate;
@@ -1133,6 +1135,7 @@ namespace EM.Entities.Repositories
                 VotingMultiple = x.VOTINGMULTIPLE,
                 ParticipationCap = x.PARTICIPATIONCAP == "Y",
                 ParticipationCapBasis = x.PARTICIPATIONCAPBASIS,
+                ParticipationIncludeDividendsInCap = x.PARTICIPANTINCDIVINCAP == "Y",
 
                 LiquidationPreference = x.LIQUIDATIONPREFERENCE == "Y",
                 LiquidationPrefBeginDate = x.LIQUIDATIONPREFBEGINDATE,
@@ -1214,6 +1217,7 @@ namespace EM.Entities.Repositories
                     VotingMultiple = entity.VotingMultiple,
                     ParticipationCap = entity.ParticipationCap,
                     ParticipationCapBasis = securityEnumTranslator.TranslateParticipationCapBasis(entity.ParticipationCapBasis),
+                    ParticipationIncludeDividendsInCap = entity.ParticipationIncludeDividendsInCap,
 
                     LiquidationPreference = entity.LiquidationPreference,
                     LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate,
@@ -1330,6 +1334,7 @@ namespace EM.Entities.Repositories
                     entity.VOTINGMULTIPLE = security.VotingMultiple;
                     entity.PARTICIPATIONCAP = security.ParticipationCap ? "Y" : "N";
                     entity.PARTICIPATIONCAPBASIS = securityEnumTranslator.TranslateParticipationCapBasis(security.ParticipationCapBasis);
+                    entity.PARTICIPANTINCDIVINCAP = security.ParticipationIncludeDividendsInCap ? "Y" : "N";
 
                     entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
                     entity.LIQUIDATIONPREFBEGINDATE = security.LiquidationPrefBeginDate;
@@ -1485,6 +1490,7 @@ namespace EM.Entities.Repositories
                 entity.VOTINGMULTIPLE = security.VotingMultiple;
                 entity.PARTICIPATIONCAP = security.ParticipationCap ? "Y" : "N";
                 entity.PARTICIPATIONCAPBASIS = securityEnumTranslator.TranslateParticipationCapBasis(security.ParticipationCapBasis);
+                entity.PARTICIPANTINCDIVINCAP = security.ParticipationIncludeDividendsInCap ? "Y" : "N";
 
                 entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
                 entity.LIQUIDATIONPREFBEGINDATE = security.LiquidationPrefBeginDate;

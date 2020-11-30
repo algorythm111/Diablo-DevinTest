@@ -22,7 +22,7 @@ declare namespace settings.securities {
         participationCap: boolean;
         participationCapBasis: ParticipationCapBasis;
         participationCapMultiple: number;
-
+        participationIncludeDividendsInCap: boolean;
         dividendsPaidConvertible: string;
         dividendsPaidNonConvertible: string | boolean;
         currentAuthorizedShares: number;

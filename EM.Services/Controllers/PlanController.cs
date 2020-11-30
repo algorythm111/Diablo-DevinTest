@@ -29,13 +29,45 @@ namespace EM.Services.Controllers
     {
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private readonly IPlanRepository _planRepository;
+        private readonly ICompanyRepository _companyRepository;
+        private readonly IUserRepository _userRepository;
+
+        private int UserId
+        {
+            get {
+                return SessionVars.UserID;
+            }
+        }
+
+        private int CompanyId
+        {
+            get {
+                return SessionVars.ProxyCompanyID == 0
+                    ? SessionVars.ProxyCompanyID
+                    : SessionVars.CompanyID;
+            }
+        }
+
+        private bool CapTablesAnalyticsEnabled
+        {
+            get {
+                return _companyRepository.IsCapTableAnalyticsEnabled(CompanyId)
+                    && _userRepository.IsCapTableAnalyticsEnabled(UserId);
+            }
+        }
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public PlanController(IPlanRepository planRepository)
+        public PlanController(
+            IPlanRepository planRepository,
+            ICompanyRepository companyRepository,
+            IUserRepository userRepository
+        )
         {
             _planRepository = planRepository;
+            _companyRepository = companyRepository;
+            _userRepository = userRepository;
         }
 
 
@@ -82,9 +114,9 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(MetaData<List<StockIncentivePlanDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanList()
+        public HttpResponseMessage GetPlanList(bool includeProposed = false)
         {
-            var plans = _planRepository.GetPlans(SessionVars.CompanyID);
+            var plans = _planRepository.GetPlans(CompanyId, includeProposed);
             var dtos = Mapper.Map<List<StockIncentivePlanDTO>>(plans);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -134,9 +166,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(StockIncentivePlanDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlan(int planId)
+        public HttpResponseMessage GetPlan(int planId, bool isProposed = false)
         {
-            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID);
+            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID, isProposed);
             var dto = Mapper.Map<StockIncentivePlanDTO>(plan);
             var response = Request.CreateResponse(dto);
             return response;
@@ -153,9 +185,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ReserveShareParameters")]
         [ResponseType(typeof(MetaData<List<ReserveSharesParameterDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanReserveShareParameters(int planId)
+        public HttpResponseMessage GetPlanReserveShareParameters(int planId, bool isProposed = false)
         {
-            var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetPlanReserveShareParameters(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ReserveSharesParameterDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -171,9 +203,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ReserveShares")]
         [ResponseType(typeof(MetaData<List<ReserveSharesDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanReserveShares(int planId)
+        public HttpResponseMessage GetPlanReserveShares(int planId, bool isProposed = false)
         {
-            var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID);
+            var reserveShares = _planRepository.GetPlanReserveShares(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ReserveSharesDTO>>(reserveShares);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -189,9 +221,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/GrantNamingRules")]
         [ResponseType(typeof(MetaData<List<GrantNamingRuleDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanGrantNamingRules(int planId)
+        public HttpResponseMessage GetPlanGrantNamingRules(int planId, bool isProposed = false)
         {
-            var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID);
+            var rules = _planRepository.GetPlanOptionGrantNamingRules(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<GrantNamingRuleDTO>>(rules);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -207,9 +239,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/PlanProvisions")]
         [ResponseType(typeof(MetaData<List<PlanProvisionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPlanProvisions(int planId)
+        public HttpResponseMessage GetPlanProvisions(int planId, bool isProposed = false)
         {
-            var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID);
+            var provisions = _planRepository.GetPlanProvisions(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<PlanProvisionDTO>>(provisions);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -261,9 +293,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/TaxPaymentConfigurations")]
         [ResponseType(typeof(MetaData<List<TaxPaymentConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTaxPaymentConfigurations(int planId)
+        public HttpResponseMessage GetTaxPaymentConfigurations(int planId, bool isProposed = false)
         {
-            var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID);
+            var taxPayments = _planRepository.GetPlanTaxPaymentConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<TaxPaymentConfigurationDTO>>(taxPayments);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -297,9 +329,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/TerminationConfigurations")]
         [ResponseType(typeof(MetaData<List<AwardTerminationConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTerminationConfigurations(int planId)
+        public HttpResponseMessage GetTerminationConfigurations(int planId, bool isProposed = false)
         {
-            var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID);
+            var termConfigs = _planRepository.GetPlanTerminationConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<AwardTerminationConfigurationDTO>>(termConfigs);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -315,9 +347,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}/ExercisePaymentShareElections")]
         [ResponseType(typeof(MetaData<List<ExercisePaymentShareElectionConfigurationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetExercisePaymentShareElections(int planId)
+        public HttpResponseMessage GetExercisePaymentShareElections(int planId, bool isProposed = false)
         {
-            var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID);
+            var configs = _planRepository.GetPlanExercisePaymentShareElectionConfigurations(planId, SessionVars.CompanyID, isProposed);
             var dtos = Mapper.Map<List<ExercisePaymentShareElectionConfigurationDTO>>(configs);
             var response = Request.CreateResponseMessage(dtos);
             return response;
@@ -336,6 +368,13 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePlan(StockIncentivePlanDTO planDTO)
         {
+            if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
+            {
+                var exResult = new SavePlanResult();
+                exResult.AddError("Cannot update Plan - Cap Tables Analytics Feature is Not Enabled");
+                var exResponse = Request.CreateResponse(HttpStatusCode.BadRequest, exResult);
+                return exResponse;
+            }
             StockIncentivePlan plan;
             try
             {
@@ -382,6 +421,13 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
+            if (planDTO.IsProposed && !CapTablesAnalyticsEnabled)
+            {
+                var exResult = new SavePlanResult();
+                exResult.AddError("Cannot update plan - Cap Tables Analytics Feature is Not Enabled");
+                var exResponse = Request.CreateResponse(HttpStatusCode.BadRequest, exResult);
+                return exResponse;
+            }
             if (planId != planDTO.Id)
             {
                 var errors = new List<string> {"Plan ID mismatch"};
@@ -419,9 +465,9 @@ namespace EM.Services.Controllers
         [Route("detail/{planId:int}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeletePlan(int planId)
+        public HttpResponseMessage DeletePlan(int planId, bool isProposed = false)
         {
-            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID);
+            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID, isProposed);
             ISaveResult result = new SaveResult();
             try
             {

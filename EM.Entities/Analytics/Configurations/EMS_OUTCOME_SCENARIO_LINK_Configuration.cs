@@ -28,10 +28,10 @@ namespace EM.Entities.Analytics
                 .HasForeignKey(c => c.PROPOSEDSECURITYID)
                 .WillCascadeOnDelete();
 
-            //HasOptional(x => x.EMS_PROPOSED_PLAN)
-            //    .WithMany()
-            //    .HasForeignKey(c => c.PROPOSEDPLANID)
-            //    .WillCascadeOnDelete();
+            HasOptional(x => x.EMS_PROPOSED_PLAN)
+                .WithMany()
+                .HasForeignKey(c => c.PROPOSEDPLANID)
+                .WillCascadeOnDelete();
 
             HasOptional(x => x.EMS_PROPOSED_SEEDCAPITAL)
                 .WithMany()

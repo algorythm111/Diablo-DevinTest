@@ -35,7 +35,8 @@
         Voided = "Voided",
         RecipientValidationError = "RecipientValidationError",
         Error = "Error",
-        RecipientError = "RecipientError"
+        RecipientError = "RecipientError",
+        Migration = "Migration"
     }
 
     export const enum EnvelopeMessageType {
