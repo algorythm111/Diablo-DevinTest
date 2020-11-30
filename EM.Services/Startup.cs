@@ -491,6 +491,7 @@ namespace EM.Services
             {
                 collection.AddScoped(controllerType);
             }
+            collection.AddSingleton(config);
 
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
