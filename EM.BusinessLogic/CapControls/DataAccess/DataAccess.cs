@@ -498,7 +498,7 @@ public class DataAccess
     [Transaction]
     public static T IfDbNull<T>(object value, T defaultValue)
     {
-        return value != DBNull.Value ? (T)Convert.ChangeType(value, typeof(T)) : defaultValue;
+        return value != DBNull.Value ? (T)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T) /*typeof(T)*/) : defaultValue;
     }
 
     [Transaction]

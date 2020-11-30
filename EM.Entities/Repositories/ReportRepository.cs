@@ -5320,12 +5320,13 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private object[] BuildParametersForCustomInteractiveReport(CustomInteractiveReport customReport, int companyId,
-            int userId)
+            int userId, int roleId)
         {
             return new[]
                 {
                  new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
-                    new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
+                new OracleParameter("P_ROLEID", OracleDbType.Int32, ParameterDirection.Input).Value = roleId,
+                new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
                 new OracleParameter("P_REPORTCODE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
@@ -5351,11 +5352,12 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         [Trace]
         private object[] BuildParametersForCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId,
-            int userId)
+            int userId, int roleId)
         {
             return new[]
             {
                 new OracleParameter("P_COMPANYID", OracleDbType.Varchar2, ParameterDirection.Input).Value = companyId,
+                new OracleParameter("P_ROLEID", OracleDbType.Int32, ParameterDirection.Input).Value = roleId,
                 new OracleParameter("P_USERID", OracleDbType.Int32, ParameterDirection.Input).Value = userId,
                 new OracleParameter("P_REPORTTITLE", OracleDbType.Varchar2, ParameterDirection.Input).Value =
                     customReport.ReportTitle,
@@ -7016,7 +7018,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <returns></returns>
         [Transaction]
-        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId)
+        public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
 
@@ -7024,12 +7026,13 @@ namespace EM.Entities.Repositories
             //elese we have to create a new report and also insert customization json in EMS_REPORT
             if (customReport.IsCreateNew)
             {
-                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId);
+                var parameters = BuildParametersForCustomInteractiveReport(customReport, companyId, userId, roleId);
 
                 try
                 {
                     context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORT(" +
                                                          "P_COMPANYID => :P_COMPANYID, " +
+                                                         "P_ROLEID => :P_ROLEID, " +
                                                         "P_USERID => :P_USERID, " +
                                                         "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                         "P_REPORTCODE => :P_REPORTCODE, " +
@@ -7072,14 +7075,15 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId)
+        public ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
-            var parameters = BuildParametersForCustomInteractiveReportV1(customReport, companyId, userId);
+            var parameters = BuildParametersForCustomInteractiveReportV1(customReport, companyId, userId, roleId);
             var result = new SaveResult();
             try
             {
                 context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_CUSTOM_REPORT.SP_SAVE_CUSTOM_REPORTV1(" +
                                                    "P_COMPANYID => :P_COMPANYID, " +
+                                                   "P_ROLEID => :P_ROLEID, " +
                                                    "P_USERID => :P_USERID, " +
                                                    "P_REPORTTITLE => :P_REPORTTITLE, " +
                                                    "P_REPORTCODE => :P_REPORTCODE, " +

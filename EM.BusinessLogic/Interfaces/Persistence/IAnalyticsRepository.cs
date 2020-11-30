@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult CreateOutcomeScenario(OutcomeScenario scenario, int companyId, int userId);
         ISaveResult UpdateOutcomeScenario(decimal scenarioId, OutcomeScenario newScenario, int companyId, int userId);
         ISaveResult DeleteOutcomeScenarios(decimal[] scenarioIds, int companyId, int userId);
+        OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId);
         #endregion
 
         #region Menegment Carve-Out

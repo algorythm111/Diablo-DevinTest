@@ -381,6 +381,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_WARRANT> BS__EMS_WARRANTS { get; set; }
         public DbSet<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUMS { get; set; }
         public DbSet<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHODS { get; set; }
+        public DbSet<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHODS { get; set; }
         public DbSet<EMS_TAX_PAYMENT_METHOD_TYPE> EMS_TAX_PAYMENT_METHOD_TYPES { get; set; }
         public DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         public DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
@@ -425,8 +426,11 @@ namespace EM.Entities
         // securities
         #region Securities
         public DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITIES> EMS_PROPOSED_SECURITIES { get; set; }
         public DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULES { get; set; }
         public DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
+        public DbSet<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
         public DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
         public DbSet<BS__EMS_SECURITY_MARKET_PRICE> BS__EMS_SECURITY_MARKET_PRICES { get; set; }
         public DbSet<BS__EMS_SECURITY_SPLIT> BS__EMS_SECURITY_SPLITS { get; set; }
@@ -470,10 +474,12 @@ namespace EM.Entities
         public DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         public DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         public DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        public DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         public DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         public DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
         public DbSet<BS__EMS_STK_OPT_PLAN_PROVISION> BS__EMS_STK_OPT_PLAN_PROVISIONS { get; set; }
         public DbSet<EMS_PLAN_PAYMENT_METHOD> EMS_PLAN_PAYMENT_METHODS { get; set; }
+        public DbSet<EMS_PROP_PLAN_PAYMENT_METHOD> EMS_PROP_PLAN_PAYMENT_METHODS { get; set; }
         public DbSet<EMS_PAYMENT_METHOD> EMS_PAYMENT_METHODS { get; set; }
         public DbSet<EMS_ROUNDING> EMS_ROUNDINGS { get; set; }
         public DbSet<EMS_ROUNDING_PURPOSE> EMS_ROUNDING_PURPOSES { get; set; }
@@ -491,6 +497,13 @@ namespace EM.Entities
         public DbSet<EMS_EXPECTED_VEST_FACTOR> EMS_EXPECTED_VEST_FACTORS { get; set; }
         public DbSet<EMS_OPTION_GRANT_BROKER_CODES> EMS_OPTION_GRANT_BROKER_CODES { get; set; }
         public DbSet<EMS_RS_AWARD_BROKER_CODES> EMS_RS_AWARD_BROKER_CODES { get; set; }
+
+        public DbSet<EMS_PROP_OPTION_GRANT_NEXT_NUM> EMS_PROP_OPTION_GRANT_NEXT_NUMS { get; set; }
+        public DbSet<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }
+        public DbSet<EMS_PROP_PLAN_RESERVE_FACTOR> EMS_PROP_PLAN_RESERVE_FACTORS { get; set; }
+        public DbSet<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISIONS { get; set; }
+        public DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
+
         #endregion
 
         // equityholders
@@ -738,6 +751,7 @@ namespace EM.Entities
         //seed capital
         #region Seed capital
         public DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        public DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         public DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         public DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         public DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
@@ -788,6 +802,7 @@ namespace EM.Entities
         #region Outcome Scenarrio
         public DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
         public DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        public DbSet<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINKS { get; set; }
         #endregion
 
         #region Carve-out
@@ -1082,6 +1097,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new BS__EMS_WARRANT_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_OPTION_GRANT_NEXT_NUM_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_TAX_PMNT_METHOD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_RS_TAX_PMNT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_TAX_PAYMENT_METHOD_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_TRANSACTION_TYPE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_Configuration());
@@ -1126,8 +1142,11 @@ namespace EM.Entities
             // securities
             #region securities
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITIES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SCHEDULE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITY_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITIES_AUTH_SHARES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_ISSUE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_MARKET_PRICE_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_SECURITY_SPLIT_Configuration());
@@ -1171,10 +1190,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PLAN_Configuration());
             modelBuilder.Configurations.Add(new EMS_PSU_PLAN_PARAMETERS_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STOCK_OPTION_PLAN_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_PLAN_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_PLAN_RESERVE_SHARES_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RESTRICTION_EXEMPTED_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_STK_OPT_PLAN_PROVISION_Configuration());
             modelBuilder.Configurations.Add(new EMS_PLAN_PAYMENT_METHOD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_PAYMENT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_PAYMENT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_ROUNDING_Configuration());
             modelBuilder.Configurations.Add(new EMS_ROUNDING_PURPOSE_Configuration());
@@ -1190,6 +1211,12 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_DEU_CANCELLATION_Configuration());
             modelBuilder.Configurations.Add(new EMS_FORFEITURE_EXP_PERCENTAGE_Configuration());
             modelBuilder.Configurations.Add(new EMS_EXPECTED_VEST_FACTOR_Configuration());
+            // Proposed
+            modelBuilder.Configurations.Add(new EMS_PROP_OPTION_GRANT_NEXT_NUM_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_RESERVE_SHARES_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_RESERVE_FACTOR_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_PROVISION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PROP_PLAN_TERM_ACTION_Configuration());
             #endregion
 
             // equityholders
@@ -1433,6 +1460,7 @@ namespace EM.Entities
             //seed capital
             #region seed capital
             modelBuilder.Configurations.Add(new EmsSeedCapitalConfiguration());
+            modelBuilder.Configurations.Add(new EMS_PROPOSED_SEEDCAPITAL_Configuration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_CONVERSIONS_Configuration());
             modelBuilder.Configurations.Add(new EmsVariableInterestRateConfiguration());
             modelBuilder.Configurations.Add(new EMS_SEEDCAPITAL_SECURITY_ISSUE_Configuration());

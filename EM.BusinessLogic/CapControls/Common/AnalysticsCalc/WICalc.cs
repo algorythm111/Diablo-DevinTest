@@ -5,6 +5,7 @@ using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
 
@@ -571,10 +572,10 @@ namespace EM.BusinessLogic.CapControls.Common
                     ClientData = clientData;
 
                 //	Make sure we have the tables we need
-                clientData.PullData(TableNames.vClientOutcomeScenarioSeniorityWithProposed, TableNames.v_cc_preferred, TableNames.v_cc_security_series_with_proposed);
+                clientData.PullData(TableNames.v_cc_ClientOutcomeScenarioSeniorityWithProposed, TableNames.v_cc_preferred, TableNames.v_cc_security_series_with_proposed);
 
                 //	Get seniority from Outcome Senario
-                var ocPreferred = clientData.vClientOutcomeScenarioSeniorityWithProposedData.Where(p => p.ScenarioID == ScenarioID)
+                var ocPreferred = clientData.v_cc_ClientOutcomeScenarioSeniorityWithProposedData.Where(p => p.ScenarioID == ScenarioID)
                     .Select(p => new { p.SecuritySeriesID, p.Seniority }).ToList();
                 var seniority = ocPreferred
                     //	Add in preferred series that are not in the outcome scenario

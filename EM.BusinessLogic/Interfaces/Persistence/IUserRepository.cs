@@ -85,6 +85,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
         bool IsCertentEmployee(int userId);
 
+        bool HasInvestorRole(int userId);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
         string GetFullUserName(string loginId, int companyId);

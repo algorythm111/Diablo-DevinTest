@@ -26,7 +26,15 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public ActionResult DetermineRedirect(bool isEmployeeOnly, bool useLegacyPortal, HttpRequestBase request, bool isSSO, bool hasMultipleRoles, bool hasMultipleCompanies = false, bool useNewLook = false)
+        public ActionResult DetermineRedirect(bool isEmployeeOnly, 
+            bool useLegacyPortal, 
+            HttpRequestBase request, 
+            bool isSSO, 
+            bool hasMultipleRoles, 
+            bool hasMultipleCompanies = false, 
+            bool useNewLook = false,
+            bool hasInvestorViewRole = false,
+            string investorViewUrl = null)
         {
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
@@ -71,6 +79,15 @@ namespace EM.UI.MVC.Helpers
                 newRouting.Add("Controller", "Dashboard");
                 newRouting.Add("Action", "Index");
                 return new RedirectToRouteResult(newRouting);
+            }
+
+            if (hasInvestorViewRole && !string.IsNullOrEmpty(investorViewUrl))
+            {
+                var fullUrl = baseUri + investorViewUrl + "?token=" + _bearerToken;
+#if DEBUG
+                fullUrl = investorViewUrl + "?token=" + _bearerToken;
+#endif
+                return new RedirectResult(fullUrl);
             }
 
             var defaultLocation = baseUri + ConfigurationManager.AppSettings["DEFAULT_LEGACY_PAGE"];

@@ -6,6 +6,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using System.Collections.ObjectModel;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Schedules
 {
@@ -433,7 +434,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 				isAssignedGrants = dataDetail.IsAssignedGrants;
 			}
 
-			clientData.ScheduleDefinitionData.Where(d => d.ScheduleID == scheduleID).OrderBy(d => d.Ordinal).ToList()
+			clientData.v_cc_ScheduleDefinitionData.Where(d => d.ScheduleID == scheduleID).OrderBy(d => d.Ordinal).ToList()
 				.ForEach(defItem =>
 				{
 					ScheduleDefinition sd = new ScheduleDefinition();

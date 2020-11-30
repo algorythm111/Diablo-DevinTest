@@ -64,6 +64,7 @@ namespace EM.BusinessLogic.Securities
         public decimal? VotingMultiple { get; set; }
         public bool ParticipationCap { get; set; }
         public ParticipationCapBasis? ParticipationCapBasis { get; set; }
+        public bool ParticipationIncludeDividendsInCap { get; set; }
 
         public IList<SecuritySchedule> LiquidationRightsSchedules { get; set; } = new List<SecuritySchedule>();
         public IList<SecuritySchedule> RedemptionRightsSchedules { get; set; } = new List<SecuritySchedule>();
@@ -93,6 +94,8 @@ namespace EM.BusinessLogic.Securities
         public bool? DividendPaidUponLiquidation { get; set; }
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
+
+        public bool IsProposed { get; set; }
 
         public Security()
         {

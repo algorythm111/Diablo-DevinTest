@@ -8,6 +8,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.Auditing;
 using EM.BusinessLogic.CapControls.Schedules;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 {

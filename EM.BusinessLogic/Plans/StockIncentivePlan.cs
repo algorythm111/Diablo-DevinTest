@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Plans
     {
         // public props        
         public int CompanyId { get; set; }
+        public bool IsProposed { get; set; }
         public string PlanName { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
@@ -175,7 +176,9 @@ namespace EM.BusinessLogic.Plans
             {
                 throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
             }
-            var result = planRepo.DeletePlan(Id, CompanyId, userId);
+            var result = IsProposed
+                ? planRepo.DeleteProposedPlan(Id, CompanyId, userId)
+                : planRepo.DeletePlan(Id, CompanyId, userId);
             return result;
         }
 

@@ -15,6 +15,7 @@
         Voided,
         RecipientValidationError,
         Error,
-        RecipientError
+        RecipientError,
+        Migration
     }
 }

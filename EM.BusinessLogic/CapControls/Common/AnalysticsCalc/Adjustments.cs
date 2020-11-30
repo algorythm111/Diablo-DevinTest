@@ -6,6 +6,7 @@ using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.AnalyticsCalculation;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -80,7 +81,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			List<ClientScenarioAdjustmentsTable> dataCsa;
 			if (dtCSAdj == null)
-				dataCsa = clientData.ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
+				dataCsa = clientData.v_cc_ClientScenarioAdjustmentsData.Where(csa => csa.ScenarioID == ScenarioID).ToList();
 			else
 				dataCsa = ClientScenarioAdjustmentsTable.FromDataTable(dtCSAdj);
 

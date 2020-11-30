@@ -1967,7 +1967,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			return new SeriesIssueTransactionTable()
 			{
 				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
-				Date = DataAccess.IfDbNull<DateTime>(row["date"]),
+				Date = DataAccess.IfDbNull<DateTime>(row["transactionDate"]),
 				TransactionTypeID = DataAccess.IfDbNull<byte>(row["transactionTypeID"]),
 				TransactionInformation = DataAccess.IfDbNull<string>(row["transactionInformation"]),
 				UserID = DataAccess.IfDbNull<Guid?>(row["UserID"])

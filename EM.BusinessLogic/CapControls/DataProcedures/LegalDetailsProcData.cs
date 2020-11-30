@@ -59,7 +59,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			if (macType.In(SecurityMacTypes.Option, SecurityMacTypes.Warrant, SecurityMacTypes.All, SecurityMacTypes.OptionWarrantStockAppreciationRight))
 			{
 				exerciseTransferLedger.AddRange(
-					ClientData.ExerciseTransferLedgerData
+					ClientData.v_cc_ExerciseTransferLedgerData
 						.GroupBy(etl => etl.OldIssueID)
 						.Select(g => new tempExerciseTransferLedger()
 						{
@@ -93,7 +93,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						sari => sari.IssueID,
 						(si, sari) => new { si, sari })
 					.LeftJoin(
-						ClientData.ExerciseTransferLedgerData,
+						ClientData.v_cc_ExerciseTransferLedgerData,
 						j => j.si.IssueID,
 						etl => etl.OldIssueID,
 						(j, etl) => new { j.si, j.sari, etl })
@@ -106,7 +106,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 							if ((ExerciseConvertTypes)g.Key.ExercisedType == ExerciseConvertTypes.ConvertsStock)
 								ue = g.Sum(a => a.etl != null ? (decimal?)a.etl.UnitsExercised : null) ?? 0;
 							else if ((ExerciseConvertTypes)g.Key.ExercisedType == ExerciseConvertTypes.ConvertsCash)
-								ue = ClientData.SAR_FairMarketValueData.Where(sfmv => sfmv.IssueID == g.Key.IssueID).Select(sfmv => sfmv.RightsExercised).Sum();
+								ue = ClientData.v_cc_SAR_FMVData.Where(sfmv => sfmv.IssueID == g.Key.IssueID).Select(sfmv => sfmv.RightsExercised).Sum();
 						}
 						return new tempExerciseTransferLedger()
 						{
@@ -218,7 +218,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (macType.In(SecurityMacTypes.Option, SecurityMacTypes.All, SecurityMacTypes.OptionWarrantStockAppreciationRight))
 				specData.AddRange(
-					ClientData.vOptionPlanWithProposedData.Select(opwp => new
+					ClientData.v_cc_OptionPlanWithProposedData.Select(opwp => new
 					{
 						opwp.SecuritySeriesID,
 						opwp.AllowExercisePostExpiration,
@@ -269,7 +269,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (macType.In(SecurityMacTypes.StockAppreciationRight, SecurityMacTypes.All, SecurityMacTypes.OptionWarrantStockAppreciationRight))
 				specData.AddRange(
-					ClientData.vStockAppreciationRightWithProposedData.Select(sarwp => new
+					ClientData.v_cc_StockAppreciationRightWithProposedData.Select(sarwp => new
 					{
 						sarwp.SecuritySeriesID,
 						AllowExercisePostExpiration = false,
@@ -291,7 +291,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					}));
 
 			//	Create look-up dictionaries for fast subqueries below
-			var etlNewIds = ClientData.ExerciseTransferLedgerData
+			var etlNewIds = ClientData.v_cc_ExerciseTransferLedgerData
 				.Join(
 					ClientData.morphSeriesIssueData,
 					etl2 => etl2.OldIssueID,
@@ -305,7 +305,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.Distinct()
 				.ToDictionary(k => k);
 
-			var etlOldIds = ClientData.ExerciseTransferLedgerData
+			var etlOldIds = ClientData.v_cc_ExerciseTransferLedgerData
 				.Join(
 					ClientData.morphSeriesIssueData,
 					etl2 => etl2.NewIssueID,
@@ -331,7 +331,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					vu => vu.IssueID,
 					(j, vu) => new { j.si, j.gi, j.siid, vu })
 				.LeftJoin(
-					ClientData.ClientAffiliateData,
+					ClientData.v_cc_client_affiliateData,
 					j => j.si.AffiliateID,
 					ca => ca.AffiliateID,
 					(j, ca) => new { j.si, j.gi, j.siid, j.vu, ca })
@@ -341,7 +341,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					etl => etl.IssueID,
 					(j, etl) => new { j.si, j.gi, j.siid, j.vu, j.ca, etl })
 				.LeftJoin(
-					ClientData.EmployeeData,
+					ClientData.v_cc_employeeData,
 					j => j.ca != null ? (int?)j.ca.AffiliateID : null,
 					ce => ce.AffiliateID,
 					(j, ce) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, ce })
@@ -356,7 +356,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					spec => spec.SecuritySeriesID,
 					(j, spec) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, spec })
 				.LeftJoin(
-					ClientData.SeriesIssueStatusData,
+					ClientData.ems_cc_SeriesIssueStatusData,
 					j => j.siid.SeriesIssueStatusID,
 					sis => (SeriesIssueStatus)sis.SeriesIssueStatusID,
 					(j, sis) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, sis })
@@ -371,17 +371,17 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					siss => siss.IssueID,
 					(j, siss) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, siss })
 				.LeftJoin(
-					ClientData.ScheduleData,
+					ClientData.v_cc_ScheduleData,
 					j => j.siss != null ? (int?)j.siss.ScheduleID : null,
 					s => s.ScheduleID,
 					(j, s) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, j.siss, s })
 				.LeftJoin(
-					ClientData.OptionGrantTypeData,
+					ClientData.EMS_CC_OptionGrantTypeData,
 					j => j.gi.OptionGrantTypeID,
 					ogt => ogt.OptionGrantTypeID,
 					(j, ogt) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, j.siss, j.s, ogt })
 				.LeftJoin(
-					ClientData.vConvertibleWithProposedData,
+					ClientData.v_cc_ConvertibleWithProposedData,
 					j => j.si.SecuritySeriesID,
 					c => c.SecuritySeriesID,
 					(j, c) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, j.siss, j.s, j.ogt, c })

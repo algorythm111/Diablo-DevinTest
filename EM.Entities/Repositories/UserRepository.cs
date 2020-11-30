@@ -234,6 +234,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public bool HasInvestorRole(int userId)
+        {
+            return context.BS__EMS_USER_ROLES.Any(x => 
+                x.USERID == userId && (
+                x.ROLEID == (int)RoleEnum.InvestorAdmin ||
+                x.ROLEID == (int)RoleEnum.InvestorPartner ||
+                x.ROLEID == (int)RoleEnum.InvestorSysAdmin || 
+                x.ROLEID == (int)RoleEnum.InvestorAssociate)
+            );
+        }
+
+        [Transaction]
         public int GetRoleCount(int userId)
         {
             //var companyRolesCount = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Distinct().Count();

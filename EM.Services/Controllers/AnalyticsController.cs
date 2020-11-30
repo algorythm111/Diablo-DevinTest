@@ -1,10 +1,14 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
+using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
+using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Analytics;
+using EM.DTO.CapControls;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
@@ -26,6 +30,7 @@ namespace EM.Services.Controllers
     {
         private readonly IAnalyticsRepository analyticsRepository;
         private readonly IAnalyticsValidationRepository validationRepo;
+        private readonly IAnalyticsReportRepository analyticsReportRepository;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
 
@@ -52,10 +57,11 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="analyticsRepository"></param>
         /// <param name="validationRepo"></param>
-        public AnalyticsController(IAnalyticsRepository analyticsRepository, IAnalyticsValidationRepository validationRepo)
+        public AnalyticsController(IAnalyticsRepository analyticsRepository, IAnalyticsValidationRepository validationRepo, IAnalyticsReportRepository analyticsRepo)
         {
             this.analyticsRepository = analyticsRepository;
             this.validationRepo = validationRepo;
+            this.analyticsReportRepository = analyticsRepo;
         }
 
         #region Outcome Scenario
@@ -179,6 +185,22 @@ namespace EM.Services.Controllers
                 errResult.Errors.Add("Error deleting Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
+        }
+
+        /// <summary>
+        /// Get dropdown options for Outcome Scenario
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("outcomescenario/options")]
+        [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetOutcomeScenarioOptions()
+        {
+            var options = analyticsRepository.GetOutcomeScenarioOptions(CompanyId);
+            var dtos = Mapper.Map<OutcomeScenarioOptionsDTO>(options);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
         }
 
         #endregion
@@ -511,6 +533,45 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
+        #endregion
+
+        # region Captable Analytics Reports
+            /// <summary>
+            /// Outcome Scenario Report passing scenarioId
+            /// </summary>
+            /// <returns></returns>
+            /// <response code="200">OK</response>
+            /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+            [HttpGet]
+            [Route("outcomeScenarioReport/{scenarioId:int}")]
+            [ResponseType(typeof(OutcomeScenarioReportResultDTO))]
+            public HttpResponseMessage OutcomeScenarioReport(int scenarioId)
+            {
+                var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, scenarioId, analyticsReportRepository);               
+                var dto = Mapper.Map<OutcomeScenarioReportResultDTO>(osCalc);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+
+            /// <summary>
+            /// Outcome Scenario Report passing Enterprise Value and Exit Date
+            /// </summary>
+            /// <returns></returns>
+            /// <response code="200">OK</response>
+            /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+            //[HttpGet]
+            //[Route("outcomeScenarioReport/{scenarioId:int}")]
+            //[ResponseType(typeof(OutcomeScenarioReportDTO))]
+            //public HttpResponseMessage OutcomeScenarioReport(int enterpriseValue, date exitDate)
+            //{
+            //    var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, scenarioId, analyticsReportRepository);
+            //    //osCalc.RunCalc(scenarioId, clientData);
+
+            //    //var security = analyticsRepository.GetManagementCarveOut(carveOutId);
+            //    var dto = Mapper.Map<OutcomeScenarioReportDTO>(osCalc);
+            //    var response = Request.CreateResponseMessage(dto);
+            //    return response;
+            //}
         #endregion
     }
 }

@@ -29,6 +29,5 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
             return View("PlanDetail");
         }
 
-
     }
 }

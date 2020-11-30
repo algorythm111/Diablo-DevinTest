@@ -102,9 +102,12 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
                 config.AddProfile(new ToOutcomeScanarioDTOProfile());
+                config.AddProfile(new ToDTO.Analytics.ToProposedSeriesDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveOutAllocationDTOProfile());
                 config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioOptionsDTOProfile());
+                config.AddProfile(new ToProposedSeriesTypeDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -219,6 +222,17 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+
+                //capcontrols
+                config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
+                config.AddProfile(new ToBreakPointDTOProfile());
+                config.AddProfile(new ToCapTableInfoDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioForReportsDTOProfile());
+                config.AddProfile(new ToDTO.CapControls.ToProposedSeriesDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioCarveOutDTOProfile());
+                config.AddProfile(new ToAdjustmentDTOProfile());
+               
+
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());
@@ -644,6 +658,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
                 config.AddProfile(new FromOutcomeScanarioDTOProfile());
+                config.AddProfile(new FromProposedSeriesDTOProfile());
                 config.AddProfile(new FromScenarioAdjustmentDTOProfile());
                 config.AddProfile(new FromCarveOutAllocationDTOProfile());
 
