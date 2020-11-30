@@ -3788,16 +3788,14 @@ namespace EM.Entities.Repositories
             batch.Reports.Add(batchEntry);
             result.Report.Batch = batch;
 
-            if (result.Report.ReportCode == "PIU_EXIT_TABLE_SUMMARY")
+            if (filterGraph.IsCapTableAnalytics)
             {
-                var reportData = _capControlsRepository.GetPiuExitTableReportSummary();
-                var reportJsonData = JsonConvert.SerializeObject(reportData);
-                var reportJsonDataParameter = new ReportParameter()
+                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode);
+                result.ReportParameters.Add(new ReportParameter()
                 {
                     ParamCode = "ReportJsonData",
                     ReportJsonData = reportJsonData
-                };
-                result.ReportParameters.Add(reportJsonDataParameter);
+                });
             }
 
             //fv.SaveFiltersForReportRun ems_reports_launch_page.aspx ln 1165
