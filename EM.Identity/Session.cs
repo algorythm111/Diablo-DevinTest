@@ -4,7 +4,6 @@ using System.Reflection;
 using System.Security.Claims;
 using EM.Entities;
 using EM.Utilities.Extensions;
-using log4net;
 using Microsoft.Owin;
 using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
@@ -16,7 +15,7 @@ namespace EM.Identity
     /// </summary>
     public class Session
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
 
         [Transaction]
         public bool RegisterOracleSession(string suid, IOwinRequest webContext, ClaimsIdentity userIdentity)

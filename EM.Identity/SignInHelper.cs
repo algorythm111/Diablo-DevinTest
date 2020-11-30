@@ -6,7 +6,6 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using EM.Entities;
 using EM.Utilities.Extensions;
-using log4net;
 using Microsoft.AspNet.Identity;
 using NewRelic.Api.Agent;
 
@@ -17,7 +16,7 @@ namespace EM.Identity
     /// </summary>
     public class SignInHelper
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
         private readonly EMUserManager UserManager;
 
         /// <summary>
