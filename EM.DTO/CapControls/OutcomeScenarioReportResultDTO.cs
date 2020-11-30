@@ -105,13 +105,13 @@ namespace EM.DTO.CapControls
         {
             public string Description { get; set; }
             public decimal Shares { get; set; }
-            public decimal Dollars { get; set; }
+            public decimal Amount { get; set; }
         }
 
         public class TotalDollarsAvailableToCommonDTO
         {
             public string Description { get; set; }
-            public decimal Dollars { get; set; }
+            public decimal Amount { get; set; }
         }
     }
 }

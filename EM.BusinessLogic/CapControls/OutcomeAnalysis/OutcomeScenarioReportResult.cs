@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<ProceedConvertibleDebt> ProceedsFromDebt;
         public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
-        public List<TotalDollarsAvailableToCommon> CSATotalDollarsAvailableToCommon;
+        public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
         public decimal PricePerCommonShare;
 
         private decimal conShares = 0;
@@ -117,13 +117,13 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         {
             public string Description { get; set; }
             public decimal Shares { get; set; }
-            public decimal Dollars { get; set; }
+            public decimal Amount { get; set; }
         }
 
-        public class TotalDollarsAvailableToCommon
+        public class TotalAmountAvailableToCommon
         {
             public string Description { get; set; }            
-            public decimal Dollars { get; set; }
+            public decimal Amount { get; set; }
         }
 
 
@@ -159,7 +159,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 GetProceedsFromDebtTable(false, false); //"Common Convertible Debt" Proceeds
                 GetProceedsFromDebtTable(true, false); //"Preferred Convertible Debt" Proceeds
                 GetCSATotalCommonAfterConversionsTable();
-                GetCSATotalDollarsAvailableTable();
+                GetCSATotalAmountAvailableTable();
                 PricePerCommonShare = calcEngine.PricePerCommonShare;
             }
             else
@@ -428,8 +428,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             bool hasOption = (calcEngine.ExercisesOptions.Count != 0);
             if ((!hasOption)) return; // If no options exit
             decimal optExTotal = 0;
-            decimal optExDollars = 0;
-            decimal optInExDollars = 0;
+            decimal optExAmount = 0;
+            decimal optInExAmount = 0;
             if (hasOption)
             {
                 foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesOptions)
@@ -440,12 +440,12 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
-                    optExDollars += o.Amount;
+                    optExAmount += o.Amount;
                     if (calcEngine.Exercises[o.Price].Include)
                     {
                         optionProceeds.Exercised = o.Shares;
                         optionProceeds.ExerciseProceeds = o.Amount;
-                        optInExDollars += o.Amount;
+                        optInExAmount += o.Amount;
                     }
                     ProceedsFromOptions.Add(optionProceeds);
                 }
@@ -455,9 +455,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     ProceedSecurities optionProceedsTotal = new ProceedSecurities();
                     optionProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
                     optionProceedsTotal.Exercisable = optExTotal;
-                    optionProceedsTotal.ExerciseAmount = optExDollars;
+                    optionProceedsTotal.ExerciseAmount = optExAmount;
                     optionProceedsTotal.Exercised = calcEngine.ExercisesObj.TotalSharesFromOpt;
-                    optionProceedsTotal.ExerciseProceeds = optInExDollars;
+                    optionProceedsTotal.ExerciseProceeds = optInExAmount;
                     ProceedsFromOptions.Add(optionProceedsTotal);
                 }
             }
@@ -468,8 +468,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             bool hasWarrant = (calcEngine.ExercisesWarrants.Count != 0);
             if ((!hasWarrant)) return; // If no warrants exist
             decimal warExTotal = 0;
-            decimal warExDollars = 0;
-            decimal warInExDollars = 0;
+            decimal warExAmount = 0;
+            decimal warInExAmount = 0;
             if (hasWarrant)
             {
                 foreach (KeyValuePair<decimal, Exercise> v in calcEngine.ExercisesWarrants)
@@ -480,12 +480,12 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     warrantsProceeds.Exercisable = o.Shares;
                     warrantsProceeds.ExerciseAmount = o.Amount;
                     warExTotal += o.Shares;
-                    warExDollars += o.Amount;
+                    warExAmount += o.Amount;
                     if (calcEngine.Exercises[o.Price].Include)
                     {
                         warrantsProceeds.Exercised = o.Shares;
                         warrantsProceeds.ExerciseProceeds = o.Amount;
-                        warInExDollars += o.Amount;
+                        warInExAmount += o.Amount;
                     }
                     ProceedsFromWarrants.Add(warrantsProceeds);
                 }
@@ -495,9 +495,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     ProceedSecurities warrantProceedsTotal = new ProceedSecurities();
                     warrantProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
                     warrantProceedsTotal.Exercisable = warExTotal;
-                    warrantProceedsTotal.ExerciseAmount = warExDollars;
+                    warrantProceedsTotal.ExerciseAmount = warExAmount;
                     warrantProceedsTotal.Exercised = calcEngine.ExercisesObj.TotalSharesFromWar;
-                    warrantProceedsTotal.ExerciseProceeds = warInExDollars;
+                    warrantProceedsTotal.ExerciseProceeds = warInExAmount;
                     ProceedsFromWarrants.Add(warrantProceedsTotal);
                 }
             }
@@ -508,8 +508,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             bool hasWarrantPref = (calcEngine.ExercisesObj.WarrantPrefAggList.Count != 0);
             if ((!hasWarrantPref)) return; // If no preferred warrants exist
             decimal warExPrefTotal = 0;
-            decimal warExPrefDollars = 0;
-            decimal warInExPrefDollars = 0;
+            decimal warExPrefAmount = 0;
+            decimal warInExPrefAmount = 0;
             decimal warInExPrefShares = 0;
 
             if (hasWarrantPref)
@@ -522,7 +522,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     warPrefProceeds.Exercisable = o.Shares;
                     warPrefProceeds.ExerciseAmount = o.Amount;
                     warExPrefTotal += o.Shares;
-                    warExPrefDollars += o.Amount;
+                    warExPrefAmount += o.Amount;
 
                     bool include = false;
                     if (fromLiquidation)
@@ -540,7 +540,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     {
                         warPrefProceeds.Exercised = o.Shares;
                         warPrefProceeds.ExerciseProceeds = o.Amount;
-                        warInExPrefDollars += o.Amount;
+                        warInExPrefAmount += o.Amount;
                         warInExPrefShares += o.Shares;
                     }
                     ProceedsFromPreferredWarrants.Add(warPrefProceeds);
@@ -551,9 +551,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     ProceedSecurities warPrefProceedsTotal = new ProceedSecurities();
                     warPrefProceedsTotal.ProceedsName = "TOTAL PROCEEDS";
                     warPrefProceedsTotal.Exercisable = warExPrefTotal;
-                    warPrefProceedsTotal.ExerciseAmount = warExPrefDollars;
+                    warPrefProceedsTotal.ExerciseAmount = warExPrefAmount;
                     warPrefProceedsTotal.Exercised = warInExPrefShares;
-                    warPrefProceedsTotal.ExerciseProceeds = warInExPrefDollars;
+                    warPrefProceedsTotal.ExerciseProceeds = warInExPrefAmount;
                     ProceedsFromPreferredWarrants.Add(warPrefProceedsTotal);
                 }
             }
@@ -758,14 +758,14 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         private void GetCSATotalCommonAfterConversionsTable()
         {
             decimal totShares = 0;
-            decimal totDollars = 0;
+            decimal totAmount = 0;
 
             TotalCommonAfterConversion totalCommon = new TotalCommonAfterConversion();
             totalCommon.Description = "Common Shares (Before any conversions)";
             totalCommon.Shares = calcEngine.CommonShares;
-            totalCommon.Dollars = calcEngine.PricePerCommonShare * calcEngine.CommonShares;
+            totalCommon.Amount = calcEngine.PricePerCommonShare * calcEngine.CommonShares;
             totShares += calcEngine.CommonShares;
-            totDollars += calcEngine.PricePerCommonShare * calcEngine.CommonShares;
+            totAmount += calcEngine.PricePerCommonShare * calcEngine.CommonShares;
 
             CSATotalCommonAfterConversions.Add(totalCommon);
 
@@ -774,9 +774,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalStockDiv = new TotalCommonAfterConversion();
                 totalStockDiv.Description = "Paid-in-Kind Dividends (Common Shares):";
                 totalStockDiv.Shares = calcEngine.OutcomesObj.TotalStockDivPIK;
-                totalStockDiv.Dollars = calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
+                totalStockDiv.Amount = calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
                 totShares += calcEngine.OutcomesObj.TotalStockDivPIK;
-                totDollars += calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
+                totAmount += calcEngine.PricePerCommonShare * calcEngine.OutcomesObj.TotalStockDivPIK;
                 CSATotalCommonAfterConversions.Add(totalStockDiv);
             }
 
@@ -785,9 +785,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalRestricted = new TotalCommonAfterConversion();
                 totalRestricted.Description = "Restricted Common";
                 totalRestricted.Shares = calcEngine.RestrictedCommon;
-                totalRestricted.Dollars = calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
+                totalRestricted.Amount = calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
                 totShares += calcEngine.RestrictedCommon;
-                totDollars += calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
+                totAmount += calcEngine.PricePerCommonShare * calcEngine.RestrictedCommon;
                 CSATotalCommonAfterConversions.Add(totalRestricted);
             }
 
@@ -796,9 +796,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalExercises = new TotalCommonAfterConversion();
                 totalExercises.Description = "Total Options Exercised into Common";
                 totalExercises.Shares = calcEngine.ExercisesObj.TotalSharesFromOpt;
-                totalExercises.Dollars = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
+                totalExercises.Amount = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
                 totShares += calcEngine.ExercisesObj.TotalSharesFromOpt;
-                totDollars += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
+                totAmount += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromOpt;
                 CSATotalCommonAfterConversions.Add(totalExercises);
             }
 
@@ -807,9 +807,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalWarrants = new TotalCommonAfterConversion();
                 totalWarrants.Description = "Total Warrants Exercised into Common";
                 totalWarrants.Shares = calcEngine.ExercisesObj.TotalSharesFromWar;
-                totalWarrants.Dollars = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
+                totalWarrants.Amount = calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
                 totShares += calcEngine.ExercisesObj.TotalSharesFromWar;
-                totDollars += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
+                totAmount += calcEngine.PricePerCommonShare * calcEngine.ExercisesObj.TotalSharesFromWar;
                 CSATotalCommonAfterConversions.Add(totalWarrants);
             }
 
@@ -818,9 +818,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalDebt = new TotalCommonAfterConversion();
                 totalDebt.Description = "Proceeds from Converted Debt";
                 totalDebt.Shares = conShares ;
-                totalDebt.Dollars = calcEngine.PricePerCommonShare * conShares;
+                totalDebt.Amount = calcEngine.PricePerCommonShare * conShares;
                 totShares += conShares;
-                totDollars += calcEngine.PricePerCommonShare * conShares;
+                totAmount += calcEngine.PricePerCommonShare * conShares;
                 CSATotalCommonAfterConversions.Add(totalDebt);
             }
 
@@ -829,9 +829,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 TotalCommonAfterConversion totalPreferred = new TotalCommonAfterConversion();
                 totalPreferred.Description = "Total Preferred Converted into Common";
                 totalPreferred.Shares = calcEngine.TotalPreferredConvertedToCommon;
-                totalPreferred.Dollars = calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
+                totalPreferred.Amount = calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
                 totShares += calcEngine.TotalPreferredConvertedToCommon;
-                totDollars += calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
+                totAmount += calcEngine.PricePerCommonShare * calcEngine.TotalPreferredConvertedToCommon;
                 CSATotalCommonAfterConversions.Add(totalPreferred);
             }
 
@@ -839,43 +839,43 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             TotalCommonAfterConversion total = new TotalCommonAfterConversion();
             total.Description = "TOTAL COMMON AFTER ALL CONVERSIONS";
             total.Shares = totShares;
-            total.Dollars = totDollars;            
+            total.Amount = totAmount;            
             CSATotalCommonAfterConversions.Add(total);
         }
 
-        private void GetCSATotalDollarsAvailableTable()
+        private void GetCSATotalAmountAvailableTable()
         {
-            TotalDollarsAvailableToCommon totalDistEquity = new TotalDollarsAvailableToCommon();
-            totalDistEquity.Description = "Total Distributable Equity $";
-            totalDistEquity.Dollars = calcEngine.DistE;
-            CSATotalDollarsAvailableToCommon.Add(totalDistEquity);
+            TotalAmountAvailableToCommon totalDistEquity = new TotalAmountAvailableToCommon();
+            totalDistEquity.Description = "Total Distributable Equity ";
+            totalDistEquity.Amount = calcEngine.DistE;
+            CSATotalAmountAvailableToCommon.Add(totalDistEquity);
 
             if (calcEngine.OutcomesObj.PrefCount != 0)
             {
-                TotalDollarsAvailableToCommon LessTotal = new TotalDollarsAvailableToCommon();
+                TotalAmountAvailableToCommon LessTotal = new TotalAmountAvailableToCommon();
                 if (calcEngine.OutcomesObj.HasCap)
                     LessTotal.Description = "Less Total Dividends,  Preference  and Participation Cap Payouts";
                 else
                     LessTotal.Description = "Less Total Dividend and Preference Payouts";
 
-                LessTotal.Dollars = calcEngine.OutcomesObj.TotalDividendPreferencePayout * -1;
-                CSATotalDollarsAvailableToCommon.Add(LessTotal);
+                LessTotal.Amount = calcEngine.OutcomesObj.TotalDividendPreferencePayout * -1;
+                CSATotalAmountAvailableToCommon.Add(LessTotal);
             }
 
             bool hasSAR = (calcEngine.ExercisesSARS.Count != 0);
             if (hasSAR)
             {
-                TotalDollarsAvailableToCommon LessSAR = new TotalDollarsAvailableToCommon();
+                TotalAmountAvailableToCommon LessSAR = new TotalAmountAvailableToCommon();
                 LessSAR.Description = "Less Stock Appreciation Rights Payouts";
-                LessSAR.Dollars = sarPay * -1;
-                CSATotalDollarsAvailableToCommon.Add(LessSAR);
+                LessSAR.Amount = sarPay * -1;
+                CSATotalAmountAvailableToCommon.Add(LessSAR);
             }
 
             //Total Line
-            TotalDollarsAvailableToCommon Total = new TotalDollarsAvailableToCommon();
+            TotalAmountAvailableToCommon Total = new TotalAmountAvailableToCommon();
             Total.Description = "TOTAL AVAILABLE TO COMMON";
-            Total.Dollars = (calcEngine.DistE) - calcEngine.OutcomesObj.TotalDividendPreferencePayout - sarPay;
-            CSATotalDollarsAvailableToCommon.Add(Total);
+            Total.Amount = (calcEngine.DistE) - calcEngine.OutcomesObj.TotalDividendPreferencePayout - sarPay;
+            CSATotalAmountAvailableToCommon.Add(Total);
         }
     }
 }
