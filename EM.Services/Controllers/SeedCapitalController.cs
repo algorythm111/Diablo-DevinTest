@@ -310,6 +310,30 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(statusCode, result);
         }
 
+
+        /// <summary>
+        /// Converts the proposed seed capital to production seed capital
+        /// </summary>
+        /// <returns>ISaveResult</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("convert/{id:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ConvertProposedSeedCapital(int id, CancellationToken token)
+        {
+            ISaveResult result = _seedCapitalRepository.ConvertProposedSeedCapital(
+                SessionVars.CompanyID,
+                id,
+                SessionVars.UserID,
+                SessionVars.RoleID,
+                SessionVars.EquityHolderID,
+                token);
+            var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, result);
+        }
+
         /// <summary>
         /// Deletes one or more Seed Capital payment entities.
         /// </summary>

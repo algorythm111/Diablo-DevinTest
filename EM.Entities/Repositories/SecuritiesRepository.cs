@@ -235,20 +235,20 @@ namespace EM.Entities.Repositories
         [Trace]
         public ISaveResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
         {
-            var result = new SaveResult();
-            var proposedSecurity = GetProposedSecurity(securityId, companyId, userId);
+            var security = GetProposedSecurity(securityId, companyId, userId);
 
-            if (proposedSecurity == null)
+            if (security == null)
             {
+                var result = new SaveResult();
                 result.Errors.Add("Proposed security not found");
                 return result;
             }
 
-            proposedSecurity.Id = 0;
-            proposedSecurity.CompanyId = companyId;
-            proposedSecurity.IsProposed = false;
+            security.Id = 0;
+            security.CompanyId = companyId;
+            security.IsProposed = false;
 
-            var saveResult = SaveSecurity(proposedSecurity, userId, roleId, equityHoderId);
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
 
             if (!saveResult.Successful)
             {

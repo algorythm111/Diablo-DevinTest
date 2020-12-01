@@ -291,6 +291,58 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        public ISaveResult ConvertProposedSeedCapital(
+            int companyId, 
+            int securityId, 
+            int userId, 
+            int roleId, 
+            int equityHolderId,
+            CancellationToken token = default)
+        {
+            return ConvertProposedSeedCapitalAsync(companyId, securityId, userId, roleId, equityHolderId).Result;
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> ConvertProposedSeedCapitalAsync(
+            int companyId,
+            int securityId,
+            int userId,
+            int roleId,
+            int equityHolderId,
+            CancellationToken token = default)
+        {
+            var seedCapital = await GetProposedSeedCapitalAsync(securityId, companyId, token);
+
+            if (seedCapital == null)
+            {
+                var result = new SaveResult();
+                result.Errors.Add("Seed Capital not found.");
+                return result;
+            }
+
+            seedCapital.Id = 0;
+            seedCapital.CompanyId = companyId;
+            seedCapital.IsProposed = false;
+
+            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
+            if (!saveResult.Successful)
+            {
+                saveResult.Errors.Add("Error converting proposed seed capital.");
+                return saveResult;
+            }
+
+            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, seedCapital.Id);
+            if (!deleteResult.Successful)
+            {
+                saveResult.Warnings.Add("Error converting proposed seed capital.");
+                saveResult.Warnings.AddRange(deleteResult.Warnings);
+                saveResult.Errors.AddRange(deleteResult.Errors);
+            }
+
+            return saveResult;
+        }
+
         #endregion
 
         #region internal methods (internal for unit test access)
