@@ -46,14 +46,31 @@
                 let defer = $q.defer<uic.types.IListPageServerFilter[]>();
                 this.vm = {
                     columndefs: [
-                        { displayName: "PACKAGE NAME", field: "name", visible: true },
-                        { displayName: "PACKAGE TYPE", field: "packageTypeDetails.description", visible: true, filter: { type: "select" } },
+                        {
+                            displayName: "PACKAGE NAME",
+                            field: "name",
+                            visible: true,
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
+                        },
+                        {
+                            displayName: "PACKAGE TYPE",
+                            field: "packageTypeDetails.description",
+                            visible: true,
+                            filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
+                        },
                         { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
-                        { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
+                        { displayName: "TOTAL COMPLETED", field: "totalCompleted", visible: true, type: "number" },
                         { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
                         { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                        { displayName: "LINKED TYPE", field: "linkedTypeDetails.description", visible: true, filter: { type: "select" } }
+                        {
+                            displayName: "LINKED TYPE",
+                            field: "linkedTypeDetails.description",
+                            visible: true,
+                            filter: { type: "select" },
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
+                        }
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
                     filterOptions: defer.promise,
