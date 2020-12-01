@@ -46,6 +46,11 @@ namespace EM.Services.Helpers
         [Transaction]
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
+            if(objectType == typeof(DateTimeOffset) || objectType == typeof(DateTimeOffset?))
+            {
+                return reader.Value.ToDateTimeOffset();
+            }
+
             var dateObject = reader.Value.ToDateTime();
             return dateObject.Date;
         }
