@@ -30,6 +30,7 @@
     }
 
     <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    <script src="@Url.Content("~/Content/node_modules/@babel/polyfill/dist/polyfill.min.js")" ></script>
 
     @Styles.Render("~/Content/primaryCss")
     @RenderSection("AddStyles", required: false)
