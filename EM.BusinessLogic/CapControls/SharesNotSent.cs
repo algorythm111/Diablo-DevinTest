@@ -1,4 +1,4 @@
-﻿using System;
+﻿using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.CapControls
         public string errorDescr { get; set; }
         public decimal? sharesImpacted { get; set; }
 
+        [Transaction]
         public void AddError(string error)
         {
             this.errorDescr = error;

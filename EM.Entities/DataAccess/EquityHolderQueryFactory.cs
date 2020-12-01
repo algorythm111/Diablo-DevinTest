@@ -2,10 +2,8 @@
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.DataAccess
 {
@@ -18,6 +16,7 @@ namespace EM.Entities.DataAccess
             _oracleContext = oracleContext;
         }
 
+        [Transaction]
         public IQueryable<EquityHolderDataContainer> GetEquityHolderDataContainers(int companyId)
         {
             return from e in _oracleContext.EMS_EQUITYHOLDERS.Where(eqh => eqh.COMPANYID == companyId)
@@ -56,6 +55,7 @@ namespace EM.Entities.DataAccess
                    };
         }
 
+        [Transaction]
         public IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(int companyId, LookupCategory lookupCategory)
         {
             return _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
@@ -68,6 +68,7 @@ namespace EM.Entities.DataAccess
                         .Max(lc2 => lc2.ASOFDATE));
         }
 
+        [Transaction]
         public IQueryable<EMS_EQUITYHOLDER_LOCATION> GetEquityHolderLocations(int companyId, string locationType)
 
         {
@@ -82,6 +83,7 @@ namespace EM.Entities.DataAccess
                         .Max(loc2 => loc2.ASOFDATE));
         }
 
+        [Transaction]
         public IQueryable<EMS_EQUITYHOLDER_DATA> GetEquityHolderData(int companyId)
         {
             return _oracleContext.EMS_EQUITYHOLDER_DATA
@@ -90,6 +92,5 @@ namespace EM.Entities.DataAccess
                     .Where(ed3 => ed3.EMS_EQUITYHOLDER.COMPANYID == companyId)
                     .Max(ed3 => ed3.ASOFDATE));
         }
-
     }
 }

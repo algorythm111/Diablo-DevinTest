@@ -1,7 +1,7 @@
-﻿using System;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Home;
 using EM.DTO.Home;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.ESPP
 {
@@ -10,6 +10,7 @@ namespace EM.Services.Mappings.ToDTO.ESPP
         /// <summary>
         /// 
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPUploadStatus, ESPPUploadStatusDTO>();

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.Entities.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -10,17 +11,21 @@ namespace EM.Entities.Repositories.Validation
         public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
+        
+        [Transaction]
         public bool Exists(int equityHolderID, int companyId)
         {
             return context.EMS_EQUITYHOLDERS.Any(x => x.EQUITYHOLDERID == equityHolderID && x.COMPANYID.HasValue && x.COMPANYID == companyId);
         }
 
+        [Transaction]
         public bool IsUniqueTaxId(string taxId, int companyId, int equityHolderId)
         {
             var count = context.Database.SqlQuery<int>("select count(*) from ems_equityholder where companyid = :company and taxid = crypt(:taxid) and equityholderid != :equityHolderId", companyId,taxId, equityHolderId).FirstOrDefault();
             return count == 0;
         }
 
+        [Transaction]
         public bool IsUniqueEquityholderCode(string equityholderCode, int companyId, int equityHolderId)
         {
             var count =
@@ -31,6 +36,7 @@ namespace EM.Entities.Repositories.Validation
             return count == 0;
         }
 
+        [Transaction]
         public bool IsTerminationDateBeforeCancellationDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
@@ -58,6 +64,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
+        [Transaction]
         public bool IsTerminationDateBeforeRepurchaseDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>
@@ -78,6 +85,7 @@ namespace EM.Entities.Repositories.Validation
             return true;
         }
 
+        [Transaction]
         public bool IsTerminationDateBeforeEventDateForGrant(EquityHolder equityHolder)
         {
             var eqh = context.EMS_EQUITYHOLDERS.FirstOrDefault(a =>

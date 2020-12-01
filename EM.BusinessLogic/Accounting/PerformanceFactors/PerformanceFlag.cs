@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
@@ -21,7 +22,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         public PerformanceFlagType Flag { get; set; }
         public DateTime AsOfDate { get; set; }
 
-
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
             if (IsValid)
@@ -37,6 +38,8 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);
         }
+
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new PerformanceFlagValidator();

@@ -12,12 +12,11 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
-using EM.Utilities.Extensions;
-using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -31,6 +30,7 @@ namespace EM.Entities.Repositories
             _oracleContext = oracleContext;
         }
 
+        [Transaction]
         public ContactInfoCompanyContact CreateCompanyContact(int companyId, CreateContactInfoContact companyContact)
         {
             var dgValues = _oracleContext.BS__LOOKUP_VALUES
@@ -97,6 +97,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public EquityHolderCompanyContact CreateCompanyContact(int companyId, CreateEquityHolderCompanyContact companyContact)
         {
             var dgValues = _oracleContext.BS__LOOKUP_VALUES
@@ -143,6 +144,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public ISaveResult DeleteContact(int companyId, int companyContactId)
         {
             var result = new SaveResult();
@@ -180,6 +182,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ICompanyContact GetContact(int companyId, int id)
         {
             return this.GetContactsQuery(companyId, new Dictionary<string, List<string>>())
@@ -189,6 +192,7 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault();
         }
 
+        [Transaction]
         public (int totalCount, List<ICompanyContact> pageData) GetContacts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             var query = this.GetContactsQuery(companyId, filters);
@@ -238,6 +242,7 @@ namespace EM.Entities.Repositories
                 .ToList());
         }
 
+        [Transaction]
         public ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);
@@ -252,6 +257,7 @@ namespace EM.Entities.Repositories
             return this.GetContact(companyID, (int)contact.ID) as ContactInfoCompanyContact;
         }
 
+        [Transaction]
         public EquityHolderCompanyContact UpdateContact(int companyID, UpdateEquityHolderCompanyContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);
@@ -259,6 +265,7 @@ namespace EM.Entities.Repositories
             return this.GetContact(companyID, (int)contact.ID) as EquityHolderCompanyContact;
         }
 
+        [Trace]
         private COMPANY_CONTACT UpdateCommonContact(int companyID, UpdateCompanyContact updateCompanyContact)
         {
             var contact = _oracleContext.COMPANY_CONTACT.FirstOrDefault(cc => cc.COMPANYID == companyID && updateCompanyContact.Id == cc.ID);
@@ -291,6 +298,7 @@ namespace EM.Entities.Repositories
             return contact;
         }
 
+        [Trace]
         private IQueryable<CompanyContactQueryEntity> GetContactsQuery(int companyId, Dictionary<string, List<string>> filters)
         {
             var jobTitleCategoryId = (int)LookupCategory.JobTitle;
@@ -453,9 +461,13 @@ namespace EM.Entities.Repositories
             return query;
         }
 
+        [Trace] 
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetDistributionGroups(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup;
+
+        [Trace] 
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetJobTitles(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle;
 
+        [Trace]
         private ICompanyContact ContactFromEntity(CompanyContactQueryEntity entity)
         {
             return entity.EquityHolder != null ? (ICompanyContact)new EquityHolderCompanyContact()

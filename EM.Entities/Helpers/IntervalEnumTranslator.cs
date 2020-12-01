@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Reports.Enums;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class IntervalEnumTranslator
     {
+        [Transaction]
         public static Interval TranslateInterval(string inInterval)
         {
             var interval = inInterval;
@@ -13,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + interval);
         }
 
+        [Transaction]
         public static string TranslateInterval(Interval inInterval)
         {
             var interval = inInterval;

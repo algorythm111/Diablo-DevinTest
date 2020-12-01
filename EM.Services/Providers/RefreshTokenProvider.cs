@@ -3,7 +3,6 @@ using System.Threading.Tasks;
 using System.Web;
 using EM.Entities;
 using EM.Entities.DataAccess;
-using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Validation;
@@ -12,6 +11,7 @@ using EM.Services.Helpers;
 using EM.Services.Security;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.Infrastructure;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Providers
 {
@@ -28,6 +28,7 @@ namespace EM.Services.Providers
         /// <param name="context"></param>
         /// <returns></returns>
 #pragma warning disable 1998
+        [Transaction]
         public async Task CreateAsync(AuthenticationTokenCreateContext context)
 #pragma warning restore 1998
         {
@@ -87,6 +88,7 @@ namespace EM.Services.Providers
         /// <param name="context"></param>
         /// <returns></returns>
 #pragma warning disable 1998
+        [Transaction]
         public async Task ReceiveAsync(AuthenticationTokenReceiveContext context)
 #pragma warning restore 1998
         {
@@ -151,6 +153,7 @@ namespace EM.Services.Providers
         /// 
         /// </summary>
         /// <param name="context"></param>
+        [Transaction]
         public async void Create(AuthenticationTokenCreateContext context)
         {
             await CreateAsync(context);
@@ -160,12 +163,10 @@ namespace EM.Services.Providers
         /// 
         /// </summary>
         /// <param name="context"></param>
+        [Transaction]
         public async void Receive(AuthenticationTokenReceiveContext context)
         {
             await ReceiveAsync(context);
         }
-
-
-
     }
 }

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Securities;
 using EM.DTO.Securities;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Securities
 {
@@ -14,6 +15,7 @@ namespace EM.Services.Mappings.FromDTO.Securities
     public sealed class FromSeedCapitalConversionDtoProfile : Profile
     {
         /// <inheritdoc cref="Profile.Configure"/>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<SeedCapitalConversionDto, SeedCapitalConversion>()

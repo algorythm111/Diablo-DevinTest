@@ -17,6 +17,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using EM.BusinessLogic.Interfaces;
 using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -57,6 +58,7 @@ namespace EM.BusinessLogic.DomainServices
         /// -or- <paramref name="tickerSymbol"/> is a <c>null</c> or empty <see cref="string"/>.</exception>
         /// <exception cref="HttpRequestException">The HTTP response was unsuccessful.</exception>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        [Transaction]
         public async Task<BalanceAndPositions> GetAccountBalanceAndPositionsAsync(string accountNumber,
             string tickerSymbol, CancellationToken cancellationToken = default)
         {
@@ -83,6 +85,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public async Task<List<DepositResponse>> SendDepositRequestAsync(SharesDepositRequests sharesDepositRequests)
         {
             if (sharesDepositRequests == null)
@@ -99,6 +102,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public async Task<List<RSSaleResponse>> SendRSSaleRequestAsync(RSSaleRequests rsSaleRequests)
         {
             if (rsSaleRequests == null)
@@ -115,6 +119,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public async Task<bool> SendUpdateLotsRequestAsync(UpdateLotsRequests updLotsRequests)
         {
             if (updLotsRequests == null)
@@ -130,6 +135,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public async Task<bool> SendAddLotsRequestAsync(AddLotRequests addLotRequests)
         {
             var addLotRequestUrl = GetPartnerDictionaryKeyValue("LS_UpdateLotsUrl");
@@ -141,6 +147,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public async Task<Dictionary<string, TdaQuote>> GetTdaRealtimeQuote(string accountNumber, params string[] tickerSymbols)
         {
             var result = new Dictionary<string, TdaQuote>();
@@ -177,6 +184,7 @@ namespace EM.BusinessLogic.DomainServices
             return result;
         }
 
+        [Transaction]
         public async Task<bool> BeginProcessingNotification(string tickerSymbol)
         {
             var urlTemplate = GetPartnerDictionaryKeyValue("LS_BeginProcessingUrl");
@@ -187,16 +195,19 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Transaction]
         public int GetMaxApiRetries()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_APIMaxRetry"), out int retryCount) ? retryCount : DEFAULT_MAX_RETRIES;
         }
 
+        [Transaction]
         public int? GetMaxRequestBatchSize()
         {
             return int.TryParse(GetPartnerDictionaryKeyValue("LS_RequestBatchSize"), out int chunkSize) ? chunkSize : (int?)null;
         }
 
+        [Trace]
         private string GetPartnerDictionaryKeyValue(string keyName)
         {
             string keyValue = string.Empty;
@@ -224,6 +235,7 @@ namespace EM.BusinessLogic.DomainServices
         /// <param name="authHeader"></param>
         /// <param name="cancelToken"></param>
         /// <returns></returns>
+        [Trace]
         private async Task<HttpResponseMessage> SendHttpMessage(
             HttpMethod method,
             string url,
@@ -383,6 +395,7 @@ namespace EM.BusinessLogic.DomainServices
         /// <param name="response">An <see cref="HttpResponseMessage"/> instance containing the content
         /// to read and deserialize.</param>
         /// <returns>The deserialized <typeparamref name="TResult"/> object.</returns>
+        [Trace]
         private async Task<TResult> ReadResponseStreamAsync<TResult>(HttpResponseMessage response)
         {
             using (var stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false))
@@ -394,17 +407,20 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Trace]
         private string GetTokenRequestUrl()
         {
             string tokenRequestPath = GetPartnerDictionaryKeyValue("LS_RequestTokenURL");
             return $"{_baseUrl}{tokenRequestPath}";
         }
 
+        [Trace]
         private PartnerApiTokenCache GetBearerToken(string tokenUrl)
         {
             return _tokenCache.TryGetValue(tokenUrl, out PartnerApiTokenCache td) ? td : null;
         }
 
+        [Trace]
         private async Task<PartnerApiTokenCache> GenerateNewBearerToken()
         {
             string tokenUrl = GetTokenRequestUrl();
@@ -446,6 +462,7 @@ namespace EM.BusinessLogic.DomainServices
             }
         }
 
+        [Trace]
         private void ResetTokenForUrl(string url)
         {
             _tokenCache.TryRemove(url, out _);

@@ -6,6 +6,7 @@ using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Services.Helpers;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
 {
@@ -21,6 +22,7 @@ namespace EM.Services.Attributes
         /// Automatic exception logging
         /// </summary>
         /// <param name="actionExecutedContext"></param>
+        [Transaction]
         public override void OnException(HttpActionExecutedContext actionExecutedContext)
         {
             // ignore cancellation errors as these fire when a browser moves on without waiting for a response

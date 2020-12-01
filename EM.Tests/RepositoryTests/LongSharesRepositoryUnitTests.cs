@@ -39,6 +39,8 @@ using Xunit;
 using LotWithMeta = EM.Entities.Repositories.LongSharesRepository.LotWithMeta;
 using Microsoft.Extensions.Logging;
 using System.Data.Entity.Core.Metadata.Edm;
+using System.Threading;
+using System.Threading.Tasks;
 
 #pragma warning disable CS0219  // Variable is assigned but its value is never used
 #pragma warning disable IDE0059 // Unnecessary assignment of a value
@@ -194,6 +196,7 @@ namespace EM.Tests.RepositoryTests
             const int brokerId = 67890;
             const int equityHolderId = 1234;
             const int userId = 12345;
+            DateTime saleDateOverride = new DateTime(2020, 1, 1);
 
             var rawLots = GetRawLotsForLongSharesSaleTransactionTesting(new[] { LotStatus.Active });
             var targetLot = rawLots.First(l => l.lotid == lotId);
@@ -216,12 +219,12 @@ namespace EM.Tests.RepositoryTests
             uut.WhenForAnyArgs(u => u.LongSharesFeatureEnabledForParticipant(Arg.Any<decimal>())).DoNotCallBase();
             uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
             uut.WhenForAnyArgs(u =>
-                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>()))
+                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>(), Arg.Any<DateTime?>()))
                 .DoNotCallBase();
             uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
-                Arg.Any<LotStatus[]>(), true)
+                Arg.Any<LotStatus[]>(), true, saleDateOverride)
                 .Returns(rawLots);
-            uut.WhenForAnyArgs(u => u.HandleCompletedLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
+            uut.WhenForAnyArgs(u => u.HandleCompletedAndSoldLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
 
             uut.WhenForAnyArgs(u => u.GetCurrentMarketPriceTdaQuote(default, default, default)).DoNotCallBase();
             uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId).Returns((123, "TestTicker"));
@@ -245,7 +248,7 @@ namespace EM.Tests.RepositoryTests
                     new LotSaleRequest { lotId = lotId, numOfShares = numberOfSharesToSell }
                 },
                 orderType = SaleOrderType.NA,
-                saleDateOverride = new DateTime(2020, 1, 1),
+                saleDateOverride = saleDateOverride,
                 salePriceOverride = salePriceOverride
             };
 
@@ -268,7 +271,7 @@ namespace EM.Tests.RepositoryTests
             if (expectSuccess)
             {
                 Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
-                uut.Received(1).HandleCompletedLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
+                uut.Received(1).HandleCompletedAndSoldLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
                 oracleDbContext.Received().SaveChanges();
             }
             else
@@ -1631,11 +1634,10 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, "test", "T", "CASH", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "STC", "STC", "I", false, false)]
+        [InlineData(true, "test", "T", "STC", "LOAN", "I", false, false)]
         [InlineData(true, "test", "T", "PAYROLL", "LOAN", "I", false, false)]
         [InlineData(true, "test", "T", "PAYROLL", null, "I", false, false)]
-        //[InlineData(true, "test", "T", "CASH", "CASH", "CSAR", false, false)] // doesn't create lot or error might be an existing bug
         public void CreateLotFromPptExercise_Success(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
         {
@@ -1711,7 +1713,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "UnitTest")]
         [InlineData(true, true)]
         [InlineData(false, false)]
-        public void CreateLotFromPptExercise_UTX(bool utxEnabled, bool expectedSuccess)
+        public void CreateLotFromPptExercise_NonFIX_UTX(bool utxEnabled, bool expectedSuccess)
         {
             decimal companyId = 1;
             int? brokerId = 2;
@@ -1730,10 +1732,10 @@ namespace EM.Tests.RepositoryTests
                         EquityHolderId = equityHolderId,
                         ExerciseId = exerciseId,
                         ExerciseDate = DateTime.Now,
-                        ShareElection = "HA",
+                        ShareElection = "HR",
                         CompanyId = companyId,
-                        GrantPaymentMethod = "CASH",
-                        TaxPaymentMethod = "CASH",
+                        GrantPaymentMethod = "STC",
+                        TaxPaymentMethod = "STC",
                         ProhibitLotCreation = prohibitLongShares,
                         OptionTypeCode = "I",
                         LastModUserId = 1,
@@ -1878,9 +1880,9 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(false, "test", "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, null, "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, true)]
+        [InlineData(false, "test", "T", "LOAN", "LOAN", "I", false, false)]
+        [InlineData(true, null, "T", "LOAN", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "LOAN", "LOAN", "I", false, true)]
         public void CreateLotFromPptExercise_Failure(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
         {
@@ -3130,6 +3132,63 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal("Active", lotUnderTest.STATUS);
                 db.Received(0).SaveChanges();
             }
+        }
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [InlineData(1000, 100, true)]
+        [InlineData(1000, 1000, true)]
+        [InlineData(1000, 0, true)]
+        [InlineData(0, 0, true)]
+        [InlineData(0, 1, false)]
+        [InlineData(1, 2, false)]
+        [InlineData(-1, 0, false)]
+        public void HasCashBalance(int balanceAvailable, int exerciseCost, bool expectedHasBalance)
+        {
+            int companyId = 1;
+            int eqHolderId = 2;
+            decimal exerciseId = 3;
+            int brokerId = 4;
+            string ticker = "ticker";
+            string accNum = "accnum";
+            decimal partnerId = 5;
+            var partDict = new Dictionary<string, string>();
+
+            var compRepoSub = Substitute.For<ICompanyRepository>();
+            compRepoSub.GetTickerSymbol(companyId).Returns(ticker);
+
+            var brokerRepoSub = Substitute.For<IBrokerRepository>();
+            brokerRepoSub.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepoSub.GetAccountNumberAndAdvisorId(brokerId, eqHolderId).Returns(new EquityHolderAccountAndAdvisorId { AccountNumber = accNum });
+
+            var partIntSub = Substitute.For<IPartnerIntegrationRepository>();
+            partIntSub.GetPartnerDictionary((int)partnerId).Returns(partDict);
+
+            var taskCompletionSource = new TaskCompletionSource<BalanceAndPositions>();
+            taskCompletionSource.SetResult(new BalanceAndPositions
+            {
+                CashBalance = balanceAvailable
+            });
+
+            var clientSub = Substitute.For<IPartnerAPIClient>();
+            clientSub.GetAccountBalanceAndPositionsAsync(accNum, ticker, Arg.Any<CancellationToken>())
+                .Returns(taskCompletionSource.Task);
+
+            var partFacSub = Substitute.For<IPartnerAPIClientFactory>();
+            partFacSub.GetPartnerAPIClient(partDict).Returns(clientSub);
+
+            var uut = CreateLongSharesRepoPartialMock(companyRepository: compRepoSub,
+                brokerRepository: brokerRepoSub,
+                partnerIntegrationRepository: partIntSub,
+                partnerAPIClientFactory: partFacSub);
+
+            uut.WhenForAnyArgs(u => u.GetPartner(Arg.Any<decimal>())).DoNotCallBase();
+            uut.GetPartner(companyId).Returns(new Entities.PartnerIntegration.PARTINT_PARTNER() { PARTNERID = partnerId });
+            uut.WhenForAnyArgs(u => u.GetTotalFeesForExercise(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<decimal[]>())).DoNotCallBase();
+            uut.GetTotalFeesForExercise(companyId, eqHolderId, exerciseId).Returns(exerciseCost);
+
+            var actual = uut.HasCashBalance(companyId, eqHolderId, exerciseId);
+            Assert.Equal(expectedHasBalance, actual);
         }
 
         private LongSharesRepository CreateLongSharesRepoMock(

@@ -28,6 +28,7 @@ using EM.DTO.Accounting.RechargeDetails;
 using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -60,6 +61,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("accountingOptions")]
         [ResponseType(typeof(AccountingOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAccountingOptions()
         {
             var accountingOptions = _accountingRepository.GetAccountingOptions(SessionVars.CompanyID);
@@ -76,6 +78,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("forfeiturepercentages")]
         [ResponseType(typeof(MetaData<List<ForfeiturePercentageDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetForfeiturePercentages()
         {
             var percentages = _accountingRepository.GetForfeiturePercetagesList(SessionVars.CompanyID);
@@ -92,6 +95,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("forfeiturepercentages/{id}")]
         [ResponseType(typeof(MetaData<ForfeiturePercentageDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetForfeiturePercentage(int id)
         {
             var percentage = _accountingRepository.GetForfeiturePercentage(SessionVars.CompanyID, id);
@@ -108,6 +112,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("forfeiturepercentages")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateForfeiturePercentage(ForfeiturePercentageDTO model)
         {
             ForfeiturePercentage percent;
@@ -144,6 +149,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("forfeiturepercentages/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateForfeiturePercentage(ForfeiturePercentageDTO model, int id)
         {
             ForfeiturePercentage percent;
@@ -180,6 +186,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("forfeiturepercentages/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteForfeiturePercentage(int id)
         {
             ISaveResult result = new SaveResult();
@@ -210,6 +217,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedlives")]
         [ResponseType(typeof(MetaData<List<PricingTermExpectedLifeDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpectedLives()
         {
             var lives = _accountingRepository.GetExpectedLivesList(SessionVars.CompanyID);
@@ -226,6 +234,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedlives/{id}")]
         [ResponseType(typeof(MetaData<PricingTermExpectedLifeDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpectedLife(int id)
         {
             var life = _accountingRepository.GetExpectedLife(SessionVars.CompanyID, id);
@@ -242,6 +251,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("expectedlives")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateExpectedLife(PricingTermExpectedLife model)
         {
             PricingTermExpectedLife expectedLife;
@@ -277,6 +287,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("expectedlives/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateExpectedLife(PricingTermExpectedLife model, int id)
         {
             PricingTermExpectedLife expectedLife;
@@ -312,6 +323,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("expectedlives/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExpectedLife(int id)
         {
             ISaveResult result = new SaveResult();
@@ -343,6 +355,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dividendrates")]
         [ResponseType(typeof(MetaData<List<DividendRateDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDividendRates()
         {
             var rates = _accountingRepository.GetDividendRates(SessionVars.CompanyID);
@@ -358,6 +371,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("dividendrates")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateDividendRate(DividendRateDTO model)
         {
             DividendRate rate = new DividendRate();
@@ -391,6 +405,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("dividendrates")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateDividendRate(DividendRateDTO model)
         {
             DividendRate rate = new DividendRate();
@@ -426,6 +441,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("dividendrates")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteDividendRate(int securityId, DateTime dividendDate)
         {
             ISaveResult result;
@@ -459,6 +475,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("volatilityrates")]
         [ResponseType(typeof(MetaData<List<VolatilityRateDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVolatilityRates()
         {
             var rates = _accountingRepository.GetVolatilityRatesList(SessionVars.CompanyID);
@@ -476,6 +493,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("volatilityrates/{id}")]
         [ResponseType(typeof(MetaData<VolatilityRateDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVolatilityRate(int securityId, DateTime asOfDate)
         {
             var rate = _accountingRepository.GetVolatilityRate(securityId, asOfDate);
@@ -492,6 +510,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("volatilityrates/calculatestatisticalvolatility")]
         [ResponseType(typeof(ICalculationResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CalculateStatisticalVolatility(StatisticalVolatilityRateCalculationValuesDTO values)
         {
             ICalculationResult result;
@@ -523,6 +542,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("volatilityrates")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveVolatilityRate(VolatilityRateDTO model)
         {
             VolatilityRate rate;
@@ -556,6 +576,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("volatilityrates/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateVolatilityRate(VolatilityRateDTO model, int id)
         {
             VolatilityRate rate;
@@ -588,6 +609,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("volatilityrates/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteVolatilityRate(int id)
         {
             ISaveResult result;
@@ -617,6 +639,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("peergroupvolatilities")]
         [ResponseType(typeof(MetaData<List<PeerGroupVolatilityDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPeerGroupVolatilityRates()
         {
             var rates = _accountingRepository.GetPeerGroupVolatilitiesList(SessionVars.CompanyID);
@@ -632,6 +655,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("peergroupvolatilities")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePeerGroupVolatility(PeerGroupVolatilityDTO model)
         {
             PeerGroupVolatility volatility;
@@ -663,6 +687,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("peergroupvolatilities")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePeerGroupVolatility(PeerGroupVolatilityDTO model)
         {
             PeerGroupVolatility volatility;
@@ -695,6 +720,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("peergroupvolatilities/{id}")]
         [ResponseType(typeof(PeerGroupVolatilityDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPeerGroupVolatilityDetail(int id)
         {
 
@@ -711,6 +737,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("peergroupvolatilities/{id}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePeerGroupVolatility(int id)
         {
             ISaveResult result;
@@ -740,6 +767,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("peergroupvolatilities/peergroupprofile")]
         [ResponseType(typeof(MetaData<List<PeerGroupProfileDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPeerGroupProfile()
         {
             var profiles = _accountingRepository.GetPeerGroupProfile(SessionVars.CompanyID);
@@ -756,6 +784,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("peergroupvolatilities/peergroupprofile")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePeerGroupProfile(PeerGroupProfileDTO model)
         {
             PeerGroupProfile profile;
@@ -786,6 +815,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("peergroupvolatilities/peergroupprofile/addticker")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AddProfileTicker(PeerGroupCalcTickerDTO model)
         {
             PeerGroupCalcTicker ticker;
@@ -817,6 +847,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("peergroupvolatilities/peergroupprofile/{id}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePeerGroupProfileTicker(int id)
         {
             ISaveResult result;
@@ -847,6 +878,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("peergroupvolatilities/{id}/prices")]
         [ResponseType(typeof(MetaData<List<PeerGroupTickerPriceDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPeerGroupVolatilityTickerPrices(int id)
         {
             var prices = _accountingRepository.GetPeerGroupTickerPrices(id);
@@ -864,6 +896,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedvestfactors")]
         [ResponseType(typeof(MetaData<List<EVFPerformanceFactorDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEVFPerformanceFactors()
         {
             var perfFactors = _accountingRepository.GetEvfPerformanceFactorsList(SessionVars.CompanyID);
@@ -880,6 +913,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedvestfactors/{id}")]
         [ResponseType(typeof(MetaData<EVFPerformanceFactorDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEVFPerformanceFactor(int EVFPerformanceId)
         {
             var factor = _accountingRepository.GetEvfPerformanceFactor(SessionVars.CompanyID, EVFPerformanceId);
@@ -897,6 +931,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("expectedvestfactors")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEVFPerformanceFactor(EVFPerformanceFactorDTO model)
         {
             EVFPerformanceFactor factor;
@@ -931,6 +966,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("expectedvestfactors/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEVFPerformanceFactor(EVFPerformanceFactorDTO model, int id)
         {
             EVFPerformanceFactor factor;
@@ -964,6 +1000,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("expectedvestfactors/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEVFPerformanceFactor(int id)
         {
             var result = _accountingRepository.DeleteEVFPerformanceFactor(id);
@@ -986,6 +1023,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedperformancefactors")]
         [ResponseType(typeof(MetaData<List<ExpectedPerformanceFactorDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpectedVestPerformanceFactors()
         {
             var factors = _accountingRepository.GetExpectedPerformanceFactorsList(SessionVars.CompanyID);
@@ -1002,6 +1040,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("expectedperformancefactors/{id}")]
         [ResponseType(typeof(MetaData<ExpectedPerformanceFactorDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpectedVestPerformanceFactor(int performanceFactorId)
         {
             var factor = _accountingRepository.GetExpectedPerformanceFactor(SessionVars.CompanyID, performanceFactorId);
@@ -1018,6 +1057,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("expectedperformancefactors")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateExpectedPerformanceFactor(ExpectedPerformanceFactorDTO model)
         {
             ExpectedPerformanceFactor factor;
@@ -1052,6 +1092,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("expectedperformancefactors/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateExpectedPerformanceFactor(ExpectedPerformanceFactorDTO model, int id)
         {
             ExpectedPerformanceFactor factor;
@@ -1085,6 +1126,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("expectedperformancefactors/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExpectedPerformanceFactor(int id)
         {
             ISaveResult result;
@@ -1117,6 +1159,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("performanceflags")]
         [ResponseType(typeof(MetaData<List<PerformanceFlagsDto>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceFlags()
         {
             var flags = _accountingRepository.GetExpectedPerformanceFlagsList(SessionVars.CompanyID);
@@ -1132,6 +1175,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("performanceflags/{id}")]
         [ResponseType(typeof(PerformanceFlagsDto))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPerformanceFlag(int id)
         {
             var flag = _accountingRepository.GetExpectedPerformanceFlag(SessionVars.CompanyID, id);
@@ -1147,6 +1191,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("performanceflags")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SavePerformanceFlag(PerformanceFlagsDto model)
         {
             PerformanceFlag flag = new PerformanceFlag();
@@ -1181,6 +1226,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("performanceflags/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdatePerformanceFlag(PerformanceFlagsDto model, int id)
         {
             PerformanceFlag flag = new PerformanceFlag();
@@ -1214,6 +1260,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("performanceflags/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePerformanceFlag(int id)
         {
             ISaveResult result;
@@ -1248,6 +1295,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("setup")]
         [ResponseType(typeof(AccountingSetupDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSetupDetails()
         {
             var details = _accountingRepository.GetAccountingSetupDetails(SessionVars.CompanyID);
@@ -1263,6 +1311,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("setup")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveAccountingSetup(AccountingSetupDTO model)
         {
             AccountingSetup details;
@@ -1298,6 +1347,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("taxentities")]
         [ResponseType(typeof(MetaData<List<TaxEntityDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxEntities()
         {
             var taxEntities = _accountingRepository.GetTaxEntities(SessionVars.CompanyID);
@@ -1314,6 +1364,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("taxentities/{id}")]
         [ResponseType(typeof(TaxEntityDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxEntity(int id)
         {
             var taxEntity = _accountingRepository.GetTaxEntity(SessionVars.CompanyID, id);
@@ -1329,6 +1380,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("taxentities/{id}/taxentityrates")]
         [ResponseType(typeof(MetaData<List<TaxEntityRateDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxEntityRates(int id)
         {
             var taxEntities = _accountingRepository.GetTaxEntityRates(id);
@@ -1345,6 +1397,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("taxentities/{id}/taxentityrates")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateTaxEntityRate(TaxEntityRateDTO model)
         {
             TaxEntityRate taxEntityRate;
@@ -1379,6 +1432,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("taxentities/{id}/taxentityrates")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTaxEntityRate(TaxEntityRateDTO model)
         {
             TaxEntityRate taxEntityRate;
@@ -1414,6 +1468,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("taxentities/{id}/taxentityrates")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxEntityRate(int id, DateTime asOfDate)
         {
             ISaveResult result;
@@ -1443,6 +1498,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("taxentities")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateTaxEntity(TaxEntityDTO model)
         {
             TaxEntity taxEntity;
@@ -1477,6 +1533,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("taxentities")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTaxEntity(TaxEntityDTO model)
         {
             TaxEntity taxEntity;
@@ -1511,6 +1568,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("taxentities/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxEntity(int id)
         {
             ISaveResult result;
@@ -1543,6 +1601,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("fiscalperiods")]
         [ResponseType(typeof(MetaData<List<FiscalPeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFiscalPeriods()
         {
             var fiscalPeriods = _accountingRepository.GetFiscalPeriods(SessionVars.CompanyID);
@@ -1559,6 +1618,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("fiscalperiods/{id}")]
         [ResponseType(typeof(FiscalPeriodDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFiscalPeriod(int id)
         {
             var fiscalPeriod = _accountingRepository.GetFiscalPeriod(SessionVars.CompanyID, id);
@@ -1574,6 +1634,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("fiscalperiods")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateFiscalPeriod(FiscalPeriodDTO model)
         {
             FiscalPeriod fiscalPeriod;
@@ -1606,6 +1667,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("fiscalperiods")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateFiscalPeriod(FiscalPeriodDTO model)
         {
             FiscalPeriod fiscalPeriod;
@@ -1639,6 +1701,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("fiscalperiods/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteFiscalPeriod(int id)
         {
             ISaveResult result;
@@ -1672,6 +1735,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rechargedetails/exercisemarketvalues")]
         [ResponseType(typeof(MetaData<List<ExerciseMarketValueDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExerciseMarketValues(int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             List<ExerciseMarketValueDTO> dtos;
@@ -1716,6 +1780,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rechargedetails/exercisemarketvalues/countries")]
         [ResponseType(typeof(Dictionary<string, string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEmvCountries()
         {
             var countries = _accountingRepository.GetEmvCountries(SessionVars.CompanyID);
@@ -1730,6 +1795,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rechargedetails/exercisemarketvalues/save/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveExerciseMarketValue(int id, ExerciseMarketValueDTO dto)
         {
             ExerciseMarketValue emv;
@@ -1757,6 +1823,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rechargedetails/exercisemarketvalues/delete/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExerciseMarketValue(int id)
         {
             var result = _accountingRepository.DeleteExerciseMarketValue(id);
@@ -1769,6 +1836,7 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         [HttpGet]
         [Route("rechargedetails/legalentities")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetLegalEntities()
         {
             List<LegalEntityDTO> allDtos;
@@ -1801,6 +1869,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rechargedetails/legalentities/save/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateLegalEntityStatus(int id, LegalEntityDTO dto)
         {
             LegalEntity entity;
@@ -1829,6 +1898,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rechargedetails/countryrules")]
         [ResponseType(typeof(MetaData<List<CountryRuleDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCountryRules()
         {
             List<CountryRuleDTO> dtos;
@@ -1856,6 +1926,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("rechargedetails/countryrules/taxationrules")]
         [ResponseType(typeof(Dictionary<string, string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxationRules()
         {
             var rules = _accountingRepository.GetTaxationRules();
@@ -1870,6 +1941,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("rechargedetails/countryrules/save/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveCountryRule(int id, CountryRuleDTO dto)
         {
             CountryRule rule;
@@ -1897,6 +1969,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rechargedetails/countryrules/delete/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCountryRule(int id)
         {
             var result = _accountingRepository.DeleteCountryRule(id);

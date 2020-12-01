@@ -1,12 +1,14 @@
 ﻿using EM.BusinessLogic.Notifications.Enums;
 using System;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class NotificationEnumTranslator
     {
         //notification_queue_state.queuestatecode
+        [Transaction]
         public NotificationQueueState TranslateNotificationQueueState(string queueState)
         {
             string trimmedQueueState = queueState.ToUpper().Trim();
@@ -20,6 +22,8 @@ namespace EM.Entities.Helpers
             if (trimmedQueueState == "PROCESSING") return NotificationQueueState.Processing;
             throw new ArgumentException("Cannot translate " + queueState + " to a NotificationQueueState enum");
         }
+
+        [Transaction]
         public string TranslateNotificationQueueState(NotificationQueueState code)
         {
             if (code == NotificationQueueState.Queued) return "Queued";
@@ -33,6 +37,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate NotificationQueueState enum to code.");
         }
 
+        [Transaction]
         public bool TryTranslateNotificationQueueState(NotificationQueueState state, out string code)
         {
             code = null;
@@ -48,15 +53,19 @@ namespace EM.Entities.Helpers
         }
 
         //notification_tracking_state.trackingstatecode
+        [Transaction]
         public NotificationTrackingState TranslateNotificationTrackingState(string code)
         {
             throw new ArgumentException("Cannot translate " + code + " to a NotificationTrackingState enum");
         }
+        
+        [Transaction]
         public string TranslateNotificationTrackingState(NotificationTrackingState? code)
         {
             throw new ArgumentException("Cannot translate NotificationTrackingState enum to code.");
         }
 
+        [Transaction]
         public NotificationTypeCode TranslateNotificationTypeCode(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -74,6 +83,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Cannot translate {code ?? "null"} to notification type code enumeration");
         }
 
+        [Transaction]
         public bool TryTranslateNotificationTypeCode(string code, out NotificationTypeCode? notificationTypeCode)
         {
             notificationTypeCode = null;
@@ -93,6 +103,7 @@ namespace EM.Entities.Helpers
             return false;
         }
 
+        [Transaction]
         public string TranslateNotificationTypeCode(NotificationTypeCode notificationTypeCode)
         {
             var type = typeof(NotificationTypeCode);
@@ -103,6 +114,7 @@ namespace EM.Entities.Helpers
             return Enum.GetName(type, notificationTypeCode);
         }
 
+        [Transaction]
         public NotificationGroupCode TranslateNotificationGroupCode(string code)
         {
             if (!string.IsNullOrWhiteSpace(code))
@@ -120,6 +132,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException($"Cannot translate {code ?? "null"} to notification group code enumeration");
         }
 
+        [Transaction]
         public string TranslateNotificationGroupCode(NotificationGroupCode typeCode)
         {
             var type = typeof(NotificationGroupCode);

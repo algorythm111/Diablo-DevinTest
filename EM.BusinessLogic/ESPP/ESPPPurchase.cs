@@ -1,14 +1,10 @@
 ﻿using System;
-using System.Collections.Generic;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Transactions.Enums;
 using FluentValidation.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.ESPP.Validation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -56,6 +52,7 @@ namespace EM.BusinessLogic.ESPP
         //    return errorFactor.GetErrorResult(validationResult);
         //}
 
+        [Trace]
         private ValidationResult Validate(IESPPValidationRepository validationRepository)
         {
             var validator = new ESPPPurchaseValidator(validationRepository);

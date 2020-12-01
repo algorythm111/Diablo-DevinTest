@@ -1,6 +1,7 @@
 ﻿using System.Linq;
 using EM.BusinessLogic.Common;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Companies.Validation
 {
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.Companies.Validation
                     "Password must be between 7 and 20 characters long and contain at least one upper and lower case letter and one number. Special characters can be used to replace one category.");
         }
 
+        [Trace]
         private bool PasswordMeetsComplexityRequirements(string password)
         {
             if (password.Length < 7 && password.Length <= 20) return false;

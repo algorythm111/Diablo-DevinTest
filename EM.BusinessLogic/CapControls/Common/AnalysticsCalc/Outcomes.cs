@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Schedules;
+using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -80,6 +82,8 @@ namespace EM.BusinessLogic.CapControls.Common
             HasStockDiv = false;
             LoadOutcomes(deltaList, exObj, outDT, warDT, conDT);
         }
+
+        [Trace]
         private void LoadOutcomes(SortedList<decimal, decimal> deltaList, Exercises exObj, DataTable outDT, DataTable warDT, DataTable conDT)
         {
             LoadBaseOutcomes(outDT);
@@ -87,6 +91,8 @@ namespace EM.BusinessLogic.CapControls.Common
             LoadConPref(deltaList, exObj, conDT);
             AggregateLevels(exObj);
         }
+
+        [Trace]
         private CapControls.Schedules.ScheduleList GetSL(Dictionary<int, CapControls.Schedules.ScheduleList> sls, int secID)
         {
             if (!sls.ContainsKey(secID))
@@ -99,6 +105,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return sls[secID];
         }
 
+        [Trace]
         private void LoadBaseOutcomes(DataTable outDT)
         {
             Dictionary<int, CapControls.Schedules.ScheduleList> sls = new Dictionary<int, Schedules.ScheduleList>();
@@ -220,18 +227,26 @@ namespace EM.BusinessLogic.CapControls.Common
                             HasStockDiv = true;
             }
         }
+
+        [Trace]
         private string BuildDeltaKey(Outcome o)
         {
             return o.Delta.ToString() + "|" + o.IssueDate.ToString();
         }
+
+        [Trace]
         private string BuildKey(Outcome o)
         {
             return o.IssueID.ToString() + "|" + o.IssueDate.ToString();
         }
+
+        [Transaction]
         public string BuildSeriesKey(Outcome o)
         {
             return o.SeriesID.ToString() + "|" + o.IssueDate.ToShortDateString();
         }
+
+        [Transaction]
         public string BuildConvertsKey(Outcome o)
         {
             string key = "";
@@ -243,10 +258,14 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return key;
         }
+
+        [Transaction]
         public string BuildNewSeriesKey(int secID, string keyAdd)
         {
             return secID.ToString() + "|" + keyAdd + "|" + DateTime.Now.ToShortDateString();
         }
+
+        [Transaction]
         public string BuildKeyWD(Outcome o)
         {
             string key = "";
@@ -258,12 +277,16 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return key;
         }
+
+        [Transaction]
         public int ParseKeySecID(string key)
         {
             string[] keys = key.Split('|');
 
             return Convert.ToInt32(keys[0]);
         }
+
+        [Trace]
         private void LoadWarPref(SortedList<decimal, decimal> deltaList, DataTable warDT)
         {
             ////DataTable dt = da.ReturnRecordset("spGetCascadeOutcomeConvertWarrant", paramList);
@@ -323,6 +346,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Trace]
         private void LoadConPref(SortedList<decimal, decimal> deltaList, Exercises exObj, DataTable conDT)
         {
             //DataTable dt = da.ReturnRecordset("spGetCascadeOutcomeConvertDebt", paramList);
@@ -385,6 +410,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public void ClearWarrantDebtPref()
         {
             List<string> remove = new List<string>();
@@ -409,6 +436,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             ResetOutcomesList();
         }
+
+        [Trace]
         private void AggregateLevels(Exercises exObj)
         {
             foreach (KeyValuePair<int, Outcome> v in OutcomeList)
@@ -673,6 +702,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public bool CalulateOutcomeTotals(decimal curPricePerCommonShare)
         {
             TotalLPBasePreference = 0;
@@ -702,6 +733,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     LiquidationCommon = true;
             return LiquidationCommon;
         }
+
+        [Transaction]
         public bool CalcSingleOutcome(Outcome o, decimal curPricePerCommonShare)
         {
             bool liqCommon = false;
@@ -763,6 +796,8 @@ namespace EM.BusinessLogic.CapControls.Common
             //            TotalPayoutAmount += (o.RedemptionTotal > o.LpTotal) ? o.RedemptionTotal : o.LpTotal;
             return liqCommon;
         }
+
+        [Transaction]
         public bool AdjustBasePrefs()
         {
             TotalCCPBasePreference = 0;
@@ -774,6 +809,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     adjust = true;
             return adjust;
         }
+
+        [Transaction]
         public void AdjustCommonShares()
         {
             TotalCCPTotal = 0;
@@ -781,11 +818,15 @@ namespace EM.BusinessLogic.CapControls.Common
             foreach (KeyValuePair<string, Outcome> o in SeriesList)
                 AdjustCommonShares(o.Value);
         }
+
+        [Transaction]
         public void ResetValues()
         {
             foreach (KeyValuePair<string, Outcome> o in SeriesList)
                 o.Value.ResetValues();
         }
+
+        [Trace]
         private bool AdjustBasePref(Outcome o)
         {
             bool adjust = false;
@@ -807,6 +848,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return adjust;
         }
+
+        [Trace]
         private void AdjustCommonShares(Outcome o)
         {
             if ((o.SeriesCapChoice == CapChoice.CappedTotal) ||
@@ -817,6 +860,8 @@ namespace EM.BusinessLogic.CapControls.Common
             //            TotalCCPBasePreference += o.CcpBasePreference;
             TotalCCPTotal += o.CcpTotal;
         }
+
+        [Transaction]
         public void ResetOutcomesList()
         {
             Dictionary<string, Outcome> ol = new Dictionary<string, Outcome>();
@@ -840,6 +885,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     cnt++;
             return cnt;
         }
+
+        [Transaction]
         public void AggregateByDecision(bool fromLiq, Dictionary<int, Guid> SeriesGuids)
         {
             SeriesChoiceList = new Dictionary<string, Outcome>();
@@ -996,6 +1043,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public Outcome FindOutcome(string seriesKey)
         {
             Outcome o = null;

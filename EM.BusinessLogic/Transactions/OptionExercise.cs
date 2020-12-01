@@ -14,6 +14,7 @@ using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -186,6 +187,7 @@ namespace EM.BusinessLogic.Transactions
             TaxItems = new List<ExerciseTaxItem>();
         }
 
+        [Transaction]
         public ValidationResult Validate(ITransactionValidationRepository valRepo)
         {
             var validator = new OptionExerciseValidator(valRepo);
@@ -204,6 +206,7 @@ namespace EM.BusinessLogic.Transactions
         /// <param name="roleId"></param>
         /// <param name="recalculate"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult Update(ITransactionRepository repo, ITransactionValidationRepository valRepo, int companyId, int userId, int roleId, bool recalculate)
         {
             var errFac = new ResultErrorFactory();
@@ -224,6 +227,5 @@ namespace EM.BusinessLogic.Transactions
             }
             return errFac.GetErrorResult(result);
         }
-
     }
 }

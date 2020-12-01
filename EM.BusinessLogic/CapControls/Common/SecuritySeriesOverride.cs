@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -17,6 +18,8 @@ namespace EM.BusinessLogic.CapControls
 		public SecurityIssueTypes SecurityType { get; set; } //SecurityIssueTypes enum
 		public int SecurityTypeID { get { return (int)SecurityType; } }
 		public int SecuritySeriesID { get; set; }
+
+		[Transaction]
 		public void Save(int clientID)
 		{
 			if (OverrideID != null)

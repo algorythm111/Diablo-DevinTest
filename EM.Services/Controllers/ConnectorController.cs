@@ -17,9 +17,8 @@ using EM.DTO.Connectors;
 using EM.Entities.Helpers;
 using System.Threading.Tasks;
 using EM.DTO.Common;
-using EM.DTO.ESPPProvider;
 using EM.Entities.Results;
-using Newtonsoft.Json.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -49,6 +48,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{connectorId:int}")]
         [ResponseType(typeof(ConnectorDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetConnector(int connectorId)
         {
             var connector = _connectorRepository.GetConnectorById(connectorId);
@@ -63,6 +63,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("broker")]
         [ResponseType(typeof(ConnectorCompanyBrokerProfileDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetConnectorCompanyBrokerProfile()
         {
             var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
@@ -79,6 +80,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("broker/{connectorCompanyId}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompanyProfileForConnector(int connectorCompanyId, ConnectorCompanyBrokerProfileDTO profile)
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
@@ -103,6 +105,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{connectorCompanyId:int}/transfers")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTransferJob(int connectorCompanyId, int pageSize, int page)
         {
             var jobs = _connectorRepository.GetTransferJobs(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.BDBI, pageSize, page);
@@ -121,6 +124,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{connectorCompanyId:int}/transfers/cancelpending")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelPendingTransfers(int connectorCompanyId)
         {
             var result = _connectorRepository.CancelPendingTransfers(SessionVars.CompanyID);
@@ -141,6 +145,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transfers/{transferId:int}/{connectorFileId:int}/errors")]
         [ResponseType(typeof(MetaData<List<TransferJobErrorDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTransferJobErrors(int transferId, int connectorFileId)
         {
             var errs = _connectorRepository.GetTransferErrors(SessionVars.CompanyID, transferId, connectorFileId, ConnectorType.Broker);
@@ -163,6 +168,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate)
         {
             var trans = new ConnectorEnumTranslator();
@@ -186,6 +192,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{connectorId:int}/approval")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SetApproval(int connectorId, [FromBody] bool isApproved)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
@@ -209,6 +216,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{connectorId:int}/import/filetypes")]
         [ResponseType(typeof(MetaData<Dictionary<int,string>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetImportFileTypes(int connectorId)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker);
@@ -225,6 +233,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{connectorId:int}/import/{fileTypeId:int}")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> ImportFile(int connectorId, int fileTypeId)
         {            
             var file = await Request.Content.ReadAsByteArrayAsync();
@@ -248,6 +257,7 @@ namespace EM.Services.Controllers
         [Route("{connectorId:int}/files/{transferTypeCode}")]
         [ResponseType(typeof(MetaData<List<ConnectorFileDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetConnectorFiles(int connectorId, string transferTypeCode)
         {
             if (transferTypeCode == "ALL")
@@ -278,6 +288,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{connectorId:int}/enableDisableFiles")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EnableDisableFiles(int connectorId, [FromBody] List<int> fileIds)
         {
             ISaveResult result;
@@ -307,6 +318,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("connectortype/{connectorTypeId:int}/connectorinterfacetype/{connectorInterfaceTypeId:int}/companies")]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetConnectorCompanies(int connectorTypeId, int connectorInterfaceTypeId)
         {
             var json = _connectorRepository.GetConnectorCompanies(
@@ -318,18 +330,19 @@ namespace EM.Services.Controllers
 
         #region ESPP Integration Route
 
-    /// <summary>
-    /// Gets the file transfers for a connector
-    /// </summary>
-    /// <returns></returns>
-    /// <param name="connectorCompanyId">ID of the connector company relationship</param>
-    /// <param name="page"></param>
-    /// <param name="pageSize"></param>
-    /// <response code="200">OK</response>
-    /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
-    [HttpGet]
+        /// <summary>
+        /// Gets the file transfers for a connector
+        /// </summary>
+        /// <returns></returns>
+        /// <param name="connectorCompanyId">ID of the connector company relationship</param>
+        /// <param name="page"></param>
+        /// <param name="pageSize"></param>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        [HttpGet]
         [Route("{connectorCompanyId:int}/espp/transfers")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppTransferJob(int connectorCompanyId, int pageSize, int page)
         {
             var jobs = _connectorRepository.GetTransferJobs(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi, pageSize, page);
@@ -353,6 +366,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("espp/{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EsppExportNow(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate)
         {
             var trans = new ConnectorEnumTranslator();
@@ -383,6 +397,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("espp/{connectorId:int}/exportbyfileid")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EsppExportNowByFileId(int brokerId, string exportType, DateTime asOfDate, bool includePrevious, DateTime? startDate, DateTime? endDate, [FromBody] List<int> fileIds)
         {
             fileIds = fileIds ?? new List<int>();
@@ -407,6 +422,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("espp/{connectorId:int}/import/filetypes")]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppImportFileTypes(int connectorId)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
@@ -423,6 +439,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("espp/{connectorId:int}/import/{fileTypeId:int}")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> EsppImportFile(int connectorId, int fileTypeId)
         {
             var file = await Request.Content.ReadAsByteArrayAsync();
@@ -445,6 +462,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("espp/{connectorId:int}/export/activecount")]
         [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EsppExportFileActiveCount(int connectorId)
         {
             var activeCount = _connectorRepository.GetActiveExportFileCount(SessionVars.CompanyID, connectorId);
@@ -461,6 +479,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("espp/export/companyfilefilters")]
         [ResponseType(typeof(MetaData<List<FilterConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EsppExportNowFileFilters()
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
@@ -480,6 +499,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("espp/{connectorId:int}/exportfilter/list")]
         [ResponseType(typeof(MetaData<List<FilterConfigurationDTO>>))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> EsppGetExportFilter(int connectorId)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Broker, ConnectorInterfaceType.Boomi);
@@ -519,6 +539,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("espp/{connectorId:int}/exportfilter/update")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> EsppUpdateExportFilter(int connectorId, FilterConfigurationDTO body)
         {
             ISaveResult result;
@@ -551,6 +572,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("espp/{connectorId:int}/exportfilter/delete")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> EsppDeleteExportFilter(int connectorId)
         {
             var filterRemovalCollection = Request.RequestUri.ParseQueryString();
@@ -572,6 +594,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("espp/companies")]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppConnectorCompanies()
         {
             return GetConnectorCompanies((int)ConnectorType.Broker, (int)ConnectorInterfaceType.Boomi);
@@ -588,6 +611,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("issuer")]
         [ResponseType(typeof(ConnectorCompanyIssuerProfileDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetConnectorCompanyIssuerProfile()
         {
             var bo = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
@@ -604,6 +628,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("issuer/transfers")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetIssuerTransferJob(int pageSize, int page)
         {
             var jobs = _connectorRepository.GetTransferJobsByRole(SessionVars.CompanyID, ConnectorType.Issuer, ConnectorInterfaceType.Boomi, pageSize, page, SessionVars.RoleID);
@@ -621,6 +646,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("issuer/{connectorCompanyId}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompanyProfileForIssuer(int connectorCompanyId, ConnectorCompanyIssuerProfileDTO profile)
         {
             var bo = Mapper.Map<ConnectorCompanyProfile>(profile);
@@ -648,6 +674,7 @@ namespace EM.Services.Controllers
         [Route("issuer/{connectorId:int}/export")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage IssuerExportNow(int connectorId, string exportType, DateTime asOfDate, DateTime? startDate, DateTime? endDate)
         {
             var trans = new ConnectorEnumTranslator();
@@ -671,6 +698,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("issuer/{connectorId:int}/import/filetypes")]
         [ResponseType(typeof(MetaData<Dictionary<int, string>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetIssuerImportFileTypes(int connectorId)
         {
             var connector = _connectorRepository.GetConnectorCompanyProfile(SessionVars.CompanyID, ConnectorType.Issuer);
@@ -687,6 +715,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("issuer/{connectorId:int}/import/{fileTypeId:int}")]
         [ResponseType(typeof(MetaData<List<TransferJobDTO>>))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> IssuerImportFile(int connectorId, int fileTypeId)
         {
             var file = await Request.Content.ReadAsByteArrayAsync();
@@ -709,6 +738,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("issuer/transfers/{transferId:int}/{connectorFileId:int}/errors")]
         [ResponseType(typeof(MetaData<List<TransferJobErrorDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetIssuerTransferJobErrors(int transferId, int connectorFileId)
         {
             var errs = _connectorRepository.GetTransferErrors(SessionVars.CompanyID, transferId, connectorFileId, ConnectorType.Issuer);

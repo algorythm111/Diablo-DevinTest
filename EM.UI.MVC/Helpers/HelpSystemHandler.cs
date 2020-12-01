@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Security.Policy;
+﻿using NewRelic.Api.Agent;
 using System.Web;
-using System.Web.Routing;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -13,6 +8,7 @@ namespace EM.UI.MVC.Helpers
     /// </summary>
     public class HelpSystemHandler : IHttpHandler
     {
+        [Transaction]
         public void ProcessRequest(HttpContext context)
         {
             var request = context.Request;
@@ -44,6 +40,7 @@ namespace EM.UI.MVC.Helpers
             }
         }
 
+        [Trace]
         private string getFileName(string extension, HttpRequest request)
         {
             var start = request.Url.AbsoluteUri.IndexOf("/Content") + 9;

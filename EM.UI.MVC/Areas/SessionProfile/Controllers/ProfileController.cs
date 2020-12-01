@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Net;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Mvc;
@@ -13,6 +12,7 @@ using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC.Areas.SessionProfile.Controllers
@@ -27,6 +27,7 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
 
         [Route("ProfileSetup")]
         [HttpGet]
+        [Transaction(Web = true)]
         public async Task<ActionResult> LegacyProfileSetup(CancellationToken cancelToken)
         {
             CancellationToken disconnectedToken = Response.ClientDisconnectedToken;

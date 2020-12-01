@@ -60,7 +60,7 @@ interface UserProfileLocalStorage {
     readonly userName: string;
     readonly version: string;
     readonly foreignExchangeRateEnabled: boolean;
-    readonly сapTableAnalyticsEnabled: boolean;
+    readonly capTableAnalyticsEnabled: boolean;
     readonly preClearanceEnabled: boolean;
     readonly esppTradeRestrictionsEnabled: boolean;
     readonly exerciseAgreementType: string;

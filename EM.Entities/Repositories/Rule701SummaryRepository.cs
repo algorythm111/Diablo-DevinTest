@@ -3,11 +3,13 @@ using System.Data;
 using System.Linq;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
     public class Rule701SummaryRepository : IVBRepository
     {
+        [Transaction]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             // Get the actual report data

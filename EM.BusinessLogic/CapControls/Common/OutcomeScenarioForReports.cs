@@ -3,8 +3,9 @@ using System.Data;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using EM.BusinessLogic.CapControls.Enum;
-using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.Auditing;
+using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -70,6 +71,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			Initialize(WizardMode);
 		}
 
+		[Trace]
 		private AllClientData SetClientData(int clientId, AllClientData clientData)
 		{
 			//if (clientData == null)
@@ -79,7 +81,9 @@ namespace EM.BusinessLogic.CapControls.Common
 			clientData.PullData(this.GetType());
 			return clientData;
 		}
+
 		// For shared constructor code
+		[Trace]
 		private void Initialize(bool WizardMode)
 		{
 			CarveOuts = new List<OutcomeScenarioCarveOut>();
@@ -95,6 +99,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			//Ramya - Commenting this as overrides not supported in EM
 			//LoadSecuritySeriesOverrides();
 		}
+
+		[Transaction]
 		public decimal GetCarveoutTotalAmount()
 		{
 			decimal val = 0;
@@ -107,6 +113,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		//TODO: Ramya -  Think this method is not needed.  To clean up later
+		[Transaction]
 		public void SaveScenario(Guid curUserID, bool SaveAsNew)
 		{
 			DataAccess dt = new DataAccess();
@@ -200,6 +207,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public void AddAuditHistory(OutcomeScenarioForReports osOLD, bool createScenario, Guid userID, bool deleted, bool execute)
 		{
 			AuditLog log = new AuditLog(ClientID, userID, AuditLogTypes.ModifyOutcomeScenario, AuditLogParentTypes.OutcomeScenario) { ParentObjectDescription = Description };
@@ -262,6 +271,8 @@ namespace EM.BusinessLogic.CapControls.Common
 		//		}
 		//	}
 		//}
+
+		[Transaction]
 		public void LoadScenario()
 		{
 			//var cos = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
@@ -288,6 +299,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				IsInvalidScenario = true;
 			}
 		}
+
+		[Transaction]
 		public void LoadCarveOut(bool wizardMode)
 		{
 			bool isRefresh = (CarveOuts.Count > 0);
@@ -346,6 +359,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			});
 		}
+
+		[Transaction]
 		public OutcomeScenarioCarveOut GetCarveOutBySecuritySeriesID(int securitySeriesID)
 		{
 			OutcomeScenarioCarveOut ret = null;
@@ -361,339 +376,358 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return ret;
 		}
-		public void CreateCarveOut(int securitySeriesID)
-		{
-			DataAccess da = new DataAccess();
-			Dictionary<string, object> paramList = new Dictionary<string, object>();
-			paramList.Add("@nClientID", ClientID);
-			paramList.Add("@nSecuritySeriesID", securitySeriesID);
 
-			// Load the carveouts from the database
-			DataTable dt = da.ReturnRecordset("spGetCarveOutData", paramList);
-			DataRow dr = dt.Rows[0];
+        //[Transaction]
+        //public void CreateCarveOut(int securitySeriesID)
+        //{
+        //	DataAccess da = new DataAccess();
+        //	Dictionary<string, object> paramList = new Dictionary<string, object>();
+        //	paramList.Add("@nClientID", ClientID);
+        //	paramList.Add("@nSecuritySeriesID", securitySeriesID);
 
-			OutcomeScenarioCarveOut co = new OutcomeScenarioCarveOut(ClientID,
-																		ScenarioID,
-																		Convert.ToInt32(dr["carveOutID"]),
-																		null,
-																		dr["descCustom"].ToString(),
-																		dr["SecSeriesName"].ToString(),
-																		(dr["percentCustom"] != DBNull.Value) ? Convert.ToDecimal(dr["percentCustom"]) : (decimal?)null,
-																		(dr["fixedAmount"] != DBNull.Value) ? Convert.ToDecimal(dr["fixedAmount"]) : (decimal?)null,
-																		(dr["percentEV"] != DBNull.Value) ? Convert.ToDecimal(dr["percentEV"]) : (decimal?)null,
-																		Convert.ToBoolean(dr["isProposed"]), Convert.ToBoolean(dr["isExisting"]), Convert.ToBoolean(dr["isOverride"]),
-																		Convert.ToInt32(dr["securitySeriesID"]),
-																																	(CarveoutType)Convert.ToByte(dr["COType"]),
-																		(CarveoutVariesType)Convert.ToByte(dr["VariesType"]),
-																		ClientData);
+        //	// Load the carveouts from the database
+        //	DataTable dt = da.ReturnRecordset("spGetCarveOutData", paramList);
+        //	DataRow dr = dt.Rows[0];
 
-			CarveOuts.Add(co);
-		}
-		public void RefreshCarveOut(int securitySeriesID)
-		{
-			DataAccess da = new DataAccess();
-			Dictionary<string, object> paramList = new Dictionary<string, object>();
-			paramList.Add("@nClientID", ClientID);
-			paramList.Add("@nSecuritySeriesID", securitySeriesID);
+        //	OutcomeScenarioCarveOut co = new OutcomeScenarioCarveOut(ClientID,
+        //																ScenarioID,
+        //																Convert.ToInt32(dr["carveOutID"]),
+        //																null,
+        //																dr["descCustom"].ToString(),
+        //																dr["SecSeriesName"].ToString(),
+        //																(dr["percentCustom"] != DBNull.Value) ? Convert.ToDecimal(dr["percentCustom"]) : (decimal?)null,
+        //																(dr["fixedAmount"] != DBNull.Value) ? Convert.ToDecimal(dr["fixedAmount"]) : (decimal?)null,
+        //																(dr["percentEV"] != DBNull.Value) ? Convert.ToDecimal(dr["percentEV"]) : (decimal?)null,
+        //																Convert.ToBoolean(dr["isProposed"]), Convert.ToBoolean(dr["isExisting"]), Convert.ToBoolean(dr["isOverride"]),
+        //																Convert.ToInt32(dr["securitySeriesID"]),
+        //																															(CarveoutType)Convert.ToByte(dr["COType"]),
+        //																(CarveoutVariesType)Convert.ToByte(dr["VariesType"]),
+        //																ClientData);
 
-			// Load the carveouts from the database
-			DataTable dt = da.ReturnRecordset("spGetCarveOutData", paramList);
-			DataRow dr = dt.Rows[0];
+        //	CarveOuts.Add(co);
+        //}
 
-			OutcomeScenarioCarveOut codb = new OutcomeScenarioCarveOut(ClientID,
-																		ScenarioID,
-																		Convert.ToInt32(dr["carveOutID"]),
-																		null,
-																		dr["descCustom"].ToString(),
-																		dr["SecSeriesName"].ToString(),
-																		(dr["percentCustom"] != DBNull.Value) ? Convert.ToDecimal(dr["percentCustom"]) : (decimal?)null,
-																		(dr["fixedAmount"] != DBNull.Value) ? Convert.ToDecimal(dr["fixedAmount"]) : (decimal?)null,
-																		(dr["percentEV"] != DBNull.Value) ? Convert.ToDecimal(dr["percentEV"]) : (decimal?)null,
-																		Convert.ToBoolean(dr["isProposed"]), Convert.ToBoolean(dr["isExisting"]), Convert.ToBoolean(dr["isOverride"]),
-																		Convert.ToInt32(dr["securitySeriesID"]),
-																																	(CarveoutType)Convert.ToByte(dr["COType"]),
-																		(CarveoutVariesType)Convert.ToByte(dr["VariesType"]),
-																		ClientData);
+        //[Transaction]
+        //public void RefreshCarveOut(int securitySeriesID)
+        //{
+        //	DataAccess da = new DataAccess();
+        //	Dictionary<string, object> paramList = new Dictionary<string, object>();
+        //	paramList.Add("@nClientID", ClientID);
+        //	paramList.Add("@nSecuritySeriesID", securitySeriesID);
+
+        //	// Load the carveouts from the database
+        //	DataTable dt = da.ReturnRecordset("spGetCarveOutData", paramList);
+        //	DataRow dr = dt.Rows[0];
+
+        //	OutcomeScenarioCarveOut codb = new OutcomeScenarioCarveOut(ClientID,
+        //																ScenarioID,
+        //																Convert.ToInt32(dr["carveOutID"]),
+        //																null,
+        //																dr["descCustom"].ToString(),
+        //																dr["SecSeriesName"].ToString(),
+        //																(dr["percentCustom"] != DBNull.Value) ? Convert.ToDecimal(dr["percentCustom"]) : (decimal?)null,
+        //																(dr["fixedAmount"] != DBNull.Value) ? Convert.ToDecimal(dr["fixedAmount"]) : (decimal?)null,
+        //																(dr["percentEV"] != DBNull.Value) ? Convert.ToDecimal(dr["percentEV"]) : (decimal?)null,
+        //																Convert.ToBoolean(dr["isProposed"]), Convert.ToBoolean(dr["isExisting"]), Convert.ToBoolean(dr["isOverride"]),
+        //																Convert.ToInt32(dr["securitySeriesID"]),
+        //																															(CarveoutType)Convert.ToByte(dr["COType"]),
+        //																(CarveoutVariesType)Convert.ToByte(dr["VariesType"]),
+        //																ClientData);
 
 
-			OutcomeScenarioCarveOut co = GetCarveOutBySecuritySeriesID(securitySeriesID);
+        //	OutcomeScenarioCarveOut co = GetCarveOutBySecuritySeriesID(securitySeriesID);
 
-			// Update the actual carve out object
-			co.SeriesName = codb.SeriesName;
-			co.CustomAmount = codb.CustomAmount;
-			co.Description = codb.Description;
-			co.PercentCustom = codb.PercentCustom;
-			co.PercentCustomDisplay = codb.PercentCustomDisplay;
-			co.FixedAmount = codb.FixedAmount;
-			co.PercentEV = codb.PercentEV;
-			co.CODesc = codb.CODesc;
-			co.TotalAdjustment = codb.TotalAdjustment;
-			co.AllocationAmount = codb.AllocationAmount;
-		}
-		public void LoadProposedSeries()
-		{
-			// If we have items in the grid, we just want to "refresh"
-			// their attributes (e.g., name). If we don't have items,
-			// we want to populate the grid.
-			bool isRefresh = (ProposedSeriesList.Count > 0) ? true : false;
+        //	// Update the actual carve out object
+        //	co.SeriesName = codb.SeriesName;
+        //	co.CustomAmount = codb.CustomAmount;
+        //	co.Description = codb.Description;
+        //	co.PercentCustom = codb.PercentCustom;
+        //	co.PercentCustomDisplay = codb.PercentCustomDisplay;
+        //	co.FixedAmount = codb.FixedAmount;
+        //	co.PercentEV = codb.PercentEV;
+        //	co.CODesc = codb.CODesc;
+        //	co.TotalAdjustment = codb.TotalAdjustment;
+        //	co.AllocationAmount = codb.AllocationAmount;
+        //}
 
-			List<ProposedSeries> seriesFromDB = new List<ProposedSeries>();
+        [Transaction]
+        public void LoadProposedSeries()
+        {
+            // If we have items in the grid, we just want to "refresh"
+            // their attributes (e.g., name). If we don't have items,
+            // we want to populate the grid.
+            bool isRefresh = (ProposedSeriesList.Count > 0) ? true : false;
 
-			// Get the list of proposed series.
-			if (ScenarioID != null)
-			{
-				//var oss = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
-				//	.spGetOutcomeScenarioSeries(ScenarioID.Value);
-				var oss = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, 0)
-					.spGetOutcomeScenarioSeries(ScenarioID.Value);
+            List<ProposedSeries> seriesFromDB = new List<ProposedSeries>();
 
-				oss.ForEach(item =>
-				{
-					ProposedSeries ps = new ProposedSeries(
-						item.Name ?? "",
-						item.SecurityIssueTypeName ?? "",
-						item.SecuritySeriesID,
-						item.SecurityIssueTypeID,
-						item.IsExisting,
-						item.SecuritySeriesGUID);
-					seriesFromDB.Add(ps);
-				});
-			}
-			else
-			{
-				DataAccess da = new DataAccess();
-				DataTable dt;
-				Dictionary<string, object> paramList = new Dictionary<string, object>();
-				paramList.Add("@nClientID", ClientID);
-				dt = da.ReturnRecordset("spGetProposedSeries", paramList);
+            // Get the list of proposed series.
+            if (ScenarioID != null)
+            {
+                //var oss = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
+                //	.spGetOutcomeScenarioSeries(ScenarioID.Value);
+                var oss = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, 0)
+                    .spGetOutcomeScenarioSeries(ScenarioID.Value);
 
-				foreach (DataRow row in dt.Rows)
-				{
-					ProposedSeries ps = new ProposedSeries(row["name"].ToString(), row["securityIssueTypeName"].ToString(), Convert.ToInt32(row["securitySeriesID"]), (SecurityIssueTypes)System.Enum.Parse(typeof(SecurityIssueTypes), row["securityIssueTypeID"].ToString()), Convert.ToBoolean(row["isExisting"]), new Guid(row["securitySeriesGUID"].ToString()));
-					seriesFromDB.Add(ps);
-				}
-			}
+                oss.ForEach(item =>
+                {
+                    ProposedSeries ps = new ProposedSeries(
+                        item.Name ?? "",
+                        item.SecurityIssueTypeName ?? "",
+                        item.SecuritySeriesID,
+                        item.SecurityIssueTypeID,
+                        item.IsExisting,
+                        item.SecuritySeriesGUID);
+                    seriesFromDB.Add(ps);
+                });
+            }
+            else
+            {
+                DataAccess da = new DataAccess();
+                DataTable dt;
+                Dictionary<string, object> paramList = new Dictionary<string, object>();
+                paramList.Add("@nClientID", ClientID);
+                dt = da.ReturnRecordset("spGetProposedSeries", paramList);
 
-			// Using the records from the database...
-			foreach (ProposedSeries ps in seriesFromDB)
-			{
-				// Add the record to the grid if this is not a refresh
-				// [AND] we're modifying an existing outcome scenario
-				if (!isRefresh && ScenarioID != null)
-				{
-					ProposedSeriesList.Add(ps.SecuritySeriesID, ps);
-				}
-				else if (isRefresh && ProposedSeriesList.ContainsKey(ps.SecuritySeriesID))
-				{
-					ProposedSeriesList[ps.SecuritySeriesID].SeriesName = ps.SeriesName;
-				}
-			}
-		}
-		public void LoadSecuritySeriesOverrides()
-		{
-			// If we have items in the grid, we just want to "refresh"
-			// their attributes (e.g., name). If we don't have items,
-			// we want to populate the grid.
-			//bool isRefresh = (SecuritySeriesOverrideList.Count > 0) ? true : false;
+                foreach (DataRow row in dt.Rows)
+                {
+                    ProposedSeries ps = new ProposedSeries(row["name"].ToString(), row["securityIssueTypeName"].ToString(), Convert.ToInt32(row["securitySeriesID"]), (SecurityIssueTypes)System.Enum.Parse(typeof(SecurityIssueTypes), row["securityIssueTypeID"].ToString()), Convert.ToBoolean(row["isExisting"]), new Guid(row["securitySeriesGUID"].ToString()));
+                    seriesFromDB.Add(ps);
+                }
+            }
 
-			List<SecuritySeriesOverride> objectsFromDB = new List<SecuritySeriesOverride>();
+            // Using the records from the database...
+            foreach (ProposedSeries ps in seriesFromDB)
+            {
+                // Add the record to the grid if this is not a refresh
+                // [AND] we're modifying an existing outcome scenario
+                if (!isRefresh && ScenarioID != null)
+                {
+                    ProposedSeriesList.Add(ps.SecuritySeriesID, ps);
+                }
+                else if (isRefresh && ProposedSeriesList.ContainsKey(ps.SecuritySeriesID))
+                {
+                    ProposedSeriesList[ps.SecuritySeriesID].SeriesName = ps.SeriesName;
+                }
+            }
+        }
 
-			//var oso = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
-			//	.spGetOutcomeScenarioOverrides(ScenarioID);
-			var oso = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, 0)
-				.spGetOutcomeScenarioOverrides(ScenarioID);
+        //[Transaction]
+        //public void LoadSecuritySeriesOverrides()
+        //{
+        //	// If we have items in the grid, we just want to "refresh"
+        //	// their attributes (e.g., name). If we don't have items,
+        //	// we want to populate the grid.
+        //	//bool isRefresh = (SecuritySeriesOverrideList.Count > 0) ? true : false;
 
-			oso.ForEach(item =>
-			{
-				int originalID = item.OrgSecID;
-				string originalName = item.OrgName ?? "";
-				string securityIssueTypeName = item.SecurityIssueTypeName ?? "";
+        //	List<SecuritySeriesOverride> objectsFromDB = new List<SecuritySeriesOverride>();
 
-				int? overrideID = null;
-				string overrideName = null;
+        //	//var oso = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, CapTableVersion.DefaultVersion)
+        //	//	.spGetOutcomeScenarioOverrides(ScenarioID);
+        //	var oso = new CapControls.DataProcedures.WfaProcData(ClientID, ClientData, 0)
+        //		.spGetOutcomeScenarioOverrides(ScenarioID);
 
-				if (item.OvrSecID != null)
-				{
-					overrideID = item.OvrSecID.Value;
-					overrideName = item.OvrName ?? "";
-				}
+        //	oso.ForEach(item =>
+        //	{
+        //		int originalID = item.OrgSecID;
+        //		string originalName = item.OrgName ?? "";
+        //		string securityIssueTypeName = item.SecurityIssueTypeName ?? "";
 
-				int securitySeriesID = item.OrgSecID;
-				SecurityIssueTypes securityType = item.SecurityIssueTypeID;
+        //		int? overrideID = null;
+        //		string overrideName = null;
 
-				Guid originalGUID = item.OrgSecGUID;
-				Guid? overrideGUID = item.OvrSecGUID;
+        //		if (item.OvrSecID != null)
+        //		{
+        //			overrideID = item.OvrSecID.Value;
+        //			overrideName = item.OvrName ?? "";
+        //		}
 
-				SecuritySeriesOverride ps = new SecuritySeriesOverride
-				{
-					ScenarioID = ScenarioID,
-					OriginalID = originalID,
-					OriginalName = originalName,
-					OverrideID = overrideID,
-					SecurityIssueTypeName = securityIssueTypeName,
-					SecuritySeriesID = securitySeriesID,
-					SecurityType = securityType,
-					OverrideName = overrideName,
-					OriginalGUID = originalGUID,
-					OverrideGUID = overrideGUID
-				};
-				objectsFromDB.Add(ps);
-			});
+        //		int securitySeriesID = item.OrgSecID;
+        //		SecurityIssueTypes securityType = item.SecurityIssueTypeID;
 
-			// Using the records from the database...
-			//foreach (SecuritySeriesOverride sso in objectsFromDB)
-			//{
-			//	// Add the record to the grid if this is not a refresh
-			//	// [AND] we're modifying an existing outcome scenario
-			//	if (!isRefresh)
-			//	{
-			//		SecuritySeriesOverrideList.Add(sso.OriginalID, sso);
-			//	}
-			//	else if (isRefresh && SecuritySeriesOverrideList.ContainsKey(sso.OriginalID))
-			//	{
-			//		// Update the changeable attributes
-			//		SecuritySeriesOverride item = SecuritySeriesOverrideList[sso.OriginalID];
-			//	}
-			//}
-		}
-		public void DeleteScenario(ClientUser user)
-		{
-			if (ScenarioID != null)
-			{
-				if (((IsPrivate) && ((user.UserGUID == CreatedBy) || (user.InternalAdmin))) || (!IsPrivate))
-				{
-					DataAccess dt = new DataAccess();
-					Dictionary<string, object> paramList = new Dictionary<string, object>();
-					paramList.Add("@nClientID", ClientID);
-					paramList.Add("@nScenarioID", ScenarioID);
-					paramList.Add("@gUserID", user.UserGUID);
-					dt.ExecuteQuery("spDeleteClientOutcomeScenario", paramList, false);
+        //		Guid originalGUID = item.OrgSecGUID;
+        //		Guid? overrideGUID = item.OvrSecGUID;
 
-					AddAuditHistory(this, true, user.UserGUID, true, false);
-				}
-			}
-		}
-		public void UpdateCarveOut(int carveID, decimal? amount)
-		{
-			foreach (OutcomeScenarioCarveOut co in CarveOuts)
-			{
-				if (co.CarveOutID == carveID)
-				{
-					co.CustomAmount = amount;
-					break;
-				}
-			}
-		}
-		public bool IsCarveOutVisible(OutcomeScenarioCarveOut co)
-		{
-			bool visible = true;
+        //		SecuritySeriesOverride ps = new SecuritySeriesOverride
+        //		{
+        //			ScenarioID = ScenarioID,
+        //			OriginalID = originalID,
+        //			OriginalName = originalName,
+        //			OverrideID = overrideID,
+        //			SecurityIssueTypeName = securityIssueTypeName,
+        //			SecuritySeriesID = securitySeriesID,
+        //			SecurityType = securityType,
+        //			OverrideName = overrideName,
+        //			OriginalGUID = originalGUID,
+        //			OverrideGUID = overrideGUID
+        //		};
+        //		objectsFromDB.Add(ps);
+        //	});
 
-			// Don't show if it's an override that isn't set
-			//if (visible && co.IsOverride)
-			//{
-			//	bool found = false;
+        //	// Using the records from the database...
+        //	//foreach (SecuritySeriesOverride sso in objectsFromDB)
+        //	//{
+        //	//	// Add the record to the grid if this is not a refresh
+        //	//	// [AND] we're modifying an existing outcome scenario
+        //	//	if (!isRefresh)
+        //	//	{
+        //	//		SecuritySeriesOverrideList.Add(sso.OriginalID, sso);
+        //	//	}
+        //	//	else if (isRefresh && SecuritySeriesOverrideList.ContainsKey(sso.OriginalID))
+        //	//	{
+        //	//		// Update the changeable attributes
+        //	//		SecuritySeriesOverride item = SecuritySeriesOverrideList[sso.OriginalID];
+        //	//	}
+        //	//}
+        //}
 
-			//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-			//	{
-			//		if (sso.OverrideID == co.SecuritySeriesID)
-			//		{
-			//			found = true;
-			//		}
-			//	}
+        //[Transaction]
+        //public void DeleteScenario(ClientUser user)
+        //{
+        //	if (ScenarioID != null)
+        //	{
+        //		if (((IsPrivate) && ((user.UserGUID == CreatedBy) || (user.InternalAdmin))) || (!IsPrivate))
+        //		{
+        //			DataAccess dt = new DataAccess();
+        //			Dictionary<string, object> paramList = new Dictionary<string, object>();
+        //			paramList.Add("@nClientID", ClientID);
+        //			paramList.Add("@nScenarioID", ScenarioID);
+        //			paramList.Add("@gUserID", user.UserGUID);
+        //			dt.ExecuteQuery("spDeleteClientOutcomeScenario", paramList, false);
 
-			//	visible = found;
-			//}
+        //			AddAuditHistory(this, true, user.UserGUID, true, false);
+        //		}
+        //	}
+        //}
 
-			// Don't show if it's a proposed that is marked for removal
-			if (visible && (co.IsProposed && !co.IsExisting))
-			{
-				visible = !ProposedSeriesList[co.SecuritySeriesID].MarkedRemoved;
-			}
+        //[Transaction]
+        //public void UpdateCarveOut(int carveID, decimal? amount)
+        //{
+        //	foreach (OutcomeScenarioCarveOut co in CarveOuts)
+        //	{
+        //		if (co.CarveOutID == carveID)
+        //		{
+        //			co.CustomAmount = amount;
+        //			break;
+        //		}
+        //	}
+        //}
 
-			// Don't show if it's the original, but there's an override
-			//if (visible && !co.IsOverride && (!co.IsProposed || (co.IsProposed && co.IsExisting)))
-			//{
-			//	visible = (SecuritySeriesOverrideList[co.SecuritySeriesID].OverrideID == null);
-			//}
+        [Transaction]
+        public bool IsCarveOutVisible(OutcomeScenarioCarveOut co)
+        {
+            bool visible = true;
 
-			return visible;
-		}
-		public List<OutcomeScenarioCarveOut> GetCarveOutGridDisplayList()
-		{
-			List<OutcomeScenarioCarveOut> carveOutList = new List<OutcomeScenarioCarveOut>();
+            // Don't show if it's an override that isn't set
+            //if (visible && co.IsOverride)
+            //{
+            //	bool found = false;
 
-			foreach (OutcomeScenarioCarveOut co in CarveOuts)
-			{
-				if (IsCarveOutVisible(co) && co.PercentCustom != null)
-				{
-					carveOutList.Add(co);
-				}
-			}
+            //	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+            //	{
+            //		if (sso.OverrideID == co.SecuritySeriesID)
+            //		{
+            //			found = true;
+            //		}
+            //	}
 
-			return carveOutList;
-		}
-		public List<ProposedSeries> GetProposedSeriesDisplayList()
-		{
-			List<ProposedSeries> displayList = new List<ProposedSeries>();
+            //	visible = found;
+            //}
 
-			foreach (ProposedSeries ps in ProposedSeriesList.Values)
-			{
-				if (!ps.MarkedRemoved && !ps.IsExisting)
-				{
-					displayList.Add(ps);
-				}
-			}
+            // Don't show if it's a proposed that is marked for removal
+            if (visible && (co.IsProposed && !co.IsExisting))
+            {
+                visible = !ProposedSeriesList[co.SecuritySeriesID].MarkedRemoved;
+            }
 
-			return displayList;
-		}
-		//public List<SecuritySeriesOverride> GetSecuritySeriesOverrideDisplayList()
-		//{
-		//	List<SecuritySeriesOverride> displayList = new List<SecuritySeriesOverride>();
+            // Don't show if it's the original, but there's an override
+            //if (visible && !co.IsOverride && (!co.IsProposed || (co.IsProposed && co.IsExisting)))
+            //{
+            //	visible = (SecuritySeriesOverrideList[co.SecuritySeriesID].OverrideID == null);
+            //}
 
-		//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-		//	{
-		//		displayList.Add(sso);
-		//	}
+            return visible;
+        }
 
-		//	return displayList;
-		//}
-		//public int GetSecuritySeriesOverrideCount()
-		//{
-		//	int count = 0;
+        //[Transaction]
+        //public List<OutcomeScenarioCarveOut> GetCarveOutGridDisplayList()
+        //{
+        //	List<OutcomeScenarioCarveOut> carveOutList = new List<OutcomeScenarioCarveOut>();
 
-		//	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
-		//	{
-		//		if (sso.OverrideID != null)
-		//		{
-		//			count += 1;
-		//		}
+        //	foreach (OutcomeScenarioCarveOut co in CarveOuts)
+        //	{
+        //		if (IsCarveOutVisible(co) && co.PercentCustom != null)
+        //		{
+        //			carveOutList.Add(co);
+        //		}
+        //	}
 
-		//	}
+        //	return carveOutList;
+        //}
 
-		//	return count;
-		//}
+        [Transaction]
+        public List<ProposedSeries> GetProposedSeriesDisplayList()
+        {
+            List<ProposedSeries> displayList = new List<ProposedSeries>();
 
-		public static List<OutcomeScenarioForReports> GetScenarioListByUser(int clientID, Guid userGUID)
-		{
-			Dictionary<string, object> paramList = new Dictionary<string, object>();
-			paramList.Add("@nClientID", clientID);
-			paramList.Add("@gUserID", userGUID);
-			DataTable dtOutcomes = new DataAccess().ReturnRecordset("spGetClientOutcomeScenarios", paramList);
+            foreach (ProposedSeries ps in ProposedSeriesList.Values)
+            {
+                if (!ps.MarkedRemoved && !ps.IsExisting)
+                {
+                    displayList.Add(ps);
+                }
+            }
 
-			List<OutcomeScenarioForReports> lstOutcomeScenario = new List<OutcomeScenarioForReports>();
-			foreach (DataRow dr in dtOutcomes.Rows)
-			{
-				OutcomeScenarioForReports outcome = new OutcomeScenarioForReports();
-				outcome.Description = dr["scenarioDescription"].ToString();
-				outcome.ScenarioID = Convert.ToInt32(dr["scenarioID"]);
-				outcome.EnterpriseValue = Convert.ToDecimal(dr["enterpriseValue"]);
-				outcome.CloseDate = Convert.ToDateTime(dr["closeDate"]);
-				outcome.HasProposed = dr["HasProp"].ToString() == "Yes";
-				outcome.HasOverrides = dr["HasOvr"].ToString() == "Yes";
-				lstOutcomeScenario.Add(outcome);
-			}
-			return lstOutcomeScenario;
-		}
-	}
+            return displayList;
+        }
+        //public List<SecuritySeriesOverride> GetSecuritySeriesOverrideDisplayList()
+        //{
+        //	List<SecuritySeriesOverride> displayList = new List<SecuritySeriesOverride>();
+
+        //	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+        //	{
+        //		displayList.Add(sso);
+        //	}
+
+        //	return displayList;
+        //}
+        //public int GetSecuritySeriesOverrideCount()
+        //{
+        //	int count = 0;
+
+        //	foreach (SecuritySeriesOverride sso in SecuritySeriesOverrideList.Values)
+        //	{
+        //		if (sso.OverrideID != null)
+        //		{
+        //			count += 1;
+        //		}
+
+        //	}
+
+        //	return count;
+        //}
+
+        //[Transaction]
+        //public static List<OutcomeScenarioForReports> GetScenarioListByUser(int clientID, Guid userGUID)
+        //{
+        //	Dictionary<string, object> paramList = new Dictionary<string, object>();
+        //	paramList.Add("@nClientID", clientID);
+        //	paramList.Add("@gUserID", userGUID);
+        //	DataTable dtOutcomes = new DataAccess().ReturnRecordset("spGetClientOutcomeScenarios", paramList);
+
+        //	List<OutcomeScenarioForReports> lstOutcomeScenario = new List<OutcomeScenarioForReports>();
+        //	foreach (DataRow dr in dtOutcomes.Rows)
+        //	{
+        //		OutcomeScenarioForReports outcome = new OutcomeScenarioForReports();
+        //		outcome.Description = dr["scenarioDescription"].ToString();
+        //		outcome.ScenarioID = Convert.ToInt32(dr["scenarioID"]);
+        //		outcome.EnterpriseValue = Convert.ToDecimal(dr["enterpriseValue"]);
+        //		outcome.CloseDate = Convert.ToDateTime(dr["closeDate"]);
+        //		outcome.HasProposed = dr["HasProp"].ToString() == "Yes";
+        //		outcome.HasOverrides = dr["HasOvr"].ToString() == "Yes";
+        //		lstOutcomeScenario.Add(outcome);
+        //	}
+        //	return lstOutcomeScenario;
+        //}
+    }
 	
 }

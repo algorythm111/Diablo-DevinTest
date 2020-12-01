@@ -7,7 +7,6 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
-using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
 using RazorEngine;
@@ -26,11 +25,11 @@ using EM.Services.Helpers;
 using EM.BusinessLogic.Reports.Enums;
 using EM.NCalc;
 using System.Web;
-using System.Web.Caching;
 using Newtonsoft.Json;
 using System.Net.Http.Formatting;
 using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -66,6 +65,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAllAvailableReports()
         {
             var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
@@ -85,6 +85,7 @@ namespace EM.Services.Controllers
         [Route("quicklook/{reportCode}")]
         [SkipURLCheck]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetQuickLookURL(string reportCode)
         {
             var assembly = Assembly.GetExecutingAssembly();
@@ -125,6 +126,7 @@ namespace EM.Services.Controllers
         [Route("search/{filter}/{value}")]
         [ResponseType(typeof(MetaData<List<ReportFilterItemDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage Search(string filter, string value)
         {
             if (value == null || !(new[] { "1", "A", "2", "F", "3", "G", "P" }).Contains(filter))
@@ -145,7 +147,8 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{reportCode}")]
         [ResponseType(typeof(ReportDTO))]
-        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo         
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
         public HttpResponseMessage GetReport(string reportCode)
         {
             var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
@@ -180,6 +183,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("favorite")]
         [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFavoriteReports()
         {
             var reports = _reportRepository.GetFavoriteReports(SessionVars.CompanyID, SessionVars.RoleID,
@@ -198,9 +202,10 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("interactive")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveCustomReport([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;
@@ -214,9 +219,10 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("interactivev1")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveCustomReportV1([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReportV1(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _reportRepository.SaveCustomInteractiveReportV1(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;
@@ -224,6 +230,7 @@ namespace EM.Services.Controllers
 
         [HttpGet]
         [Route("KeepAlive")]
+        [Transaction(Web = true)]
         public void KeepAlive()
         {
         }
@@ -232,6 +239,7 @@ namespace EM.Services.Controllers
         [Route("DeleteReport/{reportCode}")]
         [SkipURLCheck]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteReport(string reportCode)
         {
             var report = _reportRepository.GetReport(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID,
@@ -261,6 +269,7 @@ namespace EM.Services.Controllers
         [Route("favorite")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateFavoriteReport(ReportDTO report)
         {
             var bo = Mapper.Map<Report>(report);
@@ -279,6 +288,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("formulasinexcel")]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateHideFormulasInExcel(ReportDTO report)
         {
             var bo = Mapper.Map<Report>(report);
@@ -297,6 +307,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("recent")]
         [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRecentReports()
         {
             var reports = _reportRepository.GetRecentReports(SessionVars.CompanyID, SessionVars.RoleID,
@@ -316,6 +327,7 @@ namespace EM.Services.Controllers
         [Route("filters/{reportCode}")]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo
         [ResponseType(typeof(ReportFilterGraphDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFilters(string reportCode)
         {
             var filterGraph = _reportRepository.GetFilters(SessionVars.CompanyID, reportCode, SessionVars.RoleID, SessionVars.UserID);
@@ -334,6 +346,7 @@ namespace EM.Services.Controllers
         [Route("formreportfilters/{reportCode}")]
         [SkipURLCheck]
         [ResponseType(typeof(FormReportFilterDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFormReportFilters(string reportCode)
         {
             var formReportFilter = _reportRepository.GetFormReportFilters(SessionVars.CompanyID, SessionVars.RoleID, reportCode);
@@ -352,6 +365,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(ReportOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCategorizationOptions()
         {
             var options = _reportRepository.GetCategorizationOptions(SessionVars.CompanyID);
@@ -370,6 +384,7 @@ namespace EM.Services.Controllers
         [Route("options/{reportCode}")]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCategorizationOptions(string reportCode, ReportOptionsDTO options)
         {
             var bo = Mapper.Map<ReportOptions>(options);
@@ -475,6 +490,7 @@ namespace EM.Services.Controllers
         [Route("standard")]
         [ResponseType(typeof(ReportResultDTO))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunStandardReport(ReportFilterGraphDTO filterGraph)
         {
             var starttime = DateTime.Now;
@@ -496,6 +512,7 @@ namespace EM.Services.Controllers
         [Route("interactivestandard")]
         [ResponseType(typeof(ReportResultDTO))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunInteractiveStandardReport(ReportFilterGraphDTO filterGraph)
         {
             var filters = Mapper.Map<ReportFilterGraph>(filterGraph);
@@ -515,7 +532,7 @@ namespace EM.Services.Controllers
                 CapAnalyticsRelative = true
             };
 
-            var saveCustomResult = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var saveCustomResult = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             if (!saveCustomResult.Successful)
             {
                 return Request.CreateResponse(saveCustomResult);
@@ -539,6 +556,7 @@ namespace EM.Services.Controllers
         [Route("standardv1")]
         [ResponseType(typeof(ReportResultDTO))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunStandardReportV1(ReportFilterGraphDTO filterGraph)
         {
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
@@ -590,6 +608,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ReportPoolingResultDTO))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage CancelReport(ReportPoolingtFilterDTO filter)
         {
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
@@ -607,6 +626,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ReportPoolingResultDTO))]
         [SkipURLCheck]
+        [Transaction(Web = true)] 
         public HttpResponseMessage RunPoolReport(ReportPoolingtFilterDTO filter)
         {
             var starttime = DateTime.Now;
@@ -718,6 +738,7 @@ namespace EM.Services.Controllers
         [Route("form")]
         [ResponseType(typeof(ReportResultDTO))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunFormReport(FormReportFilterDTO formReportFilter)
         {
             var bo = Mapper.Map<FormReportFilter>(formReportFilter);
@@ -730,7 +751,7 @@ namespace EM.Services.Controllers
             return response;
         }
 
-
+        [Trace]
         private static string RenderPartialViewToString<T>(string templatePath, string templateName, string viewName, T model)
         {
             var template = File.ReadAllText(Path.Combine(templatePath, viewName));
@@ -770,6 +791,7 @@ namespace EM.Services.Controllers
         [Route("interactive")]
         [ResponseType(typeof(ReportResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunInteractiveReport(ReportFilterGraphDTO filterGraph)
         {
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
@@ -839,6 +861,7 @@ namespace EM.Services.Controllers
         [Route("computedcolumn")]
         [ResponseType(typeof(ReportResult))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ComputedColumn([FromBody]ComputedColumnDTO customCol)
         {
             InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
@@ -885,6 +908,7 @@ namespace EM.Services.Controllers
         [Route("deletecomputedcolumn")]
         [ResponseType(typeof(string))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteComputedColumn([FromBody]ComputedColumnDTO customCol)
         {
             InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
@@ -929,6 +953,7 @@ namespace EM.Services.Controllers
         }
 
         //Method added by Shravan 14-Oct-18
+        [Trace]
         private InteractiveReportResultDTO GenerateComputedColumn(List<ComputedColumnDTO> customCol, string reportCode, bool isFirstLoad)
         {
             InteractiveReportResultDTO dto = new InteractiveReportResultDTO();
@@ -1272,11 +1297,14 @@ namespace EM.Services.Controllers
             return dto;
         }
 
+        [Trace]
         private static bool IsNumeric(string s)
         {
             double Result;
             return double.TryParse(s, out Result);  // TryParse routines were added in Framework version 2.0.
         }
+
+        [Trace]
         private static string GetDependentFormula(List<ComputedColumnDTO> computedColumns, string formula)
         {
             string finalFormula = formula;
@@ -1328,12 +1356,14 @@ namespace EM.Services.Controllers
         [Route("validateexpression")]
         [ResponseType(typeof(bool))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage ValidateExpression([FromBody]ComputedColumnDTO customCol)
         {
             var response = Request.CreateResponse(CheckValidExpression(customCol));
             return response;
         }
 
+        [Trace]
         private bool CheckValidExpression(ComputedColumnDTO customCol)
         {
             bool IsValid = false;
@@ -1434,7 +1464,10 @@ namespace EM.Services.Controllers
             }
             return IsValid;
         }
+
+
         //Method added by Shravan
+        [Trace]
         private string GetSampleData(string columnTypeCodde)
         {
             string sampledata = "1";
@@ -1472,6 +1505,7 @@ namespace EM.Services.Controllers
         [Route("interactivev1")]
         [ResponseType(typeof(ReportResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunInteractiveReportV1(ReportFilterGraphDTO filterGraph)
         {
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
@@ -1492,6 +1526,7 @@ namespace EM.Services.Controllers
         [Route("handsfree")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage RunHandsFreeReport(ReportFilterGraphDTO filterGraph)
         {
             var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
@@ -1513,6 +1548,7 @@ namespace EM.Services.Controllers
         [Route("criteria/{reportCode}/{criteriaName}")]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo
         [ResponseType(typeof(ReportCriteriaDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetReportCriteria(string reportCode, string criteriaName)
         {
             var options = _reportRepository.GetReportCriteria(SessionVars.CompanyID, criteriaName);
@@ -1531,6 +1567,7 @@ namespace EM.Services.Controllers
         [Route("criteria/{reportCode}")]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo
         [ResponseType(typeof(MetaData<List<ReportCriteriaDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAllReportCriteria(string reportCode)
         {
             var options = _reportRepository.GetReportCriteria(SessionVars.CompanyID, reportCode);
@@ -1550,6 +1587,7 @@ namespace EM.Services.Controllers
         [Route("criteria/{reportCode}/{criteriaName}")]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveCriteria(string reportCode, string criteriaName, ReportFilterGraph filterGraph)
         {
             if (reportCode != filterGraph.ReportCode || string.IsNullOrEmpty(reportCode) ||
@@ -1574,6 +1612,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch")]
         [ResponseType(typeof(MetaData<List<BatchReportDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBatchReports()
         {
             var batches = _reportRepository.GetAllBatchReports(SessionVars.CompanyID, SessionVars.RoleID);
@@ -1590,6 +1629,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/{batchReportId:int}")]
         [ResponseType(typeof(BatchReportDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBatchReportDetail(int batchReportId)
         {
             var batch = _reportRepository.GetBatchReportById(SessionVars.CompanyID, batchReportId);
@@ -1607,6 +1647,7 @@ namespace EM.Services.Controllers
         [Route("batch")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateBatchReport(BatchReportDTO dto)
         {
             BatchReport batchReport;
@@ -1636,6 +1677,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveBatchReport(int batchReportId, BatchReportDTO dto)
         {
             BatchReport batchReport;
@@ -1671,6 +1713,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}/types")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveBatchReportsTypes(int batchReportId, [FromBody]BatchReportTypesDTO dto)
         {
             ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto);
@@ -1692,6 +1735,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteBatchReport(int batchReportId)
         {
             var result = _reportRepository.DeleteBatchReport(batchReportId, SessionVars.UserID);
@@ -1714,6 +1758,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/report")]
         [ResponseType(typeof(MetaData<List<SimpleReportDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAllReports()
         {
             var rpts = _reportRepository.QueryReportsSimple(SessionVars.CompanyID, SessionVars.RoleID, SessionVars.UserID);
@@ -1729,6 +1774,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/report/{batchReportEntryId:int}")]
         [ResponseType(typeof(BatchReportEntryDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBatchReportEntryDetails(int batchReportEntryId)
         {
             var rpt = _reportRepository.GetBatchReportEntryDetails(SessionVars.CompanyID, batchReportEntryId);
@@ -1745,6 +1791,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("batch/report/{batchReportEntryId:int}")]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateBatchReportEntry(int batchReportEntryId, BatchReportEntryDTO dto)
         {
             BatchReportEntry batchReportEntry;
@@ -1780,6 +1827,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportEntryId:int}/report")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage AddReportToBatch(int batchReportEntryId, [FromBody] string reportCode)
         {
             var result = _reportRepository.AddBatchReportEntry(batchReportEntryId, reportCode, false);
@@ -1798,6 +1846,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteReportToBatch(int batchReportEntryId, string reportCode)
         {
             var result = _reportRepository.DeleteBatchReportEntry(batchReportEntryId, reportCode);
@@ -1816,6 +1865,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/queue")]
         [ResponseType(typeof(MetaData<List<BatchReportQueueEntryDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBatchQueue()
         {
             var jobs = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID);
@@ -1833,6 +1883,7 @@ namespace EM.Services.Controllers
         [Route("batch/queue/{batchReportJobId:int}")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteBatchReportJob(int batchReportJobId)
         {
             var result = _reportRepository.DeleteBatchReportJob(batchReportJobId, SessionVars.UserID);
@@ -1854,6 +1905,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/jobs")]
         [ResponseType(typeof(MetaData<List<BatchReportJobDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBatchReportJobs(DateTime startDate, DateTime endDate)
         {
             var jobs = _reportRepository.GetBatchReportJobs(SessionVars.CompanyID, startDate, endDate);
@@ -1873,6 +1925,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/{batchReportId:int}/submit")]
         [ResponseType(typeof(SubmitBatchOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOptions(int batchReportId)
         {
             var options = _reportRepository.GetOptions(SessionVars.CompanyID, batchReportId);
@@ -1891,6 +1944,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}/submit")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage SubmitBatch(int batchReportId, SubmitBatch submitBatch)
         {
             if (batchReportId != submitBatch.BatchReportId)
@@ -1911,6 +1965,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/schedule/{batchReportId:int}")]
         [ResponseType(typeof(ScheduleBatchOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetScheduleOptions(int batchReportId)
         {
             var options = _reportRepository.GetScheduleOptions(SessionVars.CompanyID, batchReportId);
@@ -1927,6 +1982,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/{batchReportId:int}/schedule")]
         [ResponseType(typeof(BatchReportScheduleDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSchedule(int batchReportId)
         {
             var bo = _reportRepository.GetBatchReportSchedule(SessionVars.CompanyID, batchReportId);
@@ -1946,6 +2002,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}/schedule/{scheduleId:int}")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateScheduleState(int batchReportId, int scheduleId, [FromBody]int state)
         {
             var result = _reportRepository.UpdateScheduleState(batchReportId, scheduleId, state);
@@ -1963,6 +2020,7 @@ namespace EM.Services.Controllers
         [Route("batch/{batchReportId:int}/schedule")]
         [ResponseType(typeof(ISaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateSchedule(int batchReportId, BatchReportScheduleDTO dto)
         {
             BatchReportSchedule bo;
@@ -1992,6 +2050,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("batch/file/{jobId:int}/{batchType:int}")]
         [ResponseType(typeof(byte[]))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DownloadFile(int jobId, int batchType)
         {
             var document = _reportRepository.DownloadFile(SessionVars.CompanyID, jobId, batchType);
@@ -2022,6 +2081,7 @@ namespace EM.Services.Controllers
         [Route("batch/file/{jobId:int}/{batchType:int}")]
         [ResponseType(typeof(SaveResult))]
         [SkipReadOnlyCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteFile(int jobId, int batchType)
         {
             var result = _reportRepository.DeleteFile(SessionVars.CompanyID, jobId, batchType);
@@ -2041,6 +2101,7 @@ namespace EM.Services.Controllers
         [Route("builder/buildableReports")]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<List<ReportFilterItemDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBuildableReports()
         {
             var result = _reportRepository.GetBuildableReports(SessionVars.CompanyID, SessionVars.RoleID);
@@ -2057,6 +2118,7 @@ namespace EM.Services.Controllers
         [Route("builder/reportDetails/{reportCode}")]
         [SkipURLCheck]
         [ResponseType(typeof(ReportDetailsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetReportDetails(string reportCode)
         {
             var result = _reportRepository.GetReportDetails(SessionVars.CompanyID, SessionVars.RoleID, reportCode);

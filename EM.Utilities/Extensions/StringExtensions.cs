@@ -2,28 +2,33 @@
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
     public static class StringExtensions
     {
+        [Transaction]
         public static string Base64Encode(this string plaintext)
         {
             var plaintextBytes = Encoding.UTF8.GetBytes(plaintext);
             return Convert.ToBase64String(plaintextBytes);
         }
 
+        [Transaction]
         public static string Base64Decode(this string base64encodedData)
         {
             var base64bytes = Convert.FromBase64String(base64encodedData);
             return Encoding.UTF8.GetString(base64bytes);
         }
 
+        [Transaction]
         public static string TrimIfNotNull(this string value)
         {
             return value != null ? value.Trim() : "";
         }
 
+        [Transaction]
         public static decimal ToDecimal(this string str)
         {
             if (string.IsNullOrEmpty(str))
@@ -34,6 +39,7 @@ namespace EM.Utilities.Extensions
             return !decimal.TryParse(str, out d) ? 0 : d;
         }
 
+        [Transaction]
         public static bool IsNumeric(this string str, NumberStyles style = NumberStyles.Number, CultureInfo culture = null)
         {
             double num;
@@ -42,18 +48,21 @@ namespace EM.Utilities.Extensions
 
         }
 
+        [Transaction]
         public static string Truncate(this string str, int length, string ellipsis = "")
         {
             if (string.IsNullOrEmpty(str) || str.Length <= length) return str;
             return $"{str.Substring(0, length - ellipsis.Length)}{ellipsis}";
         }
 
+        [Transaction]
         public static string ToTitleCase(this string str)
         {
             if (string.IsNullOrEmpty(str)) return str;
             return $"{str.Substring(0, 1).ToUpper()}{str.Substring(1, str.Length - 1).ToLower()}";
         }
 
+        [Transaction]
         public static string ToReportCodeCase(this string str)
         {
             if (string.IsNullOrEmpty(str)) return str;
@@ -66,6 +75,7 @@ namespace EM.Utilities.Extensions
             return newStr.TrimEnd('_');
         }
 
+        [Transaction]
         public static string FormatAsCurrency(this string str, int precision, string currencySymbol)
         {
             str = FormatAsDecimal(str, precision);
@@ -73,6 +83,7 @@ namespace EM.Utilities.Extensions
             return stringAsDecimal.ToString("C" + precision).Replace("$", currencySymbol);
         }
 
+        [Transaction]
         public static string FormatAsDecimal(this string str, int precision)
         {
             var stringAsDecimal = Decimal.Parse(str);
@@ -84,6 +95,7 @@ namespace EM.Utilities.Extensions
             return stringAsDecimal.ToString(format);
         }
 
+        [Transaction]
         public static string FormatAsDate(this string str, int precision)
         {
             // what should precision do? It can be 0 or 2.
@@ -94,6 +106,7 @@ namespace EM.Utilities.Extensions
             return outStr;
         }
 
+        [Transaction]
         public static string FormatAsSSN(this string str)
         {
             if (str.Length <= 3)
@@ -105,6 +118,7 @@ namespace EM.Utilities.Extensions
 
         }
 
+        [Transaction]
         public static string FormatCamelCase(this string str, bool upperFirst = false)
         {
             if (string.IsNullOrEmpty(str))
@@ -122,6 +136,7 @@ namespace EM.Utilities.Extensions
             }
         }
 
+        [Transaction]
         public static string TrimDecimals(string str, int precision)
         {
             #region string manual manipulation
@@ -153,6 +168,7 @@ namespace EM.Utilities.Extensions
         /// <param name="dataInfo"></param>
         /// <param name="currencySign"></param>
         /// <returns></returns>
+        [Transaction]
         public static string GetFormattedValue(this string value, string dataInfo, string currencySign = "$")
         {
             var type = dataInfo.Substring(0, 3);
@@ -184,11 +200,13 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="str"></param>
         /// <returns></returns>
+        [Transaction]
         public static string ConvertNullOrEmptyTo(this string @this, string @default)
         {
             return (@this == null || @this.Trim().Length == 0) ? @default : @this;
         }
 
+        [Transaction]
         public static string NullIfEmpty(this string inStr)
         {
             return string.IsNullOrWhiteSpace(inStr) ? null : inStr;
@@ -204,6 +222,7 @@ namespace EM.Utilities.Extensions
         /// <paramref name="value"/> could otherwise not be converted to a <see cref="bool"/> value.</exception>
         /// <remarks>Will convert a single character string of 'y' to <c>true</c> and 'n' to <c>false</c>.
         /// Otherwise, this method uses the <see cref="bool.TryParse"/> method.</remarks>
+        [Transaction]
         public static bool ToBoolean(this string value)
         {
             if (string.IsNullOrWhiteSpace(value))
@@ -226,6 +245,22 @@ namespace EM.Utilities.Extensions
             }
             throw new ArgumentException($"Unable to convert '{value}' to a boolean value",
                 nameof(value));
+        }
+
+        [Transaction]
+        public static bool? ToNullableBoolean(this string value)
+        {
+            switch(value)
+            {
+                case "Y":
+                case "y":
+                    return true;
+                case "N":
+                case "n":
+                    return false;
+                default:
+                    return null;
+            }
         }
     }
 }

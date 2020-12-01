@@ -2,6 +2,7 @@
 using System.Data;
 using EM.Entities.Results;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -60,6 +61,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public DataSet GetReportData(IOracleContext context, ReportResult result)
         {
             var companyId = result.Report.CompanyId ?? 0;

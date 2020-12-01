@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Securities.Enums;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities.Validation
 {
@@ -126,6 +127,7 @@ namespace EM.BusinessLogic.Securities.Validation
         /// <returns><c>true</c> if <paramref name="rates"/> does not contain periods with gaps between
         /// <see cref="InterestRate.From"/> and <see cref="InterestRate.To"/> values; otherwise,
         /// <c>false</c>.</returns>
+        [Trace]
         private static bool VerifyInterestRatePeriodsContainNoGaps(ICollection<InterestRate> rates)
         {
             if (!rates.Any()) {
@@ -155,6 +157,7 @@ namespace EM.BusinessLogic.Securities.Validation
         /// <param name="rates">A collection of <see cref="InterestRate"/> objects to check.</param>
         /// <returns><c>true</c> if <paramref name="rates"/> does not contain periods that overlap;
         /// otherwise, <c>false</c>.</returns>
+        [Trace]
         private static bool VerifyInterestRatePeriodsDoNotOverlap(ICollection<InterestRate> rates)
         {
             if (!rates.Any()) {

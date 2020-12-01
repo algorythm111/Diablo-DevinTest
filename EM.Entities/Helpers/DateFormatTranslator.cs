@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public static class DateFormatTranslator
     {
+        [Transaction]
         public static DateFormatEnum TranslateDateFormat(string dateFormat)
         {
             if (String.IsNullOrEmpty(dateFormat)) return DateFormatEnum.Mmddyyyy;
@@ -13,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + dateFormat + " to a DateFormat enum");
         }
 
+        [Transaction]
         public static string TranslateDateFormat(DateFormatEnum dateFormat)
         {
             if (dateFormat == DateFormatEnum.Ddmmyyyy) return "DD/MM/YYYY";

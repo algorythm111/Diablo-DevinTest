@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Companies;
 using EM.DTO.Companies;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Companies
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CompanyDTO, Company>()

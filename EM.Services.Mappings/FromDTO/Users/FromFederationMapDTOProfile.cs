@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Users;
 using EM.DTO.Users;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Users
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Users
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<FederationMapDTO, FederationMap>()

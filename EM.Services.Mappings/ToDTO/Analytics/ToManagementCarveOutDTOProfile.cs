@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
 using EM.DTO.Analytics;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Analytics
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Analytics
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ManagementCarveOut, ManagementCarveOutDTO>();

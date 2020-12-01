@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards;
 using EM.DTO.Awards;
-using EM.Services.Mappings.FromDTO.Plans;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Awards
 {
@@ -14,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<VestingScheduleSegmentDTO, VestingScheduleSegment>()

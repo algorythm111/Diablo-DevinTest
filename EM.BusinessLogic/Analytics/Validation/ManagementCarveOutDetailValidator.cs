@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.StartValue).InclusiveBetween(0, 999999999)
                 .WithMessage("StartValue must be not less than 0 and not greater than 999,999,999");
 
-            RuleFor(x => x.EndValue).GreaterThan(x => x.StartValue).LessThan(999999999)
+            RuleFor(x => x.EndValue).GreaterThan(x => x.StartValue).LessThanOrEqualTo(999999999)
                 .WithMessage("EndValue must be greater then StartValue and not greater than 999,999,999");
 
             RuleFor(x => x.Range).GreaterThan(0);

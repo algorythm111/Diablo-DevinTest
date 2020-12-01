@@ -1,12 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Web;
 using System.Web.Http;
 using System.Web.Http.Controllers;
-using System.Web.Http.Routing;
-using EM.Services.Controllers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -27,6 +22,7 @@ namespace EM.Services.Helpers
         /// </summary>
         /// <param name="controllerContext"></param>
         /// <returns></returns>
+        [Transaction]
         public override HttpActionDescriptor SelectAction(HttpControllerContext controllerContext)
         {
             HttpActionDescriptor decriptor = null;

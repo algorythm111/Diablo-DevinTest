@@ -1,12 +1,11 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.DataProcedures
-
 {
 	public class DataProceduresBase
 	{
@@ -23,10 +22,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public DataProceduresBase(int clientId, int capTableVersionId) : this(clientId, new AllClientData(clientId, capTableVersionId), capTableVersionId) { }
 		public DataProceduresBase(int clientId, AllClientData data, int capTableVersionId)
 		{
-			ClientId = clientId;
+			ClientId = clientId;			
 			ClientData = data != null ? data : new AllClientData(clientId, capTableVersionId);
+			if (data != null && data.LoadTime.Seconds == 0)
+            {
+				ClientData = new AllClientData(clientId, data.capControlsRepository);
+			}
 			CapTableVersionId = capTableVersionId;
 		}
+
+		[Transaction]
 		public static DataTable ToDataTable<T>(List<T> items)
 		{
 			var table = new DataTable();
@@ -48,6 +53,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			table.AcceptChanges();
 			return table;
 		}
+
+		[Transaction]
 		public static List<T> FromDataTable<T>(DataTable table) where T : new()
 		{
 			//	Get the Properties

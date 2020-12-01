@@ -14,6 +14,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.Remoting.Metadata.W3cXsd2001;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -31,6 +32,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public User GetUser(int userId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_USER>();
@@ -39,6 +41,7 @@ namespace EM.Entities.Repositories
             return user;
         }
 
+        [Transaction]
         public int? GetUserIdByFederationId(int providerId, string federationId)
         {
             var type = new UserManagementTranslator().TranslateSsoFederationMapFieldType(SSOFederationMapFieldType.LoginID);
@@ -60,6 +63,7 @@ namespace EM.Entities.Repositories
         /// <param name="user"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult CreateUser(User user, int userId)
         {
             var result = new SaveResult();
@@ -87,6 +91,7 @@ namespace EM.Entities.Repositories
         /// <param name="user"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateUser(User user, int userId)
         {
             var result = new SaveResult();
@@ -113,6 +118,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteUser(int userId)
         {
             var result = new SaveResult();
@@ -164,6 +170,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="lastModUser"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult AssignRoleToCompany(int roleId, int companyId, int? lastModUser = null)
         {
             var result = new SaveResult();
@@ -223,6 +230,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="lastModUser"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult AssignUserToRole(int userId, int roleId, int? lastModUser = null)
         {
             var result = new SaveResult();
@@ -281,6 +289,7 @@ namespace EM.Entities.Repositories
         /// <param name="securityLevel"></param>
         /// <param name="lastModUser"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult AssignUserAndRoleToCompany(int userId, int roleId, int companyId, LegacySecurityLevel securityLevel, int? lastModUser = null)
         {
             var result = new SaveResult();
@@ -365,6 +374,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RemoveRoleAndCompanyAssociation(int roleId, int companyId)
         {
             var result = new SaveResult();
@@ -398,6 +408,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RemoveUserAssociation(int userId, int? roleId = null)
         {
             var result = (SaveResult) RemoveCompanyAssociation(userId, roleId);
@@ -433,6 +444,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RemoveCompanyAssociation(int userId, int? roleId = null, int? companyId = null)
         {
             var result = new SaveResult();
@@ -456,6 +468,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public int? FindSsoMapIdByEquityHolder(int equityHolderId, int companyId, int providerId)
         {
             var equityHolderCode = context.EMS_EQUITYHOLDERS.FirstOrDefault(x => (x.EQUITYHOLDERID == equityHolderId)
@@ -474,6 +487,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="ssoMapId"></param>
         /// <returns>FederationMap</returns>
+        [Transaction]
         public FederationMap GetFederationMap(int ssoMapId)
         {
             FederationMap federationMap = null;
@@ -494,6 +508,7 @@ namespace EM.Entities.Repositories
             return federationMap;
         }
 
+        [Transaction]
         public ISaveResult CreateFederationMap(FederationMap federationMap, int lastModUserId)
         {
             var result = new SaveResult();
@@ -630,6 +645,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateFederationMap(FederationMap federationMap, int lastModUserId)
         {
             var result = new SaveResult();
@@ -719,6 +735,7 @@ namespace EM.Entities.Repositories
         /// <param name="predicate"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private List<User> QueryUsers(Expression<Func<BS__EMS_USER, bool>> predicate, int? userId)
         {
             var entities = from emsUser in context.BS__EMS_USERS.AsExpandable().Where(predicate)
@@ -756,6 +773,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="createNew"></param>
         /// <returns></returns>
+        [Trace]
         private SaveResult PersistUser(User user, int userId, bool createNew)
         {
             var result = new SaveResult();

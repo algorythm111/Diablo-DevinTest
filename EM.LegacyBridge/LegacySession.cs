@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.LegacyBridge
 {
@@ -9,6 +10,7 @@ namespace EM.LegacyBridge
         /// Returns a cookie represented as a string that represents your TripleDES SUID cookie
         /// </summary>
         /// <returns>string that is really a cookie</returns>
+        [Transaction]
         public HttpCookie CreateEncryptedSUIDCookie(string suid, string host)
         {
             string key = "SUID";
@@ -30,6 +32,7 @@ namespace EM.LegacyBridge
             return cookie;
         }
 
+        [Transaction]
         public static string ReadEncryptedSUIDCookie(HttpRequestBase request)
         {
             string key = "SUID";
@@ -49,6 +52,7 @@ namespace EM.LegacyBridge
         }
 
 
+        [Transaction]
         public static string ReadEncryptedSUIDCookie(string cookieValue)
         {
             string value = cookieValue;
@@ -60,6 +64,8 @@ namespace EM.LegacyBridge
    
 
         private bool disposed;
+
+        [Trace]
         private void Dispose(bool disposing)
         {
             if (!disposed)
@@ -69,6 +75,7 @@ namespace EM.LegacyBridge
             }
         }
 
+        [Transaction]
         public void Dispose()
         {
             Dispose(true);

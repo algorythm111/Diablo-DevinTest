@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.DTO.Accounting.RechargeDetails;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Accounting
 {
@@ -13,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Accounting
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CountryRule, CountryRuleDTO>();

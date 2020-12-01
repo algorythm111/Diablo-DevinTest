@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.Validations
 {
@@ -17,6 +18,8 @@ namespace EM.BusinessLogic.Accounting.Validations
                 .Must(x => ProfileWeightedAverageMustAddToHundred(x.CompanyId, repo))
                 .WithMessage("The Weighting Percent of your Peer Companies must total 100.");
         }
+
+        [Trace]
         private bool ProfileWeightedAverageMustAddToHundred(int companyId, IAccountingRepository repo)
         {
             var profileTickers = repo.GetPeerGroupProfile(companyId);

@@ -1,8 +1,8 @@
 using AutoMapper;
 using EM.BusinessLogic.CapControls;
-using EM.BusinessLogic.InboundLogistics;
 using EM.DTO.CapControls;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.CapControls
 {
@@ -12,6 +12,7 @@ namespace EM.Services.Mappings.ToDTO.CapControls
     public class ToPreferredNonConvertibleSeriesDTOProfile : Profile
     {
         /// <inheritdoc />
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<PreferredNonConvertibleSeriesData, PreferredNonConvertibleSeriesDataDTO>()

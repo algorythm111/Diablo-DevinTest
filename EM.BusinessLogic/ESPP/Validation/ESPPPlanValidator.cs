@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 
 namespace EM.BusinessLogic.ESPP.Validation
@@ -25,6 +21,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.BlackScholesCalcType != null);
         }
 
+        [Transaction]
         public bool IsPlanNumberUnique(int planNumber, int securityId, int planId, IESPPValidationRepository repo)
         {
             return repo.IsPlanNumberUnique(planNumber, securityId, planId);

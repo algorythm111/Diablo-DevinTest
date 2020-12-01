@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -16,6 +17,8 @@ namespace EM.Entities.Repositories
         public ESPPLookupRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
+
+        [Transaction]
         public ISaveResult DeleteLookup(int companyId, int lookupId)
         {
             var result = new SaveResult();
@@ -41,11 +44,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ESPPLookup GetLookup(  int lookupId)
         {
             return QueryLookup(lookupId);
         }
 
+        [Trace]
         private ESPPLookup QueryLookup(int lookupId)
         {
             var entity = context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPID == lookupId).Select( x=> new
@@ -69,6 +74,7 @@ namespace EM.Entities.Repositories
             return esppLookup;
         }
 
+        [Transaction]
         public List<ESPPLookup> GetLookupbyCategoryId(int companyId, int categoryId)
         {
             var espplookups = new List<ESPPLookup>();
@@ -102,6 +108,7 @@ namespace EM.Entities.Repositories
             return espplookups;
         }
 
+        [Transaction]
         public ESPPLookupCategories GetLookupCategories()
         {
             var esppLookupCategories = new ESPPLookupCategories();
@@ -116,11 +123,13 @@ namespace EM.Entities.Repositories
             return esppLookupCategories;
         }
 
+        [Transaction]
         public ISaveResult SaveLookup(int userId, ESPPLookup lookup)
         {
             return PersistLookup(userId, lookup,lookup.Id == 0);
         }
 
+        [Transaction]
         public ISaveResult PersistLookup(int userId, ESPPLookup lookup, bool createNew)
         {
             var result = new SaveResult();

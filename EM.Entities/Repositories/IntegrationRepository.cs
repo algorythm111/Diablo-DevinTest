@@ -9,6 +9,7 @@ using EM.Entities.Helpers;
 using EM.Entities.Integrations;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -18,6 +19,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public List<IssuerIntegrationTransferStatus> GetIssuerIntegrationTransferStatus(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "timestamp", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_INTG_EVENT_LOG>();
@@ -104,6 +106,7 @@ namespace EM.Entities.Repositories
             return transfers;
         }
 
+        [Trace]
         private Expression<Func<EMS_INTG_EVENT_LOG, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters, string noDataToProcess, ref bool showNoDataRows)
         {
             var predicate = PredicateBuilder.True<EMS_INTG_EVENT_LOG>();
@@ -162,6 +165,7 @@ namespace EM.Entities.Repositories
             return predicate;
         }
 
+        [Transaction]
         public List<IssuerIntegrationTransferStatusError> GetIssuerIntegrationTransferStatusErrors(int companyId, string runId)
         {
             var entities =
@@ -190,12 +194,14 @@ namespace EM.Entities.Repositories
             return errs;
         }
 
+        [Transaction]
         public int GetIssuerIntegrationTransferJobCount(int companyId)
         {
             int count = context.EMS_INTG_EVENT_LOGS.Count(x => x.EMS_INTG.COMPANYID == companyId);
             return count;
         }
 
+        [Transaction]
         public IssuerIntegrationImportFilterOptions GetIssuerIntegrationImportFilterOptions(int companyId)
         {
             var providers = context.EMS_INTG_EVENT_LOGS.Where(x => x.EMS_INTG.COMPANYID == companyId)

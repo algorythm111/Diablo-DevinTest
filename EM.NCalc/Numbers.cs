@@ -1,9 +1,11 @@
 ﻿using System;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc
 {
     public class Numbers
     {
+        [Trace]
         private static object ConvertIfString(object s)
         {
             if (s is String|| s is char || s is double)
@@ -14,6 +16,7 @@ namespace EM.NCalc
             return s;
         }
 
+        [Transaction]
         public static object Add(object a, object b)
         {
             a = ConvertIfString(a);
@@ -242,6 +245,7 @@ namespace EM.NCalc
             return null;
         }
 
+        [Transaction]
         public static object Soustract(object a, object b)
         {
             a = ConvertIfString(a);
@@ -458,6 +462,8 @@ namespace EM.NCalc
 
             return null;
         }
+        
+        [Transaction]
         public static object Multiply(object a, object b)
         {
             a = ConvertIfString(a);
@@ -657,6 +663,8 @@ namespace EM.NCalc
 
             return null;
         }
+
+        [Transaction]
         public static object Divide(object a, object b)
         {
             a = ConvertIfString(a);
@@ -857,6 +865,7 @@ namespace EM.NCalc
             return null;
         }
 
+        [Transaction]
         public static object Modulo(object a, object b)
         {
             a = ConvertIfString(a);
@@ -1056,6 +1065,8 @@ namespace EM.NCalc
 
             return null;
         }
+        
+        [Transaction]
         public static object Max(object a, object b)
         {
             a = ConvertIfString(a);
@@ -1106,6 +1117,8 @@ namespace EM.NCalc
 
             return null;
         }
+        
+        [Transaction]
         public static object Min(object a, object b)
         {
             a = ConvertIfString(a);
@@ -1156,6 +1169,5 @@ namespace EM.NCalc
 
             return null;
         }
-
     }
 }

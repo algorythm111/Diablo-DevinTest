@@ -1,11 +1,13 @@
 ﻿using System;
 using System.ComponentModel;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
     public static class EnumExtensions
     {
+        [Transaction]
         public static string GetDescription(this Enum element)
         {
             var type = element.GetType();
@@ -21,6 +23,7 @@ namespace EM.Utilities.Extensions
             return element.ToString();
         }
 
+        [Transaction]
         public static T GetValueFromDescription<T>(this string description)
         {
             var type = typeof(T);
@@ -43,6 +46,7 @@ namespace EM.Utilities.Extensions
             throw new ArgumentException(typeof(T).FullName + " not found: ", description == null ? "null" : description);
         }
 
+        [Transaction]
         public static T? GetNullableValueFromDescription<T>(this string description)
             where T : struct
         {
@@ -52,6 +56,7 @@ namespace EM.Utilities.Extensions
                 return description.GetValueFromDescription<T>();
         }
 
+        [Transaction]
         public static T EnumParse<T>(this string value) where T : Enum
         {
             return (T)Enum.Parse(typeof(T), value);

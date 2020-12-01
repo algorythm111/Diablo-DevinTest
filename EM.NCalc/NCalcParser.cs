@@ -11,6 +11,7 @@ using System.Globalization;
 using System.Collections.Generic;
 using EM.NCalc.Domain;
 using System;
+using NewRelic.Api.Agent;
 
 using Antlr.Runtime;
 using Stack = System.Collections.Generic.Stack<object>;
@@ -128,6 +129,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	private const char BS = '\\';
 	private static NumberFormatInfo numberFormatInfo = new NumberFormatInfo();
 
+	[Trace]
 	private string extractString(string text) {
 	    
 	    StringBuilder sb = new StringBuilder(text);
@@ -165,6 +167,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 
 	public List<string> Errors { get; private set; }
 
+	[Transaction]
 	public override void DisplayRecognitionError(String[] tokenNames, RecognitionException e) {
 	    
 	    base.DisplayRecognitionError(tokenNames, e);
@@ -198,6 +201,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "ncalcExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:77:1: ncalcExpression returns [LogicalExpression value] : logicalExpression EOF ;
 	[GrammarRule("ncalcExpression")]
+	[Transaction]
 	public NCalcParser.ncalcExpression_return ncalcExpression()
 	{
 		Enter_ncalcExpression();
@@ -275,6 +279,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "logicalExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:81:1: logicalExpression returns [LogicalExpression value] : left= conditionalExpression ( '?' middle= conditionalExpression ':' right= conditionalExpression )? ;
 	[GrammarRule("logicalExpression")]
+	[Trace]
 	private NCalcParser.logicalExpression_return logicalExpression()
 	{
 		Enter_logicalExpression();
@@ -403,6 +408,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "conditionalExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:85:1: conditionalExpression returns [LogicalExpression value] : left= booleanAndExpression ( ( '||' | 'or' ) right= conditionalExpression )* ;
 	[GrammarRule("conditionalExpression")]
+	[Trace]
 	private NCalcParser.conditionalExpression_return conditionalExpression()
 	{
 		Enter_conditionalExpression();
@@ -543,6 +549,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "booleanAndExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:95:1: booleanAndExpression returns [LogicalExpression value] : left= bitwiseOrExpression ( ( '&&' | 'and' ) right= bitwiseOrExpression )* ;
 	[GrammarRule("booleanAndExpression")]
+	[Trace]
 	private NCalcParser.booleanAndExpression_return booleanAndExpression()
 	{
 		Enter_booleanAndExpression();
@@ -683,6 +690,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "bitwiseOrExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:105:1: bitwiseOrExpression returns [LogicalExpression value] : left= bitwiseXOrExpression ( '|' right= bitwiseOrExpression )* ;
 	[GrammarRule("bitwiseOrExpression")]
+	[Trace]
 	private NCalcParser.bitwiseOrExpression_return bitwiseOrExpression()
 	{
 		Enter_bitwiseOrExpression();
@@ -813,6 +821,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "bitwiseXOrExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:115:1: bitwiseXOrExpression returns [LogicalExpression value] : left= bitwiseAndExpression ( '^' right= bitwiseAndExpression )* ;
 	[GrammarRule("bitwiseXOrExpression")]
+	[Trace]
 	private NCalcParser.bitwiseXOrExpression_return bitwiseXOrExpression()
 	{
 		Enter_bitwiseXOrExpression();
@@ -943,6 +952,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "bitwiseAndExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:125:1: bitwiseAndExpression returns [LogicalExpression value] : left= equalityExpression ( '&' right= equalityExpression )* ;
 	[GrammarRule("bitwiseAndExpression")]
+	[Trace]
 	private NCalcParser.bitwiseAndExpression_return bitwiseAndExpression()
 	{
 		Enter_bitwiseAndExpression();
@@ -1073,6 +1083,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "equalityExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:135:1: equalityExpression returns [LogicalExpression value] : left= relationalExpression ( ( ( '==' | '=' ) | ( '!=' | '<>' ) ) right= relationalExpression )* ;
 	[GrammarRule("equalityExpression")]
+	[Trace]
 	private NCalcParser.equalityExpression_return equalityExpression()
 	{
 		Enter_equalityExpression();
@@ -1275,6 +1286,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "relationalExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:146:1: relationalExpression returns [LogicalExpression value] : left= shiftExpression ( ( '<' | '<=' | '>' | '>=' ) right= shiftExpression )* ;
 	[GrammarRule("relationalExpression")]
+	[Trace]
 	private NCalcParser.relationalExpression_return relationalExpression()
 	{
 		Enter_relationalExpression();
@@ -1503,6 +1515,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "shiftExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:159:1: shiftExpression returns [LogicalExpression value] : left= additiveExpression ( ( '<<' | '>>' ) right= additiveExpression )* ;
 	[GrammarRule("shiftExpression")]
+	[Trace]
 	private NCalcParser.shiftExpression_return shiftExpression()
 	{
 		Enter_shiftExpression();
@@ -1685,6 +1698,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "additiveExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:170:1: additiveExpression returns [LogicalExpression value] : left= multiplicativeExpression ( ( '+' | '-' ) right= multiplicativeExpression )* ;
 	[GrammarRule("additiveExpression")]
+	[Trace]
 	private NCalcParser.additiveExpression_return additiveExpression()
 	{
 		Enter_additiveExpression();
@@ -1867,6 +1881,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "multiplicativeExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:181:1: multiplicativeExpression returns [LogicalExpression value] : left= unaryExpression ( ( '*' | '/' | '%' ) right= unaryExpression )* ;
 	[GrammarRule("multiplicativeExpression")]
+	[Trace]
 	private NCalcParser.multiplicativeExpression_return multiplicativeExpression()
 	{
 		Enter_multiplicativeExpression();
@@ -2074,6 +2089,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "unaryExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:194:1: unaryExpression returns [LogicalExpression value] : ( primaryExpression | ( '!' | 'not' ) primaryExpression | ( '~' ) primaryExpression | '-' primaryExpression );
 	[GrammarRule("unaryExpression")]
+	[Trace]
 	private NCalcParser.unaryExpression_return unaryExpression()
 	{
 		Enter_unaryExpression();
@@ -2288,6 +2304,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "primaryExpression"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:201:1: primaryExpression returns [LogicalExpression value] : ( '(' logicalExpression ')' |expr= value | identifier ( arguments )? );
 	[GrammarRule("primaryExpression")]
+	[Trace]
 	private NCalcParser.primaryExpression_return primaryExpression()
 	{
 		Enter_primaryExpression();
@@ -2485,6 +2502,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "value"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:207:1: value returns [ValueExpression value] : ( INTEGER | FLOAT | STRING | DATETIME | TRUE | FALSE );
 	[GrammarRule("value")]
+	[Trace]
 	private NCalcParser.value_return value()
 	{
 		Enter_value();
@@ -2697,6 +2715,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "identifier"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:216:1: identifier returns [Identifier value] : ( ID | NAME );
 	[GrammarRule("identifier")]
+	[Trace]
 	private NCalcParser.identifier_return identifier()
 	{
 		Enter_identifier();
@@ -2813,6 +2832,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "expressionList"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:221:1: expressionList returns [List<LogicalExpression> value] : first= logicalExpression ( ',' follow= logicalExpression )* ;
 	[GrammarRule("expressionList")]
+	[Trace]
 	private NCalcParser.expressionList_return expressionList()
 	{
 		Enter_expressionList();
@@ -2943,6 +2963,7 @@ public partial class NCalcParser : Antlr.Runtime.Parser
 	// $ANTLR start "arguments"
 	// C:\\Users\\sebros\\My Projects\\NCalc\\Grammar\\NCalc.g:229:1: arguments returns [List<LogicalExpression> value] : '(' ( expressionList )? ')' ;
 	[GrammarRule("arguments")]
+	[Trace]
 	private NCalcParser.arguments_return arguments()
 	{
 		Enter_arguments();

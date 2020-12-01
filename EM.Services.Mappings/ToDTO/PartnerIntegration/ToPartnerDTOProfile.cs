@@ -2,6 +2,7 @@
 using EM.BusinessLogic.PartnerIntegration;
 using EM.DTO.PartnerIntegration;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.PartnerIntegration
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.ToDTO.PartnerIntegration
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<Partner, PartnerDTO>().IgnoreAllNonExisting();

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Menus
 {
@@ -60,6 +61,7 @@ namespace EM.BusinessLogic.Menus
         /// <summary>
         /// Hack to get the Area/Controller/Action populated from the old menu system
         /// </summary>
+        [Transaction]
         public void PopulateRoutes()
         {
             try

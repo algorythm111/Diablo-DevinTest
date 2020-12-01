@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -68,6 +70,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			LoadIncludeExclude();
 		}
 
+		[Trace]
 		private void LoadIncludeExclude()
 		{
 			//DataAccess da = new DataAccess();
@@ -85,6 +88,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			//        IncludeSeries.Add(Convert.ToInt32 (row["incSecuritySeriesID"]));
 			//}
 		}
+
+		[Trace]
 		private void LoadRanges(AllClientData clientData)
 		{
 			//if (clientData == null)
@@ -101,6 +106,8 @@ namespace EM.BusinessLogic.CapControls.Common
 					.OrderBy(d => d.StartV)
 					.Select(cor => new CarveoutRange(cor.StartV, cor.EndV, cor.COValue)));
 		}
+
+		[Trace]
 		public decimal GetAdjustmentAmount(decimal ev, decimal de, Dictionary<string, Outcome> outList)
 		{
 			decimal total = 0;
@@ -141,6 +148,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			TotalAdjustment = total;
 			return total;
 		}
+
+		[Trace]
 		private decimal FindRangeValue(decimal searchVal)
 		{
 			decimal val = 0;
@@ -163,6 +172,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			return val;
 		}
+
+		[Transaction]
 		public void Save()
 		{
 			DataAccess da = new DataAccess();
@@ -174,6 +185,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			paramList.Add("@nAmount", CustomAmount);
 			da.ExecuteQuery("spEditOutcomeScenarioCarveOut", paramList, false);
 		}
+
+		[Transaction]
 		public void Delete()
 		{
 			DataAccess da = new DataAccess();

@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -21,6 +22,7 @@ namespace EM.BusinessLogic.Awards
 
         public bool IsValid { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new VestingSegmentValidator();

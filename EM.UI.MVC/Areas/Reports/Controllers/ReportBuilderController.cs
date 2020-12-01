@@ -1,15 +1,9 @@
-﻿using EM.DTO;
-using EM.DTO.Users;
-using EM.UI.MVC.Controllers;
+﻿using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Common;
 using EM.Utilities.Extensions;
-using Newtonsoft.Json;
-using System;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
-using System.Linq;
-using System.Net;
-using System.Web;
 using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Reports.Controllers
@@ -20,6 +14,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
     {
       
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
 

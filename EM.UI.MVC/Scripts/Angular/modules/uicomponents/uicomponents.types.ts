@@ -5,10 +5,12 @@
     }
 
     export interface ICallbackAction {
+        action: (() => void);
+        disabled?: (() => boolean) | boolean;
         displayName: string;
-        action: () => void;
-        disabled: boolean | Function;
+        hide?: (() => boolean) | boolean;
         safeForReadOnly?: boolean;
+        title?: string;
     }
 
     export interface ISort {
@@ -16,6 +18,9 @@
         sortColumn: string;
     }
 
+    /**
+     * DEPRECATED! Use uiGrid.ISortInfo
+     */
     export interface IDefaultSort {
         direction: string,
         priority: number
@@ -53,6 +58,9 @@
         columnDefs: IListPageColumnDefinition[];
     }
 
+    /** 
+     *  DEPRECATED! Use uiGrid.IColumnDef instead
+     */
     export interface IListPageColumnDefinition {
         field?: string;
         name?: string,
