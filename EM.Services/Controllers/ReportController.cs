@@ -200,7 +200,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage SaveCustomReport([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;
@@ -216,7 +216,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveResult))]
         public HttpResponseMessage SaveCustomReportV1([FromBody]CustomInteractiveReport customReport)
         {
-            var result = _reportRepository.SaveCustomInteractiveReportV1(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var result = _reportRepository.SaveCustomInteractiveReportV1(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             var sr = new SaveResult();
             var response = Request.CreateResponseMessage(sr);
             return response;
@@ -515,7 +515,7 @@ namespace EM.Services.Controllers
                 CapAnalyticsRelative = true
             };
 
-            var saveCustomResult = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID);
+            var saveCustomResult = _reportRepository.SaveCustomInteractiveReport(customReport, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
             if (!saveCustomResult.Successful)
             {
                 return Request.CreateResponse(saveCustomResult);
