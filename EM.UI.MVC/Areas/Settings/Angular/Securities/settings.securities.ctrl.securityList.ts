@@ -22,7 +22,7 @@
                 action: () => this.convertProposedSecurity(),
                 displayName: "CONVERT PROPOSED SECURITY",
                 safeForReadOnly: false,
-                disabled: () => this.selectedItems.some(x => x.isProposed),
+                disabled: () => !this.selectedItems.some(x => x.isProposed),
                 hide: () => !this.securityService.capTableAnalyticsEnabled,
             },
             {
