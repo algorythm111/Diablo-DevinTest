@@ -892,7 +892,12 @@ namespace EM.Tests.RepositoryTests
                 ACQUISITIONSOURCE = "RSRelease",
                 STATUS = "Pending",
                 LASTMODUSERID = 5240484,
-                LASTMODDATETIME = DateTime.Today
+                LASTMODDATETIME = DateTime.Today,
+
+                EMS_RS_TAXABLE_EVENT = new Entities.Taxes.EMS_RS_TAXABLE_EVENT
+                {
+
+                }
             };
 
             var lsEventLog = new Entities.LongShares.EMS_LONG_SHARES_EVENT_LOG()
@@ -929,10 +934,14 @@ namespace EM.Tests.RepositoryTests
                 }
             };
 
-            var lotId = 1000063;
+            decimal lotId = 1000063;
             var dbCtx = Substitute.For<IOracleContext>();
             var uut = CreateLongSharesRepoMock(dbCtx: dbCtx);
-            uut.GetLot(lotId).Returns(lsLot);
+            uut.GetLots(Arg.Is<decimal[]>(v => v.Single() == lotId))
+                .Returns(new Dictionary<decimal, EMS_LONG_SHARES_LOT>()
+                {
+                    { lotId, lsLot }
+                });
             uut.LongSharesFeatureEnabledForParticipant(lsLot.COMPANYID.GetValueOrDefault()).Returns(true);
             uut.IsLongSharesEventFound(default, default, default).ReturnsForAnyArgs(true, false);
             uut.CreateLongSharesEventLog(lsLot, lsEventLog).Returns(999);
@@ -943,10 +952,12 @@ namespace EM.Tests.RepositoryTests
             // assert
             Assert.NotNull(actualResult);
             Assert.NotNull(actualResult.confirmationResult);
-            Assert.True(expectedResult.confirmationResult.Count == actualResult.confirmationResult.Count);
+            Assert.Equal(expectedResult.confirmationResult.Count, actualResult.confirmationResult.Count);
             Assert.Equal(expectedResult.confirmationResult[0].LotId, actualResult.confirmationResult[0].LotId);
             Assert.Equal(expectedResult.confirmationResult[0].Result, actualResult.confirmationResult[0].Result);
             Assert.Equal(expectedResult.confirmationResult[0].ResultDetail.Count, actualResult.confirmationResult[0].ResultDetail.Count);
+            Assert.Equal(rsSaleTrx.SHARESFILLED, lsLot.EMS_RS_TAXABLE_EVENT.SHARESSOLD);
+            Assert.Equal(rsSaleTrx.SALEPRICE, lsLot.EMS_RS_TAXABLE_EVENT.TRADEPRICE);
             uut.Received(1).CreateLongSharesEventLog(
                 Arg.Is<EMS_LONG_SHARES_LOT>(l =>
                     l.LOTID == lsLot.LOTID &&
@@ -956,6 +967,7 @@ namespace EM.Tests.RepositoryTests
                     el.EVENTTYPE == lsEventLog.EVENTTYPE &&
                     el.EVENTSTATUS == lsEventLog.EVENTSTATUS &&
                     el.SHARESSOLD == lsEventLog.SHARESSOLD));
+            dbCtx.Received(2).SaveChanges();
         }
 
         [Fact]
