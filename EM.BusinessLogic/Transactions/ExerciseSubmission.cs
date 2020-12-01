@@ -121,7 +121,10 @@ namespace EM.BusinessLogic.Transactions
             switch (exerciseStatus)
             {
                 case ExerciseStatus.Transacted:
-                    exerciseLotEligible = taxPm != TaxPaymentMethod.WithholdToCover && grantPm != AwardPaymentMethod.WithholdToCover;
+                    exerciseLotEligible = taxPm != TaxPaymentMethod.WithholdToCover &&
+                        grantPm != AwardPaymentMethod.WithholdToCover &&
+                        taxPm != TaxPaymentMethod.CashCheck &&
+                        grantPm != AwardPaymentMethod.CashCheck;
                     break;
 
                 case ExerciseStatus.Settled:

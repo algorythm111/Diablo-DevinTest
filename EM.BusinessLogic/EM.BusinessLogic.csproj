@@ -306,6 +306,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
+    <Compile Include="BackgroundJobs\IOptionExerciseJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />

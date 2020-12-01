@@ -41,7 +41,7 @@
             return this.planSvc;
         }
 
-        public readonly $inject = ['planSvc', '$scope', 'validationService'];
+        public static readonly $inject = ['planSvc', '$scope', 'validationService'];
         constructor(
             private planSvc: PlanService,
             private $scope,

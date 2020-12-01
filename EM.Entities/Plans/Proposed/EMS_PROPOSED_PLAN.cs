@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Securities;
 
@@ -221,5 +222,7 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTION { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_RESERVE_FACTOR> EMS_PROP_PLAN_RESERVE_FACTOR { get; set; }
+
+        public virtual ICollection<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINK { get; set; } = new HashSet<EMS_OUTCOME_SCENARIO_LINK>();
     }
 }

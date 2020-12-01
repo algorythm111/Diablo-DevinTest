@@ -160,7 +160,7 @@
         //#region Methods: Private
         private modify(carveOut: IManagementCarveOut) {
             if (carveOut) {
-                this.analyticsSvc.navigateToCarveOutEditPage(carveOut);
+                this.analyticsSvc.navigateToCarveOutEditPage(carveOut.id);
             }
         }
     //#endregion

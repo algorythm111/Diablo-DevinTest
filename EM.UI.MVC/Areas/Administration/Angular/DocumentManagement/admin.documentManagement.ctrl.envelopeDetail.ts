@@ -135,8 +135,19 @@
                                 message: d.message,
                                 performedBy: d.performedBy,
                                 timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
-                            }
+                            } 
                         });
+
+                        var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
+                            if (k === nameof<IEnvelopeDetailEventVM>('timeStamp') &&
+                                new Date(v[k]).toDateString() !== undefined &&
+                                new Date(v[k]).toDateString() !== null) {
+                                return new Date(v[k]).toDateString();
+                            } else {
+                                return v[k];
+                            }
+                        }).join());
+                        this.vm.envelopeEvents = distinctEnvEvents;
                         return this.vm.envelopeEvents;
                     });
 

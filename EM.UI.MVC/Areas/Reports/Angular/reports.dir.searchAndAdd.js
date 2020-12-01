@@ -7,17 +7,27 @@
 
         var TemplateUrl = "/em/Areas/Reports/Angular/reports.tmpl.searchAndAdd.html";
 
-        var Controller = ["$scope", "$sessionStorage", function ($scope, $sessionStorage) {
+        var Controller = ["$scope", "$sessionStorage", "reportSvc", function ($scope, $sessionStorage, $reportSvc) {
 
             var vm = this;
             vm.storage = $sessionStorage;
-            if (vm.storage["fromParticipantRecord"]) {
-                var eqhid = vm.storage["equityHolderId"];
-                var eqhcode = vm.storage["equityHolderCode"];
-                vm.itemList.push({ id: eqhid, value: eqhcode, isSelected: true });
-                vm.preselectedItems.push({ id: eqhid, value: eqhcode, isSelected: true });
+            if ($reportSvc.reportCode == "futureClosingStatement") {
+                if (vm.storage["fromParticipantRecord"]) {
+                    var eqhid = vm.storage["equityHolderId"];
+                    var eqhcode = vm.storage["equityHolderCode"];
+                    vm.itemList.push({ id: eqhid, value: eqhcode, isSelected: true });
+                    vm.preselectedItems.push({ id: eqhid, value: eqhcode, isSelected: true });
 
-            } 
+                }
+            }
+            else {
+                if (vm.storage["fromParticipantRecord"]) {
+                    $sessionStorage["equityHolderId"] = null;
+                    $sessionStorage["equityHolderCode"] = null;
+                    $sessionStorage["fromParticipantRecord"] = null;
+                    $sessionStorage.$apply();
+                }
+            }
             vm.selectedItemNumber = vm.preselectedItems.length;
            
             vm.openModal = function () {

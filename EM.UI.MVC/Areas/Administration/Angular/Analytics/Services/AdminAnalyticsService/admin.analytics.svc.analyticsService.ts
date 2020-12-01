@@ -57,7 +57,7 @@ namespace admin.analytics {
         }
 
         get allocationsDto() {
-            const allocationsDto = this.newCarveOutAllocations
+            const allocationsDto = this.newCarveOutAllocations && this.newCarveOutAllocations
                 .filter(x => x.isSelectedToCreate)
                 .map(x => ({
                     allocationDate: x.allocationDate,
@@ -195,8 +195,8 @@ namespace admin.analytics {
             window.location.href = '/em/Administration/Analytics/CarveOut#/NewCarveOut';
         }
 
-        navigateToCarveOutEditPage(carveOut: IManagementCarveOut) {
-            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOut.id}`;
+        navigateToCarveOutEditPage(carveOutId: number) {
+            window.location.href = `/em/Administration/Analytics/CarveOut#/CarveOut/${carveOutId}`;
         }
         // #endregion
 

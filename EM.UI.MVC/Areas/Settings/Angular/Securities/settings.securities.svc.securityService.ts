@@ -85,6 +85,7 @@
 
         private securityList = [];
         private sharePrecision: number;
+        private accessibleMenus: any;
 
         /** Injection notation needed for proper minification */
         public static $inject = [
@@ -114,6 +115,8 @@
             private uiAlertsService: IUiAlertsService,
             private variableInterestRate,
         ) {
+            this.accessibleMenus = this.getAccessibleMenusFromLocalStorage();
+
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
 
             this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
@@ -123,11 +126,39 @@
             this.VariableInterestRate = this.variableInterestRate;
         }
 
+        public get isAuthorizedSharesTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.AUTHORIZEDSHARES") >= 0;
+        }
+
+        public get isBlackoutPeriodsTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.BLACKOUTPERIODS") >= 0;
+        }
+
+        public get isGeneralTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL") >= 0;
+        }
+
+        public get isPricesTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.PRICES") >= 0;
+        }
+
+        public get isSeedCapitalGeneralTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SEEDCAPITAL.GENERAL") >= 0;
+        }
+
+        public get isSplitsTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.SPLITS") >= 0;
+        }
+
+        public get isRightsTabAllowed() {
+            return this.accessibleMenus.indexOf("SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS") >= 0;
+        }
+
         public navigateToSecurityDetails(securityOrSeedCapital: ISecurityOrSeedCapital): void {
             var path = `/em/Settings/Securities/Detail/${securityOrSeedCapital.id}`;
-            var hash = (securityOrSeedCapital.securityType === SecurityType.Safe || securityOrSeedCapital.securityType === SecurityType.ConvertibleDebt)
+            var hash = this.isSeedCapitalSecurityType(securityOrSeedCapital.securityType)
                 ? '#/SeedCapital'
-                : '#/General';
+                : this.isGeneralTabAllowed ? '#/General' : '#/Prices';
             var query = securityOrSeedCapital.isProposed ? '?proposed=true' : '';
 
             this.$window.location.href = path + hash + query;
@@ -568,6 +599,20 @@
             model.securityName = "";
             model.securityType = "Convertible Debt";
             model.valuationCap = null;
+        }
+
+        /**
+         * Retrieves the list of accessible menus/views from local storage.
+         * @return An array of strings representing the names of menus/views that 
+         * are accessible for the current user.
+         */
+        private getAccessibleMenusFromLocalStorage(): string[] {
+            var accessibleMenus = (angular.isDefined(this.$localStorage.userProfileLocal) &&
+                angular.isDefined(this.$localStorage.userProfileLocal.accessibleMenus))
+                ? this.$localStorage.userProfileLocal.accessibleMenus
+                : [];
+
+            return accessibleMenus;
         }
     }
 

@@ -25,7 +25,7 @@ namespace EM.Entities.Analytics
 
         public virtual EMS_PROPOSED_SECURITIES EMS_PROPOSED_SECURITIES { get; set; }
 
-        //public virtual EMS_PROPOSED_PLAN EMS_PROPOSED_PLAN { get; set; }
+        public virtual EMS_PROPOSED_PLAN EMS_PROPOSED_PLAN { get; set; }
 
         public virtual EMS_PROPOSED_SEEDCAPITAL EMS_PROPOSED_SEEDCAPITAL { get; set; }
     }

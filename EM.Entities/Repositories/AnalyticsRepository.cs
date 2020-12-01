@@ -125,12 +125,12 @@ namespace EM.Entities.Repositories
                         Id = x.PROPOSEDSEEDCAPITALID;
                         Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
                     }
-                    //else if (x.PROPOSEDPLANID != null)
-                    //{
-                    //    Id = x.PROPOSEDPLANID;
-                    //    Name = x.EMS_PROPOSED_PLAN;
-                    //}
-                    
+                    else if (x.PROPOSEDPLANID != null)
+                    {
+                        Id = x.PROPOSEDPLANID;
+                        Name = x.EMS_PROPOSED_PLAN.PROPOSEDPLANNAME;
+                    }
+
                     return new ProposedSeries()
                     {
                         Id = Id.ToInt(),
@@ -239,44 +239,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
         {
-            var options = new OutcomeScenarioOptions();
+            var plans = context.EMS_PROPOSED_PLANS
+                    .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new ProposedSeries()
+                    {
+                        Id = (int)x.PROPOSEDPLANID,
+                        Name = x.PROPOSEDPLANNAME,
+                        ProposedSeriesType = ProposedSeriesType.Plan,
+                    });
 
-            //options.ProposedSeries.AddRange(
-            //    context.EMS_PROPOSED_PLANS
-            //        .Where(x => x.COMPANYID == companyId)
-            //        .Select(x => new ProposedSeries()
-            //        {
-            //            Id = (int)x.PROPOSEDPLANID,
-            //            Name = x.PROPOSEDPLANNAME,
-            //            ProposedSeriesType = ProposedSeriesType.Plan,
-            //        })
-            //   );
-
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SECURITIES
+            var securities = context.EMS_PROPOSED_SECURITIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.SECURITYID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.Security,
-                    })
-               );
+                    });
 
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SEEDCAPITALS
+            var seedCapitals = context.EMS_PROPOSED_SEEDCAPITALS
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.ID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.SeedCapital,
-                    })
-               );
+                    });
 
-            return options;
+            var series = plans.Concat(securities).Concat(seedCapitals).ToList();
+
+            return new OutcomeScenarioOptions()
+            {
+                ProposedSeries = series
+            };
         }
 
         #endregion
@@ -620,7 +618,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new string[] { "Cannot find Carve-Out for this Allocation" } };
             }
 
-            var entity = context.EMS_CARVE_OUT_ALLOCATIONS.AsNoTracking().FirstOrDefault(x => x.ALLOCATIONID == allocation.AllocationId);
+            var entity = context.EMS_CARVE_OUT_ALLOCATIONS.FirstOrDefault(x => x.ALLOCATIONID == allocation.AllocationId);
 
             if (entity == null)
             {
@@ -635,6 +633,7 @@ namespace EM.Entities.Repositories
             entity.EQUITYHOLDERID = allocation.EquityHolderId;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
+            entity.PERCENTALLOCATED = allocation.PercentAllocated;
 
             context.Entry(entity).State = EntityState.Modified;
 
@@ -770,7 +769,7 @@ namespace EM.Entities.Repositories
             var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
             {
                 SCENARIOID = scenario.SCENARIOID,
-                //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
+                PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
                 PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
                 PROPOSEDSEEDCAPITALID = x.ProposedSeriesType == ProposedSeriesType.SeedCapital ? x.Id : (decimal?)null,
             });
@@ -831,9 +830,10 @@ namespace EM.Entities.Repositories
         {
             var carveOutAllocation = allocationList.FirstOrDefault();
             var carveOutId = carveOutAllocation?.CarveOutId;
+            var allocationIds = allocationList.Select(x => x.AllocationId);
 
             var allocatedQry = context.EMS_CARVE_OUT_ALLOCATIONS
-                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId)
+                .Where(x => x.CARVEOUTID == carveOutId && x.COMPANYID == companyId && !allocationIds.Contains(x.ALLOCATIONID))
                 .Select(x => x.PERCENTALLOCATED);
             var allocated = allocatedQry.ToList();
             var totalAllocated = allocated.Sum();
@@ -848,17 +848,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ValidationResult ValidateCarveOutAllocation(CarveOutAllocation allocation, int companyId)
         {
-            var allocations = context.EMS_CARVE_OUT_ALLOCATIONS
-                .Where(x => x.ALLOCATIONID != allocation.AllocationId && x.CARVEOUTID == allocation.CarveOutId)
-                .Select(x => new CarveOutAllocation()
-                {
-                    AllocationId = x.ALLOCATIONID,
-                    PercentAllocated = x.PERCENTALLOCATED,
-                    Allocation = x.ALLOCATION,
-                    CarveOutId = x.CARVEOUTID
-                })
-                .ToList();
-            allocations.Add(allocation);
+            var allocations = new CarveOutAllocation[] { allocation };
             var validateResult = _carveOutAllocationsValidator.Validate(allocations);
             decimal maxPercentAllocated;
             var totalAllocationValid = ValidateCarveOutTotalAllocated(allocations, companyId, out maxPercentAllocated);
