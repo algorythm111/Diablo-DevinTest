@@ -83,21 +83,21 @@
                                 displayName: "CATEGORY",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name,
                                 type: "string",
-                                cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>',
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                                 onClick: true
                             },
                             {
                                 displayName: "DOCUMENT NAME",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name,
                                 type: "string",
-                                cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>',
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                                 onClick: true
                             },
                             {
                                 displayName: "ATTACHED TO",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name,
                                 type: "string",
-                                cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>',
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                                 onClick: true
                             },
                             {
@@ -105,14 +105,14 @@
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageType').name,
                                 type: "string",
                                 filter: { type: "select" },
-                                cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>',
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                                 onClick: true
                             },
                             {
                                 displayName: "PACKAGE NAME",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name,
                                 type: "string",
-                                cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>',
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                                 onClick: true
                             },
                             { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true },

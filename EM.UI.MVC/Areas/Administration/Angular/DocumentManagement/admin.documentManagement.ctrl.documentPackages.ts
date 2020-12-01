@@ -50,14 +50,14 @@
                             displayName: "PACKAGE NAME",
                             field: "name",
                             visible: true,
-                            cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>'
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                         },
                         {
                             displayName: "PACKAGE TYPE",
                             field: "packageTypeDetails.description",
                             visible: true,
                             filter: { type: "select" },
-                            cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>'
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                         },
                         { displayName: "PACKAGE STATUS", field: "statusDetails.description", visible: true, filter: { type: "select" } },
                         { displayName: "TOTAL RELEASED", field: "totalReleased", visible: true, type: "number" },
@@ -69,7 +69,7 @@
                             field: "linkedTypeDetails.description",
                             visible: true,
                             filter: { type: "select" },
-                            cellTemplate: '<div class="ui-grid-cell-contents" uib-popover="{{grid.getCellValue(row, col)}}" popover-placement="auto left" popover-append-to-body="true" popover-trigger="mouseenter">{{grid.getCellValue(row, col)}}</div>'
+                            cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>'
                         }
                     ],
                     detailRelativeUrl: "/em/Administration/DocumentManagement/DocumentPackageDetails/",
