@@ -627,18 +627,18 @@ namespace EM.Entities.Repositories
 
 
             List<BreakpointReport> brList = new List<BreakpointReport>();
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000, "2015 LTIP @ $0.25", "Options convert into common stock"));
-            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000 , "Common Warrants @ $0.01", "Warrants convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
-            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000, "Series B Preferred Stock", "Converts into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock", "Converts into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
-            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000, "Test Debt - Term Loan", "Principal and and interest paid in full"));
+            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
+            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m, "Common Warrants @ $0.01", "Warrants convert into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
+            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
+            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock", "Converts into common stock"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
+            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011m, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Test Debt - Term Loan", "Principal and and interest paid in full"));
 
             return brList;
         }
@@ -856,6 +856,7 @@ namespace EM.Entities.Repositories
         {
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = () => GetPiuExitTableReportSummary();
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = () => GetPiuExitTableReportDetail();
+            reportExecutors["Break_Point_Analyzer"] = () => GetBreakpointReport(1, 1, System.DateTime.Now);
         }
     }
 }
