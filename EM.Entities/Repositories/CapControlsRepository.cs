@@ -20,9 +20,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private int _commandTimeout;
+
+        private Dictionary<string, Func<object>> reportExecutors = new Dictionary<string, Func<object>>();
+
         public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
-        {            
+        {
+            RegisterReportExecutors();
         }
 
         [Transaction]
@@ -648,6 +652,8 @@ namespace EM.Entities.Repositories
                 new PiuExitTableReportSummary() { Name = "Name #2", CommonUnits = new Random().Next() },
             };
         }
+
+        [Transaction]
         public IList<PiuExitTableReportDetail> GetPiuExitTableReportDetail()
         {
             return new List<PiuExitTableReportDetail>()
@@ -789,6 +795,19 @@ namespace EM.Entities.Repositories
             return retVal;
         }
 
+        [Transaction]
+        public string GetReportJsonData(string reportCode)
+        {
+            string reportJsonData = null;
+            if (reportExecutors.ContainsKey(reportCode))
+            {
+                var executor = reportExecutors[reportCode];
+                var reportData = executor();
+                reportJsonData = JsonConvert.SerializeObject(reportData);
+            }
+            return reportJsonData;
+        }
+
         [Trace]
         private static void AddParametersToCommand(OracleCommand command, Dictionary<string, object> paramList, Dictionary<string, object> outParams, bool hasReturn)
         {
@@ -830,6 +849,13 @@ namespace EM.Entities.Repositories
             //	Set output values if requested
             if (outParams?.Any() ?? false)
                 outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
+        }
+
+        [Trace]
+        private void RegisterReportExecutors()
+        {
+            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = () => GetPiuExitTableReportSummary();
+            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = () => GetPiuExitTableReportDetail();
         }
     }
 }
