@@ -1634,11 +1634,10 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, "test", "T", "CASH", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "STC", "STC", "I", false, false)]
+        [InlineData(true, "test", "T", "STC", "LOAN", "I", false, false)]
         [InlineData(true, "test", "T", "PAYROLL", "LOAN", "I", false, false)]
         [InlineData(true, "test", "T", "PAYROLL", null, "I", false, false)]
-        //[InlineData(true, "test", "T", "CASH", "CASH", "CSAR", false, false)] // doesn't create lot or error might be an existing bug
         public void CreateLotFromPptExercise_Success(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
         {
@@ -1714,7 +1713,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "UnitTest")]
         [InlineData(true, true)]
         [InlineData(false, false)]
-        public void CreateLotFromPptExercise_UTX(bool utxEnabled, bool expectedSuccess)
+        public void CreateLotFromPptExercise_NonFIX_UTX(bool utxEnabled, bool expectedSuccess)
         {
             decimal companyId = 1;
             int? brokerId = 2;
@@ -1733,10 +1732,10 @@ namespace EM.Tests.RepositoryTests
                         EquityHolderId = equityHolderId,
                         ExerciseId = exerciseId,
                         ExerciseDate = DateTime.Now,
-                        ShareElection = "HA",
+                        ShareElection = "HR",
                         CompanyId = companyId,
-                        GrantPaymentMethod = "CASH",
-                        TaxPaymentMethod = "CASH",
+                        GrantPaymentMethod = "STC",
+                        TaxPaymentMethod = "STC",
                         ProhibitLotCreation = prohibitLongShares,
                         OptionTypeCode = "I",
                         LastModUserId = 1,
@@ -1881,9 +1880,9 @@ namespace EM.Tests.RepositoryTests
 
         [Theory]
         [Trait("TestCategory", "UnitTest")]
-        [InlineData(false, "test", "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, null, "T", "CASH", "CASH", "I", false, false)]
-        [InlineData(true, "test", "T", "CASH", "CASH", "I", false, true)]
+        [InlineData(false, "test", "T", "LOAN", "LOAN", "I", false, false)]
+        [InlineData(true, null, "T", "LOAN", "LOAN", "I", false, false)]
+        [InlineData(true, "test", "T", "LOAN", "LOAN", "I", false, true)]
         public void CreateLotFromPptExercise_Failure(
             bool featureEnabled, string accNum, string status, string gpm, string tpm, string optCode, bool hasLot, bool prohibitLs)
         {
