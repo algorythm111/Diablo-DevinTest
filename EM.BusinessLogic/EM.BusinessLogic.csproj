@@ -801,7 +801,6 @@
     <Compile Include="Interfaces\Persistence\IPersistenceHelper.cs" />
     <Compile Include="Interfaces\Translators\IAwardEnumTranslator.cs" />
     <Compile Include="Interfaces\Translators\IEquityHolderEnumTranslator.cs" />
-    <Compile Include="Logging\ILog.cs" />
     <Compile Include="LongShares\CancelLsSaleOrderDto.cs" />
     <Compile Include="LongShares\CompanyLotToUpdate.cs" />
     <Compile Include="LongShares\UtxLongSharesTransaction.cs" />
