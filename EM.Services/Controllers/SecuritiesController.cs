@@ -197,6 +197,39 @@ namespace EM.Services.Controllers
             return response;
         }
 
+
+        /// <summary>
+        /// Converts a proposed security to production security
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("convert/{securityId:int}")]
+        [ResponseType(typeof(SecurityDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ConvertProposedSecurity(int securityId)
+        {
+            if (!IsCapTableAnalyticsEnabled)
+            {
+                return Request.CreateResponse(HttpStatusCode.Forbidden);
+            }
+
+            var result = securitiesRepository.ConvertProposedSecurity(
+                securityId,
+                SessionVars.CompanyID,
+                SessionVars.UserID,
+                SessionVars.RoleID,
+                SessionVars.EquityHolderID);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
         /// <summary>
         /// Finds the Blackout Periods with the related details
         /// </summary>

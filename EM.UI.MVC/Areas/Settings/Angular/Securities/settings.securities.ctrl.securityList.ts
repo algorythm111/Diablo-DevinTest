@@ -19,6 +19,13 @@
                 hide: () => !this.securityService.capTableAnalyticsEnabled,
             },
             {
+                action: () => this.convertProposedSecurity(),
+                displayName: "CONVERT PROPOSED SECURITY",
+                safeForReadOnly: false,
+                disabled: () => this.selectedItems.some(x => x.isProposed),
+                hide: () => !this.securityService.capTableAnalyticsEnabled,
+            },
+            {
                 action: () => this.deleteSecurities(false),
                 disabled: () => !this.selectedItems.length,
                 displayName: "DELETE SELECTED",
@@ -72,6 +79,7 @@
             "securitySvc",
             "uiAlertsService",
             "uiGridConstants",
+            "$state",
         ];
 
         constructor(
@@ -83,6 +91,7 @@
             private securityService: SecuritySvc,
             private uiAlertsService: IUiAlertsService,
             private uiGridConstants: uiGrid.IUiGridConstants,
+            private $state: ng.ui.IStateService,
         ) {
             this.roleId = this.profileState.storage.roleId;
 
@@ -147,6 +156,47 @@
                     }).catch(error => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createErrorAlert(`Error deleting ${itemName}`);
+                    }).finally(() => {
+                        this.spinnerStatus.active = false;
+                    });
+                });
+        }
+
+        private convertProposedSecurity() {
+            this.$confirm({ text: 'Converting proposed security is permanent and cannot be undone. Continue?' }, { size: 'sm' })
+                .then(() => {
+
+                    var promises = this.selectedItems
+                        .filter(x => x.isProposed === true)
+                        .map(x => this.securityService.convertProposedSecurity(x));
+
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: 'info',
+                        message: `Converting ${promises.length} securities...`,
+                    });
+
+                    this.spinnerStatus.active = true;
+                    this.$q.all(promises).then(results => {
+                        this.uiAlertsService.clearAlerts();
+                        var successfulCount = results.filter(result => result.successful).length;
+                        if (successfulCount === promises.length) {
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: `Converted ${successfulCount} security(ies).`,
+                            });
+                        } else {
+                            this.uiAlertsService.addNewAlert({
+                                type: "warning",
+                                message: `Unable to convert all securities.`,
+                            });
+                        }
+
+                        //TODO refresh the list
+                        this.$state.reload(); // not working?
+                    }).catch(e => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(`Error converting proposed security(ies).`);
                     }).finally(() => {
                         this.spinnerStatus.active = false;
                     });

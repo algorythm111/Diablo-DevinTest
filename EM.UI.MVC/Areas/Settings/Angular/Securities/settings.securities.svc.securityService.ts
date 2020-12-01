@@ -224,11 +224,24 @@
                 || securityOrSeedCapital.securityType === SecurityType.ConvertibleDebt) {
                 return securityOrSeedCapital.isProposed
                     ? this.seedCapitalGateway.deleteProposedSeedCapital(securityOrSeedCapital.id)
-                    : this.seedCapitalGateway.deleteSeedCapital(securityOrSeedCapital.id)
+                    : this.seedCapitalGateway.deleteSeedCapital(securityOrSeedCapital.id);
             } else {
                 return securityOrSeedCapital.isProposed
                     ? this.securityGatewaySvc.deleteProposedSecurity(securityOrSeedCapital.id)
-                    : this.securityGatewaySvc.deleteSecurity(securityOrSeedCapital.id)
+                    : this.securityGatewaySvc.deleteSecurity(securityOrSeedCapital.id);
+            }
+        }
+
+        /**
+         * Convert given proposed security or seed capital to a production (regular) security or seed capital
+         * @param securityOrSeedCapital An entity to convert
+         */
+        public convertProposedSecurity(securityOrSeedCapital: ISecurityOrSeedCapital) {
+            if (securityOrSeedCapital.securityType === SecurityType.Safe
+                || securityOrSeedCapital.securityType === SecurityType.ConvertibleDebt) {
+                return this.seedCapitalGateway.convertProposedSeedCapital(securityOrSeedCapital.id);
+            } else {
+                return this.securityGatewaySvc.convertProposedSecurity(securityOrSeedCapital.id);
             }
         }
 

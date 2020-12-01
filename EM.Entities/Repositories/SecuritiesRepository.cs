@@ -233,6 +233,42 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public ISaveResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
+        {
+            var result = new SaveResult();
+            var proposedSecurity = GetProposedSecurity(securityId, companyId, userId);
+
+            if (proposedSecurity == null)
+            {
+                result.Errors.Add("Proposed security not found");
+                return result;
+            }
+
+            proposedSecurity.Id = 0;
+            proposedSecurity.CompanyId = companyId;
+            proposedSecurity.IsProposed = false;
+
+            var saveResult = SaveSecurity(proposedSecurity, userId, roleId, equityHoderId);
+
+            if (!saveResult.Successful)
+            {
+                saveResult.Errors.Add("Error convering proposed security.");
+                return saveResult;
+            }
+
+            var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
+
+            if (!deleteResult.Successful)
+            {
+                saveResult.Warnings.Add("Error convering proposed security.");
+                saveResult.Warnings.AddRange(deleteResult.Warnings);
+                saveResult.Errors.AddRange(deleteResult.Errors);
+            }
+
+            return saveResult;
+        }
+
+        [Trace]
         private Expression<Func<BS__EMS_SECURITY_MARKET_PRICE, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_MARKET_PRICE>();

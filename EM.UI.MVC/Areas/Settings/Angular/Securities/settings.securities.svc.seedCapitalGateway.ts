@@ -64,6 +64,13 @@
             var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
             return resource.delete().$promise;
         }
+
+        public convertProposedSeedCapital(securityId: number) {
+            const path = `${this.apiUrlBase}convert/:id`;
+            const params = { id: securityId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.update().$promise;
+        }
     }
 
     (function () {
