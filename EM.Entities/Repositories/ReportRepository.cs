@@ -3791,11 +3791,8 @@ namespace EM.Entities.Repositories
             if (filterGraph.IsCapTableAnalytics)
             {
                 var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode);
-                result.ReportParameters.Add(new ReportParameter()
-                {
-                    ParamCode = "ReportJsonData",
-                    ReportJsonData = reportJsonData
-                });
+                var reportJsonDataParameter = CreateReportJsonDataParameter(reportJsonData);
+                result.ReportParameters.Add(reportJsonDataParameter);
             }
 
             //fv.SaveFiltersForReportRun ems_reports_launch_page.aspx ln 1165
@@ -3833,6 +3830,21 @@ namespace EM.Entities.Repositories
             result.CreatedIds.Add(batch.Id);
             return result;
 
+        }
+
+        [Trace]
+        private ReportParameter CreateReportJsonDataParameter(string reportJsonData)
+        {
+            var uuid = Guid.NewGuid().ToString();
+            var entity = new EMS_REPORT_JSON_DATA() { JSON_DATA = reportJsonData, UUID = uuid };
+            context.EMS_REPORT_JSON_DATA.Add(entity);
+            
+            var parameter = new ReportParameter()
+            {
+                ParamCode = "ReportJsonData",
+                ParamValue = uuid
+            };
+            return parameter;
         }
 
         [Transaction]
@@ -5142,7 +5154,6 @@ namespace EM.Entities.Repositories
                 batchParam.PARAMCODE = param.ParamCode;
                 batchParam.LASTMODUSERID = userId;
                 batchParam.LASTMODDATETIME = DateTime.Now;
-                batchParam.REPORTJSONDATA = param.ReportJsonData;
 
                 //MUST ADD NEW CHECKBOXES HERE IN ORDER TO WORK WITH HANDS FREE!!!
                 if (new[] { "AwardNumber", "UseEffectiveDateForCert" }.Contains(param.ParamCode))
@@ -5160,16 +5171,12 @@ namespace EM.Entities.Repositories
                         batchParam.PARAMVALUE = (!string.IsNullOrEmpty(param.ParamValue)) ? param.ParamValue : param.ParamId?.ToString() ?? "";
                     }
                 }
-                else if (param.ParamCode == "ReportJsonData")
-                {
-                    batchParam.PARAMVALUE = batchParam.REPORTBATCHPARAMID.ToString();
-                }
                 else
                 {
                     batchParam.PARAMVALUE = param.ParamId?.ToString() ?? param.ParamValue ?? "";
                 }
 
-                if (!string.IsNullOrEmpty(batchParam.PARAMVALUE))
+                if (!string.IsNullOrEmpty(batchParam.PARAMVALUE) || !string.IsNullOrEmpty(batchParam.REPORTJSONDATA))
                 {
                     context.EMS_REPORT_BATCH_REPORT_PARAMS.Add(batchParam);
                     result.CreatedIds.Add(batchParam.REPORTBATCHPARAMID.ToInt());
@@ -8892,7 +8899,6 @@ namespace EM.Entities.Repositories
                                                  && (x.USERID == 0 /*|| x.USERID== userId)*/)
                                                  && (x.REPORTCODE == reportCode)).Count() > 0;
         }
-
 
         #region New Report Builder
 
