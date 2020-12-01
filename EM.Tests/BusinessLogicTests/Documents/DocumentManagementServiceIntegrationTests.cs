@@ -622,33 +622,34 @@ namespace EM.Tests.BusinessLogicTests.Documents
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPackagePerfTest1()
         {
-            //var filter = new Dictionary<string, List<string>>()
-            //{
-            //    //{"name", new List<string>(){"e"} }
-            //    {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString(), RecipientDynamicType.LinkedPlans.ToString() } }
-            //};
-            this.DocumentManagementService.GetPackages(153323, 100, 1, new Dictionary<string, List<string>>(), new SortDTO());
-
             Stopwatch stopwatch = new Stopwatch();
+            this.DocumentManagementService.GetPackages(1158132, 100, 1, new Dictionary<string, List<string>>(), new SortDTO());
+            Action act1 = () => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            Action act2 = () => this.DocumentManagementService.GetDocumentLibraryListPerf(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+
             stopwatch.Start();
-            this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            act1();
+            _testOutputHelper.WriteLine("Act 1 Compile");
             _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
             stopwatch.Restart();
-            this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            act2();
+            _testOutputHelper.WriteLine("Act 2 Compile");
             _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
             stopwatch.Restart();
-            for (int i = 0; i < 20; i++)
+            for (int i = 0; i < 1; i++)
             {
-                this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+                _testOutputHelper.WriteLine("Act 1 Execution");
+                act1();
             }
             _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
             stopwatch.Restart();
-            for (int i = 0; i < 20; i++)
+            for (int i = 0; i < 1; i++)
             {
-                this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+                _testOutputHelper.WriteLine("Act 2 Execution");
+                act2();
             }
             _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 

@@ -1817,10 +1817,10 @@ namespace EM.Entities.Repositories
 
             return (filteredEnvelopeDocumentQuery.Count() + filteredStandAloneDocumentQuery.Count(), mat);
 
-            Expression<Func<TLink, DOCUMENT_PACKAGE_DOCUMENT, TOut>> GetExpression<TLink, TOut>()
-            {
+            //Expression<Func<TLink, DOCUMENT_PACKAGE_DOCUMENT, TOut>> GetExpression<TLink, TOut>()
+            //{
 
-            }
+            //}
         }
 
         [Trace]
