@@ -1746,7 +1746,8 @@
 
             private exit() {
                 //go back to list page
-                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone) {
+                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone ||
+                    (this.vm.package !== null && this.vm.package.packageType !== null && this.vm.package.packageType === "StandAlone")) {
                     this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
                 }
                 else {
