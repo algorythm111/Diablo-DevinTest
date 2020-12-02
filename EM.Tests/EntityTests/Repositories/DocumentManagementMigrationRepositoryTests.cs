@@ -1340,8 +1340,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .Which
                     .Should()
                     .BeEquivalentTo(expectedGenerator(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
-                        // Expect datetime and datetimeoffset to be within an hour of now. Since all test data is generated before any tests are executed, 
-                        // we need a large window to allow for other tests running before this.
+                        // Expect datetime and datetimeoffset to be within a minute of now. As functionality expands, the execution time will increase. This
+                        // should be sufficient buffer.
                         .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
             }
 
