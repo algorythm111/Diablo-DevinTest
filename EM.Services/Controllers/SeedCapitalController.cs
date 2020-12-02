@@ -303,9 +303,9 @@ namespace EM.Services.Controllers
         [Route("proposed/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteProposedSeedCapital(int id)
+        public async Task<HttpResponseMessage> DeleteProposedSeedCapital(int id)
         {
-            ISaveResult result = _seedCapitalRepository.DeleteProposedSeedCapital(SessionVars.CompanyID, id);
+            ISaveResult result = await _seedCapitalRepository.DeleteProposedSeedCapitalAsync(SessionVars.CompanyID, id);
             var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
             return Request.CreateResponse(statusCode, result);
         }
