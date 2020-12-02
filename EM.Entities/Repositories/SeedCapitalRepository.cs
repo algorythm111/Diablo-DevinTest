@@ -313,27 +313,21 @@ namespace EM.Entities.Repositories
             seedCapital.CompanyId = companyId;
             seedCapital.IsProposed = false;
 
-            using (var transaction = context.Database.BeginTransaction())
+            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
+            result.Add(saveResult);
+
+            if (!saveResult.Successful)
             {
-                var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
-                result.Add(saveResult);
+                result.Errors.Add("Error converting proposed seed capital.");
+                return result;
+            }
 
-                if (!saveResult.Successful)
-                {
-                    transaction.Rollback();
-                    result.Errors.Add("Error converting proposed seed capital.");
-                    return result;
-                }
+            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
+            result.Add(deleteResult);
 
-                var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
-                result.Add(deleteResult);
-
-                if (!deleteResult.Successful)
-                {
-                    transaction.Rollback();
-                    result.Errors.Add("Error deleting proposed seed capital after convertion.");
-                    return result;
-                }
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Error deleting proposed seed capital after convertion.");
             }
 
             return result;

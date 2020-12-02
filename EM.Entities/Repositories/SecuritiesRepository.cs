@@ -248,29 +248,21 @@ namespace EM.Entities.Repositories
             security.CompanyId = companyId;
             security.IsProposed = false;
 
-            using (var transaction = context.Database.BeginTransaction())
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
+            result.Add(saveResult);
+
+            if (!saveResult.Successful)
             {
-                var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
-                result.Add(saveResult);
+                result.Errors.Add("Error convering proposed security.");
+                return result;
+            }
 
-                if (!saveResult.Successful)
-                {
-                    transaction.Rollback();
-                    result.Errors.Add("Error convering proposed security.");
-                    return result;
-                }
+            var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
+            result.Add(deleteResult);
 
-                var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
-                result.Add(deleteResult);
-
-                if (!deleteResult.Successful)
-                {
-                    transaction.Rollback();
-                    result.Errors.Add("Error deleting proposed security after convertion.");
-                    return result;
-                }
-
-                transaction.Commit();
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Error deleting proposed security after convertion.");
             }
 
             return result;
