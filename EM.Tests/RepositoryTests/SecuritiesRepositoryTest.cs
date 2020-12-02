@@ -1,10 +1,10 @@
-﻿using System;
-using System.Linq;
-using System.Xml.XPath;
+﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
-using EM.BusinessLogic.Transactions.Enums;
+using EM.Utilities.Extensions;
+using System;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -42,13 +42,13 @@ namespace EM.Tests.RepositoryTests
 
             var security = SecuritiesRepository.GetSecurity(securityId, companyId);
             Assert.Equal("Test Common Security", security.SecurityName);
-            Assert.Equal(0,security.AdditionalConversionCostPerShare);
+            Assert.Equal(0, security.AdditionalConversionCostPerShare);
             Assert.Equal(1, security.ConversionShares);
             Assert.Equal(0, security.ParValue);
             Assert.Equal(10, security.OriginalPrice);
             Assert.Equal("A", security.Series);
             Assert.Equal("QQ", security.TickerSymbol);
-            Assert.Equal(new DateTime(2016,6,28), security.DateCreated);
+            Assert.Equal(new DateTime(2016, 6, 28), security.DateCreated);
             Assert.True(string.IsNullOrEmpty(security.CertificatePrefix));
             Assert.Equal(10000000, security.CurrentAuthorizedShares);
             Assert.Equal(0, security.TreasuryShares);
@@ -78,10 +78,10 @@ namespace EM.Tests.RepositoryTests
 
             var prices = SecuritiesRepository.GetMarketPrices(securityId, companyId, 50);
 
-            Assert.Equal(50,prices.Count);
+            Assert.Equal(50, prices.Count);
             for (int i = 0; i > prices.Count - 1; i++)
             {
-                Assert.True(prices[i].PriceDate > prices[i+1].PriceDate);
+                Assert.True(prices[i].PriceDate > prices[i + 1].PriceDate);
             }
         }
 
@@ -222,6 +222,62 @@ namespace EM.Tests.RepositoryTests
 
             }
 
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory]
+        [InlineData(SecurityType.CommonStock)]
+        [InlineData(SecurityType.PreferredStockConvertible)]
+        [InlineData(SecurityType.PreferredStockNonConvertible)]
+        public void ConvertProposedSecurity(SecurityType securityType)
+        {
+            var companyName = "AAA Demo Company";
+            var loginId = "ENGR";
+            var roleId = (int)RoleEnum.Stock_Option_Admin;
+
+            var companyId = Database.BS__EMS_COMPANIES.Single(x => x.COMPANYNAME == companyName).COMPANYID.ToInt();
+            var userId = Database.BS__EMS_USERS.Single(x => x.LOGINID == loginId).USERID.ToInt();
+            var conversionSecurityId = SecuritiesRepository.GetSecurityList(companyId).First().Id.ToInt();
+            var equityHolderId = 0;
+
+            // Create Security
+            var security = CreateProposedSecurity(securityType, companyId, conversionSecurityId);
+            var saveResult = SecuritiesRepository.SaveSecurity(security, userId, roleId, equityHolderId);
+            Assert.True(saveResult.Successful);
+            security.Id = saveResult.CreatedIds.Single();
+
+            // Convert security
+            var convertResult = SecuritiesRepository.ConvertProposedSecurity(security.Id, companyId, userId, roleId, equityHolderId);
+            Assert.True(convertResult.Successful);
+            Assert.Empty(convertResult.Warnings);
+            var id = convertResult.CreatedIds.Single();
+
+            // Check converted security
+            var convertedSecurity = SecuritiesRepository.GetSecurity(id, companyId);
+            Assert.Equal(security.SecurityName, convertedSecurity.SecurityName);
+            Assert.False(security.IsProposed);
+
+            // Delete converted security
+            var deleteResult = SecuritiesRepository.DeleteSecurity(convertedSecurity.Id, companyId);
+            Assert.True(deleteResult.Successful);
+        }
+
+        private Security CreateProposedSecurity(SecurityType securityType, int companyId, int? conversionSecurityId = null)
+        {
+            return new Security()
+            {
+                IsProposed = true,
+                CompanyId = companyId,
+                SecurityName = Guid.NewGuid().ToString(),
+                GeneralBasis = GeneralBasis.Average,
+                SecurityType = securityType,
+                ConversionSecurityId = conversionSecurityId,
+                OriginalPrice = 100,
+                PrinicipalSum = 10m,
+                InterestRate = 2.2m,
+                TermMonths = 3,
+                ParticipationCapMultiple = 1,
+            };
         }
     }
 }

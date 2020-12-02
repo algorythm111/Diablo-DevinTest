@@ -129,7 +129,7 @@ namespace EM.Tests
 
         public IUserManagementRepository UserManagementRepository => _scope.ServiceProvider.GetService<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<ICapControlsRepository>();
-        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<SeedCapitalRepository>();
+        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<ISeedCapitalRepository>();
         public ISessionProvider SessionProvider => _scope.ServiceProvider.GetService<ISessionProvider>();
         public IFIXService FIXService => _scope.ServiceProvider.GetService<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _scope.ServiceProvider.GetService<ILongSharesRepository>();

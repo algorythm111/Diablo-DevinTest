@@ -277,7 +277,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyId, int seedCapitalId)
         {
             var result = new SaveResult();
-            var entity = context.EMS_PROPOSED_SEEDCAPITALS.SingleOrDefault(x => x.COMPANYID == companyId);
+            var entity = context.EMS_PROPOSED_SEEDCAPITALS.SingleOrDefault(x => x.COMPANYID == companyId && x.ID == seedCapitalId);
 
             if (entity == null)
             {
@@ -292,7 +292,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ConvertProposedSeedCapital(
+        public async Task<IConvertSeriesResult> ConvertProposedSeedCapitalAsync(
             int companyId, 
             int securityId, 
             int userId, 
@@ -300,23 +300,11 @@ namespace EM.Entities.Repositories
             int equityHolderId,
             CancellationToken token = default)
         {
-            return ConvertProposedSeedCapitalAsync(companyId, securityId, userId, roleId, equityHolderId).Result;
-        }
-
-        [Transaction]
-        public async Task<ISaveResult> ConvertProposedSeedCapitalAsync(
-            int companyId,
-            int securityId,
-            int userId,
-            int roleId,
-            int equityHolderId,
-            CancellationToken token = default)
-        {
-            var seedCapital = await GetProposedSeedCapitalAsync(securityId, companyId, token);
+            var result = new ConvertSeriesResult(securityId);
+            var seedCapital = await GetProposedSeedCapitalAsync(securityId, companyId, default);
 
             if (seedCapital == null)
             {
-                var result = new SaveResult();
                 result.Errors.Add("Seed Capital not found.");
                 return result;
             }
@@ -325,22 +313,71 @@ namespace EM.Entities.Repositories
             seedCapital.CompanyId = companyId;
             seedCapital.IsProposed = false;
 
-            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
+            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, default);
+            result.Errors.AddRange(saveResult.Errors);
+            result.Warnings.AddRange(saveResult.Warnings);
+            result.CreatedIds.AddRange(saveResult.CreatedIds);
+
             if (!saveResult.Successful)
             {
-                saveResult.Errors.Add("Error converting proposed seed capital.");
-                return saveResult;
+                result.Errors.Add("Error converting proposed seed capital.");
+                return result;
             }
 
-            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, seedCapital.Id);
+            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
+            result.Warnings.AddRange(deleteResult.Warnings);
+            result.Errors.AddRange(deleteResult.Errors);
             if (!deleteResult.Successful)
             {
-                saveResult.Warnings.Add("Error converting proposed seed capital.");
-                saveResult.Warnings.AddRange(deleteResult.Warnings);
-                saveResult.Errors.AddRange(deleteResult.Errors);
+                result.Warnings.Add("Could not delete proposed seed capital.");
             }
 
-            return saveResult;
+            return result;
+        }
+
+        [Transaction]
+        public IConvertSeriesResult ConvertProposedSeedCapital(
+            int companyId,
+            int securityId,
+            int userId,
+            int roleId,
+            int equityHolderId)
+        {
+            // return ConvertProposedSeedCapitalAsync(companyId, securityId, userId, roleId, equityHolderId).Result;
+           
+            var result = new ConvertSeriesResult(securityId);
+            var seedCapital = GetProposedSeedCapitalAsync(securityId, companyId, default).Result;
+
+            if (seedCapital == null)
+            {
+                result.Errors.Add("Seed Capital not found.");
+                return result;
+            }
+
+            seedCapital.Id = 0;
+            seedCapital.CompanyId = companyId;
+            seedCapital.IsProposed = false;
+
+            var saveResult = SaveSeedCapital(seedCapital, userId, roleId, equityHolderId);
+            result.Errors.AddRange(saveResult.Errors);
+            result.Warnings.AddRange(saveResult.Warnings);
+            result.CreatedIds.AddRange(saveResult.CreatedIds);
+
+            if (!saveResult.Successful)
+            {
+                result.Errors.Add("Error converting proposed seed capital.");
+                return result;
+            }
+
+            var deleteResult = DeleteProposedSeedCapital(companyId, securityId);
+            result.Warnings.AddRange(deleteResult.Warnings);
+            result.Errors.AddRange(deleteResult.Errors);
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Could not delete proposed seed capital.");
+            }
+
+            return result;
         }
 
         #endregion

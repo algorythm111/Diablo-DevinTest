@@ -233,13 +233,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public ISaveResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
+        public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
         {
             var security = GetProposedSecurity(securityId, companyId, userId);
+            var result = new ConvertSeriesResult(security.Id);
 
             if (security == null)
             {
-                var result = new SaveResult();
                 result.Errors.Add("Proposed security not found");
                 return result;
             }
@@ -249,23 +249,26 @@ namespace EM.Entities.Repositories
             security.IsProposed = false;
 
             var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
+            result.Errors.AddRange(saveResult.Errors);
+            result.Warnings.AddRange(saveResult.Warnings);
+            result.CreatedIds.AddRange(saveResult.CreatedIds);
 
             if (!saveResult.Successful)
             {
-                saveResult.Errors.Add("Error convering proposed security.");
-                return saveResult;
+                result.Errors.Add("Error convering proposed security.");
+                return result;
             }
 
             var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
+            result.Warnings.AddRange(deleteResult.Warnings);
+            result.Errors.AddRange(deleteResult.Errors);
 
             if (!deleteResult.Successful)
             {
-                saveResult.Warnings.Add("Error convering proposed security.");
-                saveResult.Warnings.AddRange(deleteResult.Warnings);
-                saveResult.Errors.AddRange(deleteResult.Errors);
+                result.Warnings.Add("Error deleting proposed security after convertion.");
             }
 
-            return saveResult;
+            return result;
         }
 
         [Trace]

@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult ResetSeedCapitalStatus(int companyId, int userId, int seedCapitalId);
         ISaveResult DeleteProposedSeedCapital(int companyId, int seedCapitalId);
         Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyID, int seedCapitalId);
-        ISaveResult ConvertProposedSeedCapital(int companyId, int securityId, int userId, int roleId, int equityHolderId, CancellationToken token = default);
-        Task<ISaveResult> ConvertProposedSeedCapitalAsync(int companyId, int securityId, int userId, int roleId, int equityHolderId, CancellationToken token = default);
+        IConvertSeriesResult ConvertProposedSeedCapital(int companyId, int securityId, int userId, int roleId, int equityHolderId);
+        Task<IConvertSeriesResult> ConvertProposedSeedCapitalAsync(int companyId, int securityId, int userId, int roleId, int equityHolderId, CancellationToken token = default);
     }
 }

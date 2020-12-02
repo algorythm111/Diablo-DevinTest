@@ -98,8 +98,8 @@
             var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
             return resource.delete().$promise;
         }
-        
-        public convertProposedSecurity(securityId: number) {
+
+        public convertProposedSecurity(securityId: number): IPromise<IConvertSeriesResult> {
             const path = '/EM/api/securities/convert/:id';
             const params = { id: securityId };
             var resource = this.gatewaySvc.createResourceWithParams(path, params, false);

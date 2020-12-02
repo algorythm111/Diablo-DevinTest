@@ -192,8 +192,25 @@
                             });
                         }
 
-                        //TODO refresh the list
-                        this.$state.reload(); // not working?
+                        // TODO refresh properly
+                        this.$window.location.reload();
+
+                        //this.$route.reload();
+
+                        //var successfulResults = results.filter(result => result.successful);
+                        //var p = this.datasourcePromise.then(securityList => {
+                        //    securityList.forEach(security => {
+                        //        var convertResult = successfulResults.find(c => c.originalId === security.id);
+                        //        if (convertResult) {
+                        //            security.isProposed = false;
+                        //            security.id = convertResult.createdIds[0];
+                        //        }
+                        //    });
+                        //    return securityList;
+                        //});
+
+                        //this.datasourcePromise = Promise.resolve(p);
+
                     }).catch(e => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createErrorAlert(`Error converting proposed security(ies).`);

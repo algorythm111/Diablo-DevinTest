@@ -117,6 +117,10 @@ declare namespace settings.securities {
         value: number;
     }
 
+    export interface IConvertSeriesResult extends ISaveResult {
+        proposedSeriesId: number;
+    }
+
     const enum SecurtiyScheduleType {
         Liquidation = "Liquidation",
         Dividend = "Dividend",

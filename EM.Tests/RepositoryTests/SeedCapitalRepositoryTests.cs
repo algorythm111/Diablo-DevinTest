@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Threading;
+﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
@@ -9,6 +6,11 @@ using EM.BusinessLogic.Securities.Enums;
 using EM.Entities.Repositories;
 using EM.Tests.BusinessObjectTests.Securities.Mocks;
 using EM.Utilities.Extensions;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading;
 using Xunit;
 
 #pragma warning disable IDE0059
@@ -28,7 +30,7 @@ namespace EM.Tests.RepositoryTests
             // Arrange
             const int companyId = -1;
             const int securityId = -1;
-            
+
             SeedCapital seed1 = null;
             SeedCapital seed2 = null;
             var repository = GetRepositoryInstance();
@@ -59,13 +61,13 @@ namespace EM.Tests.RepositoryTests
             var seed = CreateValidSeedCapital(SecurityType.ConvertibleDebt);
             seed.CompanyId = companyId;
             seed.ConversionSecurityId = conversionSecurityId;
-            
+
             var repository = GetRepositoryInstance() as SeedCapitalRepository;
             Assert.NotNull(repository);     // just in case
             ISaveResult result = null;
 
             // Act
-            result = repository.SaveSeedCapitalEntityAsync(seed, userId, roleId, equityHolderId, 
+            result = repository.SaveSeedCapitalEntityAsync(seed, userId, roleId, equityHolderId,
                 _tokenSource.Token, commitTransaction).Result;
 
             result.Messages.ForEach(s => messageBuilder.Append($"{s}{Environment.NewLine}"));
@@ -77,37 +79,78 @@ namespace EM.Tests.RepositoryTests
             Assert.NotEmpty(result.CreatedIds);
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory]
+        [InlineData(SecurityType.ConvertibleDebt)]
+        [InlineData(SecurityType.Safe)]
+        public void ConvertProposedSeedCapital(SecurityType securityType)
+        {
+            var companyName = "AAA Demo Company";
+            var loginId = "ENGR";
+            var roleId = (int)RoleEnum.Stock_Option_Admin;
+
+            var companyId = Database.BS__EMS_COMPANIES.Single(x => x.COMPANYNAME == companyName).COMPANYID.ToInt();
+            var userId = Database.BS__EMS_USERS.Single(x => x.LOGINID == loginId).USERID.ToInt();
+            var conversionSecurityId = SecuritiesRepository.GetSecurityList(companyId).First().Id.ToInt();
+            var equityHolderId = 0;
+
+            // Create seed capital
+            var seed = CreateValidSeedCapital(securityType);
+            seed.CompanyId = companyId;
+            seed.ConversionSecurityId = conversionSecurityId;
+            seed.IsProposed = true;
+            var createResult = SeedCapitalRepository.SaveSeedCapital(seed, userId, roleId, equityHolderId);
+            Assert.True(createResult.Successful);
+            seed.Id = createResult.CreatedIds.Single();
+
+            // Convert seed capital
+            var convertResult = SeedCapitalRepository.ConvertProposedSeedCapital(companyId, seed.Id, userId, roleId, equityHolderId);
+            Assert.True(convertResult.Successful);
+            var convertedId = convertResult.CreatedIds.Single();
+            Assert.Equal(seed.Id, convertResult.ProposedSeriesId);
+
+            // Assert
+            var convertedSeedCapital = SeedCapitalRepository.GetSeedCapital(convertedId, companyId);
+            Assert.Equal(seed.SecurityName, convertedSeedCapital.SecurityName);
+
+            var list = SeedCapitalRepository.GetSeedCapital(companyId);
+            Assert.DoesNotContain(list, x => x.Id == seed.Id);
+        }
+
         #region test helpers
 
-        private static SeedCapital CreateValidSeedCapital(SecurityType securityType, int seedCapitalStartingId = 1,
-            bool interestRateVariesOverTime = true)
+        private static SeedCapital CreateValidSeedCapital(SecurityType securityType)
         {
-            var model = new SeedCapital
-                        {
-                            AccrualDays = AccrualDaysType.ThreeSixtyFive,
-                            AdditionalConversionCost = null,
-                            BoardApprovalDate = DateTime.Now,
-                            CompanyId = 5,
-                            ConvertAccruedInterest = true,
-                            ConversionPrice = 1m,
-                            ConversionSecurityId = 1,
-                            DebtMaturityDate = DateTime.Now.AddYears(1),
-                            DiscountPercentage = 1m,
-                            FractionalSharePayoutMethod = FractionalPayoutMethodType.CashPayout,
-                            InterestCalculationFrequency = InterestCalculationFrequencyType.Monthly,
-                            InterestCompounding = true,
-                            InterestPaymentMethod = InterestPaymentMethodType.Accrued,
-                            InterestRate = 2.5m,
-                            InterestRateVariesOverTime = interestRateVariesOverTime,
-                            MaxAuthorizedPrincipal = 5m,
-                            SecurityName = "Test",
-                            SecurityType = securityType,
-                            SecurityTypeId = MockSeedCapitalRepository.GetSecurityTypeIdFromSecurityType(securityType),
-                            SeedCapitalStartingNumber = seedCapitalStartingId,
-                            ValuationCap = 0m
-                        };
+            var seedCapitalStartingId = new Random().Next();
+            var interestRateVariesOverTime = true;
 
-            if (interestRateVariesOverTime) {
+            var model = new SeedCapital
+            {
+                AccrualDays = AccrualDaysType.ThreeSixtyFive,
+                AdditionalConversionCost = null,
+                BoardApprovalDate = DateTime.Now,
+                CompanyId = 5,
+                ConvertAccruedInterest = true,
+                ConversionPrice = 1m,
+                ConversionSecurityId = 1,
+                DebtMaturityDate = DateTime.Now.AddYears(1),
+                DiscountPercentage = 1m,
+                FractionalSharePayoutMethod = FractionalPayoutMethodType.CashPayout,
+                InterestCalculationFrequency = InterestCalculationFrequencyType.Monthly,
+                InterestCompounding = true,
+                InterestPaymentMethod = InterestPaymentMethodType.Accrued,
+                InterestRate = 2.5m,
+                InterestRateVariesOverTime = interestRateVariesOverTime,
+                MaxAuthorizedPrincipal = 5m,
+                SecurityName = Guid.NewGuid().ToString(),
+                SecurityType = securityType,
+                SecurityTypeId = MockSeedCapitalRepository.GetSecurityTypeIdFromSecurityType(securityType),
+                SeedCapitalStartingNumber = seedCapitalStartingId,
+                ValuationCap = 0m
+            };
+
+            if (interestRateVariesOverTime)
+            {
                 model.InterestRates.AddRange(CreateValidVariableInterestRates(model.Id));
             }
 
@@ -129,20 +172,23 @@ namespace EM.Tests.RepositoryTests
             DateTime to)
         {
             return new InterestRate
-                   {
-                       From = from.Date,
-                       Id = NextVariableInterestRateId,
-                       Rate = 3.25m,
-                       SecurityId = seedCapitalId,
-                       To = to.Date
-                   };
+            {
+                From = from.Date,
+                Id = NextVariableInterestRateId,
+                Rate = 3.25m,
+                SecurityId = seedCapitalId,
+                To = to.Date
+            };
         }
 
         private ISeedCapitalRepository GetRepositoryInstance()
         {
-            try {
+            try
+            {
                 return SeedCapitalRepository;
-            } catch {
+            }
+            catch
+            {
                 return null;
             }
         }

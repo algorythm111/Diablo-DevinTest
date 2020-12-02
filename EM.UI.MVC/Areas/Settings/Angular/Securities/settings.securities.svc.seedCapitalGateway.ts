@@ -65,7 +65,7 @@
             return resource.delete().$promise;
         }
 
-        public convertProposedSeedCapital(securityId: number) {
+        public convertProposedSeedCapital(securityId: number): IPromise<IConvertSeriesResult> {
             const path = `${this.apiUrlBase}convert/:id`;
             const params = { id: securityId };
             var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
