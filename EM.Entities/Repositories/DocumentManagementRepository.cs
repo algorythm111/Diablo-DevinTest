@@ -3514,7 +3514,7 @@ namespace EM.Entities.Repositories
         public void UpdateSeedCapitalIssuance(decimal companyId, int entityLinkId, decimal? userId)
         {
             EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
-            if (seedCapitalIssuance?.GRANTACTIONSTATUSCODE == (int)GrantActionStatus.None)
+            if (seedCapitalIssuance?.GRANTACTIONSTATUSCODE == (int)GrantActionStatus.None || seedCapitalIssuance?.GRANTACTIONSTATUSCODE == null)
             {
                 seedCapitalIssuance.GRANTACTIONSTATUSCODE = (int)GrantActionStatus.Pending;
                 seedCapitalIssuance.GRANTACTIONCHANGEDATETIME = DateTime.Now;

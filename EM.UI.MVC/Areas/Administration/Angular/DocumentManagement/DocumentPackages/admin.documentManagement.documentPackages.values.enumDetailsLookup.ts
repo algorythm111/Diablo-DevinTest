@@ -37,7 +37,7 @@
                     enum: PackageType.Signature
                 },
                 [PackageType.StandAlone]: {
-                    description: "Stand Alone",
+                    description: "Stand-Alone",
                     enum: PackageType.StandAlone
                 }
             }

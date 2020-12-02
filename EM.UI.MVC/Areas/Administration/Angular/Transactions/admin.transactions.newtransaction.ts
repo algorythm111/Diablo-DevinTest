@@ -209,8 +209,9 @@
                 const confirmMessages: string[] = [];
 
                 const exerStatus = vm.exercise && vm.exercise.exerciseStatus;
-                const isWhtc = vm.exercise && vm.exercise.awardPaymentMethod === "Withhold to Cover" && vm.exercise.taxPaymentMethod === "Withhold to Cover"
-                const willCreateLot = (exerStatus === "transacted" && !isWhtc) || exerStatus === "settled";
+                const isWhtc = vm.exercise && vm.exercise.awardPaymentMethod === "Withhold to Cover" && vm.exercise.taxPaymentMethod === "Withhold to Cover";
+                const isCash = vm.exercise && vm.exercise.awardPaymentMethod === "Cash/Check" && vm.exercise.taxPaymentMethod === "Cash/Check";
+                const willCreateLot = exerStatus === "settled" || (exerStatus === "transacted" && !isWhtc && !isCash);
                 if (vm.canCreateLot && willCreateLot) {
                     confirmMessages.push("Share lots will be created and will be sent to the broker for allocation to participants’ accounts.");
                 }
