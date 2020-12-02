@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         #region AnalyticsReport
 
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
+        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
 
         #endregion
     }
