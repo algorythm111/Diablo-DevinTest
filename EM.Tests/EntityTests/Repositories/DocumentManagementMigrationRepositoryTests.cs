@@ -2478,10 +2478,10 @@ namespace EM.Tests.EntityTests.Repositories
                         },
                         o =>
                         {
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
-                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.RuntimeType == typeof(DateTime) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.RuntimeType == typeof(DateTimeOffset) && x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
                             return o;
                         });
                     });
