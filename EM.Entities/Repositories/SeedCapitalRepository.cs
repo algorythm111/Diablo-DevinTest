@@ -293,10 +293,10 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public async Task<IConvertSeriesResult> ConvertProposedSeedCapitalAsync(
-            int companyId, 
-            int securityId, 
-            int userId, 
-            int roleId, 
+            int companyId,
+            int securityId,
+            int userId,
+            int roleId,
             int equityHolderId,
             CancellationToken token = default)
         {
@@ -313,23 +313,27 @@ namespace EM.Entities.Repositories
             seedCapital.CompanyId = companyId;
             seedCapital.IsProposed = false;
 
-            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
-            result.Errors.AddRange(saveResult.Errors);
-            result.Warnings.AddRange(saveResult.Warnings);
-            result.CreatedIds.AddRange(saveResult.CreatedIds);
-
-            if (!saveResult.Successful)
+            using (var transaction = context.Database.BeginTransaction())
             {
-                result.Errors.Add("Error converting proposed seed capital.");
-                return result;
-            }
+                var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
+                result.Add(saveResult);
 
-            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
-            result.Warnings.AddRange(deleteResult.Warnings);
-            result.Errors.AddRange(deleteResult.Errors);
-            if (!deleteResult.Successful)
-            {
-                result.Warnings.Add("Could not delete proposed seed capital.");
+                if (!saveResult.Successful)
+                {
+                    transaction.Rollback();
+                    result.Errors.Add("Error converting proposed seed capital.");
+                    return result;
+                }
+
+                var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
+                result.Add(deleteResult);
+
+                if (!deleteResult.Successful)
+                {
+                    transaction.Rollback();
+                    result.Errors.Add("Error deleting proposed seed capital after convertion.");
+                    return result;
+                }
             }
 
             return result;
