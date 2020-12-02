@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
 using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -19,6 +20,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.CapControls.Interfaces;
 
 namespace EM.Services.Controllers
 {
@@ -553,25 +555,43 @@ namespace EM.Services.Controllers
                 return response;
             }
 
+        /// <summary>
+        /// Outcome Scenario Report passing Enterprise Value and Exit Date
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        //[HttpGet]
+        //[Route("outcomeScenarioReport/{scenarioId:int}")]
+        //[ResponseType(typeof(OutcomeScenarioReportDTO))]
+        //public HttpResponseMessage OutcomeScenarioReport(int enterpriseValue, date exitDate)
+        //{
+        //    var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, scenarioId, analyticsReportRepository);
+        //    //osCalc.RunCalc(scenarioId, clientData);
+
+        //    //var security = analyticsRepository.GetManagementCarveOut(carveOutId);
+        //    var dto = Mapper.Map<OutcomeScenarioReportDTO>(osCalc);
+        //    var response = Request.CreateResponseMessage(dto);
+        //    return response;
+        //}
+
             /// <summary>
-            /// Outcome Scenario Report passing Enterprise Value and Exit Date
+            /// PIU Exit Report
             /// </summary>
             /// <returns></returns>
             /// <response code="200">OK</response>
             /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-            //[HttpGet]
-            //[Route("outcomeScenarioReport/{scenarioId:int}")]
-            //[ResponseType(typeof(OutcomeScenarioReportDTO))]
-            //public HttpResponseMessage OutcomeScenarioReport(int enterpriseValue, date exitDate)
-            //{
-            //    var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, scenarioId, analyticsReportRepository);
-            //    //osCalc.RunCalc(scenarioId, clientData);
-
-            //    //var security = analyticsRepository.GetManagementCarveOut(carveOutId);
-            //    var dto = Mapper.Map<OutcomeScenarioReportDTO>(osCalc);
-            //    var response = Request.CreateResponseMessage(dto);
-            //    return response;
-            //}
+            [HttpGet]
+            [Route("PIUExitReport")]
+            [ResponseType(typeof(PIUExitReportDTO))]
+            [Transaction(Web = true)]
+            public HttpResponseMessage PIUExitReport(DateTime exitDate, bool summary) //IReportRequest req
+            {
+                var report =  analyticsRepository.GetPIUExitReport(SessionVars.CompanyID,exitDate,summary);
+                var dto = Mapper.Map<PIUExitReportDTO>(report);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
         #endregion
     }
 }
