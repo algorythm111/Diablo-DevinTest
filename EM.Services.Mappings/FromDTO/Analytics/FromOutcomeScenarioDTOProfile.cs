@@ -8,7 +8,7 @@ namespace EM.Services.Mappings.FromDTO.Analytics
     /// <summary>
     /// <see cref="OutcomeScenarioDTO"/> to <see cref="OutcomeScenario"/> 
     /// </summary>
-    public class FromOutcomeScanarioDTOProfile : Profile
+    public class FromOutcomeScenarioDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
