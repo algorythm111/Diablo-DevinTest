@@ -6,7 +6,6 @@ using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
-using EM.BusinessLogic;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
@@ -43,7 +42,9 @@ using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
 using EM.Services.Security;
 using EM.Services.Services;
+using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
@@ -468,6 +469,7 @@ namespace EM.Services
                 }));
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
+            collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
