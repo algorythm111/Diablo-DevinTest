@@ -3145,8 +3145,29 @@ namespace EM.BusinessLogic.Services
                             0);
                     }
                 }
-                #endregion
-            }
+
+                // For seed capial acceptance packages, when completed update seed capital issue
+                if (envelope.Status == EnvelopeStatus.Completed && originalStatus != EnvelopeStatus.Completed && packageType.Value == PackageType.SeedCapitalAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.SeedCapitalIssue)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuanceStatus((int)companyId, dynRecipient.EntityId.Value, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Accepted));
+                    }
+                }
+
+                if (events.Any(ee => ee.EnvelopeEventType == EnvelopeEventType.RecipientDeclined) && packageType.Value == PackageType.SeedCapitalAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.SeedCapitalIssue)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuanceStatus((int)companyId, dynRecipient.EntityId.Value, 0,
+                          _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Declined));
+                    }
+                }
+                    #endregion
+                }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
