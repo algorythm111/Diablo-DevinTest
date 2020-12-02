@@ -171,7 +171,7 @@
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addNewAlert({
                         type: 'info',
-                        message: `Converting ${promises.length} securities...`,
+                        message: 'Converting...',
                     });
 
                     this.spinnerStatus.active = true;
@@ -186,7 +186,7 @@
                         } else {
                             this.uiAlertsService.addNewAlert({
                                 type: "warning",
-                                message: `Unable to convert all securities.`,
+                                message: 'Unable to convert all securities.',
                             });
                         }
 
