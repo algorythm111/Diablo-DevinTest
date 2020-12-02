@@ -101,13 +101,15 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPayoutBasisDTOProfile());
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
-                config.AddProfile(new ToOutcomeScanarioDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioDTOProfile());
                 config.AddProfile(new ToDTO.Analytics.ToProposedSeriesDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveOutAllocationDTOProfile());
                 config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
                 config.AddProfile(new ToOutcomeScenarioOptionsDTOProfile());
                 config.AddProfile(new ToProposedSeriesTypeDTOProfile());
+                config.AddProfile(new ToPIUExitReportDTOProfile());
+                config.AddProfile(new ToPIUExitDataRowDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -657,7 +659,7 @@ namespace EM.Services.Mappings
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
-                config.AddProfile(new FromOutcomeScanarioDTOProfile());
+                config.AddProfile(new FromOutcomeScenarioDTOProfile());
                 config.AddProfile(new FromProposedSeriesDTOProfile());
                 config.AddProfile(new FromScenarioAdjustmentDTOProfile());
                 config.AddProfile(new FromCarveOutAllocationDTOProfile());

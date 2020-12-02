@@ -4,6 +4,7 @@ using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.CapControls;
 using EM.Entities.Analytics;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -724,6 +725,16 @@ namespace EM.Entities.Repositories
             }
             waterfallAnalysisOptions.OutcomeScenarios = outcomeScenarios;
             return waterfallAnalysisOptions;
+        }
+        #endregion
+
+        #region AnalyticsReport
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        {
+            PIUExitReport report = new PIUExitReport();
+            report.LoadReport();
+
+            return report;
         }
         #endregion
 

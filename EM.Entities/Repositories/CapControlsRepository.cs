@@ -812,5 +812,6 @@ namespace EM.Entities.Repositories
             if (outParams?.Any() ?? false)
                 outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
         }
+
     }
 }

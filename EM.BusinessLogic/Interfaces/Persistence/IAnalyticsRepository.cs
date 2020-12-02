@@ -2,6 +2,8 @@
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using System.Collections.Generic;
+using EM.BusinessLogic.CapControls;
+using System;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -37,6 +39,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         #region Waterfall Analysis
         WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
+        #endregion
+
+        #region AnalyticsReport
+
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
+
         #endregion
     }
 }
