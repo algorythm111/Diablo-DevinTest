@@ -6,9 +6,9 @@ namespace EM.Entities.Results
     {
         public int ProposedSeriesId { get; set; }
 
-        public ConvertSeriesResult(int id)
+        public ConvertSeriesResult(int proposedSeriesId)
         {
-            this.ProposedSeriesId = id;
+            this.ProposedSeriesId = proposedSeriesId;
         }
     }
 }

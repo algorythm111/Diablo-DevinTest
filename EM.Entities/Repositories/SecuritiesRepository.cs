@@ -235,8 +235,8 @@ namespace EM.Entities.Repositories
         [Trace]
         public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
         {
+            var result = new ConvertSeriesResult(securityId);
             var security = GetProposedSecurity(securityId, companyId, userId);
-            var result = new ConvertSeriesResult(security.Id);
 
             if (security == null)
             {
