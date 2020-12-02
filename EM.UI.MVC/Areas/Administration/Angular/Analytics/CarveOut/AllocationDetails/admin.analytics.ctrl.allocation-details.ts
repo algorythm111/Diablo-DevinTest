@@ -62,7 +62,7 @@
     formatPercentAllocated() {
       if (angular.isDefined(this.analyticsSvc.carveOutAllocation.percentAllocated)) {
         const tmp = this.analyticsSvc.carveOutAllocation.percentAllocated.toFixed(2);
-        this.analyticsSvc.carveOutAllocation.percentAllocated = Number.parseFloat(tmp);
+        this.analyticsSvc.carveOutAllocation.percentAllocated = parseFloat(tmp);
       }
     }
 
