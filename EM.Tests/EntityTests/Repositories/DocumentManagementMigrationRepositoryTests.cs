@@ -1340,9 +1340,9 @@ namespace EM.Tests.EntityTests.Repositories
                     .Which
                     .Should()
                     .BeEquivalentTo(expectedGenerator(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
-                        // Expect datetime and datetimeoffset to be within a minute of now. Since this is a unit test, it should complete with milliseconds, 
-                        // so a minute should be sufficient.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 1000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
+                        // Expect datetime and datetimeoffset to be within an hour of now. Since all test data is generated before any tests are executed, 
+                        // we need a large window to allow for other tests running before this.
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
             }
 
             private void MigrateCompanies_Should_NotMigrate_UnsupportedStandAlonePackages(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
@@ -1753,7 +1753,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .BeEquivalentTo(expected(ems_participant_document_link, documentBusinessObject), o => o.RespectingRuntimeTypes()
                         // Expect datetime and datetimeoffset to be within a 100ms of now. Since this is a unit test, it should complete with milliseconds, 
                         // so a minute should be sufficient.
-                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 1000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
+                        .Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, precision: 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME))));
             }
 
             private void MigrateCompanies_Should_Not_Migrate_Unsupported_CertificateRepresentationPackages_Types(EMS_PARTICIPANT_DOCUMENT_LINK ems_participant_document_link,
@@ -2478,29 +2478,10 @@ namespace EM.Tests.EntityTests.Repositories
                         },
                         o =>
                         {
-                            o.Using<DateTime>(x =>
-                            {
-                                if (x.SubjectProperty.Name.EndsWith("LASTMODDATETIME") || x.SubjectProperty.Name.EndsWith("TIMESTAMP"))
-                                {
-                                    x.Subject.Should().BeCloseTo(DateTime.Now, 5000);
-                                }
-                                else
-                                {
-                                    x.Subject.Should().Be(x.Expectation);
-                                }
-                            }).WhenTypeIs<DateTime>();
-                            o.Using<DateTimeOffset>(x =>
-                            {
-                                if (x.SubjectProperty.Name.EndsWith("LASTMODDATETIME") || x.SubjectProperty.Name.EndsWith("TIMESTAMP"))
-                                {
-                                    x.Subject.Should().BeCloseTo(DateTimeOffset.Now, 5000);
-                                }
-                                else
-                                {
-                                    x.Subject.Should().Be(x.Expectation);
-                                }
-                            }).WhenTypeIs<DateTimeOffset>()
-                            ;
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTime>(ctx => ctx.Subject.Should().BeCloseTo(DateTime.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_PACKAGE.LASTMODDATETIME)));
+                            o.Using<DateTimeOffset>(ctx => ctx.Subject.Should().BeCloseTo(DateTimeOffset.Now, 60000)).When(x => x.SelectedMemberPath.EndsWith(nameof(DOCUMENT_ENVELOPE_EVENT.TIMESTAMP)));
                             return o;
                         });
                     });
