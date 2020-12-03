@@ -343,6 +343,7 @@ namespace EM.Tests
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
+            collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
