@@ -1068,7 +1068,7 @@ namespace EM.Entities.Repositories
             var entity = context.DOCUMENT_PACKAGE_DOCUMENTS
                 .FirstOrDefault(x => x.DOCID == documentPackageDocumentId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
 
-            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.PackageTypeSelector();
 
             PackageType packageType = packageTypeSelector.Invoke(entity.DOCUMENT_PACKAGE);
 
@@ -1230,7 +1230,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, SeedCapitalIssuanceQuery>> seedSelector = this.GetSeedCapitalIssuanceQuerySelector();
 
             Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
-            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_DOCUMENT, PackageEnvelopeDocumentQuery>> documentQuerySelector = this.GetEnvelopeDocumentEnvelopeDocumentQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, PackageEnvelopeRecipientLinkQuery>> envelopeRecipientLinkSelector = this.GetEnvelopeRecipientLinkSelector();
@@ -1946,22 +1946,6 @@ namespace EM.Entities.Repositories
                 PackageType = x.PackageType,
                 RecipientLinkType = x.RecipientLinkType
             }).ToList());
-        }
-        [Trace]
-        private Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
-        {
-            return x().Expand();
-            Expression<Func<DOCUMENT_PACKAGE, PackageType>> x()
-            {
-                return p => p is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
-                    p is DocumentPackageDistribution ? PackageType.Distribution :
-                    p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
-                    p is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
-                    p is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
-                    p is DocumentPackageSignature ? PackageType.Signature :
-                    p is DocumentPackageStandAlone ? PackageType.StandAlone :
-                    PackageType.StandAlone; // Using stand alone as default as it will have most limited functionality
-            }
         }
 
         #region recipient
@@ -3319,7 +3303,7 @@ namespace EM.Entities.Repositories
         public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
             Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector)
         {
-            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = this.GetPackageTypeSelector();
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeQuerySelector = this.GetDocumentEnvelopeQuerySelector();
             Expression<Func<DOCUMENT_ENVELOPE_EVENT, DOCUMENT_ENVELOPE_MESSAGE, PackageEnvelopeEventQuery>> envelopeEventQuerySelector = this.GetEnvelopeEventQuerySelector();
