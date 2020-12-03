@@ -585,9 +585,9 @@ namespace EM.Services.Controllers
             [Route("PIUExitReport")]
             [ResponseType(typeof(PIUExitReportDTO))]
             [Transaction(Web = true)]
-            public HttpResponseMessage PIUExitReport(DateTime exitDate, bool summary) //IReportRequest req
+            public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
             {
-                var report =  analyticsRepository.GetPIUExitReport(SessionVars.CompanyID,exitDate,summary);
+                var report =  analyticsRepository.GetPIUExitReport(SessionVars.CompanyID,req.ExitDate,req.Summary);
                 var dto = Mapper.Map<PIUExitReportDTO>(report);
                 var response = Request.CreateResponseMessage(dto);
                 return response;

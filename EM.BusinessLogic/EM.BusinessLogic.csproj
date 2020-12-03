@@ -351,6 +351,7 @@
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitDataRow.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitReport.cs" />
+    <Compile Include="CapControls\ReportRequest.cs" />
     <Compile Include="CapControls\ProcedureMapping\ProcedureMap1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
