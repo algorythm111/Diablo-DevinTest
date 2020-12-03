@@ -40,26 +40,26 @@ namespace EM.Tests.APIControllerTests
             Assert.True(reportResult.PositiveAdjustments.Count > 0);
         }
 
-        //[Fact(Skip = "Ignore")]
-        //public void OutcomeScenarioReportEVTest()
-        //{
-        //    int companyId = 154526;
-        //    var setup = SessionScaffolder;
-        //    var suid = setup.DirectSessionGeneration(DefaultUser);
-        //    setup.Setup(suid, 22, companyId);
+        [Fact(Skip = "Ignore")]
+        public void OutcomeScenarioReportEVTest()
+        {
+            int companyId = 154526;
+            var setup = SessionScaffolder;
+            var suid = setup.DirectSessionGeneration(DefaultUser);
+            setup.Setup(suid, 22, companyId);
 
-        //    var context = new ContextGenerator().GenerateControllerContext(suid);
-        //    var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
-        //    { ControllerContext = context };
+            var context = new ContextGenerator().GenerateControllerContext(suid);
+            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
+            { ControllerContext = context };
 
-        //    var result = controller.OutcomeScenarioReport(1000000, Convert.ToDateTime("1/1/2020"));
-        //    var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
+            var result = controller.OutcomeScenarioReport(1000000, Convert.ToDateTime("1/1/2020"));
+            var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
-        //    Assert.NotNull(OSResult.Data);
-        //    var reportResult = OSResult.Data;
-        //    Assert.Equal(154526, reportResult.CompanyId);
-        //    Assert.True(reportResult.CarveOutAdjustmentsToEVTable.Count > 0);
-        //}
+            Assert.NotNull(OSResult.Data);
+            var reportResult = OSResult.Data;
+            Assert.Equal(154526, reportResult.CompanyId);
+            Assert.True(reportResult.CarveOutAdjustmentsToEVTable.Count > 0);
+        }
 
         [Fact(Skip = "Ignore")]
         public void PIUExitReportTest()
