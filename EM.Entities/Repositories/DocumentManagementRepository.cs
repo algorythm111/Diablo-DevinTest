@@ -1820,13 +1820,13 @@ namespace EM.Entities.Repositories
                     DocumentFriendlyName = x.DocumentFriendlyName,
                     EnvelopeCode = x.EnvelopeCode,
                     EnvelopeId = x.EnvelopeId,
-                    EnvelopeStatus = x.EnvelopeStatus.ToString(),
+                    EnvelopeStatus = x.EnvelopeStatus,
                     EnvelopeStatusDate = x.EnvelopeStatusDate,
                     Id = x.Id,
                     PackageId = x.PackageId,
                     PackageName = x.Package.NAME,
-                    PackageType = x.Package.PackageType.ToString(),
-                    RecipientLinkType = x.RecipientLinkType.ToString(),
+                    PackageType = x.Package.PackageType,
+                    RecipientLinkType = x.RecipientLinkType,
                 })
                 .Concat(standAloneDocumentQuery.OrderBy(d => d.Id)
                     .ThenBy(d => d.AttachedIdentifier)
@@ -1841,13 +1841,13 @@ namespace EM.Entities.Repositories
                         DocumentFriendlyName = x.DocumentFriendlyName,
                         EnvelopeCode = x.EnvelopeCode,
                         EnvelopeId = x.EnvelopeId,
-                        EnvelopeStatus = x.EnvelopeStatus.ToString(),
+                        EnvelopeStatus = x.EnvelopeStatus,
                         EnvelopeStatusDate = x.EnvelopeStatusDate,
                         Id = x.Id,
                         PackageId = x.PackageId,
                         PackageName = x.Package.NAME,
-                        PackageType = x.Package.PackageType.ToString(),
-                        RecipientLinkType = x.RecipientLink.RecipientLinkType.ToString(),
+                        PackageType = x.Package.PackageType,
+                        RecipientLinkType = x.RecipientLink.RecipientLinkType,
                     })
                 )
                 .OrderBy(d => d.Id)
@@ -1938,13 +1938,13 @@ namespace EM.Entities.Repositories
                 DocumentFriendlyName = x.DocumentFriendlyName,
                 EnvelopeCode = x.EnvelopeCode,
                 EnvelopeId = x.EnvelopeId,
-                EnvelopeStatus = x.EnvelopeStatus.ToString(),
+                EnvelopeStatus = x.EnvelopeStatus,
                 EnvelopeStatusDate = x.EnvelopeStatusDate,
                 Id = x.Id,
                 PackageId = x.PackageId,
                 PackageName = x.PackageName,
-                PackageType = x.PackageType.ToString(),
-                RecipientLinkType = x.RecipientLinkType.ToString()
+                PackageType = x.PackageType,
+                RecipientLinkType = x.RecipientLinkType
             }).ToList());
         }
         [Trace]

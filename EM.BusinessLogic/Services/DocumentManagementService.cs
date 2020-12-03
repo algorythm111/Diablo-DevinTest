@@ -2301,7 +2301,7 @@ namespace EM.BusinessLogic.Services
 
             if (!links.Any())
             {
-                saveResult.Errors.Add(Documents.Enums.ErrorMessages.NoPackageFound.ToString());
+                saveResult.Errors.Add(DTO.Documents.Enums.ErrorMessages.NoPackageFound.ToString());
                 return Task.FromResult(saveResult as ISaveResult);
             }
             else if (links.GroupBy(l => l.PackageId).Skip(1).Any())
@@ -3411,12 +3411,12 @@ namespace EM.BusinessLogic.Services
                 Category = d.Category,
                 DocumentCode = d.DocumentCode,
                 EnvelopeCode = d.EnvelopeCode,
-                EnvelopeStatus = d.EnvelopeStatus.ToString(),
+                EnvelopeStatus = d.EnvelopeStatus,
                 EnvelopeStatusDate = d.EnvelopeStatusDate,
                 DocumentFriendlyName = d.DocumentFriendlyName,
                 PackageName = d.PackageName,
-                PackageType = d.PackageType.ToString(),
-                RecipientLinkType = d.RecipientLinkType.ToString(),
+                PackageType = d.PackageType,
+                RecipientLinkType = d.RecipientLinkType,
                 EnvelopeId = d.EnvelopeId,
                 PackageId = d.PackageId,
             }).ToList());
