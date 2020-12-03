@@ -213,6 +213,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
         (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
-        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf1(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf2(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
     }
 }

@@ -2,11 +2,7 @@
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using EM.BusinessLogic.Transactions.Queries;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
@@ -21,6 +17,9 @@ namespace EM.BusinessLogic.Documents.Queries
         public StockOptionExerciseQuery Exercise { get; set; }
         public GrantQuery RsAward { get; set; }
         public GrantQuery StockOption { get; set; }
+        public TransactionQuery RsEvent { get; set; }
+        public TransactionQuery PiuRepurchase { get; set; }
+        public SeedCapitalIssuanceQuery SeedCapitalIssuance { get; set; }
     }
 
     public class DocumentLibraryEnvelopeDocumentQuery

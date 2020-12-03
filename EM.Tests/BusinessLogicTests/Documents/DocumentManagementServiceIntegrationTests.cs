@@ -624,34 +624,31 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             Stopwatch stopwatch = new Stopwatch();
             this.DocumentManagementService.GetPackages(1158132, 100, 1, new Dictionary<string, List<string>>(), new SortDTO());
-            Action act1 = () => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
-            Action act2 = () => this.DocumentManagementService.GetDocumentLibraryListPerf(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+
+            List<Action> actions = new List<Action>()
+            {
+                () => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+                () => this.DocumentManagementService.GetDocumentLibraryListPerf1(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+                () => this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+            };
 
             stopwatch.Start();
-            act1();
-            _testOutputHelper.WriteLine("Act 1 Compile");
-            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            stopwatch.Restart();
-            act2();
-            _testOutputHelper.WriteLine("Act 2 Compile");
-            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
-
-            stopwatch.Restart();
-            for (int i = 0; i < 1; i++)
+            actions.ForEach(a =>
             {
-                _testOutputHelper.WriteLine("Act 1 Execution");
-                act1();
-            }
-            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+                _testOutputHelper.WriteLine($"Action {actions.IndexOf(a) + 1} Compile");
+                stopwatch.Restart();
+                a();
+                _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+            });
 
-            stopwatch.Restart();
-            for (int i = 0; i < 1; i++)
+            actions.ForEach(a =>
             {
-                _testOutputHelper.WriteLine("Act 2 Execution");
-                act2();
-            }
-            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+                _testOutputHelper.WriteLine($"Action {actions.IndexOf(a) + 1} Execution");
+                stopwatch.Restart();
+                a();
+                _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+            });
 
         }
 
@@ -665,8 +662,14 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString(), RecipientDynamicType.LinkedPlans.ToString() } }
             };
 
-            var res = this.DocumentManagementService.GetDocumentLibraryList(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
-            var resPerf = this.DocumentManagementService.GetDocumentLibraryListPerf(153323, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            var res = this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            var resPerf = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+
+            _testOutputHelper.WriteLine(JsonConvert.SerializeObject(new
+            {
+                Result = res.data,
+                Performance = resPerf.data
+            }));
 
             res.Should().BeEquivalentTo(resPerf, c => c.IncludingNestedObjects().WithStrictOrdering());
         }

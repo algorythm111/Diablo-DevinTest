@@ -3355,6 +3355,9 @@ namespace EM.BusinessLogic.Services
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.ExerciseSequenceNo, null) :
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
               d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
+              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.PIURepurchase ? numberFormatter.Invoke((int)d.PiuRepurchase.Id, null) :
+              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsEvent ? numberFormatter.Invoke((int)d.RsEvent.Id, null) :
+              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.SeedCapitalIssue ? d.SeedCapitalIssuance.DebtIdNumber :
 
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.CompanyContact ? (d.CompanyContact.EquityHolderQuery == null ?
                 stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
@@ -3363,6 +3366,9 @@ namespace EM.BusinessLogic.Services
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.EquityHolder ? d.EquityHolder.EquityHolderCode :
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
               d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
+              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.PIURepurchase ? numberFormatter.Invoke((int)d.PiuRepurchase.Id, null) :
+              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.RsEvent ? numberFormatter.Invoke((int)d.RsEvent.Id, null) :
+              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.SeedCapitalIssue ? d.SeedCapitalIssuance.DebtIdNumber :
               null;
 
             Expression<Func<DocumentLibraryDocumentQuery, string>> envelopeCodeSelector = d =>
@@ -3540,13 +3546,22 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf(int companyId,
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf1(int companyId,
           Dictionary<string, List<string>> filters,
           SortDTO sortDTO,
           int page,
           int pageSize)
         {
-            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf(companyId, filters, sortDTO, page, pageSize);
+            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf1(companyId, filters, sortDTO, page, pageSize);
+        }
+
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf2(int companyId,
+          Dictionary<string, List<string>> filters,
+          SortDTO sortDTO,
+          int page,
+          int pageSize)
+        {
+            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
         }
 
         [Trace]
