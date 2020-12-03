@@ -31,15 +31,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int equityHolderCompanyContactId = 2;
         const int contactInfoCompanyContactId = 1;
         private readonly ITestOutputHelper _testOutputHelper;
-
-        public DocumentManagementServiceIntegrationTests(ITestOutputHelper testOutputHelper)
-        {
-            _testOutputHelper = testOutputHelper;
-        }
-
         public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper) : base(helper)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            _testOutputHelper = helper;
         }
 
         //[Fact]
