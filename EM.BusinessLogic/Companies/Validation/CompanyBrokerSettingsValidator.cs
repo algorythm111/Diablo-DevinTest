@@ -30,6 +30,8 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x.SupportFixSellAll).NotNull();
             RuleFor(x => x.SupportFixSellRemaining).NotNull();
             RuleFor(x => x.SupportFixSellToCover).NotNull();
+            RuleFor(x => x.FacilitationAccountNbr).Length(1,9);
+            RuleFor(x => x.FacilitationAccountNbr).Matches("^([0-9])");
 
             When(x => x.StcBufferAmount.HasValue, () => {
                 RuleFor(cbs => cbs.StcBufferAmount.Value)

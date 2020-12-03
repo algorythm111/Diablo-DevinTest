@@ -71,8 +71,7 @@ namespace EM.BusinessLogic.Brokers
         public bool StopFixExpireLimitCancelOrdMsg { get; set; }
         public bool SupportMinPriceIncrementFlag { get; set; }
         public decimal? MinPriceIncrement { get; set; }
-        public string MinPriceIncrementErrorMsg { get; set; }
-        public byte[] FacilitationAccountNbr { get; set; }
+        public string MinPriceIncrementErrorMsg { get; set; }public string FacilitationAccountNbr { get; set; }
         // FacilitationAccountNBR
         public bool ProrateCommissionOnPartialFill { get; set; }
         //public bool SuppressFIXTransmissionsExpiredDayLimit { get; set; }
@@ -91,7 +90,7 @@ namespace EM.BusinessLogic.Brokers
                                      int gTCMonthsToExpire, int gTCDaysToExpire, bool calculateSECSection31Fee, int sTCPaddingsHRAmount, int maxFixSSTCSHRAmount,
                                      string commissionBasis, int marginIntYearDays, int marginIntLoanOutDays, bool marginInterestBasisGrantPrice, bool marginInterestBasisTaxes,
                                      bool marginInterestBasisFees, bool stopFixExpireLimitCancelOrdMsg, string shareordollaramountcode, bool supportMinPriceIncrementFlag,decimal? minPriceIncrement,
-                                     string minPriceIncrementErrorMsg, byte[] facilitationAccountNbr)
+                                     string minPriceIncrementErrorMsg, string facilitationAccountNbr)
         {
             LimitPriceChange = new Dictionary<bool, string>();
             BrokerFees = new List<CompanyBrokerFees>();
