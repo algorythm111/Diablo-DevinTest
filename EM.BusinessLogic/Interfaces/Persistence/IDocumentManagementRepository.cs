@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
@@ -12,6 +11,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;

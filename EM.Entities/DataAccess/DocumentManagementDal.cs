@@ -1,20 +1,17 @@
-﻿using EM.Entities.DataAccess.Interfaces;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Documents.Enums;
-using EM.Entities.Documents;
-using System.Linq.Expressions;
-using EM.Entities.Equityholders;
-using EM.Entities.CompanyContacts;
-using EM.Entities.Exercises;
+﻿using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
+using EM.Entities.CompanyContacts;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Documents;
+using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
+using EM.Entities.Functions;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
-using EM.Entities.Functions;
 using LinqKit;
+using System;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace EM.Entities.DataAccess
 {

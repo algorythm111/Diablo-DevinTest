@@ -1,11 +1,11 @@
 ﻿using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.Utilities.Extensions;
 using FluentAssertions;

@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
+﻿using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -7,11 +7,8 @@ using EM.Entities.Exercises;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.DataAccess.Interfaces
 {

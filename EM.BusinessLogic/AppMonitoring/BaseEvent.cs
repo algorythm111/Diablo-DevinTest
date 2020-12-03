@@ -1,7 +1,4 @@
 ﻿using Certent.EM.AppMonitoring.NewRelic.Interfaces;
-using EM.BusinessLogic.Documents.Enums;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Converters;
 using System;
 
 namespace EM.BusinessLogic.AppMonitoring

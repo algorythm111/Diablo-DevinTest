@@ -1,4 +1,7 @@
-﻿using System;
+﻿using EM.DTO.Documents.Enums;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 
 namespace EM.DTO.Documents.Envelopes
 {
@@ -8,12 +11,13 @@ namespace EM.DTO.Documents.Envelopes
         public string Category { get; set; }
         public string DocumentCode { get; set; }
         public string DocumentFriendlyName { get; set; }
-        public string RecipientLinkType { get; set; } // enum
+        [JsonConverter(typeof(StringEnumConverter))]
+        public RecipientLinkType RecipientLinkType { get; set; }
         public string AttachedIdentifier { get; set; }
-        public string PackageType { get; set; } //enum
+        public PackageType PackageType { get; set; }
         public string PackageName { get; set; }
         public string EnvelopeCode { get; set; }
-        public string EnvelopeStatus { get; set; } // enum
+        public EnvelopeStatus EnvelopeStatus { get; set; }
         public DateTimeOffset? EnvelopeStatusDate { get; set; }
         public int? EnvelopeId { get; set; }
         public int PackageId { get; set; }

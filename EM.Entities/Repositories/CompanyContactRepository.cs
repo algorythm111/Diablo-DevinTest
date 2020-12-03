@@ -1,8 +1,8 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -12,11 +12,11 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {

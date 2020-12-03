@@ -1,4 +1,4 @@
-﻿namespace EM.BusinessLogic.Documents.Enums
+﻿namespace EM.DTO.Documents.Enums
 {
     public enum PackageStatus
     {

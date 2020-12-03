@@ -1,12 +1,12 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Common;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
@@ -15,6 +15,7 @@ using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,8 +27,6 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
-using Newtonsoft.Json.Serialization;
 
 namespace EM.Services.Controllers
 {

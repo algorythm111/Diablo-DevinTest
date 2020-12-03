@@ -17,7 +17,7 @@ using EM.BusinessLogic.Preclearance.Enums;
 using EM.DTO.Documents.Envelopes;
 using System.Net;
 using System.Net.Http.Headers;
-using EM.BusinessLogic.Documents.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Services.Helpers;
 using EM.DTO;
 using NewRelic.Api.Agent;

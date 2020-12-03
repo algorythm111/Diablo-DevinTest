@@ -1,12 +1,12 @@
 ﻿using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Migrations;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.DTO.Documents.Enums;
 using EM.Entities;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
@@ -19,14 +19,12 @@ using EM.Entities.Views;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using FluentAssertions;
-using FluentAssertions.Extensions;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Mime;
 using System.Threading.Tasks;
 using Xunit;
 

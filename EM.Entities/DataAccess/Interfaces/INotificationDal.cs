@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Notifications.Enums;
+﻿using EM.BusinessLogic.Notifications.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;

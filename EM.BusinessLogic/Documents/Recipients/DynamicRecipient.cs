@@ -1,8 +1,8 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Links;
+﻿using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Interfaces.Services;
-using System.Collections.Generic;
+using EM.DTO.Documents.Enums;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Documents.Recipients
 {

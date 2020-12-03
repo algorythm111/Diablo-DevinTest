@@ -1,8 +1,8 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using System.Web;
+using EM.DTO.Documents.Enums;
 using NewRelic.Api.Agent;
+using System.Web;
 
 namespace EM.BusinessLogic.Documents.DocPackages
 {
