@@ -71,7 +71,8 @@ namespace EM.BusinessLogic.Brokers
         public bool StopFixExpireLimitCancelOrdMsg { get; set; }
         public bool SupportMinPriceIncrementFlag { get; set; }
         public decimal? MinPriceIncrement { get; set; }
-        public string MinPriceIncrementErrorMsg { get; set; }public string FacilitationAccountNbr { get; set; }
+        public string MinPriceIncrementErrorMsg { get; set; }
+        public string FacilitationAccountNbr { get; set; }
         // FacilitationAccountNBR
         public bool ProrateCommissionOnPartialFill { get; set; }
         //public bool SuppressFIXTransmissionsExpiredDayLimit { get; set; }
