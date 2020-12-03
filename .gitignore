@@ -213,6 +213,13 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
 
+# Communication files converted to TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
+
+# Scripts files converted to TypeScript
+/EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
+
 # Espp offer period area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
 

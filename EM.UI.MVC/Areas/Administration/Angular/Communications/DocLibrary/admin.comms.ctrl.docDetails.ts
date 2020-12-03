@@ -4,7 +4,7 @@
         public selectedItems = <EquityHolder[]>[];
         public npSelectedItems = <EquityHolder[]>[];
 
-        public static $inject: string[] = [
+        public static readonly $inject: string[] = [
             "commsMainSvc",
             "docLibSvc",
             "$state",
@@ -15,7 +15,10 @@
             "$confirm",
             "$timeout",
             "$filter",
-            "$localStorage"
+            "$localStorage",
+            "$q",
+            "participantGatewaySvc",
+            "gatewaySvc"
         ];
 
         public participantColumnDefs: uiGrid.IColumnDef[] = [
@@ -56,6 +59,62 @@
                 name: "lastName"
             },
             {
+                field: "equityHolderCompanyInfo.terminationType",
+                displayName: "TERMINATION REASON",
+                visible: true,
+                name: "terminationReason",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.relationship",
+                displayName: "RELATIONSHIP WITH COMPANY",
+                visible: true,
+                name: "relationshipWithCompany",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.title",
+                displayName: "TITLE",
+                visible: true,
+                name: "title",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.department",
+                displayName: "DEPARTMENT",
+                visible: true,
+                name: "department",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.branch",
+                displayName: "BRANCH LOCATION",
+                visible: true,
+                name: "branchLocation",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.section",
+                displayName: "SECTION",
+                visible: true,
+                name: "section",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.subsidiary",
+                displayName: "SUBSIDIARY",
+                visible: true,
+                name: "subsidiary",
+                filter: { type: 'select' }
+            },
+            {
+                field: "equityHolderCompanyInfo.experienceGroup",
+                displayName: "EXPERIENCE GROUP",
+                visible: true,
+                name: "experienceGroup",
+                filter: { type: 'select' }
+            },
+            {
                 field: "equityHolderCompanyInfo.hireDate",
                 displayName: "HIRE DATE",
                 visible: true,
@@ -74,73 +133,9 @@
                 type: "date",
                 filterCellFiltered: true,
                 name: "terminationDate"
-            },
-            {
-                field: "equityHolderCompanyInfo.terminationType",
-                displayName: "TERMINATION REASON",
-                visible: true,
-                type: "text",
-                name: "terminationReason"
-            },
-            {
-                field: "equityHolderCompanyInfo.relationship",
-                displayName: "RELATIONSHIP WITH COMPANY",
-                visible: true,
-                type: "text",
-                name: "relationshipWithCompany"
-            },
-            {
-                field: "taxID",
-                displayName: "TAX ID",
-                visible: true,
-                type: "text",
-                name: "taxID"
-            },
-            {
-                field: "equityHolderCompanyInfo.title",
-                displayName: "TITLE",
-                visible: true,
-                type: "text",
-                name: "title"
-            },
-            {
-                field: "equityHolderCompanyInfo.department",
-                displayName: "DEPARTMENT",
-                visible: true,
-                type: "text",
-                name: "department"
-            },
-            {
-                field: "equityHolderCompanyInfo.branch",
-                displayName: "BRANCH LOCATION",
-                visible: true,
-                type: "text",
-                name: "branchLocation"
-            },
-            {
-                field: "equityHolderCompanyInfo.section",
-                displayName: "SECTION",
-                visible: true,
-                type: "text",
-                name: "section"
-            },
-            {
-                field: "equityHolderCompanyInfo.subsidiary",
-                displayName: "SUBSIDIARY",
-                visible: true,
-                type: "text",
-                name: "subsidiary"
-            },
-            {
-                field: "equityHolderCompanyInfo.experienceGroup",
-                displayName: "EXPERIENCE GROUP",
-                visible: true,
-                type: "text",
-                name: "experienceGroup"
             }
         ];
 
-       
         public documentActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'SAVE',
@@ -215,8 +210,10 @@
         npIsLoadingGrid: boolean;
         callingDataPagerDirFn: any;
         asOfDate: any;
+        serverFilters: IPromise<unknown>;
 
-        constructor(private commsMainSvc: any,
+        constructor(
+            private commsMainSvc: any,
             private docLibSvc: any,
             private $state: ng.ui.IStateService,
             private uiAlertsService: any ,
@@ -226,11 +223,14 @@
             private $confirm: IConfirmFactory,
             private $timeout: ng.ITimeoutService,
             private $filter: ng.IFilterService,
-            private $localStorage: LocalStorageService)
+            private $localStorage: LocalStorageService,
+            private $q: IQService,
+            private participantGatewaySvc: any,
+            private gatewaySvc: any)
         {
             this.uiAlertsService.clearAlerts();
 
-            this.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
             this.restrictedDocAvailable = this.isRestrictedDocAvailable();
             this.commsMainSvc.isInitialized.initialized = false;
             this.searchOptionSelection = null;
@@ -269,7 +269,55 @@
 
             this.participantDataPager = this.getParticipantsDataPager();
 
+            var defer = this.$q.defer();
+            var pptOptionsPromise = this.participantGatewaySvc.getOptions();
+            
+            pptOptionsPromise.then((result) => {
+                var filterOptionsObj = [
+                    {
+                        id: 'equityHolderCompanyInfo.terminationType',
+                        value: this.mashValues(result.terminationTypes)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.relationship',
+                        value: ['Employee', 'Non-Employee']
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.title',
+                        value: this.mashValues(result.titles)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.department',
+                        value: this.mashValues(result.departments)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.branch',
+                        value: this.mashValues(result.branches)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.section',
+                        value: this.mashValues(result.sections)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.subsidiary',
+                        value: this.mashValues(result.subsidiaries)
+                    },
+                    {
+                        id: 'equityHolderCompanyInfo.experienceGroup',
+                        value: this.mashValues(result.experienceGroups)
+                    }
+                ];
+
+                defer.resolve(filterOptionsObj);
+            });
+            this.serverFilters = defer.promise;
+
             this.npIsLoadingGrid = false;
+        }
+
+        private mashValues = (pptOption) => {
+            var items = this.gatewaySvc.propToArray(pptOption);
+            return items.map(item => item.value);
         }
 
         public isRestrictedDocAvailable(): boolean {
@@ -498,6 +546,7 @@
 
         public getParticipantsDataPager = () => {
             return (pageSize, pageNum, theDate, filters) => {
+                var deferredValue = this.$q.defer();
                 if (angular.isUndefined(theDate)) {
                     if (angular.isUndefined(this.asOfDate)) {
                         theDate = new Date();
@@ -510,8 +559,9 @@
                     filterifiedObj[attrname] = filters[attrname];
                 }
                 var promise = this.docLibSvc.searchParticipants(pageSize, pageNum, theDate, JSON.stringify(filterifiedObj));
+                promise.then((result) => deferredValue.resolve(result));
 
-                return promise;
+                return deferredValue.promise;
             }
         }
 
