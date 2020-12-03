@@ -187,6 +187,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageLinkExists(int companyId);
         void UpdateEnvelope(int id, Envelope envelope);
         void UpdateEnvelopeRecipient(int id, EnvelopeRecipient recipient);
+        void UpdateSeedCapitalIssuanceStatus(decimal companyId, int entityLink, decimal? userId, int statusCode);
         void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType, decimal? userId);
         void UpdateSeedCapitalIssuance(decimal companyId, int value, decimal? userId);
         decimal CloneParticipantDocument(decimal docId, decimal companyId, byte[] documentData, string fileName = null, string contentType = null, decimal? userId = null);
