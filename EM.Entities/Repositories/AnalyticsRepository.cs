@@ -728,16 +728,6 @@ namespace EM.Entities.Repositories
         }
         #endregion
 
-        #region AnalyticsReport
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
-        {
-            PIUExitReport report = new PIUExitReport();
-            report.LoadReport();
-
-            return report;
-        }
-        #endregion
-
         #region Methods: Private
         #region outcome scenario
         [Trace]

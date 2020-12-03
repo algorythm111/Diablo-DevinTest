@@ -572,25 +572,6 @@ namespace EM.Services.Controllers
             return response;
         }
 
-
-        /// <summary>
-        /// PIU Exit Report
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("PIUExitReport")]
-        [ResponseType(typeof(PIUExitReportDTO))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
-        {
-            var report = analyticsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary);
-            var dto = Mapper.Map<PIUExitReportDTO>(report);
-            var response = Request.CreateResponseMessage(dto);
-            return response;
-        }
-
         #endregion
     }
 }

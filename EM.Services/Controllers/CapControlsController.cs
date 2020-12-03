@@ -10,6 +10,7 @@ using AutoMapper;
 using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
+using EM.BusinessLogic.CapControls.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.CapControls;
 using EM.Entities.Helpers;
@@ -344,6 +345,24 @@ namespace EM.Services.Controllers
                 Log.Error("There was an error returning outcome scneraio report data.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
+        }
+
+        /// <summary>
+        /// PIU Exit Report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("PIUExitReport")]
+        [ResponseType(typeof(PIUExitReportDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
+        {
+            var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary);
+            var dto = Mapper.Map<PIUExitReportDTO>(report);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
         }
     }
 }
