@@ -70,10 +70,8 @@ namespace EM.Tests.APIControllerTests
             setup.Setup(suid, 22, companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
-                { ControllerContext = context };
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
 
-            
             ReportRequest request = new ReportRequest();
             request.ExitDate = "1/1/2020".ToDateTime();
             request.Summary = true;
@@ -83,6 +81,8 @@ namespace EM.Tests.APIControllerTests
             Assert.NotNull(result.Data);
             var reportResult = result.Data;
             Assert.Equal(15, reportResult.ColumnHeaders.Count);
+
+            setup.CleanupSession(suid);
 
         }
 
