@@ -14,10 +14,6 @@ namespace EM.BusinessLogic.CapControls
         public List<PIUExitDataRow> ReportData = new List<PIUExitDataRow>();
         public Dictionary<string,double> ColumnTotals = new Dictionary<string, double>();
 
-        public PIUExitReport()
-        {
-
-        }
 
         public void LoadReport()
         {   

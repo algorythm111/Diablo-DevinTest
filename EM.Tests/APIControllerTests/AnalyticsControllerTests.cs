@@ -8,6 +8,8 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web.WebPages.Scope;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.CapControls.Interfaces;
 using EM.Utilities.Extensions;
 using Xunit;
@@ -55,8 +57,11 @@ namespace EM.Tests.APIControllerTests
             var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
                 { ControllerContext = context };
 
-
-            var response = controller.PIUExitReport("1/1/2020".ToDateTime(), true);
+            
+            ReportRequest request = new ReportRequest();
+            request.ExitDate = "1/1/2020".ToDateTime();
+            request.Summary = true;
+            var response = controller.PIUExitReport(request);
             var result = response.Content.ReadAsAsync<PIUExitReportDTO>().Result;
 
             Assert.NotNull(result);
