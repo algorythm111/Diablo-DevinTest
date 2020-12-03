@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
@@ -149,9 +150,9 @@ namespace EM.Services.Controllers
                 return GetNetSuiteLink();
             }
             const string issuerIdentifier = "https://www.certent.com/";
-            const string spNameQualifier = "http://www.netsuite.com/sp";
+            string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
-            const string account = "3434883_SB1";//TODO 3434883 for prod
+            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId");
             bool signAssertion = true;
             bool encryptAssertion = true;
 

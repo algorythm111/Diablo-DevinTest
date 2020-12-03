@@ -230,11 +230,10 @@ namespace EM.UI.MVC.Controllers
         }
 
         [Transaction(Web = true)]
-        public void Netsuite()
+        public ActionResult Netsuite()
         {
-            const string DefaultLandingUrl = @"https://system.na3.netsuite.com/app/crm/support/caselist.nl";
-            const string DefaultLandingUrlNewCase = @"https://system.na3.netsuite.com/app/crm/support/supportcase.nl";
-            const string urlForPost = "https://system.netsuite.com/saml2/acs";
+            string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");
+            string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
             var xml = new XmlDocument();
             HttpStatusCode code;
           
@@ -243,10 +242,11 @@ namespace EM.UI.MVC.Controllers
             Uri uriResult;
             if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
             {
-                Redirect(nsResponse);//TODO use only SAML
+                return Redirect(nsResponse);
             }
             xml.LoadXml(nsResponse);
-            IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrlNewCase);
+            IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrl);
+            return new EmptyResult();
         }
 
         [Trace]
