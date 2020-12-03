@@ -232,7 +232,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
+        [Transaction]
         public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
         {
             var result = new ConvertSeriesResult(securityId);
@@ -253,7 +253,7 @@ namespace EM.Entities.Repositories
 
             if (!saveResult.Successful)
             {
-                result.Errors.Add("Error convering proposed security.");
+                result.Errors.Add("Error converting proposed security.");
                 return result;
             }
 
@@ -262,7 +262,7 @@ namespace EM.Entities.Repositories
 
             if (!deleteResult.Successful)
             {
-                result.Warnings.Add("Error deleting proposed security after convertion.");
+                result.Warnings.Add("Production security has been created, but an error occured while deleting the proposed security. Please, try to delete it manually or contact customer support.");
             }
 
             return result;

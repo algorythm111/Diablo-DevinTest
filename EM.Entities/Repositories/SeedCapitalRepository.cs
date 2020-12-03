@@ -305,7 +305,7 @@ namespace EM.Entities.Repositories
 
             if (seedCapital == null)
             {
-                result.Errors.Add("Seed Capital not found.");
+                result.Errors.Add("Proposed seed capital not found.");
                 return result;
             }
 
@@ -327,7 +327,7 @@ namespace EM.Entities.Repositories
 
             if (!deleteResult.Successful)
             {
-                result.Warnings.Add("Error deleting proposed seed capital after convertion.");
+                result.Warnings.Add("Production security has been created, but an error occured while deleting the proposed security. Please, try to delete it manually or contact customer support.");
             }
 
             return result;
