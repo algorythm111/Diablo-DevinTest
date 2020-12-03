@@ -28,6 +28,7 @@ using EM.Entities.Results;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -14817,7 +14818,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ICertificateRepresentationPackageUpdateValidator certificateRepresentationUpdateValidator = null,
             IPackageDeleteValidator packageDeleteValidator = null,
             ISeedCapitalAcceptancePackageCreateValidator seedCapitalAcceptanceCreateValidator = null,
-               ISeedCapitalAcceptancePackageUpdateValidator seedCapitalAcceptanceUpdateValidator = null,
+            ISeedCapitalAcceptancePackageUpdateValidator seedCapitalAcceptanceUpdateValidator = null,
             ISignaturePackageCreateValidator signatureCreateValidator = null,
             ISignaturePackageUpdateValidator signatureUpdateValidator = null,
             IStandAlonePackageCreateValidator standAlonePackageCreateValidator = null,
@@ -14832,7 +14833,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             IAwardRepository awardRepository = null,
             ICommunicationRepository communicationRepository = null,
             IExerciseEnumTranslator exerciseEnumTranslator = null,
-            ITransactionEnumTranslator transactionEnumTranslator = null)
+            ITransactionEnumTranslator transactionEnumTranslator = null,
+            IPhoneNumberUtil phoneNumberUtil = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -14862,7 +14864,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 awardRepository,
                 communicationRepository,
                 exerciseEnumTranslator,
-                transactionEnumTranslator);
+                transactionEnumTranslator,
+                phoneNumberUtil);
         }
     }
 }

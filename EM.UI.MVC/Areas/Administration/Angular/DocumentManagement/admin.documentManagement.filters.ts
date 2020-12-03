@@ -45,7 +45,7 @@
                         return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AttachmentType.EquityHolder ||
                             v.enum === admin.documentManagement.recipients.AttachmentType.Grants ||
                             v.enum === admin.documentManagement.recipients.AttachmentType.Securities ||
-                            v.enum === admin.documentManagement.recipients.AttachmentType.SeedCapital || 
+                            //v.enum === admin.documentManagement.recipients.AttachmentType.SeedCapital || 
                             v.enum === admin.documentManagement.recipients.AttachmentType.Transactions);
                     }
                     if (packageType === documentPackages.PackageType.CertificateRepresentation) {

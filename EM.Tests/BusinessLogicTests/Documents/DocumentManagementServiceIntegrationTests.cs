@@ -37,6 +37,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
             _testOutputHelper = testOutputHelper;
         }
 
+        public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper) : base(helper)
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        }
+
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "DevTest")]

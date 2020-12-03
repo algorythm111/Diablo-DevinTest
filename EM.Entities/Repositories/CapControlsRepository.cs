@@ -812,5 +812,14 @@ namespace EM.Entities.Repositories
             if (outParams?.Any() ?? false)
                 outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
         }
+
+        [Transaction]
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        {
+            PIUExitReport report = new PIUExitReport();
+            report.LoadReport();
+
+            return report;
+        }
     }
 }

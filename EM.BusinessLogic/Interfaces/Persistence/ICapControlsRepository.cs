@@ -37,5 +37,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null);
         DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
         DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
+        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
     }
 }

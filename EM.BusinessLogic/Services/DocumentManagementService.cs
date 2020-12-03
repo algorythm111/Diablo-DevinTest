@@ -44,6 +44,7 @@ using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
 using Document = EM.BusinessLogic.Documents.Document;
+using EM.Utilities.Interfaces;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -94,6 +95,7 @@ namespace EM.BusinessLogic.Services
         private readonly ICommunicationRepository _communicationRepository;
         private readonly IExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly ITransactionEnumTranslator _transactionEnumTranslator;
+        private readonly IPhoneNumberUtil _phoneNumberUtil;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -129,7 +131,8 @@ namespace EM.BusinessLogic.Services
             IAwardRepository awardRepository,
             ICommunicationRepository communicationRepository,
             IExerciseEnumTranslator exerciseEnumTranslator,
-            ITransactionEnumTranslator transactionEnumTranslator)
+            ITransactionEnumTranslator transactionEnumTranslator,
+            IPhoneNumberUtil phoneNumberUtil)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -159,6 +162,7 @@ namespace EM.BusinessLogic.Services
             _communicationRepository = communicationRepository;
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
+            _phoneNumberUtil = phoneNumberUtil;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -3151,8 +3155,29 @@ namespace EM.BusinessLogic.Services
                             0);
                     }
                 }
-                #endregion
-            }
+
+                // For seed capial acceptance packages, when completed update seed capital issue
+                if (envelope.Status == EnvelopeStatus.Completed && originalStatus != EnvelopeStatus.Completed && packageType.Value == PackageType.SeedCapitalAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.SeedCapitalIssue)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuanceStatus((int)companyId, dynRecipient.EntityId.Value, 0,
+                            _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Accepted));
+                    }
+                }
+
+                if (events.Any(ee => ee.EnvelopeEventType == EnvelopeEventType.RecipientDeclined) && packageType.Value == PackageType.SeedCapitalAcceptance)
+                {
+                    EnvelopeRecipient dynRecipient = recipients.First(r => r.RecipientType == RecipientType.Dynamic);
+                    if (dynRecipient.RecipientLinkType == RecipientLinkType.SeedCapitalIssue)
+                    {
+                        _documentManagementRepository.UpdateSeedCapitalIssuanceStatus((int)companyId, dynRecipient.EntityId.Value, 0,
+                          _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Declined));
+                    }
+                }
+                    #endregion
+                }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
@@ -3806,23 +3831,29 @@ namespace EM.BusinessLogic.Services
                     Name = d.Name
                 } as DocLib.IDocument).ToList(),
                 Name = $"{envelopeCodePrefix}-{releaseNumber}",
-                Recipients = recipients.Select(r => new DocLib.Models.Recipient()
+                Recipients = recipients.Select((r) =>
                 {
-                    Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
-                        r.RecipientAuth == RecipientAuth.SmsTwoFactor ? DocLib.Enums.RecipientAuth.SmsTwoFactor :
-                        r.RecipientAuth == RecipientAuth.Portal ? DocLib.Enums.RecipientAuth.None :
-                        DocLib.Enums.RecipientAuth.None,
-                    Email = r.Email,
-                    FirstName = r.FirstName,
-                    Index = r.RecipientIndex,
-                    LastName = r.LastName,
-                    Role = r.RecipientRole == RecipientRole.Approver ? DocLib.Enums.RecipientRole.Approver :
-                        r.RecipientRole == RecipientRole.CarbonCopy ? DocLib.Enums.RecipientRole.CarbonCopy :
-                        r.RecipientRole == RecipientRole.Reviewer ? DocLib.Enums.RecipientRole.Reviewer :
-                        DocLib.Enums.RecipientRole.Signer,
-                    SignOrder = r.SignOrder,
-                    SmsPhone = r.SmsPhone
-                } as DocLib.IRecipient).ToList(),
+                    (int? countryCode, ulong? nationalNumber) = r.RecipientAuth == RecipientAuth.SmsTwoFactor ?
+                        _phoneNumberUtil.GetCountryCodeAndNationalNumber("+" + r.SmsPhone) : ((int?)null, (ulong?)null);
+                    return new DocLib.Models.Recipient()
+                    {
+                        Auth = r.RecipientAuth == RecipientAuth.EmailTwoFactor ? DocLib.Enums.RecipientAuth.EmailTwoFactor :
+                            r.RecipientAuth == RecipientAuth.SmsTwoFactor ? DocLib.Enums.RecipientAuth.SmsTwoFactor :
+                            r.RecipientAuth == RecipientAuth.Portal ? DocLib.Enums.RecipientAuth.None :
+                            DocLib.Enums.RecipientAuth.None,
+                        CountryCode = countryCode.HasValue ? "+" + countryCode.Value.ToString() : null,
+                        Email = r.Email,
+                        FirstName = r.FirstName,
+                        Index = r.RecipientIndex,
+                        LastName = r.LastName,
+                        Role = r.RecipientRole == RecipientRole.Approver ? DocLib.Enums.RecipientRole.Approver :
+                            r.RecipientRole == RecipientRole.CarbonCopy ? DocLib.Enums.RecipientRole.CarbonCopy :
+                            r.RecipientRole == RecipientRole.Reviewer ? DocLib.Enums.RecipientRole.Reviewer :
+                            DocLib.Enums.RecipientRole.Signer,
+                        SignOrder = r.SignOrder,
+                        SmsPhone = nationalNumber.HasValue ? nationalNumber.Value.ToString() : null
+                    } as DocLib.IRecipient;
+                }).ToList(),
                 UrlDecline = baseUrl + "/em/DocumentResult/DocumentDecline?parent=false",
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",

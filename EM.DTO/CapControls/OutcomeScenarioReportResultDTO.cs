@@ -13,7 +13,7 @@ namespace EM.DTO.CapControls
         public decimal? TotalPositiveAdjuments;
         public decimal? TotalNegativeAdjuments;
         public Dictionary<string, decimal> DistributableEquityTable;
-        public Dictionary<string, decimal> ProjectedBalanceOfNonConvertibleDebtTable;
+        //public Dictionary<string, decimal> ProjectedBalanceOfNonConvertibleDebtTable;
         public List<CarveOutAdjustmentDTO> CarveOutAdjustmentsToEVTable;
         public List<PreferredStockAnalysisDTO> PreferredStockAnalysisTable;
         public List<PreferredStockDecisionResultsDTO> PreferredStockDecisionResultsTable;
