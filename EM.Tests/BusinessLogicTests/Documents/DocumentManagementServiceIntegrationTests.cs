@@ -627,8 +627,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
             List<Action> actions = new List<Action>()
             {
-                () => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
-                () => this.DocumentManagementService.GetDocumentLibraryListPerf1(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+                //() => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+                //() => this.DocumentManagementService.GetDocumentLibraryListPerf1(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
                 () => this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
             };
 
