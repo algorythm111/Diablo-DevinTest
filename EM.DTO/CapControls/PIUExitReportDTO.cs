@@ -9,6 +9,7 @@ namespace EM.DTO.CapControls
     public class PIUExitReportDTO
     {
         public List<string> ColumnHeaders = new List<string>();
-            public List<PIUExitDataRowDTO> ReportData = new List<PIUExitDataRowDTO>();
+        public List<PIUExitDataRowDTO> ReportData = new List<PIUExitDataRowDTO>();
+        public Dictionary<string, double> ColumnTotals = new Dictionary<string, double>();
     }
 }
