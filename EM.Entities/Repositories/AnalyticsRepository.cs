@@ -4,6 +4,7 @@ using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.CapControls;
 using EM.Entities.Analytics;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
