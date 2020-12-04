@@ -349,8 +349,6 @@
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
-    <Compile Include="CapControls\PiuExitTableReport\PiuExitTableReportDetail.cs" />
-    <Compile Include="CapControls\PiuExitTableReport\PiuExitTableReportSummary.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitDataRow.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitReport.cs" />
     <Compile Include="CapControls\ReportRequest.cs" />

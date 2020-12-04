@@ -3790,7 +3790,7 @@ namespace EM.Entities.Repositories
 
             if (filterGraph.IsCapTableAnalytics)
             {
-                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode);
+                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode, companyId, filterGraph.Filters);
                 var reportJsonDataParameter = CreateReportJsonDataParameter(reportJsonData);
                 result.ReportParameters.Add(reportJsonDataParameter);
             }

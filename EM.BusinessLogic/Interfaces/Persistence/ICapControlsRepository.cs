@@ -4,7 +4,7 @@ using EM.BusinessLogic.InboundLogistics;
 using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Data;
-using EM.BusinessLogic.CapControls.PiuExitTableReport;
+using EM.BusinessLogic.Reports;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -32,15 +32,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate);
-        IList<PiuExitTableReportSummary> GetPiuExitTableReportSummary();
-        IList<PiuExitTableReportDetail> GetPiuExitTableReportDetail();
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
         int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null);
         DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
         DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
-        string GetReportJsonData(string reportCode);
+        string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);
         PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
     }
 }
