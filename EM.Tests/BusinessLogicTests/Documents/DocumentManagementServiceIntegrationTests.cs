@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Documents;
+﻿using Castle.DynamicProxy.Generators.Emitters.SimpleAST;
+using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
@@ -10,11 +11,13 @@ using EM.DTO.Documents.Envelopes;
 using EM.Utilities.Extensions;
 using FluentAssertions;
 using Newtonsoft.Json;
+using NSubstitute.ExceptionExtensions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Net;
 using System.Threading.Tasks;
 using Xunit;
@@ -658,22 +661,82 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             var filter = new Dictionary<string, List<string>>()
             {
-                //{"name", new List<string>(){"e"} }
-                {nameof(PackageDTO.LinkedType).FormatCamelCase(), new List<string>(){RecipientDynamicType.LinkedGrants.ToString(), RecipientDynamicType.LinkedPlans.ToString() } }
             };
 
-            var res = this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
-            var resPerf = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100);
+            var res = this.DocumentManagementService.GetDocumentLibraryList(1158132, filter, new SortDTO(), 1, 100);
+            var perf = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, filter, new SortDTO(), 1, 100);
 
-            _testOutputHelper.WriteLine(JsonConvert.SerializeObject(new
-            {
-                Result = res.data,
-                Performance = resPerf.data
-            }));
-
-            res.Should().BeEquivalentTo(resPerf, c => c.IncludingNestedObjects().WithStrictOrdering());
+            res.Should().BeEquivalentTo(perf, c => c.IncludingNestedObjects().WithStrictOrdering());
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackagePerfVerify2()
+        {
+            Action<Dictionary<string, List<string>>, Func<List<EnvelopeDocumentLibraryDTO>, IEnumerable<EnvelopeDocumentLibraryDTO>>> actFilter = (filterData, assertData) =>
+            {
+                var all = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
+                var filtered = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, filterData, null, 1, 100).data;
+                filtered.Should().BeEquivalentTo(assertData(all), c => c.IncludingNestedObjects().WithStrictOrdering());
+            };
+
+            Action<SortDTO, Func<List<EnvelopeDocumentLibraryDTO>, IEnumerable<EnvelopeDocumentLibraryDTO>>> actSort = (sortData, assertData) =>
+            {
+                var all = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
+                var filtered = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), sortData, 1, 100).data;
+                filtered.Should().BeEquivalentTo(assertData(all), c => c.IncludingNestedObjects().WithStrictOrdering());
+            };
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase(), new List<string>(){ "a" } }
+            }, d => d.Where(x => x.Category.ToUpper().Contains("a")));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>(){ "a" } }
+            }, d => d.Where(x => x.DocumentCode.ToUpper().Contains("a")));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>(){ "a" } }
+            }, d => d.Where(x => x.EnvelopeCode.ToUpper().Contains("a")));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase(), new List<string>(){ EnvelopeStatus.Uploaded.ToString() } }
+            }, d => d.Where(x => x.EnvelopeStatus == EnvelopeStatus.Uploaded));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase(), new List<string>(){ JsonConvert.SerializeObject(DateTimeOffset.Now.AddDays(-1)) } }
+            }, d => d.Where(x => x.EnvelopeStatusDate != null && x.EnvelopeStatusDate >= DateTimeOffset.Now.AddDays(-1)));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase(), new List<string>(){ "a" } }
+            }, d => d.Where(x => x.DocumentFriendlyName.ToUpper().Contains("a")));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase(), new List<string>(){ "a" } }
+            }, d => d.Where(x => x.PackageName.ToUpper().Contains("a")));
+
+            actFilter(new Dictionary<string, List<string>>()
+            {
+                {nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase(), new List<string>(){ PackageType.StandAlone.ToString() } }
+            }, d => d.Where(x => x.PackageType == PackageType.StandAlone));
+
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase() }, d => d.OrderBy(x => x.Category));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase() }, d => d.OrderBy(x => x.DocumentCode));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase() }, d => d.OrderBy(x => x.EnvelopeCode));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase() }, d => d.OrderBy(x => x.EnvelopeStatus));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase() }, d => d.OrderBy(x => x.EnvelopeStatusDate));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase() }, d => d.OrderBy(x => x.DocumentFriendlyName));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase() }, d => d.OrderBy(x => x.PackageName));
+            actSort(new SortDTO() { SortDescending = false, SortColumn = nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase() }, d => d.OrderBy(x => x.PackageType));
+
+        }
 
         private List<PackageDTO> GetPackageDTOs()
         {

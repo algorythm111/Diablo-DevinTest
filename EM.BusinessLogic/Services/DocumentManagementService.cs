@@ -6229,7 +6229,7 @@ namespace EM.BusinessLogic.Services
             public PackageType PackageType { get; set; }
             public string PackageName { get; set; }
             public string EnvelopeCode { get; set; }
-            public EnvelopeStatus? EnvelopeStatus { get; set; }
+            public EnvelopeStatus EnvelopeStatus { get; set; }
             public DateTimeOffset? EnvelopeStatusDate { get; set; }
             public int? EnvelopeId { get; set; }
             public int PackageId { get; set; }

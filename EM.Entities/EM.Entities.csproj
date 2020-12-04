@@ -549,6 +549,8 @@
     <Compile Include="Exercises\EMS_EXERCISE_TRANSACTION.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
+    <Compile Include="Extensions\ExpressionExtensions.cs" />
+    <Compile Include="Extensions\IOrderedQueryableExtensions.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />
