@@ -226,7 +226,7 @@
             private $localStorage: LocalStorageService,
             private $q: IQService,
             private participantGatewaySvc: any,
-            private gatewaySvc: any)
+            private gatewaySvc: GatewayService)
         {
             this.uiAlertsService.clearAlerts();
 
