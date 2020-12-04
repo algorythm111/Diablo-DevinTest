@@ -1826,15 +1826,12 @@
                 }
             };
 
-            private checkSignerAuth() {
+            private checkSignerAuth(r) {
                 var missingPhone = false;
                 this.uiAlertsService.clearAlerts();
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy)
-                    .forEach(r => {
-                        if (r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
-                            missingPhone = true;
-                        }
-                    });
+                if (r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
+                    missingPhone = true;
+                }
 
                 if (missingPhone) {
                     this.uiAlertsService.addNewAlert({
