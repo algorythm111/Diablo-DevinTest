@@ -74,6 +74,9 @@
     <Reference Include="Certent.EM.Logging.Standard, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.Logging.Standard.21.4.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
+    <Reference Include="ComponentSpace.SAML2">
+      <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
+    </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
     </Reference>
