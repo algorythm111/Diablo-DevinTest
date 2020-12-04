@@ -97,7 +97,7 @@
                                             ng-model="signer.authentication"
                                             ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
-                                            ng-change="ctrl.checkSignerAuth()"
+                                            ng-change="ctrl.checkSignerAuth(signer)"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>
