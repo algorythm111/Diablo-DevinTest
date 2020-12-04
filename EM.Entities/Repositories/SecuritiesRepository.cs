@@ -1115,10 +1115,10 @@ namespace EM.Entities.Repositories
                 SecurityType = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == 11 && y.LOOKUPID == x.SECURITYTYPELOOKUPID).Select(y => y.VALUE).FirstOrDefault(),
                 GeneralBasis = x.DEFAULTMARKETPRICECOLUMN,
                 SequenceNumber = x.SEQUENCENUM,
-                CurrentDividendRate = OracleFunctions.F_EMS_DIVIDEND_RATE(x.SECURITYID, DateTime.Now) * 100,
-                CurrentDividendAmount = OracleFunctions.F_EMS_DIVIDEND_PER_SHARE(x.SECURITYID, DateTime.Now),
-                OutstandingShares = OracleFunctions.F_BS__EMS_GET_OUTSTND_SHARES(x.SECURITYID, DateTime.Now),
-                CurrentAuthorizedShares = OracleFunctions.F_BS__EMS_GET_AUTHSHRS(x.SECURITYID, DateTime.Now),
+                CurrentAuthorizedShares = x.EMS_PROPOSED_SECURITY_AUTH_SHARES
+                    .Where(a => a.AUTHORIZATIONDATE < DateTime.Now)
+                    .OrderByDescending(a => a.AUTHORIZATIONDATE)
+                    .FirstOrDefault(),
                 ClosedDate = x.CLOSEDDATE,
                 DividendsPaidConvertible = x.DIVIDENDSPAIDCONVERTIBLE,
                 DividendsPaidNonConvertible = x.DIVIDENDSPAIDNONCONVERTIBLE,
@@ -1167,10 +1167,13 @@ namespace EM.Entities.Repositories
             {
                 var security = new Security
                 {
-                    CurrentDividendRate = entity.CurrentDividendRate,
-                    CurrentDividendAmount = entity.CurrentDividendAmount,
-                    TotalOutstandingShares = entity.OutstandingShares,
-                    CurrentAuthorizedShares = entity.CurrentAuthorizedShares,
+                    // Proposed securities don't have dividends, so these are always zero
+                    CurrentDividendRate = 0,
+                    CurrentDividendAmount = 0,
+
+                    // Proposed securities have no issuances, so TotalOutstandingShares is equal to CurrentAuthorizedShares
+                    TotalOutstandingShares = entity.CurrentAuthorizedShares?.AUTHORIZEDSHARES ?? 0,
+                    CurrentAuthorizedShares = entity.CurrentAuthorizedShares?.AUTHORIZEDSHARES ?? 0,
 
                     Id = entity.SecurityId.ToInt(),
                     SecurityName = entity.SecurityName,
@@ -1938,7 +1941,7 @@ namespace EM.Entities.Repositories
                     oldSplit.EXDATE != split.ExDate.Date);
         }
 
-        #region Save Security Auxillary Methods
+        #region Save Security Auxiliary Methods
         [Trace]
         private void SaveMarketPrices(List<MarketPrice> marketPrices, int securityId, int userId, int roleId, int empSRepId, int companyFirmId)
         {

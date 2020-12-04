@@ -857,5 +857,14 @@ namespace EM.Entities.Repositories
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = () => GetPiuExitTableReportSummary();
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = () => GetPiuExitTableReportDetail();
         }
+
+        [Transaction]
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        {
+            PIUExitReport report = new PIUExitReport();
+            report.LoadReport();
+
+            return report;
+        }
     }
 }

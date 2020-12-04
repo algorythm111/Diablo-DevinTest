@@ -4,6 +4,7 @@ using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.CapControls;
 using EM.Entities.Analytics;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -125,12 +126,12 @@ namespace EM.Entities.Repositories
                         Id = x.PROPOSEDSEEDCAPITALID;
                         Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
                     }
-                    //else if (x.PROPOSEDPLANID != null)
-                    //{
-                    //    Id = x.PROPOSEDPLANID;
-                    //    Name = x.EMS_PROPOSED_PLAN;
-                    //}
-                    
+                    else if (x.PROPOSEDPLANID != null)
+                    {
+                        Id = x.PROPOSEDPLANID;
+                        Name = x.EMS_PROPOSED_PLAN.PROPOSEDPLANNAME;
+                    }
+
                     return new ProposedSeries()
                     {
                         Id = Id.ToInt(),
@@ -239,44 +240,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public OutcomeScenarioOptions GetOutcomeScenarioOptions(int companyId)
         {
-            var options = new OutcomeScenarioOptions();
+            var plans = context.EMS_PROPOSED_PLANS
+                    .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                    .Select(x => new ProposedSeries()
+                    {
+                        Id = (int)x.PROPOSEDPLANID,
+                        Name = x.PROPOSEDPLANNAME,
+                        ProposedSeriesType = ProposedSeriesType.Plan,
+                    });
 
-            //options.ProposedSeries.AddRange(
-            //    context.EMS_PROPOSED_PLANS
-            //        .Where(x => x.COMPANYID == companyId)
-            //        .Select(x => new ProposedSeries()
-            //        {
-            //            Id = (int)x.PROPOSEDPLANID,
-            //            Name = x.PROPOSEDPLANNAME,
-            //            ProposedSeriesType = ProposedSeriesType.Plan,
-            //        })
-            //   );
-
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SECURITIES
+            var securities = context.EMS_PROPOSED_SECURITIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.SECURITYID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.Security,
-                    })
-               );
+                    });
 
-            options.ProposedSeries.AddRange(
-                context.EMS_PROPOSED_SEEDCAPITALS
+            var seedCapitals = context.EMS_PROPOSED_SEEDCAPITALS
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.ID,
                         Name = x.SECURITYNAME,
                         ProposedSeriesType = ProposedSeriesType.SeedCapital,
-                    })
-               );
+                    });
 
-            return options;
+            var series = plans.Concat(securities).Concat(seedCapitals).ToList();
+
+            return new OutcomeScenarioOptions()
+            {
+                ProposedSeries = series
+            };
         }
 
         #endregion
@@ -771,7 +770,7 @@ namespace EM.Entities.Repositories
             var links = outcomeScenarioLinks.Select(x => new EMS_OUTCOME_SCENARIO_LINK()
             {
                 SCENARIOID = scenario.SCENARIOID,
-                //PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
+                PROPOSEDPLANID = x.ProposedSeriesType == ProposedSeriesType.Plan ? x.Id : (decimal?)null,
                 PROPOSEDSECURITYID = x.ProposedSeriesType == ProposedSeriesType.Security ? x.Id : (decimal?)null,
                 PROPOSEDSEEDCAPITALID = x.ProposedSeriesType == ProposedSeriesType.SeedCapital ? x.Id : (decimal?)null,
             });

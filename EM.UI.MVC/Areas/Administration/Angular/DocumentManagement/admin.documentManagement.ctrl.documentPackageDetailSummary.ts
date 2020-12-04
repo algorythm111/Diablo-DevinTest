@@ -644,7 +644,7 @@
                             { displayName: 'GRANT TYPE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantType'), visible: false, filter: { type: 'select' } },
                             { displayName: 'GRANT STATUS', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('grantStatus'), visible: false, filter: { type: 'select' } },
                             { displayName: "EVENT TYPE", field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>("transactionType"), visible: true },
-                            { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionId'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
+                            { displayName: 'EVENT DATE', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionDate'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                             { displayName: 'EVENT STATUS', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionStatus'), visible: true },
                             { displayName: 'EVENT SHARES', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionShares'), visible: true },
                             { displayName: 'EXERCISE SEQUENCE NUMBER', field: nameof<documentEnvelopes.ILinkedTransactionSummaryDto>('transactionSequenceNumber'), visible: true },

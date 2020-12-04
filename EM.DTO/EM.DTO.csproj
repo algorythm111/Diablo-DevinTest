@@ -131,6 +131,8 @@
     <Compile Include="CapControls\OutcomeScenarioForReportsDTO.cs" />
     <Compile Include="CapControls\OutcomeScenarioCarveOut.cs" />
     <Compile Include="CapControls\PiuExitTableReportDTO.cs" />
+    <Compile Include="CapControls\PIUExitDataRowDTO.cs" />
+    <Compile Include="CapControls\PIUExitReportDTO.cs" />
     <Compile Include="CapControls\ProposedSeriesDTO.cs" />
     <Compile Include="CapControls\SecuritySeriesOverrideDTO.cs" />
     <Compile Include="CapControls\SharesNotSentDTO.cs" />
@@ -283,6 +285,7 @@
     <Compile Include="CapControls\CapTableInfoDTO.cs" />
     <Compile Include="LongShares\CoverResponseDTO.cs" />
     <Compile Include="LongShares\CoverDataDTO.cs" />
+    <Compile Include="LongShares\CreateLongShareLotDto.cs" />
     <Compile Include="LongShares\DepositConfResultDTO.cs" />
     <Compile Include="LongShares\DepositDTO.cs" />
     <Compile Include="LongShares\HoldingDTO.cs" />

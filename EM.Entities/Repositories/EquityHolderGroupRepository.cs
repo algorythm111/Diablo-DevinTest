@@ -169,7 +169,7 @@ namespace EM.Entities.Repositories
                 }
 
                 dbGroup.HEADEQUITYHOLDERID = group.HeadEquityHolderId;
-                dbGroup.GROUPMEMBERMANAGEMENTENABLED = group.GroupMemberManagementEnabled ? "Y" : "N";
+                dbGroup.GROUPMEMBERMANAGEMENTENABLED = "N";
                 dbGroup.LASTMODUSERID = userId;
                 dbGroup.LASTMODDATETIME = now.Value;
 
@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories
                     LastModUserId = g.LASTMODUSERID.ToInt(),
                     CreationDateTime = g.CREATIONDATETIME,
                     LastModDateTime = g.LASTMODDATETIME,
-                    GroupMemberManagementEnabled = g.GROUPMEMBERMANAGEMENTENABLED.Equals("Y"),
+                    GroupMemberManagementEnabled = false,
                     CreatedBy = this.MapUser(g.CREATEDBY, g.CREATEDBY?.BS__EMS_CONTACT_INFO),
                     LastModifiedBy = this.MapUser(g.LASTMODIFIEDBY, g.LASTMODIFIEDBY?.BS__EMS_CONTACT_INFO),
                     HeadEquityHolder = this.MapEquityHolder(g.HEADEQUITYHOLDER),

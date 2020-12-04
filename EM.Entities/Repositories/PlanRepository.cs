@@ -670,7 +670,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId, bool isProposed)
         {
-            var entities = true 
+            var entities = isProposed 
                 ? context.EMS_PROP_PLAN_PAYMENT_METHODS.Where(x => x.PROPOSEDPLANID == planId
                       && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
                     ).Select(x => new

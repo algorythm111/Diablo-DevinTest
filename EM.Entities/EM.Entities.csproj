@@ -369,6 +369,7 @@
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
+    <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_TIER.cs" />

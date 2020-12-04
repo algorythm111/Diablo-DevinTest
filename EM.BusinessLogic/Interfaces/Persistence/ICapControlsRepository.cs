@@ -41,5 +41,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
         DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
         string GetReportJsonData(string reportCode);
+        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
     }
 }

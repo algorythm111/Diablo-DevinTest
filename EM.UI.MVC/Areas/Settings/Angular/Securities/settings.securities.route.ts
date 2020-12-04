@@ -27,7 +27,7 @@
             templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.general.html",
             controller: "settingsSecuritiesGeneralController as ctrl",
             onEnter: function () {
-                currentContext.set("SETTINGS.SECURITIES.GENERAL");
+                currentContext.set("SETTINGS.SECURITIES.SECURITYDETAIL.GENERAL");
             },
         });
 
@@ -36,7 +36,7 @@
             templateUrl: "/EM/Areas/Settings/Angular/Securities/settings.securities.tmpl.prices.html",
             controller: "settingsSecuritiesPricesController as ctrl",
             onEnter: function () {
-                currentContext.set("SETTINGS.SECURITIES.LIST");
+                currentContext.set("SETTINGS.SECURITIES.SECURITYDETAIL.PRICES");
             }
         });
 

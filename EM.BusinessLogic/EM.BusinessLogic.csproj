@@ -306,6 +306,7 @@
     <Compile Include="Awards\VestingTemplateOption.cs" />
     <Compile Include="Awards\VestingTemplateSegment.cs" />
     <Compile Include="BackgroundJobs\ILongSharesBackgroundJobs.cs" />
+    <Compile Include="BackgroundJobs\IOptionExerciseJobs.cs" />
     <Compile Include="Brokers\Advisor.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\BreakPoints.cs" />
     <Compile Include="Brokers\BrokerPartner.cs" />
@@ -350,6 +351,9 @@
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
     <Compile Include="CapControls\PiuExitTableReport\PiuExitTableReportDetail.cs" />
     <Compile Include="CapControls\PiuExitTableReport\PiuExitTableReportSummary.cs" />
+    <Compile Include="CapControls\PIUExitReport\PIUExitDataRow.cs" />
+    <Compile Include="CapControls\PIUExitReport\PIUExitReport.cs" />
+    <Compile Include="CapControls\ReportRequest.cs" />
     <Compile Include="CapControls\ProcedureMapping\ProcedureMap1.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

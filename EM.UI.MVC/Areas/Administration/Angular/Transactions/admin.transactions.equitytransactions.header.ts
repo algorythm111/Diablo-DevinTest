@@ -143,15 +143,31 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        function isWhtcExercise() {
+            return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
+                (vm.transactionSvc.exercise.transaction.grantPaymentMethod === "Withhold to Cover" ||
+                    vm.transactionSvc.exercise.transaction.taxPayment === "Withhold to Cover");
+        }
+
+        function isCashExercise() {
+            return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
+                (vm.transactionSvc.exercise.transaction.grantPaymentMethod === "Cash/Check" ||
+                    vm.transactionSvc.exercise.transaction.taxPayment === "Cash/Check");
+        }
+
         vm.prePersistExercise = function (shouldExit) {
+            // If LongShares is Enabled
             const isExercise = !!vm.transactionSvc.exercise && !!vm.transactionSvc.exercise.transaction;
             const hasAnyLots = isExercise && (
                 vm.transactionSvc.exercise.transaction.hasLongSharesLots ||
                 vm.transactionSvc.exercise.transaction.hasCreatedLongSharesLots);
             if (isExercise && !hasAnyLots && vm.isLongSharesEnabled() && vm.transactionSvc.exercise.transaction.roleAllowedToCreateLots) {
-                // AC 2020116 - Exercise should generate LS lot only when FIX Order is filled/partially cancelled,
-                // or when exercise is settled
-                if (vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled) {
+                const newStatus = vm.transactionSvc.exercise.transaction.exerciseStatus;
+                const exerciseStatusAllowsLotCreation = newStatus === exerciseStatusEnum.settled ||
+                    (!isWhtcExercise() && !isCashExercise() && newStatus === exerciseStatusEnum.transacted);
+                const shouldCreateLot = vm.transactionSvc.prevExerciseStatus !== null && exerciseStatusAllowsLotCreation;
+
+                if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
                     $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
                         { size: "sm" })

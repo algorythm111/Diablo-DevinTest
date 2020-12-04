@@ -8,7 +8,7 @@
                     {{$ctrl.isNewUserGroup ? "New User Group" : "User Group Information"}}
                     <p>
                         <ul class="user-group-detail-header">
-                            <li class="user-group-detail-header-list"><span class="user-group-detail-header-information">When you create a User Group, you give the GROUP HEAD the ability to either view, or act on behalf of, all GROUP MEMBERS from the participant portal.</span></li>
+                            <li class="user-group-detail-header-list"><span class="user-group-detail-header-information">When creating a User Group, you give the GROUP HEAD the ability to view all GROUP MEMBERS' holdings from within the participant portal.</span></li>
                         </ul>
                     </p>
                 </div>
@@ -37,17 +37,8 @@
                                                 id="addGroupGead"
                                                 ng-click="$ctrl.setDefaultGroupHead()"
                                                 ng-disabled="$ctrl.participantListView.selectedrows.length !== 1">
-                                            SET SELECTED AS GROUP HEAD
+                                            SET AS GROUP HEAD
                                         </button>
-                                    </div>
-                                </div>
-                                <div class="col-sm-12">
-                                    <div class="form form-group" for="groupMemberManagement">
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" name="groupMemberManagement" id="groupMemberManagement" ng-model="$ctrl.userGroup.groupMemberManagementEnabled"
-                                                   ng-change="$ctrl.onChangeGroupMemberManagement()" element-modifier="inputValModifier" ng-disabled="!$ctrl.userGroup.headEquityHolder.displayName" />
-                                            <label class="form-label" for="groupMemberManagement">GROUP MEMBER MANAGEMENT</label>
-                                        </div>
                                     </div>
                                 </div>
                                 <div class="clearfix"></div>
