@@ -45,7 +45,7 @@ namespace EM.Services.Controllers
         /// <param name="brokerRepository"></param>
 
         public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
-            : base(Log.Logger.ForContext<HomeController>())
+            : base(Log.Logger.ForContext<MenuController>())
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
