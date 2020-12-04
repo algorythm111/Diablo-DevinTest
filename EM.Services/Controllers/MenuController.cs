@@ -144,11 +144,11 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [Route("netsuiteSAML")]
         [Transaction(Web = true)]
-        public string GetNetSuiteResponse()
+        public HttpResponseMessage GetNetSuiteResponse()
         {
             if (_userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID))
             {
-                return GetNetSuiteLink();
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK ,GetNetSuiteLink());
             }
             const string issuerIdentifier = "https://www.certent.com/";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
@@ -160,10 +160,16 @@ namespace EM.Services.Controllers
             var attributes = new Dictionary<string, string>();
             attributes.Add("email", email);
             attributes.Add("account", account);
+            try
+            {
+                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
+            }
+            catch (Exception)
+            {
+                return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
+            }
             
-            XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
-
-            return samlResponse.OuterXml;
         }
         /// <summary>
         /// gets the help link with encrypted query string. probably will not work with angular "pages".

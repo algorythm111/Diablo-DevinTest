@@ -19,11 +19,11 @@ namespace EM.BusinessLogic.NetSuite
                 store.Open(OpenFlags.OpenExistingOnly | OpenFlags.ReadOnly);
                 cert = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint.ToUpper(), false)[0];
                 _logger.Information("Certificate was found by thumbprint - {thumbprint}", thumbprint);
-                //TODO check the expiry date on the certificate, and if it's less that 1 month - log a warning into NewRelic
             }
             catch (Exception e)
             {
                 _logger.Error(e, "Failed to load certificate by thumbprint - {thumbprint}", thumbprint);
+                throw;
             }
             finally
             {

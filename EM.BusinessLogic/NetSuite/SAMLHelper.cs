@@ -144,6 +144,11 @@ namespace EM.BusinessLogic.NetSuite
         {
             string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
             var _privateCert = CertificateLoader.LoadCertificate(_thumbprint);
+            if (_privateCert.NotAfter <= DateTime.Now.AddDays(30))
+            {
+                string notafter = _privateCert.NotAfter.ToString("MM/dd/yy");
+                _logger.Warning("NetSuite certificate to generate SAML assertion signature will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+            }
             XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
             try
             {
@@ -152,6 +157,7 @@ namespace EM.BusinessLogic.NetSuite
             catch (Exception e)
             {
                 _logger.Error(e, "Failed to generate SAML assertion signature");
+                throw;
             }
             SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
             ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
@@ -162,6 +168,11 @@ namespace EM.BusinessLogic.NetSuite
         {
             string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
             var _publicCert = CertificateLoader.LoadCertificate(_thumbprint);
+            if (_publicCert.NotAfter <= DateTime.Now.AddDays(30))
+            {
+                string notafter = _publicCert.NotAfter.ToString("MM/dd/yy");
+                _logger.Warning("NetSuite certificate to encrypt SAML assertion will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+            }
             SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
             try
             {
@@ -170,7 +181,8 @@ namespace EM.BusinessLogic.NetSuite
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to encrypt assertion");
+                _logger.Error(e, "Failed to encrypt SAML assertion");
+                throw;
             }
         }
 

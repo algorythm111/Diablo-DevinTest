@@ -239,6 +239,10 @@ namespace EM.UI.MVC.Controllers
           
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
             var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            if(code == HttpStatusCode.Forbidden)
+            {
+                throw new Exception("Failed to Open a Case");
+            }
             Uri uriResult;
             if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
             {
