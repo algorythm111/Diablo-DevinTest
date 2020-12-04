@@ -1,6 +1,6 @@
 ﻿namespace administration.communications.documentLibrary {
     class DocumentLibraryController implements ng.IController {
-        public spinnerStatusnpSelectedRows = { active: true };
+        public isLoadingGrid = { active: true };
         public selectedItems = <EquityHolder[]>[];
         public npSelectedItems = <EquityHolder[]>[];
 
@@ -18,7 +18,8 @@
             "$localStorage",
             "$q",
             "participantGatewaySvc",
-            "gatewaySvc"
+            "gatewaySvc",
+            "$scope"
         ];
 
         public participantColumnDefs: uiGrid.IColumnDef[] = [
@@ -206,8 +207,7 @@
         allowedTypes: string[];
         searchComplete: boolean;
         participantSpinner: { active: boolean; };
-        participantDataPager: (pageSize: any, pageNum: any, theDate: any, filters: any) => any;
-        npIsLoadingGrid: boolean;
+        participantDataPager: (pageSize: any, pageNum: any, theDate: any, filters: any, sort: any) => any;
         callingDataPagerDirFn: any;
         asOfDate: any;
         serverFilters: IPromise<unknown>;
@@ -226,7 +226,8 @@
             private $localStorage: LocalStorageService,
             private $q: IQService,
             private participantGatewaySvc: any,
-            private gatewaySvc: GatewayService)
+            private gatewaySvc: GatewayService,
+            private $scope: ng.IScope)
         {
             this.uiAlertsService.clearAlerts();
 
@@ -312,7 +313,14 @@
             });
             this.serverFilters = defer.promise;
 
-            this.npIsLoadingGrid = false;
+            this.isLoadingGrid.active = false;
+
+            this.$scope.$on("filtersChanged",
+                () => {
+                    this.isLoadingGrid.active = false;
+                    this.participantDataPager = this.getParticipantsDataPager();
+                    $timeout(() => this.isLoadingGrid.active = true);
+                });
         }
 
         private mashValues = (pptOption) => {
@@ -545,7 +553,7 @@
         }
 
         public getParticipantsDataPager = () => {
-            return (pageSize, pageNum, theDate, filters) => {
+            return (pageSize, pageNum, theDate, filters, sort) => {
                 var deferredValue = this.$q.defer();
                 if (angular.isUndefined(theDate)) {
                     if (angular.isUndefined(this.asOfDate)) {
@@ -558,7 +566,7 @@
                 for (var attrname in filters) {
                     filterifiedObj[attrname] = filters[attrname];
                 }
-                var promise = this.docLibSvc.searchParticipants(pageSize, pageNum, theDate, JSON.stringify(filterifiedObj));
+                var promise = this.docLibSvc.searchParticipants(pageSize, pageNum, theDate, JSON.stringify(filterifiedObj), sort);
                 promise.then((result) => deferredValue.resolve(result));
 
                 return deferredValue.promise;
