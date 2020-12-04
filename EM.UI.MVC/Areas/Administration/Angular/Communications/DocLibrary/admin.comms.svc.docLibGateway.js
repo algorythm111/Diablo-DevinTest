@@ -64,9 +64,9 @@
             return getParticipantOptions.query().$promise;
         };
 
-        me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters) {
+        me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters, sort) {
             var parsedDate = asOfDate.toJSON().slice(0, 10);
-            var participantListResource = gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters });
+            var participantListResource = gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: parsedDate, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
             var actualPromise = participantListResource.query().$promise;
             actualPromise.then(function (result) {
