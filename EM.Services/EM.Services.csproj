@@ -625,7 +625,6 @@
     <Content Include="database.config">
       <SubType>Designer</SubType>
     </Content>
-    <Content Include="Log4Net.config" />
     <Content Include="EM.Services.dll.Release.config">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <SubType>Designer</SubType>
