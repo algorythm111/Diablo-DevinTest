@@ -22,6 +22,7 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using log4net;
 using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -43,12 +44,13 @@ namespace EM.Services.Controllers
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
 
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository)
+        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
+            : base(Log.Logger.ForContext<HomeController>())
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
-            _userRepo = _userRepository;           
+            _userRepo = _userRepository;
         }
 
         /// <summary>
@@ -165,8 +167,9 @@ namespace EM.Services.Controllers
                 XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
                 return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                _logger.Error(e, "Failed to create SAML Response");
                 return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
             }
             
