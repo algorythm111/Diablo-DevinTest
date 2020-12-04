@@ -280,8 +280,7 @@ namespace EM.Entities.Repositories
         {
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
-                                           && x.TRANSACTIONID == transactionId
-                                           && x.ISDELETED == "N")
+                                           && x.TRANSACTIONID == transactionId)
                                   .Select(x => new
             {
                 x.TRANSACTIONTYPECODE,

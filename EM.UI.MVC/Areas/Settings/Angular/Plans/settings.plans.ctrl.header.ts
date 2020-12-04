@@ -279,7 +279,11 @@
                     if (saveResult.warnings) {
                         this.uiAlertsService.createWarningAlerts(saveResult.warnings);
                     }
-                    window.location.href = `/em/Settings/Plan/Detail/${resp.createdPlanId}#/${this.$state.current.name}`;
+                    const url = this.isProposed
+                        ? `/em/Settings/Plan/Detail/${resp.createdPlanId}?proposed=true#/${this.$state.current.name}`
+                        : `/em/Settings/Plan/Detail/${resp.createdPlanId}#/${this.$state.current.name}`;
+
+                    window.location.href = url;
                 } else {
                     this.uiAlertsService.clearAndErrors(null, (resp as ISaveResult).errors);
                 }

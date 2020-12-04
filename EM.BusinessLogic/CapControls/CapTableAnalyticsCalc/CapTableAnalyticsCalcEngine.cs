@@ -13,12 +13,12 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
     public class CapTableAnalyticsCalcEngine
     {
         #region Private Variables
-            private Outcomes outcomes;
-            private Adjustments adjustments;
-            private decimal TotalDebtAdjust;
-            private int capTableVersionId = 0;
+        private Outcomes outcomes;
+        private Adjustments adjustments;
+        private decimal TotalDebtAdjust;
+        private int capTableVersionId = 0;
         #endregion
-        public int CompanyId { get; set; } 
+        public int CompanyId { get; set; }
         public int ScenarioID { get; set; }
         public OutcomeScenarioForReports Scenario { get; set; }
         public decimal EnterpriseValue { get; set; }
@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                     de = 0;
                 return de;
             }
-        }        
+        }
         public decimal DistD
         {
             get
@@ -110,8 +110,8 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             // Load new scenario
             if ((ScenarioID != curScenarioID) || (Scenario == null))
             {
-                
-                Scenario = new OutcomeScenarioForReports(CompanyId, curScenarioID, false, clientData); 
+
+                Scenario = new OutcomeScenarioForReports(CompanyId, curScenarioID, false, clientData);
                 ScenarioName = Scenario.Description;
             }
             EnterpriseValue = Scenario.EnterpriseValue;
@@ -193,10 +193,17 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             // Reset liq descriptions
             if (Liquidation)
             {
-                //	Try to leverage existing client data
+                //	Try to leverage existing client data              
                 if (clientData == null)
                     clientData = ClientData ?? outcomes.ClientData ?? Scenario.ClientData ?? new AllClientData(CompanyId, capTableVersionId);
                 if (ClientData == null && clientData != null)
+                    ClientData = clientData;
+
+                if (clientData != null && clientData.LoadTime.Seconds == 0)
+                {
+                    clientData = new AllClientData(CompanyId, clientData.capControlsRepository);
+                }
+                if (ClientData.LoadTime.Seconds == 0 && clientData.LoadTime.Seconds != 0)
                     ClientData = clientData;
 
                 //	Make sure we have the tables we need

@@ -2,7 +2,7 @@
     <div class="row title-bar static-first-row">
         <div class="col-sm-10 pull-left">
             <h1>
-                <a href="/em/Administration/DocumentManagement/Index#/DocumentPackages" class="disabled-gray">Document Management</a>
+                <a href="{{ctrl.vm.packageType === 'StandAlone' ? '/em/Administration/DocumentManagement/Index#/DocumentLibrary' : '/em/Administration/DocumentManagement/Index#/DocumentPackages'}}" class="disabled-gray">Document Management</a>
                 <i class="fa fa-angle-right disabled-gray"></i>
                 <span class="ng-cloak">{{ctrl.vm.title}}</span>
             </h1>
@@ -28,7 +28,7 @@
                             <a href="#" role="tab" ui-sref="DocumentPackageDetail.Summary" ui-sref-active="tab-title-active">Package Summary</a>
                         </li>
                         <li role="presentation" ng-cloak>
-                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">Package Details</a>
+                            <a href="#" role="tab" ui-sref="DocumentPackageDetail.Template" ui-sref-active="tab-title-active">{{ctrl.vm.packageType === 'StandAlone' ? 'Document Details' : 'Package Details'}}</a>
                         </li>
                     </ul>
                 </div>

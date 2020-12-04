@@ -170,12 +170,12 @@
     private get outcomeScenarioDto(): OutcomeScenario {
       const scenarioAdjustmentList = this.scenarioAdjustmentList.map(scenarioAdjustment => ({
         ...scenarioAdjustment,
-        adjustmentAmount: Number(Number.parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
+        adjustmentAmount: Number(parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
       }));
       const dto = {
         ...this.outcomeScenario,
-        enterpriseValue: Number(Number.parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
-        investorBuyInValue: Number(Number.parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
+        enterpriseValue: Number(parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
+        investorBuyInValue: Number(parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
         scenarioAdjustmentList
       } as OutcomeScenario;
       return dto;

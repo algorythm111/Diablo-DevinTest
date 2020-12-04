@@ -79,11 +79,42 @@
                         ],
                         columndefs: [
                             { displayName: "DOCUMENT CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name, type: "string", onClick: true },
-                            { displayName: "CATEGORY", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name, type: "string", onClick: true },
-                            { displayName: "DOCUMENT NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name, type: "string", onClick: true },
-                            { displayName: "ATTACHED TO", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name, type: "string", onClick: true },
-                            { displayName: "PACKAGE TYPE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageType').name, type: "string", filter: { type: "select" }, onClick: true },
-                            { displayName: "PACKAGE NAME", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name, type: "string", onClick: true },
+                            {
+                                displayName: "CATEGORY",
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name,
+                                type: "string",
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
+                                onClick: true
+                            },
+                            {
+                                displayName: "DOCUMENT NAME",
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name,
+                                type: "string",
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
+                                onClick: true
+                            },
+                            {
+                                displayName: "ATTACHED TO",
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name,
+                                type: "string",
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
+                                onClick: true
+                            },
+                            {
+                                displayName: "PACKAGE TYPE",
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageType').name,
+                                type: "string",
+                                filter: { type: "select" },
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
+                                onClick: true
+                            },
+                            {
+                                displayName: "PACKAGE NAME",
+                                field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name,
+                                type: "string",
+                                cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
+                                onClick: true
+                            },
                             { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true },
                             { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatus').name, type: "string", filter: { type: "select" }, onClick: true },
                             { displayName: "STATUS DATE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', onClick: true },

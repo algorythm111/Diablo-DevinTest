@@ -84,6 +84,17 @@ namespace EM.Utilities.Extensions
         }
 
         [Transaction]
+        public static DateTimeOffset ToDateTimeOffset(this object source)
+        {
+            DateTimeOffset output = new DateTimeOffset();
+            if (source != null)
+            {
+                DateTimeOffset.TryParse(source.ToString(), out output);
+            }
+            return output;
+        }
+
+        [Transaction]
         public static bool ToBool(this object source)
         {
             bool output = false;

@@ -88,6 +88,22 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Create long share lot from participant's elected exercise
+        /// </summary>
+        /// <param name="dto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("createlotfromexercise")]
+        [ResponseType(typeof(ISaveResult))]
+        public HttpResponseMessage CreateLotFromExercise(CreateLongShareLotDto dto)
+        {
+            int companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
+            int equityHolderId = SessionVars.ProxyEquityHolderID;
+            ISaveResult result = _longSharesRepository.CreateLotFromPptExercise(dto, companyId, equityHolderId);
+            return Request.CreateResponse(result);
+        }
+
+        /// <summary>
         /// Get Long Shares for sale associated with an equity holder
         /// </summary>
         /// <returns></returns>

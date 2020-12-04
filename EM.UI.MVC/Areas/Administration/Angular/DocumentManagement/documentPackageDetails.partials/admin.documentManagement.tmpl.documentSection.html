@@ -45,7 +45,7 @@
                                            id="documentDisplayName-{{::$index}}"
                                            ng-model="document.name"
                                            element-modifier="inputValModifier"
-                                           ng-disabled="ctrl.vm.isPackageReleased"
+                                           ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
                                            required />
                                 </div>
                             </div>
@@ -57,7 +57,7 @@
                                             element-modifier="inputValModifier"
                                             ng-model="document.categoryId"
                                             ng-options="key*1 as value for (key,value) in ctrl.vm.categoryOptions"
-                                            ng-disabled="ctrl.vm.isPackageReleased"
+                                            ng-disabled="ctrl.vm.isPackageReleased || ctrl.existingPackage.packageType === 'StandAlone'"
                                             required></select>
                                 </div>
                             </div>

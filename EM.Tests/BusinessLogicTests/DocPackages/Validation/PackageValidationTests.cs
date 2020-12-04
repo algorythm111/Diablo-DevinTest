@@ -12,6 +12,7 @@ using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
 using EM.Tests.BusinessLogicTests.Documents;
+using EM.Utilities.Interfaces;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using NSubstitute;
@@ -308,7 +309,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IAwardRepository awardRepository = null,
                ICommunicationRepository communicationRepository = null,
                IExerciseEnumTranslator exerciseEnumTranslator = null,
-               ITransactionEnumTranslator transactionEnumTranslator = null)
+               ITransactionEnumTranslator transactionEnumTranslator = null,
+               IPhoneNumberUtil phoneNumberUtil = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -338,7 +340,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 awardRepository,
                 communicationRepository,
                 exerciseEnumTranslator,
-                transactionEnumTranslator);
+                transactionEnumTranslator,
+                phoneNumberUtil);
         }
     }
 }
