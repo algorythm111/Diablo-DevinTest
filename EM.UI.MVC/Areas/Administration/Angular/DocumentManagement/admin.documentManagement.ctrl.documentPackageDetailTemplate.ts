@@ -1825,6 +1825,25 @@
                         return null;
                 }
             };
+
+            private checkSignerAuth() {
+                var missingPhone = false;
+                this.uiAlertsService.clearAlerts();
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy)
+                    .forEach(r => {
+                        if (r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
+                            missingPhone = true;
+                        }
+                    });
+
+                if (missingPhone) {
+                    this.uiAlertsService.addNewAlert({
+                        type: "warning",
+                        message: "SMS Two-Factor requires valid cell phone number."
+                    });
+                }
+            };
+
         }
     })();
 }
