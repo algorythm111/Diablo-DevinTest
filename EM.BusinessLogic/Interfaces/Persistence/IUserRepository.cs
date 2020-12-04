@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int GetRoleCount(int userId);
         int GetWebsiteSessionTimeout(string suid);
         string GetUserEmail(int userId);
-        bool IsSamlSooEnabled(int userId);
+        bool IsNetSuiteSamlSSOEnabled(int userId);
         bool SaveRefreshToken(string tokenId, byte[] authTicket, DateTime issued, DateTime expires);
         byte[] RetrieveRefreshToken(string tokenId);
         bool ResetUserRole(string suid);

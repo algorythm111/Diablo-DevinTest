@@ -269,7 +269,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool IsSamlSooEnabled(int userId)
+        public bool IsNetSuiteSamlSSOEnabled(int userId)
         {
             return !(context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SAMLSSO == "Y");
         }

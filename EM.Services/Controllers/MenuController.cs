@@ -143,9 +143,10 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("netsuiteSAML")]
+        [Transaction(Web = true)]
         public string GetNetSuiteResponse()
         {
-            if (_userRepo.IsSamlSooEnabled(SessionVars.UserID))//TODO use only SAML
+            if (_userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID))
             {
                 return GetNetSuiteLink();
             }

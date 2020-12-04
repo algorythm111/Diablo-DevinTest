@@ -1,4 +1,5 @@
-﻿using Serilog;
+﻿using NewRelic.Api.Agent;
+using Serilog;
 using System;
 using System.Security.Cryptography.X509Certificates;
 
@@ -8,43 +9,27 @@ namespace EM.BusinessLogic.NetSuite
     {
         private static ILogger _logger = Log.Logger.ForContext(typeof(CertificateLoader));
 
+        [Transaction]
         public static X509Certificate2 LoadCertificate(string thumbprint)
         {
             var store = new X509Store(StoreLocation.LocalMachine);
             X509Certificate2 cert = null;
-            thumbprint = ModifyThumbprint(thumbprint);
             try
             {
                 store.Open(OpenFlags.OpenExistingOnly | OpenFlags.ReadOnly);
-                foreach (var certFromStore in store.Certificates)
-                {
-                    if (string.Equals(thumbprint, ModifyThumbprint(certFromStore.Thumbprint), System.StringComparison.OrdinalIgnoreCase))
-                    {
-                        cert = certFromStore;
-                        _logger.Information("Cert was found. № - " + thumbprint);
-                        break;
-                    }
-                }
-                if (cert == null)
-                {
-                    _logger.Error("Can not find cert. № - " + thumbprint);
-                }
+                cert = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint.ToUpper(), false)[0];
+                _logger.Information("Certificate was found by thumbprint - {thumbprint}", thumbprint);
+                //TODO check the expiry date on the certificate, and if it's less that 1 month - log a warning into NewRelic
             }
             catch (Exception e)
             {
-                _logger.Error("Can not load certificate",e);
+                _logger.Error(e, "Failed to load certificate by thumbprint - {thumbprint}", thumbprint);
             }
             finally
             {
                 store.Close();
             }
             return cert;
-        }
-
-        private static string ModifyThumbprint(string thumbprint)
-        {
-            //Somerimes thumbprints have invisible characters, remove them
-            return thumbprint.Replace("\u200e", string.Empty).Replace("\u200f", string.Empty).Replace(" ", string.Empty);
         }
     }
 }

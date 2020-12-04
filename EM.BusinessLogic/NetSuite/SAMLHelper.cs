@@ -7,6 +7,7 @@ using System.Configuration;
 using System.Security.Cryptography.Xml;
 using System.Xml;
 using Serilog;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.NetSuite
 {
@@ -14,6 +15,7 @@ namespace EM.BusinessLogic.NetSuite
     {
         private static ILogger _logger = Log.Logger.ForContext(typeof(SAMLHelper));
 
+        [Transaction]
         public static XmlElement CreateResponse(string issuerIdentifier,
             bool signAssertion,
             bool encryptAssertion,
@@ -43,9 +45,10 @@ namespace EM.BusinessLogic.NetSuite
             _logger.Information("SAML response was created.");
             return _samlResponse.ToXml();
         }
-
+        
         private static class Assertion
         {
+            [Transaction]
             public static SAMLAssertion CreateAssertion(string issuerIdentifier, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
             {
                 SAMLAssertion _samlAssertion = new SAMLAssertion();
@@ -66,6 +69,7 @@ namespace EM.BusinessLogic.NetSuite
                 return _samlAssertion;
             }
 
+            [Trace]
             private static void AddIssuer(string issuerIdentifier, SAMLAssertion samlAssertion)
             {
                 Issuer _issuer = new Issuer(issuerIdentifier);
@@ -73,6 +77,7 @@ namespace EM.BusinessLogic.NetSuite
                 samlAssertion.Issuer = _issuer;
             }
 
+            [Trace]
             private static void AddSubjectConfirmation(string nameId, string spNameQualifier, SAMLAssertion samlAssertion)
             {
                 const string _resipientUri = "https://system.netsuite.com/saml2/acs";
@@ -93,6 +98,7 @@ namespace EM.BusinessLogic.NetSuite
                 samlAssertion.Subject = _samlSubject;
             }
 
+            [Trace]
             private static void AddAudience(string spNameQualifier, SAMLAssertion samlAssertion)
             {
                 DateTime _currTime = DateTime.UtcNow;
@@ -107,6 +113,7 @@ namespace EM.BusinessLogic.NetSuite
                 samlAssertion.Conditions = _cond;
             }
 
+            [Trace]
             private static void AddAuthnContext(SAMLAssertion samlAssertion)
             {
                 AuthnStatement _authnStatement = new AuthnStatement()
@@ -120,6 +127,7 @@ namespace EM.BusinessLogic.NetSuite
                 samlAssertion.Statements.Add(_authnStatement);
             }
 
+            [Trace]
             private static void AddAttributes(Dictionary<string, string> attributes, SAMLAssertion samlAssertion)
             {
                 const string _attributeStringType = "xs:string";
@@ -131,51 +139,49 @@ namespace EM.BusinessLogic.NetSuite
             }
         }
 
+        [Trace]
         private static void AddSigningAssertion(SAMLResponse samlResponse)
         {
-            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuiteSSOThumbprint");
+            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
             var _privateCert = CertificateLoader.LoadCertificate(_thumbprint);
-            if (_privateCert != null)
+            XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
+            try
             {
-                XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
-                try
-                {
-                    SAMLAssertionSignature.Generate(_xmlSamlAssertion, _privateCert.PrivateKey, _privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
-                }
-                catch (Exception e)
-                {
-                    _logger.Error("Signing Assertion, SAML SSO NetSuite",e);
-                }
-                SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
-                ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
+                SAMLAssertionSignature.Generate(_xmlSamlAssertion, _privateCert.PrivateKey, _privateCert, null, SignedXml.XmlDsigSHA1Url, SignedXml.XmlDsigRSASHA1Url);
             }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to generate SAML assertion signature");
+            }
+            SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
+            ReplaceAssertionsInRepsponse(_signedAssertion, samlResponse);
         }
 
+        [Trace]
         private static void AddEncryptAssertion(SAMLResponse samlResponse)
         {
-            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuiteCertThumbprint");
+            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
             var _publicCert = CertificateLoader.LoadCertificate(_thumbprint);
-            if (_publicCert != null)
+            SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
+            try
             {
-                SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
-                try
-                {
-                    var _encryptedAssertion = new EncryptedAssertion(_assertion, _publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
-                    ReplaceAssertionsInRepsponse(_encryptedAssertion, samlResponse);
-                }
-                catch (Exception e)
-                {
-                    _logger.Error("Encrypt Assertion, SAML SSO NetSuite", e);
-                }
+                var _encryptedAssertion = new EncryptedAssertion(_assertion, _publicCert, new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
+                ReplaceAssertionsInRepsponse(_encryptedAssertion, samlResponse);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to encrypt assertion");
             }
         }
 
+        [Trace]
         private static void ReplaceAssertionsInRepsponse(object assertions, SAMLResponse samlResponse)
         {
             samlResponse.Assertions.Clear();
             samlResponse.Assertions.Add(assertions);
         }
 
+        [Trace]
         private static SAMLAssertion getSAMLAssertion(SAMLResponse samlResponse)
         {
             if (samlResponse.GetAssertions().Count > 0)
