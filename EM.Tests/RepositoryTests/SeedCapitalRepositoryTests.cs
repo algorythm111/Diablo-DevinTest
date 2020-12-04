@@ -112,9 +112,15 @@ namespace EM.Tests.RepositoryTests
             // Assert
             var convertedSeedCapital = SeedCapitalRepository.GetSeedCapital(convertedId, companyId);
             Assert.Equal(seed.SecurityName, convertedSeedCapital.SecurityName);
+            Assert.False(convertedSeedCapital.IsProposed);
 
             var list = SeedCapitalRepository.GetSeedCapital(companyId);
             Assert.DoesNotContain(list, x => x.Id == seed.Id);
+
+            // Remove the converted seed capital
+            var entity = Database.SeedCapital.Single(x => x.Id == convertedSeedCapital.Id);
+            Database.SeedCapital.Remove(entity);
+            Database.SaveChanges();
         }
 
         #region test helpers
