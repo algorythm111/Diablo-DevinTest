@@ -1,5 +1,6 @@
 ﻿using System.Net.Http;
 using Microsoft.Owin;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -17,6 +18,7 @@ namespace EM.Utilities.Extensions
         /// </summary>
         /// <param name="request"></param>
         /// <returns></returns>
+        [Transaction]
         public static string GetClientIpAddress(this HttpRequestMessage request)
         {
             // Web-hosting. Needs reference to System.Web.dll
@@ -52,6 +54,7 @@ namespace EM.Utilities.Extensions
             return null;
         }
 
+        [Transaction]
         public static string GetClientIpAddress(this IOwinRequest request)
         {
             return request.RemoteIpAddress;

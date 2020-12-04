@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Connectors.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Connectors
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ConnectorType MapConnectorType(string code)
         {
             return code.GetValueFromDescription<ConnectorType>();
@@ -22,6 +24,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ConnectorInterfaceType MapConnectorInterfaceType(string code)
         {
             return code.GetValueFromDescription<ConnectorInterfaceType>();
@@ -32,6 +35,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static TransferType MapTransferType(string code)
         {
             return code.GetValueFromDescription<TransferType>();
@@ -42,6 +46,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static TransferStatus MapTransferStatus(string code)
         {
             return code.GetValueFromDescription<TransferStatus>();
@@ -52,6 +57,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ConnectorFilterType MapFilterType(string code)
         {
             return code.GetValueFromDescription<ConnectorFilterType>();
@@ -62,6 +68,7 @@ namespace EM.Services.Mappings.FromDTO.Connectors
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ConnectorFilterCategory MapFilterCategory(string code)
         {
             return code.GetValueFromDescription<ConnectorFilterCategory>();

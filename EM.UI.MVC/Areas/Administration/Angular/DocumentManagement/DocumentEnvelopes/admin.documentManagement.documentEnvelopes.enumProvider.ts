@@ -126,6 +126,10 @@
                     description: "Envelope Voided",
                     enum: EnvelopeEventType.Voided
                 },
+                [EnvelopeEventType.Migration]: {
+                    description: "Envelope Migration",
+                    enum: EnvelopeEventType.Migration
+                }
             },
             messageType: {
                 [EnvelopeMessageType.UnknownError]: {

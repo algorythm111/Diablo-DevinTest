@@ -5,10 +5,12 @@
     }
 
     export interface ICallbackAction {
+        action: (() => void);
+        disabled?: (() => boolean) | boolean;
         displayName: string;
-        action: () => void;
-        disabled: boolean | Function;
+        hide?: (() => boolean) | boolean;
         safeForReadOnly?: boolean;
+        title?: string;
     }
 
     export interface ISort {
@@ -16,6 +18,9 @@
         sortColumn: string;
     }
 
+    /**
+     * DEPRECATED! Use uiGrid.ISortInfo
+     */
     export interface IDefaultSort {
         direction: string,
         priority: number
@@ -53,6 +58,9 @@
         columnDefs: IListPageColumnDefinition[];
     }
 
+    /** 
+     *  DEPRECATED! Use uiGrid.IColumnDef instead
+     */
     export interface IListPageColumnDefinition {
         field?: string;
         name?: string,
@@ -86,5 +94,26 @@
     export interface IListPageServerFilter {
         id: string,
         value: any
+    }
+
+    export interface IFormattedNumbersParserResult {
+        value: number | string;
+        viewValue?: string;
+        isValid: boolean;
+        validationKey?: string;
+    }
+
+    export interface IFormattedNumbersParser {
+        parse(): IFormattedNumbersParserResult;
+    }
+
+    export interface IFormattedNumbersFormatter {
+        format(): string | number;
+    }
+
+    export interface IFormattedNumbersFactory {
+        getParser(formattedInput: string, attrs: ng.IAttributes): IFormattedNumbersParser;
+
+        getFormatter( input: number,  attrs: ng.IAttributes): IFormattedNumbersFormatter;
     }
 }

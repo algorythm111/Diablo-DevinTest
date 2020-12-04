@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using System.Data;
 using System.Linq;
 using System.Linq.Expressions;
@@ -16,7 +15,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using EM.Entities.Functions;
 using Oracle.ManagedDataAccess.Client;
-using System.Text;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -27,6 +26,7 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public ISaveResult DeleteEsppDisposition(int esppDispositionId)
         {
             var result = new SaveResult();
@@ -51,6 +51,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteEsppDispositionPurchaseLots(int dispositionId)
         {
             var result = new SaveResult();
@@ -75,6 +76,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ESPPDisposition GetEsppDisposition(int companyId, int dispositionId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -83,6 +85,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions_1(predicate).FirstOrDefault();
         }
 
+        [Transaction]
         public List<ESPPDisposition> GetEsppDispositions(int companyId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -90,6 +93,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions(predicate);
         }
 
+        [Transaction]
         public List<ESPPDisposition> GetEsppDispositionsByEquityHolderId(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -98,6 +102,7 @@ namespace EM.Entities.Repositories
             return QueryEsppDispositions_1(predicate);
         }
 
+        [Transaction]
         public List<ESPPDispositionShallow> GetEsppDispositionsByEquityHolderIdShallow(int companyId, int equityHolderId)
         {
             var begin = DateTime.Now;
@@ -121,6 +126,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
+        [Trace]
         private List<ESPPDispositionShallow> MapRawToBusinessObject(List<ESPPDispositionRaw> raw)
         {
             var dispositions = new List<ESPPDispositionShallow>();
@@ -148,6 +154,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
+        [Trace]
         private Expression<Func<ESPP_DISPOSITIONS, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -228,7 +235,8 @@ namespace EM.Entities.Repositories
             }
             return predicate;
         }
-        
+
+        [Transaction]
         public int CountEsppDispositions(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
@@ -244,6 +252,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<ESPPDisposition> GetEsppDispositionsWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var dispositions = new List<ESPPDisposition>();
@@ -303,6 +312,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
+        [Trace]
         private string GetSort(string sortCol)
         {
             if (sortCol == "equityHolder.displayName") return "lastName";
@@ -316,6 +326,7 @@ namespace EM.Entities.Repositories
             return "dispositionDate";
         }
 
+        [Trace]
         private List<ESPPDisposition> QueryEsppDispositions(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate)
         {
             var dispositions = new List<ESPPDisposition>();
@@ -363,6 +374,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
+        [Trace]
         private List<ESPPDisposition> QueryEsppDispositions_1(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate)
         {
             var dispositions = new List<ESPPDisposition>();
@@ -427,6 +439,7 @@ namespace EM.Entities.Repositories
             return dispositions;
         }
 
+        [Transaction]
         public ISaveResult SaveEsppDisposition(int userId, ESPPDisposition disposition)
         {
             ISaveResult result = new SaveResult();
@@ -445,11 +458,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult SaveEsppDispositionNoTransaction(int userId, ESPPDisposition disposition)
         {
             return PersistDispositionNoTransaction(userId, disposition, disposition.Id == 0);
         }
 
+        [Transaction]
         public ISaveResult PersistDispositionNoTransaction(int userId, ESPPDisposition disp, bool createNew)
         {
             var result = new SaveResult();
@@ -523,11 +538,13 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateDispositionPurchaseLot(int userId, ESPPDispositionPurchaseLot dispPurchLot)
         {
             return PersistEmployeeTransaction(userId, dispPurchLot, dispPurchLot.EmployeeTransactionid == 0);
         }
 
+        [Transaction]
         public ISaveResult PersistEmployeeTransaction(int userId, ESPPDispositionPurchaseLot dispPurchLot, bool createNew)
         {
             var result = new SaveResult();
@@ -575,6 +592,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateDispositionPurchaseLot(int dispositionId, List<ESPPDispositionPurchaseLot> lots, decimal? dispositionPrice, DateTime dispositionDate, string dispositionType, int userId)
         {
             DeleteEsppDispositionPurchaseLots(dispositionId);
@@ -655,6 +673,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<ESPPDispositionPurchaseLot> GetPurchaseLots(int companyId, decimal eqhId, DateTime dispositionDt, int? dispositionId)
         {
             var dispositionLots = new List<ESPPDispositionPurchaseLot>();

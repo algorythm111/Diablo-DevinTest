@@ -1,11 +1,10 @@
 ﻿using System;
-using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Interfaces;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Common
 {
-
     public class ContactInfo : BaseEntity
     {
         public int CompanyId { get; set; }
@@ -45,6 +44,7 @@ namespace EM.BusinessLogic.Common
 
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             throw new NotImplementedException();

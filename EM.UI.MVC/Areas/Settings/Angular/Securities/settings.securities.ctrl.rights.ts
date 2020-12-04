@@ -76,6 +76,10 @@
             return !this.securitySvc.securityDetail.participation || !this.securitySvc.securityDetail.participationCap;
         }
 
+        public get isParticipationRightsDetailsDisplayed(): boolean {
+            return this.securitySvc.securityDetail.securityType === SecurityType.PreferredStockConvertible;
+        }
+
         public get isLiquidationRightsDetailsDisplayed(): boolean {
             return this.securitySvc.securityDetail.securityType === SecurityType.PreferredStockConvertible;
         }
@@ -84,11 +88,6 @@
         public static $inject: string[] = [
             "$localStorage",
             "$scope",
-            "$state",
-            "$stateParams",
-            "$timeout",
-            "$uibModal",
-            "$window",
             "deleteService",
             "securitySvc",
             "uiAlertsService",
@@ -98,13 +97,8 @@
         constructor(
             private $localStorage: LocalStorageService,
             private $scope: ng.IScope,
-            private $state: ng.ui.IState,
-            private $stateParams: ng.ui.IStateService,
-            private $timeout: ng.ITimeoutService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $window: ng.IWindowService,
             private deleteService: util.interfaces.IDeleteService,
-            private securitySvc: any,
+            private securitySvc: SecuritySvc,
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
         ) {
@@ -123,6 +117,7 @@
 
             if (!security.participation) {
                 security.participationCap = undefined;
+                security.participationIncludeDividendsInCap = undefined;
             } else if (security.participationCap === undefined) {
                 security.participationCap = false;
             }
@@ -130,8 +125,10 @@
             if (!security.participationCap) {
                 security.participationCapBasis = undefined;
                 security.participationCapMultiple = undefined;
+                security.participationIncludeDividendsInCap = undefined;
             } else {
                 security.participationCapBasis = ParticipationCapBasis.FixedPricePerShare;
+                security.participationIncludeDividendsInCap = false;
                 this.onParticipationCapBasisChange();
             }
         }

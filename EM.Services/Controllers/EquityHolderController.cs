@@ -1,5 +1,4 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
@@ -27,11 +26,11 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -96,6 +95,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Route("~/equityholders")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholders(int pageSize, int page, DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
         {
 
@@ -134,6 +134,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Route("~/esppParticipantsForDisp")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppParticipantsForDisposition(DateTime asOfDate, [FromUri]string filters = "", [FromUri]string sort = "")
         {
 
@@ -168,6 +169,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
         [Route("purchaseperiods/{purchasePeriodId:int}/esppparticipantsforpurchases")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppParticipantsForPurchases(int purchasePeriodId)
         {
             var equityholders = _equityHolderRepository.GetEsppParticipantsForPurchases(SessionVars.CompanyID, purchasePeriodId);
@@ -184,6 +186,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(SaveResult))]
         [Route("~/equityholders")]
+        [Transaction(Web = true)]
         public HttpResponseMessage BulkUpdateEquityholders(EquityHolderBulkUpdateDTO dto)
         {
             var bo = Mapper.Map<EquityHolderBulkUpdate>(dto);
@@ -208,6 +211,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}")]
         [ResponseType(typeof(EquityHolderDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholder(int id, DateTime asOfDate)
         {
             var equityholder = _equityHolderRepository.FindById(id, SessionVars.CompanyID.ToInt(), asOfDate);
@@ -231,6 +235,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("byCode")]
         [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode, [FromUri] bool caseInsensitive = false)
         {
             var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode, caseInsensitive);
@@ -254,6 +259,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("byEquityHolderCode")]
         [ResponseType(typeof(EquityHolderDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholder([FromUri] string equityholderCode, DateTime asOfDate, bool caseInsensitive = false)
         {
             var equityholder = _equityHolderRepository.FindByEquityholderCode(SessionVars.CompanyID, equityholderCode, caseInsensitive);
@@ -282,6 +288,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("byQualifiers")]
         [ResponseType(typeof(EquityHolderDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholder([FromUri] string taxIdLastFour, [FromUri] string residentialPostalCodeFirstFive, DateTime dateOfBirth, DateTime asOfDate, bool caseInsensitive = false)
         {
             var bo = new EquityHolderQualifier()
@@ -313,6 +320,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/compensation")]
         [ResponseType(typeof(MetaData<List<CompensationEntryDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompensationHistory(int id)
         {
             var objs = _equityHolderRepository.GetCompensationHistory(id, SessionVars.CompanyID.ToInt());
@@ -330,6 +338,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/taxDistributions")]
         [ResponseType(typeof(MetaData<List<TaxDistributionEntryDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxDistributions(int id)
         {
             List<TaxDistributionEntry> taxDistributions = _equityHolderRepository.GetTaxDistributions(id, SessionVars.CompanyID.ToInt());
@@ -348,6 +357,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{id}/taxDistributions")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateTaxDistribution(int id, TaxDistributionEntryDTO newDistDto)
         {
             TaxDistributionEntry bo = Mapper.Map<TaxDistributionEntry>(newDistDto);
@@ -370,6 +380,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{id}/taxDistributions")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTaxDistribution(int id, TaxDistributionEntry updatedDistDto)
         {
             TaxDistributionEntry bo = Mapper.Map<TaxDistributionEntry>(updatedDistDto);
@@ -392,6 +403,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{id}/taxDistributions/delete")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxDistributions(int id, List<decimal> distributionsIds)
         {
             ISaveResult result = _equityHolderRepository.DeleteTaxDistributions(id, this.SessionVars.CompanyID, distributionsIds);
@@ -415,6 +427,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{id}/compensation")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SetCompensationHistory(int id, CompensationEntryDTO compEntry)
         {
             var bo = Mapper.Map<CompensationEntry>(compEntry);
@@ -436,6 +449,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{id}/taxwithholding")]
         [ResponseType(typeof(MetaData<List<TaxWithholdingDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxWithholdingHistory(int id)
         {
             var objs = _taxRepository.GetTaxWithholdings(id, SessionVars.CompanyID.ToInt());
@@ -455,6 +469,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{id}/taxwithholding")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding)
         {
             var bo = Mapper.Map<TaxWithholding>(withholding);
@@ -476,6 +491,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{withholdingId:int}/taxwithholding")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxWithholding(int withholdingId, int equityHolderId, int taxYear, decimal ytdAmount)
         {
             ISaveResult result = _taxRepository.DeleteTaxWithholding(withholdingId, SessionVars.CompanyID, equityHolderId, taxYear, ytdAmount);
@@ -494,6 +510,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(SaveEquityHolderResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEquityholder(EquityHolderDTO model)
         {
             _logger.LogDebug("Creating equityholder {model}", model);
@@ -530,6 +547,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(SaveEquityHolderResult))]
         [Route("{equityholderId:int}")]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model)
         {
             var bo = Mapper.Map<EquityHolder>(model);
@@ -550,6 +568,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/activeiso")]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetActiveISOs(int equityholderId)
         {
             var count = _awardRepository.GetActiveISOs(equityholderId);
@@ -567,6 +586,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [ResponseType(typeof(SaveEquityHolderResult))]
         [Route("{equityHolderId:int}")]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEquityholder(int equityHolderId)
         {
             var result = _equityHolderRepository.DeleteEquityHolder(equityHolderId, SessionVars.CompanyID);
@@ -584,6 +604,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(List<BaseAwardDTO>))]
         [Route("{equityholderId:int}/exercisableoptions")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExerciseableOptions(int equityHolderId)
         {
             var options = _awardRepository.GetStockOptionsForEquityHolder(SessionVars.CompanyID, equityHolderId);
@@ -643,6 +664,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("options")]
         [ResponseType(typeof(EquityHolderOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderOptions()
         {
             var options = _equityHolderRepository.GetEquityHolderOptionsWithFuture(SessionVars.CompanyID.ToInt());
@@ -660,6 +682,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/compensationsources")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCompensationSourceHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetCompensationSourcesHistory(equityHolderId, SessionVars.CompanyID);
@@ -677,6 +700,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/compensationsources")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCompensationSourceHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateCompensationSourceHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -693,6 +717,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/compensationsources")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCompensationSourceHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteCompensationSourceHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
@@ -709,6 +734,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/citizenship")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCitizenshipHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetCitizenshipHistory(equityHolderId, SessionVars.CompanyID);
@@ -726,6 +752,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/citizenship")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateCitizenshipHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateCitizenshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -742,6 +769,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/citizenship")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCitizenshipHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteCitizenshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -758,6 +786,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/exercisetaxtreatment")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExerciseTaxTreatmentHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID);
@@ -775,6 +804,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/exercisetaxtreatment")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateExerciseTaxTreatmentHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -791,6 +821,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/exercisetaxtreatment")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExerciseTaxTreatmentHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteExerciseTaxTreatmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -807,6 +838,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/homecountry")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetHomeCountryHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetHomeCountryHistory(equityHolderId, SessionVars.CompanyID);
@@ -824,6 +856,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/homecountry")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateHomeCountryHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateHomeCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -840,6 +873,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/homecountry")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteeHomeCountryHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteHomeCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -856,6 +890,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/hostcountry")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetHostCountryHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetHostCountryHistory(equityHolderId, SessionVars.CompanyID);
@@ -873,6 +908,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/hostcountry")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateHostCountryHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateHostCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -889,6 +925,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/hostcountry")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteHostCountryHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteHostCountryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -905,6 +942,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/expatriatetaxstatus")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExpatriateTaxStatusHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID);
@@ -922,6 +960,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/expatriatetaxstatus")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateExpatriateTaxStatusHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -938,6 +977,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/expatriatetaxstatus")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExpatriateTaxStatusHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteExpatriateTaxStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -954,6 +994,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/relationship")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetRelationshipHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetRelationshipHistory(equityHolderId, SessionVars.CompanyID);
@@ -971,6 +1012,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/relationship")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateRelationshipHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             var translator = new EquityHolderEnumTranslator();
@@ -989,6 +1031,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/relationship")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteRelationshipHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteRelationshipHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1005,6 +1048,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/hiredate")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetHireDateHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetHireDateHistory(equityHolderId, SessionVars.CompanyID);
@@ -1022,6 +1066,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/hiredate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateHireDateHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.UpdateHireDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
@@ -1038,6 +1083,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/hiredate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteHireDateHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteHireDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1054,6 +1100,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/terminationdate")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTerminationDateHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetTerminationDateHistory(equityHolderId, SessionVars.CompanyID);
@@ -1071,6 +1118,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/terminationdate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTerminationDateHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.UpdateTerminationDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
@@ -1087,6 +1135,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/terminationdate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTerminationDateHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteTerminationDateHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1103,6 +1152,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/terminationtype")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTerminationTypeHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetTerminationTypeHistory(equityHolderId, SessionVars.CompanyID);
@@ -1120,6 +1170,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/terminationtype")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTerminationTypeHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateTerminationTypeHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1136,6 +1187,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/terminationtype")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTerminationTypeHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteTerminationTypeHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1152,6 +1204,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/status")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetStatusHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetStatusHistory(equityHolderId, SessionVars.CompanyID);
@@ -1169,6 +1222,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/status")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateStatusHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             var translator = new EquityHolderEnumTranslator();
@@ -1187,6 +1241,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/status")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteStatusHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteStatusHistory(equityHolderId, SessionVars.CompanyID, asOfDate, SessionVars.UserID);
@@ -1203,6 +1258,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/blackoutinsider")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBlackoutInsiderHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetBlackoutInsiderHistory(equityHolderId, SessionVars.CompanyID);
@@ -1220,6 +1276,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/blackoutinsider")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateBlackoutInsiderHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1237,6 +1294,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/blackoutinsider")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteBlackoutInsiderHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteBlackoutInsiderHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1253,6 +1311,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/officer")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfficerHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetOfficerHistory(equityHolderId, SessionVars.CompanyID);
@@ -1270,6 +1329,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/officer")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOfficerHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1287,6 +1347,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/officer")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOfficerHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteOfficerHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1303,6 +1364,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/section16insider")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSection16History(int equityHolderId)
         {
             var items = _equityHolderRepository.GetSection16History(equityHolderId, SessionVars.CompanyID);
@@ -1320,6 +1382,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/section16insider")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateSection16History(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1337,6 +1400,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/section16insider")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteSection16History(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteSection16History(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1353,6 +1417,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/namedexecutive")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetNamedExecutiveHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetNamedExecutiveHistory(equityHolderId, SessionVars.CompanyID);
@@ -1370,6 +1435,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/namedexecutive")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateNamedExecutiveHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1387,6 +1453,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/namedexecutive")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteNamedExecutiveHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteNamedExecutiveHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1403,6 +1470,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/over10owner")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOver10OwnerHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetOver10OwnerHistory(equityHolderId, SessionVars.CompanyID);
@@ -1420,6 +1488,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/over10owner")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOver10OwnerHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1437,6 +1506,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/over10owner")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOver10OwnerHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteOver10OwnerHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1453,6 +1523,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/director")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDirectorHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetDirectorHistory(equityHolderId, SessionVars.CompanyID);
@@ -1470,6 +1541,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/director")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateDirectorHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             bool value = newIdentifier.ToUpper() == "Y";
@@ -1487,6 +1559,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/director")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteDirectorHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteDirectorHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1503,6 +1576,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/title")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTitleHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetTitleHistory(equityHolderId, SessionVars.CompanyID);
@@ -1520,6 +1594,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/title")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTitleHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateTitleHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1536,6 +1611,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/title")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTitleHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteTitleHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1552,6 +1628,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/department")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDepartmentHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetDepartmentHistory(equityHolderId, SessionVars.CompanyID);
@@ -1569,6 +1646,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/department")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateDepartmentHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateDepartmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1585,6 +1663,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/department")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteDepartmentHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteDepartmentHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1601,6 +1680,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/branch")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBranchHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetBranchHistory(equityHolderId, SessionVars.CompanyID);
@@ -1618,6 +1698,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/branch")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateBranchHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateBranchHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1633,6 +1714,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/branch")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteBranchHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteBranchHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1649,6 +1731,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/section")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSectionHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetSectionHistory(equityHolderId, SessionVars.CompanyID);
@@ -1666,6 +1749,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/section")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateSectionHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateSectionHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1681,6 +1765,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/section")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteSectionHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteSectionHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1697,6 +1782,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/subsidiary")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSubsidiaryHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetSubsidiaryHistory(equityHolderId, SessionVars.CompanyID);
@@ -1714,6 +1800,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/subsidiary")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateSubsidiaryHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateSubsidiaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1730,6 +1817,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/subsidiary")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteSubsidiaryHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteSubsidiaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1746,6 +1834,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/annualsalary")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAnnualSalaryHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID);
@@ -1763,6 +1852,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/annualsalary")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateAnnualSalaryHistory(int equityHolderId, DateTime asOfDate, decimal salary)
         {
             ISaveResult result = _equityHolderRepository.UpdateAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate, salary, SessionVars.UserID);
@@ -1779,6 +1869,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/annualsalary")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteAnnualSalaryHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteAnnualSalaryHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1795,6 +1886,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/taxentitycode")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTaxEntityCodeHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID);
@@ -1812,6 +1904,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/taxentitycode")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateTaxEntityCodeHistory(int equityHolderId, DateTime asOfDate, int newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1827,6 +1920,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/taxentitycode")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteTaxEntityCodeHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteTaxEntityCodeHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1843,6 +1937,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/experiencegroup")]
         [ResponseType(typeof(MetaData<List<DateSensitivePrimitiveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetExperienceGroupHistory(int equityHolderId)
         {
             var items = _equityHolderRepository.GetExperienceGroupHistory(equityHolderId, SessionVars.CompanyID);
@@ -1860,6 +1955,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/experiencegroup")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateExperienceGroupHistory(int equityHolderId, DateTime asOfDate, string newIdentifier)
         {
             ISaveResult result = _equityHolderRepository.UpdateExperienceGroupHistory(equityHolderId, SessionVars.CompanyID, asOfDate, newIdentifier, SessionVars.UserID);
@@ -1875,6 +1971,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/experiencegroup")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteExperienceGroupHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteExperienceGroupHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1892,6 +1989,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/residenceaddress")]
         [ResponseType(typeof(MetaData<List<AddressDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetResidenceAddressHistory(int equityHolderId)
         {
             List<Address> items = _equityHolderRepository.GetResidenceAddressHistory(equityHolderId, SessionVars.CompanyID);
@@ -1909,6 +2007,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/residenceaddress")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateResidenceAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
         {
             var addressBo = Mapper.Map<Address>(address);
@@ -1925,6 +2024,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/residenceaddress")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteResidenceAddressHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteResidenceAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1941,6 +2041,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/businessaddress")]
         [ResponseType(typeof(MetaData<List<AddressDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetBusinessAddressHistory(int equityHolderId)
         {
             List<Address> items = _equityHolderRepository.GetBusinessAddressHistory(equityHolderId, SessionVars.CompanyID);
@@ -1958,6 +2059,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/businessaddress")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateBusinessAddressHistory(int equityHolderId, [FromBody]AddressDTO address)
         {
             var addressBo = Mapper.Map<Address>(address);
@@ -1974,6 +2076,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("{equityholderId:int}/businessaddress")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteBusinessAddressHistory(int equityHolderId, DateTime asOfDate)
         {
             ISaveResult result = _equityHolderRepository.DeleteBusinessAddressHistory(equityHolderId, SessionVars.CompanyID, asOfDate);
@@ -1990,6 +2093,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/address")]
         [ResponseType(typeof(AddressDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderAddress(int equityHolderId, DateTime asOfDate, AddressType addressType)
         {
             var address = _equityHolderRepository.GetAddress(equityHolderId, SessionVars.CompanyID, asOfDate, addressType);
@@ -2008,6 +2112,7 @@ namespace EM.Services.Controllers
         [Route("report/{equityholderId}/{asOfDate}")]
         [ResponseType(typeof(SaveResult))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityholderReport(int equityholderId, string asOfDate)
         {
             var day = asOfDate.Split('-')[2].ToInt();
@@ -2030,6 +2135,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityHolderId:int}/participantAdvisor")]
         [ResponseType(typeof(ParticipantAdvisorDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetParticipantAdvisor(int equityHolderId)
         {
             if (!_equityHolderRepository.Exists(equityHolderId, SessionVars.CompanyID))
@@ -2055,6 +2161,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("getEquityHolderId")]
         [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderIdByAccountId(string accountNumber)
         {
             Partner partner = _partnerIntegrationRepository.GetPartnerByUserId(SessionVars.UserID);
@@ -2078,6 +2185,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityHolderId:int}/tickerSymbolByEquityHolderId")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTickerSymbol(int equityHolderId)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company
@@ -2100,6 +2208,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{equityHolderId:int}/participantAdvisor")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateParticipantAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
@@ -2126,6 +2235,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/participantAdvisor")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateParticipantAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
@@ -2153,6 +2263,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityHolderId:int}/Advisor")]
         [ResponseType(typeof(ParticipantAdvisorDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetAdvisor(int equityHolderId)
         {
             if (!_equityHolderRepository.Exists(equityHolderId, SessionVars.CompanyID))
@@ -2179,6 +2290,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("{equityholderId:int}/Advisor")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
@@ -2211,6 +2323,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("{equityHolderId:int}/Advisor")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateAdvisor(int equityHolderId, ParticipantAdvisorDTO model)
         {
             var participantAdvisor = Mapper.Map<ParticipantAdvisor>(model);
@@ -2238,6 +2351,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("groups")]
         [ResponseType(typeof(MetaData<List<EquityHolderGroupDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderGroups()
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
@@ -2258,6 +2372,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("groups/{equityHolderGroupId:int}")]
         [ResponseType(typeof(EquityHolderGroupDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderGroup(int equityHolderGroupId)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
@@ -2278,6 +2393,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("groups")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEquityHolderGroup(EquityHolderGroupDTO newGroupDto)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
@@ -2302,6 +2418,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("groups/{equityHolderGroupId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEquityHolderGroup(EquityHolderGroupDTO updatedGroupDto, int equityHolderGroupId)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)
@@ -2325,6 +2442,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("groups/{equityHolderGroupId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEquityHolderGroup(int equityHolderGroupId)
         {
             if (!_featureRepository.IsFeatureEnabled(FeatureCode.ParticipantUserGrouping, this.SessionVars.CompanyID).Enabled)

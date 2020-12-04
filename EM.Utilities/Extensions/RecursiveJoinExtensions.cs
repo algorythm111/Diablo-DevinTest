@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
     public static class RecursiveJoinExtensions
     {
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -15,6 +17,7 @@ namespace EM.Utilities.Extensions
                resultSelector, Comparer<TKey>.Default);
         }
 
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -25,6 +28,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, index, children));
         }
 
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -36,6 +40,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, children), comparer);
         }
 
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -47,6 +52,7 @@ namespace EM.Utilities.Extensions
                   => resultSelector(element, index, children), comparer);
         }
 
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,
@@ -56,6 +62,7 @@ namespace EM.Utilities.Extensions
                resultSelector, Comparer<TKey>.Default);
         }
 
+        [Transaction]
         public static IEnumerable<TResult> RecursiveJoin<TSource, TKey, TResult>(this IEnumerable<TSource> source,
            Func<TSource, TKey> parentKeySelector,
            Func<TSource, TKey> childKeySelector,

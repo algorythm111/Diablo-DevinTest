@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Accounting.ValuationAssumptions
 {
@@ -12,6 +13,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public int CompanyId { get; set; }
         public PeerGroupCalcTicker PeerGroupCalcTicker { get; set; }
 
+        [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository, int userId)
         {
             if (IsValid)
@@ -28,6 +30,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
             return errResult.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new PeerGroupProfileValidator();

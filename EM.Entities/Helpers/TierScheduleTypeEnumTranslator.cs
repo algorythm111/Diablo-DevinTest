@@ -1,14 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Brokers.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class TierScheduleTypeEnumTranslator
     {
+        [Transaction]
         public TierScheduleType TranslateTierScheduleType(string type)
         {
             string trimmedScheduleType = type.ToUpper().Trim();
@@ -17,6 +15,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + type + " to a TierScheduleType enum");
         }
 
+        [Transaction]
         public string TranslateTierScheduleType(TierScheduleType code)
         {
             if (code == TierScheduleType.Commission) return "COMMISSION";

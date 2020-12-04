@@ -1,9 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using System.Web.Mvc;
+﻿using System.Web.Mvc;
 using EM.UI.MVC.Controllers;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.DeveloperOperations.Controllers
 {
@@ -13,6 +10,7 @@ namespace EM.UI.MVC.Areas.DeveloperOperations.Controllers
     {
         // GET: DeveloperOperations/TFSDashboard
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             return View();

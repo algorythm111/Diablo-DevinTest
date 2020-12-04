@@ -1,17 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.ESPP.Enums;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Securities;
-using FluentValidation.Results;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Equityholders;
+﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.ESPP.Validation;
- 
+using NewRelic.Api.Agent;
+
 namespace EM.BusinessLogic.ESPP
 {
 
@@ -22,6 +14,8 @@ namespace EM.BusinessLogic.ESPP
         public string EsppInitialEnrElecMsg { get; set; }
         public string EsppChangeElectionMsg { get; set; }
         public string EsppDeclineElectionMsg { get; set; }
+
+        [Transaction]
         public ISaveResult Save(int companyId, int userId, IESPPValidationRepository validationRepo, IESPPParticipantPortalConfigRepository repo)
         {
             return repo.SaveEsppParticipantPortalConfig(companyId, userId, this);

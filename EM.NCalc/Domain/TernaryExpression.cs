@@ -1,4 +1,6 @@
-﻿namespace EM.NCalc.Domain
+﻿using NewRelic.Api.Agent;
+
+namespace EM.NCalc.Domain
 {
 	public class TernaryExpression : LogicalExpression
 	{
@@ -15,10 +17,10 @@
 
 	    public LogicalExpression RightExpression { get; set; }
 
-	    public override void Accept(LogicalExpressionVisitor visitor)
+        [Transaction]
+        public override void Accept(LogicalExpressionVisitor visitor)
         {
             visitor.Visit(this);
         }
-
     }   
 }

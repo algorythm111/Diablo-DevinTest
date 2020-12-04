@@ -1,13 +1,11 @@
-﻿using Oracle.ManagedDataAccess.Client;
+﻿using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System;
 using System.Configuration;
 using System.Linq;
-using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using System.Web;
-using System.Web.Mvc;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -25,6 +23,7 @@ namespace EM.UI.MVC.Helpers
         /// If in web.config CORS_ALLOWED_HOSTS setting is not null allowed hosts takes from this settings (empty string will turn off CORS header for all requests)
         ///</summary>
         /// <returns>Flag is CORS allowed for reqested host</returns>
+        [Transaction]
         public static bool IsCorsAllowed(ILogger logger)
         {
             logger = logger.ForContext<CorsHelper>();
@@ -69,6 +68,7 @@ namespace EM.UI.MVC.Helpers
         /// Retrieve from DataBase (EMS_SCHEMA_PROPERTY) Allowed hosts for CORS. 
         /// </summary>
         /// <returns>String of hosts separated by semicolon </returns>
+        [Trace]
         private static string GetAllowedHostsFromDb(ILogger logger)
         {
             if (allowedHostsFromDb == null)
@@ -110,6 +110,7 @@ namespace EM.UI.MVC.Helpers
         /// <param name="host">Request host</param>
         /// <param name="pattern">RegExp pattern</param>
         /// <returns>Returns flag is host and host pattern is matched</returns>
+        [Trace]
         private static bool IsMatchHosts(string host, string pattern, ILogger logger)
         {
             var regExp = new Regex(pattern, RegexOptions.IgnoreCase);

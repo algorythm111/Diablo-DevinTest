@@ -189,6 +189,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.transactions.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.adminGrantsPiuRepurchaseEvents.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.performance.cashAccrued.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.list.js
 
 # Transactions area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.piuRepurchaseEventDetails.js
@@ -211,6 +212,13 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/Services/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.svc.changeTracker.js
+
+# Communication files converted to TypeScript
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
+
+# Scripts files converted to TypeScript
+/EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
 
 # Espp offer period area files converted to be ignored until area is fully converted
 /EM.UI.MVC/Areas/Administration/Angular/ESPPOfferingPeriods/admin.esppOfferingPeriods.ctrl.profile.js
@@ -314,10 +322,16 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.planListController.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.svc.planService.js
+
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
 # UI Components
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/actionsdropdown.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/listpage.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
@@ -327,5 +341,21 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/account/account.svc.profileService.js
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
+EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
+EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/simplelistpage.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/Services/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/administation.communications.documentLibrary.types.js
+/EM.UI.MVC/Areas/Administration/Angular/Communications/DocLibrary/admin.comms.ctrl.docDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
+
+/EM.UI.MVC/Scripts/Angular/modules/userprofile/userprofile.svc.profileState.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.longSharesDetail.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.transactions.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.profile.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.route.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js

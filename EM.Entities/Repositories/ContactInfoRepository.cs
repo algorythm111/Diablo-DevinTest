@@ -1,11 +1,8 @@
 ﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Users;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -18,6 +15,7 @@ namespace EM.Entities.Repositories
             _oracleContext = oracleContext;
         }
 
+        [Transaction]
         public ContactInfo GetContactInfo(decimal? contactInfoId)
         {
             BS__EMS_CONTACT_INFO entity = _oracleContext.BS__EMS_CONTACT_INFO.Single(ci => ci.CONTACTINFOID == contactInfoId);

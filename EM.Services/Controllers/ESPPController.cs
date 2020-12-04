@@ -26,6 +26,7 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -129,6 +130,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ESPPValidationCheck()
         {
             StringBuilder alertBuilder = new StringBuilder();
@@ -161,6 +163,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("plans")]
         [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPlans()
         {
             var esppPlans = _esppRepository.GetEsppPlans(SessionVars.CompanyID);
@@ -177,6 +180,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("planslistbysecurity/{securityId:int}")]
         [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPlansListbySecurity(int securityId)
         {
             var esppPlans = _esppPlansRepository.GetEsppPlansbySecurity(SessionVars.CompanyID, securityId);
@@ -193,6 +197,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("planslist")]
         [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPlansList()
         {
             var esppPlans = _esppPlansRepository.GetEsppPlans(SessionVars.CompanyID);
@@ -208,6 +213,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("planslist")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEsppPlan(ESPPPlanDTO model)
         {
             ESPPPlan esppPlan;
@@ -236,6 +242,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("planslist/detail/{planId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateESPPPlan(int planId, ESPPPlanDTO model)
         {
             ISaveResult result;
@@ -265,6 +272,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("planslist/detail/{planId:int}")]
         [ResponseType(typeof(ESPPPlanDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlan(int planId)
         {
             var plan = _esppPlansRepository.GetEsppPlan(planId);
@@ -280,6 +288,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("planslist/detail/{planId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppPlan(int planId)
         {
             ISaveResult result;
@@ -307,6 +316,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("volatilityrate")]
         [ResponseType(typeof(MetaData<List<ESPPVolatilityRateDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppVolatilityRateList()
         {
             var esppvolatilityrates = _esppVolatilityRateRepository.GetEsppVolatilityRates(SessionVars.CompanyID);
@@ -322,6 +332,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("volatilityrate")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEsppVolatilityRate(ESPPVolatilityRateDTO model)
         {
             ESPPVolatilityRate esppVolatilityRate;
@@ -350,6 +361,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("volatilityrate/{volatilityRateId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEsppVolatilityRate(ESPPVolatilityRateDTO model, int volatilityRateId)
         {
             ISaveResult result;
@@ -377,6 +389,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("volatilityrate/{volatilityRateId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppVolatilityRate(int volatilityRateId)
         {
             ISaveResult result;
@@ -404,6 +417,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("volatilityrate/detail/{volatilityRateId:int}")]
         [ResponseType(typeof(ESPPVolatilityRateOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppVolatilityRate(int volatilityRateId)
         {
             var plan = _esppVolatilityRateRepository.GetEsppVolatilityRateDetail(SessionVars.CompanyID, volatilityRateId);
@@ -421,6 +435,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("participantportal")]
         [ResponseType(typeof(ESPPParticipantPortalConfigDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppParticipantPortal()
         {
             var esppParticipantPortal = _esppParticipantPortalConfigRepository.GetEsppParticipantPortalConfig(SessionVars.CompanyID);
@@ -437,6 +452,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("participantportal")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateParticipantPortal(ESPPParticipantPortalConfigDTO model)
         {
             ISaveResult result;
@@ -465,6 +481,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("forfeiturepercentage")]
         [ResponseType(typeof(MetaData<List<ESPPForfeitureExpPercentDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppForfeiturePercentageList()
         {
             var esppForfeiturePercentages = _esppForfeitureExpPercentRepository.GetEsppForfeitureExpPercents(SessionVars.CompanyID);
@@ -480,6 +497,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("forfeiturepercentage")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEsppForfeiturePercentage(ESPPForfeitureExpPercentDTO model)
         {
             ESPPForfeitureExpPercent esppForfeitureExpPercent;
@@ -509,6 +527,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("forfeiturepercentage/detail/{forfeitureExpPctId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEsppForfeiturePercentage(ESPPForfeitureExpPercentDTO model, int forfeitureExpPctId)
         {
             ISaveResult result;
@@ -536,6 +555,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("forfeitureoptions")]
         [ResponseType(typeof(ESPPForfeitureOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetForfeitureOptions()
         {
             var forfeitureOptions = _esppForfeitureExpPercentRepository.GetEsppForfeitureOptions(SessionVars.CompanyID);
@@ -551,6 +571,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("forfeiturepercentage/{forfeitureExpPctId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppforfeiturepercentage(int forfeitureExpPctId)
         {
             ISaveResult result;
@@ -578,6 +599,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("forfeiturepercentage/detail/{forfeiturepercentageId:int}")]
         [ResponseType(typeof(ESPPForfeitureExpPercentDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppForfeiturePercentage(int forfeiturepercentageId)
         {
             var plan = _esppForfeitureExpPercentRepository.GetEsppForfeitureExpPercent(SessionVars.CompanyID, forfeiturepercentageId);
@@ -599,6 +621,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("salaries")]
         [ResponseType(typeof(MetaData<List<ESPPEquityholderPayrollDataDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPayrollDatas(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             //var salaries = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataList(SessionVars.CompanyID);
@@ -629,6 +652,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("salariesparticipants")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppParticipants([FromUri]string searchTerm)
         {
 
@@ -645,6 +669,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("salaries/{payrollDataId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppPayrollData(int payrollDataId)
         {
             ISaveResult result;
@@ -672,6 +697,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("salaries/detail/{payrollDataId:int}")]
         [ResponseType(typeof(ESPPEquityholderPayrollDataDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPayrollData(int payrollDataId)
         {
             var ops = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(payrollDataId);
@@ -688,6 +714,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("salaries/detail/{payrollDataId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEsppPayrollData(ESPPEquityholderPayrollDataDTO model, int payrollDataId)
         {
             ISaveResult result;
@@ -715,6 +742,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("salaries/detail")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEspPayrollData(ESPPEquityholderPayrollDataDTO model)
         {
             ESPPEquityholderPayrollData esppPayrollData;
@@ -743,6 +771,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods")]
         [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppOfferingPeriods()
         {
             var ops = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsList(SessionVars.CompanyID);
@@ -759,6 +788,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiodsbyplan/{planId:int}")]
         [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppOfferingPeriodsbyplan(int planId)
         {
             var ops = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsListbyPlanId(SessionVars.CompanyID, planId);
@@ -775,6 +805,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dispositions")]
         [ResponseType(typeof(MetaData<List<ESPPDispositionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppDispositions(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
@@ -799,6 +830,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dispositions/{dispositionId:int}")]
         [ResponseType(typeof(ESPPDispositionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDisposition(int dispositionId)
         {
             var disposition = _dispositionsRepository.GetEsppDisposition(SessionVars.CompanyID, dispositionId);
@@ -814,6 +846,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("dispositions")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEsppDisposition(ESPPDispositionDTO model)
         {
             ESPPDisposition esppDisposition;
@@ -842,6 +875,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("dispositions/{dispositionId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEsppDisposition(int dispositionId, ESPPDispositionDTO model)
         {
             ISaveResult result;
@@ -871,6 +905,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("dispositionLots")]
         [ResponseType(typeof(MetaData<List<ESPPDispositionPurchaseLotDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPurchaseLots(int eqhId, DateTime dispositionDt, int dispositionId)
         {
             var lots = _dispositionsRepository.GetPurchaseLots(SessionVars.CompanyID, eqhId, dispositionDt, dispositionId);
@@ -885,6 +920,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("dispositions/{dispositionId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppDisposition(int dispositionId)
         {
             ISaveResult result;
@@ -912,6 +948,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("purchaseperiods")]
         [ResponseType(typeof(MetaData<List<ESPPPurchasePeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppPurchasePeriods()
         {
             var pps = _esppRepository.GetPurchasePeriods(SessionVars.CompanyID);
@@ -929,6 +966,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("manualexport")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SubmitManualExport(ESPPManualExportDTO exp)
         {
             var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
@@ -951,6 +989,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("manualexportforce")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SubmitManualExportForce(ESPPManualExportDTO exp)
         {
             var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
@@ -971,6 +1010,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}")]
         [ResponseType(typeof(ESPPOfferingPeriodDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfferingPeriod(int offeringPeriodId)
         {
             var offeringPeriod = _esppOfferingPeriodsRepository.GetEsppOfferingPeriod(SessionVars.CompanyID,
@@ -987,6 +1027,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/bynumber")]
         [ResponseType(typeof(ESPPOfferingPeriodDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppOfferingPeriodByNumber(string offeringPeriodNumber)
         {
             var offeringPeriod = _esppOfferingPeriodsRepository.GetEsppOfferingPeriod(SessionVars.CompanyID, offeringPeriodNumber);
@@ -1002,6 +1043,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateOfferingPeriod(ESPPOfferingPeriodDTO model)
         {
             ESPPOfferingPeriod offeringPeriod;
@@ -1030,6 +1072,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOfferingPeriod(int offeringPeriodId, ESPPOfferingPeriodDTO model)
         {
             ISaveResult result;
@@ -1057,6 +1100,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOfferingPeriod(int offeringPeriodId)
         {
             ISaveResult result;
@@ -1083,6 +1127,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentPeriodsDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEnrollmentPeriodsByOfferingPeriod(int offeringPeriodId)
         {
             var enrollmentPeriods = _esppOfferingPeriodsRepository.GetEnrollmentPeriods(SessionVars.CompanyID,
@@ -1100,6 +1145,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEnrollmentPeriod(int offeringPeriodId, ESPPEnrollmentPeriodsDTO model)
         {
             ESPPEnrollmentPeriod period;
@@ -1130,6 +1176,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/{enrollmentPeriodId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveEnrollmentPeriod(int offeringPeriodId, int enrollmentPeriodId,
             ESPPEnrollmentPeriodsDTO model)
         {
@@ -1160,6 +1207,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/{enrollmentPeriodId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEnrollmentPeriod(int offeringPeriodId, int enrollmentPeriodId)
         {
             ISaveResult result;
@@ -1186,6 +1234,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods")]
         [ResponseType(typeof(MetaData<List<ESPPPurchasePeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPurchasePeriodsByOfferingPeriod(int offeringPeriodId)
         {
             var purchasePeriods = _esppOfferingPeriodsRepository.GetPurchasePeriods(SessionVars.CompanyID,
@@ -1203,6 +1252,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}")]
         [ResponseType(typeof(ESPPPurchasePeriodDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPurchasePeriodsByOfferingPeriodByPurchasePeriodId(int offeringPeriodId, int purchasePeriodId)
         {
             var purchasePeriods = _esppOfferingPeriodsRepository.GetPurchasePeriod(SessionVars.CompanyID,
@@ -1221,6 +1271,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SavePurchasePeriod(int offeringPeriodId, int purchasePeriodId, ESPPPurchasePeriodDTO model)
         {
             ISaveResult result;
@@ -1251,6 +1302,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/participantslist")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetContributionsParticipantsList(int offeringPeriodId, int purchasePeriodId, string searchTerm, int pageNum, int pageSize)
         {
             var maxPageSize = ConfigurationManager.AppSettings["MaxPageSize"].ToInt();
@@ -1279,6 +1331,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions")]
         [ResponseType(typeof(MetaData<List<ESPPContributionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPurchasePeriodContributions(int offeringPeriodId, int purchasePeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -1307,6 +1360,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateContribution(int offeringPeriodId, int purchasePeriodId, ESPPContributionDTO model)
         {
             var bo = Mapper.Map<ESPPContribution>(model);
@@ -1339,6 +1393,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/{contributionId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteContribution(int offeringPeriodId, int purchasePeriodId, int contributionId)
         {
 
@@ -1365,6 +1420,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/allcontributions")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage deleteAllContributions(int purchasePeriodId)
         {
 
@@ -1390,6 +1446,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/esppeligibility")]
         [ResponseType(typeof(MetaData<List<ESPPEligibilityDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppEligibilities(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
@@ -1413,6 +1470,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments/participantlist")]
         [ResponseType(typeof(MetaData<List<EquityHolderDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEnrollmentParticipantList(int offeringPeriodId, int enrollmentPeriodId, string searchTerm)
         {
 
@@ -1430,6 +1488,7 @@ namespace EM.Services.Controllers
         [Route("offeringperiods/{enrollmentPeriodId:int}/esppeligibility/participantlist")]
         //[Route("offeringperiods/esppeligibility/participantlist")]
         [ResponseType(typeof(MetaData<List<ESPPEligibilityDTO>>))]
+        [Transaction(Web = true)]
         //public HttpResponseMessage GetEligibilityParticipantList(string searchTerm)
         public HttpResponseMessage GetEligibilityParticipantList(string searchTerm, int enrollmentPeriodId)
         {
@@ -1447,6 +1506,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/esppeligibility/{eligibilityId:int}")]
         [ResponseType(typeof(ESPPEligibilityDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppEligibility(int eligibilityId)
         {
             var eligibility = _esppOfferingPeriodsRepository.GetEligibilityDetails(SessionVars.CompanyID, eligibilityId);
@@ -1461,6 +1521,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("eligibilityoptions")]
         [ResponseType(typeof(ESPPEligibilityOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEligibilityOptions()
         {
             var forfeitureOptions = _esppOfferingPeriodsRepository.GetEsppEligibilityOptions(SessionVars.CompanyID);
@@ -1477,6 +1538,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/esppeligibility")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEligibility(ESPPEligibilityDTO model)
         {
             ISaveResult result;
@@ -1505,6 +1567,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/esppeligibility/{eligibilityId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEligibility(int eligibilityId, ESPPEligibilityDTO model)
         {
             ISaveResult result;
@@ -1531,6 +1594,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringPeriods/esppeligibility/{eligibilityId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEligibility(int eligibilityId)
         {
             ISaveResult result;
@@ -1582,6 +1646,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfferingPeriodEnrollments(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -1604,6 +1669,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(MetaData<String>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage checkForOverlappingOPs(int enrollmentPeriodId, int equityHolderId)
         {
             var noOverlappingOPs = _esppOfferingPeriodsRepository.CheckForOverlappingOPs(SessionVars.CompanyID, enrollmentPeriodId, equityHolderId);
@@ -1624,6 +1690,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/history")]
         [ResponseType(typeof(MetaData<List<ESPPElectionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfferingPeriodEnrollmentHistory(int offeringPeriodId, int enrollmentId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = "" )
         {
             var deserializedSort = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO { SortColumn = null, SortDescending = false };
@@ -1652,6 +1719,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentslist")]
         [ResponseType(typeof(MetaData<List<TempEnrollmentsDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfferingPeriodEnrollmentsList(int offeringPeriodId, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null, int? enrollmentId = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -1679,6 +1747,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEnrollment(int offeringPeriodId, ESPPEnrollmentDTO model)
         {
             var bo = Mapper.Map<ESPPEnrollment>(model);
@@ -1712,6 +1781,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/equityholder/{equityholderId:int}/enrollments")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateEnrollment(int offeringPeriodId, int equityholderId, ESPPEnrollmentDTO model, bool isDateChanged = true)
         {
             var equityholder = _equityHolderRepository.FindById(equityholderId, model.Equityholder.CompanyId, DateTime.Now);
@@ -1745,6 +1815,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEnrollment(int offeringPeriodId, int enrollmentId)
         {
             ISaveResult result;
@@ -1771,6 +1842,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollment/delete")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEnrollment(int offeringPeriodId, ESPPEnrollmentDTO model)
         {
             ISaveResult result;
@@ -1796,6 +1868,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/delete/enrollments")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEnrollmentBatch(int[] enrollmentIds)
         {
             ISaveResult result;
@@ -1822,6 +1895,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}/setGrantDateFMV")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage setGrantDateMVForEnrollments(int offeringPeriodId)
         {
             ISaveResult result;
@@ -1848,6 +1922,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}/updateResidualSettingToPlan")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage updateResidualSettingToPlan(int offeringPeriodId)
         {
             ISaveResult result;
@@ -1875,6 +1950,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveEnrollmentResidualHandling(int offeringPeriodId, ESPPEnrollmentDTO model)
         {
             ISaveResult result;
@@ -1904,6 +1980,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/midcycleelection")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AddMidcycleElection(int offeringPeriodId, int enrollmentId, ESPPElectionDTO model, string type = "", bool isDateChanged = true)
         {
             var bo = Mapper.Map<ESPPElection>(model);
@@ -1938,6 +2015,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollments/{enrollmentId:int}/midcycleelection")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteElection(int offeringPeriodId, int enrollmentId, DateTime electionDate, char electionType)
         {
             ISaveResult result;
@@ -1964,6 +2042,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("planslist/detail/{planId:int}/ReserveShares")]
         [ResponseType(typeof(MetaData<List<ESPPPlanReserveDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanReserveShares(int planId)
         {
             var reserveShares = _esppPlansRepository.GetEsppPlanReserves(planId);
@@ -1981,6 +2060,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("planslist/detail/{planId:int}/FMV")]
         [ResponseType(typeof(MetaData<List<ESPPPlanFMVDefinitionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPlanFMVDefinition(int planId)
         {
             var fmvDefinition = _esppPlansRepository.GetEsppPlansFmvDefiniton(planId);
@@ -2003,6 +2083,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPurchasePeriodPurchases(int offeringPeriodId, int purchasePeriodId, int includetemptable, int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -2030,6 +2111,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("purchaseperiods/masterpurchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetPurchasePeriodMasterPurchases()
         {
             var purchases = _esppOfferingPeriodsRepository.GetPurchasePeriodMasterPurchases(SessionVars.CompanyID);
@@ -2052,6 +2134,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/activate")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ActivateOfferingPeriod(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw, [FromBody] List<EquityHolderDTO> equityholders)
         {
             try
@@ -2081,6 +2164,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/activate")]
         [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOfferingPeriodsListForActivation(int offeringPeriodId)
         {
             var op = _esppOfferingPeriodsRepository.GetOfferingPeriodsListForActivation(offeringPeriodId);
@@ -2102,6 +2186,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/activationresults")]
         [ResponseType(typeof(MetaData<List<ESPPActivationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage PreviewActivation(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw)
         {
             var tuple = _esppOfferingPeriodsRepository.PreviewActivationResult(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw, SessionVars.UserID, 0, 0, null);
@@ -2126,6 +2211,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/activationrefundresult")]
         [ResponseType(typeof(MetaData<List<ESPPActivationRefundDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage PreviewActivationRefund(int inFromOpId, int inActivateOpId, string inRollFwdType, int inInclude, int inWithdraw)
         {
             var tuple = _esppOfferingPeriodsRepository.PreviewActivationRefund(inFromOpId, inActivateOpId, inRollFwdType, inInclude, inWithdraw, SessionVars.UserID, 0, 0, null);
@@ -2146,6 +2232,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/activate")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UndoActivateOfferingPeriod(int offeringPeriodId)
         {
             ISaveResult result;
@@ -2178,6 +2265,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreatePurchasePeriodPurchases(int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice, int isTrial, DateTime? settlementDate, int[] eIds)
         {
             try
@@ -2216,6 +2304,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/previewpurchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage PreviewPurchases(
             int planId, int offeringPeriodId, int purchasePeriodId, DateTime purchaseDate, decimal purchasePrice
             , int isTrial, DateTime? settlementDate, DateTime? availableForSaleDate
@@ -2246,6 +2335,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/validatesharesavailable")]
         [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetMarketPriceForESPP(int offeringPeriodId, int purchasePeriodId, int esppPlanId, DateTime purchaseDate)
         {
             var sharesAvailable = _esppOfferingPeriodsRepository.GetAvailableShares(esppPlanId, purchaseDate);
@@ -2262,6 +2352,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/purchases/areResidualsUsedInNextPurchase")]
         [ResponseType(typeof(bool))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AreResidualsUsedInNextPurchase(int purchasePeriodId)
         {
             var areResidualsUsed = _esppOfferingPeriodsRepository.AreResidualsUsedInNextPurchase(purchasePeriodId);
@@ -2279,6 +2370,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchases/validateFiscalCalendarYear")]
         [ResponseType(typeof(DateTime))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFiscalCalendarYear(int offeringPeriodId, DateTime purchaseDate)
         {
             var annualLimitStartDate = _esppOfferingPeriodsRepository.GetFiscalCalendarYear(offeringPeriodId, purchaseDate);
@@ -2302,6 +2394,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/{transactionId:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePurchase(int offeringPeriodId, int purchasePeriodId, int transactionId)
         {
             ISaveResult result;
@@ -2328,6 +2421,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("offeringperiods/purchaseperiods/purchases/deletePurchaseTransactions")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeletePurchaseBatch(int[] purchaseTransactionIds)
         {
             ISaveResult result;
@@ -2354,6 +2448,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("offeringperiods/purchaseperiods/{purchasePeriodId:int}/purchases/entirepurchase")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEntirePurchase(int purchasePeriodId)
         {
             ISaveResult result;
@@ -2381,6 +2476,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/activeenrollmentperiod")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetActiveEnrollmentPeriod(int offeringPeriodId)
         {
             int activeEnrollmentPeriod = _esppOfferingPeriodsRepository.GetActiveEnrollmentPeriod(offeringPeriodId);
@@ -2399,6 +2495,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/enrollmentperiods/activeenrollmentperiodId")]
         [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetActiveEnrollmentPeriodId(int offeringPeriodId)
         {
             int activeEnrollmentPeriodId = _esppOfferingPeriodsRepository.GetActiveEnrollmentPeriodId(offeringPeriodId);
@@ -2416,6 +2513,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/dispositions")]
         [ResponseType(typeof(MetaData<List<ESPPDispositionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderDispositions(int equityHolderId)
         {
             var dispositions = _dispositionsRepository.GetEsppDispositionsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2433,6 +2531,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("equityHolder/{equityHolderId:int}/dispositionLot")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateEquityHolderDispositionLot(int equityHolderId, ESPPDispositionPurchaseLotDTO model)
         {
             var dispLot = Mapper.Map<ESPPDispositionPurchaseLot>(model);
@@ -2448,6 +2547,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/contributions")]
         [ResponseType(typeof(MetaData<List<ESPPContributionDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderContributions(int equityHolderId)
         {
             var contributions = _esppEmployeeTransactionRepository.GetESPPContributionsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2464,6 +2564,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/eligibilities")]
         [ResponseType(typeof(MetaData<List<ESPPEligibilityShallowDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderEligibilitiesByCode([FromUri] string equityHolderCode)
         {
             var eligibilities = _esppEligibilityRepository.GetESPPEligibilitiesByEquityHolderCode(SessionVars.CompanyID, equityHolderCode);
@@ -2480,6 +2581,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderEnrollments(int equityHolderId)
         {
             var enrollments = _esppEnrollmentRepository.GetESPPEnrollmentsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2496,6 +2598,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/enrollmentPeriods")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentPeriodsDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderEnrollmentPeriods(int equityHolderId)
         {
             var enrollmentPeriods = _esppEnrollmentPeriodRepository.GetESPPEnrollmentPeriodsByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2527,6 +2630,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/esppData")]
         [ResponseType(typeof(MetaData<ESPPDataDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderEsppData([FromUri] string equityHolderCode, [FromUri] bool byId = false, [FromUri] bool includeCompanyExtended = false,
             [FromUri] bool includeDeletedPayrollElections = false, [FromUri] bool includeDispositions = false, [FromUri] bool includeEligibilities = false, [FromUri] bool includeEmployeeEnrollments = false,
             [FromUri] bool includeEmployeeTransactions = false, [FromUri] bool includeEnrollmentPeriods = false, [FromUri] bool includeEquityHolderData = false,
@@ -2554,6 +2658,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/offeringPeriods")]
         [ResponseType(typeof(MetaData<List<ESPPOfferingPeriodDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityHolderOfferingPeriods(int equityHolderId)
         {
             var offeringPeriods = _esppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2570,6 +2675,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/payrollData")]
         [ResponseType(typeof(MetaData<ESPPEquityholderPayrollDataDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityholderPayrollData(int equityHolderId)
         {
             var payrollData = _esppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollDataByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2586,6 +2692,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/plans")]
         [ResponseType(typeof(MetaData<List<ESPPPlanDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityholderPlans(int equityHolderId)
         {
             var esppPlans = _esppPlansRepository.GetEsppPlansByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2601,6 +2708,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("equityHolder/{equityHolderId:int}/purchases")]
         [ResponseType(typeof(MetaData<List<ESPPPurchaseDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage EquityholderPurchases(int equityHolderId)
         {
             var purchases = _esppEmployeeTransactionRepository.GetESPPPurchasesByEquityHolderId(SessionVars.CompanyID, equityHolderId);
@@ -2623,6 +2731,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transactionAmounts")]
         [ResponseType(typeof(MetaData<List<ESPPTransactionsMoneyAmountDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetTransactionAmounts(int pageNum, int pageSize, [FromUri]string filters = "", [FromUri]string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -2652,6 +2761,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("enrollments")]
         [ResponseType(typeof(MetaData<List<ESPPEnrollmentListDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEnrollmentLists( int pageNum, int pageSize, [FromUri]string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
@@ -2680,6 +2790,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/purchases/canproceedwithpurchase")]
         [ResponseType(typeof(int))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCanProceedWithPurchase(int offeringPeriodId, int purchasePeriodId )
         {
             var canProceedWithPurchase = _esppOfferingPeriodsRepository.GetContinueWithPurchase(purchasePeriodId);
@@ -2702,6 +2813,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notifications/profile")]
         [ResponseType(typeof(MetaData<ESPPNotificationPreferenceDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppNotificationProfile()
         {
             var esppNotificationPreferences = _esppNotificationPreferenceRepository.GetESPPNotificationPreferences(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
@@ -2722,6 +2834,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notifications/profile/save/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveEsppNotificationProfile(int id, ESPPNotificationPreferenceDTO model)
         {
             ISaveResult result;
@@ -2750,6 +2863,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notifications/administration/list")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppNotifications()
         {
             var messages = _communicationRepository.GetESPPNotifications(SessionVars.CompanyID);
@@ -2769,6 +2883,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notifications/administration/notification/options")]
         [ResponseType(typeof(NotificationCenterOptionDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppNotificationOptions()
         {
             var options = _communicationRepository.GetESPPNotificationCenterOptions(SessionVars.CompanyID);
@@ -2785,6 +2900,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("notifications/administration/notification/save/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SaveEsppNotificationMessage(int id, NotificationDTO dto)
         {
             Notification notification;
@@ -2813,6 +2929,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("notifications/administration/notification/delete/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteEsppNotificationMessage(int id)
         {
             var result = _communicationRepository.DeleteNotification(SessionVars.CompanyID, id);
@@ -2827,6 +2944,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("notifications/history/list")]
         [ResponseType(typeof(MetaData<List<NotificationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppWorkflowNotificationHistory(int page, int pageSize, [FromUri]string filters = "", [FromUri]string sort = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -2862,6 +2980,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("{equityholderId:int}/getequityholderespppurchases")]
         [ResponseType(typeof(List<EquityHolderESPPPurchaseDTO>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEquityHolderEsppPurchases(int equityHolderId)
         {
             //This is a endpoint used by the partner API which does not set the company ID in the session so we need to check if the user has access to the company

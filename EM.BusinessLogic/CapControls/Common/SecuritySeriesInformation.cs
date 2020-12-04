@@ -1,9 +1,4 @@
-﻿//using AnalyticsCalculation;
-//using CapControls.ClientData;
-//using CapControls.Common.Auditing;
-//using CapControls.ProcedureMapping;
-//using CapControls.Schedules;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
@@ -14,6 +9,8 @@ using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.CapControls.Common.Auditing;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Schedules;
+using NewRelic.Api.Agent;
+using EM.BusinessLogic.CapControls.DataProcedures;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -44,6 +41,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		public const int NewSecuritySeriesId = 0;
 
+		[Transaction]
 		public static string GetManagementCarveoutDistributionDetails(SecuritySeriesInformation series)
 		{
 			if (series == null)
@@ -78,6 +76,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return details;
 		} //GetManagementCarveoutDistributionDetails
 
+		[Transaction]
 		public static string GetCarveoutTypeDescription(CarveoutType carveoutType, CarveoutVariesType? variesType)
 		{
 			string variesDesc = string.Empty;
@@ -101,6 +100,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			} //switch
 		} //GetCarveoutTypeDescription
 
+		[Transaction]
 		public static string GetCarveoutVariesTypeDescription(CarveoutVariesType variesType)
 		{
 			switch (variesType)
@@ -114,6 +114,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			} //switch
 		} //GetCarveoutVariesTypeDescription
 
+		[Transaction]
 		public static string GetPaymentTypeDescription(byte paymentType)
 		{
 			if (paymentType == 1)
@@ -124,6 +125,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				return string.Empty;
 		}
 
+		[Transaction]
 		public static string GetCalcTypeDescription(byte calcType)
 		{
 			if (calcType == 1)
@@ -134,6 +136,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				return string.Empty;
 		}
 
+		[Transaction]
 		public static string GetSeriesIssueTypeDescription(SecurityIssueTypes issueType)
 		{
 			switch (issueType)
@@ -166,6 +169,8 @@ namespace EM.BusinessLogic.CapControls.Common
 					return "N/A";
 			}
 		}
+
+		[Transaction]
 		public static string GetSeriesMacTypeDescription(SecurityMacTypes macType)
 		{
 			switch (macType)
@@ -406,6 +411,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			InstallLevel = InstallLevelTypes.Full;
 		}
 
+		[Transaction]
 		public void Save(Guid userId, int capTableVersionId, ScheduleList schedules = null)
 		{
 			bool createSecuritySeries = (SecuritySeriesID == 0);
@@ -1206,6 +1212,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				AuditLogHelper.AddAuditLog(log.ClientId, log.AuditUserId, log);
 			}
 		}
+
+		[Transaction]
 		public void ConvertProposed(int newSecuritySeriesID, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -1222,6 +1230,9 @@ namespace EM.BusinessLogic.CapControls.Common
 			paramList.Add("@nSecuritySeriesID", SecuritySeriesID);
 			dt.ExecuteQuery("spDeleteProposedSecuritySeries", paramList, false);
 		}
+		
+
+		[Transaction]
 		//public void Load(int curSecID, AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
 		public void Load(int curSecID, AllClientData clientData = null, int capTableVersionId = 0)
 		{
@@ -1229,6 +1240,9 @@ namespace EM.BusinessLogic.CapControls.Common
 			SecuritySeriesGUID = null;
 			Load(clientData, capTableVersionId);
 		}
+		
+
+		[Transaction]
 		//public void Load(Guid curSecGUID, AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
 		public void Load(Guid curSecGUID, AllClientData clientData = null, int capTableVersionId = 0)
 		{
@@ -1236,6 +1250,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			SecuritySeriesGUID = curSecGUID;
 			Load(clientData, capTableVersionId);
 		}
+
+		[Trace]
 		//private void Load(AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
 		private void Load(AllClientData clientData = null, int capTableVersionId = 0)
 		{
@@ -1285,7 +1301,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			if (LoadBaseSeriesInfoOnly)
 				return;
 
-			var divData = clientData.vDividendWithProposedData.FirstOrDefault(r => r.SecuritySeriesID == SecuritySeriesID);
+			var divData = clientData.v_cc_DividendWithProposedData.FirstOrDefault(r => r.SecuritySeriesID == SecuritySeriesID);
 			IsDividend = (divData != null);
 
 			if (divData != null)
@@ -1306,24 +1322,24 @@ namespace EM.BusinessLogic.CapControls.Common
 			if ((IssueTypeID == SecurityIssueTypes.PreferredStock) ||
 				(IssueTypeID == SecurityIssueTypes.PreferredUnits))
 			{
-				var prefData = clientData.vPreferredWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var prefData = clientData.v_cc_preferred_with_proposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (prefData != null)
 				{
 					ClosedDate = prefData.ClosedDate;
 					ParValue = prefData.ParValue ?? 0;
 					PricePerUnit = prefData.PricePerUnit ?? 0;
-					UnitsIssued = prefData.UnitsOriginallyIssued;
-					AntidilutionTypeID = prefData.AntidilutionProtectionTypeID;
+					//UnitsIssued = prefData.UnitsOriginallyIssued;
+					//AntidilutionTypeID = prefData.AntidilutionProtectionTypeID;
 					IsAntiDilution = (AntidilutionTypeID != 0);
 					VotingRights = prefData.HasVotingRights;
-					DownRound = prefData.IsDownRound;
+					//DownRound = prefData.IsDownRound;
 
 					if (VotingRights)
 						VotingMultiple = prefData.VotingMultiple ?? 0;
 
 					Seniority = prefData.Seniority;
 					IsParticipating = prefData.IsParticipating;
-					TrackMoneyOverTime = prefData.TrackMoneyOverTime ?? false;
+					//TrackMoneyOverTime = prefData.TrackMoneyOverTime ?? false;
 					MoneyRaised = prefData.MoneyRaised;
 					PreMoneyValuation = prefData.PreMoneyValuation;
 					FixedCap = prefData.FixedCap;
@@ -1333,7 +1349,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 
-			var convData = clientData.vConvertibleWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var convData = clientData.v_cc_ConvertibleWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsConvertible = (convData != null);
 
 			if (convData != null)
@@ -1345,7 +1361,7 @@ namespace EM.BusinessLogic.CapControls.Common
 					ConversionPrice = convData.ConversionPrice.Value;
 			}
 
-			var preference = clientData.vPreferenceWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var preference = clientData.v_cc_PreferenceWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsLiquidationPref = (preference != null);
 
 			if (preference != null)
@@ -1355,7 +1371,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				IsPrefLimit = (PreferenceLimit != null);
 			}
 
-			var redData = clientData.vRedemptionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var redData = clientData.v_cc_RedemptionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			IsRedemption = (redData != null);
 			if (redData != null)
 			{
@@ -1384,7 +1400,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			if (IssueTypeID == SecurityIssueTypes.Warrant)
 			{
-				var warData = clientData.vWarrantWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var warData = clientData.v_cc_WarrantWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (warData != null)
 				{
 					WarrantTargetSeriesID = warData.ConvertsIntoSeriesID;
@@ -1443,7 +1459,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 			if (IssueTypeID == SecurityIssueTypes.CarveOut)
 			{
-				var dataCo = clientData.vCarveOutWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var dataCo = clientData.v_cc_carve_out_with_proposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (dataCo != null)
 				{
 					COType = (CarveoutType)dataCo.COType;
@@ -1474,12 +1490,12 @@ namespace EM.BusinessLogic.CapControls.Common
 
 				// Load ranges
 				CarveOutRanges = new List<CarveoutRange>();
-				clientData.vCarveoutRangesWithProposedData.Where(d => d.SecuritySeriesID == SecuritySeriesID).OrderBy(d => d.Ordinal)
+				clientData.v_cc_carve_out_ranges_with_proposedData.Where(d => d.SecuritySeriesID == SecuritySeriesID)/*.OrderBy(d => d.Ordinal)*/
 					.ToList().ForEach(cor => CarveOutRanges.Add(new CarveoutRange(cor.StartV, cor.EndV, cor.COValue)));
 			}
 			if (IssueTypeID == SecurityIssueTypes.StockAppreciationRight)
 			{
-				var dataSSAR = clientData.vStockAppreciationRightWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+				var dataSSAR = clientData.v_cc_StockAppreciationRightWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 				if (dataSSAR != null)
 				{
 					SARsName = SeriesName;
@@ -1493,6 +1509,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //Load
 
+		[Transaction]
 		public void AddCarveoutAllocation(int curAffiliateID, decimal curAlloc, int? curAllocationID, int capTableVersionId)
 		{
 			InvestorInformation inv = new InvestorInformation();
@@ -1508,6 +1525,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			CarveOutAlloc.Add(new CarveOutAllocation(curAffiliateID, inv.InvestorName, inv.EmployeeTitle, curAlloc, curAllocationID, inv.AffiliateGUID));
 			CarveOutAllocationTotal += curAlloc;
 		}
+
+		[Transaction]
 		public void DeleteCarveoutAllocation(Guid curInternalID)
 		{
 			foreach (CarveOutAllocation ca in CarveOutAlloc)
@@ -1520,6 +1539,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public List<CarveOutAllocation> GetCarveoutAllocations()
 		{
 			List<CarveOutAllocation> tList = new List<CarveOutAllocation>();
@@ -1533,6 +1554,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return tList;
 		}
 
+		[Transaction]
 		public static void DeleteSecuritySeries(int curClientID, int curSecID, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -1544,6 +1566,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			dt.ExecuteQuery("spDeleteSecuritySeriesAll", paramList, false);
 		}
 
+		[Transaction]
 		public static DataTable AdjustSeriesDT(DataTable dt, bool handleOwnership, DateTime? endDate, DataTable debtDT, int clientID, bool excludePastMat, int capTableVersionId)
 		{
 			// Handle con debt
@@ -1764,6 +1787,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return dt;
 		}
 
+		[Transaction]
 		public static string[] GetWarrantDefaultValues(int clientId, Guid securitySeriesGuid, int capTableVersionId)
 		{
 			string[] values = new string[] { "", "" };
@@ -1795,6 +1819,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return values;
 		} //GetWarrantDefaultValues
 
+		[Transaction]
 		public static int GetSecuritySeriesIDByName(int clientID, string name, int securityIssueTypeID)
 		{
 			DataAccess dt = new DataAccess();
@@ -1805,6 +1830,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return dt.ExecuteQuery("spGetSecuritySeriesIDByName", paramList, true);
 		}
 
+		[Transaction]
 		public static int UpdateAuthorizedShares(int clientID, decimal totalAuthorizedShares)
 		{
 			DataAccess dt = new DataAccess();
@@ -1822,6 +1848,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// <param name="clientId"></param>
 		/// <param name="securitySeriesId"></param>
 		/// <returns></returns>
+		[Transaction]
 		public static decimal GetTotalIssuedForSecuritySeries(int clientId, int securitySeriesId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -1841,6 +1868,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// </summary>
 		/// <param name="SecuritySeriesGUID"></param>
 		/// <returns></returns>
+		[Transaction]
 		public static int GetSecuritySeriesId(Guid securitySeriesGUID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -1854,6 +1882,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		}
 
+		[Transaction]
 		public static string GetSecuritySeriesName(int clientId, int securitySeriesId, Guid securitySeriesGuid)
 		{
 			if (securitySeriesId == 0 && securitySeriesGuid.Equals(Guid.Empty))
@@ -1874,6 +1903,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			} //using DataTable
 		} //GetSecuritySeriesName
 
+		[Transaction]
 		public static List<SecuritySeriesInformation> GetAllSecuritySeries(int clientID, int capTableVersionId)
 		{
 			List<SecuritySeriesInformation> lstSS = new List<SecuritySeriesInformation>();
@@ -1900,6 +1930,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		#region AuditDetailMethods
+		[Trace]
 		private void AddPreferredAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -1985,6 +2016,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddPreferredAuditDetails
 
+		[Trace]
 		private void AddOptionPlanAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2084,6 +2116,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddOptionPlanAuditDetails
 
+		[Trace]
 		private string GetOptionPlanExpireTime(bool expireAsYears, short expireTime)
 		{
 			if (expireAsYears)
@@ -2092,6 +2125,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				return expireTime.ToString();
 		}
 
+		[Trace]
 		private void AddWarrantAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2128,6 +2162,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddWarrantAuditDetails
 
+		[Trace]
 		private void AddDebtAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log, ScheduleList currentSchedules, ScheduleList originalSchedules)
 		{
 			try
@@ -2322,6 +2357,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddDebtAuditDetails
 
+		[Trace]
 		private void AddCarveOutAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2371,6 +2407,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddCarveOutAuditDetails
 
+		[Trace]
 		private void AddCertificateAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2408,6 +2445,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddCertificateAuditDetails
 
+		[Trace]
 		private void AddDividendAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log, ScheduleList originalSchedules, ScheduleList currentSchedules)
 		{
 			try
@@ -2538,6 +2576,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddDividendAuditDetails
 
+		[Trace]
 		private void AddConvertibleAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2645,6 +2684,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddRedemptionAuditDetails
 
+		[Trace]
 		private void AddLiquidationPrefAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log, ScheduleList originalSchedules, ScheduleList currentSchedules)
 		{
 			try
@@ -2727,6 +2767,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddLiquidationPrefAuditDetails
 
+		[Trace]
 		private void AddCallProvisionAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2755,6 +2796,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddCallProvisionAuditDetails
 
+		[Trace]
 		private void AddSARSAuditDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2793,6 +2835,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddSARSAuditDetails
 
+		[Trace]
 		private void AddVestingDetails(SecuritySeriesInformation originalSeries, AuditLog log, ScheduleList currentSchedules, ScheduleList originalSchedules)
 		{
 			try
@@ -2866,6 +2909,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddVestingDetails
 
+		[Trace]
 		private void AddParticipationDetails(SecuritySeriesInformation originalSeries, AuditLog log)
 		{
 			try
@@ -2932,6 +2976,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			}
 		} //AddParticipationDetails
 
+		[Trace]
 		private static List<string> BuildScheduleList(ScheduleList list, ScheduleTypes scheduleType)
 		{
 			List<string> stringList = new List<string>();
@@ -2947,6 +2992,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return stringList;
 		} //BuildScheduleList
 
+		[Trace]
 		private static decimal GetScheduleInputVar(ScheduleList list, ScheduleTypes scheduleType)
 		{
 			decimal inputVar = 0;
@@ -2960,6 +3006,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return inputVar;
 		} //GetScheduleInputVar
 
+		[Trace]
 		private static bool IsScheduleOverTime(ScheduleList list, ScheduleTypes scheduleType)
 		{
 			bool overTime = false;
@@ -2973,6 +3020,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return overTime;
 		} //IsScheduleOverTime
 
+		[Transaction]
 		public static string BuildCarveoutScheduleString(SecuritySeriesInformation series)
 		{
 			StringBuilder ranges = new StringBuilder();
@@ -2991,6 +3039,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return ranges.ToString().TrimEnd(new char[] { ';', ' ' });
 		} //BuildCarveoutScheduleString
 
+		[Transaction]
 		public static string BuildCarveoutAllocationString(SecuritySeriesInformation series)
 		{
 			StringBuilder allocations = new StringBuilder();

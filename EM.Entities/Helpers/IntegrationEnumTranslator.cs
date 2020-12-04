@@ -1,27 +1,26 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Integrations.Enums;
-using EM.BusinessLogic.Transactions.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class IntegrationEnumTranslator
     {
+        [Transaction]
         public IntegrationType TranslateIntegrationType(string code)
         {
             if (code.ToUpper().Trim() == "IMPORT") return IntegrationType.Import;
             throw new ArgumentException("Cannot translate " + code + " to a IntegrationType enum");
         }
 
+        [Transaction]
         public string TranslateIntegrationType(IntegrationType code)
         {
             if (code == IntegrationType.Import) return "Import";
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public IntegrationStatus TranslateIntegrationStatus(string code)
         {
             if (code.ToUpper().Trim() == "INTEGRATION DISABLED") return IntegrationStatus.IntegrationDisabled;
@@ -34,6 +33,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a IntegrationType enum");
         }
 
+        [Transaction]
         public string TranslateIntegrationStatus(IntegrationStatus code)
         {
             if (code == IntegrationStatus.IntegrationDisabled) return "Integration Disabled";

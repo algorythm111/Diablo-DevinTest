@@ -3,6 +3,7 @@ using System.Globalization;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
 {
@@ -10,13 +11,14 @@ namespace EM.Services.Helpers
     /// De-UTC-ify the output dates to make angular not "help" us with an offset. This is ugly.
     /// </summary>
     public class HackyTimezoneConverter : DateTimeConverterBase
-    {        
+    {
         /// <summary>
         /// Write out the date with time hacked off
         /// </summary>
         /// <param name="writer"></param>
         /// <param name="value"></param>
         /// <param name="serializer"></param>
+        [Transaction]
         public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
         {        
             var dateObject = value.ToDateTime();
@@ -41,8 +43,14 @@ namespace EM.Services.Helpers
         /// <param name="existingValue"></param>
         /// <param name="serializer"></param>
         /// <returns></returns>
+        [Transaction]
         public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
+            if(objectType == typeof(DateTimeOffset) || objectType == typeof(DateTimeOffset?))
+            {
+                return reader.Value.ToDateTimeOffset();
+            }
+
             var dateObject = reader.Value.ToDateTime();
             return dateObject.Date;
         }

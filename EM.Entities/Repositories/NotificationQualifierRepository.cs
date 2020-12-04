@@ -1,16 +1,14 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Notifications;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.PartnerIntegration;
 using EM.BusinessLogic.Workflow.Enums;
 using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Functions;
 using EM.Entities.Helpers;
-using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -31,6 +29,7 @@ namespace EM.Entities.Repositories
             _workflowEnumTranslator = workflowEnumTranslator;
         }
 
+        [Transaction]
         public IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEntityIds(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner = null)
         {
             var typeCodeString = _notificationQualifierDal.GetNotificationTypeTemplateTypeCode(typeTemplateId);
@@ -68,6 +67,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedEquityHolderIds_OnBoardingIntro(decimal companyId, decimal typeTemplateId, Partner partner)
         {
             if (partner == null)
@@ -97,6 +97,7 @@ namespace EM.Entities.Repositories
             return qualifyingEquityHolderIds.Except(equityHoldersIdsAlreadySentList).Distinct().Select(x => (NotificationQueueType.EquityHolderId, x));
         }
 
+        [Trace]
         private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedGrantIds_OptionsGranted(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
         {
             if (!_awardEnumTranslator.TryTranslateGrantStatus(GrantStatus.Active, out string grantStatus))
@@ -118,6 +119,7 @@ namespace EM.Entities.Repositories
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
+        [Trace]
         private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedRsAwardIds_RSUsAwarded(decimal companyId, decimal typeTemplateId, DateTime lastRun, Partner partner)
         {
             if (!_awardEnumTranslator.TryTranslateAwardStatus(GrantStatus.Active, out string grantStatus))
@@ -139,6 +141,7 @@ namespace EM.Entities.Repositories
                 companyId, typeTemplateId, notificationQueueState, grantStatus, workFlowItemCode, lastRun);
         }
 
+        [Trace]
         private IEnumerable<(NotificationQueueType notificationQueueType, decimal entityId)> GetQualifiedGrantIds_OptionsExpiring(decimal companyId, decimal typeTemplateId, NotificationTypeCode notificationTypeCode, Partner partner, DateTime dateAfter, DateTime dateBefore)
         {
             if (!_notificationEnumTranslator.TryTranslateNotificationQueueState(NotificationQueueState.Failed, out string notificationQueueState))

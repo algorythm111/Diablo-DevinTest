@@ -6,7 +6,6 @@ using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
-using EM.BusinessLogic;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
@@ -43,7 +42,9 @@ using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
 using EM.Services.Security;
 using EM.Services.Services;
+using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
@@ -56,6 +57,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Owin;
 using Microsoft.Owin.Security.DataHandler;
 using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
 using Owin;
@@ -92,6 +94,7 @@ namespace EM.Services
         /// OWIN configuration
         /// </summary>
         /// <param name="app">Piped in from OWIN</param>
+        [Transaction]
         public virtual void Configuration(IAppBuilder app)
         {
             // This must happen FIRST otherwise CORS will not work.
@@ -181,6 +184,8 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
+
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
@@ -189,6 +194,9 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
                     RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
+                    // This job is intended to be triggered manually on demand through hangfire dashboard
+                    // As defined, it will trigger around 1am every year on Dec 31
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
                 }
                 else
                 {
@@ -229,6 +237,7 @@ namespace EM.Services
 
         }
 
+        [Trace]
         private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
         {
             _logger.Debug("Registering IOC");
@@ -374,6 +383,7 @@ namespace EM.Services
             collection.AddScoped<ICertificateRepresentationPackageCreateValidator, CertificateRepresentationPackageCreateValidator>();
             collection.AddScoped<ICertificateRepresentationPackageUpdateValidator, CertificateRepresentationPackageUpdateValidator>();
             collection.AddScoped<ISeedCapitalAcceptancePackageCreateValidator, SeedCapitalAcceptancePackageCreateValidator>();
+            collection.AddScoped<ISeedCapitalAcceptancePackageUpdateValidator, SeedCapitalAcceptancePackageUpdateValidator>();
             collection.AddScoped<ISignaturePackageCreateValidator, SignaturePackageCreateValidator>();
             collection.AddScoped<ISignaturePackageUpdateValidator, SignaturePackageUpdateValidator>();
             collection.AddScoped<IStandAlonePackageCreateValidator, StandAlonePackageCreateValidator>();
@@ -387,9 +397,11 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
+            collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
@@ -457,6 +469,7 @@ namespace EM.Services
                 }));
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
+            collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
 
             //conditional registration
             if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
@@ -480,6 +493,7 @@ namespace EM.Services
             {
                 collection.AddScoped(controllerType);
             }
+            collection.AddSingleton(config);
 
             //register logger with container
             collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
@@ -511,6 +525,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container ActivateJob
         /// </summary>
+        [Transaction]
         public override object ActivateJob(Type type)
         {
             return _container.GetService(type);
@@ -519,6 +534,7 @@ namespace EM.Services
         /// <summary>
         /// Override for container BeginScope
         /// </summary>
+        [Transaction]
         public override JobActivatorScope BeginScope()
         {
             IServiceScope scope = _container.CreateScope();
@@ -538,11 +554,13 @@ namespace EM.Services
             this._scope = scope;
         }
 
+        [Transaction]
         public override object Resolve(Type type)
         {
             return _scope.ServiceProvider.GetService(type);
         }
 
+        [Transaction]
         public override void DisposeScope()
         {
             _scope.Dispose();
@@ -569,21 +587,25 @@ namespace EM.Services
             _serviceProvider = serviceProvider;
         }
 
+        [Transaction]
         public IDependencyScope BeginScope()
         {
             return new DependencyScope(_serviceProvider.CreateScope());
         }
 
+        [Transaction]
         public void Dispose()
         {
             _serviceProvider.Dispose();
         }
 
+        [Transaction]
         public object GetService(Type serviceType)
         {
             return _serviceProvider.GetService(serviceType);
         }
 
+        [Transaction]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceProvider.GetServices(serviceType);
@@ -599,16 +621,19 @@ namespace EM.Services
             _serviceScope = serviceScope;
         }
 
+        [Transaction]
         public void Dispose()
         {
             _serviceScope.Dispose();
         }
 
+        [Transaction]
         public object GetService(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetService(serviceType);
         }
 
+        [Transaction]
         public IEnumerable<object> GetServices(Type serviceType)
         {
             return _serviceScope.ServiceProvider.GetServices(serviceType);
@@ -626,6 +651,8 @@ namespace EM.Services
     internal class HangfireNoopLog : Hangfire.Logging.ILog
     {
         public string Name { get; set; }
+
+        [Transaction]
         public bool Log(Hangfire.Logging.LogLevel logLevel, Func<string> messageFunc, Exception exception = null)
         {
             return true;

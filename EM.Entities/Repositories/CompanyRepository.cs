@@ -59,9 +59,9 @@ using Oracle.ManagedDataAccess.Client;
 using System.Data;
 using System.Data.Entity;
 using EM.BusinessLogic.Plans.Enums;
-using EM.DTO.Companies;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -80,6 +80,7 @@ namespace EM.Entities.Repositories
             _featureRepository = featureRepository;
         }
 
+        [Transaction]
         public Company GetCompanyById(int companyId)
         {
             var company = QueryCompanies(companyId).FirstOrDefault() ?? new Company();
@@ -94,6 +95,7 @@ namespace EM.Entities.Repositories
             return company;
         }
 
+        [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {
             var entity = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(c => new
@@ -148,11 +150,13 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public List<Company> GetCompanies()
         {
             return QueryCompanies(null) ?? new List<Company>();
         }
 
+        [Transaction]
         public CompanyExtendedShallow GetCompanyExtendedById(int companyId)
         {
             var begin = DateTime.Now;
@@ -171,6 +175,7 @@ namespace EM.Entities.Repositories
             return companyExtended;
         }
 
+        [Trace]
         private CompanyExtendedShallow MapRawToBusinessObject(CompanyExtendedRaw raw)
         {
             var companyExtended = new CompanyExtendedShallow()
@@ -354,6 +359,7 @@ namespace EM.Entities.Repositories
             return companyExtended;
         }
 
+        [Trace]
         private List<Company> QueryCompanies(int? companyId)
         {
             try
@@ -498,6 +504,7 @@ namespace EM.Entities.Repositories
             return new List<Company>();
         }
 
+        [Transaction]
         public int GetCompanyIdByURL(string vanityUrl)
         {
             int companyId = 0;
@@ -506,6 +513,7 @@ namespace EM.Entities.Repositories
             return companyId;
         }
 
+        [Transaction]
         public Company GetCompanyByClientCompanyID(string clientCompanyId)
         {
             Company company = new Company();
@@ -522,6 +530,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public string GetCompanyStatus(int id)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == id);
@@ -530,6 +539,7 @@ namespace EM.Entities.Repositories
             return "A";
         }
 
+        [Transaction]
         public string GetCompanyName(int companyId)
         {
             return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
@@ -537,6 +547,7 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault();
         }
 
+        [Transaction]
         public Address GetCompanyAddress(int companyId)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId);
@@ -557,6 +568,7 @@ namespace EM.Entities.Repositories
             return new Address();
         }
 
+        [Transaction]
         public ISaveResult Create(Company company, int userId)
         {
             var result = new SaveResult();
@@ -574,6 +586,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult Update(Company company, int userId)
         {
             var result = new SaveResult();
@@ -591,6 +604,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult Delete(int companyId)
         {
             var result = new SaveResult();
@@ -626,7 +640,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Transaction]
         public ISaveResult UploadLogo(int companyId, int userId, string fileName, byte[] imageAsByteArray)
         {
             var result = new SaveResult();
@@ -675,6 +689,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteLogo(int companyId, int userID)
         {
             var result = new SaveResult();
@@ -706,6 +721,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public CompanyOptions GetCompanyOptions(int companyId, bool hasSeedCapitalSetup, int? brokerId)
         {
             var options = new CompanyOptions();
@@ -728,6 +744,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public int UpdateCompanyDefaultLongShareSecurity(decimal securityId, bool isDefaultSecurity)
         {
             var companyExtended = context.BS__EMS_SECURITIES
@@ -759,6 +776,7 @@ namespace EM.Entities.Repositories
             return 0;
         }
 
+        [Trace]
         private static Dictionary<string, string> GetPossibleMinPriceIncrement()
         {
             var data = new Dictionary<string, string>();
@@ -768,24 +786,28 @@ namespace EM.Entities.Repositories
             return data;
         }
 
+        [Transaction]
         public int GetMaxPlanSharePrecision(int companyId)
         {
             var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
             return plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
         }
 
+        [Transaction]
         public bool IsPublicCompany(int companyId)
         {
             var ispublic = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.PUBLICLYTRADED).FirstOrDefault();
             return ispublic?.ToUpper() == "Y";
         }
 
+        [Transaction]
         public bool IsExerciseAgreementTypeChanged(int companyId, string newExerciseAgreementType)
         {
             var currentExerciseAgreementType = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.EXERCISEAGREEMENTTYPE).FirstOrDefault();
             return currentExerciseAgreementType != newExerciseAgreementType;
         }
 
+        [Trace]
         private bool IsCapTableAnalyticsCompany(int companyId)
         {
             var schemaValue = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_CAPS_CONTROL", "ON");
@@ -798,6 +820,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Transaction]
         public bool IsSeedCapitalEnabled(int companyId, bool hasSeedCapitalSetup)
         {
             var schemaValue = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON");
@@ -809,24 +832,28 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Transaction]
         public int GetAccessCount(int userId)
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.COMPANYID).Distinct().Count();
             return count;
         }
 
+        [Transaction]
         public bool IsAuditUIEnabled(int companyId)
         {
             var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
             return enableAuditUI?.ToUpper() == "Y";
         }
 
+        [Transaction]
         public bool EnabledStatisticalVolatality(int companyId)
         {
             return context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId)
                 .Select(x => x.HIDESTATISTICALVOLATILITY).FirstOrDefault()?.ToUpper() == "N";
         }
 
+        [Transaction]
         public bool IsPIUEnabled(int companyId)
         {
             var showPiu = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
@@ -834,30 +861,35 @@ namespace EM.Entities.Repositories
             return showPiu.Enabled && checkSchemaProperty?.ToUpper() == "ON";
         }
 
+        [Transaction]
         public bool IsForeignExchangeRateEnable(int companyId)
         {
             var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
             return foreignExchangeRateFeature.Enabled;
         }
 
+        [Transaction]
         public bool IsEsppTradeRestrictionsEnabled(int companyId)
         {
             var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
             return feature.Enabled;
         }
 
+        [Transaction]
         public bool IsPreClearanceEnabled(int companyId)
         {
             var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
             return preClearanceFeature.Enabled;
         }
 
+        [Transaction]
         public bool IsCapTableAnalyticsEnabled(int companyId)
         {
             var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId);
             return feature.Enabled;
         }
 
+        [Transaction]
         public BrokerPartner GetBrokerPartnerByCompanyId(int companyId)
         {
             return context.PARTINT_ISSUERS
@@ -872,6 +904,7 @@ namespace EM.Entities.Repositories
                     } : null).FirstOrDefault();
         }
 
+        [Transaction]
         public string GetExerciseAgreementType(int companyId)
         {
             return context.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == companyId)?.EXERCISEAGREEMENTTYPE;
@@ -886,6 +919,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId">An <see cref="int"/> value representing the ID of the role of the user who initiated the request.</param>
         /// <returns>An <see cref="ISaveResult"/> instance representing the result of the update operation.</returns>
         /// <remarks>This method should be called for updating company settings/properties accessible to the Advisor role only.</remarks>
+        [Transaction]
         public ISaveResult UpdateCompanyAndBrokerSettings(Company company, int userId, int roleId)
         {
             if (roleId != (int)RoleEnum.NewAdvisor)
@@ -942,12 +976,14 @@ namespace EM.Entities.Repositories
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
         }
 
+        [Transaction]
         public string GetTickerSymbol(int companyId)
         {
             var lkp = this.GetTickerSymbols(companyId);
             return lkp.TryGetValue(companyId, out string tickerSymbol) ? tickerSymbol : null;
         }
 
+        [Transaction]
         public IDictionary<decimal, string> GetTickerSymbols(params decimal[] companyId)
         {
             return context.BS__EMS_COMPANIES
@@ -955,11 +991,13 @@ namespace EM.Entities.Repositories
                 .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
         }
 
+        [Transaction]
         public bool IsUtxEnabled(int companyId)
         {
             return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
         }
 
+        [Trace]
         private decimal GetBrokerTierIncrementCounter(string commissionBasis)
         {
             //setup translator
@@ -977,6 +1015,7 @@ namespace EM.Entities.Repositories
             return incrCounter;
         }
 
+        [Trace]
         private SaveResult PersistCompany(Company company, int userId, bool createNew)
         {
             var result = new SaveResult();
@@ -1143,6 +1182,7 @@ namespace EM.Entities.Repositories
 
         #region private custom methods
 
+        [Trace]
         private static ISaveResult CombineSaveResults(ISaveResult one, ISaveResult two)
         {
             if (one == null && two == null)
@@ -1171,6 +1211,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private SaveResult UpdateCompanyBrokerSetting(CompanyBrokerSettings companyBrokerSettings, int userId)
         {
             var commissionBasisPerShareString = new ExerciseEnumTranslator().TranslateCommissionBasis(CommissionBasis.PerShare);
@@ -1265,7 +1306,7 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTMINPRICEINCREMENTFLAG = companyBrokerSettings.SupportMinPriceIncrementFlag ? "Y" : "N";
                 entity.MINPRICEINCREMENT = companyBrokerSettings.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = companyBrokerSettings.MinPriceIncrementErrorMsg;
-                entity.FACILITATIONACCOUNTNBR = companyBrokerSettings.FacilitationAccountNbr;
+                entity.FACILITATIONACCOUNTNBR = Convert.FromBase64String(companyBrokerSettings.FacilitationAccountNbr + new string('+', 4 - companyBrokerSettings.FacilitationAccountNbr.Length % 4));
                 entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
                 entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
                 entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
@@ -1398,6 +1439,7 @@ namespace EM.Entities.Repositories
 
         #region company options methods
 
+        [Trace]
         private static Dictionary<string, string> GetExerciseRules()
         {
             return new Dictionary<string, string>
@@ -1410,6 +1452,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from DateFormatEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private static Dictionary<int, string> GetDateFormats()
         {
             // LookupCategory 25
@@ -1423,6 +1466,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from FMVBasisEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private static Dictionary<int, string> GetFMVBasis()
         {
             return new Dictionary<int, string>
@@ -1436,6 +1480,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from PriceDaysEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private static Dictionary<int, string> GetPriceDays()
         {
             return new Dictionary<int, string>()
@@ -1448,6 +1493,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from ExchangeClosedRulesEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private static Dictionary<int, string> GetExchangeClosedRules()
         {
             return new Dictionary<int, string>()
@@ -1460,6 +1506,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from ParticipantTaxLocationEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private static Dictionary<string, string> GetParticipantTaxLocations()
         {
             return new Dictionary<string, string>()
@@ -1472,6 +1519,7 @@ namespace EM.Entities.Repositories
         /// Returns dictionary from FixTickerSymbolEnum
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetFixTickers(int companyId)
         {
             var obj = (from c in context.BS__EMS_COMPANIES
@@ -1495,6 +1543,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetTransferAgents(int companyId)
         {
             //missing distinct on companyname
@@ -1526,6 +1575,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetTransferAuthorities(int companyId)
         {
             var obj = (from u in context.BS__EMS_USERS
@@ -1571,6 +1621,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetStates(int companyId)
         {
             var data = RetrieveLookupAsAbbr(LookupCategory.State, false, companyId);
@@ -1581,6 +1632,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetStatesOfIncorporation(int companyId)
         {
             var data = RetrieveLookup(LookupCategory.State, false, companyId);
@@ -1591,6 +1643,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetCountries(int companyId)
         {
             int lookup = (int)LookupCategory.Country;
@@ -1608,6 +1661,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetCurrencies(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
@@ -1643,6 +1697,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> GetPossibleBrokers(int companyId)
         {
             var data = (from b in context.EMS_BROKERS
@@ -1676,6 +1731,7 @@ namespace EM.Entities.Repositories
         /// <param name="useValue"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<int, string> RetrieveLookup(LookupCategory category, bool useValue, int companyId)
         {
             int lookup = (int)category;
@@ -1696,6 +1752,7 @@ namespace EM.Entities.Repositories
         /// <param name="useValue"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> RetrieveLookupAsAbbr(LookupCategory category, bool useValue, int companyId)
         {
             int lookup = (int)category;
@@ -1717,6 +1774,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="company"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void UpdateBrokerList(Company company, int userId)
         {
             var companyIds = new List<decimal>();
@@ -1765,7 +1823,7 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLTOCOVERFLAG = cb.SupportFixSellToCover ? "Y" : "N";
                 entity.SUPPORTMINPRICEINCREMENTFLAG = cb.SupportMinPriceIncrementFlag ? "Y" : "N";
                 entity.STOPFIXEXPIRELIMITCANCELORDMSG = cb.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
-                entity.FACILITATIONACCOUNTNBR = cb.FacilitationAccountNbr;
+                entity.FACILITATIONACCOUNTNBR = Convert.FromBase64String(cb.FacilitationAccountNbr + new string('+', 4 - cb.FacilitationAccountNbr.Length % 4));
                 entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
                 entity.STCBUFFERAMOUNT = cb.StcBufferAmount;
@@ -1790,6 +1848,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
+        [Trace]
         private void UpdateLimitOrder(decimal companyBrokerId, CompanyBrokerSettings companyBroker)
         {
             EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD entity =
@@ -1813,6 +1872,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyBrokerId"></param>
         /// <param name="companyBroker"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void UpdateBrokerRelations(decimal companyBrokerId, CompanyBrokerSettings companyBroker, int userId)
         {
             EMS_COMP_BROKER_REL_SETTING sect16;
@@ -1875,6 +1935,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="company"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void UpdateCurrency(Company company, int userId)
         {
             BS__LOOKUP_VALUE entity;
@@ -1906,6 +1967,7 @@ namespace EM.Entities.Repositories
         /// <param name="company"></param>
         /// <param name="userId"></param>
         /// <param name="createNew"></param>
+        [Trace]
         private void UpdateDateFormat(Company company, int userId, bool createNew)
         {
             var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(lv => lv.COMPANYID == company.Id && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE");
@@ -1933,6 +1995,7 @@ namespace EM.Entities.Repositories
         /// <param name="company"></param>
         /// <param name="userId"></param>
         /// <param name="createNew"></param>
+        [Trace]
         private void UpdateParticipantPortalMessage(Company company, int userId, bool createNew)
         {
             if (company.ParticipantPortalConfiguration.ParticipantPortalMessage != null)
@@ -1963,6 +2026,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="company"></param>
         /// <param name="createNew"></param>
+        [Trace]
         private void UpdateUserDefinedLabels(Company company, bool createNew)
         {
             // Removed the records then adds it back with new or updated value
@@ -2006,6 +2070,7 @@ namespace EM.Entities.Repositories
         /// <param name="labelType"></param>
         /// <param name="labelValue"></param>
         /// <param name="labelLocation"></param>
+        [Trace]
         private void AddLabelObjects(int companyId, string labelType, string labelLocation, string labelValue, bool? labelCheckboxFlag)
         {
             if (!string.IsNullOrEmpty(labelValue))
@@ -2041,6 +2106,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="company"></param>
         /// <param name="createNew"></param>
+        [Trace]
         private void UpdateFtpProfile(Company company, bool createNew)
         {
             if (string.IsNullOrEmpty(company.FtpProfile.FtpDomain) || string.IsNullOrEmpty(company.FtpProfile.PasswordDBI) || string.IsNullOrEmpty(company.FtpProfile.Username))
@@ -2068,6 +2134,7 @@ namespace EM.Entities.Repositories
         /// <param name="createNew"></param>
         /// <param name="companyId"></param>
         /// <param name="newContactId"></param>
+        [Trace]
         private void UpdateContact(int companyId, ContactInfo contact, int userId, bool createNew, out decimal newContactId)
         {
             newContactId = 0;
@@ -2106,6 +2173,7 @@ namespace EM.Entities.Repositories
         /// <param name="company"></param>
         /// <param name="userId"></param>
         /// <param name="createNew"></param>
+        [Trace]
         private void UpdateCompanyExtended(Company company, int userId, bool createNew)
         {
             EMS_COMPANY_EXTENDED entity;
@@ -2494,6 +2562,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private DashboardSettings CreateDashboardSettings(dynamic entity)
         {
             return new DashboardSettings()
@@ -2533,6 +2602,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private ParticipantPortalSettings CreateParticipantPortalSettings(dynamic entity)
         {
             return new ParticipantPortalSettings()
@@ -2547,6 +2617,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private OtherSettings CreateOtherSettings(dynamic entity)
         {
             return new OtherSettings()
@@ -2568,6 +2639,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private TabsSettings CreateTabsSettings(dynamic entity)
         {
             return new TabsSettings()
@@ -2595,6 +2667,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private StatementsSettings CreateStatementsSettings(dynamic entity)
         {
             return new StatementsSettings()
@@ -2619,6 +2692,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private LegacyPortalOptions CreateLegacyPortalOptions(dynamic entity)
         {
             return new LegacyPortalOptions()
@@ -2636,6 +2710,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private PortfolioColumnsSettings CreatePortfolioSettings(dynamic entity)
         {
             return new PortfolioColumnsSettings()
@@ -2824,6 +2899,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private EsppColumnsSettings CreateEsppColumnsSettings(dynamic entity)
         {
             return new EsppColumnsSettings
@@ -2866,6 +2942,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private PortfolioPageSettings CreatePortfolioPageSettings(dynamic entity)
         {
             return new PortfolioPageSettings()
@@ -2885,6 +2962,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private FtpProfile CreateFtpProfile(dynamic entity)
         {
             return new FtpProfile()
@@ -2902,6 +2980,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private ExecutiveCompDisclosureInfo CreateExecutiveCompDisclosureInfo(dynamic entity)
         {
             return new ExecutiveCompDisclosureInfo()
@@ -2916,6 +2995,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private ParticipantPortalConfiguration CreateNewParticipantPortalConfiguration(dynamic entity)
         {
             return new ParticipantPortalConfiguration()
@@ -2942,6 +3022,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private FixExerciseSettings CreateFixExerciseSettings(dynamic entity)
         {
             return new FixExerciseSettings()
@@ -2962,6 +3043,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private FixSettings CreateFixSettings(dynamic entity)
         {
             return new FixSettings()
@@ -2981,6 +3063,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="labelGroup"></param>
         /// <returns></returns>
+        [Trace]
         private LabelInfo CreateLabelSettings(int companyId, string labelGroup)
         {
             LabelInfo userLables = new LabelInfo();
@@ -3054,6 +3137,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private Address CreateCompanyAddress(dynamic entity)
         {
             return new Address()
@@ -3071,6 +3155,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="entity"></param>
         /// <returns></returns>
+        [Trace]
         private ContactInfo CreatePrimaryContact(dynamic entity)
         {
             ContactInfo ci = new ContactInfo();
@@ -3101,6 +3186,7 @@ namespace EM.Entities.Repositories
             return ci;
         }
 
+        [Trace]
         private bool GetShowBrokerJurisdictionFlag(int companyId)
         {
             bool showBrokerJurisdiction = false;
@@ -3115,7 +3201,6 @@ namespace EM.Entities.Repositories
         #endregion
 
         #endregion
-
     }
 }
 

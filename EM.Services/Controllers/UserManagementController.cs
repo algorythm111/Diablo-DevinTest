@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
 using EM.DTO;
-using EM.DTO.Common;
 using EM.DTO.Users;
 using EM.Entities.Results;
 using EM.Services.Helpers;
@@ -13,6 +12,7 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using EM.BusinessLogic.Users.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -40,6 +40,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(UserDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUser(int userId)
         {
             var bo = _userManagementRepository.GetUser(userId);
@@ -54,6 +55,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("user/{userId:int}/roles")]
         [ResponseType(typeof(MetaData<List<RoleDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserRoles(int userId)
         {
             var roles = _userRepository.GetAvailableRoles(userId);
@@ -72,6 +74,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("user")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateUser(UserDTO dto)
         {
             Log.Debug("Creating equityholder " + dto);
@@ -89,6 +92,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateUser(UserDTO dto)
         {
             Log.Debug("Updating equityholder " + dto);
@@ -106,6 +110,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteUser(int userId)
         {
             Log.Debug($"Deleting the user with userId - {userId}");
@@ -124,6 +129,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("company/role/{roleId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AssignRoleToCompany(int companyId, int roleId)
         {
             Log.Debug($"Assigning a role with roleId - {roleId} to a company with companyId - {companyId}");
@@ -141,6 +147,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("company/role/{roleId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage RemoveRoleAndCompanyAssociation(int companyId, int roleId)
         {
             Log.Debug($"Remove a role association with roleId - {roleId} and a company with companyId - {companyId}");
@@ -158,6 +165,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AssignUserToRole(int userId, int roleId)
         {
             Log.Debug($"Assigning a user with userId - {userId} to a role with roleId - {roleId}");
@@ -175,6 +183,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage RemoveUserAssociation(int userId, int? roleId = null)
         {
             Log.Debug($"Remove user association with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
@@ -193,6 +202,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("company/role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage AssignUserAndRoleToCompany(int userId, int roleId, int companyId)
         {
             Log.Debug($"Assigning a user with userId - {userId} and role with roleId - {roleId} to a company with companyId - {companyId}");
@@ -211,6 +221,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("company/role/user/{userId:int}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage RemoveCompanyAssociation(int userId, int? roleId, int? companyId)
         {
             Log.Debug($"Remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
@@ -228,6 +239,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("federateduser/{providerId:int}")]
         [ResponseType(typeof(UserDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetUserByFederationId(int providerId, [FromUri]string federationid)
         {
             var userId = _userManagementRepository.GetUserIdByFederationId(providerId, federationid);
@@ -250,6 +262,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("federationmap/provider/{providerId:int}/equityholder/{equityHolderId:int}")]
         [ResponseType(typeof(FederationMapDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetFederationMap(int providerId, int equityHolderId)
         {
             var ssoMapId = _userManagementRepository.FindSsoMapIdByEquityHolder(equityHolderId, SessionVars.CompanyID, providerId);
@@ -272,6 +285,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateFederationMap(FederationMapDTO dto)
         {
             Log.Debug($"Create federation Map - {dto}");
@@ -289,6 +303,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("federationmap")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateFederationMap(FederationMapDTO dto)
         {
             Log.Debug($"Update federation Map - {dto}");

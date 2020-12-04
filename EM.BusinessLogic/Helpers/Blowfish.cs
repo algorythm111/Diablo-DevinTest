@@ -29,6 +29,7 @@
 using System;
 using System.Globalization;
 using System.Text;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Helpers
 {
@@ -297,6 +298,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="x"></param>
         /// <returns></returns>
+        [Trace]
         private uint F(uint x)
         {
             ushort a;
@@ -325,6 +327,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="data">The array to encrypt.</param>
         /// <param name="length">The amount to encrypt.</param>
+        [Transaction]
         public string Encipher(string ASCIIStringToEncrypt)
         {
 
@@ -372,6 +375,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="xl">The left part of the 8 bytes.</param>
         /// <param name="xr">The right part of the 8 bytes.</param>
+        [Trace]
         private void Encipher(ref uint xl, ref uint xr)
         {
             uint Xl;
@@ -408,6 +412,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="data">The array to decrypt.</param>
         /// <param name="length">The amount to decrypt.</param>
+        [Transaction]
         public string Decipher(string encryptedHexString)
         {
             byte[] data = HexStringToBytes(encryptedHexString);
@@ -453,6 +458,7 @@ namespace EM.BusinessLogic.Helpers
         /// </summary>
         /// <param name="xl">The left part of the 8 bytes.</param>
         /// <param name="xr">The right part of the 8 bytes.</param>
+        [Trace]
         private void Decipher(ref uint xl, ref uint xr)
         {
             uint Xl;
@@ -486,6 +492,7 @@ namespace EM.BusinessLogic.Helpers
             xr = Xr;
         }
 
+        [Trace]
         private byte[] HexStringToBytes(string hexString)
         {
             // remove any spaces from, e.g. "A0 20 34 34"

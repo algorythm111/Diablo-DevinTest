@@ -1,6 +1,4 @@
-﻿using System;
-using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 
 namespace EM.BusinessLogic.Awards.Validation

@@ -14,6 +14,7 @@ using System.Linq;
 using System.Data;
 using System.Data.Entity;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -26,16 +27,19 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public List<Broker> GetBrokers()
         {
             return QueryBrokers();
         }
 
+        [Transaction]
         public List<CompanyBrokerSettings> GetAvailableBrokerSettings(int companyId, int? brokerId)
         {
             return QueryCompanyBrokers(brokerId, companyId);
         }
 
+        [Transaction]
         public Advisor GetAdvisorById(int advisorId)
         {
             var entity = context.BS__EMS_USERS.Where(x => x.USERID == advisorId).Select(x => new
@@ -59,6 +63,7 @@ namespace EM.Entities.Repositories
             return advisor;
         }
 
+        [Transaction]
         public CompanyBrokerSettings GetCompanyBrokerSettings(int brokerId, int? companyId = null, bool? forceLoad = false)
         {
             var companyBroker = QueryCompanyBrokers(brokerId, companyId).FirstOrDefault();
@@ -81,11 +86,13 @@ namespace EM.Entities.Repositories
             return new CompanyBrokerSettings();
         }
 
+        [Transaction]
         public Broker GetBrokerById(int brokerId)
         {
             return QueryBrokers(brokerId).FirstOrDefault() ?? new Broker();
         }
 
+        [Transaction]
         public BrokerRelation GetBrokerRelation(int companyId) //Attempt to isolate a broker ID
         {
             var relation = new BrokerRelation();
@@ -209,6 +216,7 @@ namespace EM.Entities.Repositories
             return relation;
         }
 
+        [Transaction]
         public EquityHolderAccountAndAdvisorId GetAccountNumberAndAdvisorId(int brokerId, decimal equityHolderId)
         {
             // Get AccountNumber and advisorid from ems_participant_advisor
@@ -227,6 +235,7 @@ namespace EM.Entities.Repositories
             return account ?? new EquityHolderAccountAndAdvisorId();
         }
 
+        [Transaction]
         public int GetBrokerId(int companyId)
         {
             var brokerRelation = this.GetBrokerRelation(companyId);
@@ -234,6 +243,7 @@ namespace EM.Entities.Repositories
             return brokerId;
         }
 
+        [Trace]
         private List<Broker> QueryBrokers(int? brokerId = null)
         {
             var predicate = PredicateBuilder.True<EMS_BROKER>();
@@ -248,6 +258,7 @@ namespace EM.Entities.Repositories
             return entities.ToList();
         }
 
+        [Trace]
         private List<CompanyBrokerSettings> QueryCompanyBrokers(int? brokerId = null, int? companyId = null)
         {
             //setup translator
@@ -326,7 +337,7 @@ namespace EM.Entities.Repositories
                     MaxValueFixTransaction = entity.MaxValueAllowedForFix,
                     ShareOrDollarAmountCode = entity.ShareOrDollarAmountCode,
                     CommissionBasis = entity.CommissionBasis,
-                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N")? false : true,
+                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N") ? false : true,
                     MinimumCommissionAmount = entity.MinimumCommissionAmount,
                     MaximumCommissionAmount = entity.MaximumCommissionAmount ?? 0,
                     CalculateSECSection31Fee = entity.CalculateSECSection31Fee == "Y",
@@ -339,7 +350,7 @@ namespace EM.Entities.Repositories
                     SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
                     MinPriceIncrement = entity.MinPriceIncrement,
                     MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
-                    FacilitationAccountNbr = entity.FacilitationAccountNbr,
+                    FacilitationAccountNbr = Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
 
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
@@ -372,6 +383,7 @@ namespace EM.Entities.Repositories
             return brokers;
         }
 
+        [Trace]
         private List<CompanyBrokerTierSchedule> GetCompanyBrokerTierSchedules(int companyBrokerId, int tierTypeId)
         {
             //DEVNOTE: Logic translated from pkg_ems_broker.get_broker_tier_schedule into diablo
@@ -419,6 +431,7 @@ namespace EM.Entities.Repositories
             return tierSchedulesToReturn;
         }
 
+        [Trace]
         private decimal GetBrokerTierIncrementCounter(decimal companyBrokerId)
         {
             //setup translator
@@ -437,6 +450,7 @@ namespace EM.Entities.Repositories
             return incrCounter;
         }
 
+        [Trace]
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)
         {
             var entities = (from bf in context.EMS_BROKER_FEES
@@ -473,6 +487,7 @@ namespace EM.Entities.Repositories
             return companyTransactionFees;
         }
 
+        [Trace]
         private Dictionary<bool, string> GetLimitPriceChange(int companyBrokerId)
         {
             var entity = (from lct in context.EMS_LIMIT_ORDER_CHANGE_TYPES

@@ -72,6 +72,7 @@ using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
 using log4net;
 using System.Reflection;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings
 {
@@ -85,6 +86,7 @@ namespace EM.Services.Mappings
         /// <summary>
         /// Call this on app start
         /// </summary>
+        [Transaction]
         public static void Configure()
         {
             log.Debug("Automapper is initializing");
@@ -99,10 +101,15 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPayoutBasisDTOProfile());
                 config.AddProfile(new ToEquityDetailDTOProfile());
                 config.AddProfile(new ToManagementCarveOutDTOProfile());
-                config.AddProfile(new ToOutcomeScanarioDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioDTOProfile());
+                config.AddProfile(new ToDTO.Analytics.ToProposedSeriesDTOProfile());
                 config.AddProfile(new ToScenarioAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveOutAllocationDTOProfile());
                 config.AddProfile(new ToWaterfallAnalysisOptionsDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioOptionsDTOProfile());
+                config.AddProfile(new ToProposedSeriesTypeDTOProfile());
+                config.AddProfile(new ToPIUExitReportDTOProfile());
+                config.AddProfile(new ToPIUExitDataRowDTOProfile());
 
                 // accounting
                 config.AddProfile(new ToFiscalPeriodDTOProfile());
@@ -217,6 +224,19 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantPortalSettingsDTOProfile());
                 config.AddProfile(new ToEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
+
+                //capcontrols
+                config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
+                config.AddProfile(new ToBreakPointDTOProfile());
+                config.AddProfile(new ToCapTableInfoDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioForReportsDTOProfile());
+                config.AddProfile(new ToDTO.CapControls.ToProposedSeriesDTOProfile());
+                config.AddProfile(new ToOutcomeScenarioCarveOutDTOProfile());
+                config.AddProfile(new ToAdjustmentDTOProfile());
+                config.AddProfile(new ToCarveoutRangeDTOProfile());
+                config.AddProfile(new ToCarveOutAdjustmentDTOProfile());
+               
+
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());
@@ -641,7 +661,8 @@ namespace EM.Services.Mappings
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
-                config.AddProfile(new FromOutcomeScanarioDTOProfile());
+                config.AddProfile(new FromOutcomeScenarioDTOProfile());
+                config.AddProfile(new FromProposedSeriesDTOProfile());
                 config.AddProfile(new FromScenarioAdjustmentDTOProfile());
                 config.AddProfile(new FromCarveOutAllocationDTOProfile());
 

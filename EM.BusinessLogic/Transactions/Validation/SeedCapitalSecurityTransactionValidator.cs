@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
@@ -21,6 +22,7 @@ namespace EM.BusinessLogic.Transactions.Validation
             RuleFor(x => x.DebtIssued).GreaterThan(0);
         }
 
+        [Trace]
         private bool IsUniqueCertNumber(ITransactionValidationRepository valRepo,SeedCapitalSecurityTransaction trans)
         {
             return !valRepo.IsSeedCapitalCertNumberUsed(trans.CompanyId, trans.CertificateNumber);

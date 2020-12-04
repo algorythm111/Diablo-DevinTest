@@ -2,9 +2,7 @@
 using EM.Utilities;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
@@ -12,6 +10,7 @@ namespace EM.Entities.Helpers
     {
         private static Lazy<Dictionary<FeatureFilterKey, string>> _filterKeyLookup = new LazyEnumNameLookup<FeatureFilterKey>();
 
+        [Transaction]
         internal string GetName(FeatureFilterKey filterKey)
         {
             return _filterKeyLookup.Value[filterKey];

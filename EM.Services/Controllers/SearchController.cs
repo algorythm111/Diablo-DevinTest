@@ -1,18 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
+﻿using System.Collections.Generic;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using AutoMapper;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO;
-using EM.DTO.Awards;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using Newtonsoft.Json;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -43,6 +38,7 @@ namespace EM.Services.Controllers
         [Route("awards/rs")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchAwards(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -62,6 +58,7 @@ namespace EM.Services.Controllers
         [Route("awards/option")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchOptions(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -81,6 +78,7 @@ namespace EM.Services.Controllers
         [Route("equityholders")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchEquityholders(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -100,6 +98,7 @@ namespace EM.Services.Controllers
         [Route("reports")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchReports(string searchText, [FromUri]string filters = "")
         {
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -120,6 +119,7 @@ namespace EM.Services.Controllers
         [Route("grants")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchGrants(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -139,6 +139,7 @@ namespace EM.Services.Controllers
         [Route("awards")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchAllAwards(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -158,6 +159,7 @@ namespace EM.Services.Controllers
         [Route("exercises")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchExercises(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -177,6 +179,7 @@ namespace EM.Services.Controllers
         [Route("securityissues")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchIssues(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
@@ -196,6 +199,7 @@ namespace EM.Services.Controllers
         [Route("securities")]
         [SkipURLCheck]
         [ResponseType(typeof(List<SearchResult>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage SearchSecurities(string searchText, [FromUri]string filters = "")
         {
             //var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??

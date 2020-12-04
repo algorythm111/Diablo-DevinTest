@@ -13,6 +13,7 @@ using EM.Utilities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Services
 {
@@ -44,6 +45,7 @@ namespace EM.Services.Services
             _phoneValidator = phoneValidator;
         }
 
+        [Transaction]
         public ISaveResultOfT<CompanyContactDTO> CreateContact(EquityHolderCompanyContact companyContact)
         {
             var validations = Validate(companyContact).ToList();
@@ -81,6 +83,7 @@ namespace EM.Services.Services
             };
         }
 
+        [Transaction]
         public ISaveResultOfT<CompanyContactDTO> CreateContact(ContactInfoCompanyContact companyContact)
         {
             var validations = Validate(companyContact).ToList();
@@ -123,12 +126,14 @@ namespace EM.Services.Services
             };
         }
 
+        [Transaction]
         public CompanyContactDTO GetContact(int companyId, int id)
         {
             ICompanyContact contact = _companyContactRepository.GetContact(companyId, id);
             return contact.ToDto(this);
         }
 
+        [Transaction]
         public (List<CompanyContactDTO> pageData, int filterCount) GetContacts(int companyID, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort)
         {
             (int totalData, List<ICompanyContact> pageData) = _companyContactRepository.GetContacts(companyID, pageSize, page, filters, sort);
@@ -136,6 +141,7 @@ namespace EM.Services.Services
             return (pageData.Select(c => c.ToDto(this, companyTitles)).ToList(), totalData);
         }
 
+        [Transaction]
         public ISaveResultOfT<CompanyContactDTO> UpdateContact(EquityHolderCompanyContact companyContact)
         {
             var validations = this.Validate(companyContact).ToList();
@@ -173,6 +179,7 @@ namespace EM.Services.Services
             };
         }
 
+        [Transaction]
         public ISaveResultOfT<CompanyContactDTO> UpdateContact(ContactInfoCompanyContact companyContact)
         {
             var validations = this.Validate(companyContact).ToList();
@@ -216,23 +223,27 @@ namespace EM.Services.Services
             };
         }
 
+        [Transaction]
         public ISaveResult DeleteContact(int companyId, int companyContactId)
         {
             return _companyContactRepository.DeleteContact(companyId, companyContactId);
         }
 
+        [Transaction]
         public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact)
         {
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyContact.CompanyId);
             return this.CreateContactDTO(companyContact, companyTitles);
         }
 
+        [Transaction]
         public CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact companyContact)
         {
             LookupCategoryDomain companyTitles = _lookupRepository.GetJobTitleOptions(companyContact.CompanyId);
             return this.CreateContactDTO(companyContact, companyTitles);
         }
 
+        [Transaction]
         public CompanyContactDTO CreateContactDTO(EquityHolderCompanyContact companyContact, LookupCategoryDomain companyTitles)
         {
             EquityHolder equityHolder = _equityHolderRepository.FindById(companyContact.EquityHolderId, companyContact.CompanyId, DateTime.Now);
@@ -255,6 +266,7 @@ namespace EM.Services.Services
             };
         }
 
+        [Transaction]
         public CompanyContactDTO CreateContactDTO(ContactInfoCompanyContact companyContact, LookupCategoryDomain companyTitles)
         {
             ContactInfo contactInfo = _contactInfoRepository.GetContactInfo(companyContact.ContactInfoId);
@@ -277,6 +289,7 @@ namespace EM.Services.Services
             };
         }
 
+        [Trace]
         private IEnumerable<string> Validate(EquityHolderCompanyContact companyContact)
         {
             // If equity holder contact, verify equity holder exists. Everything else is derivied from equity holder.
@@ -288,6 +301,7 @@ namespace EM.Services.Services
             yield break;
         }
 
+        [Trace]
         private IEnumerable<string> Validate(ContactInfoCompanyContact companyContact)
         {
             if (string.IsNullOrWhiteSpace(companyContact.Email))

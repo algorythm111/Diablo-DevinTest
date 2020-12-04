@@ -1,5 +1,6 @@
 ﻿using EM.Services.Security;
 using Microsoft.Owin.Security.DataProtection;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Providers
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Providers
         /// </summary>
         /// <param name="purposes"></param>
         /// <returns></returns>
+        [Trace]
         public IDataProtector Create(params string[] purposes)
         {
             return new MachineKeyDataProtector(purposes);

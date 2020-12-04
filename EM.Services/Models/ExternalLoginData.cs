@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Security.Claims;
 using Microsoft.AspNet.Identity;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Models
 {
@@ -11,6 +12,7 @@ namespace EM.Services.Models
         public string ProviderKey { get; set; }
         public string UserName { get; set; }
 
+        [Transaction]
         public IList<Claim> GetClaims()
         {
             IList<Claim> claims = new List<Claim>();
@@ -24,6 +26,7 @@ namespace EM.Services.Models
             return claims;
         }
 
+        [Transaction]
         public static ExternalLoginData FromIdentity(ClaimsIdentity identity)
         {
             if (identity == null)

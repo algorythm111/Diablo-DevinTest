@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.Utilities.Extensions
 {
@@ -11,6 +12,7 @@ namespace EM.Utilities.Extensions
         /// <param name="cookie"></param>
         /// <param name="key"></param>
         /// <returns></returns>
+        [Transaction]
         public static string ReadEncryptedCookieValue(this HttpCookie cookie, string key)
         {
             if (cookie == null) return "";
@@ -27,13 +29,14 @@ namespace EM.Utilities.Extensions
         /// <param name="context"></param>
         /// <param name="key"></param>
         /// <returns></returns>
+        [Transaction]
         public static HttpCookie RetrieveEncryptedCookie(this HttpContextBase context, string key)
         {
             var cookie = context.Request.Cookies.Get(key);
             return cookie;
         }
 
-        public static void ClearCookies(this HttpResponseBase response, HttpRequestBase request)
+        [Transaction]public static void ClearCookies(this HttpResponseBase response, HttpRequestBase request)
         {
             // you can't just a remove a cookie as it's held client side. Instead, we update the expiration date
             // to force the client side browser to kill them for us.

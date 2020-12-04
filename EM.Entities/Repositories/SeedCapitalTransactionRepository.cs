@@ -24,6 +24,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -59,18 +60,21 @@ namespace EM.Entities.Repositories
         #region public methods
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.ActivatePending(int, int, int, int, CancellationToken)"/>
+        [Transaction]
         public Task<ISaveResult> ActivatePending(int id, int companyId, int userId, int roleId, CancellationToken token)
         {
             return ActivePendingSeedCapitalIssuanceAsync(id, companyId, userId, roleId, token);
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Count(int)"/>
+        [Transaction]
         public int Count(int companyId)
         {
             return CountAsync(companyId, CancellationToken.None).Result;
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.CountAsync(int, CancellationToken)"/>
+        [Transaction]
         public Task<int> CountAsync(int companyId, CancellationToken token)
         {
             return Context.EMS_SEEDCAPITAL_SEC_ISSUE.AsNoTracking()
@@ -79,12 +83,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Create(SeedCapitalIssuance, int, int, CancellationToken)"/>
+        [Transaction]
         public Task<ISaveResult> Create(SeedCapitalIssuance issuance, int userId, int roleId, CancellationToken token)
         {
             return CreateSeedCapitalIssuanceEntityAsync(issuance, userId, roleId, token);
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.CreateOrUpdate(SeedCapitalIssuance, int, int, CancellationToken)"/>
+        [Transaction]
         public Task<ISaveResult> CreateOrUpdate(SeedCapitalIssuance issuance, int userId, int roleId,
             CancellationToken token)
         {
@@ -100,6 +106,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Delete(int, int, CancellationToken)"/>
+        [Transaction]
         public Task<ISaveResult> Delete(int id, int companyId, CancellationToken token)
         {
             return DeleteSeedCapitalIssuanceAsync(id, companyId, token);
@@ -115,6 +122,7 @@ namespace EM.Entities.Repositories
         /// names on the <see cref="EMS_SEEDCAPITAL_SECURITY_ISSUE"/> entity type to include in the query in
         /// orer to eagerly load.</param>
         /// <returns>A <see cref="Task"/> representing the asynchronous operation.</returns>
+        [Transaction]
         public async Task<SeedCapitalIssuance> Get(int id, int companyId, CancellationToken token,
             string[] includeProperties = null)
         {
@@ -139,6 +147,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Get(int, int, int, IDictionary{string, List{object}}, string, bool, CancellationToken)"/>
+        [Transaction]
         public async Task<List<SeedCapitalIssuance>> Get(int companyId, int pageSize, int page,
             IDictionary<string, List<object>> filters = null, string sortColumn = null, bool sortDescending = false,
             CancellationToken token = default(CancellationToken))
@@ -169,6 +178,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalTransactionRepository.Update(SeedCapitalIssuance, int, int, CancellationToken)"/>
+        [Transaction]
         public async Task<ISaveResult> Update(SeedCapitalIssuance issuance, int userId, int roleId, CancellationToken token)
         {
             var entity = await Context.EMS_SEEDCAPITAL_SEC_ISSUE
@@ -182,6 +192,7 @@ namespace EM.Entities.Repositories
 
         #region private methods
 
+        [Trace]
         private async Task<ISaveResult> ActivePendingSeedCapitalIssuanceAsync(int id, int companyId, int userId,
             int roleId, CancellationToken token)
         {
@@ -213,6 +224,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private async Task<ISaveResult> CreateSeedCapitalIssuanceEntityAsync(SeedCapitalIssuance issuance,
             int userId, int roleId, CancellationToken token)
         {
@@ -259,6 +271,7 @@ namespace EM.Entities.Repositories
             return await UpdateSeedCapitalIssuanceAsync(entity, issuance, result, userId, roleId, token);
         }
 
+        [Trace]
         private async Task<ISaveResult> DeleteSeedCapitalIssuanceAsync(int id, int companyId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -291,6 +304,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private bool EntityHasUnsavedChanges(EMS_SEEDCAPITAL_SECURITY_ISSUE entity)
         {
             if (entity == null) {
@@ -303,6 +317,7 @@ namespace EM.Entities.Repositories
                    entry.State == EntityState.Modified;
         }
 
+        [Trace]
         private async Task<string> GenerateUniqueSeedCapitalIdNumberAsync(int companyId, int seedCapitalId,
             CancellationToken token)
         {
@@ -335,6 +350,7 @@ namespace EM.Entities.Repositories
                 : startingIdNumber.ToString();
         }
 
+        [Transaction]
         internal Task<EMS_SEEDCAPITAL_SECURITY_ISSUE> Get(int id, int companyId, string[] includeProperties,
             CancellationToken token)
         {
@@ -361,6 +377,7 @@ namespace EM.Entities.Repositories
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation requests.</param>
         /// <returns>A <see cref="Task"/> representing the asyncrhonous operation. The <see cref="Task{TResult}.Result"/>
         /// property will contain the new primary key value if the operation succeeds.</returns>
+        [Trace]
         private Task<int> GetNewSeedCapitalIssuancePrimaryKeyAsync(CancellationToken token)
         {
             const string commandText = "SELECT SEQ_EMS_SEEDCAPITAL_SEC_ISSUE.NEXTVAL FROM DUAL";
@@ -368,6 +385,7 @@ namespace EM.Entities.Repositories
                 .ContinueWith(task => Convert.ToInt32(task.Result), token);
         }
 
+        [Trace]
         private async Task<EquityHolderCompanyInfo> GetEquityHolderCompanyInfoAsync(int companyId, int equityHolderId,
             DateTime comparisonDate, CancellationToken token)
         {
@@ -397,6 +415,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private async Task<EquityHolderInfo> GetEquityHolderInfoAsync(EMS_EQUITYHOLDER entity, CancellationToken token)
         {
             if (entity == null) {
@@ -418,6 +437,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private async Task<Address> GetEquityHolderResidentialAddressAsync(int id, int companyId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -432,6 +452,7 @@ namespace EM.Entities.Repositories
             return await MapAsync(addressEntity, companyId, token);
         }
 
+        [Trace]
         private async Task<string> GetEquityHolderTaxIdAsync(int equityHolderId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -447,6 +468,7 @@ namespace EM.Entities.Repositories
             return string.IsNullOrWhiteSpace(value) ? string.Empty : value;
         }
 
+        [Trace]
         private async Task<string> GetGrantActionChangedByLoginIdAsync(int userId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -461,6 +483,7 @@ namespace EM.Entities.Repositories
             return string.IsNullOrWhiteSpace(value) ? string.Empty : value;
         }
 
+        [Trace]
         private async Task<string> GetGrantStatusChangedByNameAsync(int userId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -479,6 +502,7 @@ namespace EM.Entities.Repositories
             return name.Length > 1 ? name : query == null ? string.Empty : query.Name ?? string.Empty;
         }
 
+        [Trace]
         private async Task<string> GetSecurityHolderCategoryAsync(EMS_SEEDCAPITAL_SECURITY_ISSUE entity, CancellationToken token)
         {
             if (entity?.EMS_EQUITYHOLDER?.SECURITYHOLDERCATEGORYID == null) {
@@ -497,6 +521,7 @@ namespace EM.Entities.Repositories
             return string.IsNullOrWhiteSpace(value) ? string.Empty : value;
         }
 
+        [Trace]
         private async Task<SecurityTransaction> GetSecurityTransactionAsync(int id, int companyId, CancellationToken token)
         {
             if (token.IsCancellationRequested) {
@@ -511,6 +536,7 @@ namespace EM.Entities.Repositories
                 token);
         }
 
+        [Trace]
         private async Task<SecurityType?> GetSecurityTypeAsync(decimal? securityTypeLookupId, CancellationToken token)
         {
             const int securityTypeLookupCategoryId = (int)LookupCategory.SecurityType;
@@ -533,6 +559,7 @@ namespace EM.Entities.Repositories
                 : SecurityTranslator.TranslateSecurityType(value);
         }
 
+        [Trace]
         private async Task<bool> IsSeedCapitalIdNumberValidAndUniqueAsync(EMS_SEEDCAPITAL_SECURITY_ISSUE issuance,
             string newSeedCapitalIdNumber, CancellationToken token)
         {
@@ -566,6 +593,7 @@ namespace EM.Entities.Repositories
         /// <param name="entity">The <see cref="BS__EMS_SECURITY_ISSUE"/> entity to map.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe</param>
         /// <returns>The resulting <see cref="SecurityTransaction"/> businesss object instance.</returns>
+        [Trace]
         private async Task<SecurityTransaction> MapAsync(BS__EMS_SECURITY_ISSUE entity, CancellationToken token)
         {
             if (entity == null) {
@@ -606,6 +634,7 @@ namespace EM.Entities.Repositories
         /// <param name="token"></param>
         /// <returns>The resulting <see cref="Security"/> businesss object instance or <c>null</c> if
         /// <paramref name="entity"/> is <c>null</c>.</returns>
+        [Trace]
         private async Task<Security> MapAsync(BS__EMS_SECURITIES entity, CancellationToken token)
         {
             if (entity == null) {
@@ -629,6 +658,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private static SeedCapital Map(EmsSeedCapital entity)
         {
             var security = new SeedCapital
@@ -674,6 +704,7 @@ namespace EM.Entities.Repositories
         /// <param name="entity">The <see cref="EmsVariableInterestRate"/> entity to map.</param>
         /// <returns>A <see cref="InterestRate"/> instance created from <paramref name="entity"/>
         /// or <c>null</c> if <paramref name="entity"/> is <c>null</c>.</returns>
+        [Trace]
         private static InterestRate Map(EmsVariableInterestRate entity)
         {
             if (entity == null) {
@@ -690,6 +721,7 @@ namespace EM.Entities.Repositories
                    };
         }
 
+        [Trace]
         private static SeedCapitalConversion Map(EMS_SEEDCAPITAL_CONVERSIONS entity)
         {
             if (entity == null) {
@@ -731,6 +763,7 @@ namespace EM.Entities.Repositories
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications.</param>
         /// <returns>A <see cref="EquityHolder"/> instance created from <paramref name="entity"/> or
         /// <c>null</c> if <paramref name="entity"/> is <c>null</c>.</returns>
+        [Trace]
         private async Task<EquityHolder> MapAsync(EMS_EQUITYHOLDER entity, CancellationToken token)
         {
             if (entity == null) {
@@ -777,6 +810,7 @@ namespace EM.Entities.Repositories
         /// equity holder belongs.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications.</param>
         /// <returns>A <see cref="Task{Address}"/> representing the asynchronous operation.</returns>
+        [Trace]
         private async Task<Address> MapAsync(EMS_EQUITYHOLDER_LOCATION entity, int companyId, CancellationToken token)
         {
             if (entity == null) {
@@ -825,6 +859,7 @@ namespace EM.Entities.Repositories
         /// <param name="entity">The <see cref="EMS_SEEDCAPITAL_SECURITY_ISSUE"/> entity to map.</param>
         /// <param name="token">A <see cref="CancellationToken"/> to observe while waiting for the task to complete.</param>
         /// <returns></returns>
+        [Trace]
         private async Task<SeedCapitalIssuance> MapBasicAsync(EMS_SEEDCAPITAL_SECURITY_ISSUE entity, CancellationToken token)
         {
             if (token.IsCancellationRequested || entity == null) {
@@ -881,6 +916,7 @@ namespace EM.Entities.Repositories
             return issuance;
         }
 
+        [Trace]
         private async Task<List<SeedCapitalIssuance>> MapBasicAsync(IEnumerable<EMS_SEEDCAPITAL_SECURITY_ISSUE> entities,
             CancellationToken token)
         {
@@ -901,6 +937,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private async Task<SeedCapitalIssuance> MapDetailAsync(EMS_SEEDCAPITAL_SECURITY_ISSUE entity,
             CancellationToken token)
         {
@@ -948,6 +985,7 @@ namespace EM.Entities.Repositories
 
         #endregion
 
+        [Trace]
         private static void SetLastModifiedInfo(EMS_SEEDCAPITAL_SECURITY_ISSUE entity, DateTime lastModifiedDateTime,
             int userId, int roleId)
         {
@@ -965,6 +1003,7 @@ namespace EM.Entities.Repositories
             entity.LASTMODUSERID = userId;
         }
 
+        [Trace]
         private async Task<ISaveResult> UpdateSeedCapitalIssuanceAsync(EMS_SEEDCAPITAL_SECURITY_ISSUE entity,
             SeedCapitalIssuance issuance, ISaveResult result, int userId, int roleId, CancellationToken token)
         {

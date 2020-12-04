@@ -1,9 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.TokenStore;
 using EM.BusinessLogic.TokenStore.Enums;
 using EM.Entities.Helpers;
-using EM.Entities.Results;
 using EM.Entities.TokenStore;
 using EM.Utilities.Extensions;
 using System;
@@ -11,6 +9,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -42,11 +41,13 @@ namespace EM.Entities.Repositories
             });
         }
 
+        [Transaction]
         public Token CreateDigitToken(int length, DateTime expiration, int maxAttempts, DateTime? notValidBefore = null)
         {
             return CreateToken(GetDigitValue, length, expiration, maxAttempts, notValidBefore);
         }
 
+        [Transaction]
         public Token CreateHexToken(int length, DateTime expiration, int maxAttempts, DateTime? notValidBefore = null)
         {
             return CreateToken(GetHexValue, length, expiration, maxAttempts, notValidBefore);
@@ -68,6 +69,7 @@ namespace EM.Entities.Repositories
         //        && x.TOKENVALUE.Trim().Equals(trimmed, StringComparison.InvariantCultureIgnoreCase)).Select(x => x.TOKENSTOREID);
         //}
 
+        [Transaction]
         public TokensSnapshot GetTokensSnapshot(string tokenValue)
         {
             var activeTokenIds = new List<decimal>();
@@ -143,6 +145,7 @@ namespace EM.Entities.Repositories
         //        && x.NOTVALIDBEFORE.CompareTo(DateTime.Now) <= 0).Select(x => x.TOKENSTOREID);
         //}
 
+        [Transaction]
         public void IncrementTokenAttempts(IEnumerable<decimal> tokenIds)
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
@@ -161,6 +164,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public void RevokeTokens(IEnumerable<decimal> tokenIds)
         {
             var ids = new HashSet<decimal>(tokenIds.Distinct());
@@ -212,6 +216,7 @@ namespace EM.Entities.Repositories
         //    return tokenValidity != TokenValidity.Undefined;
         //}
 
+        [Transaction]
         public void UseToken(decimal tokenId)
         {
             var token = ResolveActiveTokens().FirstOrDefault(x => x.TOKENSTOREID == tokenId);
@@ -222,6 +227,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private Token CreateToken(Func<byte[], int, string> creator, int length, DateTime expiration, int maxAttempts, DateTime? notValidBefore = null)
         {
             var created = DateTime.Now;
@@ -271,6 +277,7 @@ namespace EM.Entities.Repositories
             return MapToken(entity);
         }
 
+        [Trace]
         private byte[] GenerateHmac(string key, string data)
         {
             if (string.IsNullOrEmpty(key))
@@ -287,6 +294,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private string GenerateRandomHex(int bytes = MaxLength)
         {
             if (bytes <= 0 || bytes > MaxLength)
@@ -301,6 +309,7 @@ namespace EM.Entities.Repositories
             return GetHexValue(randomBytes, bytes);
         }
 
+        [Trace]
         private string GetDigitValue(byte[] bytes, int length)
         {
             if (bytes == null)
@@ -323,6 +332,7 @@ namespace EM.Entities.Repositories
             return (binary % (int)Math.Pow(10, length)).ToString(new string('0', length));
         }
 
+        [Trace]
         private string GetHexValue(byte[] bytes, int length = MaxLength)
         {
             if (bytes == null)
@@ -340,6 +350,7 @@ namespace EM.Entities.Repositories
             return bytes.Aggregate("", (s, e) => s + string.Format("{0:x2}", e), s => s).Substring(0, length);
         }
 
+        [Trace]
         private TokenValidity GetTokenValidityById(decimal id)
         {
             if (TokenValidityIds == null || TokenValidityIds.Value == null)
@@ -349,6 +360,7 @@ namespace EM.Entities.Repositories
             return TokenValidityIds.Value.Where(x => x.Value == id).Select(x => x.Key).FirstOrDefault();
         }
 
+        [Trace]
         private decimal GetTokenValidityId(TokenValidity tokenValidity)
         {
             Type type = typeof(TokenValidity);
@@ -371,6 +383,7 @@ namespace EM.Entities.Repositories
             return TokenValidityIds.Value[tokenValidity];
         }
 
+        [Trace]
         private Token MapToken(TOKEN_STORE entity)
         {
             if (entity == null)
@@ -392,6 +405,7 @@ namespace EM.Entities.Repositories
             return token;
         }
 
+        [Trace]
         private IEnumerable<TOKEN_STORE> ResolveActiveTokens()
         {
             var indeterminateId = GetTokenValidityId(TokenValidity.Indeterminate);

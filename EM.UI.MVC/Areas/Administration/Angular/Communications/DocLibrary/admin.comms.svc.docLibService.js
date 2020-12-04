@@ -170,8 +170,8 @@
             return promise;
         };
 
-        me.searchParticipants = function (pageSize, pageNum, asOfDate, filters) {
-            var promise = me.gateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters);
+        me.searchParticipants = function (pageSize, pageNum, asOfDate, filters, sort) {
+            var promise = me.gateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
             return promise;
         };
 

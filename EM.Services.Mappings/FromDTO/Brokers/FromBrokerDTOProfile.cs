@@ -1,8 +1,8 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Brokers;
 using EM.DTO.Brokers;
-using EM.Services.Mappings.FromDTO.Companies;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Brokers
 {
@@ -14,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Brokers
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BrokerDTO, Broker>().IgnoreAllNonExisting();

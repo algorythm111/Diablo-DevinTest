@@ -11,9 +11,7 @@ using System.Globalization;
 using System.Linq;
 //using System.Runtime.Caching;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web;
+using NewRelic.Api.Agent;
 
 ///// <summary>
 ///// Used by DataAccess.CreateDataTableColumns() and DataAccess.CreateBcpMappings()
@@ -164,6 +162,7 @@ public class DataAccess
     //		}
     //	}
 
+    [Trace]
     private static string GetConnectionStringByName(string conName)
     {
         // Assume failure.
@@ -179,6 +178,7 @@ public class DataAccess
         return returnValue;
     }
 
+    [Trace]
     private string GetConnectionString()
     {
         string connect = GetConnectionStringByName(_sqlConnectionString);
@@ -190,6 +190,7 @@ public class DataAccess
         return connect;
     }
 
+    [Trace]
     private SqlConnection GetConnection()
     {
         var newCon = new SqlConnection(GetConnectionString());
@@ -211,6 +212,7 @@ public class DataAccess
     //		set { MemoryCache.Default[nameof(MemoryCacheCheckPoint)] = value; }
     //	}
 
+    [Transaction]
     public DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
     {
         DataTable dataTable = null;
@@ -242,34 +244,36 @@ public class DataAccess
 
     }
 
+    [Transaction]
     public DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
-{
-    //if (_logDatabaseAccess)
-    //    LogDatabaseAccess(procName, paramList);
-
-    DataSet results = null;
-
-    using (var dataCon = GetConnection())
-    using (var command = new SqlCommand(procName, dataCon))
-    using (var dataAdapt = new SqlDataAdapter(command))
     {
-        command.CommandType = CommandType.StoredProcedure;
-        if (_commandTimeout > 0)
-            command.CommandTimeout = _commandTimeout;
-        AddParametersToCommand(command, paramList, outParams, false);
+        //if (_logDatabaseAccess)
+        //    LogDatabaseAccess(procName, paramList);
 
-        results = new DataSet();
+        DataSet results = null;
 
-        var qStart = DateTime.Now;
-        dataAdapt.Fill(results);
-        //PrintQuery(command, DateTime.Now - qStart);
-        SetOutputParameters(command, outParams);
-        results.CaseSensitive = false;
+        using (var dataCon = GetConnection())
+        using (var command = new SqlCommand(procName, dataCon))
+        using (var dataAdapt = new SqlDataAdapter(command))
+        {
+            command.CommandType = CommandType.StoredProcedure;
+            if (_commandTimeout > 0)
+                command.CommandTimeout = _commandTimeout;
+            AddParametersToCommand(command, paramList, outParams, false);
+
+            results = new DataSet();
+
+            var qStart = DateTime.Now;
+            dataAdapt.Fill(results);
+            //PrintQuery(command, DateTime.Now - qStart);
+            SetOutputParameters(command, outParams);
+            results.CaseSensitive = false;
+        }
+
+        return results;
     }
 
-    return results;
-}
-
+    [Transaction]
     public DataSet BulkCopyData(DataTable tableToBulkCopy, string destinationTable, bool isDestinationTempTable, Dictionary<string, string> columnMappings,
         string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null, int bcpTimeoutSeconds = 120)
     {
@@ -423,6 +427,7 @@ public class DataAccess
     //		return tableDict.Values.ToList();
     //	}
 
+    [Transaction]
     public int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null)
     {
         //if (_logDatabaseAccess)
@@ -450,6 +455,7 @@ public class DataAccess
         return retVal;
     }
 
+    [Trace]
     private static string BuildBulkImportTableScript(DataTable table, string tableName)
     {
         StringBuilder script = new StringBuilder();
@@ -462,6 +468,7 @@ public class DataAccess
         return script.ToString().TrimEnd(new char[] { ',' }) + " )";
     }
 
+    [Trace]
     private static string GetColumnType(DataColumn column)
     {
         string columnType = "nvarchar(max)";
@@ -482,14 +489,19 @@ public class DataAccess
         return columnType;
     }
 
+    [Transaction]
     public static T IfDbNull<T>(object value)
     {
         return IfDbNull<T>(value, default(T));
     }
+
+    [Transaction]
     public static T IfDbNull<T>(object value, T defaultValue)
     {
-        return value != DBNull.Value ? (T)value : defaultValue;
+        return value != DBNull.Value ? (T)Convert.ChangeType(value, Nullable.GetUnderlyingType(typeof(T)) ?? typeof(T) /*typeof(T)*/) : defaultValue;
     }
+
+    [Transaction]
     public static bool IsColumnAvailable(DataRow row, string columnName, bool checkNullValue)
     {
         return (row.Table.Columns.Contains(columnName) && (!checkNullValue || !row.IsNull(columnName)));
@@ -582,6 +594,8 @@ public class DataAccess
     //	Get a case-insensitive dictionary of keys
     private static Dictionary<string, string> GetParamKeys(Dictionary<string, object> paramList) =>
         paramList?.ToDictionary(k => k.Key, v => v.Key, StringComparer.OrdinalIgnoreCase);
+    
+    [Trace]
     private static void AddParametersToCommand(SqlCommand command, Dictionary<string, object> paramList, Dictionary<string, object> outParams, bool hasReturn)
     {
         //CheckMemoryCache();
@@ -617,6 +631,8 @@ public class DataAccess
         });
 
     }
+
+    [Trace]
     private static void SetOutputParameters(SqlCommand command, Dictionary<string, object> outParams)
     {
         //	Set output values if requested

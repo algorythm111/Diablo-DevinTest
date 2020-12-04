@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Companies.Validation
 {
@@ -11,6 +12,7 @@ namespace EM.BusinessLogic.Companies.Validation
             RuleFor(x => x).Must(x => !GrantPackageLinkExists(repo, companyId, x.ExerciseAgreementType)).WithMessage("Detach Grant Package Codes from existing Exercise Agreement packages before updating Exercise Agreement Type to \"Plan\"");
         }
 
+        [Transaction]
         public bool PlanLinkExists(ICompanyValidationRepository repo, int companyId, string agreementType)
         {
             if (agreementType == "Grant Package Code" && repo.IsExerciseAgreementTypeChanged(companyId, agreementType))
@@ -23,6 +25,7 @@ namespace EM.BusinessLogic.Companies.Validation
             }
         }
 
+        [Transaction]
         public bool GrantPackageLinkExists(ICompanyValidationRepository repo, int companyId, string agreementType)
         {
             if (agreementType == "Plan" && repo.IsExerciseAgreementTypeChanged(companyId, agreementType))

@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Results
 {
@@ -37,6 +38,7 @@ namespace EM.Services.Results
         /// </summary>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
+        [Transaction]
         public Task<HttpResponseMessage> ExecuteAsync(CancellationToken cancellationToken)
         {
             Request.GetOwinContext().Authentication.Challenge(LoginProvider);

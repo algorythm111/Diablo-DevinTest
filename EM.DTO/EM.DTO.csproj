@@ -64,7 +64,10 @@
     <Compile Include="Analytics\ManagementCarveOutDetailDTO.cs" />
     <Compile Include="Analytics\ManagementCarveOutDTO.cs" />
     <Compile Include="Analytics\OutcomeScenarioDTO.cs" />
+    <Compile Include="CapControls\OutcomeScenarioReportResultDTO.cs" />
+    <Compile Include="Analytics\ProposedSeriesDTO.cs" />
     <Compile Include="Analytics\ScenarioAdjustmentDTO.cs" />
+    <Compile Include="Analytics\OutcomeScenarioOptionsDTO.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptionDTO.cs" />
     <Compile Include="Audits\AuditJoinInfoDTO.cs" />
     <Compile Include="Audits\AuditParamDTO.cs" />
@@ -125,8 +128,10 @@
     <Compile Include="CapControls\OutcomeAnalysisSelectionDTO.cs" />
     <Compile Include="CapControls\OutcomeScenarioIDDTO.cs" />
     <Compile Include="CapControls\OutcomesDTO.cs" />
-    <Compile Include="CapControls\OutcomeScenarioDTO.cs" />
+    <Compile Include="CapControls\OutcomeScenarioForReportsDTO.cs" />
     <Compile Include="CapControls\OutcomeScenarioCarveOut.cs" />
+    <Compile Include="CapControls\PIUExitDataRowDTO.cs" />
+    <Compile Include="CapControls\PIUExitReportDTO.cs" />
     <Compile Include="CapControls\ProposedSeriesDTO.cs" />
     <Compile Include="CapControls\SecuritySeriesOverrideDTO.cs" />
     <Compile Include="CapControls\SharesNotSentDTO.cs" />
@@ -182,6 +187,7 @@
     <Compile Include="Documents\Envelopes\LinkedEnvelopeValidationDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedDistributionGroupEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\LinkedTransactionEnvelopeDTO.cs" />
+    <Compile Include="Documents\Envelopes\LinkedSeedCapitalIssuanceEnvelopeDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidEnvelopesDTO.cs" />
     <Compile Include="Documents\Envelopes\VoidPackageEnvelopesDTO.cs" />
     <Compile Include="Documents\PackageLinkDetail\EntityDetailLinkDTO.cs" />
@@ -541,7 +547,9 @@
     </None>
     <None Include="packages.config" />
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="AnalyticsReports\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

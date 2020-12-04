@@ -1,4 +1,5 @@
 ﻿using System;
+using NewRelic.Api.Agent;
 
 namespace EM.NCalc
 {
@@ -26,6 +27,7 @@ namespace EM.NCalc
             set { _parameters = value; }
         }
 
+        [Transaction]
         public object[] EvaluateParameters()
         {
             var values = new object[_parameters.Length];

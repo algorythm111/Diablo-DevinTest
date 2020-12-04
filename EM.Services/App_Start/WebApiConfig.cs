@@ -14,6 +14,7 @@ using EM.Utilities.Extensions;
 using Microsoft.Owin.Security.OAuth;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
+using NewRelic.Api.Agent;
 
 namespace EM.Services
 {
@@ -29,6 +30,7 @@ namespace EM.Services
         /// </summary>
         /// <param name="config">Your HTTP environment</param>
         /// <param name="resolver">SimpleInjector Container</param>
+        [Transaction]
         public static void Register(HttpConfiguration config, IDependencyResolver resolver)
         {
             log.Debug("WebAPI starting initialization");

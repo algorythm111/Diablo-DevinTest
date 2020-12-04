@@ -1,5 +1,6 @@
 ﻿using System.Web.Mvc;
 using EM.UI.MVC.Areas.Administration.Models;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Areas.Administration.Controllers
 {
@@ -8,12 +9,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
     public class GrantsController : Controller
     {
         [Route("Index")]
+        [Transaction(Web = true)]
         public ActionResult Index()
         {
             return View();
         }
 
         [Route("Detail/{awardType}/{awardId:int}")]
+        [Transaction(Web = true)]
         public ActionResult AwardDetail(string awardType, int awardId)
         {
             var model = new GrantDetailViewModel();
@@ -22,12 +25,14 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         }
 
         [Route("Detail")]
+        [Transaction(Web = true)]
         public ActionResult NewAward()
         {
             return View("NewGrant");
         }
 
         [Route("ViewProcessEvents")]
+        [Transaction(Web = true)]
         public ActionResult ViewProcessEvents()
         {
             return View("ViewProcessEvents");

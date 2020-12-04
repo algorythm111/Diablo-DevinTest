@@ -4,6 +4,7 @@ using System.Linq;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -24,6 +25,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="lookupCategoryId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public bool IsNotDuplicate(int? lookupValueId, string value, int lookupCategoryId, int companyId)
         {
             var entity = lookupValueId.HasValue
@@ -42,6 +44,7 @@ namespace EM.Entities.Repositories.Validation
         /// <param name="exchangeRates"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public bool IsNotDuplicateExchangeRate(string state, List<LookupExchangeRateChangesChangeset> exchangeRates, int companyId)
         {
             if (state.Equals("edit")) return true;

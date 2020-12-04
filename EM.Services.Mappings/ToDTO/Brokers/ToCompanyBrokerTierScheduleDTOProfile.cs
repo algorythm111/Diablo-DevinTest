@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Brokers;
 using EM.DTO.Brokers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Brokers
 {
@@ -12,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.Brokers
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<CompanyBrokerTierSchedule, CompanyBrokerTierScheduleDTO>();

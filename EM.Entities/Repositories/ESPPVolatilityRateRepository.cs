@@ -9,6 +9,7 @@ using EM.BusinessLogic.Securities;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -18,6 +19,8 @@ namespace EM.Entities.Repositories
         public ESPPVolatilityRateRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
+
+        [Transaction]
         public ISaveResult DeleteEsppVolatilityRate(int volatilityRateId)
         {
             var result = new SaveResult();
@@ -42,26 +45,31 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ESPPVolatilityRate GetEsppVolatilityRate(int companyId, int volatilityRateId)
         {
             return QueryVolatilityRate(companyId, volatilityRateId).FirstOrDefault();
         }
 
+        [Transaction]
         public ESPPVolatilityRateOptions GetEsppVolatilityRateDetail(int companyId, int volatilityRateId)
         {
             return GetEsppVolatilityRateOptions(companyId, volatilityRateId);
         }
 
+        [Transaction]
         public List<ESPPVolatilityRate> GetEsppVolatilityRates(int companyId)
         {
             return QueryVolatilityRate(companyId,null);
         }
 
+        [Transaction]
         public ISaveResult SaveEsppVolatilityRate(int companyId, int userId,ESPPVolatilityRate volatilityRate)
         {
             return PersistEsppVolatilityRate(companyId, userId, volatilityRate, volatilityRate.Id == 0);
         }
 
+        [Trace]
         private ISaveResult PersistEsppVolatilityRate(int companyId, int userId, ESPPVolatilityRate volatilityRate, bool createNew)
         {
             var result = new SaveVolatilityRateResult();
@@ -121,6 +129,8 @@ namespace EM.Entities.Repositories
                 return result;
             }
         }
+        
+        [Trace]
         private List<ESPPVolatilityRate> QueryVolatilityRate(int companyId, int? volatilityRateId)
         {
             var volatilityRates = new List<ESPPVolatilityRate>();
@@ -199,6 +209,7 @@ namespace EM.Entities.Repositories
             return volatilityRates;
         }
 
+        [Transaction]
         public ESPPVolatilityRateOptions GetEsppVolatilityRateOptions(int companyId, int volatilityRateId)
         {
             var esppVolatilityRateOptions = new ESPPVolatilityRateOptions();

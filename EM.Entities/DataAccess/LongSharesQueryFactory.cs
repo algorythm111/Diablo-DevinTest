@@ -4,11 +4,8 @@ using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Helpers;
 using EM.Entities.LongShares;
 using LinqKit;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.DataAccess
 {
@@ -23,6 +20,7 @@ namespace EM.Entities.DataAccess
             this.lsEnumTranslator = lsEnumTranslator;
         }
 
+        [Transaction]
         public IQueryable<HasLongShareLotDetails> GetHasLsLotsQry(LotSource? lotSourceCode = null)
         {
             var createLotStatus = lsEnumTranslator.TranslateLotStatus(LotStatus.Created).ToUpper();

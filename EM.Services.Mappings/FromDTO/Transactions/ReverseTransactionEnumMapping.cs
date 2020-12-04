@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Transactions.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Transactions
 {
@@ -13,6 +14,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="dispositionSource"></param>
         /// <returns></returns>
+        [Transaction]
         public static DispositionSource MapDispositionSource(string dispositionSource)
         {
             return dispositionSource.GetValueFromDescription<DispositionSource>();
@@ -23,6 +25,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="transType"></param>
         /// <returns></returns>
+        [Transaction]
         public static TransactionType MapTransactionType(string transType)
         {
             return transType.GetValueFromDescription<TransactionType>();
@@ -33,6 +36,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static OrderActionType? MapOrderActionType(string code)
         {
             if (!string.IsNullOrEmpty(code)) return code.GetValueFromDescription<OrderActionType>();
@@ -44,6 +48,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static OrderStatus MapOrderStatus(string code)
         {
             return code.GetValueFromDescription<OrderStatus>();
@@ -54,6 +59,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static OrderCancellationReason? MapOrderCancellationReason(string code)
         {
             if (!string.IsNullOrEmpty(code)) return code.GetValueFromDescription<OrderCancellationReason>();
@@ -65,6 +71,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ExerciseStatus MapExerciseStatus(string code)
         {
             return code.GetValueFromDescription<ExerciseStatus>();
@@ -75,6 +82,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static CommissionBasis MapCommissionBasis(string code)
         {
             return code.GetValueFromDescription<CommissionBasis>();
@@ -85,6 +93,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static StockSwapMethod MapStockSwapMethod(string code)
         {
             return code.GetValueFromDescription<StockSwapMethod>();
@@ -95,6 +104,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static ExerciseCancellationReason MapCancellationReason(string code)
         {
             return code.GetValueFromDescription<ExerciseCancellationReason>();
@@ -105,6 +115,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static WarrantStatus? MapWarrantStatus(string code)
         {
             if (!string.IsNullOrEmpty(code))
@@ -119,6 +130,7 @@ namespace EM.Services.Mappings.FromDTO.Transactions
         /// </summary>
         /// <param name="code"></param>
         /// <returns></returns>
+        [Transaction]
         public static OrderType MapOrderType(string code)
         {
             return code.GetValueFromDescription<OrderType>();

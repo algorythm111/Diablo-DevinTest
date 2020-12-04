@@ -13,6 +13,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using log4net;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -59,6 +60,7 @@ namespace EM.Entities.Repositories
         #region public methods
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Count"/>
+        [Transaction]
         public Task<int> Count(int companyId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -67,6 +69,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Create"/>
+        [Transaction]
         public async Task<ISaveResult> Create(NewSeedCapitalPayments payments, int roleId, int userId,
             CancellationToken token)
         {
@@ -150,6 +153,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Delete"/>
+        [Transaction]
         public async Task<ISaveResult> Delete(int[] ids, int companyId, CancellationToken token)
         {
             var metaResult = new SaveResult();
@@ -172,6 +176,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,CancellationToken)"/>
+        [Transaction]
         public Task<SeedCapitalPayment> Get(int id, int companyId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -183,6 +188,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,CancellationToken)"/>
+        [Transaction]
         public Task<List<SeedCapitalPayment>> Get(int issuanceId, CancellationToken token)
         {
             return Context.SeedCapitalPayments.AsNoTracking()
@@ -194,6 +200,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Get(int,int,int,IDictionary{string,List{object}},string,bool,CancellationToken)"/>
+        [Transaction]
         public Task<List<SeedCapitalPayment>> Get(int companyId, int pageSize, int page,
             IDictionary<string, List<object>> filters = null, string sortColumn = null,
             bool sortDescending = true, CancellationToken token = default(CancellationToken))
@@ -215,6 +222,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <inheritdoc cref="ISeedCapitalPaymentsRepository.Update"/>
+        [Transaction]
         public Task<ISaveResult> Update(SeedCapitalPayment payment, CancellationToken token)
         {
             throw new NotImplementedException(nameof(Update));
@@ -224,6 +232,7 @@ namespace EM.Entities.Repositories
 
         #region private methods
 
+        [Trace]
         private async Task<ISaveResult> DeleteSeedCapitalPaymentAsync(int id, int companyId, CancellationToken token)
         {
             var result = new SaveResult();
@@ -258,12 +267,14 @@ namespace EM.Entities.Repositories
         /// <returns>A <see cref="Task{TResult}"/> representing the asyncrhonous operation. The
         /// <see cref="Task{TResult}.Result"/> property will contain the new primary key value if the
         /// operation succeeds.</returns>
+        [Trace]
         private Task<int> GetNewPaymentPrimaryKeyAsync(CancellationToken token)
         {
             const string commandText = "SELECT SEQ_EMS_SEEDCAPITAL_PAYMENTS.NEXTVAL FROM DUAL";
             return Context.Database.SqlQuery<int>(commandText).SingleAsync(token);
         }
 
+        [Trace]
         private static decimal GetTotalAmountOfPaymentsToDate(SeedCapitalIssuance issuance, DateTime asOfDateTime)
         {
             return issuance.Payments.Where(p => p.PaymentDate <= asOfDateTime)

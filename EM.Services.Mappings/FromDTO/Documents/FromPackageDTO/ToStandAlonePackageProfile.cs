@@ -2,16 +2,13 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
 {
     public class ToStandAlonePackageProfile : Profile
     {
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<PackageDetailDTO, StandAlonePackage>().IgnoreAllNonExisting();

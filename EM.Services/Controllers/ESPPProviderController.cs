@@ -13,6 +13,7 @@ using EM.BusinessLogic.ESPPProvider;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Connectors;
 using EM.DTO.ESPPProvider;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -45,6 +46,7 @@ namespace EM.Services.Controllers
         [Route("providerlist")]
         [HttpGet]
         [ResponseType(typeof(MetaData<List<ESPPProviderDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ESPPProviderList()
         {
             var providers = _esppProviderRepository.GetProviderList();
@@ -61,6 +63,7 @@ namespace EM.Services.Controllers
         [Route("relationships")]
         [HttpGet]
         [ResponseType(typeof(MetaData<List<ConnectorRelationshipDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ConnectorRelationships()
         {
             var relationships = _connectorRepository.GetConnectorRelationships();
@@ -80,6 +83,7 @@ namespace EM.Services.Controllers
         [Route("configuration")]
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ProviderConfiguration(ESPPProviderDTO configuration)
         {
             var provider = Mapper.Map<ESPPProvider>(configuration);
@@ -101,6 +105,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transfer/files")]
         [ResponseType(typeof(MetaData<List<ESPPTransferFileDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppTransferFiles(int? companyId, DateTime? fromDate, DateTime? toDate)
         {
             var files = _connectorRepository.GetConnectorCompanyTransferFiles(ConnectorType.Broker, ConnectorInterfaceType.Boomi, companyId, fromDate, toDate);
@@ -116,6 +121,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("transfer/status")]
         [ResponseType(typeof(MetaData<List<ESPPTransferStatusEventDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEsppTransferStatus(int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate)
         {
             var statuses = _connectorRepository.GetConnectorCompanyTransferStatus(ConnectorType.Broker, ConnectorInterfaceType.Boomi, companyId, fileId, fromDate, toDate);

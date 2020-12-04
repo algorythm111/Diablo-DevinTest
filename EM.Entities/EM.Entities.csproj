@@ -35,11 +35,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.3.0.2\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.3.0.2, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.3.0.2\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -281,10 +281,12 @@
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\EMS_OUTCOME_SCENARIO_LINK_Configuration.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_ALLOCATION.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT_VALUE_DETAIL.cs" />
     <Compile Include="Analytics\EMS_CARVE_OUT.cs" />
     <Compile Include="Analytics\EMS_OUTCOME_SCENARIO.cs" />
+    <Compile Include="Analytics\EMS_OUTCOME_SCENARIO_LINK.cs" />
     <Compile Include="Analytics\EMS_SCENARIO_ADJUSTMENT.cs" />
     <Compile Include="Analytics\Configurations\OUTCOME_SCENARIO_Configuration.cs" />
     <Compile Include="Analytics\Configurations\SCENARIO_ADJUSTMENT_Configuration.cs" />
@@ -363,9 +365,11 @@
     <Compile Include="Awards\EMS_RS_FAIR_VALUE_DETAILS.cs" />
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
+    <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
+    <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_STOCK_EXCHANGE_TICKERS_Configuration.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_TIER.cs" />
@@ -1076,6 +1080,7 @@
     <Compile Include="Plans\Configurations\EMS_PLAN_PAYMENT_METHOD_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_RESERVE_FACTOR_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PLAN_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROPOSED_PLAN_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_PSU_PLAN_PARAMETERS_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_Configuration.cs" />
     <Compile Include="Plans\Configurations\EMS_ROUNDING_PURPOSE_Configuration.cs" />
@@ -1103,6 +1108,20 @@
     <Compile Include="Plans\EMS_ROUNDING.cs" />
     <Compile Include="Plans\EMS_ROUNDING_PURPOSE.cs" />
     <Compile Include="Plans\EMS_TRANCHE_ACCELERATION.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_OPTION_GRANT_NEXT_NUM_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_PAYMENT_METHOD_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_PROVISION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_RESERVE_FACTOR_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_RESERVE_SHARES_Configuration.cs" />
+    <Compile Include="Plans\Proposed\Configurations\EMS_PROP_PLAN_TERM_ACTION_Configuration.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_PAYMENT_METHOD.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_PROVISION.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_RESERVE_FACTOR.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_RESERVE_SHARES.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROPOSED_PLAN.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_OPTION_GRANT_NEXT_NUM.cs" />
+    <Compile Include="Plans\Proposed\EMS_PROP_PLAN_TERM_ACTION.cs" />
+    <Compile Include="Awards\Proposed\EMS_PROP_RS_TAX_PMNT_METHOD.cs" />
     <Compile Include="Preclearance\Configurations\EMS_ATTESTATION_MESSAGE_Configuration.cs" />
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
@@ -1116,6 +1135,7 @@
     <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
+    <Compile Include="Repositories\AnalyticsReportRepository.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
@@ -1132,6 +1152,14 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITY_SCHEDULE.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITY_AUTH_SHARES.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SEEDCAPITAL_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SEEDCAPITAL.cs" />
+    <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITIES_Configuration.cs" />
+    <Compile Include="Securities\EMS_PROPOSED_SECURITIES.cs" />
     <Compile Include="Securities\BS__EMS_SECURITY_SCHEDULE.cs" />
     <Compile Include="Securities\Configurations\BS__EMS_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Sequence.cs" />
