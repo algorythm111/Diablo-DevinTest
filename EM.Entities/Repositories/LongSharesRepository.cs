@@ -1970,9 +1970,15 @@ namespace EM.Entities.Repositories
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId,
             int userId, string webserviceHost, bool isHistoricalRecord)
         {
-            if (isHistoricalRecord && !ValidateHistoricalLongShareSaleRequest(dto, out var validationResult))
+            if (isHistoricalRecord)
             {
-                return validationResult;
+                var historicDtoValidations = ValidateHistoricalLongShareSaleRequest(dto);
+                if (historicDtoValidations.Any())
+                {
+                    var errResult = new LotSaleSubmittedResult();
+                    errResult.Errors.AddRange(historicDtoValidations);
+                    return errResult;
+                }
             }
 
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
@@ -1991,10 +1997,34 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
-            // create lot sale record and attach ls sale lots
-            DateTime saleDate = isHistoricalRecord && dto.saleDateOverride.HasValue
-                ? dto.saleDateOverride.Value
-                : DateTime.Now;
+            DateTime saleDate;
+            if (isHistoricalRecord && dto.saleDateOverride.HasValue)
+            {
+                // validate historic sale date
+                string saleDateOverrideError = null;
+                if (dto.saleDateOverride.Value.Date > DateTime.Today)
+                {
+                    saleDateOverrideError = "Sale date may not be greater than current date.";
+                }
+                bool saleOverrideAfterLotDates = review.LotsToReview.All(l => dto.saleDateOverride.Value.Date >= l.lotdate.GetValueOrDefault().Date);
+                if (!saleOverrideAfterLotDates)
+                {
+                    saleDateOverrideError = "Sale date must be equal or greater than Lot Issue Date.";
+                }
+
+                if (!string.IsNullOrEmpty(saleDateOverrideError))
+                {
+                    var errResult = new LotSaleSubmittedResult();
+                    errResult.Errors.Add(saleDateOverrideError);
+                    return errResult;
+                }
+                saleDate = dto.saleDateOverride.Value;
+            }
+            else
+            {
+                saleDate = DateTime.Now;
+            }
+
             List<EMS_LONG_SHARES_TRANSACTION> sales = new List<EMS_LONG_SHARES_TRANSACTION>();
             foreach (LongSharesSaleLot ls in review.LotsToReview)
             {
@@ -5231,39 +5261,37 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool ValidateHistoricalLongShareSaleRequest(LotSaleRequestDto request, out ILotSaleSubmittedResult result)
+        private IEnumerable<string> ValidateHistoricalLongShareSaleRequest(LotSaleRequestDto request)
         {
-            result = null;
-
             if (request.equityHolderId.HasValue && request.saleDateOverride.HasValue &&
                 request.salePriceOverride.HasValue && request.lotShareSales.Any())
             {
-                return true;
+                return Enumerable.Empty<string>();
             }
 
-            result = new LotSaleSubmittedResult();
+            var result = new List<string>();
 
             if (!request.equityHolderId.HasValue)
             {
-                result.Errors.Add("The ID of the equity holder that owns the lot was missing from the request");
+                result.Add("The ID of the equity holder that owns the lot was missing from the request");
             }
 
             if (!request.saleDateOverride.HasValue)
             {
-                result.Errors.Add("The sale date override is required");
+                result.Add("The sale date override is required");
             }
 
             if (!request.salePriceOverride.HasValue)
             {
-                result.Errors.Add("The sale price override is required");
+                result.Add("The sale price override is required");
             }
 
             if (!request.lotShareSales.Any())
             {
-                result.Errors.Add("A lot to sell shares from was missing from the request");
+                result.Add("A lot to sell shares from was missing from the request");
             }
 
-            return false;
+            return result;
         }
 
         #endregion

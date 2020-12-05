@@ -280,6 +280,119 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
+        public static readonly object[][] SubmitLotSaleHistoricRecordDateValidation_TestData =
+        {
+            // sale date after issue date and before today
+            new object[] { DateTime.Now.AddYears(-3), DateTime.Now.AddDays(-2), null },
+            // sale date before lot date
+            new object[] { DateTime.Now.AddYears(-1), DateTime.Now.AddYears(-2), "Sale date must be equal or greater than Lot Issue Date." },
+            // sale date in the future
+            new object[] { DateTime.Now.AddYears(-1), DateTime.Now.AddYears(1), "Sale date may not be greater than current date." },
+        };
+
+        [Theory]
+        [Trait("TestCategory", "UnitTest")]
+        [MemberData(nameof(SubmitLotSaleHistoricRecordDateValidation_TestData))]
+        public void SubmitLotSaleHistoricRecordDateValidation(DateTime lotDate, DateTime saleDateOverride, string expectedError)
+        {
+            // Arrange
+            const string accountNumber = "this_is_a_test";
+            const int companyId = 12345;
+            const int brokerId = 67890;
+            const int equityHolderId = 1234;
+            const int userId = 12345;
+            const int lotId = 1;
+
+            var targetLot = new LongSharesLot
+            {
+                availableshares = 100,
+                lotdate = lotDate,
+                lotid = lotId,
+                numberofshares = 200,
+                sharesPending = 0,
+                sourceevent = "OptionExercise",
+                status = "Active"
+            };
+            ILotSaleSubmittedResult result = null;
+
+            var brokerRepository = Substitute.For<IBrokerRepository>();
+            var oracleDbContext = Substitute.For<IOracleContext>();
+            var orderRepository = Substitute.For<IOrderRepository>();
+            var uut = CreateLongSharesRepoPartialMock(oracleDbContext, orderRepository,
+                null, brokerRepository);
+
+            brokerRepository.GetBrokerId(companyId).Returns(brokerId);
+            brokerRepository.GetAccountNumberAndAdvisorId(brokerId, equityHolderId)
+                .Returns(new EquityHolderAccountAndAdvisorId
+                {
+                    AccountNumber = accountNumber
+                });
+
+            uut.WhenForAnyArgs(u => u.LongSharesFeatureEnabledForParticipant(Arg.Any<decimal>())).DoNotCallBase();
+            uut.LongSharesFeatureEnabledForParticipant(companyId).Returns(true);
+            uut.WhenForAnyArgs(u =>
+                u.GetLongSharesRaw(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<int?>(), Arg.Any<LotStatus[]>(), Arg.Any<bool>(), Arg.Any<DateTime?>()))
+                .DoNotCallBase();
+            uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
+                Arg.Any<LotStatus[]>(), true, saleDateOverride)
+                .Returns(new List<LongSharesLot> { targetLot });
+            uut.WhenForAnyArgs(u => u.HandleCompletedAndSoldLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
+
+            uut.WhenForAnyArgs(u => u.GetCurrentMarketPriceTdaQuote(default, default, default)).DoNotCallBase();
+            uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId).Returns((123, "TestTicker"));
+
+            uut.WhenForAnyArgs(u => u.GetLotsDisqualifyingBeforeDatesLookup(default)).DoNotCallBase();
+            uut.GetLotsDisqualifyingBeforeDatesLookup(lotId).Returns(new Dictionary<decimal, DateTime>()
+            {
+                { lotId, DateTime.Now }
+            });
+
+            uut.WhenForAnyArgs(u => u.CreateLongShareTransaction(default, default)).DoNotCallBase();
+
+            oracleDbContext.WithMockData(context => context.EMS_COMPANY_BROKERS,
+                Enumerable.Empty<EMS_COMPANY_BROKER>().ToList());
+
+            var saleRequest = new LotSaleRequestDto
+            {
+                equityHolderId = equityHolderId,
+                lotShareSales = new[]
+                {
+                    new LotSaleRequest { lotId = lotId, numOfShares = 10 }
+                },
+                orderType = SaleOrderType.NA,
+                saleDateOverride = saleDateOverride,
+                salePriceOverride = 20
+            };
+
+            // Act
+            result = uut.SubmitLotSale(saleRequest, null, companyId,
+                saleRequest.equityHolderId.Value, userId, null, true);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(string.IsNullOrEmpty(expectedError), result.Successful);
+            uut.Received().LongSharesFeatureEnabledForParticipant(companyId);
+            uut.DidNotReceive().CheckAccountSharesBalance(Arg.Any<int>(), Arg.Any<string>(),
+                Arg.Any<string>(), Arg.Any<decimal>());
+            orderRepository.DidNotReceive()
+                .CreateOrder(Arg.Any<string>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal?>(),
+                    Arg.Any<OrderActionType>(), Arg.Any<DateTime>(), Arg.Any<string>(), Arg.Any<decimal>(),
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<string>(), Arg.Any<string>(),
+                    Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<decimal>(), Arg.Any<double?>());
+
+            if (string.IsNullOrEmpty(expectedError))
+            {
+                Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
+                uut.Received(1).HandleCompletedAndSoldLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
+                oracleDbContext.Received().SaveChanges();
+            }
+            else
+            {
+                Assert.Single(result.Errors, expectedError);
+                oracleDbContext.DidNotReceive().SaveChanges();
+            }
+        }
+
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         [InlineData(300, 0, 0)]               // market closes in 5 minutes, use today's date as mkt expiration
