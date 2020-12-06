@@ -843,6 +843,8 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\LiquidationRightsPreference.cs" />
+    <Compile Include="Securities\Enums\DividendPaymentPriceCalculation.cs" />
     <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />

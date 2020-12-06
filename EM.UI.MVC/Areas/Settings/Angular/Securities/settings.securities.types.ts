@@ -27,6 +27,10 @@ declare namespace settings.securities {
         dividendsPaidNonConvertible: string | boolean;
         currentAuthorizedShares: number;
 
+        currentDividendRate: any;
+        currentDividendAmount: any;
+        termMonths: any;
+
         series: string;
         isin: string;
         nextCertificateNumber: number;
@@ -44,32 +48,26 @@ declare namespace settings.securities {
         dividendRightsSchedules: ISecurtiySchedule[];
 
         liquidationPreference: boolean;
+        liquidationRightsPreference: LiquidationRightsPreference; // NEW!
         liquidationPrefMultiple: number;
-        liquidationPrefBeginDate: Date;
-        liquidationPrefExpirationDate: Date;
-        liquidationPrefPricePerShare: number;
-        liquidationPrefVariesOverTime: boolean;
 
         redemptionRights: boolean;
-        redemptionMultiple: number;
-        redemptionBeginDate: Date;
-        redemptionExpirationDate: Date;
-        redemptionVariesOverTime: boolean;
+        redemptionOriginalIssuePercent: number;
 
         dividendRights: boolean;
         dividendPayout: DividendPayout;
-        dividendRate: number;
-        dividendCompounding: any;
-        currentDividendRate: any;
         dividendsAccrualFrequency: DividendsAccrualFrequencyType;
-        dividendAccuralDays: any;
-        dividendStartDate: Date;
-        dividendExpirationDate: Date;
-        dividendsPaidIn: DividendsPaidIn;
-        dividendRateVariesOverTime: boolean;
+        dividendAccrualDays: AccrualDaysType;
+
         dividendPaidUponLiquidation: boolean;
         dividendPaidUponConversion: boolean;
         dividendPaidUponRedemption: boolean;
+        dividendRate: number;
+
+        dividendCompounding: boolean;
+        dividendsPaidIn: DividendsPaidIn;
+        dividendPaymentPriceCalc: PaymentPriceCalculation; // NEW
+        dividendFixedValuePerShare: number; // NEW
     }
 
     export interface ISeedCapital extends ISecurityOrSeedCapital {
@@ -127,6 +125,12 @@ declare namespace settings.securities {
         FixedPricePerShare = "Fixed Price Per Share", // default
         PercentageOfOriginalPrice = "Percentage of Original Price",
     }
+    
+    const enum LiquidationRightsPreference {
+        FixedMultiple = "Fixed Multiple %",
+        FixedPricePerShare = "Fixed Price Per Share",
+        PreferenceVariesOverTime = "Preference % Varies Over Time",
+    }
 
     const enum DividendPayout {
         InterestAccrues = "Interest Accrues", // default
@@ -159,5 +163,11 @@ declare namespace settings.securities {
         ThreeSixty = "360",
         ThreeSixtyFive = "365",  // default
         //Unknown = null,
+    }
+
+    const enum PaymentPriceCalculation {
+        FixedValue = "Fixed Value", // default
+        FmvOfCommonAtPayout = "FMV of Common at Payout",
+        ConversionPrice = "Conversion Price",
     }
 }
