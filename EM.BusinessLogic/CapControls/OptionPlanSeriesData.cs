@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.CapControls
         public string SeriesName { get; set; }
         public int StockOptionPlanId { get; set; }
         public int CompanyId { get; set; }
-        public int AuthorizedSharesAllPlans { get; set; }
+        public decimal AuthorizedSharesAllPlans { get; set; }
         public DateTime TerminationDate { get; set; }
     }
 }
