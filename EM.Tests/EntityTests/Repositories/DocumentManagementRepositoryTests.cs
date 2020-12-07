@@ -137,7 +137,6 @@ namespace EM.Tests.EntityTests.Repositories
                 result.Should().BeEquivalentTo(expected, c => c.WithoutStrictOrdering());
             }
 
-
             private Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
                     BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachmentIdSelector(string value)
             {
@@ -217,6 +216,51 @@ namespace EM.Tests.EntityTests.Repositories
                     Dictionary<string, List<string>> filters,
                     List<EnvelopeDocumentLibraryDTO> expected)> datas()
                 {
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "a" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "a"},
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.RsAward, AttachedIdentifier = "a"},
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), new List<string>(){ RecipientLinkType.EquityHolder.ToString()} }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "a"},
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "gamma" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), new List<string>(){ "B"} }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.RsAward, AttachedIdentifier = "gamma" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), new List<string>(){ RecipientLinkType.StockOption.ToString(), "A" } }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "alpha" },
+                        });
                     yield return Filter(x => x.Category, x => new EnvelopeDocumentLibraryDTO() { Category = x });
                     yield return Filter(x => x.DocumentCode, x => new EnvelopeDocumentLibraryDTO() { DocumentCode = x });
                     yield return Filter(x => x.DocumentFriendlyName, x => new EnvelopeDocumentLibraryDTO() { DocumentFriendlyName = x });

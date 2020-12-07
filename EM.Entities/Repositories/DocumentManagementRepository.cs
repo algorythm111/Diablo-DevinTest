@@ -1937,7 +1937,7 @@ namespace EM.Entities.Repositories
         {
             string sortColumn = sortDTO?.SortColumn;
 
-            var pred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>()
+            var pred = GetAttachmentIdFilter()
                 .GetStringFilter(x => x.Category, filters)
                 .GetStringFilter(x => x.DocumentCode, filters)
                 .GetStringFilter(x => x.DocumentFriendlyName, filters)
@@ -1946,10 +1946,6 @@ namespace EM.Entities.Repositories
                 .GetDateFilter(x => x.EnvelopeStatusDate, filters)
                 .GetStringFilter(x => x.PackageName, filters)
                 .GetEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
-                .Expand();
-
-            var enumPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>()
-                .GetEnumFilter(x => x.EnvelopeStatus, (x, e) => x.EnvelopeStatus == e, filters)
                 .Expand();
 
             var query = data
@@ -1967,178 +1963,25 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.AttachedIdentifier, sortDTO?.SortDescending ?? false)
                 ;
             return query;
-        }
 
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, string>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
+            Expression<Func<EnvelopeDocumentLibraryDTO, bool>> GetAttachmentIdFilter()
             {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
+                bool nullCheck = filters == null;
+                List<string> idFilters = null;
+                if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), out List<string> values) && values.Any())
+                {
+                    idFilters = values;
+                }
 
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : null);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : null);
-            }
-        }
+                bool linkTypeFilter = Enum.TryParse(idFilters?.First(), out RecipientLinkType recipientLinkType);
+                string attachmentId = idFilters?.Last().Trim();
+                int count = idFilters?.Count ?? 0;
 
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, DateTime>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : DateTime.MinValue);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : DateTime.MinValue);
-            }
-        }
-
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, DateTime?>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : DateTime.MinValue);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : DateTime.MinValue);
-            }
-        }
-
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, DateTimeOffset>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : DateTimeOffset.MinValue);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : DateTimeOffset.MinValue);
-            }
-        }
-
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, DateTimeOffset?>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : DateTimeOffset.MinValue);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : DateTimeOffset.MinValue);
-            }
-        }
-
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, int>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : 0);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : 0);
-            }
-        }
-
-        private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, decimal>> selector, SortDTO sortDTO)
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : 0);
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : 0);
-            }
-        }
-
-        private IQueryable<T> GetSort<T, TEnum>(IQueryable<T> query, Expression<Func<T, TEnum>> selector, SortDTO sortDTO)
-            where TEnum : struct, Enum
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : default(TEnum));
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : default(TEnum));
-            }
-        }
-
-        private IQueryable<T> GetSort<T, TEnum>(IQueryable<T> query, Expression<Func<T, TEnum?>> selector, SortDTO sortDTO)
-            where TEnum : struct, Enum
-        {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending ?? false)
-            {
-                return query.OrderByDescending(x => filterBy ? selector.Invoke(x) : default(TEnum));
-            }
-            else
-            {
-                return query.OrderBy(x => filterBy ? selector.Invoke(x) : default(TEnum));
+                return x => nullCheck ||
+                    count == 0 ||
+                    (count == 1 && linkTypeFilter ? x.RecipientLinkType == recipientLinkType : false) ||
+                    (count == 1 && !linkTypeFilter ? x.AttachedIdentifier.ToUpper().Contains(attachmentId.ToUpper()) : false) ||
+                    (count == 2 && linkTypeFilter && x.RecipientLinkType == recipientLinkType && x.AttachedIdentifier.ToUpper().Contains(attachmentId.ToUpper()));
             }
         }
 
