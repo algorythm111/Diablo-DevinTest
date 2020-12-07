@@ -2,10 +2,10 @@ declare namespace settings.securities {
 
     export interface ISecurityOrSeedCapital {
         id: number;
-        securityType: SecurityType;
         isProposed: boolean;
-        sequenceNumber: number;
         securityName: string;
+        securityType: SecurityType;
+        sequenceNumber: number;
     }
 
     export interface ISecurity extends ISecurityOrSeedCapital {
@@ -18,6 +18,7 @@ declare namespace settings.securities {
         votingRights: boolean;
         votingMultiple: number;
         seniority: number;
+        liquidationPrefMultiple: number;
         participation: boolean;
         participationCap: boolean;
         participationCapBasis: ParticipationCapBasis;
@@ -48,8 +49,8 @@ declare namespace settings.securities {
         dividendRightsSchedules: ISecurtiySchedule[];
 
         liquidationPreference: boolean;
-        liquidationRightsPreference: LiquidationRightsPreference; // NEW!
-        liquidationPrefMultiple: number;
+        liquidationRightsPreference: LiquidationRightsPreference;
+        liquidationPrefPricePerShare: number;
 
         redemptionRights: boolean;
         redemptionOriginalIssuePercent: number;
@@ -66,8 +67,8 @@ declare namespace settings.securities {
 
         dividendCompounding: boolean;
         dividendsPaidIn: DividendsPaidIn;
-        dividendPaymentPriceCalc: PaymentPriceCalculation; // NEW
-        dividendFixedValuePerShare: number; // NEW
+        dividendPaymentPriceCalc: PaymentPriceCalculation;
+        dividendFixedValuePerShare: number;
     }
 
     export interface ISeedCapital extends ISecurityOrSeedCapital {
@@ -125,7 +126,7 @@ declare namespace settings.securities {
         FixedPricePerShare = "Fixed Price Per Share", // default
         PercentageOfOriginalPrice = "Percentage of Original Price",
     }
-    
+
     const enum LiquidationRightsPreference {
         FixedMultiple = "Fixed Multiple %",
         FixedPricePerShare = "Fixed Price Per Share",

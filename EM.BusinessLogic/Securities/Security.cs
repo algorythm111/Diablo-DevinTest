@@ -54,6 +54,7 @@ namespace EM.BusinessLogic.Securities
         public DividendsPaidUponType DividendsPaidConvertible { get; set; }
         public string DividendsPaidNonConvertible { get; set; } = "N";
         public int Seniority { get; set; } = 1;
+        public decimal? LiquidationPrefMultiple { get; set; }
         public bool? DividendCompounding { get; set; }
         public bool Participation { get; set; }
         public DividendsAccrualFrequencyType DividendsAccrualFrequency { get; set; }
@@ -72,9 +73,6 @@ namespace EM.BusinessLogic.Securities
 
         public bool LiquidationPreference { get; set; }
         public LiquidationRightsPreference? LiquidationRightsPreference { get; set; }
-
-        //TODO use either of the following fields
-        public decimal? LiquidationPrefMultiple { get; set; }
         public decimal? LiquidationPrefPricePerShare { get; set; }
 
         public bool RedemptionRights { get; set; }

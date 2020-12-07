@@ -41,7 +41,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var validation = security.Validate();
 
             // assert
-            Assert.Equal(true, validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
 
@@ -62,7 +62,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var validation = security.Validate();
 
             // assert
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.Equal(9, validation.Errors.Count);
         }
 
@@ -121,8 +121,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             var period = new BlackoutPeriod();
             period.Id = 0;
             var validation = period.Validate(null, -1);
-            
-            Assert.Equal(false, validation.IsValid);
+
+            Assert.False(validation.IsValid);
             Assert.Equal(5, validation.Errors.Count);
         }
 
@@ -142,7 +142,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
 
             var validation = split.Validate();
 
-            Assert.Equal(true, validation.IsValid);
+            Assert.True(validation.IsValid);
             Assert.Equal(0, validation.Errors.Count);
         }
 
@@ -155,8 +155,42 @@ namespace EM.Tests.BusinessObjectTests.Securities
             split.ConversionFactorPreSplit = 1m;
 
             var validation = split.Validate();
-            Assert.Equal(false, validation.IsValid);
+            Assert.False(validation.IsValid);
             Assert.Equal(5, validation.Errors.Count);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Theory]
+        [InlineData(true, LiquidationRightsPreference.FixedMultiple, null, true)]
+        [InlineData(true, LiquidationRightsPreference.FixedPricePerShare, 1, true)]
+        [InlineData(true, LiquidationRightsPreference.PreferenceVariesOverTime, null, true)]
+        [InlineData(false, LiquidationRightsPreference.FixedMultiple, 1, false)]
+        [InlineData(false, LiquidationRightsPreference.FixedPricePerShare, 1, false)]
+        [InlineData(false, LiquidationRightsPreference.PreferenceVariesOverTime, 1, false)]
+        [InlineData(true, LiquidationRightsPreference.FixedMultiple, 1, false)]
+        [InlineData(true, LiquidationRightsPreference.FixedPricePerShare, null, false)]
+        [InlineData(true, LiquidationRightsPreference.PreferenceVariesOverTime, 1, false)]
+        public void ValidateSecurityLiquidationPrefPricePerShare(bool liquidationPreference, LiquidationRightsPreference preference, int? price, bool isValid)
+        {
+            var security = new Security();
+            security.OriginalPrice = 1;
+            security.SecurityName = Guid.NewGuid().ToString();
+            security.LiquidationPrefPricePerShare = price;
+            security.LiquidationPreference = liquidationPreference;
+            security.LiquidationRightsPreference = preference;
+
+            if (preference != LiquidationRightsPreference.FixedPricePerShare)
+            {
+                security.LiquidationRightsSchedules.Add(new SecuritySchedule()
+                {
+                    ScheduleType = SecurtiyScheduleType.Liquidation,
+                    StartDate = DateTime.Now,
+                    Value = 1,
+                });
+            }
+
+            var result = security.Validate();
+            Assert.Equal(isValid, result.IsValid);
         }
     }
 }

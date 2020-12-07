@@ -183,7 +183,7 @@
 
             if (!security.liquidationPreference) {
                 security.liquidationRightsPreference = undefined;
-                security.liquidationPrefMultiple = undefined;
+                security.liquidationPrefPricePerShare = undefined;
                 security.liquidationRightsSchedules.length = 0;
 
             } else {
@@ -195,18 +195,17 @@
         public onLiquidationRightsPreferenceChange(): void {
             const security = this.securitySvc.securityDetail as ISecurity;
 
-            if (security.liquidationRightsPreference === LiquidationRightsPreference.FixedMultiple) {
+            if (security.liquidationRightsPreference === LiquidationRightsPreference.FixedPricePerShare) {
+                security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 0);
+            } else {
+                security.liquidationPrefPricePerShare = undefined;
                 if (!security.liquidationRightsSchedules || !security.liquidationRightsSchedules.length) {
                     security.liquidationRightsSchedules = this.createSchedule(SecurtiyScheduleType.Liquidation);
-                } else if (security.liquidationRightsSchedules.length > 1) {
-                    security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 1);
                 }
-            } else if (security.liquidationRightsPreference === LiquidationRightsPreference.FixedPricePerShare) {
-                security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 0);
-            } else if (security.liquidationRightsPreference === LiquidationRightsPreference.PreferenceVariesOverTime) {
-                if (!security.liquidationRightsSchedules.length) {
-                    security.liquidationRightsSchedules = this.createSchedule(SecurtiyScheduleType.Liquidation);
-                }
+            }
+
+            if (LiquidationRightsPreference.FixedMultiple) {
+                security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 1);
             }
         }
 

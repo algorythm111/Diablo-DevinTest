@@ -38,7 +38,12 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.ParticipationCapMultiple).InclusiveBetween(0, 10000)
                 .When(x => x.ParticipationCap && x.ParticipationCapBasis == ParticipationCapBasis.PercentageOfOriginalPrice);
 
-            RuleFor(x => x.LiquidationPrefMultiple).NotEmpty().When(
+            RuleFor(x => x.LiquidationRightsPreference).Empty().Unless(x => x.LiquidationPreference);
+            RuleFor(x => x.LiquidationRightsPreference).NotEmpty().When(x => x.LiquidationPreference);
+
+            RuleFor(x => x.LiquidationPrefPricePerShare).Empty()
+                .When(x => !x.LiquidationPreference || x.LiquidationRightsPreference != LiquidationRightsPreference.FixedPricePerShare);
+            RuleFor(x => x.LiquidationPrefPricePerShare).NotEmpty().When(
                 x => x.LiquidationPreference && x.LiquidationRightsPreference == LiquidationRightsPreference.FixedPricePerShare);
 
             RuleFor(x => x.RedemptionOriginalIssuePercent).Empty().Unless(x => x.RedemptionRights);
