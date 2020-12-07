@@ -86,7 +86,7 @@
                                             ng-model="signer.role"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
                                             ng-disabled="signer.isPlaceHolderSigner || ctrl.vm.isPackageReleased"
-                                            ng-change="ctrl.updateRecipientsIndex()"
+                                            ng-change="ctrl.updateRecipientsIndex(); ctrl.checkSignerAuth(signer)"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>

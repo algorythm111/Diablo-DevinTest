@@ -1829,7 +1829,8 @@
             private checkSignerAuth(r) {
                 var missingPhone = false;
                 this.uiAlertsService.clearAlerts();
-                if (r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
+                if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
+                    r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
                     missingPhone = true;
                 }
 
