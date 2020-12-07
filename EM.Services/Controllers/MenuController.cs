@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Xml;
 using AutoMapper;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Interface;
@@ -20,6 +22,7 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using log4net;
 using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -33,6 +36,7 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;
+        private readonly IUserRepository _userRepo;
 
         /// <summary>
         /// Default ctor
@@ -40,11 +44,13 @@ namespace EM.Services.Controllers
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
 
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService)
+        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
+            : base(Log.Logger.ForContext<MenuController>())
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
+            _userRepo = _userRepository;
         }
 
         /// <summary>
@@ -130,6 +136,44 @@ namespace EM.Services.Controllers
             return url;
         }
 
+        /// <summary>
+        /// Creates a NetSuite's SAML response relative to your account.
+        /// </summary>
+        /// <returns name="samlResponse">Creates a NetSuite's SAML response relative to your account.</returns>
+        /// <response code="200">SAMLresponse</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [HttpGet]
+        [SkipURLCheck]
+        [Route("netsuiteSAML")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetNetSuiteResponse()
+        {
+            if (_userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID))
+            {
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK ,GetNetSuiteLink());
+            }
+            const string issuerIdentifier = "https://www.certent.com/";
+            string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
+            string email = _userRepo.GetUserEmail(SessionVars.UserID);
+            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId");
+            bool signAssertion = true;
+            bool encryptAssertion = true;
+
+            var attributes = new Dictionary<string, string>();
+            attributes.Add("email", email);
+            attributes.Add("account", account);
+            try
+            {
+                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to create SAML Response");
+                return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
+            }
+            
+        }
         /// <summary>
         /// gets the help link with encrypted query string. probably will not work with angular "pages".
         /// </summary>
