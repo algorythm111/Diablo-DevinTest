@@ -406,6 +406,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
@@ -1726,6 +1727,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
@@ -1978,7 +1980,6 @@
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.route.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsMainService.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
@@ -3140,7 +3141,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
-    <Content Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.js" />
     <Content Include="Scripts\Angular\modules\util\util.deleteSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.downloadFileSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.alphanumeric.js" />
