@@ -1936,6 +1936,7 @@ namespace EM.Entities.Repositories
         internal IQueryable<EnvelopeDocumentLibraryDTO> FilterAndSort(IQueryable<EnvelopeDocumentLibraryDTO> data, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             string sortColumn = sortDTO?.SortColumn;
+            bool sortDesc = sortDTO?.SortDescending ?? false;
 
             var pred = GetAttachmentIdFilter()
                 .GetStringFilter(x => x.Category, filters)
@@ -1951,6 +1952,8 @@ namespace EM.Entities.Repositories
             var query = data
                 .Where(pred)
                 .OrderBy(x => 0)
+                .Sort(x => x.RecipientLinkType, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
+                .Sort(x => x.AttachedIdentifier, sortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), sortDesc)
                 .Sort(x => x.Category, sortDTO)
                 .Sort(x => x.DocumentCode, sortDTO)
                 .Sort(x => x.DocumentFriendlyName, sortDTO)
@@ -1959,8 +1962,8 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.EnvelopeStatusDate, sortDTO)
                 .Sort(x => x.PackageName, sortDTO)
                 .Sort(x => x.PackageType, sortDTO)
-                .Sort(x => x.Id, sortDTO?.SortDescending ?? false)
-                .Sort(x => x.AttachedIdentifier, sortDTO?.SortDescending ?? false)
+                .Sort(x => x.Id, sortDesc)
+                .Sort(x => x.AttachedIdentifier, sortDesc)
                 ;
             return query;
 
@@ -1968,7 +1971,7 @@ namespace EM.Entities.Repositories
             {
                 bool nullCheck = filters == null;
                 List<string> idFilters = null;
-                if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), out List<string> values) && values.Any())
+                if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), out List<string> values) && values.Any())
                 {
                     idFilters = values;
                 }

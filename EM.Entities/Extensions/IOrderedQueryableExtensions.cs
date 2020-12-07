@@ -31,5 +31,16 @@ namespace EM.Entities.Extensions
             string propName = me.Member.Name.FormatCamelCase();
             return descending ? query.ThenByDescending(selector) : query.ThenBy(selector);
         }
+
+        public static IOrderedQueryable<T> Sort<T, TSelect>(this IOrderedQueryable<T> query, Expression<Func<T, TSelect>> selector, bool include, bool descending)
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            return descending ? query.ThenByDescending(x => include ? selector.Invoke(x) : default) : query.ThenBy(x => include ? selector.Invoke(x) : default);
+        }
     }
 }
