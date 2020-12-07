@@ -18,10 +18,16 @@ namespace EM.Entities.DataAccess
     public class DocumentManagementDal : IDocumentManagementDal
     {
         private readonly IOracleContext _context;
+        private readonly IOracleFunctions _oracleFunctions;
+        private readonly Expression<Func<string, string, string>> _f_concat;
+        private readonly Expression<Func<decimal, string, string>> _f_to_char;
 
-        public DocumentManagementDal(IOracleContext oracleContext)
+        public DocumentManagementDal(IOracleContext oracleContext, IOracleFunctions oracleFunctions)
         {
             _context = oracleContext;
+            _oracleFunctions = oracleFunctions;
+            _f_concat = oracleFunctions.F_CONCAT;
+            _f_to_char = oracleFunctions.F_TO_CHAR;
         }
 
         public IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId)
@@ -145,7 +151,11 @@ namespace EM.Entities.DataAccess
             }
         }
 
-        private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector() => x => x.EQUITYHOLDERCODE;
+        private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
+        {
+            Expression<Func<EMS_EQUITYHOLDER, string>> exp = x => _f_concat.Invoke(x.LASTNAME, _f_concat.Invoke(", ", x.FIRSTNAME));
+            return exp.Expand();
+        }
         private Expression<Func<COMPANY_CONTACT, string>> CompanyContactAttachmentIdSelector()
         {
             return y().Expand();
@@ -153,17 +163,21 @@ namespace EM.Entities.DataAccess
             {
                 Expression<Func<EMS_EQUITYHOLDER, string>> equityHolderAttachmentIdSelector = this.EquityHolderAttachmentIdSelector();
                 return x => x.EquityHolder != null ? equityHolderAttachmentIdSelector.Invoke(x.EquityHolder) :
-                    x.ContactInfo != null ? OracleFunctions.F_CONCAT(x.ContactInfo.LASTNAME, OracleFunctions.F_CONCAT(", ", x.ContactInfo.FIRSTNAME)) :
+                    x.ContactInfo != null ? _f_concat.Invoke(x.ContactInfo.LASTNAME, _f_concat.Invoke(", ", x.ContactInfo.FIRSTNAME)) :
                     null;
             }
         }
-        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.EXERCISESEQUENCENO, null);
+        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => "TBD"; // OracleFunctions.F_TO_CHAR((int)x.EXERCISESEQUENCENO, null);
         private Expression<Func<EMS_RS_AWARD, string>> RsAwardAttachmentIdSelector() => x => x.AWARDNUMBER;
-        private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.SECURITYISSUEID, null);
+        private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector()
+        {
+            Expression<Func<BS__EMS_SECURITY_ISSUE, string>>  exp =x => _f_to_char.Invoke((int)x.CERTIFICATENUMBER, null);
+            return exp.Expand();
+        }
         private Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>> SeedCapitalIssueAttachmentIdSelector() => x => x.DEBTIDNUMBER;
         private Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionGrantAttachmentIdSelector() => x => x.GRANTNUMBER;
-        private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.RSTAXABLEEVENTID, null);
-        private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.ID, null);
+        private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.RSTAXABLEEVENTID, null);
+        private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.ID, null);
         private IQueryable<DOCUMENT_PACKAGE> GetCompanyDocuments(decimal companyId)
         {
             return this._context.DOCUMENT_PACKAGES

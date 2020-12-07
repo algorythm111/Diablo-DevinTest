@@ -505,6 +505,7 @@
     <Compile Include="DataGeneration\WarrantGenerator.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientIntegrationTests.cs" />
     <Compile Include="DomainServiceTests\PartnerAPIClientUnitTests.cs" />
+    <Compile Include="EntityTests\DataAccess\DocumentManagementDalTests.cs" />
     <Compile Include="EntityTests\EntityFrameworkTests.cs" />
     <Compile Include="EntityTests\Extensions\ExpressionExtensionsTests.cs" />
     <Compile Include="EntityTests\Repositories\DocumentManagementMigrationRepositoryIntegrationTests.cs" />
