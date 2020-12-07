@@ -947,6 +947,7 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
+    <Compile Include="IOracleFunctions.cs" />
     <Compile Include="IQueryableExtensions.cs" />
     <Compile Include="ISequence.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
@@ -1043,6 +1044,7 @@
     <Compile Include="Notifications\NOTIFICATION_TYPE_GROUP.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
+    <Compile Include="OracleFunctionsProxy.cs" />
     <Compile Include="OracleTransaction.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />

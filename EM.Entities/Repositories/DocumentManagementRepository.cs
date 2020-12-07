@@ -68,6 +68,7 @@ namespace EM.Entities.Repositories
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
         private readonly IDocumentManagementDal _documentManagementDal;
+        private readonly IOracleFunctions _oracleFunctions;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
@@ -76,7 +77,8 @@ namespace EM.Entities.Repositories
             ILogger<DocumentManagementRepository> logger,
             NotificationEnumTranslator notificationEnumTranslator,
             SecurityEnumTranslator securityEnumTranslator,
-            IDocumentManagementDal documentManagementDal) :
+            IDocumentManagementDal documentManagementDal,
+            IOracleFunctions oracleFunctions) :
             base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
@@ -86,6 +88,7 @@ namespace EM.Entities.Repositories
             _notificationEnumTranslator = notificationEnumTranslator;
             _securityEnumTranslator = securityEnumTranslator;
             _documentManagementDal = documentManagementDal;
+            _oracleFunctions = oracleFunctions;
         }
 
         #region link
@@ -1767,7 +1770,7 @@ namespace EM.Entities.Repositories
                 EnvelopeCode = OracleFunctions.F_CONCAT("ENV-", OracleFunctions.F_TO_CHAR((int)x.document.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, null)),
                 EnvelopeId = (int?)x.document.DOCUMENTENVELOPEID,
                 EnvelopeStatus = x.document.DOCUMENT_ENVELOPE.EnvelopeStatus,
-                EnvelopeStatusDate = x.document.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(e => (DateTimeOffset?)e.TIMESTAMP),
+                EnvelopeStatusDate = x.document.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(e => (DateTimeOffset)e.TIMESTAMP),
                 Id = (int)x.document.SIGNEDDOCID,
                 PackageId = (int)x.document.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
                 PackageName = x.document.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
@@ -1799,7 +1802,7 @@ namespace EM.Entities.Repositories
                     EnvelopeCode = (string)null,
                     EnvelopeId = (int?)null,
                     EnvelopeStatus = EnvelopeStatus.Uploaded,
-                    EnvelopeStatusDate = (d.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE,
+                    EnvelopeStatusDate = (d.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE.Value,
                     Id = (int)d.DOCID,
                     PackageId = (int)d.DOCUMENTPACKAGEID,
                     Package = d.DOCUMENT_PACKAGE,
@@ -1865,15 +1868,11 @@ namespace EM.Entities.Repositories
           int page,
           int pageSize)
         {
-            var companyPackages = this.context.DOCUMENT_PACKAGES
-                .AsNoTracking()
-                .Where(p => p.COMPANYID == companyId)
-                .Where(p => p.ISDELETED != "Y")
-                ;
-
             var attachedAttributeSelector = _documentManagementDal.AttachedAttributeSelector();
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
+            var F_CONCAT = _oracleFunctions.F_CONCAT;
+            var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
 
             var query1 = _documentManagementDal.GetEnvelopeRecipientLinkDocumentDatas(companyId)
                 .AsExpandable()
@@ -1882,14 +1881,14 @@ namespace EM.Entities.Repositories
                     AttachedIdentifier = attachedAttributeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType, x.COMPANY_CONTACT, x.EMS_EQUITYHOLDER, x.BS__EMS_STOCK_OPTION_EXERCISE,
                         x.EMS_RS_AWARD, x.BS__EMS_SECURITY_ISSUE, x.EMS_SEEDCAPITAL_SECURITY_ISSUE, x.BS__EMS_OPTION_GRANT, x.EMS_RS_TAXABLE_EVENT, x.EMS_STOCK_REPURCHASE),
                     Category = x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = OracleFunctions.F_CONCAT(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, OracleFunctions.F_TO_CHAR((int)x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER, "00000000")),
+                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER, "00000000")),
                     DocumentFriendlyName = x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCTITLE,
-                    EnvelopeCode = OracleFunctions.F_CONCAT("ENV-", OracleFunctions.F_TO_CHAR((int)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, null)),
+                    EnvelopeCode = F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, null)),
                     EnvelopeId = (int?)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
                     EnvelopeStatus = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
-                    EnvelopeStatusDate = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(ee => (DateTimeOffset?)ee.TIMESTAMP),
-                    Id = (int)x.DOCUMENT_ENVELOPE_DOCUMENT.SIGNEDDOCID,
-                    PackageId = (int)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID,
+                    EnvelopeStatusDate = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(ee => ee.TIMESTAMP),
+                    Id = (int)x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCID,
+                    PackageId = (int)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
                     RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType
@@ -1900,31 +1899,44 @@ namespace EM.Entities.Repositories
                 .Select(x => new EnvelopeDocumentLibraryDTO()
                 {
                     AttachedIdentifier = attachedAttributeSelector.Invoke(packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANY_CONTACT,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EMS_EQUITYHOLDER,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).BS__EMS_STOCK_OPTION_EXERCISE,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).EMS_RS_AWARD,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).BS__EMS_SECURITY_ISSUE,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).EMS_SEEDCAPITAL_SECURITY_ISSUE,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).BS__EMS_OPTION_GRANT,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).EMS_RS_TAXABLE_EVENT,
-                        (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).EMS_STOCK_REPURCHASE
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANY_CONTACT : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkEquityHolder ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EMS_EQUITYHOLDER : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkExercise ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).BS__EMS_STOCK_OPTION_EXERCISE : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsAward ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).EMS_RS_AWARD : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurityIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).BS__EMS_SECURITY_ISSUE : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).EMS_SEEDCAPITAL_SECURITY_ISSUE : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).BS__EMS_OPTION_GRANT : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsEvent ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).EMS_RS_TAXABLE_EVENT : null,
+                        x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).EMS_STOCK_REPURCHASE : null
                         ),
                     Category = x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = OracleFunctions.F_CONCAT(x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, OracleFunctions.F_TO_CHAR((int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "00000000")),
+                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke((int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "00000000")),
                     DocumentFriendlyName = x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
                     EnvelopeCode = (string)null,
                     EnvelopeId = (int?)null,
                     EnvelopeStatus = EnvelopeStatus.Uploaded,
-                    EnvelopeStatusDate = (x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE,
-                    Id = (int)x.DOCUMENT_PACKAGE_DOCUMENT.DOCID,
-                    PackageId = (int)x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENTPACKAGEID,
+                    EnvelopeStatusDate = (x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE.Value,
+                    Id = (int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCID,
+                    PackageId = (int)x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                 });
+            IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
+            return this.Materialize(query, page, pageSize);
+        }
 
-            var query = query1.Concat(query2);
+        /// <summary>
+        /// This method is <see langword="virtual"/> to facilitate testing and should not be used outside this class.
+        /// </summary>
+        /// <param name="data"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortDTO"></param>
+        /// <returns></returns>
+        internal IQueryable<EnvelopeDocumentLibraryDTO> FilterAndSort(IQueryable<EnvelopeDocumentLibraryDTO> data, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        {
+            string sortColumn = sortDTO?.SortColumn;
+
             var pred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>()
                 .GetStringFilter(x => x.Category, filters)
                 .GetStringFilter(x => x.DocumentCode, filters)
@@ -1936,8 +1948,12 @@ namespace EM.Entities.Repositories
                 .GetEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
                 .Expand();
 
-            string sortColumn = sortDTO?.SortColumn;
-            query = query.Where(pred)
+            var enumPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>()
+                .GetEnumFilter(x => x.EnvelopeStatus, (x, e) => x.EnvelopeStatus == e, filters)
+                .Expand();
+
+            var query = data
+                .Where(pred)
                 .OrderBy(x => 0)
                 .Sort(x => x.Category, sortDTO)
                 .Sort(x => x.DocumentCode, sortDTO)
@@ -1950,8 +1966,7 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.Id, sortDTO?.SortDescending ?? false)
                 .Sort(x => x.AttachedIdentifier, sortDTO?.SortDescending ?? false)
                 ;
-
-            return this.Materialize(query, page, pageSize);
+            return query;
         }
 
         private IQueryable<T> GetSort<T>(IQueryable<T> query, Expression<Func<T, string>> selector, SortDTO sortDTO)

@@ -6533,7 +6533,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         DocumentFriendlyName = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.SignedDoc.Title ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Title,
                         EnvelopeCode = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? $"ENV-{envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.SequenceNumber}" : null,
                         EnvelopeStatus = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus : EnvelopeStatus.Uploaded,
-                        EnvelopeStatusDate = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime : envelopeDocumentListQuery.PackageQuery.EffectiveDate,
+                        EnvelopeStatusDate = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery != null ? envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime : envelopeDocumentListQuery.PackageQuery.EffectiveDate.Value,
                         Id = envelopeDocumentListQuery.DocumentLibraryEnvelopeDocumentQuery?.EnvelopeDocumentQuery.SignedDoc.Id ?? envelopeDocumentListQuery.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Id,
                         PackageName = envelopeDocumentListQuery.PackageQuery.Name,
                         PackageType = envelopeDocumentListQuery.PackageQuery.PackageType,

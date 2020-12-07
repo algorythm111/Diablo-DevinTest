@@ -3404,8 +3404,8 @@ namespace EM.BusinessLogic.Services
                 EnvelopeStatus.Uploaded :
                 d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus;
 
-            Expression<Func<DocumentLibraryDocumentQuery, DateTimeOffset?>> envelopeStatusDateSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                (DateTimeOffset?)d.PackageQuery.EffectiveDate :
+            Expression<Func<DocumentLibraryDocumentQuery, DateTimeOffset>> envelopeStatusDateSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
+                d.PackageQuery.EffectiveDate.Value :
                 d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime;
 
             (int count, List<EnvelopeDocumentLibraryDtoQuery> data) = _documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
@@ -3546,7 +3546,7 @@ namespace EM.BusinessLogic.Services
                 }
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate), out List<string> envelopeStatusDates) && this.TryParseDateFilter(envelopeStatusDates, out DateTimeOffset start, out DateTimeOffset end))
                 {
-                    yield return d => envelopeStatusDateSelector.Invoke(d).HasValue && start <= envelopeStatusDateSelector.Invoke(d) && envelopeStatusDateSelector.Invoke(d) <= end;
+                    yield return d =>  start <= envelopeStatusDateSelector.Invoke(d) && envelopeStatusDateSelector.Invoke(d) <= end;
                 }
                 if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), out List<string> names) && names.Any())
                 {
@@ -6230,7 +6230,7 @@ namespace EM.BusinessLogic.Services
             public string PackageName { get; set; }
             public string EnvelopeCode { get; set; }
             public EnvelopeStatus EnvelopeStatus { get; set; }
-            public DateTimeOffset? EnvelopeStatusDate { get; set; }
+            public DateTimeOffset EnvelopeStatusDate { get; set; }
             public int? EnvelopeId { get; set; }
             public int PackageId { get; set; }
         }
