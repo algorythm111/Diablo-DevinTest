@@ -407,6 +407,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
@@ -1996,8 +1999,6 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
@@ -2006,7 +2007,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.fmv.html" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.rounding.html" />
