@@ -1,4 +1,6 @@
-﻿using EM.DTO.Documents.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -18,14 +20,12 @@ namespace EM.Entities.DataAccess
     public class DocumentManagementDal : IDocumentManagementDal
     {
         private readonly IOracleContext _context;
-        private readonly IOracleFunctions _oracleFunctions;
         private readonly Expression<Func<string, string, string>> _f_concat;
         private readonly Expression<Func<decimal, string, string>> _f_to_char;
 
         public DocumentManagementDal(IOracleContext oracleContext, IOracleFunctions oracleFunctions)
         {
             _context = oracleContext;
-            _oracleFunctions = oracleFunctions;
             _f_concat = oracleFunctions.F_CONCAT;
             _f_to_char = oracleFunctions.F_TO_CHAR;
         }
@@ -151,6 +151,14 @@ namespace EM.Entities.DataAccess
             }
         }
 
+        public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
+        {
+            return (rlt, cc, eqh, exer, rs, secIssue, seedIssue, so, rste, piu) =>
+                rlt == RecipientLinkType.RsAward ? rs.RESTRICTEDSTOCKTYPECODE :
+                rlt == RecipientLinkType.StockOption ? so.OPTIONTYPECODE :
+                null;
+        }
+
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> exp = x => _f_concat.Invoke(x.LASTNAME, _f_concat.Invoke(", ", x.FIRSTNAME));
@@ -171,7 +179,7 @@ namespace EM.Entities.DataAccess
         private Expression<Func<EMS_RS_AWARD, string>> RsAwardAttachmentIdSelector() => x => x.AWARDNUMBER;
         private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector()
         {
-            Expression<Func<BS__EMS_SECURITY_ISSUE, string>>  exp =x => _f_to_char.Invoke((int)x.CERTIFICATENUMBER, null);
+            Expression<Func<BS__EMS_SECURITY_ISSUE, string>> exp = x => _f_to_char.Invoke((int)x.CERTIFICATENUMBER, null);
             return exp.Expand();
         }
         private Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>> SeedCapitalIssueAttachmentIdSelector() => x => x.DEBTIDNUMBER;

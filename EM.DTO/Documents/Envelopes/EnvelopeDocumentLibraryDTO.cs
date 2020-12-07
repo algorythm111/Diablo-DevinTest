@@ -21,5 +21,6 @@ namespace EM.DTO.Documents.Envelopes
         public DateTimeOffset EnvelopeStatusDate { get; set; }
         public int? EnvelopeId { get; set; }
         public int PackageId { get; set; }
+        public string AttachedIdentifierSubCode { get; set; }
     }
 }

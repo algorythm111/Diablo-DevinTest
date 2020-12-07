@@ -39,7 +39,7 @@ namespace EM.Tests.EntityTests.Repositories
         {
             [Theory]
             [MemberData(nameof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList.Should_SelectEnvelopeData), MemberType = typeof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList))]
-            public void Should_SelectEnvelopeData(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, EnvelopeDocumentLibraryDTO expected)
+            public void Should_SelectEnvelopeData(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected)
             {
                 // Arrange
                 int companyId = 123;
@@ -51,7 +51,8 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
-                documentManagementDal.AttachedAttributeSelector().Returns(this.AttachmentIdSelector(attachmentId));
+                documentManagementDal.AttachedAttributeSelector().Returns(this.StringReturningExpression(attachmentId));
+                documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
 
@@ -74,7 +75,7 @@ namespace EM.Tests.EntityTests.Repositories
 
             [Theory]
             [MemberData(nameof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList.Should_SelectPackageData), MemberType = typeof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList))]
-            public void Should_SelectPackageData(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, EnvelopeDocumentLibraryDTO expected)
+            public void Should_SelectPackageData(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected)
             {
                 // Arrange
                 int companyId = 123;
@@ -86,7 +87,8 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
-                documentManagementDal.AttachedAttributeSelector().Returns(this.AttachmentIdSelector(attachmentId));
+                documentManagementDal.AttachedAttributeSelector().Returns(this.StringReturningExpression(attachmentId));
+                documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
 
@@ -138,7 +140,7 @@ namespace EM.Tests.EntityTests.Repositories
             }
 
             private Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
-                    BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachmentIdSelector(string value)
+                    BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> StringReturningExpression(string value)
             {
                 return (x1, x2, x3, x4, x5, x6, x7, x8, x9, x10) => value;
             }
@@ -165,45 +167,45 @@ namespace EM.Tests.EntityTests.Repositories
         {
             public static IEnumerable<object[]> Should_SelectEnvelopeData()
             {
-                return data().Select(x => new object[] { x.envelopeData, x.attachmentId, x.expected }).ToList();
-                IEnumerable<(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, EnvelopeDocumentLibraryDTO expected)> data()
+                return data().Select(x => new object[] { x.envelopeData, x.attachmentId, x.subCode, x.expected }).ToList();
+                IEnumerable<(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected)> data()
                 {
                     var now = DateTimeOffset.Now;
                     yield return toTuple(ConfigureEnvelopeData(e =>
                     {
-                    }, now), "abc");
+                    }, now), "abc", "subcode");
                     yield return toTuple(ConfigureEnvelopeData(e =>
                     {
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType = RecipientLinkType.StockOption;
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus = EnvelopeStatus.Released;
-                    }, now), "abc");
+                    }, now), "abc", "subcode");
                 }
 
-                (DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, EnvelopeDocumentLibraryDTO expected) toTuple(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId)
+                (DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected) toTuple(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, string subCode)
                 {
-                    return (envelopeData, attachmentId, Map(envelopeData, attachmentId));
+                    return (envelopeData, attachmentId, subCode, Map(envelopeData, attachmentId, subCode));
                 }
             }
 
             public static IEnumerable<object[]> Should_SelectPackageData()
             {
-                return datas().Select(x => new object[] { x.packageData, x.attachmentId, x.expected }).ToList();
-                IEnumerable<(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, EnvelopeDocumentLibraryDTO expected)> datas()
+                return datas().Select(x => new object[] { x.packageData, x.attachmentId, x.subCode, x.expected }).ToList();
+                IEnumerable<(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected)> datas()
                 {
                     var now = DateTimeOffset.Now;
-                    yield return toTuple(ConfigurePackageData(x => { }, now), "cda");
+                    yield return toTuple(ConfigurePackageData(x => { }, now), "cda", "sub code");
                     yield return toTuple(ConfigurePackageData(x =>
                     {
                         x.DOCUMENT_PKG_RCPT_LINK = new DocumentPackageRecipientLinkStockOption()
                         {
                             DocumentPackageRecipentDynamic = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic
                         };
-                    }, now), "cda");
+                    }, now), "cda", "sub code");
                 }
 
-                (DocumentPackageRecipientDocumentDatas packageData, string attachmentId, EnvelopeDocumentLibraryDTO expected) toTuple(DocumentPackageRecipientDocumentDatas packageData, string attachmentId)
+                (DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode, EnvelopeDocumentLibraryDTO expected) toTuple(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode)
                 {
-                    return (packageData, attachmentId, Map(packageData, attachmentId));
+                    return (packageData, attachmentId, subCode, Map(packageData, attachmentId, subCode));
                 }
             }
 
@@ -639,11 +641,12 @@ namespace EM.Tests.EntityTests.Repositories
                 return data;
             }
 
-            private static EnvelopeDocumentLibraryDTO Map(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId)
+            private static EnvelopeDocumentLibraryDTO Map(DocumentEnvelopeRecipientLinkDocumentDatas envelopeData, string attachmentId, string subCode)
             {
                 return new EnvelopeDocumentLibraryDTO()
                 {
                     AttachedIdentifier = attachmentId,
+                    AttachedIdentifierSubCode = subCode,
                     Category = envelopeData.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
                     DocumentCode = $"{envelopeData.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{envelopeData.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER:00000000}",
                     DocumentFriendlyName = envelopeData.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCTITLE,
@@ -659,11 +662,12 @@ namespace EM.Tests.EntityTests.Repositories
                 };
             }
 
-            private static EnvelopeDocumentLibraryDTO Map(DocumentPackageRecipientDocumentDatas packageData, string attachmentId)
+            private static EnvelopeDocumentLibraryDTO Map(DocumentPackageRecipientDocumentDatas packageData, string attachmentId, string subCode)
             {
                 return new EnvelopeDocumentLibraryDTO()
                 {
                     AttachedIdentifier = attachmentId,
+                    AttachedIdentifierSubCode = subCode,
                     Category = packageData.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
                     DocumentCode = $"{packageData.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{packageData.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER:00000000}",
                     DocumentFriendlyName = packageData.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
