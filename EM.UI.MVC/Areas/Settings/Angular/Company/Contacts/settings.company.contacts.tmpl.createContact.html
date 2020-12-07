@@ -124,8 +124,7 @@
                                 id="contactDetailsTitle"
                                 name="contactDetailsTitle"
                                 ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
-                                ng-model="contactDetailControl.contact.title"
-                                ng-disabled="contactDetailControl.contact.participant !== null"></select>
+                                ng-model="contactDetailControl.contact.title"></select>
                     </div>
                 </div>
             </div>
@@ -197,7 +196,8 @@
                                 id="contactDetailsAuth"
                                 name="contactDetailsAuth"
                                 ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup | contactAuthFilter:contactDetailControl.contact"
-                                ng-model="contactDetailControl.contact.authType"></select>
+                                ng-model="contactDetailControl.contact.authType"
+                                ng-disabled="contactDetailControl.contact.participant !== null"></select>
                     </div>
                 </div>
             </div>

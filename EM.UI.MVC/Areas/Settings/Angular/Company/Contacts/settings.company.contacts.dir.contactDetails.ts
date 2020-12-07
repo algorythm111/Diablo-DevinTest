@@ -109,6 +109,7 @@
                     $q.all([jobTitlePromise, distributionGroupsPromise])
                         .finally(() => {
                             this.vm.loading = false;
+                            this.vm.titles.unshift({ id: 0, value: "" });
                         });
                 };
             }
