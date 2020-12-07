@@ -261,6 +261,7 @@ namespace EM.Services
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
+            collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();

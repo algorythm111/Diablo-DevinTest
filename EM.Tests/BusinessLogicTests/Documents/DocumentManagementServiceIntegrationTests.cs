@@ -550,51 +550,115 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int companyId = 152120;
             int page = 1;
             int pageSize = 100;
-            var d = this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>(), new SortDTO(), page, pageSize);
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            Stopwatch stopwatch = new Stopwatch();
+
+            Action<Dictionary<string, List<string>>, SortDTO> act1 = (filters, sort) => this.DocumentManagementService.GetDocumentLibraryListPerf2(companyId, filters, sort, page, pageSize);
+
+            stopwatch.Start();
+            act1(null, null);
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase(), new List<string>(){ PackageType.Signature.ToString()} }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), new List<string>(){ "4" } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase(), new List<string>(){ EnvelopeStatus.Completed.ToString() } }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, new Dictionary<string, List<string>>()
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>()
             {
                 { nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase(), new List<string>(){ DateTime.Now.ToString()} }
-            }, new SortDTO(), page, pageSize);
+            }, new SortDTO());
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+
+
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
+
+            stopwatch.Restart();
+            act1(new Dictionary<string, List<string>>(), new SortDTO() { SortColumn = nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase(), SortDescending = false });
+            _testOutputHelper.WriteLine(stopwatch.ElapsedMilliseconds.ToString());
         }
 
         [Fact(Skip = "Dev Test")]

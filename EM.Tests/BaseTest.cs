@@ -194,6 +194,7 @@ namespace EM.Tests
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
+            collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
 
