@@ -12,6 +12,7 @@ using Oracle.ManagedDataAccess.Client;
 using Z.EntityFramework.Plus;
 using System.IO;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Reports;
 
 namespace EM.Entities.Repositories
 {
@@ -19,9 +20,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private int _commandTimeout;
+
+        private Dictionary<string, Func<int, IList<ReportFilter>, object>> reportExecutors = new Dictionary<string, Func<int, IList<ReportFilter>, object>>();
+
         public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
-        {            
+        {
+            RegisterReportExecutors();
         }
 
         [Transaction]
@@ -770,6 +775,18 @@ namespace EM.Entities.Repositories
             return retVal;
         }
 
+        [Transaction]
+        public string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters)
+        {
+            string reportJsonData = null;
+            if (reportExecutors.ContainsKey(reportCode))
+            {
+                var reportData = reportExecutors[reportCode](companyId, filters);
+                reportJsonData = JsonConvert.SerializeObject(reportData);
+            }
+            return reportJsonData;
+        }
+
         [Trace]
         private static void AddParametersToCommand(OracleCommand command, Dictionary<string, object> paramList, Dictionary<string, object> outParams, bool hasReturn)
         {
@@ -811,6 +828,13 @@ namespace EM.Entities.Repositories
             //	Set output values if requested
             if (outParams?.Any() ?? false)
                 outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
+        }
+
+        [Trace]
+        private void RegisterReportExecutors()
+        {
+            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true );
+            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
         }
 
         [Transaction]

@@ -815,6 +815,8 @@ namespace EM.Entities
         public DbSet<MIG_MIGRATION_SCHEDULE> MIG_MIGRATION_SCHEDULES { get; set; }
         public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
+        public DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
