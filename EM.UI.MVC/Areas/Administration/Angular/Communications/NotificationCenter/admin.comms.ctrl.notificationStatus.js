@@ -23,7 +23,7 @@
             { field: "firstName", displayName: "FIRST NAME", visible: true },
             { field: "lastName", displayName: "LAST NAME", visible: true },
             { field: "emailaddress", displayName: "EMAIL ADDRESS", visible: true },
-            { field: "isManualEmail", displayName: "IS MANUAL EMAIL", visible: false },
+            { field: "isManualEmail", displayName: "MANUAL EMAIL", visible: false },
             { field: "templateName", displayName: "TEMPLATE NAME", visible: true, filter: { type: 'select' }  },
             { field: "status", displayName: "EMAIL STATUS", visible: true, filter: { type: 'select' } },
             { field: "sendAfter", displayName: "SEND AFTER", visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
