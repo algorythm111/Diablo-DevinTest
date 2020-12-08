@@ -72,6 +72,7 @@
         documentFriendlyName: string;
         recipientLinkType: documentManagement.recipients.RecipientLinkType;
         attachedIdentifier: string;
+        attachedIdentifierSubCode: string;
         envelopeId: number;
         packageId: number;
         packageType: documentManagement.documentPackages.PackageType;

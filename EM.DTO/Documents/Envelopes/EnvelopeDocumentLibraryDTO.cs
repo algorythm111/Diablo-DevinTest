@@ -14,9 +14,11 @@ namespace EM.DTO.Documents.Envelopes
         [JsonConverter(typeof(StringEnumConverter))]
         public RecipientLinkType RecipientLinkType { get; set; }
         public string AttachedIdentifier { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
         public PackageType PackageType { get; set; }
         public string PackageName { get; set; }
         public string EnvelopeCode { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
         public EnvelopeStatus EnvelopeStatus { get; set; }
         public DateTimeOffset EnvelopeStatusDate { get; set; }
         public int? EnvelopeId { get; set; }

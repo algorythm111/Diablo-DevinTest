@@ -980,7 +980,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetDocumentLibraryList(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (int count, List<EnvelopeDocumentLibraryDTO> data) = _documentManagementService.GetDocumentLibraryList(SessionVars.CompanyID,
+            (int count, List<EnvelopeDocumentLibraryDTO> data) = _documentManagementService.GetDocumentLibraryListPerf2(SessionVars.CompanyID,
                 JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
                 JsonConvert.DeserializeObject<SortDTO>(sort),
                 page, pageSize);

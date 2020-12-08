@@ -13,8 +13,9 @@
             "quickViewFileSvc",
             "$window",
             "$scope",
-            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope) =>
-                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope)]);
+            "admin.grants.services.enumDetailLookup",
+            ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup) =>
+                new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup)]);
 
         interface IEnvelopeDocumentLibraryDtoVm {
             id: number;
@@ -35,7 +36,7 @@
         class DocumentLibraryController implements ng.IController {
             vm: {
                 listVm: Pick<uic.types.IListPageDataViewModel<documentPackages.IEnvelopeDocumentLibraryDto, IEnvelopeDocumentLibraryDtoVm>,
-                'actionlist' | 'columndefs' |'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'datatransformer' | 'onclickcolfunc'>
+                    'actionlist' | 'columndefs' | 'datapager' | 'serverfilterpromise' | 'spinnerstatus' | 'selectedrows' | 'datatransformer' | 'onclickcolfunc'>
             }
 
             constructor($q: ng.IQService,
@@ -47,7 +48,8 @@
                 private downloadFileSvc: util.interfaces.IDownloadService,
                 private quickViewFileSvc: util.interfaces.IQuickViewService,
                 private $window: ng.IWindowService,
-                $scope: ng.IScope) {
+                $scope: ng.IScope,
+                private grantEnumDetailLookup: admin.grants.services.IEnumDetailProvider) {
                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTLIBRARY");
 
                 let filterPromise = $q.defer<uic.types.IListPageServerFilter[]>();
@@ -143,7 +145,7 @@
                         },
                         datatransformer: (data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] => data.map(d => {
                             let vm: IEnvelopeDocumentLibraryDtoVm = {
-                                attachedTo: this.contactInfoDetailLookup.RecipientLinkType[d.recipientLinkType].description + ": " + d.attachedIdentifier,
+                                attachedTo: this.getAttachmentId(d),
                                 category: d.category,
                                 documentCode: d.documentCode,
                                 documentFriendlyName: d.documentFriendlyName,
@@ -156,7 +158,7 @@
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
                                 packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
                                 packageTypeEnum: d.packageType,
-                                
+
                             };
 
                             return vm;
@@ -178,7 +180,7 @@
                                 else {
                                     // Not using ui.router because this page is under a ui view 
                                     $window.location.href = "/em/Administration/DocumentManagement/DocumentPackageDetails/" + row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
-                                }                            
+                                }
                             }
                         }
                     }
@@ -199,14 +201,8 @@
                     return null;
                 }
 
-                let attachedTos: string[][] = filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name]?.map((s: string) => s.split(':').map(s1 => s1.trim()));
-                let attachedTo = attachedTos !== undefined && attachedTos !== null && attachedTos.length > 0 ? attachedTos[0] : undefined;
-                attachedTo = attachedTo !== undefined ? attachedTo.concat(attachedTo.map(at => _.values(this.contactInfoDetailLookup.RecipientLinkType).filter(f => f.description.toUpperCase().indexOf(at.toUpperCase()) >= 0)
-                    .map(m => m.enum))
-                    .reduce((r1, r2) => r1.concat(r2))) : undefined;
-
                 return {
-                    attachedIdentifier: attachedTo,
+                    attachedIdentifier: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name],
                     category: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name],
                     documentCode: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name],
                     envelopeCode: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name],
@@ -256,6 +252,17 @@
                 this.documentEnvelopeService.getDocumentsContent(this.vm.listVm.selectedrows.map(r => r.id))
                     .then(d => this.downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"]))
                     .finally(() => this.vm.listVm.spinnerstatus.active = false);
+            }
+
+            private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
+                if (dto.recipientLinkType === recipients.RecipientLinkType.StockOption) {
+                    return this.grantEnumDetailLookup.grantTypeLookup[dto.attachedIdentifierSubCode].description + ": " + dto.attachedIdentifier;
+                } else if (dto.recipientLinkType === recipients.RecipientLinkType.RsAward) {
+                    return this.grantEnumDetailLookup.grantTypeLookup[dto.attachedIdentifierSubCode].description + ": " + dto.attachedIdentifier;
+                }
+                else {
+                    return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description + ": " + dto.attachedIdentifier;
+                }
             }
         }
     })();
