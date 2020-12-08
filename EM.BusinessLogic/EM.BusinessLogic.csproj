@@ -654,6 +654,7 @@
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Interfaces\Results\IConvertSeriesResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
@@ -851,6 +852,8 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\LiquidationRightsPreference.cs" />
+    <Compile Include="Securities\Enums\DividendPaymentPriceCalculation.cs" />
     <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />

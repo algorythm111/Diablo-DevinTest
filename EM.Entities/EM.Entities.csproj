@@ -1135,6 +1135,7 @@
     <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
+    <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsReportRepository.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
@@ -1152,6 +1153,7 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Results\ConvertSeriesResult.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_PROPOSED_SECURITY_SCHEDULE.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration.cs" />
