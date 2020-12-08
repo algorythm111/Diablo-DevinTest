@@ -34,7 +34,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("communication")]
     public class CommunicationController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CommunicationController>();
         private readonly ICommunicationRepository _communicationRepository;
         private readonly INotificationRepository _notificationRepository;
         private readonly IWorkflowRepository _workflowRepository;

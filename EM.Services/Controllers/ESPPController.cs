@@ -36,7 +36,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("espp")]
     public class ESPPController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ESPPController>();
         private readonly ICompanyRepository _companyRepository;
         private readonly IESPPDispositionsRepository _dispositionsRepository;
         private readonly IESPPEligibilityRepository _esppEligibilityRepository;

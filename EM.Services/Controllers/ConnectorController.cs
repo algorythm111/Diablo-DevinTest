@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("connector")]
     public class ConnectorController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ConnectorController>();
         private readonly IConnectorRepository _connectorRepository;
 
         /// <summary>

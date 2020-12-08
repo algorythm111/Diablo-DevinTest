@@ -67,7 +67,7 @@ namespace EM.Entities.Repositories
 {
     public class CompanyRepository : SessionInfoRepository, ICompanyRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyRepository>();
         private readonly IBrokerRepository _brokerRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureRepository _featureRepository;

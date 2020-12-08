@@ -26,7 +26,7 @@ namespace EM.Entities.Repositories
 
     {
  
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEquityholderPayrollDataRepository>();
 
         public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext) : base(dbContext)
         {

@@ -32,7 +32,7 @@ namespace EM.Entities.Repositories
 {
     public class CommunicationRepository : SessionInfoRepository, ICommunicationRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CommunicationRepository>();
 
         private readonly IDocumentRepository _documentRepository;
         private readonly IFeatureRepository _featureRepository;

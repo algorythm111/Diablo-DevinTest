@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class Section16Repository : SessionInfoRepository, ISection16Repository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<Section16Repository>();
 
         public Section16Repository(IOracleContext databaseContext)
             : base(databaseContext)

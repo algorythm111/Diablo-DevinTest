@@ -21,7 +21,7 @@ namespace EM.Services.Security
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
     public class BaseAuthenticationFilter : AuthorizeAttribute
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<BaseAuthenticationFilter>();
         private string _responseReason = "";
 
         /// <summary>

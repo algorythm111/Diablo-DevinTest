@@ -24,7 +24,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("audit")]
     public class AuditTableController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AuditTableController>();
         private readonly IAuditTableRepository _auditTableRepository;
 
         /// <summary>

@@ -8,7 +8,7 @@ namespace EM.Services.Security
     /// </summary>
     public class IPValidator
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<IPValidator>();
         private string _serverIp = "";
         private readonly IUserRepository _userRepository;
 

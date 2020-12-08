@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.CapControls
 {
     public class CapTableUtility
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CapTableUtility>();
         private IBLCredentials _credentials;
         private InboundLogisticsSoapClient _client;
         private readonly int _timeout;

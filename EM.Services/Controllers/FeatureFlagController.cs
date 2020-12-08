@@ -14,7 +14,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("featureflags")]
     public class FeatureFlagController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FeatureFlagController>();
         private readonly IFeatureRepository _featureRepository;
 
         /// <summary>

@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories
     public class SecuritiesRepository : SessionInfoRepository, ISecuritiesRepository
 
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SecuritiesRepository>();
         private static IXignite _xignite;
 
         private readonly IUserRepository userRepository;

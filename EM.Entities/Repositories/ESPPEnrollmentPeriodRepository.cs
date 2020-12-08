@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPEnrollmentPeriodRepository : SessionInfoRepository, IESPPEnrollmentPeriodRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEnrollmentPeriodRepository>();
 
         public ESPPEnrollmentPeriodRepository(IOracleContext databaseContext) : base(databaseContext) { }
 

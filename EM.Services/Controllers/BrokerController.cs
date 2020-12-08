@@ -16,7 +16,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("broker")]
     public class BrokerController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<BrokerController>();
         private readonly IBrokerRepository _brokerRepository;
 
         /// <summary>

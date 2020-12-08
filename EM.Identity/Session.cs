@@ -15,7 +15,7 @@ namespace EM.Identity
     /// </summary>
     public class Session
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<Session>();
 
         [Transaction]
         public bool RegisterOracleSession(string suid, IOwinRequest webContext, ClaimsIdentity userIdentity)

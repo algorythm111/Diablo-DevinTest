@@ -25,7 +25,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("notifications")]
     public class NotificationController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<NotificationController>();
         private readonly INotificationRepository _notificationRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;

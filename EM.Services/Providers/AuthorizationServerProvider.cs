@@ -31,7 +31,7 @@ namespace EM.Services.Providers
     /// </summary>
     public class AuthorizationServerProvider : OAuthAuthorizationServerProvider
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AuthorizationServerProvider>();
         private readonly string _publicClientId;
 
         /// <summary>

@@ -39,7 +39,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("reports")]
     public class ReportController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ReportController>();
 
         private readonly IReportRepository _reportRepository;
         // Below line added by Shravan 

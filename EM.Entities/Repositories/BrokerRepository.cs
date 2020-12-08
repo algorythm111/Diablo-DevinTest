@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 {
     public class BrokerRepository : SessionInfoRepository, IBrokerRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<BrokerRepository>();
 
         public BrokerRepository(IOracleContext databaseContext)
             : base(databaseContext)

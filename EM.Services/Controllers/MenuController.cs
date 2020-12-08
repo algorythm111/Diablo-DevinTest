@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("menu")]
     public class MenuController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<MenuController>();
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;

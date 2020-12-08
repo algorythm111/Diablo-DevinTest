@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
     {
         private readonly ReverseLookup _reverseLookup;
         private readonly IXignite _xignite;
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AccountingRepository>();
 
         public AccountingRepository(IOracleContext databaseContext, IXignite xIgnite)
             : base(databaseContext)

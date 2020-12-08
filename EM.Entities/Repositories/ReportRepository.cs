@@ -73,7 +73,7 @@ namespace EM.Entities.Repositories
 {
     public class ReportRepository : SessionInfoRepository, IReportRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ReportRepository>();
 
         private static readonly List<string> _vbReports = new List<string>
         {

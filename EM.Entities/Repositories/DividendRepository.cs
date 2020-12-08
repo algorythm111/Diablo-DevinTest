@@ -24,7 +24,7 @@ namespace EM.Entities.Repositories
 {
     public class DividendRepository : SessionInfoRepository, IDividendRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
         private IAwardRepository _awardRepository;
         public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository)
             : base(databaseContext)

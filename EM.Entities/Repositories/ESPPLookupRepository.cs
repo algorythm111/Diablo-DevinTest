@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPLookupRepository : SessionInfoRepository, IESPPLookupRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPLookupRepository>();
         public ESPPLookupRepository(IOracleContext dbContext) : base(dbContext)
         {
         }

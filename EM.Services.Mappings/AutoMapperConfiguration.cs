@@ -80,7 +80,7 @@ namespace EM.Services.Mappings
     /// </summary>
     public static class AutoMapperConfiguration
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext(typeof(AutoMapperConfiguration));
 
         /// <summary>
         /// Call this on app start

@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPPurchaseRepository : SessionInfoRepository, IESPPPurchaseRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPPurchaseRepository>();
 
         public ESPPPurchaseRepository(IOracleContext databaseContext) : base(databaseContext) { }
 

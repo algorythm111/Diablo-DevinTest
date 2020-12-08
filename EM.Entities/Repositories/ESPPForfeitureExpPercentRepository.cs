@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories
     public class ESPPForfeitureExpPercentRepository : SessionInfoRepository, IESPPForfeitureExpPercentRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPForfeitureExpPercentRepository>();
         public ESPPForfeitureExpPercentRepository(IOracleContext dbContext) : base(dbContext)
         {
             _reverseLookup = new ReverseLookup(dbContext);

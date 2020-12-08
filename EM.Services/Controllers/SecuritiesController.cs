@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("securities")]
     public class SecuritiesController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SecuritiesController>();
 
         private readonly ICompanyRepository companyRepository;
         private readonly ISecuritiesRepository securitiesRepository;

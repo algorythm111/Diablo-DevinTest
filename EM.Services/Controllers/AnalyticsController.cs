@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
         private readonly IAnalyticsRepository analyticsRepository;
         private readonly IAnalyticsValidationRepository validationRepo;
         private readonly IAnalyticsReportRepository analyticsReportRepository;
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<AnalyticsController>();
 
 
         private int CompanyId

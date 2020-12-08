@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPDispositionsRepository : SessionInfoRepository, IESPPDispositionsRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPDispositionsRepository>();
         public ESPPDispositionsRepository(IOracleContext dbContext) : base(dbContext)
         {
         }

@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         static SeedCapitalPaymentsRepository()
         {
-            Logger = Serilog.Log.Logger;
+            Logger = Serilog.Log.ForContext<SeedCapitalPaymentsRepository>();
         }
 
         /// <summary>

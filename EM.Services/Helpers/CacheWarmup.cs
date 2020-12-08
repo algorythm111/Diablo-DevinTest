@@ -12,7 +12,7 @@ namespace EM.Services.Helpers
     /// </summary>
     public class CacheWarmup : IProcessHostPreloadClient
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<CacheWarmup>();
 
         /// <summary>
         /// Overriden entry point that IIS should talk to

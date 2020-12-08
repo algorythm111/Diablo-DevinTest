@@ -22,7 +22,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("preclearance")]
     public class PreclearanceController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PreclearanceController>();
         private readonly IPreclearanceRepository _preclearanceRepository;
         private readonly IUserRepository _userRepository;
 

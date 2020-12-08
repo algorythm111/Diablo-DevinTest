@@ -22,7 +22,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("usermanagement")]
     public class UserManagementController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<UserManagementController>();
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly IUserRepository _userRepository;
         /// <summary>

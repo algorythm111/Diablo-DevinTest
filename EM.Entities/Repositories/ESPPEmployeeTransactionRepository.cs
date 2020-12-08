@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPEmployeeTransactionRepository : SessionInfoRepository, IESPPEmployeeTransactionRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEmployeeTransactionRepository>();
 
         public ESPPEmployeeTransactionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 

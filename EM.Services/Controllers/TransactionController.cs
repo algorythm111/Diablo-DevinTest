@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("transaction")]
     public class TransactionController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TransactionController>();
         private readonly ITransactionRepository _transactionRepository;
         private readonly ITransactionValidationRepository _transValRepository;
         private readonly IEventRepository _eventRepository;

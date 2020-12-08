@@ -23,7 +23,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("lookup")]
     public class LookupController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupController>();
 
         private readonly ILookupRepository _lookupRepository;
         private readonly ILookupValidationRepository _lookupValidationRepository;

@@ -20,7 +20,7 @@ namespace EM.Services.Providers
     /// </summary>
     public class RefreshTokenProvider : IAuthenticationTokenProvider
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<RefreshTokenProvider>();
 
         /// <summary>
         /// Creates a refresh token that can be used exactly once.

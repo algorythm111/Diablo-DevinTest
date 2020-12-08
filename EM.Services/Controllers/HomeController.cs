@@ -29,7 +29,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("home")]
     public class HomeController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<HomeController>();
 
         private readonly ISiteRepository _siteRepository;        
         private readonly IUserRepository _userRepository;

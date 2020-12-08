@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
 {
     public class WorkflowRepository : SessionInfoRepository, IWorkflowRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<WorkflowRepository>();
 
         public WorkflowRepository(IOracleContext databaseContext)
             : base(databaseContext)

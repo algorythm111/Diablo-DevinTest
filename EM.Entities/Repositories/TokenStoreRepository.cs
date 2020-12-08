@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class TokenStoreRepository : SessionInfoRepository, ITokenStoreRepository
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TokenStoreRepository>();
 
         private const int MaxLength = 64;
 

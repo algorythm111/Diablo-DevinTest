@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
 {
     public class PlanRepository : SessionInfoRepository, IPlanRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
 
         public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)

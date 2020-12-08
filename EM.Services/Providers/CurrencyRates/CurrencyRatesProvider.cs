@@ -22,7 +22,7 @@ namespace EM.Services.Providers.CurrencyRates
         private readonly IHttpClientFactory _httpClientFactory;
         public string BaseCurrencyCode { get; protected set; } = "USD";
 
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<CurrencyRatesProvider>();
 
         private string CurrencyProvider = string.IsNullOrEmpty(ConfigurationManager.AppSettings.Get("CurrencyRateServiceProvider"))
                 ? ProviderType.XIgnite.ToString()

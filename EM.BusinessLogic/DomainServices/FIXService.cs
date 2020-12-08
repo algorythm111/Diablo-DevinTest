@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.DomainServices
 {
     public class FIXService: IFIXService
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FIXService>();
         private const string FIXOrderWebservicePath = "sys/EASIFIX/Orders.asmx";
 
         public FIXService()

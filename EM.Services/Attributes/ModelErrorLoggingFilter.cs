@@ -13,7 +13,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ModelErrorLoggingFilter : ActionFilterAttribute
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ModelErrorLoggingFilter>();
 
         /// <summary>
         /// The event gets called after building the DTO objects but before passing them to the controller action.

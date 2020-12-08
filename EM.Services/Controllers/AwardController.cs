@@ -33,7 +33,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("award")]
     public class AwardController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<AwardController>();
         private readonly IAwardRepository _awardRepository;
         private readonly IAwardValidationRepository _validationRepository;
         private readonly ITransactionRepository _transactionRepository;

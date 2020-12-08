@@ -41,7 +41,7 @@ namespace EM.Entities.Repositories
 {
     public class EquityHolderRepository : SessionInfoRepository, IEquityHolderRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EquityHolderRepository>();
         private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;

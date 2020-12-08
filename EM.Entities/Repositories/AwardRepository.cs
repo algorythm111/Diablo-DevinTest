@@ -34,7 +34,7 @@ namespace EM.Entities.Repositories
 {
     public class AwardRepository : SessionInfoRepository, IAwardRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
 
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;

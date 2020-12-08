@@ -30,7 +30,7 @@ namespace EM.Entities.Repositories
 {
     public class EventRepository : SessionInfoRepository, IEventRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EventRepository>();
 
         public EventRepository(IOracleContext dbContext) : base(dbContext)
         {

@@ -23,7 +23,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("esppprovider")]
     public class ESPPProviderController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ESPPProviderController>();
         private readonly IESPPProviderRepository _esppProviderRepository;
         private readonly IConnectorRepository _connectorRepository;
 

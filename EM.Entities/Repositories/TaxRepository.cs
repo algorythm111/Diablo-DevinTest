@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 {
     public class TaxRepository : SessionInfoRepository, ITaxRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaxRepository>();
         private readonly ILongSharesQueryFactory lsQuery;
 
         public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery) : base(dbContext)

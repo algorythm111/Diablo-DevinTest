@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPPayrollElectionRepository : SessionInfoRepository, IESPPPayrollElectionRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPPayrollElectionRepository>();
 
         public ESPPPayrollElectionRepository(IOracleContext databaseContext) : base(databaseContext) { }
         

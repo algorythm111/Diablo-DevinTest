@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
 {
     public class TransactionRepository : SessionInfoRepository, ITransactionRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TransactionRepository>();
 
         private readonly ITaxRepository _taxRepo;
         private readonly IAwardRepository _awardRepo;

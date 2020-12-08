@@ -16,7 +16,7 @@ namespace EM.Identity
     /// </summary>
     public class SignInHelper
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<SignInHelper>();
         private readonly EMUserManager UserManager;
 
         /// <summary>

@@ -5,7 +5,7 @@ namespace EM.Tests.LoggingTests
 {
     public class LoggerTests
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LoggerTests>();
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]

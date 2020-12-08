@@ -19,7 +19,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("workflow")]
     public class WorkflowController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<WorkflowController>();
         private readonly IWorkflowRepository _workflowRepository;
 
         /// <summary>

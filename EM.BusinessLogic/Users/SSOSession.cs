@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.Users
 {
     public class SSOSession : BaseEntity
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<SSOSession>();
         private readonly IUserRepository _userRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly ILegacyRepository _legacyRepository;

@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPProviderRepository : SessionInfoRepository, IESPPProviderRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPProviderRepository>();
 
         public ESPPProviderRepository(IOracleContext databaseContext) : base(databaseContext) { }
 

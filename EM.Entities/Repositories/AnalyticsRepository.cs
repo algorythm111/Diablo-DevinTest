@@ -22,7 +22,7 @@ namespace EM.Entities.Repositories
     public class AnalyticsRepository : SessionInfoRepository, IAnalyticsRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AnalyticsRepository>();
         private static readonly decimal MaxAllowedCarvOutAllocations = 100m;
 
         private readonly OutcomeScenarioValidator _outcomeScenarioValidator;

@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories
 {
     public class FeatureRepository : SessionInfoRepository, IFeatureRepository
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FeatureRepository>();
 
         public FeatureRepository(IOracleContext databaseContext)
             : base(databaseContext)

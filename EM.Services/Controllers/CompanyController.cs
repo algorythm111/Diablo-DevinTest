@@ -28,7 +28,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("company")]
     public class CompanyController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<CompanyController>();
         private readonly ICompanyRepository _companyRepository;
         private readonly ISeedCapitalRepository _seedCapitalRepository;
         private readonly ICompanyValidationRepository _companyValidationRepository;

@@ -42,7 +42,7 @@ namespace EM.Entities.Repositories
 
         static SeedCapitalTransactionRepository()
         {
-            Logger = Serilog.Log.Logger;
+            Logger = Serilog.Log.ForContext<SeedCapitalTransactionRepository>();
             _equityHolderTranslator = new EquityHolderEnumTranslator();
 
             _seedCapitalTransactionEntityTypeProperties = new List<string>(

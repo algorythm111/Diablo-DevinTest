@@ -32,7 +32,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPOfferingPeriodsRepository : SessionInfoRepository, IESPPOfferingPeriodsRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPOfferingPeriodsRepository>();
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;

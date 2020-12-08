@@ -30,7 +30,7 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly ICompanyRepository _companyRepository;
 
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SiteRepository>();
 
         private ILogger _logger;
 

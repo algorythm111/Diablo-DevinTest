@@ -11,7 +11,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPNotificationPreferenceRepository : SessionInfoRepository, IESPPNotificationPreferenceRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPNotificationPreferenceRepository>();
 
         
         /// <summary>

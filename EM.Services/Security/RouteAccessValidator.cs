@@ -12,7 +12,7 @@ namespace EM.Services.Security
     /// </summary>
     public class RouteAccessValidator
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<RouteAccessValidator>();
         private readonly IUserRepository _userRepository;
 
         /// <summary>

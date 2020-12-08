@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories
 {
     public class UserManagementRepository : SessionInfoRepository, IUserManagementRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<UserManagementRepository>();
 
         public UserManagementRepository(IOracleContext dbContext) : base(dbContext)
         {

@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class LongSharesLotRepository: ILongSharesLotRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LongSharesLotRepository>();
 
         private readonly IOracleContext dbContext;
         private readonly IFeatureRepository featureRepository;

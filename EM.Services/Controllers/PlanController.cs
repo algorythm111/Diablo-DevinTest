@@ -27,7 +27,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("plan")]
     public class PlanController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<PlanController>();
         private readonly IPlanRepository _planRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;

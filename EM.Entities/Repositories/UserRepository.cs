@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
         private readonly IWorkflowRepository _workflowRepository;
         private Dictionary<string, string> logSsoBindings = new Dictionary<string, string>();
 
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<UserRepository>();
 
         public UserRepository(IOracleContext databaseContext, ICompanyRepository companyRepository,
             IEquityHolderRepository equityHolderRepository, ILegacyRepository legacyRepository, IWorkflowRepository workflowRepository) : base(databaseContext)

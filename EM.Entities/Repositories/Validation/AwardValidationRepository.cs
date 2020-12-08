@@ -20,7 +20,7 @@ namespace EM.Entities.Repositories.Validation
 {
     public class AwardValidationRepository : BaseRepository,IAwardValidationRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardValidationRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;

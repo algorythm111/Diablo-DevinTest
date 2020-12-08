@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class PartnerIntegrationRepository : SessionInfoRepository, IPartnerIntegrationRepository
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<PartnerIntegrationRepository>();
 
         private readonly IBrokerRepository _brokerRepository;
         private const int MaxLength = 64;

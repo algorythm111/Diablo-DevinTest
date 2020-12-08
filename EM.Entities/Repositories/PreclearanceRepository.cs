@@ -30,7 +30,7 @@ namespace EM.Entities.Repositories
 {
     public class PreclearanceRepository : SessionInfoRepository, IPreclearanceRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PreclearanceRepository>();
 
         private readonly IOracleContext _dbContext;
         private readonly IFeatureRepository _featureRepository;

@@ -36,7 +36,7 @@ namespace EM.Entities.Repositories
     /// <seealso cref="ISeedCapitalRepository"/>
     public sealed class SeedCapitalRepository : BaseRepository, ISeedCapitalRepository
     {
-        private static readonly Serilog.ILogger _log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger _log = Serilog.Log.ForContext<SeedCapitalRepository>();
         private static readonly SecurityEnumTranslator _securityEnumTranslator = new SecurityEnumTranslator();
 
         private readonly ICompanyRepository companyRepository;

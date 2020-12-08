@@ -15,7 +15,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ExceptionLoggingFilter : ExceptionFilterAttribute
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ExceptionLoggingFilter>();
 
         /// <summary>
         /// Automatic exception logging

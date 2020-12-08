@@ -10,7 +10,7 @@ namespace EM.Services.Security
     /// </summary>
     public class SecurityResponseHeadersFilter : ActionFilterAttribute
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<SecurityResponseHeadersFilter>();
 
         /// <summary>
         /// Tacks on a response header to all outgoing HTTP responses

@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Business Service layer
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<OrderRepository>();
         private readonly IFIXService fixService;
 
         [Transaction]

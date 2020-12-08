@@ -12,7 +12,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPParticipantPortalConfigRepository : SessionInfoRepository, IESPPParticipantPortalConfigRepository
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPParticipantPortalConfigRepository>();
 
         public ESPPParticipantPortalConfigRepository(IOracleContext dbContext) : base(dbContext)
         {

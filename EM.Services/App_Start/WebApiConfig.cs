@@ -23,7 +23,7 @@ namespace EM.Services
     /// </summary>
     public static class WebApiConfig
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.Logger;
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext(typeof(WebApiConfig));
 
         /// <summary>
         /// Initializer
