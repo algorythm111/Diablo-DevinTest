@@ -10,7 +10,7 @@
         // default route
         //ESPP role only has the Look up Table & Importer template tabs
         //EM test drive goes to lookup tables by default
-        if (userProfile.roleId === 23 || userProfile.roleId === 550793 || userProfile.roleId === 550794 || userProfile.roleId === 30701) {
+        if (userProfile.roleId === 23 || userProfile.roleId === 550793 || userProfile.roleId === 550794 || userProfile.roleId === 30701 || userProfile.roleId === 900) {
             //NOTE: You can only pass providers into .config() functions.  The roleEnum is a service, so it can't be used here.
             //      Once a new way to define roleEnum is found that will allow it to be used in .config(), then the code below can replace the hardcoded role numbers above.
             //      Explanation - https://tylermcginnis.com/angularjs-factory-vs-service-vs-provider/
