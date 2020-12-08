@@ -96,7 +96,7 @@
                                 onClick: true
                             },
                             {
-                                displayName: "ATTACHED TO",
+                                displayName: "LINKED TO",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name,
                                 type: "string",
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
