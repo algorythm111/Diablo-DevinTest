@@ -17,6 +17,7 @@
     <tags>EM Services.Mappings</tags>
     <dependencies>
       <dependency id="AutoMapper" version="4.1.1.0" />
+      <dependency id="Serilog" version="2.9.0" />
     </dependencies>
   </metadata>
   <files>
