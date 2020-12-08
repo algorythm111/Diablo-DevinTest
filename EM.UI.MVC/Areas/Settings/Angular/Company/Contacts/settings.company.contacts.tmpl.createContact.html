@@ -125,6 +125,7 @@
                                 name="contactDetailsTitle"
                                 ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
                                 ng-model="contactDetailControl.contact.title"
+                                ng-change="contactDetailControl.actions.onTitleChange()"
                                 ng-disabled="contactDetailControl.contact.participant !== null"></select>
                     </div>
                 </div>
