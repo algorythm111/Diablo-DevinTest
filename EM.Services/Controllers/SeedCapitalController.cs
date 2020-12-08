@@ -294,7 +294,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Deletes the proposed seed capital security for the supplied ID
+        /// Deletes the proposed seed capital security for the supplied ID.
         /// </summary>
         /// <returns>ISaveResult</returns>
         /// <response code="200">OK</response>
@@ -303,9 +303,35 @@ namespace EM.Services.Controllers
         [Route("proposed/{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteProposedSeedCapital(int id)
+        public async Task<HttpResponseMessage> DeleteProposedSeedCapital(int id)
         {
-            ISaveResult result = _seedCapitalRepository.DeleteProposedSeedCapital(SessionVars.CompanyID, id);
+            ISaveResult result = await _seedCapitalRepository.DeleteProposedSeedCapitalAsync(SessionVars.CompanyID, id);
+            var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, result);
+        }
+
+        /// <summary>
+        /// Converts the proposed seed capital to production seed capital.
+        /// </summary>
+        /// <param name="id">Proposed seed capital ID</param>
+        /// <param name="token">A <see cref="CancellationToken"/> to observe for cancellation notifications
+        /// from the client.</param>
+        /// <returns>ISaveResult</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("convert/{id:int}")]
+        [ResponseType(typeof(IConvertSeriesResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> ConvertProposedSeedCapital(int id, CancellationToken token)
+        {
+            var result = await _seedCapitalRepository.ConvertProposedSeedCapitalAsync(
+                SessionVars.CompanyID,
+                id,
+                SessionVars.UserID,
+                SessionVars.RoleID,
+                SessionVars.EquityHolderID,
+                token);
             var statusCode = result.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
             return Request.CreateResponse(statusCode, result);
         }

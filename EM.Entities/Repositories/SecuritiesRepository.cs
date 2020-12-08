@@ -232,6 +232,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
+        {
+            var result = new ConvertSeriesResult(securityId);
+            var security = GetProposedSecurity(securityId, companyId, userId);
+
+            if (security == null)
+            {
+                result.Errors.Add("Proposed security not found");
+                return result;
+            }
+
+            security.Id = 0;
+            security.CompanyId = companyId;
+            security.IsProposed = false;
+
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
+            result.Add(saveResult);
+
+            if (!saveResult.Successful)
+            {
+                result.Errors.Add("Error converting proposed security.");
+                return result;
+            }
+
+            var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
+            result.Add(deleteResult);
+
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Production security has been created, but an error occurred while deleting the proposed security. Please, try to delete it manually or contact customer support.");
+            }
+
+            return result;
+        }
+
         [Trace]
         private Expression<Func<BS__EMS_SECURITY_MARKET_PRICE, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
         {
