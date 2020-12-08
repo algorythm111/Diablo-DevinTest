@@ -14,16 +14,14 @@ namespace EM.Entities.Extensions
 {
     internal static class ExpressionExtensions
     {
-        public static Expression<Func<T, bool>> GetStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
         {
-            if (!(selector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
-            }
+            return exp.And(StringFilter(selector, filters));
+        }
 
-            string propName = me.Member.Name.FormatCamelCase();
-            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault().ToUpper().Trim() : null;
-            return exp.And(x => filterValue == null || selector.Invoke(x).ToUpper().Contains(filterValue));
+        public static Expression<Func<T, bool>> OrStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
+        {
+            return exp.Or(StringFilter(selector, filters));
         }
 
         public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime>> selector, Dictionary<string, List<string>> filters)
@@ -130,11 +128,34 @@ namespace EM.Entities.Extensions
               (selector.Invoke(x).HasValue && start <= selector.Invoke(x) && selector.Invoke(x) <= end));
         }
 
-        public static Expression<Func<T, bool>> GetEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
+        public static Expression<Func<T, bool>> AndEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
             Expression<Func<T, TEnum>> selector,
             Expression<Func<T, TEnum, bool>> comparator,
             Dictionary<string, List<string>> filters)
             where TEnum : struct, Enum
+        {
+            return exp.And(EnumFilter(selector, comparator, filters));
+        }
+
+        public static Expression<Func<T, bool>> OrEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
+            Expression<Func<T, TEnum>> selector,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            return exp.Or(EnumFilter(selector, comparator, filters));
+        }
+
+        public static Expression<Func<T, bool>> OrEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
+            string propertyName,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            return exp.Or(EnumFilter(propertyName, comparator, filters));
+        }
+
+        private static Expression<Func<T, bool>> StringFilter<T>(Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -142,7 +163,27 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
+            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault().ToUpper().Trim() : null;
+            return x => filterValue == null || selector.Invoke(x).ToUpper().Contains(filterValue);
+        }
 
+        private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(Expression<Func<T, TEnum>> selector,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            return EnumFilter(propName, comparator, filters);
+        }
+
+        private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(string propName,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+        {
             List<TEnum> enums = filters != null && filters.TryGetValue(propName, out List<string> enumStrings) && enumStrings.Any() ?
                 enumStrings.Select(es => Enum.Parse(typeof(TEnum), es)).OfType<TEnum>().ToList() : null;
 
@@ -158,8 +199,7 @@ namespace EM.Entities.Extensions
                     return e;
                 })
                 .Aggregate((e1, e2) => e1.Or(e2));
-
-            return exp.And(pred.Or(enumCheck));
+            return pred.Or(enumCheck);
         }
     }
 }

@@ -11,6 +11,7 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -49,6 +50,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.Entity.Spatial;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -1938,6 +1940,12 @@ namespace EM.Entities.Repositories
                 });
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
+
+            Expression<Func<string>> translateAwardType(AwardType awardType)
+            {
+                string stringAwardType = awardType.ToString();
+                return () => stringAwardType;
+            }
         }
 
         /// <summary>
@@ -1951,16 +1959,17 @@ namespace EM.Entities.Repositories
         {
             string sortColumn = sortDTO?.SortColumn;
             bool sortDesc = sortDTO?.SortDescending ?? false;
+            var awardTypeTranslator = _documentManagementDal.GetAwardTypeEnumTranslator();
 
             var pred = GetAttachmentIdFilter()
-                .GetStringFilter(x => x.Category, filters)
-                .GetStringFilter(x => x.DocumentCode, filters)
-                .GetStringFilter(x => x.DocumentFriendlyName, filters)
-                .GetStringFilter(x => x.EnvelopeCode, filters)
-                .GetEnumFilter(x => x.EnvelopeStatus, (x, e) => x.EnvelopeStatus == e, filters)
+                .AndStringFilter(x => x.Category, filters)
+                .AndStringFilter(x => x.DocumentCode, filters)
+                .AndStringFilter(x => x.DocumentFriendlyName, filters)
+                .AndStringFilter(x => x.EnvelopeCode, filters)
+                .AndEnumFilter(x => x.EnvelopeStatus, (x, e) => x.EnvelopeStatus == e, filters)
                 .GetDateFilter(x => x.EnvelopeStatusDate, filters)
-                .GetStringFilter(x => x.PackageName, filters)
-                .GetEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
+                .AndStringFilter(x => x.PackageName, filters)
+                .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
                 .Expand();
 
             var query = data
@@ -1984,21 +1993,28 @@ namespace EM.Entities.Repositories
             Expression<Func<EnvelopeDocumentLibraryDTO, bool>> GetAttachmentIdFilter()
             {
                 bool nullCheck = filters == null;
-                List<string> idFilters = null;
+                string attachmentIdFilter = null;
+                List<AwardType> subCodeFilters = null;
+                List<RecipientLinkType> recipientLinkTypeFilters = null;
+
                 if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), out List<string> values) && values.Any())
                 {
-                    idFilters = values;
+                    attachmentIdFilter = values.First();
+                }
+                if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType), out values) && values.Any())
+                {
+                    recipientLinkTypeFilters = values.Select(x => Enum.Parse(typeof(RecipientLinkType), x)).OfType<RecipientLinkType>().ToList();
+                }
+                if (filters != null && filters.TryGetValue(nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifierSubCode), out values) && values.Any())
+                {
+                    subCodeFilters = values.Select(x => Enum.Parse(typeof(AwardType), x)).OfType<AwardType>().ToList();
                 }
 
-                bool linkTypeFilter = Enum.TryParse(idFilters?.First(), out RecipientLinkType recipientLinkType);
-                string attachmentId = idFilters?.Last().Trim();
-                int count = idFilters?.Count ?? 0;
-
-                return x => nullCheck ||
-                    count == 0 ||
-                    (count == 1 && linkTypeFilter ? x.RecipientLinkType == recipientLinkType : false) ||
-                    (count == 1 && !linkTypeFilter ? x.AttachedIdentifier.ToUpper().Contains(attachmentId.ToUpper()) : false) ||
-                    (count == 2 && linkTypeFilter && x.RecipientLinkType == recipientLinkType && x.AttachedIdentifier.ToUpper().Contains(attachmentId.ToUpper()));
+                Expression<Func<EnvelopeDocumentLibraryDTO, bool>> exp = x => attachmentIdFilter == null || x.AttachedIdentifier.ToUpper().Contains(attachmentIdFilter.ToUpper());
+                exp = exp.OrEnumFilter(x => x.RecipientLinkType, (x, s) => x.RecipientLinkType == s, filters)
+                    .OrStringFilter(x => x.AttachedIdentifierSubCode, filters)
+                    .Expand();
+                return exp;
             }
         }
 

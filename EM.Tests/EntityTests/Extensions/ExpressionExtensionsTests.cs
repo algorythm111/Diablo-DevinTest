@@ -35,7 +35,7 @@ namespace EM.Tests.EntityTests.Extensions
 
             // Act
             Expression<Func<TestEnumContainer, bool>> ex = PredicateBuilder.True<TestEnumContainer>()
-                .GetEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
+                .AndEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
                 new Dictionary<string, List<string>>()
                 {
                     {nameof(TestEnumContainer.TheEnum).FormatCamelCase(), new List<string>(){ testEnum.ToString()} }
@@ -62,7 +62,7 @@ namespace EM.Tests.EntityTests.Extensions
 
             // Act
             Expression<Func<TestEnumContainer, bool>> ex = PredicateBuilder.True<TestEnumContainer>()
-                .GetEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
+                .AndEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
                 new Dictionary<string, List<string>>()
                 {
                     {nameof(TestEnumContainer.TheEnum).FormatCamelCase(), Enum.GetValues(typeof(TestEnum)).OfType<TestEnum>().Skip(1).Select(x => x.ToString()).ToList() }
@@ -83,7 +83,7 @@ namespace EM.Tests.EntityTests.Extensions
 
             // Act
             Expression<Func<TestEnumContainer, bool>> ex = PredicateBuilder.True<TestEnumContainer>()
-                .GetEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
+                .AndEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1,
                 new Dictionary<string, List<string>>()
                 {
                     {nameof(TestEnumContainer.TheEnum).FormatCamelCase(), Enum.GetValues(typeof(TestEnum)).OfType<TestEnum>().Select(x => x.ToString()).ToList() }
@@ -104,7 +104,7 @@ namespace EM.Tests.EntityTests.Extensions
 
             // Act
             Expression<Func<TestEnumContainer, bool>> ex = PredicateBuilder.True<TestEnumContainer>()
-                .GetEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1, null);
+                .AndEnumFilter(x => x.TheEnum, (x, x1) => x.TheEnum == x1, null);
             var res = data.AsQueryable().Where(ex).ToList();
 
             // Assert

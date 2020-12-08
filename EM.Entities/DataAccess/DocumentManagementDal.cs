@@ -12,6 +12,7 @@ using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using LinqKit;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -22,12 +23,18 @@ namespace EM.Entities.DataAccess
         private readonly IOracleContext _context;
         private readonly Expression<Func<string, string, string>> _f_concat;
         private readonly Expression<Func<decimal, string, string>> _f_to_char;
+        private readonly Lazy<Expression<Func<string, string>>> _awardTypeEnumStringTranslator;
+        private readonly Lazy<Expression<Func<string, AwardType?>>> _awardTypeEnumTranslator;
 
-        public DocumentManagementDal(IOracleContext oracleContext, IOracleFunctions oracleFunctions)
+        public DocumentManagementDal(IOracleContext oracleContext,
+            IOracleFunctions oracleFunctions,
+            IAwardEnumTranslator awardEnumTranslator)
         {
             _context = oracleContext;
             _f_concat = oracleFunctions.F_CONCAT;
             _f_to_char = oracleFunctions.F_TO_CHAR;
+            _awardTypeEnumStringTranslator = new Lazy<Expression<Func<string, string>>>(() => this.GetAwardTypeEnumStringTranslator(awardEnumTranslator));
+            _awardTypeEnumTranslator = new Lazy<Expression<Func<string, AwardType?>>>(() => this.GetAwardTypeEnumTranslator(awardEnumTranslator));
         }
 
         public IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId)
@@ -153,10 +160,16 @@ namespace EM.Entities.DataAccess
 
         public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
         {
+            Expression<Func<string, string>> awardTypeEnumTranslator = _awardTypeEnumStringTranslator.Value;
             return (rlt, cc, eqh, exer, rs, secIssue, seedIssue, so, rste, piu) =>
-                rlt == RecipientLinkType.RsAward ? rs.RESTRICTEDSTOCKTYPECODE :
-                rlt == RecipientLinkType.StockOption ? so.OPTIONTYPECODE :
+                rlt == RecipientLinkType.RsAward ? awardTypeEnumTranslator.Invoke(rs.RESTRICTEDSTOCKTYPECODE) :
+                rlt == RecipientLinkType.StockOption ? awardTypeEnumTranslator.Invoke(so.OPTIONTYPECODE) :
                 null;
+        }
+
+        public Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator()
+        {
+            return _awardTypeEnumTranslator.Value;
         }
 
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
@@ -191,6 +204,62 @@ namespace EM.Entities.DataAccess
             return this._context.DOCUMENT_PACKAGES
                     .Where(p => p.COMPANYID == companyId)
                     .Where(p => p.ISDELETED != "Y");
+        }
+        private Expression<Func<string, string>> GetAwardTypeEnumStringTranslator(IAwardEnumTranslator awardEnumTranslator)
+        {
+            Expression<Func<string, string>> translator = x => _f_concat.Invoke("Grant", "");
+
+            IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
+                .OfType<AwardType>()
+                .Except(new AwardType[]
+                {
+                    AwardType.ALL,
+                    AwardType.PSA,
+                    AwardType.SEC,
+                    AwardType.SAR,
+                    AwardType.RS,
+                    AwardType.ISONQSO,
+                    AwardType.OPTIONSARONLY
+                });
+
+            foreach (AwardType awardType in awardTypeTranslation)
+            {
+                string awardTypeString = awardType.ToString();
+                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
+
+                Expression<Func<string, string>> inner = x => x == dbValue ? _f_concat.Invoke(awardTypeString, "") : translator.Invoke(x);
+                translator = inner.Expand();
+            }
+
+            return translator;
+        }
+        private Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator(IAwardEnumTranslator awardEnumTranslator)
+        {
+            Expression<Func<string, AwardType?>> translator = x => null;
+
+            IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
+                .OfType<AwardType>()
+                .Except(new AwardType[]
+                {
+                    AwardType.ALL,
+                    AwardType.PSA,
+                    AwardType.SEC,
+                    AwardType.SAR,
+                    AwardType.RS,
+                    AwardType.ISONQSO,
+                    AwardType.OPTIONSARONLY
+                });
+
+            foreach (AwardType awardType in awardTypeTranslation)
+            {
+                string awardTypeString = awardType.ToString();
+                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
+
+                Expression<Func<string, AwardType?>> inner = x => x == dbValue ? awardType : translator.Invoke(x);
+                translator = inner.Expand();
+            }
+
+            return translator;
         }
     }
 }

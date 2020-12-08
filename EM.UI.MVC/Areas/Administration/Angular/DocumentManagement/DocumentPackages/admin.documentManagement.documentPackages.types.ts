@@ -88,6 +88,8 @@
         documentCode: string[];
         documentFriendlyName: string[];
         attachedIdentifier: string[];
+        recipientLinkType: documentManagement.recipients.RecipientLinkType[],
+        attachedIdentifierSubCode: string[];
         packageType: documentManagement.documentPackages.PackageType[];
         packageName: string[];
         envelopeCode: string[];

@@ -201,8 +201,20 @@
                     return null;
                 }
 
+                let attachIdsFilters: string[] = filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name];
+                let attachIdsFilter: string = attachIdsFilters !== undefined && attachIdsFilters !== null ? attachIdsFilters[0] : undefined;
+                let attachIdsFilterSplit: string[] = attachIdsFilter === undefined || attachIdsFilter === null ? undefined : attachIdsFilter.split(':');
+                let first = attachIdsFilterSplit === undefined || attachIdsFilterSplit === null || attachIdsFilterSplit.length === 0 ? undefined : attachIdsFilterSplit[0].trim();
+                let last = attachIdsFilterSplit === undefined || attachIdsFilterSplit === null || attachIdsFilterSplit.length === 0 ? undefined : attachIdsFilterSplit[attachIdsFilterSplit.length - 1].trim();
+
+                let attachedIdentifier = last === undefined || last === null ? first : last;
+                let recipientLinkType = first === undefined || first === null ? undefined : _.values(this.contactInfoDetailLookup.RecipientLinkType)
+                    .filter(x => x.description.toUpperCase().indexOf(first.toUpperCase()) >= 0).map(x => x.enum);
+                let subCode = first;
                 return {
-                    attachedIdentifier: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name],
+                    attachedIdentifier: attachedIdentifier === undefined || attachedIdentifier === null ? undefined : [attachedIdentifier],
+                    recipientLinkType: recipientLinkType,
+                    attachedIdentifierSubCode: [subCode],
                     category: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name],
                     documentCode: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name],
                     envelopeCode: filter[nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name],
@@ -256,9 +268,9 @@
 
             private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
                 if (dto.recipientLinkType === recipients.RecipientLinkType.StockOption) {
-                    return this.grantEnumDetailLookup.grantTypeLookup[dto.attachedIdentifierSubCode].description + ": " + dto.attachedIdentifier;
+                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                 } else if (dto.recipientLinkType === recipients.RecipientLinkType.RsAward) {
-                    return this.grantEnumDetailLookup.grantTypeLookup[dto.attachedIdentifierSubCode].description + ": " + dto.attachedIdentifier;
+                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                 }
                 else {
                     return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description + ": " + dto.attachedIdentifier;

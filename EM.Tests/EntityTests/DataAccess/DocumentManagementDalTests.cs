@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.DTO.Documents.Enums;
 using EM.Entities;
 using EM.Entities.Awards;
@@ -195,9 +196,10 @@ namespace EM.Tests.EntityTests.DataAccess
         }
 
         private DocumentManagementDal CreateUUT(IOracleContext oracleContext = null,
-            IOracleFunctions oracleFunctions = null)
+            IOracleFunctions oracleFunctions = null,
+            IAwardEnumTranslator awardEnumTranslator = null)
         {
-            return new DocumentManagementDal(oracleContext, oracleFunctions);
+            return new DocumentManagementDal(oracleContext, oracleFunctions, awardEnumTranslator);
         }
     }
 }

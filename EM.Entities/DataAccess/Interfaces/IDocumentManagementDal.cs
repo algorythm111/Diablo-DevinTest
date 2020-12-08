@@ -1,4 +1,5 @@
-﻿using EM.DTO.Documents.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -22,6 +23,7 @@ namespace EM.Entities.DataAccess.Interfaces
             BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector();
         Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
             BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector();
+        Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator();
     }
     public class DocumentEnvelopeRecipientLinkDocumentDatas
     {
