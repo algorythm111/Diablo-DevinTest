@@ -13,9 +13,8 @@ namespace EM.BusinessLogic.Securities.Validation
         {
             RuleFor(x => x.OriginalPrice).NotEmpty();
             RuleFor(x => x.GeneralBasis).NotNull();
-            RuleFor(x => x.TickerSymbol)
-                .NotEmpty()
-                .When(x => string.IsNullOrEmpty(x.SecurityName))
+            RuleFor(x => x)
+                .Must(x => !string.IsNullOrEmpty(x.SecurityName) || !string.IsNullOrEmpty(x.TickerSymbol))
                 .WithMessage("Ticker symbol or Security Name is required.");
             RuleFor(x => x.ConversionSecurityId).NotEmpty().When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleFor(x => x.PrinicipalSum).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
@@ -23,10 +22,6 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.TermMonths).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleFor(x => x.AuthorizedShares).SetCollectionValidator(new AuthorizedSharesValidator());
             RuleFor(x => x.StockSplits).SetCollectionValidator(new StockSplitValidator());
-            RuleFor(x => x.SecurityName)
-                .NotEmpty()
-                .When(x => string.IsNullOrEmpty(x.TickerSymbol))
-                .WithMessage("Ticker symbol or Security Name is required.");
             RuleFor(x => x.SecurityName.Length)
                 .LessThanOrEqualTo(50)
                 .Unless(x => string.IsNullOrEmpty(x.SecurityName))
