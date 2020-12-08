@@ -6,7 +6,8 @@ namespace EM.BusinessLogic.Securities.Validation
     {
         public SecurityScheduleValidator()
         {
-            RuleFor(x => x.ExpirationDate).GreaterThanOrEqualTo(x => x.StartDate);
+            RuleFor(x => x.StartDate).NotEmpty();
+            RuleFor(x => x.ExpirationDate).GreaterThanOrEqualTo(x => x.StartDate).When(x => x.ExpirationDate.HasValue);
         }
     }
 }

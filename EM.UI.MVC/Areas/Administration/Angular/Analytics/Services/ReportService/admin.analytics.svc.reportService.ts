@@ -137,7 +137,7 @@ namespace admin.analytics {
     }
 
     runStandardReport(isInteractive = false) {
-      debugger
+      
       const runTime = [];
       const filterObj = this.getCleanFilters() as any;
 
@@ -192,6 +192,7 @@ namespace admin.analytics {
       const getReportPromise = this.gateway.getReport(reportCode);
       getReportPromise.then((response) => {
         this.report = response;
+        this.report.isCapTableAnalytics = true;
         if (!angular.isDefined(this.report.frequency)) {
           this.report.frequency = { id: '', value: '' };
         }
@@ -235,6 +236,7 @@ namespace admin.analytics {
       const filterObj: any = this.newFilterObject(this.reportFilterObj);
       filterObj.isBirtReport = this.report.isBirtReport;
       filterObj.isCustomBirt = this.report.isCustomBirt;
+      filterObj.isCapTableAnalytics = true;
 
       return filterObj;
     }
