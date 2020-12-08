@@ -133,6 +133,9 @@
     <Reference Include="SendGrid, Version=9.10.0.0, Culture=neutral, PublicKeyToken=4f047e93159395ca, processorArchitecture=MSIL">
       <HintPath>..\packages\Sendgrid.9.10.0\lib\net452\SendGrid.dll</HintPath>
     </Reference>
+    <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
+      <HintPath>..\packages\Serilog.2.9.0\lib\net46\Serilog.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.0\lib\netstandard2.0\System.Buffers.dll</HintPath>
@@ -349,6 +352,9 @@
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeData.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeParentParams.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeReportResult.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitDataRow.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitReport.cs" />
     <Compile Include="CapControls\ReportRequest.cs" />
@@ -648,6 +654,7 @@
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Interfaces\Results\IConvertSeriesResult.cs" />
     <Compile Include="Interfaces\Services\IEnvironmentService.cs" />
     <Compile Include="Interfaces\Services\IFileService.cs" />
     <Compile Include="Interfaces\Translators\IExerciseEnumTranslator.cs" />
@@ -658,6 +665,8 @@
     <Compile Include="Migrations\MigrationScheduleType.cs" />
     <Compile Include="Migrations\MigrationStatus.cs" />
     <Compile Include="Migrations\MigrationType.cs" />
+    <Compile Include="NetSuite\CertificateLoader.cs" />
+    <Compile Include="NetSuite\SAMLHelper.cs" />
     <Compile Include="Notifications\Enums\NotificationGroupType.cs" />
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Plans\Queries\PlanQuery.cs" />
@@ -843,6 +852,8 @@
     <Compile Include="Preclearance\PreclearanceRequestAttestationMessage.cs" />
     <Compile Include="Preclearance\ProcessPreclearanceRequestModel.cs" />
     <Compile Include="Preclearance\UpdatePreclearanceRequestStatus.cs" />
+    <Compile Include="Securities\Enums\LiquidationRightsPreference.cs" />
+    <Compile Include="Securities\Enums\DividendPaymentPriceCalculation.cs" />
     <Compile Include="Securities\Enums\DividendsPaidIn.cs" />
     <Compile Include="Securities\Enums\ParticipationCapBasis.cs" />
     <Compile Include="Securities\Enums\BlackoutTransactionType.cs" />

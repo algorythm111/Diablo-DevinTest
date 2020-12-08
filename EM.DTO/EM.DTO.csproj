@@ -131,6 +131,7 @@
     <Compile Include="CapControls\OutcomeScenarioForReportsDTO.cs" />
     <Compile Include="CapControls\OutcomeScenarioCarveOut.cs" />
     <Compile Include="CapControls\PiuExitTableReportDTO.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReportDTO.cs" />
     <Compile Include="CapControls\PIUExitDataRowDTO.cs" />
     <Compile Include="CapControls\PIUExitReportDTO.cs" />
     <Compile Include="CapControls\ProposedSeriesDTO.cs" />

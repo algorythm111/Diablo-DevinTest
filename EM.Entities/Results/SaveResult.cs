@@ -1,6 +1,6 @@
-﻿
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.Utilities.Extensions;
 using System.Collections.Generic;
-using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.Entities.Results
 {
@@ -21,6 +21,15 @@ namespace EM.Entities.Results
             Messages = new List<string>();
             Warnings = new List<string>();
             CreatedIds = new List<int>();
+        }
+
+        public void Add(ISaveResult saveResult)
+        {
+            Errors.AddRange(saveResult.Errors);
+            Warnings.AddRange(saveResult.Warnings);
+            Messages.AddRange(saveResult.Messages);
+            RecordsChanged += saveResult.RecordsChanged;
+            CreatedIds.AddRange(saveResult.CreatedIds);
         }
     }
 }

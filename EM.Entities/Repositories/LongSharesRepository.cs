@@ -607,121 +607,129 @@ namespace EM.Entities.Repositories
         {
             var salesConfirmationResponse = new RSSalesConfirmationResponse();
             salesConfirmationResponse.confirmationResult = new List<RSSalesConfirmationResult>();
-
-            if (bo != null)
+            if (bo == null)
             {
-                bo.confirmations.ForEach(d =>
+                return salesConfirmationResponse;
+            }
+
+            var lots = GetLots(bo.confirmations.Select(c => (decimal)c.LotId).Distinct().ToArray());
+
+            foreach (var d in bo.confirmations)
+            {
+                var resultDetails = new List<int>();
+
+                try
                 {
-                    var resultDetails = new List<int>();
-
-                    try
+                    // Validate SharesSold
+                    if (d.SharesSold <= 0)
                     {
-                        // Validate SharesSold
-                        if (d.SharesSold <= 0)
+                        // Add error code to resultDetails
+                        resultDetails.Add((int)ConfirmationError.SHARES_SOLD_VALUE_ERR_MSG);
+                    }
+
+                    // Validate SalePrice
+                    if (d.SalePrice <= 0)
+                    {
+                        // Add error code to resultDetails
+                        resultDetails.Add((int)ConfirmationError.SALE_PRICE_VALUE_ERR_MSG);
+                    }
+
+                    if (!lots.TryGetValue(d.LotId, out EMS_LONG_SHARES_LOT lsLot))
+                    {
+                        // Add error code to resultDetails
+                        resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
+                    }
+
+                    // Validate if RS Sale Request transaction exists
+                    if (!IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested)))
+                    {
+                        // Add error code to resultDetails
+                        resultDetails.Add((int)ConfirmationError.RSSALE_REQUEST_NOT_FOUND);
+                    }
+
+                    // Validate if RS Sale Request is already completed.
+                    if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
+                    {
+                        // Add error code to resultDetails
+                        resultDetails.Add((int)ConfirmationError.RSSALE_REQUEST_COMPLETE);
+                    }
+
+                    // Check if there are no validation errors in the resultDetails
+                    if (!resultDetails.Any())
+                    {
+                        // Create an entry in the ems_long_shares_event_log for the RSSalesConfirmation.
+                        var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
                         {
-                            // Add error code to resultDetails
-                            resultDetails.Add((int)ConfirmationError.SHARES_SOLD_VALUE_ERR_MSG);
-                        }
-
-                        // Validate SalePrice
-                        if (d.SalePrice <= 0)
+                            EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale),
+                            EVENTSTATUS = d.SaleComplete ?
+                                _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) :
+                                _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
+                            SHARESSOLD = d.SharesSold,
+                            SALEPRICE = d.SalePrice,
+                            TRANSFERDATETIME = null,
+                            LASTMODUSERID = userId
+                        };
+                        int result = CreateLongSharesEventLog(lsLot, lsEventLog);
+                        if (result == (int)ResultCodes.INTERNAL_SERVER_ERROR)
                         {
-                            // Add error code to resultDetails
-                            resultDetails.Add((int)ConfirmationError.SALE_PRICE_VALUE_ERR_MSG);
-                        }
-
-                        var lsLot = GetLot(d.LotId);
-                        if (lsLot != null)
-                        {
-                            // Validate if RS Sale Request transaction exists
-                            if (!IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Requested)))
-                            {
-                                // Add error code to resultDetails
-                                resultDetails.Add((int)ConfirmationError.RSSALE_REQUEST_NOT_FOUND);
-                            }
-
-                            // Validate if RS Sale Request is already completed.
-                            if (IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)))
-                            {
-                                // Add error code to resultDetails
-                                resultDetails.Add((int)ConfirmationError.RSSALE_REQUEST_COMPLETE);
-                            }
-
-                            // Check if there are no validation errors in the resultDetails
-                            if (resultDetails.Count <= 0)
-                            {
-                                // Create an entry in the ems_long_shares_event_log for the RSSalesConfirmation.
-                                var lsEventLog = new EMS_LONG_SHARES_EVENT_LOG
-                                {
-                                    EVENTTYPE = _lsEnumTranslator.TranslateLotEventType(LotEventType.RSSale),
-                                    EVENTSTATUS = d.SaleComplete ?
-                                        _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed) :
-                                        _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed),
-                                    SHARESSOLD = d.SharesSold,
-                                    SALEPRICE = d.SalePrice,
-                                    TRANSFERDATETIME = null,
-                                    LASTMODUSERID = userId
-                                };
-                                int result = CreateLongSharesEventLog(lsLot, lsEventLog);
-                                if (result == (int)ResultCodes.INTERNAL_SERVER_ERROR)
-                                {
-                                    resultDetails.Add((int)ConfirmationError.UNKNOWN);
-                                }
-                                else
-                                {
-                                    // Save Long Shares Event Log record to be able to get the Total Shares Confirmed later,
-                                    // (just in case there are 1 or more RS Sale confirmation for the same lot in the same RS Sale confirmation request).
-                                    context.SaveChanges();
-
-                                    if (d.SaleComplete)
-                                    {
-                                        (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = GetRSSaleConfirmationInfo(d.LotId);
-
-                                        // If the RemainingSharesToBeSold value is zero,
-                                        // Create a Lot Sale Transaction record for RS Sale
-                                        var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, weightedAverageSalePrice, DateTime.Now, userId, DateTime.Now);
-                                        CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
-                                    }
-
-                                    // If RSSale is complete, check if sharesdepositrequest is confirmed
-                                    // before updating lot status to 'Active'.
-                                    if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)
-                                    && IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed)))
-                                    {
-                                        _longSharesLotRepository.UpdateLotStatus(d.LotId, LotStatus.Active);
-                                    }
-                                }
-                            }
+                            resultDetails.Add((int)ConfirmationError.UNKNOWN);
                         }
                         else
                         {
-                            // Add error code to resultDetails
-                            resultDetails.Add((int)ConfirmationError.LOT_ID_NOT_FOUND);
+                            // Save Long Shares Event Log record to be able to get the Total Shares Confirmed later,
+                            // (just in case there are 1 or more RS Sale confirmation for the same lot in the same RS Sale confirmation request).
+                            context.SaveChanges();
+
+                            if (d.SaleComplete)
+                            {
+                                (decimal? totalSharesSold, decimal? weightedAverageSalePrice) = GetRSSaleConfirmationInfo(d.LotId);
+
+                                // If the RemainingSharesToBeSold value is zero,
+                                // Create a Lot Sale Transaction record for RS Sale
+                                var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, totalSharesSold, lsLot.LOTID, weightedAverageSalePrice, DateTime.Now, userId, DateTime.Now);
+                                CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+
+                                if (lsLot.EMS_RS_TAXABLE_EVENT != null)
+                                {
+                                    lsLot.EMS_RS_TAXABLE_EVENT.SHARESSOLD = totalSharesSold;
+                                    lsLot.EMS_RS_TAXABLE_EVENT.TRADEPRICE = weightedAverageSalePrice;
+                                }
+                            }
+
+                            // If RSSale is complete, check if sharesdepositrequest is confirmed
+                            // before updating lot status to 'Active'.
+                            if (lsEventLog.EVENTSTATUS == _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Completed)
+                            && IsLongSharesEventFound(d.LotId, _lsEnumTranslator.TranslateLotEventType(LotEventType.Deposit), _lsEnumTranslator.TranslateLotEventStatus(LotEventStatus.Confirmed)))
+                            {
+                                _longSharesLotRepository.UpdateLotStatus(d.LotId, LotStatus.Active);
+                            }
                         }
                     }
-                    catch (Exception ex)
-                    {
-                        // Add error code to resultDetails
-                        resultDetails.Add((int)ConfirmationError.UNKNOWN);
+                }
+                catch (Exception ex)
+                {
+                    // Add error code to resultDetails
+                    resultDetails.Add((int)ConfirmationError.UNKNOWN);
 
-                        //catch and log exception
-                        _logger.LogError(ex, "Failed to update Long Shares RS Sale Confirmation");
-                    }
+                    //catch and log exception
+                    _logger.LogError(ex, "Failed to update Long Shares RS Sale Confirmation");
+                }
 
-                    // Add the confirmation result to the RSSaleConfirmationResponse
-                    salesConfirmationResponse.confirmationResult.Add(CreateRSSalesConfResultObject(d.LotId, resultDetails));
-                });
-
-                //save changes
-                context.SaveChanges();
+                // Add the confirmation result to the RSSaleConfirmationResponse
+                salesConfirmationResponse.confirmationResult.Add(CreateRSSalesConfResultObject(d.LotId, resultDetails));
             }
+
+            context.SaveChanges();
             return salesConfirmationResponse;
         }
 
         [Transaction]
-        public virtual EMS_LONG_SHARES_LOT GetLot(decimal lotId)
+        public virtual IReadOnlyDictionary<decimal, EMS_LONG_SHARES_LOT> GetLots(decimal[] lotIds)
         {
-            return context.EMS_LONG_SHARES_LOTS.FirstOrDefault(a => a.LOTID == lotId);
+            return context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.EMS_RS_TAXABLE_EVENT)
+                .Where(a => lotIds.Contains(a.LOTID))
+                .ToDictionary(l => l.LOTID, l => l);
         }
 
         [Transaction]
@@ -1970,9 +1978,15 @@ namespace EM.Entities.Repositories
         public ILotSaleSubmittedResult SubmitLotSale(LotSaleRequestDto dto, string suid, int companyId, int equityHolderId,
             int userId, string webserviceHost, bool isHistoricalRecord)
         {
-            if (isHistoricalRecord && !ValidateHistoricalLongShareSaleRequest(dto, out var validationResult))
+            if (isHistoricalRecord)
             {
-                return validationResult;
+                var historicDtoValidations = ValidateHistoricalLongShareSaleRequest(dto);
+                if (historicDtoValidations.Any())
+                {
+                    var errResult = new LotSaleSubmittedResult();
+                    errResult.Errors.AddRange(historicDtoValidations);
+                    return errResult;
+                }
             }
 
             int brokerId = this._brokerRepository.GetBrokerId(companyId);
@@ -1991,10 +2005,34 @@ namespace EM.Entities.Repositories
                 return errResult;
             }
 
-            // create lot sale record and attach ls sale lots
-            DateTime saleDate = isHistoricalRecord && dto.saleDateOverride.HasValue
-                ? dto.saleDateOverride.Value
-                : DateTime.Now;
+            DateTime saleDate;
+            if (isHistoricalRecord && dto.saleDateOverride.HasValue)
+            {
+                // validate historic sale date
+                string saleDateOverrideError = null;
+                if (dto.saleDateOverride.Value.Date > DateTime.Today)
+                {
+                    saleDateOverrideError = "Sale date may not be greater than current date.";
+                }
+                bool saleOverrideAfterLotDates = review.LotsToReview.All(l => dto.saleDateOverride.Value.Date >= l.lotdate.GetValueOrDefault().Date);
+                if (!saleOverrideAfterLotDates)
+                {
+                    saleDateOverrideError = "Sale date must be equal or greater than Lot Issue Date.";
+                }
+
+                if (!string.IsNullOrEmpty(saleDateOverrideError))
+                {
+                    var errResult = new LotSaleSubmittedResult();
+                    errResult.Errors.Add(saleDateOverrideError);
+                    return errResult;
+                }
+                saleDate = dto.saleDateOverride.Value;
+            }
+            else
+            {
+                saleDate = DateTime.Now;
+            }
+
             List<EMS_LONG_SHARES_TRANSACTION> sales = new List<EMS_LONG_SHARES_TRANSACTION>();
             foreach (LongSharesSaleLot ls in review.LotsToReview)
             {
@@ -5231,39 +5269,37 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private bool ValidateHistoricalLongShareSaleRequest(LotSaleRequestDto request, out ILotSaleSubmittedResult result)
+        private IEnumerable<string> ValidateHistoricalLongShareSaleRequest(LotSaleRequestDto request)
         {
-            result = null;
-
             if (request.equityHolderId.HasValue && request.saleDateOverride.HasValue &&
                 request.salePriceOverride.HasValue && request.lotShareSales.Any())
             {
-                return true;
+                return Enumerable.Empty<string>();
             }
 
-            result = new LotSaleSubmittedResult();
+            var result = new List<string>();
 
             if (!request.equityHolderId.HasValue)
             {
-                result.Errors.Add("The ID of the equity holder that owns the lot was missing from the request");
+                result.Add("The ID of the equity holder that owns the lot was missing from the request");
             }
 
             if (!request.saleDateOverride.HasValue)
             {
-                result.Errors.Add("The sale date override is required");
+                result.Add("The sale date override is required");
             }
 
             if (!request.salePriceOverride.HasValue)
             {
-                result.Errors.Add("The sale price override is required");
+                result.Add("The sale price override is required");
             }
 
             if (!request.lotShareSales.Any())
             {
-                result.Errors.Add("A lot to sell shares from was missing from the request");
+                result.Add("A lot to sell shares from was missing from the request");
             }
 
-            return false;
+            return result;
         }
 
         #endregion

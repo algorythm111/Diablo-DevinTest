@@ -32,5 +32,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal GetMarketPriceForESPP(DateTime asOfDate, int esppPlanId, string priceType);
         int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null);
         decimal? GetCommonStockLastClosePrice(int companyId);
+        IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHolderId);
     }
 }

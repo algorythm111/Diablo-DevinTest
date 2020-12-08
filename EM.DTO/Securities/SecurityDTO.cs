@@ -75,31 +75,27 @@ namespace EM.DTO.Securities
         public IList<SecurityScheduleDTO> DividendRightsSchedules { get; set; } = new List<SecurityScheduleDTO>();
 
         public bool LiquidationPreference { get; set; }
+        public string LiquidationRightsPreference { get; set; } // enum
+
+        // TODO use either of these two
         public decimal? LiquidationPrefMultiple { get; set; }
-        public DateTime? LiquidationPrefBeginDate { get; set; }
-        public DateTime? LiquidationPrefExpirationDate { get; set; }
         public decimal? LiquidationPrefPricePerShare { get; set; }
-        public bool? LiquidationPrefVariesOverTime { get; set; }
 
         public bool RedemptionRights { get; set; }
-        public decimal? RedemptionMultiple { get; set; }
-        public DateTime? RedemptionBeginDate { get; set; }
-        public DateTime? RedemptionExpirationDate { get; set; }
-        public bool? RedemptionVariesOverTime { get; set; }
+        public decimal? RedemptionOriginalIssuePercent { get; set; }
 
         public bool DividendRights { get; set; }
         public string DividendPayout { get; set; } // enum
         public decimal? DividendRate { get; set; }
-        public string DividendAccuralDays { get; set; } // enum
-        public DateTime? DividendStartDate { get; set; }
-        public DateTime? DividendExpirationDate { get; set; }
+        public string DividendAccrualDays { get; set; } // enum
         public string DividendsPaidIn { get; set; } // enum
-        public bool? DividendRateVariesOverTime { get; set; }
         public bool? DividendPaidUponLiquidation { get; set; }
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
+        public string DividendPaymentPriceCalc { get; set; } // enum
+        public decimal? DividendFixedValuePerShare { get; set; }
 
-        public bool isProposed { get; set; }
+        public bool IsProposed { get; set; }
 
         public SecurityDTO()
         {

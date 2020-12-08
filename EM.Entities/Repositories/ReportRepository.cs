@@ -7046,6 +7046,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+
         [Transaction]
         public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
