@@ -2,7 +2,7 @@
 
     export class SecuritySvc {
 
-        /** Contants used for populating select/option elements that are candidates for
+        /** Constants used for populating select/option elements that are candidates for
           * moving to /em/api/securities/securityoptions response
           * @deprecated use enums instead
           */

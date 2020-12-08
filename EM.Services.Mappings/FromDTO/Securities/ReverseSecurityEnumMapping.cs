@@ -80,6 +80,28 @@ namespace EM.Services.Mappings.FromDTO.Securities
             return code.GetValueFromDescription<DividendsPaidIn>();
         }
 
+        [Transaction]
+        public static DividendPaymentPriceCalculation? MapDividendPaymentPriceCalculation(string code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return null;
+            }
+
+            return code.GetValueFromDescription<DividendPaymentPriceCalculation>();
+        }
+
+        [Transaction]
+        public static LiquidationRightsPreference? MapLiquidationRightsPreference(string code)
+        {
+            if (string.IsNullOrEmpty(code))
+            {
+                return null;
+            }
+
+            return code.GetValueFromDescription<LiquidationRightsPreference>();
+        }
+
         /// <summary>
         /// 
         /// </summary>
