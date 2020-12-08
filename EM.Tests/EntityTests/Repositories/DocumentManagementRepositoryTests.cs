@@ -221,24 +221,9 @@ namespace EM.Tests.EntityTests.Repositories
                     yield return (
                         new List<EnvelopeDocumentLibraryDTO>()
                         {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "a" },
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "a"},
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.RsAward, AttachedIdentifier = "a"},
-                        },
-                        new Dictionary<string, List<string>>()
-                        {
-                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ RecipientLinkType.EquityHolder.ToString()} }
-                        },
-                        new List<EnvelopeDocumentLibraryDTO>()
-                        {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "a"},
-                        });
-                    yield return (
-                        new List<EnvelopeDocumentLibraryDTO>()
-                        {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "alpha" },
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "gamma" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "gamma" },
                         },
                         new Dictionary<string, List<string>>()
                         {
@@ -246,23 +231,96 @@ namespace EM.Tests.EntityTests.Repositories
                         },
                         new List<EnvelopeDocumentLibraryDTO>()
                         {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){ AttachedIdentifier = "beta" },
                         });
                     yield return (
                         new List<EnvelopeDocumentLibraryDTO>()
                         {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "alpha" },
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder, AttachedIdentifier = "beta" },
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.RsAward, AttachedIdentifier = "gamma" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "ALPHA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "BETA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "GAMMA" },
                         },
                         new Dictionary<string, List<string>>()
                         {
-                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ RecipientLinkType.StockOption.ToString(), "A" } }
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "b"} }
                         },
                         new List<EnvelopeDocumentLibraryDTO>()
                         {
-                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption, AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "BETA" },
                         });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.CompanyContact },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType).FormatCamelCase(), new List<string>(){ RecipientLinkType.EquityHolder.ToString(), RecipientLinkType.StockOption.ToString()} }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "gamma" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifierSubCode).FormatCamelCase(), new List<string>(){ "B"} }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){ AttachedIdentifierSubCode = "beta" },
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ALPHA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "BETA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "GAMMA" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifierSubCode).FormatCamelCase(), new List<string>(){ "b"} }
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "BETA" },
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "gamma" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.CompanyContact },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ALPHA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "BETA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "GAMMA" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "b"} },
+                            {nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType).FormatCamelCase(), new List<string>(){ RecipientLinkType.EquityHolder.ToString(), RecipientLinkType.StockOption.ToString()} },
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifierSubCode).FormatCamelCase(), new List<string>(){ "b"} },
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "BETA" },
+                        });
+
                     yield return Filter(x => x.Category, x => new EnvelopeDocumentLibraryDTO() { Category = x });
                     yield return Filter(x => x.DocumentCode, x => new EnvelopeDocumentLibraryDTO() { DocumentCode = x });
                     yield return Filter(x => x.DocumentFriendlyName, x => new EnvelopeDocumentLibraryDTO() { DocumentFriendlyName = x });
