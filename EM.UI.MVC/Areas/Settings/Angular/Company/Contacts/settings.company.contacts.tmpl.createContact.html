@@ -11,8 +11,8 @@
                         <div class="multiselect" ng-if="!(contactDetailControl.contact.id > 0)">
                             <div class="btn-group" uib-dropdown is-open="contactDetailControl.vm.isopen" auto-close="outsideClick">
                                 <button type="button" class="btn btn-default" uib-dropdown-toggle>
-                                    <span ng-if="contactDetailControl.contact.participant!= null">{{contactDetailControl.contact.participant.displayNameAndEquityHolderCode}}</span>
-                                    <span ng-if="contactDetailControl.contact.participant == null">Search by Name or ParticipantId</span>
+                                    <span ng-if="contactDetailControl.contact.participant!= null" class="text-left" style="float: left;">{{contactDetailControl.contact.participant.displayNameAndEquityHolderCode}}</span>
+                                    <span ng-if="contactDetailControl.contact.participant == null">Search by Name or Participant ID</span>
                                     <span class="caret pull-right"></span>
                                 </button>
                                 <ul class="dropdown-menu full-width" uib-dropdown-menu>
@@ -76,7 +76,7 @@
                             </span>
                         </div>
                     </div>
-                </div>
+                </div>  
             </div>
             <!--Row 2-->
             <div class="row">
@@ -125,6 +125,7 @@
                                 name="contactDetailsTitle"
                                 ng-options="title as title.value for title in contactDetailControl.vm.titles track by title.id"
                                 ng-model="contactDetailControl.contact.title"
+                                ng-change="contactDetailControl.actions.onTitleChange()"
                                 ng-disabled="contactDetailControl.contact.participant !== null"></select>
                     </div>
                 </div>
@@ -182,7 +183,7 @@
                                    name="contactDetailsIsActive"
                                    ng-model="contactDetailControl.contact.isActive"
                                    ng-disabled="contactDetailControl.forceActive.value" />
-                            <label class="control-label" for="contactDetailsIsActive">IS ACTIVE</label>
+                            <label class="control-label" for="contactDetailsIsActive">ACTIVE</label>
                         </div>
                     </div>
                 </div>
@@ -197,7 +198,8 @@
                                 id="contactDetailsAuth"
                                 name="contactDetailsAuth"
                                 ng-options="value.enum as value.description for (key, value) in contactDetailControl.enumDetailLookup.AuthenticationLookup | contactAuthFilter:contactDetailControl.contact"
-                                ng-model="contactDetailControl.contact.authType"></select>
+                                ng-model="contactDetailControl.contact.authType"
+                                ng-disabled="contactDetailControl.contact.participant !== null"></select>
                     </div>
                 </div>
             </div>

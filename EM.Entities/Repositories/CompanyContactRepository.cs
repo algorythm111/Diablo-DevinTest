@@ -250,7 +250,7 @@ namespace EM.Entities.Repositories
             contact.ContactInfo.EMAILADDRESS = updateCompanyContact.Email;
             contact.ContactInfo.FIRSTNAME = updateCompanyContact.FirstName;
             contact.ContactInfo.LASTNAME = updateCompanyContact.LastName;
-            contact.JobTitleLookupValue = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetJobTitles(companyID)).FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId);
+            contact.JOBTITLELOOKUPVALUEID = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetJobTitles(companyID)).FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId)?.LOOKUPID;
             contact.COMPANYNAME = updateCompanyContact.CompanyName;
             _oracleContext.SaveChanges();
 
