@@ -43,6 +43,7 @@
     Modeling: 250,
     New_CE_Only: 701,
     NewAdvisor: 800,
+    CapContorls: 900,
     Orion_Employee: 97,
     Payroll: 707,
     Price_Update: 120,
