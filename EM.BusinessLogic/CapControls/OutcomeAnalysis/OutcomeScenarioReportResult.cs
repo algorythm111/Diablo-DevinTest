@@ -126,8 +126,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal Amount { get; set; }
         }
 
-
-        public OutcomeScenarioReportResult(int companyId, int scenarioId, IAnalyticsReportRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, int scenarioId, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioId = scenarioId;
@@ -137,7 +136,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PopulateReportData();
         }
 
-        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, IAnalyticsReportRepository capControlsRep)
+       public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             //ScenarioId = scenarioId;
