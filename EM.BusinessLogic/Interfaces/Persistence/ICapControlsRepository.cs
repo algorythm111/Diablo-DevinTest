@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate);
+        List<PersonalOutcome> GetPersonalOutcomeReport(int clientID);
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId);
         List<WaterfallAnalysis> GetWaterfalAnalysis();

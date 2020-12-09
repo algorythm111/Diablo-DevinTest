@@ -295,7 +295,7 @@ namespace EM.Services.Controllers
         #endregion
 
         /// <summary>
-        /// launches cap controls application
+        /// Run Break Point Report
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -316,6 +316,33 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
                 Log.Error("There was an error returning Breakpoint data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+
+        }
+
+        /// <summary>
+        /// Run Personal Outcome Report
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("personOutcomeReport")]
+        [ResponseType(typeof(PersonalOutcomeReportDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage PersonalOutcomeReport()
+        {
+            try
+            {
+                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(1);
+
+                var dtos = Mapper.Map<List<PersonalOutcomeReportDTO>>(personalOutcome);
+
+                var response = Request.CreateResponseMessage(dtos);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning Personal Outcome data.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
 

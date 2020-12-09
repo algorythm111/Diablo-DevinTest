@@ -10,20 +10,12 @@ namespace EM.DTO.CapControls
 	{
 		public string CompanyName { get; set; }
 		public string ScenarioName { get; set; }
-		/// <summary>
-		/// //////////////////
-		/// </summary>
-
 		public List<InvestorDTO> InvestorList { get; set; }
 
 		public class InvestorDTO
 		{
-			//public InvestorInformation { get; set; }
-			public DateTime ProjectedExitDate { get; set; }
-			public decimal EnterpriseValue { get; set; }
-			public decimal ProjectedDistributableAmount { get; set; }
-			public decimal ProjectedPricePerShare { get; set; }
-
+			public InvestorInformation investorInfo { get; set; }
+			public ClosingInformation closingInfo { get; set; }
 			public List<SummaryDTO> SummaryList;
 			public List<CarveOutDTO> CarveOutList;
 			public List<CommonStockDTO> CommonStockList;
@@ -35,14 +27,33 @@ namespace EM.DTO.CapControls
 			public List<SARDTO> SARList;
 		}
 
+		public class InvestorInformation
+		{
+			public string Name { get; set; }
+			public string AddressLine1 { get; set; }
+			public string AddressList2 { get; set; }
+			public string AddressList3 { get; set; }
+			public string AddressList4 { get; set; }
+			public string City { get; set; }
+			public string State { get; set; }
+			public string ZipCode { get; set; }
+			public string Country { get; set; }
+		}
+
+		public class ClosingInformation
+		{
+			public DateTime ProjectedExitDate { get; set; }
+			public decimal EnterpriseValue { get; set; }
+			public decimal ProjectedDistributableAmount { get; set; }
+			public decimal ProjectedPricePerShare { get; set; }
+		}
 		public class SummaryDTO
 		{
 			public string IssuanceName { get; set; }
 			public decimal Shares { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
-			//public decimal Return { get; set; } //"nm" or "#.#x"
-
+			public string CalcedReturn { get; set; } //"nm" or "#.#x"
 		}
 
 		public class CarveOutDTO
@@ -61,7 +72,7 @@ namespace EM.DTO.CapControls
 			public decimal PricePerShare { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
-			//public decimal Return { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		public class WarrantDTO
@@ -73,7 +84,7 @@ namespace EM.DTO.CapControls
 			public decimal PricePerShare { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		public class ConvertibleDebtDTO
@@ -86,7 +97,7 @@ namespace EM.DTO.CapControls
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		public class OptionPlanDTO
@@ -99,7 +110,7 @@ namespace EM.DTO.CapControls
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		public class PreferredStockDTO
@@ -111,7 +122,7 @@ namespace EM.DTO.CapControls
 			public string OptimalDecision { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		public class SAFEDTO
@@ -123,7 +134,7 @@ namespace EM.DTO.CapControls
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 		//tentative, don't have mock up yet for SAR
@@ -137,7 +148,7 @@ namespace EM.DTO.CapControls
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 		}
 
 	}
