@@ -2,6 +2,8 @@ namespace admin.analytics {
 
   class AdminAnalyticsReportModalController {
 
+    showUncheckAll: boolean;
+
     public static readonly $inject = [
       'reportSvc',
       'reportGatewaySvc',
@@ -43,8 +45,10 @@ namespace admin.analytics {
     init() {
       this.uiAlertsService.clearAlerts();
       if (this.reportService.reportCode !== this.data.reportCode) {
-        this.reportService.initializeData(this.data.reportCode);
-      }
+          this.reportService.initializeData(this.data.reportCode);
+        }
+        const participantsIndex = this.data.filterCodes.indexOf('Participants');
+        this.showUncheckAll = participantsIndex >= 0 ? true : false;
     }
 
     run () {
