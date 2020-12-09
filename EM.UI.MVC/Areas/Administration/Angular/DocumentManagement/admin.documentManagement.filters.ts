@@ -37,34 +37,6 @@
                         v.enum !== admin.documentManagement.documentPackages.PackageType.StandAlone);
                 };
             })
-            .filter("attachmentTypesFilter", () => {
-                return (values: {
-                    [key: string]: IEnumDetail<admin.documentManagement.recipients.AttachmentType> // Key here is the enum value. Because we are using const enum and binding it to numbers, we can directly use enum as key
-                }, hasSigners: boolean, packageType: documentPackages.PackageType) => {
-                    if (packageType === documentPackages.PackageType.StandAlone) {
-                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AttachmentType.EquityHolder ||
-                            v.enum === admin.documentManagement.recipients.AttachmentType.Grants ||
-                            v.enum === admin.documentManagement.recipients.AttachmentType.Securities ||
-                            //v.enum === admin.documentManagement.recipients.AttachmentType.SeedCapital || 
-                            v.enum === admin.documentManagement.recipients.AttachmentType.Transactions);
-                    }
-                    if (packageType === documentPackages.PackageType.CertificateRepresentation) {
-                        return _.values(values).filter(v => v.enum === admin.documentManagement.recipients.AttachmentType.Securities ||
-                            v.enum === admin.documentManagement.recipients.AttachmentType.SecurityIssues);
-                    }
-
-                    if (hasSigners) {
-                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers
-                            && v.enum !== admin.documentManagement.recipients.AttachmentType.Securities &&
-                            v.enum !== admin.documentManagement.recipients.AttachmentType.SecurityIssues);
-                    }
-                    else {
-                        return _.values(values).filter(v => v.enum !== admin.documentManagement.recipients.AttachmentType.Securities &&
-                            v.enum !== admin.documentManagement.recipients.AttachmentType.SecurityIssues);
-                    }
-                };
-            })
-
             ;
     })();
 }
