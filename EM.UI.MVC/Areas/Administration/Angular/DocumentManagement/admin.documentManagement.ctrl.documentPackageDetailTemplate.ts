@@ -35,7 +35,6 @@
                 mergeTypes: string[],
                 hasSigners: boolean,
                 hasDocumentAttachments: boolean,
-                documentLinkingCardTitle: string,
                 addLinkDesriptionMessage: string,
                 package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
@@ -165,7 +164,6 @@
                     mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
                     hasDocumentAttachments: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
-                    documentLinkingCardTitle: "DOCUMENT LINKING",
                     addLinkDesriptionMessage: "Package documents will be distributed to each linked participant.",
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
@@ -626,7 +624,6 @@
                 this.uiAlertsService.clearAlerts();
                 this.actions.clearLinks();
                 this.vm.signatureWorkflowSection.show = packageTypeSelectedOption !== admin.documentManagement.documentPackages.PackageType.Distribution;
-                this.vm.documentLinkingCardTitle = "DOCUMENT LINKING";
                 this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant."
 
                 if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.GrantAcceptance) {
@@ -641,7 +638,6 @@
                     this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                     //set default titles
-                    this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                     this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associated participant in each grant.";
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.ExerciseAgreement) {
@@ -652,13 +648,11 @@
 
                     if (this.$localStorage.userProfileLocal.exerciseAgreementType.replace(/\s/g, '') === admin.documentManagement.recipients.RecipientLinkType.GrantPackageCode) {
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
-                        this.vm.documentLinkingCardTitle = "GRANT ACCEPTANCE CODES";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to the associate participant in each grant.";
                         dynamicType = recipients.RecipientDynamicType.LinkedGrantPackageCodes;
                         this.vm.hasDocumentAttachments = true;
                     } else {
                         this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Plans;
-                        this.vm.documentLinkingCardTitle = "PLANS";
                         this.vm.addLinkDesriptionMessage = "Package documents will be distributed to each linked participant";
                         dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                         this.vm.hasDocumentAttachments = true;
