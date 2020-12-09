@@ -198,7 +198,7 @@
       var uibModalInstance = this.openReportModal({
         data: () => ({
           title: 'Terms & Conditions',
-          reportCode: 'Personal_Outcome_Analysis',
+          reportCode: 'SEC_TERMS_CONDTS',
           filterCodes: ['ReportDateRange', 'ReportType'],
           isInteractive: false
         } as IAnalyticsReportModal)
