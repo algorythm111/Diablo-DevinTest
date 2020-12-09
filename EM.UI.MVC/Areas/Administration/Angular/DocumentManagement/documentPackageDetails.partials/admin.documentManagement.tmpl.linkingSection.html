@@ -6,16 +6,8 @@
         </span>
     </uib-accordion-heading>
     <div class="card-body">
-        <div ng-if="ctrl.vm.hasDocumentAttachments">
+        <div>
             <hr class="documentManagement-divider" />
-            <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
-                <div ng-if="ctrl.vm.addLinkDesriptionMessage " class="row">
-                    <div class="col-sm-8">
-                        <div class="card-body-element-pad">{{ctrl.vm.addLinkDesriptionMessage}}</div>
-                    </div>
-                </div>
-                <hr />
-            </div>
             <div class="row">
                 <div class="col-sm-8">
                     <div class="card-body-element-pad">
