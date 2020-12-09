@@ -169,6 +169,11 @@ namespace EM.Entities.Repositories
 
                 // Get EquityHolderID from ems_participant_advisor using brokerid and accountnumber
                 int equityHolderId = GetEquityHolderId(brokerId, bo.AccountNumber);
+                if (equityHolderId <= 0)
+                {
+                    transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.NOT_FOUND;
+                    throw new ArgumentException("Equity holder not found");
+                }
 
                 if (bo.NumberOfShares <= 0)
                 {
@@ -419,6 +424,13 @@ namespace EM.Entities.Repositories
                               {
                                   s.SECURITYID
                               }).OrderByDescending(s => s.SECURITYID).FirstOrDefault();
+
+                    if (sec == null || sec.SECURITYID == 0)
+                    {
+                        // invalid ticker-companyid combination
+                        transferIntoOrOutOfLotResponse.Result = (int)ResultCodes.NOT_FOUND;
+                        throw new ArgumentException("Invalid ticker symbol or security could not be found.", bo.TickerSymbol);
+                    }
 
                     var securityId = (sec?.SECURITYID == null) ? 0 : (int)sec.SECURITYID;
 
