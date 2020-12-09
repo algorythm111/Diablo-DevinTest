@@ -1,15 +1,11 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes;
+﻿using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Documents.Enums;
 using FluentAssertions;
 using FluentValidation.Results;
 using NSubstitute;
-using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.BusinessLogicTests.Documents.Envelopes.Validation

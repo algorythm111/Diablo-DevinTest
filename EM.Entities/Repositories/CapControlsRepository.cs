@@ -13,6 +13,7 @@ using Z.EntityFramework.Plus;
 using System.IO;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 
 namespace EM.Entities.Repositories
 {
@@ -22,7 +23,6 @@ namespace EM.Entities.Repositories
         private int _commandTimeout;
 
         private Dictionary<string, Func<int, IList<ReportFilter>, object>> reportExecutors = new Dictionary<string, Func<int, IList<ReportFilter>, object>>();
-
         public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -36,6 +36,7 @@ namespace EM.Entities.Repositories
             return result == null ? string.Empty : result.KEYVALUE;
         }
 
+        #region "Cap Controls Data Transfer"
         /// <summary>
         /// get the last update info
         /// </summary>
@@ -607,7 +608,10 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-        
+
+        #endregion
+
+        #region "Cap Analytics Reports"
         [Transaction]
         public List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate)
         {
@@ -628,7 +632,7 @@ namespace EM.Entities.Repositories
 
             List<BreakpointReport> brList = new List<BreakpointReport>();
             brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
-            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m, "Common Warrants @ $0.01", "Warrants convert into common stock"));
+            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m , "Common Warrants @ $0.01", "Warrants convert into common stock"));
             brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
             brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
             brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
@@ -854,7 +858,7 @@ namespace EM.Entities.Repositories
             List<PersonalOutcome.CommonStockDTO> csList7 = new List<PersonalOutcome.CommonStockDTO>();
             csList7.Add(new PersonalOutcome.CommonStockDTO("Common", Convert.ToDateTime("1/1/2019"), 10000, Convert.ToDecimal(1.00), Convert.ToDecimal(51.9926), 100000, 519926, "5.2x"));
             csList7.Add(new PersonalOutcome.CommonStockDTO("", Convert.ToDateTime("1/1/2017"), 5000, Convert.ToDecimal(1.00), Convert.ToDecimal(51.9926), 2, 52045, "26,022.5x"));
-            csList7.Add(new PersonalOutcome.CommonStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 5000, -1, -1, 259963, 0, ""));
+            csList7.Add(new PersonalOutcome.CommonStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 5000, -1, -1, 259963, 0, "5.7x"));
             inv7.CommonStockList = csList7;
 
 
@@ -912,20 +916,6 @@ namespace EM.Entities.Repositories
             return oaList;
         }
 
-        [Transaction]
-        public OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId)
-        {
-
-            OutcomeAnalysisReturn oaReturn = new OutcomeAnalysisReturn();
-
-            string filePath = Directory.GetCurrentDirectory();
-
-            string oaString = File.ReadAllText(filePath + @"/outcomeanalysisreturn.json"); 
-
-            oaReturn = JsonConvert.DeserializeObject<OutcomeAnalysisReturn>(oaString);
-
-            return oaReturn;
-        }
 
         [Transaction]
         public List<WaterfallAnalysis> GetWaterfalAnalysis()
@@ -943,83 +933,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
-        {
-            DataTable dataTable = null;
-
-            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
-            using (var command = new OracleCommand(procName, dataCon))
-            using (var dataAdapt = new OracleDataAdapter(command))
-            {  
-                command.CommandType = CommandType.StoredProcedure;
-                if (_commandTimeout > 0)
-                    command.CommandTimeout = _commandTimeout;
-
-                AddParametersToCommand(command, paramList, outParams, false);
-
-                // Get the data reader
-                dataTable = new DataTable();
-
-                var qStart = DateTime.Now;
-                dataAdapt.Fill(dataTable);
-                //PrintQuery(command, DateTime.Now - qStart);
-                SetOutputParameters(command, outParams);
-                dataTable.CaseSensitive = false;
-            }
-            return dataTable;
-        }
-
-        [Transaction]
-        public DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null)
-        {            
-            DataSet results = null;
-
-            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
-            using (var command = new OracleCommand(procName, dataCon))
-            using (var dataAdapt = new OracleDataAdapter(command))
-            {
-                command.CommandType = CommandType.StoredProcedure;
-                if (_commandTimeout > 0)
-                    command.CommandTimeout = _commandTimeout;
-                AddParametersToCommand(command, paramList, outParams, false);
-
-                results = new DataSet();
-
-                var qStart = DateTime.Now;
-                dataAdapt.Fill(results);
-                //PrintQuery(command, DateTime.Now - qStart);
-                SetOutputParameters(command, outParams);
-                results.CaseSensitive = false;
-            }
-            return results;
-        }
-
-        [Transaction]
-        public int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null)
-        {
-            int retVal = 0;
-            // Get a new database connection
-            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
-            using (var command = new OracleCommand(procName, dataCon))
-            {
-                command.CommandType = CommandType.StoredProcedure;
-                if (_commandTimeout > 0)
-                    command.CommandTimeout = _commandTimeout;
-
-                AddParametersToCommand(command, paramList, outParams, hasReturn);
-                // Execute
-                var qStart = DateTime.Now;
-                command.ExecuteNonQuery();
-                //PrintQuery(command, DateTime.Now - qStart);
-
-                if (hasReturn)
-                    retVal = (int)command.Parameters[ReturnValueParameterName].Value;
-                SetOutputParameters(command, outParams);
-            }
-            return retVal;
-        }
-
-        [Transaction]
         public string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters)
         {
             string reportJsonData = null;
@@ -1032,52 +945,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static void AddParametersToCommand(OracleCommand command, Dictionary<string, object> paramList, Dictionary<string, object> outParams, bool hasReturn)
-        {
-            //	Add input parameters
-            if (paramList?.Any() ?? false)
-                paramList.ToList().ForEach(kv => command.Parameters.Add(kv.Key, kv.Value));
-
-            //	Add output parameters
-            if (outParams?.Any() ?? false)
-            {
-                outParams.ToList().ForEach(kv =>
-                {
-                    var isInput = command.Parameters.Contains(kv.Key);
-                    var p = isInput ? command.Parameters[kv.Key] : command.Parameters.Add(kv.Key, kv.Value);
-                    p.Direction = isInput ? ParameterDirection.InputOutput : ParameterDirection.Output;
-                    //	Convert null to DBNull or it will fail in most cases
-                    if (p.Value == null) p.Value = DBNull.Value;
-                });
-            }
-
-            //	Add return parameters
-            if (hasReturn)
-            {
-                command.Parameters.Add(ReturnValueParameterName, SqlDbType.Int);
-                command.Parameters[ReturnValueParameterName].Direction = ParameterDirection.ReturnValue;
-            }
-
-            //	Set all variable lengths to max
-            command.Parameters.Cast<OracleParameter>().ToList().ForEach(p =>
-            {
-                if (p.OracleDbType.In(OracleDbType.Varchar2, OracleDbType.NVarchar2/*, OracleDbType.VarBinary*/))
-                    p.Size = 0;
-            });
-        }
-
-        [Trace]
-        private static void SetOutputParameters(OracleCommand command, Dictionary<string, object> outParams)
-        {
-            //	Set output values if requested
-            if (outParams?.Any() ?? false)
-                outParams.Keys.ToList().ForEach(o => outParams[o] = command.Parameters[o].Value);
-        }
-
-        [Trace]
         private void RegisterReportExecutors()
         {
-            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true );
+            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, 1, System.DateTime.Now);
         }
@@ -1090,5 +960,160 @@ namespace EM.Entities.Repositories
 
             return report;
         }
+
+        [Transaction]
+        public OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId)
+        {
+            var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, this);
+            return osCalc;
+        }
+
+        [Transaction]
+        public OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate)
+        {
+            var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, this);
+            return osCalc;
+        }
+
+        [Transaction]
+        public DataSet ReturnCompanyData(int companyId, string tableNames)
+        {
+            DataSet resultset = new DataSet();
+            using (var dataCon = new OracleConnection(context.Database.Connection.ConnectionString))
+            using (var command = new OracleCommand())
+            {
+                dataCon.Open();
+
+                command.CommandText = "PKG_EMS_CAPCONTROLS.sp_GetCompanyData";
+                command.CommandType = CommandType.StoredProcedure;
+                command.Connection = dataCon;
+                command.BindByName = true;
+
+                var p1 = new OracleParameter("in_companyId", companyId);
+                var p2 = new OracleParameter("in_TableNames", tableNames);
+                var p3 = new OracleParameter("p_CarveOut", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p4 = new OracleParameter("p_CertIssue", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p5 = new OracleParameter("p_Client", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p6 = new OracleParameter("p_ClientAff", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p7 = new OracleParameter("p_outcomeScenario", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p8 = new OracleParameter("p_osOverrides", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p9 = new OracleParameter("p_OSSched", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p10 = new OracleParameter("p_OSSeries", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p11 = new OracleParameter("p_CSAdj", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p12 = new OracleParameter("p_debt", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p13 = new OracleParameter("p_debtIssue", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p14 = new OracleParameter("p_employee", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p15 = new OracleParameter("p_exTransLed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p16 = new OracleParameter("p_grIssue", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p17 = new OracleParameter("p_optionPlan", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p18 = new OracleParameter("p_preferred", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p19 = new OracleParameter("p_propOptPlan", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p20 = new OracleParameter("p_propPref", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p21 = new OracleParameter("p_propSecSeries", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p22 = new OracleParameter("p_propSAR", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p23 = new OracleParameter("p_propWarrant", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p24 = new OracleParameter("p_SARIssue", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p25 = new OracleParameter("p_schedule", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p26 = new OracleParameter("p_schedDefn", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p27 = new OracleParameter("p_ss", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p28 = new OracleParameter("p_ssched", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p29 = new OracleParameter("p_seriesIssue", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p30 = new OracleParameter("p_seriesIssLedge", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p31 = new OracleParameter("p_seriesIssSched", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p32 = new OracleParameter("p_seriesIssTrans", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p33 = new OracleParameter("p_SAR", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p34 = new OracleParameter("p_coRangesWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p35 = new OracleParameter("p_coWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p36 = new OracleParameter("p_COSSeniorWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p37 = new OracleParameter("p_conWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p38 = new OracleParameter("p_debtWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p39 = new OracleParameter("p_divWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p40 = new OracleParameter("p_planWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p41 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p42 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p43 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p44 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p45 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p46 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p47 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p48 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p49 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p50 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p51 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p52 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p53 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
+
+                command.Parameters.Add(p1);
+                command.Parameters.Add(p2);
+                command.Parameters.Add(p3);
+                command.Parameters.Add(p4);
+                command.Parameters.Add(p5);
+                command.Parameters.Add(p6);
+                command.Parameters.Add(p7);
+                command.Parameters.Add(p8);
+                command.Parameters.Add(p9);
+                command.Parameters.Add(p10);
+                command.Parameters.Add(p11);
+                command.Parameters.Add(p12);
+                command.Parameters.Add(p13);
+                command.Parameters.Add(p14);
+                command.Parameters.Add(p15);
+                command.Parameters.Add(p16);
+                command.Parameters.Add(p17);
+                command.Parameters.Add(p18);
+                command.Parameters.Add(p19);
+                command.Parameters.Add(p20);
+                command.Parameters.Add(p21);
+                command.Parameters.Add(p22);
+                command.Parameters.Add(p23);
+                command.Parameters.Add(p24);
+                command.Parameters.Add(p25);
+                command.Parameters.Add(p26);
+                command.Parameters.Add(p27);
+                command.Parameters.Add(p28);
+                command.Parameters.Add(p29);
+                command.Parameters.Add(p30);
+                command.Parameters.Add(p31);
+                command.Parameters.Add(p32);
+                command.Parameters.Add(p33);
+                command.Parameters.Add(p34);
+                command.Parameters.Add(p35);
+                command.Parameters.Add(p36);
+                command.Parameters.Add(p37);
+                command.Parameters.Add(p38);
+                command.Parameters.Add(p39);
+                command.Parameters.Add(p40);
+                command.Parameters.Add(p41);
+                command.Parameters.Add(p42);
+                command.Parameters.Add(p43);
+                command.Parameters.Add(p44);
+                command.Parameters.Add(p45);
+                command.Parameters.Add(p46);
+                command.Parameters.Add(p47);
+                command.Parameters.Add(p48);
+                command.Parameters.Add(p49);
+                command.Parameters.Add(p50);
+                command.Parameters.Add(p51);
+                command.Parameters.Add(p52);
+                command.Parameters.Add(p53);
+
+                try
+                {
+                    var da = new OracleDataAdapter();
+                    da.SelectCommand = command;
+                    da.Fill(resultset);
+                    dataCon.Close();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Unable to get the company data for Analytics reports", ex);
+                }
+            }
+
+            return resultset;
+        }
+
+        #endregion
     }
 }

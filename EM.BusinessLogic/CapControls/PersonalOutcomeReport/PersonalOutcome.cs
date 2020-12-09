@@ -120,7 +120,18 @@ namespace EM.BusinessLogic.CapControls
 			public decimal CostBasis { get; set; }
 			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 
+			public CommonStockDTO(string securityName, DateTime issuedDate, decimal sharesIssued, decimal issuePrice, decimal pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+            {
+				SecurityName = securityName;
+				IssuedDate = issuedDate;
+				SharesIssued = sharesIssued;
+				IssuePrice = issuePrice;
+				PricePerShare = pricePerShare;
+				Proceeds = proceeds;
+				CostBasis = costBasis;
+				CalcedReturn = calcedReturn;
 
+			}
 		}
 
 		public class WarrantDTO

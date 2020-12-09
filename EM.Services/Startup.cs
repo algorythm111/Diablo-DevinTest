@@ -261,6 +261,7 @@ namespace EM.Services
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
+            collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
@@ -372,6 +373,7 @@ namespace EM.Services
             collection.AddScoped<IEnvironmentService, EnvironmentService>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
+            collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
             collection.AddScoped<IDistributionPackageUpdateValidator, DistributionPackageUpdateValidator>();
             collection.AddScoped<IEnvelopeEventValidator, EnvelopeEventValidator>();
@@ -401,7 +403,6 @@ namespace EM.Services
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
-            collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<IDocumentManagementMigrationRepository, DocumentManagementMigrationRepository>();
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();

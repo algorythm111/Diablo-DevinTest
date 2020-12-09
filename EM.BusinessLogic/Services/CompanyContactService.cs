@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.CompanyContacts.Validators;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -9,11 +8,12 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Common;
 using EM.DTO.Companies;
+using EM.DTO.Documents.Enums;
 using EM.Utilities;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Services
 {

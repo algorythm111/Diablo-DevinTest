@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Documents.Enums;
+using EM.DTO.Documents.Enums;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;

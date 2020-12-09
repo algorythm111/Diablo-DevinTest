@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using System;
+﻿using EM.DTO.Documents.Enums;
 using System.Collections.Generic;
 
 namespace EM.Entities.Documents
