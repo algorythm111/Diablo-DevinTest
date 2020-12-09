@@ -6,22 +6,6 @@
         </span>
     </uib-accordion-heading>
     <div class="card-body">
-        <div class="row" ng-if="ctrl.actions.showAttachmentRadioButtons()">
-            <div class="col-sm-8">
-                <span class="form form-group card-body-element-pad">
-                    Link documents to grants, plan, etc.?
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasDocumentAttachmentsTrue" name="hasDocumentAttachmentsTrue" ng-model="ctrl.vm.hasDocumentAttachments" ng-value="true" ng-change='ctrl.actions.onHasAttachmentsChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasDocumentAttachmentsTrue">Yes</label>
-                    </span>
-                    <span class="radio radio-primary documentManagement-display-inline-block-left-pad">
-                        <input type="radio" id="hasDocumentAttachmentsFalse" name="hasDocumentAttachmentsFalse" ng-model="ctrl.vm.hasDocumentAttachments" ng-value="false" ng-change='ctrl.actions.onHasAttachmentsChanged()' ng-disabled="ctrl.vm.isPackageReleased">
-                        <label class="control-label" for="hasDocumentAttachmentsFalse">No</label>
-                    </span>
-                </span>
-            </div>
-        </div>
-
         <div ng-if="ctrl.vm.hasDocumentAttachments">
             <hr class="documentManagement-divider" />
             <div ng-if="ctrl.vm.package.packageType !== 'StandAlone'">
