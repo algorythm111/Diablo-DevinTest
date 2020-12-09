@@ -1,5 +1,5 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Documents.Enums;
 
 namespace EM.BusinessLogic.Documents.Recipients
 {

@@ -1,10 +1,6 @@
 ﻿using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Links;
-using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
-using System.Linq;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {

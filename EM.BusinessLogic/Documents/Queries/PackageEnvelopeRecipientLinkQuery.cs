@@ -1,14 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.DTO.Documents.Enums;
 
 namespace EM.BusinessLogic.Documents.Queries
 {
 
     public class PackageEnvelopeRecipientLinkQuery
     {
-        public Enums.RecipientLinkType LinkType { get; set; }
+        public RecipientLinkType LinkType { get; set; }
     }
 }

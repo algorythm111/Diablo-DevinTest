@@ -1,5 +1,5 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Notifications.Enums;
+﻿using EM.BusinessLogic.Notifications.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
@@ -9,13 +9,13 @@ using EM.Entities.Exercises;
 using EM.Entities.Notifications;
 using EM.Entities.Securities;
 using LinqKit;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.DataAccess
 {
