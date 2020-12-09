@@ -43,7 +43,7 @@ namespace admin.analytics {
     init() {
       this.uiAlertsService.clearAlerts();
       if (this.reportService.reportCode !== this.data.reportCode) {
-        this.reportService.initializeData(this.data.reportCode);
+          this.reportService.initializeData(this.data.reportCode);
       }
     }
 

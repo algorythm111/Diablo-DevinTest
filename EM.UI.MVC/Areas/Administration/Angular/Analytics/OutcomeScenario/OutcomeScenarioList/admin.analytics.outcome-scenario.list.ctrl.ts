@@ -58,6 +58,11 @@
         safeForReadOnly: false
       },
       {
+        displayName: 'Personal Outcome Analysis',
+        action: () => this.modalPersonalOutcomeAnalysis(),
+        safeForReadOnly: false
+      },
+      {
         displayName: 'Delete Selected',
         action: () => this.deleteSelected(),
         disabled: () => !this.selectedItems || this.selectedItems.length <= 0,
@@ -193,12 +198,23 @@
       var uibModalInstance = this.openReportModal({
         data: () => ({
           title: 'Terms & Conditions',
-          reportCode: 'SEC_TERMS_CONDTS',
+          reportCode: 'Personal_Outcome_Analysis',
           filterCodes: ['ReportDateRange', 'ReportType'],
           isInteractive: false
         } as IAnalyticsReportModal)
       });
-    }
+      }
+
+      modalPersonalOutcomeAnalysis() {
+          var uibModalInstance = this.openReportModal({
+              data: () => ({
+                  title: 'Personal Outcome Analysis',
+                  reportCode: 'Personal_Outcome_Analysis',
+                  filterCodes: ['OutcomeScenario', 'Participants', 'ShowOwnershipWithZeroProceeds', 'ReportType'],
+                  isInteractive: false
+              } as IAnalyticsReportModal)
+          });
+      }
 
     deleteSelected() {
       this.$confirm({ text: "Selected Outcome Scenario(s) will be deleted. This cannot be reversed." }, { size: "sm" })

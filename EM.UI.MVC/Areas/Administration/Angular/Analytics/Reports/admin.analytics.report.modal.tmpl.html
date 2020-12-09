@@ -38,7 +38,7 @@
                     <div class="form form-group report-multiselect-group">
                         <label class="control-label">{{filter.filterName | uppercase}}</label>
                         <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
-                                     options="p.id as p.value for p in filter.reportFilterItems" show-all="filter.reportFilterItems[0].isSelected !== true"
+                                     options="p.id as p.value for p in filter.reportFilterItems" show-all="filter.reportFilterItems[0].isSelected !== true || filter.filterCode == 'Participants'"
                                      header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
                                      enable-filter="true" filter-placeholder="Filter..">
                         </multiselect>
