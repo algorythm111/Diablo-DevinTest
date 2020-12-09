@@ -2991,13 +2991,13 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf2(int companyId,
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
           Dictionary<string, List<string>> filters,
           SortDTO sortDTO,
           int page,
           int pageSize)
         {
-            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
+            return _documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId, filters, sortDTO, page, pageSize);
         }
 
         [Trace]

@@ -109,6 +109,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<string> ValidateSecurityIssueLinks(int companyId, decimal packageId, string packageType, List<SecurityTransactionDTO> securityIssues);
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
-        (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf2(int v1, Dictionary<string, List<string>> dictionaries, SortDTO sortDTO, int v2, int v3);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int v1, Dictionary<string, List<string>> dictionaries, SortDTO sortDTO, int v2, int v3);
     }
 }

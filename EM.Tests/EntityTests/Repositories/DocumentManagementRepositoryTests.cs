@@ -66,7 +66,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 // Act
                 DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
-                (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
+                (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryList(companyId, filters, sortDTO, page, pageSize);
 
                 // Assert
                 count.Should().Be(1);
@@ -102,7 +102,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 // Act
                 DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal, oracleFunctions: oracleFunctions);
-                (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
+                (int count, List<EnvelopeDocumentLibraryDTO> data) = uut.GetEnvelopeDocumentLibraryList(companyId, filters, sortDTO, page, pageSize);
 
                 // Assert
                 count.Should().Be(1);

@@ -1115,7 +1115,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf2(int companyId,
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId,
           Dictionary<string, List<string>> filters,
           SortDTO sortDTO,
           int page,

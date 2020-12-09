@@ -208,6 +208,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageCodeLinksExists(int companyId, int packageId);
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
-        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf2(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
     }
 }

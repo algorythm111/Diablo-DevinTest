@@ -163,7 +163,7 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault().ToUpper().Trim() : null;
+            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
             return x => filterValue == null || selector.Invoke(x) != null && selector.Invoke(x).ToUpper().Contains(filterValue);
         }
 

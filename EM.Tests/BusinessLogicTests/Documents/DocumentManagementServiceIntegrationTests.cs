@@ -553,7 +553,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             int pageSize = 100;
             Stopwatch stopwatch = new Stopwatch();
 
-            Action<Dictionary<string, List<string>>, SortDTO> act1 = (filters, sort) => this.DocumentManagementService.GetDocumentLibraryListPerf2(companyId, filters, sort, page, pageSize);
+            Action<Dictionary<string, List<string>>, SortDTO> act1 = (filters, sort) => this.DocumentManagementService.GetDocumentLibraryList(companyId, filters, sort, page, pageSize);
 
             stopwatch.Start();
             act1(null, null);
@@ -698,7 +698,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             {
                 //() => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
                 //() => this.DocumentManagementService.GetDocumentLibraryListPerf1(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
-                () => this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
+                () => this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), new SortDTO(), 1, 100),
             };
 
             stopwatch.Start();
@@ -731,7 +731,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             };
 
             //var res = this.DocumentManagementService.GetDocumentLibraryList(1158132, filter, new SortDTO(), 1, 100);
-            var perf = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, filter, new SortDTO(), 1, 100);
+            var perf = this.DocumentManagementService.GetDocumentLibraryList(1158132, filter, new SortDTO(), 1, 100);
 
             //res.Should().BeEquivalentTo(perf, c => c.IncludingNestedObjects().WithStrictOrdering());
         }
@@ -743,15 +743,15 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             Action<Dictionary<string, List<string>>, Func<List<EnvelopeDocumentLibraryDTO>, IEnumerable<EnvelopeDocumentLibraryDTO>>> actFilter = (filterData, assertData) =>
             {
-                var all = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
-                var filtered = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, filterData, null, 1, 100).data;
+                var all = this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
+                var filtered = this.DocumentManagementService.GetDocumentLibraryList(1158132, filterData, null, 1, 100).data;
                 filtered.Should().BeEquivalentTo(assertData(all), c => c.IncludingNestedObjects().WithStrictOrdering());
             };
 
             Action<SortDTO, Func<List<EnvelopeDocumentLibraryDTO>, IEnumerable<EnvelopeDocumentLibraryDTO>>> actSort = (sortData, assertData) =>
             {
-                var all = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
-                var filtered = this.DocumentManagementService.GetDocumentLibraryListPerf2(1158132, new Dictionary<string, List<string>>(), sortData, 1, 100).data;
+                var all = this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), null, 1, 100).data;
+                var filtered = this.DocumentManagementService.GetDocumentLibraryList(1158132, new Dictionary<string, List<string>>(), sortData, 1, 100).data;
                 filtered.Should().BeEquivalentTo(assertData(all), c => c.IncludingNestedObjects().WithStrictOrdering());
             };
 
