@@ -58,7 +58,8 @@
 
                 selectedRows: recipients.ILink[],
                 loading: boolean,
-                isPackageReleased: boolean
+                isPackageReleased: boolean,
+                packageLinkTypes: { [key: string]: IEnumDetail<admin.documentManagement.recipients.AttachmentType>[] }
             }
             selection: {
                 packageTypeSelectedOption: documentPackages.PackageType,
@@ -327,7 +328,45 @@
                     },
                     selectedRows: [],
                     loading: true,
-                    isPackageReleased: false
+                    isPackageReleased: false,
+                    packageLinkTypes: {
+                        [documentPackages.PackageType.CertificateRepresentation]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.SecurityIssues],
+                        ],
+                        [documentPackages.PackageType.Distribution]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.SeedCapital],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
+                        ],
+                        [documentPackages.PackageType.ExerciseAgreement]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
+                        ],
+                        [documentPackages.PackageType.GrantAcceptance]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
+                        ],
+                        [documentPackages.PackageType.SeedCapitalAcceptance]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
+                        ],
+                        [documentPackages.PackageType.Signature]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.SeedCapital],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
+                        ],
+                        [documentPackages.PackageType.StandAlone]: [
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
+                        ],
+                    }
                 }
 
                 this.vm.documentsSection.open = true;
