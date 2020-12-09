@@ -33,7 +33,7 @@
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
-                hasSigners: boolean,
+                hasSigners: boolean, // TODO: Review if this is still needed
                 package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
                 signatureWorkflowSection: { open: boolean, show: boolean },
@@ -88,6 +88,7 @@
                 clearLinks: () => void,
                 download: (doc: IDocument) => void,
                 quickView: (doc: IDocument) => void,
+                changeLinkType: (linkType: admin.documentManagement.recipients.AttachmentType) => void;
             }
 
             constructor(private $scope: any,
@@ -146,6 +147,7 @@
                     clearLinks: this.clearLinks.bind(this),
                     download: this.download.bind(this),
                     quickView: this.quickView.bind(this),
+                    changeLinkType: this.changeLinkType.bind(this)
                 };
 
                 this.selection = {
@@ -947,28 +949,6 @@
                 });
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.EquityHolder) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedEquityHolders,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: admin.participants.IEquityHolder, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.equityHolder.id === value.id)[0];
                             if (!existingLink) {
@@ -1015,28 +995,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Grants) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedGrants,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: admin.grants.IGrant, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grant.id === value.id)[0];
                             if (!existingLink) {
@@ -1085,28 +1043,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Plans) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedPlans,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: settings.plans.IPlan, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.plan.id === value.id)[0];
                             if (!existingLink) {
@@ -1153,28 +1089,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.GrantAcceptanceCode) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedGrantPackageCodes,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: settings.utilities.lookups.services.ILookupValueDto, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.grantPackageCode.id === value.id)[0];
                             if (!existingLink) {
@@ -1214,28 +1128,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Securities) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedSecurities,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: settings.securities.ISecurity, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.security.id === value.id)[0];
                             if (!existingLink) {
@@ -1279,28 +1171,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.SecurityIssues) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedSecurityIssues,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: admin.Transactions.ISecurityIssue, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.securityIssue.id === value.id)[0];
                             if (!existingLink) {
@@ -1349,28 +1219,6 @@
 
                 modalInstance.result.then((result) => {
                     if (result && result.length > 0) {
-                        if (this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true).length === 0 && this.vm.attachmentType === recipients.AttachmentType.Transactions) {
-                            this.vm.newPlaceHolderSigner = {
-                                firstName: "PARTICIPANT SIGNER",
-                                lastName: null,
-                                role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                                signOrder: 1,
-                                isPlaceHolderSigner: true,
-                                isDistributionGroupSigner: false,
-                                isParticipantContact: false,
-                                isEquityHolder: false,
-                                authentication: recipients.AuthenticationType.Portal,
-                                phone: null,
-                                email: null,
-                                type: recipients.SignerSource.Dynamic,
-                                entityId: null,
-                                dynamicType: recipients.RecipientDynamicType.LinkedTransactions,
-                                links: [],
-                                recipientIndex: 0
-                            };
-                            this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
-                        }
-
                         angular.forEach(result, (value: admin.Transactions.ITransactionEvent, key) => {
                             var existingLink = this.vm.newPlaceHolderSigner.links.filter(e => e.transaction.id === value.id && e.transaction.transactionType === value.transactionType)[0];
                             if (!existingLink) {
@@ -1392,6 +1240,180 @@
                         this.updateRecipientsIndex();
                     }
                 });
+            }
+
+            private changeLinkType(linkType: admin.documentManagement.recipients.AttachmentType) {
+                if (linkType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedEquityHolders,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedGrantPackageCodes,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.Grants) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedGrants,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.Plans) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedPlans,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers) {
+                    this.vm.newPlaceHolderSigner = null;
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.Securities) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedSecurities,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedSecurityIssues,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.SeedCapital) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "GRANT PARTICIPANT SIGNER",
+                        lastName: "",
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: admin.documentManagement.recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else if (linkType == admin.documentManagement.recipients.AttachmentType.Transactions) {
+                    this.vm.newPlaceHolderSigner = {
+                        firstName: "PARTICIPANT SIGNER",
+                        lastName: null,
+                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
+                        signOrder: 1,
+                        isPlaceHolderSigner: true,
+                        isDistributionGroupSigner: false,
+                        isParticipantContact: false,
+                        isEquityHolder: false,
+                        authentication: recipients.AuthenticationType.Portal,
+                        phone: null,
+                        email: null,
+                        type: recipients.SignerSource.Dynamic,
+                        entityId: null,
+                        dynamicType: recipients.RecipientDynamicType.LinkedTransactions,
+                        links: [],
+                        recipientIndex: 1
+                    };
+                }
+                else {
+                    this.vm.newPlaceHolderSigner = null;
+                }
+
+                this.vm.package.recipients = this.vm.package.recipients.filter(x => x.type !== recipients.SignerSource.Dynamic);
+                if (this.vm.newPlaceHolderSigner) {
+                    this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                }
             }
 
             private addLinks() {

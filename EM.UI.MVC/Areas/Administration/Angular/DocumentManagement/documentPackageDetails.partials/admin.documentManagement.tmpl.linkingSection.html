@@ -25,7 +25,7 @@
                                     ng-disabled="ctrl.vm.newPlaceHolderSigner.links.length > 0 ||
                                         (ctrl.vm.package.packageType !== 'Signature' && ctrl.vm.package.packageType !== 'Distribution' && ctrl.vm.package.packageType !== 'StandAlone' && ctrl.vm.package.packageType !== 'CertificateRepresentation' ) ||
                                         ctrl.vm.isPackageReleased"
-                                    ng-change=""></select>
+                                    ng-change="ctrl.actions.changeLinkType(ctrl.vm.attachmentType)"></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
                             <button class="btn btn-primary btn-sm" ng-disabled="ctrl.existingPackage.packageType === 'StandAlone'" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>
