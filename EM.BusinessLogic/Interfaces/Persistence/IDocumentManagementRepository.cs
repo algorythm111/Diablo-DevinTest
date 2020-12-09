@@ -201,11 +201,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
-        (int count, List<T> data) GetEnvelopeDocumentLibraryList<T>(int companyId,
-            Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
-            Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
-            int page,
-            int pageSize);
         bool EquityholderLinkExists(int companyId, int packageId);
         bool GrantLinksExists(int companyId, int packageId);
         bool PlanLinksExists(int companyId, int packageId);
@@ -213,8 +208,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageCodeLinksExists(int companyId, int packageId);
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
-        (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto);
-        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf1(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryListPerf2(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
     }
 }

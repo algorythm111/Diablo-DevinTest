@@ -116,12 +116,24 @@ namespace EM.Tests.EntityTests.Repositories
                 List<EnvelopeDocumentLibraryDTO> expected)
             {
                 // Arrange
+                var translator = new AwardEnumTranslator();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                documentManagementDal.GetAwardTypeEnumTranslator()
+                    .Returns(x => translator.TranslateAwardType(x));
+
                 // Act
-                DocumentManagementRepository uut = CreateUUT();
+                DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal);
                 IQueryable<EnvelopeDocumentLibraryDTO> result = uut.FilterAndSort(data.AsQueryable(), filters, null);
 
                 // Assert
-                result.Should().BeEquivalentTo(expected);
+                try
+                {
+                    result.Should().BeEquivalentTo(expected);
+                }
+                catch (Exception ex)
+                {
+                    throw;
+                }
             }
 
             [Theory]
@@ -131,8 +143,13 @@ namespace EM.Tests.EntityTests.Repositories
                 List<EnvelopeDocumentLibraryDTO> expected)
             {
                 // Arrange
+                var translator = new AwardEnumTranslator();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                documentManagementDal.GetAwardTypeEnumTranslator()
+                    .Returns(x => translator.TranslateAwardType(x));
+
                 // Act
-                DocumentManagementRepository uut = CreateUUT();
+                DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal);
                 IQueryable<EnvelopeDocumentLibraryDTO> result = uut.FilterAndSort(data.AsQueryable(), null, sortDTO);
 
                 // Assert
@@ -319,6 +336,28 @@ namespace EM.Tests.EntityTests.Repositories
                             new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
                             new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
                             new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "BETA" },
+                        });
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "alpha" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "beta" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifier = "gamma" },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.EquityHolder },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.CompanyContact },
+                            new EnvelopeDocumentLibraryDTO(){RecipientLinkType = RecipientLinkType.StockOption },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ALPHA" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ISO" },
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "GAMMA" },
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "ISO"} },
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifierSubCode).FormatCamelCase(), new List<string>(){ "ISO" } },
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ISO" },
                         });
 
                     yield return Filter(x => x.Category, x => new EnvelopeDocumentLibraryDTO() { Category = x });

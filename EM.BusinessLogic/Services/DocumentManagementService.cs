@@ -741,12 +741,6 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
-        {
-            return _documentManagementRepository.GetPackagesPerf(companyId, pageSize, page, filter, sortDto);
-        }
-
-        [Transaction]
         public PackageDTO GetPackageSummary(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
@@ -2996,6 +2990,16 @@ namespace EM.BusinessLogic.Services
             }
         }
 
+        [Transaction]
+        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf2(int companyId,
+          Dictionary<string, List<string>> filters,
+          SortDTO sortDTO,
+          int page,
+          int pageSize)
+        {
+            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
+        }
+
         [Trace]
         private void ProcessEnvelopeEvent(decimal documentEnvelopeId, IEnumerable<UnprocessedEnvelopeEvent> events)
         {
@@ -3176,8 +3180,8 @@ namespace EM.BusinessLogic.Services
                           _grantEnumTranslator.TranslateGrantActionStatus(GrantActionStatus.Declined));
                     }
                 }
-                    #endregion
-                }
+                #endregion
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
@@ -3336,257 +3340,6 @@ namespace EM.BusinessLogic.Services
             }
 
             return recordsUpdated;
-        }
-
-        [Transaction]
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId,
-            Dictionary<string, List<string>> filters,
-            SortDTO sortDTO,
-            int page,
-            int pageSize)
-        {
-            Expression<Func<int, string, string>> numberFormatter = _persistenceHelper.CreateNumberFormatter();
-            Expression<Func<string, string, string>> stringConcat = _persistenceHelper.CreateStringConcatenator();
-
-            Expression<Func<DocumentLibraryDocumentQuery, int>> idSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Id :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Id;
-
-            Expression<Func<DocumentLibraryDocumentQuery, string>> categorySelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Category :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Category;
-
-            Expression<Func<DocumentLibraryDocumentQuery, string>> documentCodeSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                stringConcat.Invoke(d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Prefix, numberFormatter.Invoke(d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Code, "00000000")) :
-                stringConcat.Invoke(d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Prefix, numberFormatter.Invoke(d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Code, "00000000"));
-
-            Expression<Func<DocumentLibraryDocumentQuery, string>> friendlyNameSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.DocumentLibraryPackageDocumentQuery.PackageDocumentQuery.SignedDoc.Title :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeDocumentQuery.SignedDoc.Title;
-
-            Expression<Func<DocumentLibraryDocumentQuery, int?>> envelopeIdSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                (int?)null :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.Id;
-
-            Expression<Func<DocumentLibraryDocumentQuery, RecipientLinkType>> linkTypeSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType;
-
-            Expression<Func<DocumentLibraryDocumentQuery, string>> attachedIdentifierSelector = d =>
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.CompanyContact ? (d.CompanyContact.EquityHolderQuery == null ?
-                stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
-                stringConcat.Invoke(d.CompanyContact.EquityHolderQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.EquityHolderQuery.FirstName))) :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.EquityHolder ? d.EquityHolder.EquityHolderCode :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.ExerciseSequenceNo, null) :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.PIURepurchase ? numberFormatter.Invoke((int)d.PiuRepurchase.Id, null) :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.RsEvent ? numberFormatter.Invoke((int)d.RsEvent.Id, null) :
-              d.DocumentLibraryEnvelopeDocumentQuery != null && d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeRecipientLink.LinkType == RecipientLinkType.SeedCapitalIssue ? d.SeedCapitalIssuance.DebtIdNumber :
-
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.CompanyContact ? (d.CompanyContact.EquityHolderQuery == null ?
-                stringConcat.Invoke(d.CompanyContact.CompanyContactInfoQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.CompanyContactInfoQuery.FirstName)) :
-                stringConcat.Invoke(d.CompanyContact.EquityHolderQuery.LastName, stringConcat.Invoke(", ", d.CompanyContact.EquityHolderQuery.FirstName))) :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.Exercise ? numberFormatter.Invoke(d.Exercise.ExerciseSequenceNo, null) :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.EquityHolder ? d.EquityHolder.EquityHolderCode :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.RsAward ? d.RsAward.GrantNumber :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.StockOption ? d.StockOption.GrantNumber :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.PIURepurchase ? numberFormatter.Invoke((int)d.PiuRepurchase.Id, null) :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.RsEvent ? numberFormatter.Invoke((int)d.RsEvent.Id, null) :
-              d.DocumentLibraryPackageDocumentQuery != null && d.DocumentLibraryPackageDocumentQuery.PackageRecipientLinkQuery.LinkType == RecipientLinkType.SeedCapitalIssue ? d.SeedCapitalIssuance.DebtIdNumber :
-              null;
-
-            Expression<Func<DocumentLibraryDocumentQuery, string>> envelopeCodeSelector = d =>
-                d.DocumentLibraryEnvelopeDocumentQuery != null ? stringConcat.Invoke(envelopeCodePrefix, stringConcat.Invoke("-", numberFormatter.Invoke(d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.SequenceNumber, null))) :
-                null;
-
-            Expression<Func<DocumentLibraryDocumentQuery, EnvelopeStatus>> envelopeStatusSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                EnvelopeStatus.Uploaded :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatus;
-
-            Expression<Func<DocumentLibraryDocumentQuery, DateTimeOffset>> envelopeStatusDateSelector = d => d.DocumentLibraryEnvelopeDocumentQuery == null ?
-                d.PackageQuery.EffectiveDate.Value :
-                d.DocumentLibraryEnvelopeDocumentQuery.EnvelopeQuery.EnvelopeStatusLastModDateTime;
-
-            (int count, List<EnvelopeDocumentLibraryDtoQuery> data) = _documentManagementRepository.GetEnvelopeDocumentLibraryList(companyId,
-                 d => new EnvelopeDocumentLibraryDtoQuery()
-                 {
-                     Id = idSelector.Invoke(d),
-                     Category = categorySelector.Invoke(d),
-                     DocumentCode = documentCodeSelector.Invoke(d),
-                     DocumentFriendlyName = friendlyNameSelector.Invoke(d),
-                     EnvelopeId = envelopeIdSelector.Invoke(d),
-                     RecipientLinkType = linkTypeSelector.Invoke(d),
-                     AttachedIdentifier = attachedIdentifierSelector.Invoke(d),
-                     EnvelopeCode = envelopeCodeSelector.Invoke(d),
-                     EnvelopeStatus = envelopeStatusSelector.Invoke(d),
-                     EnvelopeStatusDate = envelopeStatusDateSelector.Invoke(d),
-                     PackageName = d.PackageQuery.Name,
-                     PackageType = d.PackageQuery.PackageType,
-                     PackageId = d.PackageQuery.Id,
-                 },
-                 filterAndSort,
-                 page,
-                 pageSize);
-
-            return (count, data.Select(d => new EnvelopeDocumentLibraryDTO()
-            {
-                Id = d.Id,
-                AttachedIdentifier = d.AttachedIdentifier,
-                Category = d.Category,
-                DocumentCode = d.DocumentCode,
-                EnvelopeCode = d.EnvelopeCode,
-                EnvelopeStatus = d.EnvelopeStatus,
-                EnvelopeStatusDate = d.EnvelopeStatusDate,
-                DocumentFriendlyName = d.DocumentFriendlyName,
-                PackageName = d.PackageName,
-                PackageType = d.PackageType,
-                RecipientLinkType = d.RecipientLinkType,
-                EnvelopeId = d.EnvelopeId,
-                PackageId = d.PackageId,
-            }).ToList());
-
-            IQueryable<DocumentLibraryDocumentQuery> filterAndSort(IQueryable<DocumentLibraryDocumentQuery> query)
-            {
-                query = query.Where(filtersExpressions().DefaultIfEmpty(e => true).Aggregate((f1, f2) => f1.And(f2)));
-
-                if (sortDTO == null)
-                {
-                    query = query.OrderBy(idSelector).ThenBy(attachedIdentifierSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase() ||
-                    sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ?
-                        query.OrderByDescending(linkTypeSelector).ThenByDescending(attachedIdentifierSelector) :
-                        query.OrderBy(linkTypeSelector).ThenBy(attachedIdentifierSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.Category).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(categorySelector) : query.OrderBy(categorySelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.DocumentCode).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(documentCodeSelector) : query.OrderBy(documentCodeSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(envelopeCodeSelector) : query.OrderBy(envelopeCodeSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(envelopeStatusSelector) : query.OrderBy(envelopeStatusSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(envelopeStatusDateSelector) : query.OrderBy(envelopeStatusDateSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(friendlyNameSelector) : query.OrderBy(friendlyNameSelector);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.PackageName).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(d => d.PackageQuery.Name) : query.OrderBy(d => d.PackageQuery.Name);
-                }
-                else if (sortDTO.SortColumn == nameof(EnvelopeDocumentLibraryDTO.PackageType).FormatCamelCase())
-                {
-                    query = sortDTO.SortDescending ? query.OrderByDescending(d => d.PackageQuery.PackageType) : query.OrderBy(d => d.PackageQuery.PackageType);
-                }
-                else
-                {
-                    query = query.OrderBy(idSelector);
-                }
-
-                return query;
-            }
-
-            IEnumerable<Expression<Func<DocumentLibraryDocumentQuery, bool>>> filtersExpressions()
-            {
-                yield return d => d.DocumentLibraryEnvelopeDocumentQuery != null || d.PackageQuery.PackageType == PackageType.StandAlone;
-                if (filters == null)
-                {
-                    yield break;
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier), out List<string> attachIdentifiers) && attachIdentifiers.Any())
-                {
-                    IEnumerable<string> attachIdentifier = attachIdentifiers.Where(a => !_recipientLinkType.Value.ContainsKey(a.ToUpper()))
-                        .Select(a => a.ToUpper());
-                    IEnumerable<RecipientLinkType> linkTypes = attachIdentifiers.Where(a => _recipientLinkType.Value.ContainsKey(a.ToUpper()))
-                        .Select(a => _recipientLinkType.Value[a.ToUpper()]);
-
-                    if (linkTypes.Any())
-                    {
-                        yield return d => linkTypes.Contains(linkTypeSelector.Invoke(d)) || attachIdentifier.Any(a => attachedIdentifierSelector.Invoke(d).ToUpper().Contains(a));
-                    }
-                    else
-                    {
-                        yield return d => attachIdentifier.Any(a => attachedIdentifierSelector.Invoke(d).ToUpper().Contains(a));
-                    }
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.Category), out List<string> categories) && categories.Any())
-                {
-                    string category = categories.First().ToUpper();
-                    yield return d => categorySelector.Invoke(d).ToUpper().Contains(category);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.DocumentCode), out List<string> documentCodes) && documentCodes.Any())
-                {
-                    string code = documentCodes.First().ToUpper();
-                    yield return d => documentCodeSelector.Invoke(d).ToUpper().Contains(code);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeCode), out List<string> envelopeCodes) && envelopeCodes.Any())
-                {
-                    string code = envelopeCodes.First().ToUpper();
-                    yield return d => envelopeCodeSelector.Invoke(d) != null && envelopeCodeSelector.Invoke(d).ToUpper().Contains(code);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatus), out List<string> envelopeStatus) && envelopeStatus.Any())
-                {
-                    IEnumerable<EnvelopeStatus> status = envelopeStatus.Select(es => _envelopeStatusLookup.Value[es.ToUpper()]);
-                    yield return d => status.Contains(envelopeStatusSelector.Invoke(d));
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.EnvelopeStatusDate), out List<string> envelopeStatusDates) && this.TryParseDateFilter(envelopeStatusDates, out DateTimeOffset start, out DateTimeOffset end))
-                {
-                    yield return d =>  start <= envelopeStatusDateSelector.Invoke(d) && envelopeStatusDateSelector.Invoke(d) <= end;
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.DocumentFriendlyName), out List<string> names) && names.Any())
-                {
-                    string name = names.First().ToUpper();
-                    yield return d => friendlyNameSelector.Invoke(d).ToUpper().Contains(name);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.PackageName), out List<string> packageNames) && packageNames.Any())
-                {
-                    string packageName = packageNames.First().ToUpper();
-                    yield return d => d.PackageQuery.Name.ToUpper().Contains(packageName);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.PackageType), out List<string> packageTypes) && packageTypes.Any())
-                {
-                    IEnumerable<PackageType> types = packageTypes.Select(pt => _packageTypeLookup.Value[pt.ToUpper()]);
-                    yield return d => types.Contains(d.PackageQuery.PackageType);
-                }
-                if (this.TryGetFilterValue(filters, nameof(EnvelopeDocumentLibraryDTO.RecipientLinkType), out List<string> recipientLinkTypes) && recipientLinkTypes.Any())
-                {
-                    IEnumerable<RecipientLinkType> types = recipientLinkTypes.Select(rlt => _recipientLinkType.Value[rlt.ToUpper()]);
-                    yield return d => types.Contains(linkTypeSelector.Invoke(d));
-                }
-            }
-        }
-
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf1(int companyId,
-          Dictionary<string, List<string>> filters,
-          SortDTO sortDTO,
-          int page,
-          int pageSize)
-        {
-            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf1(companyId, filters, sortDTO, page, pageSize);
-        }
-
-        public (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryListPerf2(int companyId,
-          Dictionary<string, List<string>> filters,
-          SortDTO sortDTO,
-          int page,
-          int pageSize)
-        {
-            return _documentManagementRepository.GetEnvelopeDocumentLibraryListPerf2(companyId, filters, sortDTO, page, pageSize);
         }
 
         [Trace]

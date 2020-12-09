@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Common;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.DTO.Documents.Enums;
 using EM.Entities;
@@ -7,6 +8,7 @@ using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
+using EM.Entities.Helpers;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Users;
@@ -21,6 +23,7 @@ using Xunit;
 
 namespace EM.Tests.EntityTests.DataAccess
 {
+    [Trait("TestCategory", "UnitTest")]
     public class DocumentManagementDalTests
     {
         public static IEnumerable<object[]> AttachedAttributeSelector_Should_SelectData_Datas()
@@ -93,13 +96,13 @@ namespace EM.Tests.EntityTests.DataAccess
                     new COMPANY_CONTACT() { },
                     new EMS_EQUITYHOLDER() { },
                     new BS__EMS_STOCK_OPTION_EXERCISE() { },
-                    new EMS_RS_AWARD() { AWARDNUMBER = "award num", RESTRICTEDSTOCKTYPECODE = "shelbert" },
+                    new EMS_RS_AWARD() { AWARDNUMBER = "award num", RESTRICTEDSTOCKTYPECODE = "A" },
                     new BS__EMS_SECURITY_ISSUE() { },
                     new EMS_SEEDCAPITAL_SECURITY_ISSUE() { },
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "award num", null);
+                    "award num", AwardType.RSA.ToString());
                 yield return (
                     RecipientLinkType.SecurityIssue,
                     new COMPANY_CONTACT() { },
@@ -132,10 +135,10 @@ namespace EM.Tests.EntityTests.DataAccess
                     new EMS_RS_AWARD() { },
                     new BS__EMS_SECURITY_ISSUE() { },
                     new EMS_SEEDCAPITAL_SECURITY_ISSUE() { },
-                    new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "albert" },
+                    new BS__EMS_OPTION_GRANT() { GRANTNUMBER = "grant num", OPTIONTYPECODE = "I" },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "grant num", null);
+                    "grant num", AwardType.ISO.ToString());
                 yield return (
                     RecipientLinkType.RsEvent,
                     new COMPANY_CONTACT() { },
@@ -180,14 +183,16 @@ namespace EM.Tests.EntityTests.DataAccess
         {
             // Arrange
             IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+            IAwardEnumTranslator awardEnumTranslator = new AwardEnumTranslator();
+
             oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
             oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
 
             // Act
-            var uut = CreateUUT(oracleFunctions: oracleFunctions);
+            var uut = CreateUUT(oracleFunctions: oracleFunctions, awardEnumTranslator: awardEnumTranslator);
             var attachmentIdResult = uut.AttachedAttributeSelector().Compile()(recipientLinkType, companyContact, equityHolder, stockOptionExercise, rsAward,
                 securityIssue, seedCapitalSecurityIssue, optionGrant, rsTaxableEvent, piuRepurchase);
-            var subCodeResult = uut.AttachedAttributeSelector().Compile()(recipientLinkType, companyContact, equityHolder, stockOptionExercise, rsAward,
+            var subCodeResult = uut.SubCodeSelector().Compile()(recipientLinkType, companyContact, equityHolder, stockOptionExercise, rsAward,
                 securityIssue, seedCapitalSecurityIssue, optionGrant, rsTaxableEvent, piuRepurchase);
 
             // Assert
