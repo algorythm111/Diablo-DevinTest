@@ -41,7 +41,7 @@ namespace EM.DTO.Securities
         {
             get
             {
-                var securityName = string.IsNullOrEmpty(SecurityName) ? SecurityName : TickerSymbol;
+                var securityName = string.IsNullOrEmpty(SecurityName) ? TickerSymbol : SecurityName;
 
                 if (string.IsNullOrEmpty(Series))
                 {
