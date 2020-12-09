@@ -490,7 +490,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             filterCount.Should().Be(expected.Count());
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "IntegrationTest")]
         internal void GetReplacementTagsReturnsVendorTags()
         {
@@ -532,7 +533,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             vendorTags.Should().ContainKey("SIGNATURE");
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
         public async Task ExerciseReleaseEnvelope()
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -544,7 +545,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ISaveResult result = await this.DocumentManagementService.ReleaseEnvelopeForExercise(companyId, userId, roleId, exerciseId);
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
         public void DocumentLibraryList()
         {
             int companyId = 152120;
@@ -685,7 +686,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             var transactions = this.DocumentManagementService.GetPackageLinkedTransactions(1158132, 1000275);
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPackagePerfTest1()
         {
@@ -719,7 +721,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPackagePerfVerify()
         {
@@ -733,7 +736,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             //res.Should().BeEquivalentTo(perf, c => c.IncludingNestedObjects().WithStrictOrdering());
         }
 
-        [Fact]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPackagePerfVerify2()
         {

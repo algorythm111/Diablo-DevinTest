@@ -911,33 +911,7 @@ namespace EM.Entities.Repositories
 
             return this.Materialize(query, page, pageSize);
         }
-
-        private Expression<Func<DOCUMENT_PACKAGE, PackageType?>> _packageTypeSelector = p =>
-           p is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
-           p is DocumentPackageDistribution ? PackageType.Distribution :
-           p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
-           p is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
-           p is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
-           p is DocumentPackageSignature ? PackageType.Signature :
-           p is DocumentPackageStandAlone ? PackageType.StandAlone :
-           (PackageType?)null;
-
-        private Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType?>> _recipientLinkTypeSelector = r =>
-            r is DocumentPackageRecipientLinkCompanyContact ? RecipientLinkType.CompanyContact :
-            r is DocumentPackageRecipientLinkDistributionGroup ? RecipientLinkType.DistributionGroup :
-            r is DocumentPackageRecipientLinkEquityHolder ? RecipientLinkType.EquityHolder :
-            r is DocumentPackageRecipientLinkExercise ? RecipientLinkType.Exercise :
-            r is DocumentPackageRecipientLinkGrantPackageCode ? RecipientLinkType.GrantPackageCode :
-            r is DocumentPackageRecipientLinkPIURepurchase ? RecipientLinkType.PIURepurchase :
-            r is DocumentPackageRecipientLinkPlan ? RecipientLinkType.Plan :
-            r is DocumentPackageRecipientLinkRsAward ? RecipientLinkType.RsAward :
-            r is DocumentPackageRecipientLinkRsEvent ? RecipientLinkType.RsEvent :
-            r is DocumentPackageRecipientLinkSecurity ? RecipientLinkType.Security :
-            r is DocumentPackageRecipientLinkSecurityIssue ? RecipientLinkType.SecurityIssue :
-            r is DocumentPackageRecipientLinkSeedCapitalIssue ? RecipientLinkType.SeedCapitalIssue :
-            r is DocumentPackageRecipientLinkStockOption ? RecipientLinkType.StockOption :
-            (RecipientLinkType?)null;
-
+        
         [Transaction]
         public void DeletePackage(decimal id, decimal companyId)
         {
@@ -1226,7 +1200,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// This method is <see langword="virtual"/> to facilitate testing and should not be used outside this class.
+        /// This method is <see langword="internal"/> to facilitate testing and should not be used outside this class.
         /// </summary>
         /// <param name="data"></param>
         /// <param name="filters"></param>
