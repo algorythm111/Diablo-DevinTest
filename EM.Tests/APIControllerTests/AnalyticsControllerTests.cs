@@ -27,10 +27,8 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)              
-                                { ControllerContext = context };
-
+            var context = new ContextGenerator().GenerateControllerContext(suid);            
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
             var result = controller.OutcomeScenarioReport(scenarioId);
             var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
@@ -48,10 +46,8 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
-            { ControllerContext = context };
-
+            var context = new ContextGenerator().GenerateControllerContext(suid);            
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
             var result = controller.OutcomeScenarioReport(1000000, Convert.ToDateTime("1/1/2020"));
             var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 

@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using System;
 using System.Data;
 using EM.BusinessLogic.Reports;
+using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -33,12 +34,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, int capTableVersionID, DateTime exitDate);
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
-        OutcomeAnalysisReturn GetOutomeAnalysisReturn(int clientID, int scenarioID, int capTableVersionId);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
-        int ExecuteQuery(string procName, Dictionary<string, object> paramList, bool hasReturn, Dictionary<string, object> outParams = null);
-        DataSet ReturnDataset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
-        DataTable ReturnRecordset(string procName, Dictionary<string, object> paramList, Dictionary<string, object> outParams = null);
-        string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);
+         string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);
         PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
+        OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId);
+        OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate);
+        DataSet ReturnCompanyData(int companyId, string tableNames);
     }
 }
