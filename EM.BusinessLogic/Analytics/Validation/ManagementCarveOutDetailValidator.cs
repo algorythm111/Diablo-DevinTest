@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.Range).GreaterThan(0);
 
             RuleFor(x => x.Range).LessThanOrEqualTo(100)
-                .When(x => managementCarveOut.PayoutBasis == PayoutBasis.EnterpriseValue && managementCarveOut.CarveOutBasis == CarveOutBasis.VariableRates);
+                .When(x => managementCarveOut.CarveOutBasis == CarveOutBasis.VariableRates);
         }
     }
 }

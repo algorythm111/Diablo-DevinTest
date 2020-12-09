@@ -3790,7 +3790,7 @@ namespace EM.Entities.Repositories
 
             if (filterGraph.IsCapTableAnalytics)
             {
-                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode);
+                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode, companyId, filterGraph.Filters);
                 var reportJsonDataParameter = CreateReportJsonDataParameter(reportJsonData);
                 result.ReportParameters.Add(reportJsonDataParameter);
             }
@@ -7046,6 +7046,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+
         [Transaction]
         public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {

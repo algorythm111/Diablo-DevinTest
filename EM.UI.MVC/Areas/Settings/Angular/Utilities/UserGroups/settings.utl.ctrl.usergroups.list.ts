@@ -49,18 +49,8 @@
                 columndefs: [
                     { displayName: 'GROUP HEAD', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('displayName').name, visible: true },
                     { displayName: 'PARTICIPANT ID', field: nameOfChain<IEquityHolderGroupDto>().prop('headEquityHolder').chain('equityHolderCode').name, visible: true },
-                    {
-                        displayName: 'GROUP MEMBER MANAGEMENT', field: nameof<IEquityHolderGroupDto>('groupMemberManagementEnabled'), visible: true,
-                        cellTemplate:
-                            '<div class="checkbox checkbox-primary">' +
-                                '<input id="{{row.uid}}-groupMemberManagementEnabled" type="checkbox" ng-model="row.entity.groupMemberManagementEnabled" ng-click="grid.appScope.toggleRowSelection(row, $event)">' +
-                                '<label for="{{row.uid}}-groupMemberManagementEnabled">' +
-                                '</label>' +
-                            '</div>',
-                        cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
-                    },
                     { displayName: 'GROUP CREATION DATE', field: nameof<IEquityHolderGroupDto>('creationDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-                    { displayName: 'CREATED BY (SOA)', field: nameOfChain<IEquityHolderGroupDto>().prop('createdBy').chain('loginId').name, visible: true },
+                    { displayName: 'CREATED BY', field: nameOfChain<IEquityHolderGroupDto>().prop('createdBy').chain('loginId').name, visible: true },
                     { displayName: 'GROUP LAST MODIFIED', field: nameof<IEquityHolderGroupDto>('lastModDateTime'), visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                 ],
                 selectedrows: [],

@@ -1,4 +1,4 @@
-(function () {
+﻿(function () {
     angular.module("userprofile").service("profileState", svcFn);
 
     svcFn.$inject = ["gatewaySvc", "$q", "$localStorage"];
@@ -126,7 +126,7 @@
             me.initializing = true;
             var mustFetch = false;
 
-            if (me.storage["isValid"]) {
+            if (me.storage["isValid"] && !forceReload) {
                 var lastLoad = new Date(me.storage["lastload"]);
                 var lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
                 var nowDate = new Date();

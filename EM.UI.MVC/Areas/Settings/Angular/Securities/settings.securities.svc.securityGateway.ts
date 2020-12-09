@@ -99,6 +99,13 @@
             return resource.delete().$promise;
         }
 
+        public convertProposedSecurity(securityId: number): IPromise<IConvertSeriesResult> {
+            const path = '/EM/api/securities/convert/:id';
+            const params = { id: securityId };
+            var resource = this.gatewaySvc.createResourceWithParams(path, params, false);
+            return resource.update().$promise;
+        }
+
         public saveStockSplits(securityId: number, splits) {
             var updateResource = this.gatewaySvc.createResourceWithParams('/EM/api/securities/detail/:id/stocksplits', { id: securityId });
             return updateResource.update(splits).$promise;

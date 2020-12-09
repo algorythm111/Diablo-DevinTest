@@ -201,12 +201,12 @@
                     const saveResult = (resp as ISaveResult);
                     if (saveResult.successful || saveResult.successfulWithWarnings) {
                         // reload the user profile to update max share precision for the session
-                        this.profileState.reload(true);
-
-                        if (this.shouldExitAfterOperation) {
-                            this.exit();
-                            return;
-                        }
+                        this.profileState.reload(true).then(() => {
+                            if (this.shouldExitAfterOperation) {
+                                this.exit();
+                                return;
+                            }
+                        });
 
                         // totango tacking
                         if (useTotango) {
@@ -255,12 +255,18 @@
                 const saveResult = (resp as ISaveResult);
                 if (saveResult.successful || saveResult.successfulWithWarnings) {
                     // reload the user profile to update max share precision for the session
-                    this.profileState.reload(true);
+                    this.profileState.reload(true).then(() => {
+                        if (this.shouldExitAfterOperation) {
+                            window.location.href = './Index';
+                            return;
+                        }
 
-                    if (this.shouldExitAfterOperation) {
-                        window.location.href = './Index';
-                        return;
-                    }
+                        const url = this.isProposed
+                            ? `/em/Settings/Plan/Detail/${resp.createdPlanId}?proposed=true#/${this.$state.current.name}`
+                            : `/em/Settings/Plan/Detail/${resp.createdPlanId}#/${this.$state.current.name}`;
+
+                        window.location.href = url;
+                    });
 
                     const alert = {} as IAlert;
 
@@ -279,7 +285,6 @@
                     if (saveResult.warnings) {
                         this.uiAlertsService.createWarningAlerts(saveResult.warnings);
                     }
-                    window.location.href = `/em/Settings/Plan/Detail/${resp.createdPlanId}#/${this.$state.current.name}`;
                 } else {
                     this.uiAlertsService.clearAndErrors(null, (resp as ISaveResult).errors);
                 }

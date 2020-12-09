@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Documents.DocPackages
 {
     public class CertificateRepresentationPackage : PackageBase
     {
-        public DateTime? EffectiveDate { get; set; }
+        public DateTimeOffset? EffectiveDate { get; set; }
         public override PackageType Type { get { return PackageType.CertificateRepresentation; } }
 
         [Transaction]

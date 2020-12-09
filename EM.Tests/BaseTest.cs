@@ -36,6 +36,8 @@ using EM.Services.Adatpers;
 using EM.Services.Controllers;
 using EM.Services.Providers;
 using EM.Tests.Helpers;
+using EM.Utilities;
+using EM.Utilities.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -129,7 +131,7 @@ namespace EM.Tests
 
         public IUserManagementRepository UserManagementRepository => _scope.ServiceProvider.GetService<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<ICapControlsRepository>();
-        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<SeedCapitalRepository>();
+        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<ISeedCapitalRepository>();
         public ISessionProvider SessionProvider => _scope.ServiceProvider.GetService<ISessionProvider>();
         public IFIXService FIXService => _scope.ServiceProvider.GetService<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _scope.ServiceProvider.GetService<ILongSharesRepository>();
@@ -163,6 +165,7 @@ namespace EM.Tests
         public IAnalyticsReportRepository AnalyticsReportRepository => _scope.ServiceProvider.GetService<IAnalyticsReportRepository>();
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
+        public IPhoneNumberUtil PhoneNumberUtil => _scope.ServiceProvider.GetService<IPhoneNumberUtil>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -374,6 +377,7 @@ namespace EM.Tests
                 }));
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
+            collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
 
             // non-db dependency injection
             collection.AddTransient<IPathProvider>(isp => new TestPathProvider(""));

@@ -12,7 +12,7 @@ using Oracle.ManagedDataAccess.Client;
 using Z.EntityFramework.Plus;
 using System.IO;
 using NewRelic.Api.Agent;
-using EM.BusinessLogic.CapControls.PiuExitTableReport;
+using EM.BusinessLogic.Reports;
 
 namespace EM.Entities.Repositories
 {
@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
         private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
         private int _commandTimeout;
 
-        private Dictionary<string, Func<object>> reportExecutors = new Dictionary<string, Func<object>>();
+        private Dictionary<string, Func<int, IList<ReportFilter>, object>> reportExecutors = new Dictionary<string, Func<int, IList<ReportFilter>, object>>();
 
         public const string ReturnValueParameterName = "@returnValue";
         public CapControlsRepository(IOracleContext dbContext) : base(dbContext)
@@ -644,26 +644,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public IList<PiuExitTableReportSummary> GetPiuExitTableReportSummary()
-        {
-            return new List<PiuExitTableReportSummary>()
-            {
-                new PiuExitTableReportSummary() { Name = "Name #1", CommonUnits = new Random().Next() },
-                new PiuExitTableReportSummary() { Name = "Name #2", CommonUnits = new Random().Next() },
-            };
-        }
-
-        [Transaction]
-        public IList<PiuExitTableReportDetail> GetPiuExitTableReportDetail()
-        {
-            return new List<PiuExitTableReportDetail>()
-            {
-                new PiuExitTableReportDetail() { Name = "Name #1", CommonUnits = new Random().Next() },
-                new PiuExitTableReportDetail() { Name = "Name #2", CommonUnits = new Random().Next() },
-            };
-        }
-
-        [Transaction]
         public List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID)
         {
             
@@ -796,13 +776,12 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public string GetReportJsonData(string reportCode)
+        public string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters)
         {
             string reportJsonData = null;
             if (reportExecutors.ContainsKey(reportCode))
             {
-                var executor = reportExecutors[reportCode];
-                var reportData = executor();
+                var reportData = reportExecutors[reportCode](companyId, filters);
                 reportJsonData = JsonConvert.SerializeObject(reportData);
             }
             return reportJsonData;
@@ -854,9 +833,18 @@ namespace EM.Entities.Repositories
         [Trace]
         private void RegisterReportExecutors()
         {
-            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = () => GetPiuExitTableReportSummary();
-            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = () => GetPiuExitTableReportDetail();
-            reportExecutors["Break_Point_Analyzer"] = () => GetBreakpointReport(1, 1, System.DateTime.Now);
+            reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true );
+            reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
+            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, 1, System.DateTime.Now);
+        }
+
+        [Transaction]
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        {
+            PIUExitReport report = new PIUExitReport();
+            report.LoadReport();
+
+            return report;
         }
     }
 }

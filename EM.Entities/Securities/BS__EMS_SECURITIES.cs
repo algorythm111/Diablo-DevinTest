@@ -173,35 +173,13 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string LIQUIDATIONPREFERENCE { get; set; }
 
-        public DateTime? LIQUIDATIONPREFBEGINDATE { get; set; }
-
-        public DateTime? LIQUIDATIONPREFEXPIRATIONDATE { get; set; }
-
         public decimal? LIQUIDATIONPREFPRICEPERSHARE { get; set; }
 
         /// <summary>
         /// </summary>
         /// <remarks>Y = Yes, N = No</remarks>
         [StringLength(1)]
-        public string LIQUIDATIONPREFVARIESOVERTIME { get; set; }
-
-        /// <summary>
-        /// </summary>
-        /// <remarks>Y = Yes, N = No</remarks>
-        [StringLength(1)]
         public string REDEMPTIONRIGHTS { get; set; }
-
-        public decimal? REDEMPTIONMULTIPLE { get; set; }
-
-        public DateTime? REDEMPTIONBEGINDATE { get; set; }
-
-        public DateTime? REDEMPTIONEXPIRATIONDATE { get; set; }
-
-        /// <summary>
-        /// </summary>
-        /// <remarks>Y = Yes, N = No</remarks>
-        [StringLength(1)]
-        public string REDEMPTIONVARIESOVERTIME { get; set; }
 
         /// <summary>
         /// </summary>
@@ -215,18 +193,8 @@ namespace EM.Entities.Securities
 
         public string DIVIDENDACCURALDAYS { get; set; }
 
-        public DateTime? DIVIDENDSTARTDATE { get; set; }
-
-        public DateTime? DIVIDENDEXPIRATIONDATE { get; set; }
-
         [StringLength(1)]
         public string DIVIDENDSPAIDIN { get; set; } // enum
-
-        /// <summary>
-        /// </summary>
-        /// <remarks>Y = Yes, N = No, NULL = Unspecified</remarks>
-        [StringLength(1)]
-        public string DIVIDENDRATEVARIESOVERTIME { get; set; }
 
         /// <summary>
         /// </summary>
@@ -246,6 +214,25 @@ namespace EM.Entities.Securities
         [StringLength(1)]
         public string DIVIDENDPAIDUPONREDEMPTION { get; set; }
 
+        public decimal? REDEMPTIONORIGISSUEPCT { get; set; }
+
+        /// <summary>
+        /// </summary>
+        /// <remarks>F = Fixed Value (default), M = FMV of Common at Payout, C = Conversion Price</remarks>
+        [StringLength(1)]
+        public string DIVIDENDPAYMENTPRICECALC { get; set; }
+
+        /// <summary>
+        /// Fixed Value per share in dollars
+        /// </summary>
+        public decimal? DIVIDENDFIXEDVALUEPERSHARE { get; set; }
+
+        /// <summary>
+        /// Rights > Liquidation Rights Details > Preference
+        /// </summary>
+        /// <remarks>M = Fixed Multiple %, P = Fixed Price Per Share, V = Preference % Varies Over Time, null = unspecified (default)</remarks>
+        [StringLength(1)]
+        public string LIQUIDATIONPREFPREFERENCE { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
 

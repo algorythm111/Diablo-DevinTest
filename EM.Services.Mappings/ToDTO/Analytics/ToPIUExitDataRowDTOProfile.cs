@@ -1,22 +1,21 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Analytics;
+using EM.BusinessLogic.CapControls;
 using EM.DTO.Analytics;
-using NewRelic.Api.Agent;
+using EM.DTO.CapControls;
 
 namespace EM.Services.Mappings.ToDTO.Analytics
 {
     /// <summary>
-    /// <see cref="OutcomeScenario"/> to <see cref="OutcomeScenarioDTO"/> 
+    /// <see cref="PIUExitDataRow"/> to <see cref="PIUExitDataRowDTO"/>
     /// </summary>
-    public class ToOutcomeScanarioDTOProfile : Profile
+    public class ToPIUExitDataRowDTOProfile : Profile
     {
         /// <summary>
         /// Automapper configuration
         /// </summary>
-        [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<OutcomeScenario, OutcomeScenarioDTO>();
+            Mapper.CreateMap<PIUExitDataRow, PIUExitDataRowDTO>();
         }
     }
 }

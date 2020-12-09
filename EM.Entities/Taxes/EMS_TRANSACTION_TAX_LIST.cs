@@ -67,9 +67,6 @@ namespace EM.Entities.Taxes
         [StringLength(25)]
         public string TAXITEMCODE { get; set; }
 
-        [StringLength(1)]
-        public string ISDELETED { get; set; }
-
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE1 { get; set; }

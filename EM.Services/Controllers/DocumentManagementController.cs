@@ -27,6 +27,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json.Serialization;
 
 namespace EM.Services.Controllers
 {
@@ -39,17 +40,20 @@ namespace EM.Services.Controllers
         private readonly IDocumentManagementService _documentManagementService;
         private readonly IFileService _fileService;
         private readonly ILogger<DocumentManagementController> _logger;
+        private readonly HttpConfiguration _httpConfiguration;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
         public DocumentManagementController(IDocumentManagementService documentManagementService,
             IFileService fileService,
-            ILogger<DocumentManagementController> logger)
+            ILogger<DocumentManagementController> logger,
+            HttpConfiguration httpConfiguration)
         {
             _documentManagementService = documentManagementService;
             _fileService = fileService;
             _logger = logger;
+            _httpConfiguration = httpConfiguration;
         }
 
         /// <summary>
@@ -63,7 +67,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreatePackage()
         {
-            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
+            System.Net.Http.Formatting.JsonMediaTypeFormatter formatter = _httpConfiguration.Formatters.JsonFormatter;
+
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"], formatter.SerializerSettings);
             var package = Mapper.Map<IPackage>(packageModel);
             var result = package.Create(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);
@@ -80,7 +86,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePackage()
         {
-            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"]);
+            System.Net.Http.Formatting.JsonMediaTypeFormatter formatter = _httpConfiguration.Formatters.JsonFormatter;
+
+            var packageModel = JsonConvert.DeserializeObject<PackageDetailDTO>(HttpContext.Current.Request.Form["model"], formatter.SerializerSettings);
             var package = Mapper.Map<IPackage>(packageModel);
             var result = package.Update(_documentManagementService, SessionVars.UserID, SessionVars.CompanyID, HttpContext.Current?.Request?.Files);
             return Request.CreateResponse(result);

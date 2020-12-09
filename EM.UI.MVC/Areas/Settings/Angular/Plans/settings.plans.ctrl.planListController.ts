@@ -26,8 +26,7 @@
             { field: 'sequenceNumber', displayName: 'ID #', type: 'number', visible: true },
             { field: 'security.securityName', name: 'securityName', displayName: 'SECURITY NAME', visible: true, filter: { type: 'select' } },
             { field: 'effectiveDate', cellFilter: 'date:\'MM/dd/yyyy\'', type: 'date', displayName: 'EFFECTIVE DATE', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'currentReserveShares', displayName: 'CURRENT RESERVE SHARES', type: 'number', visible: true, cellFilter: this.planSvc.formatShareNumber(), filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'isProposed', displayName: 'PROPOSED', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true },
+            { field: 'currentReserveShares', displayName: 'CURRENT RESERVE SHARES', type: 'number', visible: true, cellFilter: this.planSvc.formatShareNumber(), filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },            
             { field: 'planExpirationYears', displayName: 'PLAN EXPIRATION (YEARS)', type: 'number', visible: false },
             { field: 'pricingModel', displayName: 'PRICING MODEL', visible: false },
             { field: 'preAdoptionExpenseAllocation', displayName: 'PRE-ADOPTION EXPENSE ALLOCATION', visible: false },
@@ -101,6 +100,9 @@
             private $q: ng.IQService,
             private profileState
         ) {
+            if (this.capTableAnalyticsEnabled) {
+                this.columnDefs.push({ field: 'isProposed', displayName: 'PROPOSED', visible: false, filter: { type: 'select' }, cellFilter: 'friendlyBoolFilter', filterCellFiltered: true });
+            }
             setTimeout(function () { currentContext.set('SETTINGS.PLANS') }, 10);
         }
 
@@ -134,7 +136,7 @@
             this.uiAlertsService.addNewAlert(alert);
 
             const promises = [];
-            this.selectedPlans.forEach((plan) => promises.push(this.planSvc.deletePlan(plan.id)));
+            this.selectedPlans.forEach((plan: StockIncentivePlanDTO) => promises.push(this.planSvc.deletePlan(plan.id, plan.isProposed)));
 
             this.$q.all(promises)
             .then(

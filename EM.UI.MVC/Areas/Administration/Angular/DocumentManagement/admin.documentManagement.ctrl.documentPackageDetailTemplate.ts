@@ -1746,7 +1746,8 @@
 
             private exit() {
                 //go back to list page
-                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone) {
+                if (this.existingPackage?.packageType == documentPackages.PackageType.StandAlone ||
+                    (this.vm.package !== null && this.vm.package.packageType !== null && this.vm.package.packageType === "StandAlone")) {
                     this.$window.location.href = '/em/Administration/DocumentManagement/Index#/DocumentLibrary';
                 }
                 else {
@@ -1824,6 +1825,23 @@
                         return null;
                 }
             };
+
+            private checkSignerAuth(r : admin.documentManagement.recipients.ISigner) {
+                let missingPhone = false;
+                this.uiAlertsService.clearAlerts();
+                if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
+                    r.authentication === "SmsTwoFactor" && (r.phone === null || r.phone === undefined)) {
+                    missingPhone = true;
+                }
+
+                if (missingPhone) {
+                    this.uiAlertsService.addNewAlert({
+                        type: "warning",
+                        message: "SMS Two-Factor requires valid cell phone number."
+                    });
+                }
+            };
+
         }
     })();
 }

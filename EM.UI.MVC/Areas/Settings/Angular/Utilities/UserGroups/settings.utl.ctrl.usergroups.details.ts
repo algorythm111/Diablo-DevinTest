@@ -227,17 +227,6 @@
             this.callBackForReload();
         }
 
-        onChangeGroupMemberManagement = (): void => {
-            if (this.userGroup.groupMemberManagementEnabled) {
-                const groupMemberManagementEnabledVerbiage =
-                    'By enabling this feature, the Group Head will be able to act on behalf of all Group Members within the participant portal. ' +
-                        'Therefore, the Group Head will be able to exercise awards, sell shares, update payment information and accept grants if applicable on behalf of any Group Member. ' +
-                        'Do you hereby confirm the Group Head may legally act on behalf of all Group Members ?';
-                this.$confirm({ title: 'Disclaimer', text: groupMemberManagementEnabledVerbiage, ok: 'Confirm' }, { size: 'sm' }).catch(() => {
-                    this.userGroup.groupMemberManagementEnabled = !this.userGroup.groupMemberManagementEnabled;
-                });
-            }
-        }
 
         saveChanges = (): void => {
             if (this.validate()) {

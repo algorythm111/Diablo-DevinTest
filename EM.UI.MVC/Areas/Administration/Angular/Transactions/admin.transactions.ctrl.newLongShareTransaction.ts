@@ -64,6 +64,8 @@ interface IScope extends angular.IScope {
         public participantSearchHasFocus: boolean;
         public participantSearchName: string;
         public selectedLotId: string;
+        public maxSaleDate: Date;
+        public minSaleDate: Date | undefined;
 
         public static readonly $inject = [
             "$localStorage", "$q", "$scope", "$state", "uiAlertsService",
@@ -93,6 +95,7 @@ interface IScope extends angular.IScope {
             this.participantSearchEnabled = true;
             this.participantSearchHasFocus = true;
             this.transaction = {};
+            this.maxSaleDate = new Date();
 
             $scope.$watch("newLongShareTransactionForm.$valid", this.onTransactionFormValidityChange.bind(this));
             $scope.$on("manualValidation", this.onManualValidation.bind(this));
@@ -122,7 +125,7 @@ interface IScope extends angular.IScope {
                 this.isLotSelected;
         }
 
-        public get maxExercisableShares(): number {
+        public get maxSharesToSell(): number {
             return typeof this.selectedLot === "undefined" || this.selectedLot === null
                 ? Number.MAX_VALUE
                 : this.selectedLot.availableshares;
@@ -135,11 +138,9 @@ interface IScope extends angular.IScope {
         public get selectedEquityHolderId(): undefined | number {
             return this.transaction.equityHolderId;
         }
-
         //#endregion
 
         //#region public methods
-
         public createNewTransaction(): void {
             this.uiAlertsService.clearAlerts();
 
@@ -220,6 +221,13 @@ interface IScope extends angular.IScope {
         public onSelectLot(lot: LongShareLot): void {
             this.transaction.lotId = lot.lotid;
             this.selectedLot = lot;
+
+            if (typeof this.selectedLot.lotdate === "string") {
+                this.minSaleDate = new Date(this.selectedLot.lotdate);
+            } else {
+                this.minSaleDate = this.selectedLot.lotdate;
+            }
+            this.maxSaleDate = new Date();
         }
 
         public onSelectParticipant(participant: EquityHolder, equityHolderId: number, participantName: string, event: Event): void {
@@ -289,6 +297,7 @@ interface IScope extends angular.IScope {
             this.transaction.sharesSold = null;
             this.selectedLot = null;
             this.selectedLotId = "";
+            this.minSaleDate = null;
         }
 
         private createLotSaleRequest(transaction: HistoricalLongShareTransaction): HistoricalLotSaleRequest {

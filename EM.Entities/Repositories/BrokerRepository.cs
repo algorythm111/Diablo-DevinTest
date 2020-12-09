@@ -337,7 +337,7 @@ namespace EM.Entities.Repositories
                     MaxValueFixTransaction = entity.MaxValueAllowedForFix,
                     ShareOrDollarAmountCode = entity.ShareOrDollarAmountCode,
                     CommissionBasis = entity.CommissionBasis,
-                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N")? false : true,
+                    ProrateCommissionOnPartialFill = (entity.ProrateCommissionOnPartialFill == "N") ? false : true,
                     MinimumCommissionAmount = entity.MinimumCommissionAmount,
                     MaximumCommissionAmount = entity.MaximumCommissionAmount ?? 0,
                     CalculateSECSection31Fee = entity.CalculateSECSection31Fee == "Y",
@@ -350,7 +350,7 @@ namespace EM.Entities.Repositories
                     SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
                     MinPriceIncrement = entity.MinPriceIncrement,
                     MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
-                    FacilitationAccountNbr = entity.FacilitationAccountNbr,
+                    FacilitationAccountNbr = Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
 
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",

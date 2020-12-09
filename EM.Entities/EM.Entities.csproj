@@ -1153,6 +1153,7 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Results\ConvertSeriesResult.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_PROPOSED_SECURITY_SCHEDULE.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration.cs" />

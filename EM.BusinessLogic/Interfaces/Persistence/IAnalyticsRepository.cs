@@ -2,6 +2,8 @@
 using EM.BusinessLogic.Interfaces.Results;
 using FluentValidation.Results;
 using System.Collections.Generic;
+using EM.BusinessLogic.CapControls;
+using System;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
