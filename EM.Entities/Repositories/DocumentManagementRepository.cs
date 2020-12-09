@@ -2950,6 +2950,21 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public void UpdateSeedCapitalIssuanceStatus(decimal companyId, int entityLinkId, decimal? userId, int statusCode)
+        {
+            EMS_SEEDCAPITAL_SECURITY_ISSUE seedCapitalIssuance = this.context.EMS_SEEDCAPITAL_SEC_ISSUE.FirstOrDefault(x => x.ID == entityLinkId && x.COMPANYID == companyId);
+            if (seedCapitalIssuance?.GRANTACTIONSTATUSCODE != statusCode)
+            {
+                seedCapitalIssuance.GRANTACTIONSTATUSCODE = statusCode;
+                seedCapitalIssuance.GRANTACTIONCHANGEDATETIME = DateTime.Now;
+                seedCapitalIssuance.GRANTACTIONCHANGEUSERID = (int?)userId;
+                seedCapitalIssuance.LASTMODUSERID = (int?)userId;
+                seedCapitalIssuance.LASTMODDATETIME = DateTime.Now;
+                this.context.SaveChanges();
+            }
+        }
+
+        [Transaction]
         public void UpdateGrantAward(decimal companyId, int entityLinkId, RecipientLinkType recipientLinkType, decimal? userId)
         {
             var awardTranslator = new AwardEnumTranslator();

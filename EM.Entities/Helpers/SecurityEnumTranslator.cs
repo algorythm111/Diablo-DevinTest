@@ -280,5 +280,57 @@ namespace EM.Entities.Helpers
                 default: throw new ArgumentException("Cannot translate DividendsPaidIn");
             }
         }
+
+        [Transaction]
+        public DividendPaymentPriceCalculation? TranslateDividendPaymentPriceCalculation(string dividendPaymentPriceCalculationCode)
+        {
+            switch (dividendPaymentPriceCalculationCode)
+            {
+                case null: return null;
+                case "F": return DividendPaymentPriceCalculation.FixedValue;
+                case "M": return DividendPaymentPriceCalculation.FmvOfCommonAtPayout;
+                case "C": return DividendPaymentPriceCalculation.ConversionPrice;
+                default: throw new ArgumentException("Cannot translate " + dividendPaymentPriceCalculationCode + " to a DividendPaymentPriceCalculation enum");
+            }
+        }
+
+        [Transaction]
+        public string TranslateDividendPaymentPriceCalculation(DividendPaymentPriceCalculation? dividendPaymentPriceCalculation)
+        {
+            switch (dividendPaymentPriceCalculation)
+            {
+                case null: return null;
+                case DividendPaymentPriceCalculation.FixedValue: return "F";
+                case DividendPaymentPriceCalculation.FmvOfCommonAtPayout: return "M";
+                case DividendPaymentPriceCalculation.ConversionPrice: return "C";
+                default: throw new ArgumentException("Cannot translate DividendPaymentPriceCalculation");
+            }
+        }
+
+        [Transaction]
+        public LiquidationRightsPreference? TranslateLiquidationRightsPreference(string liquidationRightsPreferenceCode)
+        {
+            switch (liquidationRightsPreferenceCode)
+            {
+                case null: return null;
+                case "M": return LiquidationRightsPreference.FixedMultiple;
+                case "P": return LiquidationRightsPreference.FixedPricePerShare;
+                case "V": return LiquidationRightsPreference.PreferenceVariesOverTime;
+                default: throw new ArgumentException("Cannot translate " + liquidationRightsPreferenceCode + " to a LiquidationRightsPreference enum");
+            }
+        }
+
+        [Transaction]
+        public string TranslateLiquidationRightsPreference(LiquidationRightsPreference? liquidationRightsPreference)
+        {
+            switch (liquidationRightsPreference)
+            {
+                case null: return null;
+                case LiquidationRightsPreference.FixedMultiple: return "M";
+                case LiquidationRightsPreference.FixedPricePerShare: return "P";
+                case LiquidationRightsPreference.PreferenceVariesOverTime: return "V";
+                default: throw new ArgumentException("Cannot translate LiquidationRightsPreference");
+            }
+        }
     }
 }

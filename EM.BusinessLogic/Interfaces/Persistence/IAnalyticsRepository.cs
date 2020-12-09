@@ -40,11 +40,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         #region Waterfall Analysis
         WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyid);
         #endregion
-
-        #region AnalyticsReport
-
-        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
-
-        #endregion
     }
 }

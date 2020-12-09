@@ -500,6 +500,8 @@
     <Compile Include="ToDTO\CapControls\ToAdjustmentDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToBreakPointDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCapTableInfoDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToCarveOutAdjustmentDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToCarveoutRangeDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonOwnershipDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToCommonSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToDownloadDataResultDTOProfile.cs" />

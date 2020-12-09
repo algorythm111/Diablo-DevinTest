@@ -173,8 +173,8 @@
             return createPromise;
         }
 
-        deletePlan(planId) {
-            const deletePromise = this.planGatewaySvc.deletePlan(planId, this.isProposed);
+        deletePlan(planId, isProposed?: boolean) {
+            const deletePromise = this.planGatewaySvc.deletePlan(planId, isProposed);
             return deletePromise;
         }
 
@@ -192,7 +192,9 @@
             this.planGrantNamingRules = [];
             this.planProvisions = [];
             this.planFMVDefinitions = [];
-            this.planRoundingRules = [];
+            this.planRoundingRules = [
+                { roundingPurpose: 'PIU Stock Distribution', roundingRule: RoundingRule.Standard54, roundingCategory: RoundingCategory.ShareCalculation, roundingResidualTreatment: RoundingResidualTreatment.Ignore, displayName: '' }
+            ];
             this.planTaxPaymentConfigs = [];
             this.planDEUConfigs = [];
             this.planTerminationConfigs = [];

@@ -92,6 +92,9 @@
                             message: "Updated Contact"
                         });
                         this.detailsVm.contact = contact;
+                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
+                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
+                        }
                     }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {
@@ -116,6 +119,9 @@
                             message: "Created Contact"
                         });
                         this.detailsVm.contact = contact;
+                        if (this.detailsVm.contact.title === null || this.detailsVm.contact.title === undefined) {
+                            this.detailsVm.contact.title = this.detailsVm.titles.find(jt => jt.id === 0);
+                        }
                         this.$window.location.href = "/em/Settings/Company/CompanyContactDetails/" + contact.id;
                     }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();

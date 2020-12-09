@@ -233,6 +233,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDTO.CapControls.ToProposedSeriesDTOProfile());
                 config.AddProfile(new ToOutcomeScenarioCarveOutDTOProfile());
                 config.AddProfile(new ToAdjustmentDTOProfile());
+                config.AddProfile(new ToCarveoutRangeDTOProfile());
+                config.AddProfile(new ToCarveOutAdjustmentDTOProfile());
                
 
 

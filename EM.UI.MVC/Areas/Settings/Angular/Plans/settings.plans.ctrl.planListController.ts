@@ -136,7 +136,7 @@
             this.uiAlertsService.addNewAlert(alert);
 
             const promises = [];
-            this.selectedPlans.forEach((plan) => promises.push(this.planSvc.deletePlan(plan.id)));
+            this.selectedPlans.forEach((plan: StockIncentivePlanDTO) => promises.push(this.planSvc.deletePlan(plan.id, plan.isProposed)));
 
             this.$q.all(promises)
             .then(

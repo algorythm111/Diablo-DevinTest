@@ -1,15 +1,12 @@
-﻿using EM.DTO.CapControls;
+﻿using EM.BusinessLogic.CapControls;
+using EM.DTO;
+using EM.DTO.CapControls;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.CapControls.Interfaces;
 using EM.Utilities.Extensions;
+using System;
+using System.Net.Http;
 using Xunit;
 
 namespace EM.Tests.APIControllerTests
@@ -35,32 +32,57 @@ namespace EM.Tests.APIControllerTests
                                 { ControllerContext = context };
 
             var result = controller.OutcomeScenarioReport(scenarioId);
-            var OSResult = result.Content.ReadAsAsync<OutcomeScenarioReportResultDTO>().Result;
+            var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
-            Assert.NotNull(OSResult);
-            Assert.Equal(154526, OSResult.CompanyId);
-            Assert.Equal(1000043, OSResult.Scenario.ScenarioID);
+            Assert.NotNull(OSResult.Data);
+            var reportResult = OSResult.Data;
+            Assert.Equal(154526, reportResult.CompanyId);
+            Assert.True(reportResult.PositiveAdjustments.Count > 0);
         }
 
         [Fact(Skip = "Ignore")]
-        public void PIUExitReportTest()
+        public void OutcomeScenarioReportEVTest()
         {
             int companyId = 154526;
-            int scenarioId = 1000024;
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
-                { ControllerContext = context };
+            { ControllerContext = context };
 
+            var result = controller.OutcomeScenarioReport(1000000, Convert.ToDateTime("1/1/2020"));
+            var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
-            var response = controller.PIUExitReport("1/1/2020".ToDateTime(), true);
-            var result = response.Content.ReadAsAsync<PIUExitReportDTO>().Result;
+            Assert.NotNull(OSResult.Data);
+            var reportResult = OSResult.Data;
+            Assert.Equal(154526, reportResult.CompanyId);
+            Assert.True(reportResult.CarveOutAdjustmentsToEVTable.Count > 0);
+        }
 
-            Assert.NotNull(result);
-            Assert.Equal(15, result.ColumnHeaders.Count);
+        [Fact(Skip = "Ignore")]
+        public void PIUExitReportTest()
+        {
+            int companyId = 154526;
+            var setup = SessionScaffolder;
+            var suid = setup.DirectSessionGeneration(DefaultUser);
+            setup.Setup(suid, 22, companyId);
+
+            var context = new ContextGenerator().GenerateControllerContext(suid);
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
+
+            ReportRequest request = new ReportRequest();
+            request.ExitDate = "1/1/2020".ToDateTime();
+            request.Summary = true;
+            var response = controller.PIUExitReport(request);
+            var result = response.Content.ReadAsAsync<MetaData<PIUExitReportDTO>>().Result;
+
+            Assert.NotNull(result.Data);
+            var reportResult = result.Data;
+            Assert.Equal(15, reportResult.ColumnHeaders.Count);
+
+            setup.CleanupSession(suid);
 
         }
 

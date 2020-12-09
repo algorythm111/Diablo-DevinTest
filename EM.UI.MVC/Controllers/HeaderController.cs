@@ -1,11 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using System.Xml;
+using ComponentSpace.SAML2.Profiles.SSOBrowser;
 using EM.DTO;
 using EM.DTO.Menus;
 using EM.DTO.Users;
@@ -229,11 +232,25 @@ namespace EM.UI.MVC.Controllers
         [Transaction(Web = true)]
         public ActionResult Netsuite()
         {
-            // get a fresh link with updated unix time
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");
+            string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
+            var xml = new XmlDocument();
             HttpStatusCode code;
-            var nsLink = api.CallMethod<string>("menu/netsuite", HttpMethod.Get, out code);
-            return Redirect(nsLink);
+          
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            if(code == HttpStatusCode.Forbidden)
+            {
+                throw new Exception("Failed to Open a Case");
+            }
+            Uri uriResult;
+            if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
+            {
+                return Redirect(nsResponse);
+            }
+            xml.LoadXml(nsResponse);
+            IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrl);
+            return new EmptyResult();
         }
 
         [Trace]
