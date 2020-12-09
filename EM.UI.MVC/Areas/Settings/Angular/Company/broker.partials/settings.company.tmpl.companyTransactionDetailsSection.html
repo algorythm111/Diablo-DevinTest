@@ -178,7 +178,7 @@
         <div class="form-group">
           <label class="control-label" for="stcBufferAmount">Sell to Cover Buffer %</label>
           <select class="input-sm form-control short-select" id="stcBufferAmount" name="stcBufferAmount"
-                  ng-disabled="!headerCtrl.isNewAdvisorRole()"
+                  ng-disabled="!headerCtrl.isNewAdvisorRole() || !ctrl.companySvc.selectedBroker"
                   ng-model="ctrl.companySvc.selectedBroker.stcBufferAmount"
                   ng-options="amount for amount in ctrl.companySvc.options.stcBufferAmountValues">
             <option value=""></option>
