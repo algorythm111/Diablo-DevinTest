@@ -17,7 +17,7 @@
             "$filter",
             "$localStorage",
             "$q",
-            "participantGatewaySvc",
+            "docLibGatewaySvc",
             "gatewaySvc",
             "$scope"
         ];
@@ -225,7 +225,7 @@
             private $filter: ng.IFilterService,
             private $localStorage: LocalStorageService,
             private $q: IQService,
-            private participantGatewaySvc: any,
+            private docLibGatewaySvc: any,
             private gatewaySvc: GatewayService,
             private $scope: ng.IScope)
         {
@@ -271,7 +271,7 @@
             this.participantDataPager = this.getParticipantsDataPager();
 
             var defer = this.$q.defer();
-            var pptOptionsPromise = this.participantGatewaySvc.getOptions();
+            var pptOptionsPromise = this.docLibGatewaySvc.getParticipantFilterOptions();
             
             pptOptionsPromise.then((result) => {
                 var filterOptionsObj = [
