@@ -29,7 +29,7 @@
         ]);
 
         class DocumentPackageDetailTemplateController implements ng.IController {
-
+            existingPlaceholderSigner: recipients.ISigner = null;
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
@@ -341,6 +341,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.SecurityIssues],
                         ],
                         [documentPackages.PackageType.Distribution]: [
+                            { enum: null, description: "" },
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
@@ -359,6 +360,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
                         ],
                         [documentPackages.PackageType.Signature]: [
+                            {enum: null, description: ""},
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
@@ -367,6 +369,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
                         ],
                         [documentPackages.PackageType.StandAlone]: [
+                            { enum: null, description: ""},
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],
@@ -532,6 +535,7 @@
                 }
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
+                this.existingPlaceholderSigner = this.vm.newPlaceHolderSigner;
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
@@ -1342,21 +1346,6 @@
                                 this.vm.newPlaceHolderSigner.links.splice(index, 1);
                             }
                         });
-                        if (this.vm.newPlaceHolderSigner.links && this.vm.newPlaceHolderSigner.links.length === 0) {
-                            var placeHolderSigner = this.vm.package.recipients.filter(e => e.isPlaceHolderSigner === true)[0];
-                            if (placeHolderSigner && this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
-                                var index = this.vm.package.recipients.indexOf(placeHolderSigner);
-                                if (this.vm.package.recipients[index].id) {
-                                    this.docMgmtSvc.deleteRecipient(this.vm.package.recipients[index].id, false)
-                                        .catch(err => {
-                                            this.uiAlertsService.clearAlerts();
-                                            this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting placeholder signer" });
-                                        });
-                                }
-                                this.vm.package.recipients.splice(index, 1);
-                                this.updateRecipientsIndex();
-                            }
-                        }
 
                         if (deleteIds.length > 0) {
                             this.docMgmtSvc.deleteLinks(deleteIds, false)
@@ -1513,7 +1502,16 @@
                     if (this.vm.package.id !== null && this.vm.package.id !== 0) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavingAlert();
-                        var updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
+                        let updatePromise: ng.IPromise<any> = null;
+                        if (this.existingPlaceholderSigner && this.existingPlaceholderSigner != this.vm.newPlaceHolderSigner) {
+                            updatePromise = this.docMgmtSvc.deleteRecipient(this.existingPlaceholderSigner.id, false)
+                                .then(() => {
+                                    return this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
+                                });
+                        }
+                        else {
+                            updatePromise = this.docMgmtSvc.updatePackage(this.existingPackage.id, this.vm.package);
+                        }
                         updatePromise.then((result) => {
                             if (result.successful) {
                                 this.uiAlertsService.clearAlerts();
