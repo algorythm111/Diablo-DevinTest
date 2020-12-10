@@ -55,10 +55,11 @@
         LinkedEquityHolders = "LinkedEquityHolders",
         LinkedGrantPackageCodes = "LinkedGrantPackageCodes",
         LinkedGrants = "LinkedGrants",
+        LinkedNone = "LinkedNone",
         LinkedPlans = "LinkedPlans",
         LinkedSecurities = "LinkedSecurities",
         LinkedSecurityIssues = "LinkedSecurityIssues",
         LinkedSeedCapitalIssues = "LinkedSeedCapitalIssues",
-        LinkedTransactions = "LinkedTransactions"
+        LinkedTransactions = "LinkedTransactions",
     }
 }
