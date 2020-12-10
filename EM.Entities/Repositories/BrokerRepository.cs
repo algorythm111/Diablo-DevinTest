@@ -350,7 +350,7 @@ namespace EM.Entities.Repositories
                     SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
                     MinPriceIncrement = entity.MinPriceIncrement,
                     MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
-                    FacilitationAccountNbr = Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
+                    FacilitationAccountNbr = entity.FacilitationAccountNbr==null?"":Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
 
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
