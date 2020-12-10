@@ -6,7 +6,7 @@
         spinnerStatus = { active: true };
         refreshAfterDelDirFn = null;
         // selected plans
-        selectedPlans = [];
+        selectedPlans: StockIncentivePlanDTO[] = [];
 
         // data to be passed into the list page directive
         datasource = { data: [] };
@@ -57,6 +57,13 @@
                 displayName: 'NEW PROPOSED PLAN',
                 action: () => this.newProposedPlan(),
                 hide: () => !this.capTableAnalyticsEnabled,
+                safeForReadOnly: false
+            },
+            {
+                displayName: 'CONVERT PROPOSED PLAN',
+                action: () => this.convertProposedPlan(),
+                hide: () => !this.capTableAnalyticsEnabled,
+                disabled: () => this.selectedPlans.length === 0 || !_.any(this.selectedPlans, plan => plan.isProposed),
                 safeForReadOnly: false
             },
             {
@@ -116,6 +123,25 @@
             window.location.href = '/em/Settings/Plan/Detail?proposed=true';
         }
 
+        convertProposedPlan() {
+            this.$confirm({ text: 'Converting proposed plan is permanent and cannot be undone. Continue?' }, { size: 'sm' })
+                .then(() => {
+                    this.spinnerStatus.active = true;
+                    this.uiAlertsService.clearAlerts();
+                    const promises = this.selectedPlans
+                        .filter(plan => plan.isProposed)
+                        .map(plan => this.planSvc.convertProposedPlan(plan));
+
+                    this.$q.all(promises)
+                        .then(results => this.onConverted(results))
+                        .catch((err) => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
+                            this.spinnerStatus.active = false;
+                        });
+            });
+        }
+
         deletePlan() {
             this.$confirm({ text: 'Deleting a Plan is permanent and cannot be undone. Associated data may also be permanently deleted. Continue?' }, { size: 'sm' })
             .then(() => this.onConfirmDeleting());
@@ -173,6 +199,37 @@
             this.refreshAfterDelDirFn();
 
             this.spinnerStatus.active = false;
+        }
+
+        private onConverted(results: ISaveResult[]) {
+            this.spinnerStatus.active = false;
+            this.uiAlertsService.clearAlerts();
+
+            const successfulCount = results.filter(x => x.successful).length;
+
+            if (successfulCount) {
+                this.uiAlertsService.addNewAlert({
+                    type: 'success',
+                    message: `Converted ${successfulCount} Proposed plan successfully`
+                });
+            }
+
+            results.filter(x => !x.successful).forEach(result => {
+                _.forEach(result.errors, error => this.uiAlertsService.createErrorAlert(error));
+            });
+            results.filter(x => !x.successfulWithWarnings).forEach(result => {
+                this.uiAlertsService.createWarningAlerts(result.warnings);
+            });
+
+            // reload the user profile to update max share precision for the session
+            this.profileState.reload(true);
+
+            this.reloadData();
+
+        }
+
+        private reloadData() {
+            this.datasourcePromise = this.planService.getPlanList(this.capTableAnalyticsEnabled)
         }
     }
 

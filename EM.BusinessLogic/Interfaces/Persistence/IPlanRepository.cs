@@ -31,6 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<string> GetPlanNames(int companyId);
         List<string> GetExercisePackages(int companyId);
         int GetFactoredShares(DateTime grantDate, int planId, decimal sharesGranted, AwardType optionType);
+        ISaveResult ConvertProposed(int proposedPlanId, int companyId, int userId);
 
     }
 }

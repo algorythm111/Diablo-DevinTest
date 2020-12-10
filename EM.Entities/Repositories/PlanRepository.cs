@@ -1050,6 +1050,41 @@ namespace EM.Entities.Repositories
             return 0;
         }
 
+        [Transaction]
+        public ISaveResult ConvertProposed(int proposedPlanId, int companyId, int userId)
+        {
+            var plan = GetPlan(proposedPlanId, companyId, true);
+            if (plan == null)
+            {
+                return new SaveResult() { Errors = new[] { "Proposed plan not found." } };
+            }
+
+            plan.Id = 0;
+            plan.CompanyId = companyId;
+            plan.IsProposed = false;
+
+            var saveResult = PersistPlan(plan, companyId, true);
+
+            if (!saveResult.Successful)
+            {
+                return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
+            }
+
+            var deleteResult = DeleteProposedPlan(proposedPlanId, companyId, userId);
+
+            if (!deleteResult.Successful)
+            {
+                return new SaveResult()
+                {
+                    Errors = new[] {
+                    "Production plan has been created, but an error occurred while deleting the proposed plan. Please, try to delete it manually or contact customer support."
+                    }
+                };
+            }
+
+            return saveResult;
+        }
+
         [Trace]
         private SavePlanResult PersistPlan(StockIncentivePlan plan, int companyId, bool createNew)
         {
@@ -1066,11 +1101,18 @@ namespace EM.Entities.Repositories
                     entity = new BS__EMS_STOCK_OPTION_PLAN();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_BS__EMS_STOCK_OPTION_PLAN.NEXTVAL FROM DUAL");
                     entity.STOCKOPTIONPLANID = key.FirstOrDefault();
-                    var max = GetMaxSeqNumber(companyId);
-                    if (max != null)
+                    if (plan.SequenceNumber > 0)
                     {
-                        int nextSeq = max.Value.ToInt() + 1;
-                        entity.SEQUENCENUM = nextSeq;
+                        entity.SEQUENCENUM = plan.SequenceNumber;
+                    } 
+                    else
+                    {
+                        var max = GetMaxSeqNumber(companyId);
+                        if (max != null)
+                        {
+                            int nextSeq = max.Value.ToInt() + 1;
+                            entity.SEQUENCENUM = nextSeq;
+                        }
                     }
                 }
                 else
