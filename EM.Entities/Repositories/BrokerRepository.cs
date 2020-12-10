@@ -251,7 +251,7 @@ namespace EM.Entities.Repositories
 
             var entities = context.EMS_BROKERS.AsExpandable().Where(predicate).Select(b => new Broker()
             {
-                Id = (int) b.BROKERID,
+                Id = (int)b.BROKERID,
                 CorporateBrokerageId = (int)(b.CORPORATEBROKERAGEID ?? 0),
                 CorporateOrBranchFlag = b.CORPORATEORBRANCHFLAG
             });
@@ -350,7 +350,7 @@ namespace EM.Entities.Repositories
                     SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
                     MinPriceIncrement = entity.MinPriceIncrement,
                     MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
-                    FacilitationAccountNbr = entity.FacilitationAccountNbr==null?"":Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
+                    FacilitationAccountNbr = entity.FacilitationAccountNbr == null ? "" : Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
 
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
@@ -442,7 +442,7 @@ namespace EM.Entities.Repositories
             decimal incrCounter = (decimal)0.01;
             string commissionBasisPerShareString = translator.TranslateCommissionBasis(CommissionBasis.PerShare);
             var companyBroker = context.EMS_COMPANY_BROKERS.FirstOrDefault(c => c.COMPANYBROKERID == companyBrokerId);
-            if(companyBroker.COMMISSIONBASIS == commissionBasisPerShareString)
+            if (companyBroker.COMMISSIONBASIS == commissionBasisPerShareString)
             {
                 //for shares
                 return 1;
@@ -454,21 +454,22 @@ namespace EM.Entities.Repositories
         private List<CompanyBrokerFees> GetTransactionFees(decimal? companyBrokerId = null)
         {
             var entities = (from bf in context.EMS_BROKER_FEES
-                          join cbf in context.EMS_COMPANY_BROKER_FEES
-                                on new { bi = bf.BROKERFEEID, cb = companyBrokerId ?? 0}
-                                equals new { bi = (decimal)cbf.BROKERFEEID, cb = cbf.COMPANYBROKERID}
-                                into temp
-                          from cbf in temp.DefaultIfEmpty()
-                        select new {
-                            BrokerFeeId = bf.BROKERFEEID,
-                            Description = bf.FEEDESCRIPTION,
+                            join cbf in context.EMS_COMPANY_BROKER_FEES
+                                  on new { bi = bf.BROKERFEEID, cb = companyBrokerId ?? 0 }
+                                  equals new { bi = (decimal)cbf.BROKERFEEID, cb = cbf.COMPANYBROKERID }
+                                  into temp
+                            from cbf in temp.DefaultIfEmpty()
+                            select new
+                            {
+                                BrokerFeeId = bf.BROKERFEEID,
+                                Description = bf.FEEDESCRIPTION,
 #pragma warning disable CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
-                            FeeAmount = cbf.FEEAMOUNT != null ? cbf.FEEAMOUNT : 0,
+                                FeeAmount = cbf.FEEAMOUNT != null ? cbf.FEEAMOUNT : 0,
 #pragma warning restore CS0472 // The result of the expression is always the same since a value of this type is never equal to 'null'
-                            ChargeParticipant = cbf.CHARGEPARTICIPANTFLAG,
-                            AppliesToSameDaySale = cbf.APPLIESTOSDSORDER,
-                            AppliesToNonSameDaySale = cbf.APPLIESTONONSDSORDER
-                        });
+                                ChargeParticipant = cbf.CHARGEPARTICIPANTFLAG,
+                                AppliesToSameDaySale = cbf.APPLIESTOSDSORDER,
+                                AppliesToNonSameDaySale = cbf.APPLIESTONONSDSORDER
+                            });
 
             var feeTranslator = new FeeDescriptionTranslator();
             List<CompanyBrokerFees> companyTransactionFees = new List<CompanyBrokerFees>();
