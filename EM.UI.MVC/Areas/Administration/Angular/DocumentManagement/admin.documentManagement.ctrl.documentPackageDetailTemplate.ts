@@ -33,7 +33,7 @@
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
-                hasSigners: boolean, // TODO: Review if this is still needed
+                hasSigners: boolean,
                 package: documentPackages.IPackageDetailDto,
                 documentsSection: any,
                 signatureWorkflowSection: { open: boolean, show: boolean },
