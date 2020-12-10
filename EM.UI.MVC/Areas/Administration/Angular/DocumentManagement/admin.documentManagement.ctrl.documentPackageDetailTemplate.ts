@@ -90,6 +90,7 @@
                 download: (doc: IDocument) => void,
                 quickView: (doc: IDocument) => void,
                 changeLinkType: (linkType: admin.documentManagement.recipients.AttachmentType) => void;
+                linkToDisabled: () => boolean;
             }
 
             constructor(private $scope: any,
@@ -148,7 +149,8 @@
                     clearLinks: this.clearLinks.bind(this),
                     download: this.download.bind(this),
                     quickView: this.quickView.bind(this),
-                    changeLinkType: this.changeLinkType.bind(this)
+                    changeLinkType: this.changeLinkType.bind(this),
+                    linkToDisabled: this.linkToDisabled.bind(this),
                 };
 
                 this.selection = {
@@ -1597,7 +1599,7 @@
                     this.vm.package.description === "" &&
                     this.vm.package.effectiveDate === null &&
                     this.vm.package.documents.length === 0 &&
-                    this.vm.package.recipients.length === 0 &&
+                    this.vm.package.recipients.filter(x => x.type !== recipients.SignerSource.Dynamic).length === 0 &&
                     !this.vm.package.setSigningOrder &&
                     (this.vm.participantListGridOptions.data == null || this.vm.participantListGridOptions.data.length === 0) &&
                     (this.vm.grantListGridOptions.data === null || this.vm.grantListGridOptions.data.length === 0) &&
@@ -1648,7 +1650,6 @@
 
             private saveChanges() {
                 this.actions.adjustOrdinalsBeforeSave();
-                console.log(this.vm.package);
                 var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();
@@ -1803,7 +1804,7 @@
                 this.$window.location.pathname = 'em/Administration/DocumentManagement/DocumentPackageDetails/' + packageId;
             }
 
-            private getRecipientIndex(index: number): number {
+            public getRecipientIndex(index: number): number {
                 return this.vm.package.recipients[index].recipientIndex;
             }
 
@@ -1848,7 +1849,7 @@
                 }
             };
 
-            private checkSignerAuth(r: admin.documentManagement.recipients.ISigner) {
+            public checkSignerAuth(r: admin.documentManagement.recipients.ISigner) {
                 let missingPhone = false;
                 this.uiAlertsService.clearAlerts();
                 if (r.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy &&
@@ -1864,6 +1865,15 @@
                 }
             };
 
+            private linkToDisabled(): boolean {
+                console.dir(this.vm?.newPlaceHolderSigner?.links?.length);
+                return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
+                    (this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Signature &&
+                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Distribution &&
+                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.StandAlone &&
+                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.CertificateRepresentation) ||
+                    this.vm.isPackageReleased;
+            }
         }
     })();
 }
