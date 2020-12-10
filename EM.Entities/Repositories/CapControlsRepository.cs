@@ -648,6 +648,250 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID)
+        {
+
+            PersonalOutcome po = new PersonalOutcome();
+            po.CompanyName = "CapCo Training";
+            po.ScenarioName = "Kelly's Scenario";
+            List<PersonalOutcome.InvestorDTO> invList = new List<PersonalOutcome.InvestorDTO>();
+
+            PersonalOutcome.ClosingInformation closingInfo= new PersonalOutcome.ClosingInformation(Convert.ToDateTime("10/10/2022"), 100000000, 111287351, Convert.ToDecimal(51.992620));
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv1 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Eric Deen", "123 Certent", "Product Team", "Desk 456", "VWBerg", "Roseville", "CA", "95630", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList1 = new List<PersonalOutcome.SummaryDTO>();
+            summList1.Add(new PersonalOutcome.SummaryDTO("Carve-Out Test", -1, 100000, 0, "nm"));
+            summList1.Add(new PersonalOutcome.SummaryDTO("Preferred Stock Convertible Series B", 111361, 5789950, 139201, "41.6x"));
+            summList1.Add(new PersonalOutcome.SummaryDTO("Preferred Stock Convertible Series A", 60000, 3179557, 60000, "53.0x"));
+            summList1.Add(new PersonalOutcome.SummaryDTO("2017", 750000, 38994465, 11250000, "3.5x"));
+            summList1.Add(new PersonalOutcome.SummaryDTO("Totals", 921361, 48063972, 11449201, "4.2x"));
+            inv1.SummaryList = summList1;
+
+            List<PersonalOutcome.CarveOutDTO> coList1 = new List<PersonalOutcome.CarveOutDTO>();
+            coList1.Add(new PersonalOutcome.CarveOutDTO("Carve-Out Test", "Fixed Carve-Out", 100000));
+            coList1.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 100000));
+            inv1.CarveOutList = coList1;
+
+            List<PersonalOutcome.PreferredStockDTO> prList1 = new List<PersonalOutcome.PreferredStockDTO>();
+            prList1.Add(new PersonalOutcome.PreferredStockDTO("Preferred Stock Convertible Series A", Convert.ToDateTime("12/31/2021"), 60000, Convert.ToDecimal(1.00), "Convert and Participate", 60000, 3179557, "53.0x"));
+            prList1.Add(new PersonalOutcome.PreferredStockDTO("TOTAL", Convert.ToDateTime("1/1/1900"), 60000, -1, "", 60000, 3179557, "53X"));
+            prList1.Add(new PersonalOutcome.PreferredStockDTO("Preferred Stock Convertible Series B", Convert.ToDateTime("12/31/2021"), 250, Convert.ToDecimal(1.00), "Convert", 313, 12998, "41.5x"));
+            prList1.Add(new PersonalOutcome.PreferredStockDTO("", Convert.ToDateTime("12/31/2021"), 111111, Convert.ToDecimal(1.00), "Convert", 138889, 5776952, "41.6x"));
+            prList1.Add(new PersonalOutcome.PreferredStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 111361, -1, "", 139201, 5789950, "41.6x"));
+            inv1.PreferredStockList = prList1;
+
+            List<PersonalOutcome.OptionPlanDTO> opList1 = new List<PersonalOutcome.OptionPlanDTO>();
+            opList1.Add(new PersonalOutcome.OptionPlanDTO("2017", Convert.ToDateTime("3/15/18"), 750000, Convert.ToDecimal(1.50), 750000, 750000, 11250000, 38994465, "3.5x"));
+            opList1.Add(new PersonalOutcome.OptionPlanDTO("Totals", Convert.ToDateTime("1/1/1900"), 750000, -1, 750000, 750000, 11250000, 38994465, "34.7x"));
+            inv1.OptionPlanList = opList1;
+
+            invList.Add(inv1);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv2 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Dmytro Lazariev", "456 Certent", "Worldwide Team", "Desk 123", "East York", "Toronto", "ON", "M", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList2 = new List<PersonalOutcome.SummaryDTO>();
+            summList2.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", -1, 3500000, 0, "nm"));
+            summList2.Add(new PersonalOutcome.SummaryDTO("Carve-Out Test", -1, 100000, 0, "nm"));
+            summList2.Add(new PersonalOutcome.SummaryDTO("Preferred Stock Convertible Series B", 8700, 452336, 10875, "41.6x"));
+            summList2.Add(new PersonalOutcome.SummaryDTO("Totals", 6000, 7206965, 1500, "4804.6x"));
+            inv2.SummaryList = summList2;
+
+            List<PersonalOutcome.CarveOutDTO> coList2 = new List<PersonalOutcome.CarveOutDTO>();
+            coList2.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Carve-Out", 350000));
+            coList2.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 600000));
+            inv2.CarveOutList = coList2;
+
+            List<PersonalOutcome.PreferredStockDTO> prList2 = new List<PersonalOutcome.PreferredStockDTO>();
+            prList2.Add(new PersonalOutcome.PreferredStockDTO("Preferred Stock Convertible Series B", Convert.ToDateTime("12/31/2021"), 250, Convert.ToDecimal(1.00), "Convert", 250, 10399, "41.6x"));
+            prList2.Add(new PersonalOutcome.PreferredStockDTO("", Convert.ToDateTime("12/31/2021"), 8500, Convert.ToDecimal(1.00), "Convert", 10875, 441937, "41.6x"));
+            prList2.Add(new PersonalOutcome.PreferredStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 8700, -1, "", 10875, 452336, "41.6x"));
+            inv2.PreferredStockList = prList2;
+
+            invList.Add(inv2);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv3 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Sujatja Selvaraj", "789 Certent", "A-Team Team", "Desk 789", "Pleasanton", "Dublin", "CA", "95822", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList3 = new List<PersonalOutcome.SummaryDTO>();
+            summList3.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", -1, 6895000, 0, "nm"));
+            summList3.Add(new PersonalOutcome.SummaryDTO("Common", 5000, 259963, 0, "nm"));
+            summList3.Add(new PersonalOutcome.SummaryDTO("2020 Option Plan", 8700, 452336, 10875, "41.6x"));
+            summList3.Add(new PersonalOutcome.SummaryDTO("Totals", 8700, 1052471, 11010, "95.6x"));
+            inv3.SummaryList = summList3;
+
+            List<PersonalOutcome.CarveOutDTO> coList3 = new List<PersonalOutcome.CarveOutDTO>();
+            coList3.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Rate %", 6895000));
+            coList3.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 6895000));
+            inv3.CarveOutList = coList3;
+
+            List<PersonalOutcome.OptionPlanDTO> opList3 = new List<PersonalOutcome.OptionPlanDTO>();
+            opList3.Add(new PersonalOutcome.OptionPlanDTO("2020 Option Plan", Convert.ToDateTime("1/1/2020"), 1000, Convert.ToDecimal(1.50), 1000, 1000, 1500, 51993, "34.7x"));
+            opList3.Add(new PersonalOutcome.OptionPlanDTO("Totals", Convert.ToDateTime("1/1/1900"), 1000, -1, 1000, 1000, 1500, 51993, "34.7x"));
+            inv3.OptionPlanList = opList3;
+
+            List<PersonalOutcome.CommonStockDTO> csList3 = new List<PersonalOutcome.CommonStockDTO>();
+            csList3.Add(new PersonalOutcome.CommonStockDTO("Common", Convert.ToDateTime("1/1/2017"), 5000, Convert.ToDecimal(1.00), Convert.ToDecimal(51.9926), 259963, 0, "" ));
+            csList3.Add(new PersonalOutcome.CommonStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 5000, -1, -1, 259963, 0, ""));
+            inv3.CommonStockList = csList3;
+
+            invList.Add(inv3);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv4 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Nils Hedglin", "ABC Certent", "A-Team Team", "Desk ABC", "Sacramento", "Roseville", "CA", "95822", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList4 = new List<PersonalOutcome.SummaryDTO>();
+            summList4.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", -1, 150000, 0, "nm"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", -1, 12500, 0, "nm"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Carve-Out Varialbe $", -1, 150000, 0, "nm"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Common", 20000, 1039852, 200000, "5.2x"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Preferred Stock Convertible Series A", 520250, 2662879, 50250, "53.0x"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Convertible Debt 1", 139696, 7263161, 235000, "30.9x"));
+            summList4.Add(new PersonalOutcome.SummaryDTO("Totals", 139696, 12628393, 485250, "26.0x"));
+            inv4.SummaryList = summList4;
+
+            List<PersonalOutcome.CarveOutDTO> coList4 = new List<PersonalOutcome.CarveOutDTO>();
+            coList4.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Carve-Out", 150000));
+            coList4.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Rate %", 12500));
+            coList4.Add(new PersonalOutcome.CarveOutDTO("Carve-Out Variable %", "Variable %", 1500000));
+            coList4.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 1662500));
+            inv4.CarveOutList = coList4;
+
+            List<PersonalOutcome.PreferredStockDTO> prList4 = new List<PersonalOutcome.PreferredStockDTO>();
+            prList4.Add(new PersonalOutcome.PreferredStockDTO("Preferred Stock Convertible Series A", Convert.ToDateTime("12/31/2021"), 250, Convert.ToDecimal(1.00), "Convert and Participate", 250, 13248, "53.0x"));
+            prList4.Add(new PersonalOutcome.PreferredStockDTO("", Convert.ToDateTime("12/31/2021"), 50000, Convert.ToDecimal(1.00), "Convert and Participate", 50000, 2649631, "52.0x"));
+            prList4.Add(new PersonalOutcome.PreferredStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 50250, -1, "", 50250, 2662879, "41.6x"));
+            inv4.PreferredStockList = prList4;
+
+            List<PersonalOutcome.ConvertibleDebtDTO> cdList4 = new List<PersonalOutcome.ConvertibleDebtDTO>();
+            cdList4.Add(new PersonalOutcome.ConvertibleDebtDTO("Convertible Debt 1", Convert.ToDateTime("1/1/2019"), 235000, Convert.ToDecimal(2.00), 44392, "Debt to be Converted", 139696, 763161, "30.9x"));
+            cdList4.Add(new PersonalOutcome.ConvertibleDebtDTO("Totals", Convert.ToDateTime("1/1/1900"), 235000, -1, 44392, "", 139696, 763161, "30.9x"));
+            inv4.ConvertableDebtList = cdList4;
+
+            invList.Add(inv4);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv5 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Ramya Swaminathan", "DEF Certent", "A-Team Team", "", "", "Pleasanton", "CA", "95822", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList5 = new List<PersonalOutcome.SummaryDTO>();
+            summList5.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", -1, 2500000, 0, "nm"));
+            summList5.Add(new PersonalOutcome.SummaryDTO("Totals", 0, 2500000, 0, "nm"));
+            inv5.SummaryList = summList4;
+
+            List<PersonalOutcome.CarveOutDTO> coList5 = new List<PersonalOutcome.CarveOutDTO>();
+            coList5.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Rate %", 2500000));
+            coList5.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 2500000));
+            inv5.CarveOutList = coList5;
+
+            invList.Add(inv5);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv6 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Arpana Mansfield", "1A2 Certent", "A-Team Team", "", "", "Dublin", "CA", "95822", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList6 = new List<PersonalOutcome.SummaryDTO>();
+            summList6.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", -1, 275000, 0, "nm"));
+            summList6.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", -1, 3750000, 0, "nm"));
+            summList6.Add(new PersonalOutcome.SummaryDTO("2020 Option Plan", -1, 57192, 0, "nm"));
+            summList6.Add(new PersonalOutcome.SummaryDTO("Totals", 0, 4082192, 0, "nm"));
+            inv6.SummaryList = summList6;
+
+            List<PersonalOutcome.CarveOutDTO> coList6 = new List<PersonalOutcome.CarveOutDTO>();
+            coList6.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Carve-Out", 275000));
+            coList6.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Rate %", 3750000));
+            coList6.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 4025000));
+            inv6.CarveOutList = coList6;
+
+            List<PersonalOutcome.OptionPlanDTO> opList6 = new List<PersonalOutcome.OptionPlanDTO>();
+            opList6.Add(new PersonalOutcome.OptionPlanDTO("2020 Option Plan", Convert.ToDateTime("12/31/2020"), 1000, Convert.ToDecimal(3.00), 1000, 1000, 3000, 51993, "17.3x"));
+            opList6.Add(new PersonalOutcome.OptionPlanDTO("", Convert.ToDateTime("6/30/2020"), 100, Convert.ToDecimal(3.50), 100, 100, 350, 5199, "14.9x"));
+            opList6.Add(new PersonalOutcome.OptionPlanDTO("Totals", Convert.ToDateTime("1/1/1900"), 1100, -1, 1100, 1100, 3350, 57192, "17.1x"));
+            inv6.OptionPlanList = opList6;
+
+
+            invList.Add(inv6);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            PersonalOutcome.InvestorDTO inv7 = new PersonalOutcome.InvestorDTO();
+            inv1.closingInfo = closingInfo;
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Matthew Lee", "B2C Certent", "Product Team", "", "", "Somewhere in the Mountain Time Zone", "CA", "95822", "USA");
+
+            List<PersonalOutcome.SummaryDTO> summList7 = new List<PersonalOutcome.SummaryDTO>();
+            summList7.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", -1, 100000, 0, "nm"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Carve-Out Variable $", -1, 450000, 0, "nm"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Carve-Out Test", -1, 50000, 0, "nm"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Common", 11001, 571971, 100002, "5.7x"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Preferred Stock Convertible Seares A", 1000, 52993, 1000, "53.0x"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Common Warrants", 100, 5199, 1, "5,199.3x"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Convertible Debt 1", 148613, 7726779, 250000, "30.9x"));
+            summList7.Add(new PersonalOutcome.SummaryDTO("Totals", 169714, 8956942, 351003, "25.5x"));
+            inv7.SummaryList = summList7;
+
+            List<PersonalOutcome.CarveOutDTO> coList7 = new List<PersonalOutcome.CarveOutDTO>();
+            coList7.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Carve-Out", 100000));
+            coList7.Add(new PersonalOutcome.CarveOutDTO("Carve-Out Variable $", "Variable $", 450000));
+            coList7.Add(new PersonalOutcome.CarveOutDTO("Carve-Out Test", "Fixed Carve-Out", 50000));
+            coList7.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 600000));
+            inv7.CarveOutList = coList7;
+
+            List<PersonalOutcome.CommonStockDTO> csList7 = new List<PersonalOutcome.CommonStockDTO>();
+            csList7.Add(new PersonalOutcome.CommonStockDTO("Common", Convert.ToDateTime("1/1/2019"), 10000, Convert.ToDecimal(1.00), Convert.ToDecimal(51.9926), 100000, 519926, "5.2x"));
+            csList7.Add(new PersonalOutcome.CommonStockDTO("", Convert.ToDateTime("1/1/2017"), 5000, Convert.ToDecimal(1.00), Convert.ToDecimal(51.9926), 2, 52045, "26,022.5x"));
+            csList7.Add(new PersonalOutcome.CommonStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 5000, -1, -1, 259963, 0, "5.7x"));
+            inv7.CommonStockList = csList7;
+
+
+            List<PersonalOutcome.OptionPlanDTO> opList7 = new List<PersonalOutcome.OptionPlanDTO>();
+            opList7.Add(new PersonalOutcome.OptionPlanDTO("2020 Option Plan", Convert.ToDateTime("12/31/2020"), 1000, Convert.ToDecimal(3.00), 1000, 1000, 3000, 51993, "17.3x"));
+            opList7.Add(new PersonalOutcome.OptionPlanDTO("", Convert.ToDateTime("6/30/2020"), 100, Convert.ToDecimal(3.50), 100, 100, 350, 5199, "14.9x"));
+            opList7.Add(new PersonalOutcome.OptionPlanDTO("Totals", Convert.ToDateTime("1/1/1900"), 1100, -1, 1100, 1100, 3350, 57192, "17.1x"));
+            inv6.OptionPlanList = opList7;
+
+            List<PersonalOutcome.PreferredStockDTO> prList7 = new List<PersonalOutcome.PreferredStockDTO>();
+            prList7.Add(new PersonalOutcome.PreferredStockDTO("Preferred Stock Convertible Series A", Convert.ToDateTime("12/31/2021"), 1000, Convert.ToDecimal(1.00), "Convert and Participate", 1000, 52993, "53.0x"));
+            prList7.Add(new PersonalOutcome.PreferredStockDTO("Totals", Convert.ToDateTime("1/1/1900"), 1000, -1, "", 1000, 52993, "53.0"));
+            inv7.PreferredStockList = prList7;
+
+            List<PersonalOutcome.WarrantDTO> wList7 = new List<PersonalOutcome.WarrantDTO>();
+            wList7.Add(new PersonalOutcome.WarrantDTO("Common Warrants", Convert.ToDateTime("10/28/2020"), 100, Convert.ToDecimal(0.1), Convert.ToDecimal(51.9926), Convert.ToDecimal(1.00), 5199, "5,199.3x"));
+            wList7.Add(new PersonalOutcome.WarrantDTO("Totals", Convert.ToDateTime("1/1/1900"), 100, -1, -1, Convert.ToDecimal(1.00), 5199, "5,199.3x"));
+            inv7.WarrantList = wList7;
+
+            List<PersonalOutcome.ConvertibleDebtDTO> cdList7 = new List<PersonalOutcome.ConvertibleDebtDTO>();
+            cdList7.Add(new PersonalOutcome.ConvertibleDebtDTO("Convertible Debt 1", Convert.ToDateTime("1/1/2019"), 250000, Convert.ToDecimal(2.00), 47226, "Debt to be Converted", 148613, 7726779, "30.9x"));
+            cdList7.Add(new PersonalOutcome.ConvertibleDebtDTO("Totals", Convert.ToDateTime("1/1/1900"), 250000, -1, 47226, "", 148613, 7726779, "30.9x"));
+            inv7.ConvertableDebtList = cdList7;
+
+            invList.Add(inv7);
+
+            //////////////////////////////////////////////////////////////////////////////////////
+
+            po.InvestorList = invList;
+            return po;
+
+        }
+
+        [Transaction]
         public List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID)
         {
             

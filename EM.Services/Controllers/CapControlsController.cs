@@ -295,7 +295,7 @@ namespace EM.Services.Controllers
 
         #region "Cap Table Analytics Reports"
         /// <summary>
-        /// launches cap controls application
+        /// Run Break Point Report
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -346,7 +346,34 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Outcome Scenario Report passing Enterprise Value and Exit Date
+        /// Run Personal Outcome Report
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("personOutcomeReport")]
+        [ResponseType(typeof(PersonalOutcomeReportDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage PersonalOutcomeReport()
+        {
+            try
+            {
+                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(1);
+
+                var dtos = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
+
+                var response = Request.CreateResponseMessage(dtos);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning Personal Outcome data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+
+        }
+
+        /// <summary>
+        /// launches cap controls application
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>        
