@@ -341,7 +341,8 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.SecurityIssues],
                         ],
                         [documentPackages.PackageType.Distribution]: [
-                            { enum: null, description: "" },
+                            { enum: null, description: "" }, // Blank indicates user might not have made up their mind
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.None],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
@@ -360,7 +361,8 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
                         ],
                         [documentPackages.PackageType.Signature]: [
-                            {enum: null, description: ""},
+                            { enum: null, description: "" }, // Blank indicates user might not have made up their mind
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.None],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
@@ -369,7 +371,8 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
                         ],
                         [documentPackages.PackageType.StandAlone]: [
-                            { enum: null, description: ""},
+                            { enum: null, description: "" }, // Blank indicates user might not have made up their mind
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.None],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],

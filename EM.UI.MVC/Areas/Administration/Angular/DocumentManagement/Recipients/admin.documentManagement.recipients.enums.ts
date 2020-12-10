@@ -22,13 +22,14 @@
 
     const enum AttachmentType {
         EquityHolder = "EquityHolder",
+        GrantAcceptanceCode = "GrantAcceptanceCode",
         Grants = "Grants",
+        None = "None",
         Plans = "Plans",
         PublicToPortalUsers = "PublicToPortalUsers",
-        SeedCapital = "SeedCapital",
-        GrantAcceptanceCode = "GrantAcceptanceCode",
         Securities = "Securities",
         SecurityIssues = "SecurityIssues",
+        SeedCapital = "SeedCapital",
         Transactions = "Transactions"
     }
 
