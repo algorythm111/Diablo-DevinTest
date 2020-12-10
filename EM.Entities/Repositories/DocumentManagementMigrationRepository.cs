@@ -2,29 +2,25 @@
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Migrations;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.Migrations;
 using EM.Utilities;
-using LinqKit;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.ComponentModel.Composition.Hosting;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
-using System.Runtime.CompilerServices;
 
 namespace EM.Entities.Repositories
 {

@@ -67,6 +67,10 @@
                     .then(jd => {
                         vm.titles = jd[0].data.lookupValues;
                         vm.distributionGroups = jd[1].data.lookupValues;
+                        vm.titles.unshift({ id: 0, value: "" });
+                        if (vm.contact.title === null || vm.contact.title === undefined) {
+                            vm.contact.title = vm.titles.find(jt => jt.id === 0);
+                        }
                         return vm;
                     })
                     .finally(() => vm.loading = false);
@@ -109,6 +113,10 @@
                         vm.titles = jdc[0].data.lookupValues;
                         vm.distributionGroups = jdc[1].data.lookupValues;
                         vm.contact = jdc[2];
+                        vm.titles.unshift({ id: 0, value: "" });
+                        if (vm.contact.title === null || vm.contact.title === undefined) {
+                            vm.contact.title = vm.titles.find(jt => jt.id === 0);
+                        }
                         return vm;
                     }).finally(() => {
                         vm.loading = false;

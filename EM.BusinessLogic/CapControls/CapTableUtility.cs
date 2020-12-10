@@ -1296,6 +1296,9 @@ namespace EM.BusinessLogic.CapControls
                 _client = new InboundLogisticsSoapClient("InboundLogisticsSoap", connectionString);
                 _client.Endpoint.Binding.CloseTimeout = TimeSpan.FromMilliseconds(_timeout);
                 _client.Endpoint.Binding.OpenTimeout = TimeSpan.FromMilliseconds(_timeout);
+                _client.Endpoint.Binding.ReceiveTimeout = TimeSpan.FromMilliseconds(_timeout);
+                _client.Endpoint.Binding.SendTimeout = TimeSpan.FromMilliseconds(_timeout);
+
 
                 var userName = GetWebserviceUserName(capControlsRepository);
                 var password = GetWebservicePassword(capControlsRepository);

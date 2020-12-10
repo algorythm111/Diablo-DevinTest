@@ -62,6 +62,7 @@
                 filterParticipants: () => void;
                 selectParticipant: (part: settings.company.dtos.IEquityHolderDto) => void;
                 openParticipant: () => void;
+                onTitleChange: () => void;
             };
             $onInit: () => void;
 
@@ -92,6 +93,7 @@
                     save: null,
                     selectParticipant: this.selectParticipant.bind(this),
                     openParticipant: this.openParticipant.bind(this),
+                    onTitleChange: this.onTitleChange.bind(this)
                 };
 
                 // Perform Data Fetches
@@ -109,6 +111,7 @@
                     $q.all([jobTitlePromise, distributionGroupsPromise])
                         .finally(() => {
                             this.vm.loading = false;
+                            this.vm.titles.unshift({ id: 0, value: "" });
                         });
                 };
             }
@@ -179,6 +182,12 @@
             openParticipant(): void {
                 if (this.contact.participant?.id > 0) {
                     this.$window.open("/em/Administration/Participants/Detail/" + this.contact.participant.id, "_blank");
+                }
+            }
+
+            onTitleChange(): void {
+                if (this.contact.title.id === 0) {
+                    this.contact.title = null;
                 }
             }
         }

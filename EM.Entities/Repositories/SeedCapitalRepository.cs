@@ -276,7 +276,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> DeleteProposedSeedCapitalAsync(int companyId, int seedCapitalId)
         {
             var result = new SaveResult();
-            var entity = context.EMS_PROPOSED_SEEDCAPITALS.SingleOrDefault(x => x.COMPANYID == companyId);
+            var entity = context.EMS_PROPOSED_SEEDCAPITALS.SingleOrDefault(x => x.COMPANYID == companyId && x.ID == seedCapitalId);
 
             if (entity == null)
             {
@@ -288,6 +288,59 @@ namespace EM.Entities.Repositories
             result.RecordsChanged += await context.SaveChangesAsync();
 
             return result;
+        }
+
+        [Transaction]
+        public async Task<IConvertSeriesResult> ConvertProposedSeedCapitalAsync(
+            int companyId,
+            int securityId,
+            int userId,
+            int roleId,
+            int equityHolderId,
+            CancellationToken token = default)
+        {
+            var result = new ConvertSeriesResult(securityId);
+            var seedCapital = await GetProposedSeedCapitalAsync(securityId, companyId, token);
+
+            if (seedCapital == null)
+            {
+                result.Errors.Add("Proposed seed capital not found.");
+                return result;
+            }
+
+            seedCapital.Id = 0;
+            seedCapital.CompanyId = companyId;
+            seedCapital.IsProposed = false;
+
+            var saveResult = await SaveSeedCapitalAsync(seedCapital, userId, roleId, equityHolderId, token);
+            result.Add(saveResult);
+
+            if (!saveResult.Successful)
+            {
+                result.Errors.Add("Error converting proposed seed capital.");
+                return result;
+            }
+
+            var deleteResult = await DeleteProposedSeedCapitalAsync(companyId, securityId);
+            result.Add(deleteResult);
+
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Production security has been created, but an error occurred while deleting the proposed security. Please, try to delete it manually or contact customer support.");
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public IConvertSeriesResult ConvertProposedSeedCapital(
+            int companyId,
+            int securityId,
+            int userId,
+            int roleId,
+            int equityHolderId)
+        {
+            return ConvertProposedSeedCapitalAsync(companyId, securityId, userId, roleId, equityHolderId).Result;
         }
 
         #endregion

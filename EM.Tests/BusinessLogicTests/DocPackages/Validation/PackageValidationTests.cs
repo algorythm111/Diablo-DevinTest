@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -11,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
+using EM.DTO.Documents.Enums;
 using EM.Tests.BusinessLogicTests.Documents;
 using EM.Utilities.Interfaces;
 using FluentAssertions;

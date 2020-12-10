@@ -130,7 +130,7 @@ namespace EM.Tests
 
         public IUserManagementRepository UserManagementRepository => _scope.ServiceProvider.GetService<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<ICapControlsRepository>();
-        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<SeedCapitalRepository>();
+        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<ISeedCapitalRepository>();
         public ISessionProvider SessionProvider => _scope.ServiceProvider.GetService<ISessionProvider>();
         public IFIXService FIXService => _scope.ServiceProvider.GetService<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _scope.ServiceProvider.GetService<ILongSharesRepository>();
@@ -161,7 +161,6 @@ namespace EM.Tests
         public IEquityHolderGroupRepository EquityHolderGroupRepository => _scope.ServiceProvider.GetService<IEquityHolderGroupRepository>();
         public IEquityHolderQueryFactory EquityHolderQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderQueryFactory>();
         public IAnalyticsRepository AnalyticsRepository => _scope.ServiceProvider.GetService<IAnalyticsRepository>();
-        public IAnalyticsReportRepository AnalyticsReportRepository => _scope.ServiceProvider.GetService<IAnalyticsReportRepository>();
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
         public IPhoneNumberUtil PhoneNumberUtil => _scope.ServiceProvider.GetService<IPhoneNumberUtil>();
@@ -193,6 +192,7 @@ namespace EM.Tests
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
+            collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
 
@@ -326,7 +326,6 @@ namespace EM.Tests
             collection.AddScoped<CarveOutAllocationsValidator>();
             collection.AddScoped<AnalyticsEnumTranslator>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
-            collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();
@@ -345,6 +344,7 @@ namespace EM.Tests
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
+            collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>

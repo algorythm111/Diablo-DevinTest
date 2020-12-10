@@ -16,8 +16,7 @@
      "jcs-autoValidate",
      "uic",
      "userprofile",
-     "angular-confirm",
-     "admin.participants"
+     "angular-confirm"
     ]);
     angular.element(document).ready(function () {
         angular.bootstrap(document.getElementById("admin.comms"), ["admin.comms"]);

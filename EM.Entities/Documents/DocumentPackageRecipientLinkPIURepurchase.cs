@@ -1,10 +1,5 @@
-﻿using EM.BusinessLogic.Documents.Enums;
+﻿using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Documents
 {

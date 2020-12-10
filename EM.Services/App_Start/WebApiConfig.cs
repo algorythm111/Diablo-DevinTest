@@ -1,4 +1,12 @@
-﻿using System;
+﻿using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Services.Security;
+using EM.Utilities.Extensions;
+using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+using System;
 using System.Configuration;
 using System.Linq;
 using System.Net.Http.Formatting;
@@ -7,14 +15,6 @@ using System.Web.Http;
 using System.Web.Http.Controllers;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
-using EM.Services.Attributes;
-using EM.Services.Helpers;
-using EM.Services.Security;
-using EM.Utilities.Extensions;
-using Microsoft.Owin.Security.OAuth;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Serialization;
-using NewRelic.Api.Agent;
 
 namespace EM.Services
 {

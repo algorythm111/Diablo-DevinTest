@@ -564,5 +564,15 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public IConvertSeriesResult ConvertProposedSeedCapital(int companyId, int securityId, int userId, int roleId, int equityHolderId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<IConvertSeriesResult> ConvertProposedSeedCapitalAsync(int companyId, int securityId, int userId, int roleId, int equityHolderId, CancellationToken token = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

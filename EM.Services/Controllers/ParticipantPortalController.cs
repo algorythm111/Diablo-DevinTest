@@ -17,7 +17,7 @@ using EM.BusinessLogic.Preclearance.Enums;
 using EM.DTO.Documents.Envelopes;
 using System.Net;
 using System.Net.Http.Headers;
-using EM.BusinessLogic.Documents.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Services.Helpers;
 using EM.DTO;
 using NewRelic.Api.Agent;
@@ -658,11 +658,11 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateEnvelopeRecipientStatus(EnvelopeRecipientStatusDTO dto)
         {
             var status =
-                dto.SigningResult == SigningResult.decline ? BusinessLogic.Documents.Enums.RecipientStatus.Declined :
-                (dto.SigningResult == SigningResult.error ? BusinessLogic.Documents.Enums.RecipientStatus.Error :
-                (dto.SigningResult == SigningResult.success ? BusinessLogic.Documents.Enums.RecipientStatus.Completed :
-                (dto.SigningResult == SigningResult.viewed ? BusinessLogic.Documents.Enums.RecipientStatus.Viewed :
-                (BusinessLogic.Documents.Enums.RecipientStatus?)null)));
+                dto.SigningResult == SigningResult.decline ? DTO.Documents.Enums.RecipientStatus.Declined :
+                (dto.SigningResult == SigningResult.error ? DTO.Documents.Enums.RecipientStatus.Error :
+                (dto.SigningResult == SigningResult.success ? DTO.Documents.Enums.RecipientStatus.Completed :
+                (dto.SigningResult == SigningResult.viewed ? DTO.Documents.Enums.RecipientStatus.Viewed :
+                (DTO.Documents.Enums.RecipientStatus?)null)));
             ISaveResult saveResult = status.HasValue ? 
                 _documentManagementService.ProcessEnvelopeRecipientStatus(SessionVars.CompanyID, dto.EnvelopeRecipientId, status.Value, SessionVars.UserID, SessionVars.RoleID) :
                 new SaveResult();

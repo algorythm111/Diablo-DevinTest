@@ -30,7 +30,6 @@ namespace EM.Services.Controllers
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CapControlsController>();
 
         private readonly ICapControlsRepository _capControlsRepository;
-        private readonly IAnalyticsReportRepository _analyticsReportRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
 
@@ -293,8 +292,9 @@ namespace EM.Services.Controllers
         }
         #endregion
 
+        #region "Cap Table Analytics Reports"
         /// <summary>
-        /// launches cap controls application
+        /// Run Break Point Report
         /// </summary>
         /// <returns></returns>
         [HttpGet]
@@ -319,33 +319,82 @@ namespace EM.Services.Controllers
             }
 
         }
-
         /// <summary>
-        /// launches cap controls application
+        /// Outcome Scenario Report passing scenarioId
         /// </summary>
         /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("outcomeScenarioReport")]
-        [Transaction(Web = true)]
-        //[ResponseType(typeof())]
-        public HttpResponseMessage OutcomeScenarioReport()
+        [Route("outcomeScenarioReport/{scenarioId:int}")]
+        [ResponseType(typeof(OutcomeScenarioReportResultDTO))]
+        public HttpResponseMessage OutcomeScenarioReport(int scenarioId)
         {
             try
             {
-                AllClientData clientData = new AllClientData(_analyticsReportRepository);
-                var breakPoint = _capControlsRepository.GetBreakpointReport(1, 1, System.DateTime.Now);
-                var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
+                var osCalc = _capControlsRepository.GetOutcomeScenarioReport(SessionVars.CompanyID, scenarioId);
+                var dto = Mapper.Map<OutcomeScenarioReportResultDTO>(osCalc);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning outcome scenario report data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Run Personal Outcome Report
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("personOutcomeReport")]
+        [ResponseType(typeof(PersonalOutcomeReportDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage PersonalOutcomeReport()
+        {
+            try
+            {
+                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(1);
+
+                var dtos = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
 
                 var response = Request.CreateResponseMessage(dtos);
                 return response;
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error returning outcome scneraio report data.", ex);
+                Log.Error("There was an error returning Personal Outcome data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+
+        }
+
+        /// <summary>
+        /// launches cap controls application
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>        
+        [HttpGet]
+        [Route("outcomeScenarioReport")]
+        [ResponseType(typeof(OutcomeScenarioReportResultDTO))]
+        public HttpResponseMessage OutcomeScenarioReport(decimal enterpriseValue, DateTime exitDate)
+        {
+            try 
+            {
+                var osCalc = _capControlsRepository.GetOutcomeScenarioForEVReport(SessionVars.CompanyID, enterpriseValue, exitDate);
+                var dto = Mapper.Map<OutcomeScenarioReportResultDTO>(osCalc);
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning outcome scenario report data.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
         }
-
+        
         /// <summary>
         /// PIU Exit Report
         /// </summary>
@@ -363,5 +412,7 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dto);
             return response;
         }
+
+        #endregion
     }
 }

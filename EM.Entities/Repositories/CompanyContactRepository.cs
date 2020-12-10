@@ -1,8 +1,8 @@
 ﻿using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Common;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Documents;
@@ -12,11 +12,11 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -250,7 +250,7 @@ namespace EM.Entities.Repositories
             contact.ContactInfo.EMAILADDRESS = updateCompanyContact.Email;
             contact.ContactInfo.FIRSTNAME = updateCompanyContact.FirstName;
             contact.ContactInfo.LASTNAME = updateCompanyContact.LastName;
-            contact.JobTitleLookupValue = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetJobTitles(companyID)).FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId);
+            contact.JOBTITLELOOKUPVALUEID = _oracleContext.BS__LOOKUP_VALUES.Where(this.GetJobTitles(companyID)).FirstOrDefault(lv => lv.LOOKUPID == updateCompanyContact.JobTitleId)?.LOOKUPID;
             contact.COMPANYNAME = updateCompanyContact.CompanyName;
             _oracleContext.SaveChanges();
 

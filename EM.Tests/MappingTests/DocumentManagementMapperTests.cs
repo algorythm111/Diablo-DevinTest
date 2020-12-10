@@ -1,9 +1,9 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using EM.Tests.Fixtures;
 using System;
 using System.Collections.Generic;
