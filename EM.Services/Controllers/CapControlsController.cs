@@ -302,11 +302,11 @@ namespace EM.Services.Controllers
         [Route("breakpointReport")]
         [ResponseType(typeof(BreakpointReportDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage BreakpointReport()
+        public HttpResponseMessage BreakpointReport(DateTime exitDate)
         {
             try
             {
-                var breakPoint = _capControlsRepository.GetBreakpointReport(1, 1, System.DateTime.Now);
+                var breakPoint = _capControlsRepository.GetBreakpointReport(SessionVars.CompanyID, exitDate);
 
                 var dtos = Mapper.Map<List<BreakpointReportDTO>>(breakPoint);
 
@@ -320,6 +320,34 @@ namespace EM.Services.Controllers
             }
 
         }
+
+        /// <summary>
+        /// Run Personal Outcome Report
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("personalOutcomeReport")]
+        [ResponseType(typeof(PersonalOutcomeReportDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage PersonalOutcomeReport()
+        {
+            try
+            {
+                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(SessionVars.CompanyID);
+
+                var dto = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
+
+                var response = Request.CreateResponseMessage(dto);
+                return response;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("There was an error returning Personal Outcome data.", ex);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
+            }
+
+        }
+
         /// <summary>
         /// Outcome Scenario Report passing scenarioId
         /// </summary>
@@ -343,33 +371,6 @@ namespace EM.Services.Controllers
                 Log.Error("There was an error returning outcome scenario report data.", ex);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
-        }
-
-        /// <summary>
-        /// Run Personal Outcome Report
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet]
-        [Route("personOutcomeReport")]
-        [ResponseType(typeof(PersonalOutcomeReportDTO))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage PersonalOutcomeReport()
-        {
-            try
-            {
-                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(1);
-
-                var dtos = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
-
-                var response = Request.CreateResponseMessage(dtos);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                Log.Error("There was an error returning Personal Outcome data.", ex);
-                return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
-            }
-
         }
 
         /// <summary>

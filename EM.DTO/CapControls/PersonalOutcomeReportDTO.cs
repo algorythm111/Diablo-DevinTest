@@ -10,6 +10,7 @@ namespace EM.DTO.CapControls
 	{
 		public string CompanyName { get; set; }
 		public string ScenarioName { get; set; }
+
 		public List<InvestorDTO> InvestorList { get; set; }
 
 		public class InvestorDTO
@@ -47,12 +48,13 @@ namespace EM.DTO.CapControls
 			public decimal ProjectedDistributableAmount { get; set; }
 			public decimal ProjectedPricePerShare { get; set; }
 		}
+
 		public class SummaryDTO
 		{
 			public string IssuanceName { get; set; }
-			public decimal Shares { get; set; }
+			public decimal? Shares { get; set; }
 			public decimal Proceeds { get; set; }
-			public decimal CostBasis { get; set; }
+			public decimal? CostBasis { get; set; }
 			public string CalcedReturn { get; set; } //"nm" or "#.#x"
 		}
 
@@ -66,10 +68,10 @@ namespace EM.DTO.CapControls
 		public class CommonStockDTO
 		{
 			public string SecurityName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesIssued { get; set; }
-			public decimal IssuePrice { get; set; }
-			public decimal PricePerShare { get; set; }
+			public decimal? IssuePrice { get; set; }
+			public decimal? PricePerShare { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
 			public string CalcedReturn { get; set; } //only on Total row "#.#x"
@@ -78,79 +80,78 @@ namespace EM.DTO.CapControls
 		public class WarrantDTO
 		{
 			public string WarrantName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Shares { get; set; }
-			public decimal SharePrice { get; set; }
-			public decimal PricePerShare { get; set; }
+			public decimal? SharePrice { get; set; }
+			public decimal? PricePerShare { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
 
 		public class ConvertibleDebtDTO
 		{
 			public string DebtName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Principal { get; set; }
-			public decimal ConversionPrice { get; set; }
+			public decimal? ConversionPrice { get; set; }
 			public decimal AccruedInterest { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
 
 		public class OptionPlanDTO
 		{
 			public string PlanName { get; set; }
-			public DateTime IssueDate { get; set; }
+			public DateTime? IssueDate { get; set; }
 			public decimal SharesGranted { get; set; }
-			public decimal GrantPrice { get; set; }
+			public decimal? GrantPrice { get; set; }
 			public decimal Vested { get; set; }
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
 
 		public class PreferredStockDTO
 		{
 			public string PreferredName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesIssued { get; set; }
-			public decimal IssuePrice { get; set; }
+			public decimal? IssuePrice { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
 
 		public class SAFEDTO
 		{
 			public string SAFEName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Principal { get; set; }
-			public decimal ConversionPrice { get; set; }
+			public decimal? ConversionPrice { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
 
 		//tentative, don't have mock up yet for SAR
 		public class SARDTO
 		{
 			public string SARName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesGranted { get; set; }
-			public decimal GrantPrice { get; set; }
+			public decimal? GrantPrice { get; set; }
 			public decimal Vested { get; set; }
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			public string CalcedReturn { get; set; } //only on Total row "#.#x"
+			public string CalcedReturn { get; set; } //"#.#x
 		}
-
 	}
 
 }

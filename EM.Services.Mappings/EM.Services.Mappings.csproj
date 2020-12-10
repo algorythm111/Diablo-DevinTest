@@ -512,6 +512,7 @@
     <Compile Include="ToDTO\CapControls\ToOutcomeScenarioCarveOutDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOutcomeScenarioForReportsDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToOutcomeScenarioReportResultDTOProfile.cs" />
+    <Compile Include="ToDTO\CapControls\ToPersonalOutcomeDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredConvertibleSeriesDTO.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredNonConvertibleSeriesDTOProfile.cs" />
     <Compile Include="ToDTO\CapControls\ToPreferredOwnershipDTOProfile.cs" />

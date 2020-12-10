@@ -10,9 +10,6 @@ namespace EM.BusinessLogic.CapControls
     {
 		public string CompanyName { get; set; }
 		public string ScenarioName { get; set; }
-		/// <summary>
-		/// //////////////////
-		/// </summary>
 
 		public List<InvestorDTO> InvestorList { get; set; }
 
@@ -79,12 +76,12 @@ namespace EM.BusinessLogic.CapControls
 		public class SummaryDTO
 		{
 			public string IssuanceName { get; set; }
-			public decimal Shares { get; set; }
+			public decimal? Shares { get; set; }
 			public decimal Proceeds { get; set; }
-			public decimal CostBasis { get; set; }
+			public decimal? CostBasis { get; set; }
 			public string CalcedReturn { get; set; } //"nm" or "#.#x"
 
-			public SummaryDTO (string issuanceName, decimal shares, decimal proceeds, decimal costBasis, string calcedReturn)
+			public SummaryDTO (string issuanceName, decimal? shares, decimal proceeds, decimal? costBasis, string calcedReturn)
             {
 				IssuanceName = issuanceName;
 				Shares = shares;
@@ -112,15 +109,15 @@ namespace EM.BusinessLogic.CapControls
 		public class CommonStockDTO
 		{
 			public string SecurityName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesIssued { get; set; }
-			public decimal IssuePrice { get; set; }
-			public decimal PricePerShare { get; set; }
+			public decimal? IssuePrice { get; set; }
+			public decimal? PricePerShare { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
 			public string CalcedReturn { get; set; } //only on Total row "#.#x"
 
-			public CommonStockDTO(string securityName, DateTime issuedDate, decimal sharesIssued, decimal issuePrice, decimal pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+			public CommonStockDTO(string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
             {
 				SecurityName = securityName;
 				IssuedDate = issuedDate;
@@ -137,15 +134,15 @@ namespace EM.BusinessLogic.CapControls
 		public class WarrantDTO
 		{
 			public string WarrantName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Shares { get; set; }
-			public decimal SharePrice { get; set; }
-			public decimal PricePerShare { get; set; }
+			public decimal? SharePrice { get; set; }
+			public decimal? PricePerShare { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public WarrantDTO(string warrantName, DateTime issuedDate, decimal shares, decimal sharePrice, decimal pricePerShare, decimal costBasis, decimal proceeds, string calcedReturn)
+			public WarrantDTO(string warrantName, DateTime? issuedDate, decimal shares, decimal? sharePrice, decimal? pricePerShare, decimal costBasis, decimal proceeds, string calcedReturn)
             {
 				WarrantName = warrantName;
 				IssuedDate = issuedDate;
@@ -161,16 +158,16 @@ namespace EM.BusinessLogic.CapControls
 		public class ConvertibleDebtDTO
 		{
 			public string DebtName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Principal { get; set; }
-			public decimal ConversionPrice { get; set; }
+			public decimal? ConversionPrice { get; set; }
 			public decimal AccruedInterest { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public ConvertibleDebtDTO (string debtName, DateTime issuedDate, decimal principal, decimal conversionPrice, decimal accruedInterest, string optimalDecision, decimal asConverteShares
+			public ConvertibleDebtDTO (string debtName, DateTime? issuedDate, decimal principal, decimal? conversionPrice, decimal accruedInterest, string optimalDecision, decimal asConverteShares
 									   , decimal proceeds, string calcedReturn)
             {
 				DebtName = debtName;
@@ -188,16 +185,16 @@ namespace EM.BusinessLogic.CapControls
 		public class OptionPlanDTO
 		{
 			public string PlanName { get; set; }
-			public DateTime IssueDate { get; set; }
+			public DateTime? IssueDate { get; set; }
 			public decimal SharesGranted { get; set; }
-			public decimal GrantPrice { get; set; }
+			public decimal? GrantPrice { get; set; }
 			public decimal Vested { get; set; }
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public  OptionPlanDTO(string planName, DateTime issueDate, decimal sharesGranted, decimal grantPrice, decimal vested, decimal exercisable, decimal costBasis, decimal proceeds
+			public  OptionPlanDTO(string planName, DateTime? issueDate, decimal sharesGranted, decimal? grantPrice, decimal vested, decimal exercisable, decimal costBasis, decimal proceeds
 								  , string calcedReturn)
             {
 				PlanName = planName;
@@ -215,15 +212,15 @@ namespace EM.BusinessLogic.CapControls
 		public class PreferredStockDTO
 		{
 			public string PreferredName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesIssued { get; set; }
-			public decimal IssuePrice { get; set; }
+			public decimal? IssuePrice { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public PreferredStockDTO(string preferredName, DateTime issuedDate, decimal sharesIssued, decimal issuePrice, string optimalDecision, decimal costBasis, decimal proceeds
+			public PreferredStockDTO(string preferredName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, string optimalDecision, decimal costBasis, decimal proceeds
 									 , string calcedReturn)
             {
 				PreferredName = preferredName;
@@ -240,15 +237,15 @@ namespace EM.BusinessLogic.CapControls
 		public class SAFEDTO
 		{
 			public string SAFEName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal Principal { get; set; }
-			public decimal ConversionPrice { get; set; }
+			public decimal? ConversionPrice { get; set; }
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public SAFEDTO(string safeName, DateTime issuedDate, decimal principal, decimal conversionPrice, string optimalDecision, decimal asConverteShares, decimal proceeds, string calcedReturn)
+			public SAFEDTO(string safeName, DateTime? issuedDate, decimal principal, decimal? conversionPrice, string optimalDecision, decimal asConverteShares, decimal proceeds, string calcedReturn)
             {
 				SAFEName = safeName;
 				IssuedDate = issuedDate;
@@ -265,16 +262,16 @@ namespace EM.BusinessLogic.CapControls
 		public class SARDTO
 		{
 			public string SARName { get; set; }
-			public DateTime IssuedDate { get; set; }
+			public DateTime? IssuedDate { get; set; }
 			public decimal SharesGranted { get; set; }
-			public decimal GrantPrice { get; set; }
+			public decimal? GrantPrice { get; set; }
 			public decimal Vested { get; set; }
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
 			public string CalcedReturn { get; set; } //"#.#x
 
-			public  SARDTO(string sarName, DateTime issuedDate, decimal sharesGranted, decimal grantPrice, decimal vested, decimal exercisable, decimal costBasis, decimal proceeds
+			public  SARDTO(string sarName, DateTime? issuedDate, decimal sharesGranted, decimal? grantPrice, decimal vested, decimal exercisable, decimal costBasis, decimal proceeds
 						   , string calcedReturn)
             {
 				SARName = sarName;
