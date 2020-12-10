@@ -676,24 +676,7 @@
                         dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                     }
 
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "EXERCISE PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: dynamicType,
-                        links: [],
-                        recipientIndex: 0
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("EXERCISE PARTICIPANT SIGNER", dynamicType);
                     this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
@@ -1253,19 +1236,19 @@
                 if (index < 0) index = 0;
 
                 if (linkType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedEquityHolders, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedEquityHolders);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrants, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrants);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Plans) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedPlans, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedPlans);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers) {
@@ -1273,20 +1256,20 @@
                     this.vm.linkDescriptionMessage = "Document(s) will visible to all participant portal users";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Securities) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurities, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurities);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurityIssues, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurityIssues);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.SeedCapital) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes, index);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Transactions) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedTransactions, index);
-                  
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedTransactions);
+
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else {
@@ -1294,10 +1277,16 @@
                     this.vm.linkDescriptionMessage = "Document(s) will not be visible on the participant portal";
                 }
 
-                this.vm.package.recipients = this.vm.package.recipients.filter(x => x.type !== recipients.SignerSource.Dynamic);
-                if (this.vm.newPlaceHolderSigner) {
-                    this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
+                if (this.vm.newPlaceHolderSigner && existingPlaceHolderSigner) {
+                    this.vm.package.recipients[index] = this.vm.newPlaceHolderSigner;
                 }
+                else if (this.vm.newPlaceHolderSigner) {
+                    this.vm.package.recipients.push(this.vm.newPlaceHolderSigner);
+                }
+                else {
+                    this.vm.package.recipients.splice(index, 1);
+                }
+                this.updateRecipientsIndex();
             }
 
             private addLinks() {
@@ -1401,7 +1390,7 @@
                 });
             }
 
-            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType, index: number) {
+            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType) {
                 return this.vm.newSigner = {
                     firstName: fName,
                     lastName: null,
@@ -1418,7 +1407,7 @@
                     entityId: null,
                     dynamicType: recipientLinkType,
                     links: [],
-                    recipientIndex: index
+                    recipientIndex: 0
                 };
             }
 
@@ -1735,7 +1724,6 @@
             };
 
             private linkToDisabled(): boolean {
-                console.dir(this.vm?.newPlaceHolderSigner?.links?.length);
                 return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
                     (this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Signature &&
                         this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Distribution &&
