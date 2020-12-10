@@ -1248,88 +1248,24 @@
 
             private changeLinkType(linkType: admin.documentManagement.recipients.AttachmentType) {
                 this.vm.linkDescriptionMessage = null;
+                let existingPlaceHolderSigner = this.vm.package.recipients.filter(x => x.type === recipients.SignerSource.Dynamic)[0];
+                let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
+                if (index < 0) index = 0;
+
                 if (linkType == admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedEquityHolders,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedEquityHolders, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedGrantPackageCodes,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedGrants,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrants, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Plans) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedPlans,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedPlans, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers) {
@@ -1337,87 +1273,20 @@
                     this.vm.linkDescriptionMessage = "Document(s) will visible to all participant portal users";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Securities) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedSecurities,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurities, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedSecurityIssues,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurityIssues, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.SeedCapital) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "GRANT PARTICIPANT SIGNER",
-                        lastName: "",
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: admin.documentManagement.recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: admin.documentManagement.recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes, index);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType == admin.documentManagement.recipients.AttachmentType.Transactions) {
-                    this.vm.newPlaceHolderSigner = {
-                        firstName: "PARTICIPANT SIGNER",
-                        lastName: null,
-                        role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
-                        signOrder: 1,
-                        isPlaceHolderSigner: true,
-                        isDistributionGroupSigner: false,
-                        isParticipantContact: false,
-                        isEquityHolder: false,
-                        authentication: recipients.AuthenticationType.Portal,
-                        phone: null,
-                        email: null,
-                        type: recipients.SignerSource.Dynamic,
-                        entityId: null,
-                        dynamicType: recipients.RecipientDynamicType.LinkedTransactions,
-                        links: [],
-                        recipientIndex: 1
-                    };
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedTransactions, index);
+                  
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else {
@@ -1532,10 +1401,10 @@
                 });
             }
 
-            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType) {
+            private returnPlaceHolderSigner(fName: string, recipientLinkType: admin.documentManagement.recipients.RecipientDynamicType, index: number) {
                 return this.vm.newSigner = {
                     firstName: fName,
-                    lastName: "",
+                    lastName: null,
                     role: this.vm.hasSigners ? admin.documentManagement.recipients.SignerRole.Signer : admin.documentManagement.recipients.SignerRole.CarbonCopy,
                     signOrder: 1,
                     isPlaceHolderSigner: true,
@@ -1549,7 +1418,7 @@
                     entityId: null,
                     dynamicType: recipientLinkType,
                     links: [],
-                    recipientIndex: 0
+                    recipientIndex: index
                 };
             }
 
