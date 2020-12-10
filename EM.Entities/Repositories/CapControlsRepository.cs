@@ -648,10 +648,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<PersonalOutcome> GetPersonalOutcomeReport(int clientID)
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID)
         {
 
-            List<PersonalOutcome> poList = new List<PersonalOutcome>();
             PersonalOutcome po = new PersonalOutcome();
             po.CompanyName = "CapCo Training";
             po.ScenarioName = "Kelly's Scenario";
@@ -887,7 +886,8 @@ namespace EM.Entities.Repositories
 
             //////////////////////////////////////////////////////////////////////////////////////
 
-            return poList;
+            po.InvestorList = invList;
+            return po;
 
         }
 

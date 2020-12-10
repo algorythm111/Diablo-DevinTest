@@ -359,7 +359,7 @@ namespace EM.Services.Controllers
             {
                 var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(1);
 
-                var dtos = Mapper.Map<List<PersonalOutcomeReportDTO>>(personalOutcome);
+                var dtos = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
 
                 var response = Request.CreateResponseMessage(dtos);
                 return response;
