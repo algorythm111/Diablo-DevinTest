@@ -461,7 +461,6 @@
             private initiateExistingPackage() {
                 this.selection.packageTypeSelectedOption = this.vm.package.packageType;
                 this.vm.isPackageReleased = this.existingPackage.status === admin.documentManagement.documentPackages.PackageStatus.Released;
-                delete this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities];
 
                 if (this.vm.package.recipients.length > 0) {
                     this.vm.package.setSigningOrder = false;
@@ -524,10 +523,6 @@
                     this.vm.hasSigners = true;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation) {
                     this.vm.hasSigners = false;
-                    this.recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities] = {
-                        description: "Securities",
-                        enum: admin.documentManagement.recipients.AttachmentType.Securities
-                    }
                     this.vm.attachmentType = recipients.AttachmentType.Securities;
                 } else if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.vm.hasSigners = true;
@@ -542,42 +537,43 @@
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
                     this.vm.newPlaceHolderSigner.isParticipantContact = false;
                     if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
+                        this.vm.attachmentType = recipients.AttachmentType.EquityHolder
                         this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.EquityHolder));
+                                this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
+                        this.vm.attachmentType = recipients.AttachmentType.Grants;
                         this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.Grants));
+                                this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
+                        this.vm.attachmentType = recipients.AttachmentType.Plans;
                         this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.Plans));
+                                this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
+                        this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode;
                         this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode));
+                                this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
+                        this.vm.attachmentType = recipients.AttachmentType.Securities;
                         this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.Securities));
+                                this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedTransactions) {
+                        this.vm.attachmentType = recipients.AttachmentType.Transactions;
                         this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.Transactions));
+                                this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
+                        this.vm.attachmentType = recipients.AttachmentType.SecurityIssues;
                         this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
                             .then(p => (
                                 p.data.forEach(row => {
@@ -588,8 +584,7 @@
                                     }
                                 }),
                                 this.vm.newPlaceHolderSigner.links = p.data,
-                                this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links,
-                                this.vm.attachmentType = recipients.AttachmentType.SecurityIssues));
+                                this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                 }
 
