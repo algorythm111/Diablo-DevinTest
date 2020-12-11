@@ -1077,7 +1077,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult()
                 {
                     Errors = new[] {
-                    "Production plan has been created, but an error occurred while deleting the proposed plan. Please, try to delete it manually or contact customer support."
+                    "Plan has been created, but an error occurred while deleting the proposed plan. Please, try to delete it manually or contact customer support."
                     }
                 };
             }
