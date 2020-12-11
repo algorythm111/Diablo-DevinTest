@@ -229,7 +229,7 @@
         }
 
         private reloadData() {
-            this.datasourcePromise = this.planService.getPlanList(this.capTableAnalyticsEnabled)
+            window.location.reload();
         }
     }
 
