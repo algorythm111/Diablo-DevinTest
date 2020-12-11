@@ -91,6 +91,7 @@
                 quickView: (doc: IDocument) => void,
                 changeLinkType: (linkType: admin.documentManagement.recipients.AttachmentType) => void;
                 linkToDisabled: () => boolean;
+                getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
             constructor(private $scope: any,
@@ -151,6 +152,7 @@
                     quickView: this.quickView.bind(this),
                     changeLinkType: this.changeLinkType.bind(this),
                     linkToDisabled: this.linkToDisabled.bind(this),
+                    getPackageRecipients: this.getPackageRecipientsView.bind(this)
                 };
 
                 this.selection = {
@@ -578,6 +580,9 @@
                         this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links));
+                    }
+                    else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedNone) {
+                        this.vm.attachmentType = recipients.AttachmentType.None;
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
                         this.vm.attachmentType = recipients.AttachmentType.SecurityIssues;
@@ -1289,7 +1294,7 @@
                     this.vm.package.recipients.push(this.vm.newPlaceHolderSigner);
                 }
                 else {
-                    this.vm.package.recipients.splice(index, 1);
+                    this.vm.package.recipients = this.vm.package.recipients.filter(x => x.type !== recipients.SignerSource.Dynamic)
                 }
                 this.updateRecipientsIndex();
             }
@@ -1482,11 +1487,16 @@
             private updateRecipientsIndex() {
                 let indexValue = 1;
                 let maxSignOrder = 0;
-                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy)
+                this.vm.package.recipients.filter(x => x.role !== admin.documentManagement.recipients.SignerRole.CarbonCopy && x.dynamicType !== recipients.RecipientDynamicType.LinkedNone)
                     .sort((a, b) => { return a.signOrder - b.signOrder; })
                     .forEach(r => {
                         r.recipientIndex = indexValue++;
                         maxSignOrder = r.signOrder;
+                    });
+                this.vm.package.recipients.filter(x => x.dynamicType === recipients.RecipientDynamicType.LinkedNone)
+                    .forEach(r => {
+                        r.recipientIndex = indexValue++;
+                        r.signOrder = ++maxSignOrder;
                     });
                 this.vm.package.recipients.filter(x => x.role === admin.documentManagement.recipients.SignerRole.CarbonCopy)
                     .forEach(r => {
@@ -1729,6 +1739,10 @@
                         this.vm.package.packageType !== documentManagement.documentPackages.PackageType.StandAlone &&
                         this.vm.package.packageType !== documentManagement.documentPackages.PackageType.CertificateRepresentation) ||
                     this.vm.isPackageReleased;
+            }
+
+            private getPackageRecipientsView(): admin.documentManagement.recipients.ISigner[] {
+                return this.vm.package?.recipients?.filter(x => x.dynamicType != recipients.RecipientDynamicType.LinkedNone);
             }
         }
     })();
