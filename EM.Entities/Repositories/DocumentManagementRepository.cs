@@ -3228,6 +3228,12 @@ namespace EM.Entities.Repositories
          int? entityId, int companyId, Dictionary<string, string> signatureReplacementTags)
         {
             string extension = Path.GetExtension(document.FileName).TrimStart('.').ToLower();
+            // Check if extension and returnFormat is PDF then do not proceed as merges are not supported in pdfs
+            if (extension.ToUpper() == "PDF" && returnFormat == DocumentFormat.PDF)
+            {
+                return document;
+            }
+
             if (!this.ValidateReturnFormatType(returnFormat, extension))
             {
                 throw new InvalidOperationException();
