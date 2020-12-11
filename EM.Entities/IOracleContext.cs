@@ -155,6 +155,7 @@ namespace EM.Entities
         DbSet<BS__EMS_WARRANT> BS__EMS_WARRANTS { get; set; }
         DbSet<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUMS { get; set; }
         DbSet<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHODS { get; set; }
+        DbSet<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHODS { get; set; }
         DbSet<EMS_TAX_PAYMENT_METHOD_TYPE> EMS_TAX_PAYMENT_METHOD_TYPES { get; set; }
         DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
@@ -177,8 +178,11 @@ namespace EM.Entities
         DbSet<EMS_GRANT_DOCUMENT> EMS_GRANT_DOCUMENTS { get; set; }
         DbSet<EMS_AWARD_GRANT_CODE> EMS_AWARD_GRANT_CODES { get; set; }
         DbSet<BS__EMS_SECURITIES> BS__EMS_SECURITIES { get; set; }
+        DbSet<EMS_PROPOSED_SECURITIES> EMS_PROPOSED_SECURITIES { get; set; }
         DbSet<BS__EMS_SECURITY_SCHEDULE> BS__EMS_SECURITY_SCHEDULE { get; set; }
+        DbSet<EMS_PROPOSED_SECURITY_SCHEDULE> EMS_PROPOSED_SECURITY_SCHEDULES { get; set; }
         DbSet<BS__EMS_SECURITIES_AUTH_SHARES> BS__EMS_SECURITIES_AUTH_SHARES { get; set; }
+        DbSet<EMS_PROPOSED_SECURITY_AUTH_SHARES> EMS_PROPOSED_SECURITY_AUTH_SHARES { get; set; }
         DbSet<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUES { get; set; }
         DbSet<BS__EMS_SECURITY_MARKET_PRICE> BS__EMS_SECURITY_MARKET_PRICES { get; set; }
         DbSet<BS__EMS_SECURITY_SPLIT> BS__EMS_SECURITY_SPLITS { get; set; }
@@ -207,10 +211,12 @@ namespace EM.Entities
         DbSet<EMS_PLAN> EMS_PLANS { get; set; }
         DbSet<EMS_PSU_PLAN_PARAMETERS> EMS_PSU_PLAN_PARAMETERS { get; set; }
         DbSet<BS__EMS_STOCK_OPTION_PLAN> BS__EMS_STOCK_OPTION_PLANS { get; set; }
+        DbSet<EMS_PROPOSED_PLAN> EMS_PROPOSED_PLANS { get; set; }
         DbSet<BS__EMS_PLAN_RESERVE_SHARES> BS__EMS_PLAN_RESERVE_SHARES { get; set; }
         DbSet<BS__EMS_RESTRICTION_EXEMPTED> BS__EMS_RESTRICTION_EXEMPTED { get; set; }
         DbSet<BS__EMS_STK_OPT_PLAN_PROVISION> BS__EMS_STK_OPT_PLAN_PROVISIONS { get; set; }
         DbSet<EMS_PLAN_PAYMENT_METHOD> EMS_PLAN_PAYMENT_METHODS { get; set; }
+        DbSet<EMS_PROP_PLAN_PAYMENT_METHOD> EMS_PROP_PLAN_PAYMENT_METHODS { get; set; }
         DbSet<EMS_PAYMENT_METHOD> EMS_PAYMENT_METHODS { get; set; }
         DbSet<EMS_ROUNDING> EMS_ROUNDINGS { get; set; }
         DbSet<EMS_ROUNDING_PURPOSE> EMS_ROUNDING_PURPOSES { get; set; }
@@ -483,9 +489,10 @@ namespace EM.Entities
         DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
-
+        
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
+        DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
         DbSet<EMS_SEEDCAPITAL_CONVERSIONS> SeedCapitalConversions { get; set; }
         DbSet<EmsVariableInterestRate> VariableInterestRates { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
@@ -525,6 +532,7 @@ namespace EM.Entities
         #region Outcome Scenario
         DbSet<EMS_OUTCOME_SCENARIO> EMS_OUTCOME_SCENARIOS { get; set; }
         DbSet<EMS_SCENARIO_ADJUSTMENT> EMS_SCENARIO_ADJUSTMENTS { get; set; }
+        DbSet<EMS_OUTCOME_SCENARIO_LINK> EMS_OUTCOME_SCENARIO_LINKS { get; set; }
         #endregion
 
         #region Carve-Out
@@ -532,6 +540,12 @@ namespace EM.Entities
         DbSet<EMS_CARVE_OUT_VALUE_DETAIL> EMS_CARVE_OUT_VALUE_DETAILS { get; set; }
         DbSet<EMS_CARVE_OUT_ALLOCATION> EMS_CARVE_OUT_ALLOCATIONS { get; set; }
         #endregion
+
+        DbSet<EMS_PROP_OPTION_GRANT_NEXT_NUM> EMS_PROP_OPTION_GRANT_NEXT_NUMS { get; set; }
+        DbSet<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }
+        DbSet<EMS_PROP_PLAN_RESERVE_FACTOR> EMS_PROP_PLAN_RESERVE_FACTORS { get; set; }
+        DbSet<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISIONS { get; set; }
+        DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
 
         // brought over from IdentityDbContext
         int SaveChanges();

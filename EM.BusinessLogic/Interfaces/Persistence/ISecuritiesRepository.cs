@@ -11,8 +11,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int SecuritiesWithoutDefaultMarketPrices(int companyId);
         List<Security> GetSecurityList(int companyId);
         Security GetSecurity(int securityId, int companyId);
+        List<Security> GetProposedSecurityList(int companyId, int userId);
+        Security GetProposedSecurity(int securityId, int companyId, int userId);
         ISaveResult SaveSecurity(Security security, int userId, int roleId, int equityHolderId);
         ISaveResult DeleteSecurity(int securityId, int companyId);
+        ISaveResult DeleteProposedSecurity(int securityId, int companyId, int userId);
         List<MarketPrice> GetMarketPrices(int securityId, int companyId, int pageSize = 1000, int page = 1, Dictionary<string, List<string>> filters = null, string sortColumn = "PriceDate", bool sortDescending = false);
         MarketPrice GetMarketPrice(int securityId, int companyId, DateTime asOfDate);
         List<BlackoutPeriod> GetBlackoutPeriods(int securityId);

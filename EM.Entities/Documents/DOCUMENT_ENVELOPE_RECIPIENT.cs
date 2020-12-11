@@ -23,5 +23,6 @@ namespace EM.Entities.Documents
 
         public virtual DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
         public virtual ICollection<DOCUMENT_ENVELOPE_EVENT> DOCUMENT_ENVELOPE_EVENTS { get; set; }
+        public virtual ICollection<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
     }
 }

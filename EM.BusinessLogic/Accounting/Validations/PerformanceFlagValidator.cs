@@ -1,5 +1,4 @@
-﻿
-using EM.BusinessLogic.Accounting.PerformanceFactors;
+﻿using EM.BusinessLogic.Accounting.PerformanceFactors;
 using FluentValidation;
 
 namespace EM.BusinessLogic.Accounting.Validations

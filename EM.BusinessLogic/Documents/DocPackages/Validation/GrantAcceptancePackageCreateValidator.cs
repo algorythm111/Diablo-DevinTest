@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
+﻿using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
@@ -8,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {
@@ -28,6 +28,7 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
                 .WithMessage("Grant Package Code(s) are attached to another Grant Acceptance Package");
         }
 
+        [Trace]
         private bool ValidateGrantPackCodes(int companyId, decimal? packageId, IList<IRecipient> recipentsNew, IDocumentManagementRepository repo)
         {
             List<LookupRecipientLinkQuery> grantPackageCodes = repo.GetLinkedGrantPackageCodeDetailsNotInPackageGrantAcceptance(companyId, packageId);

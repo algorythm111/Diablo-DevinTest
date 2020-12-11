@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using EM.BusinessLogic.CapControls.Enum;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -61,6 +62,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             LoadExerciseList(exDT, debtDT);
         }
+
+        [Transaction]
         public string BuildConvertsKey(Exercise e)
         {
             string key = "";
@@ -71,6 +74,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return key;
         }
+
+        [Transaction]
         public string BuildFromPriceKey(Exercise e)
         {
             string key = "";
@@ -78,6 +83,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return key;
         }
+
+        [Transaction]
         public void ResetIncludeList()
         {
             foreach (KeyValuePair<decimal, Exercise> v in ExerciseList)
@@ -122,6 +129,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 e.Include = false;
             }
         }
+
+        [Transaction]
         public void LoadOptionAnalysis(DataTable exDT)
         {
 
@@ -159,6 +168,8 @@ namespace EM.BusinessLogic.CapControls.Common
                                 Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"])));
             }
         }
+
+        [Transaction]
         public void LoadDebtAnalysis(DataTable debtDT)
         {
             //DataAccess da = new DataAccess();
@@ -200,6 +211,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
             //}
         }
+
+        [Transaction]
         public void AggregateExercise()
         {
             int maxSeniority = 0;
@@ -342,12 +355,16 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public void LoadExerciseList(DataTable exDT, DataTable debtDT)
         {
             LoadOptionAnalysis(exDT);
             LoadDebtAnalysis(debtDT);
             AggregateExercise();
         }
+
+        [Transaction]
         public void CalculateExerciseTotals(decimal curPPS)
         {
             TotalProceedsFromOptWar = 0;
@@ -506,6 +523,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Trace]
         private Exercise CreateNewExercise(Exercise o)
         {
             Exercise agg = new Exercise();
@@ -531,6 +550,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return agg;
         }
+
+        [Transaction]
         public void AggregateBySeriesEV(Dictionary<int, Guid> SeriesGuids, decimal pps, Outcomes outcomes, Adjustments adj, bool fromLiq, Dictionary<int, decimal> SeriesCash)
         {
             OptionAggListSeries = new Dictionary<int, Exercise>();
@@ -798,6 +819,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public void GetSeriesPriceProceeds(decimal curPPS)
         {
             AggSeriesPrice = new Dictionary<string, decimal>();

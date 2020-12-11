@@ -2,6 +2,7 @@
 using System.Linq;
 using EM.BusinessLogic.Plans.Enums;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Plans
 {
@@ -15,6 +16,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="fmvBasis"></param>
         /// <returns></returns>
+        [Transaction]
         public static FMVBasis MapFMVBasis(string fmvBasis)
         {
             return fmvBasis.GetValueFromDescription<FMVBasis>();
@@ -25,6 +27,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="priceDay"></param>
         /// <returns></returns>
+        [Transaction]
         public static PriceDay MapPriceDay(string priceDay)
         {
             return priceDay.GetValueFromDescription<PriceDay>();
@@ -35,6 +38,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="exchangeClosedRule"></param>
         /// <returns></returns>
+        [Transaction]
         public static ExchangeClosedRule MapExchangeClosedRule(string exchangeClosedRule)
         {
             return exchangeClosedRule.GetValueFromDescription<ExchangeClosedRule>();
@@ -45,6 +49,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="fairMarketValueCategory"></param>
         /// <returns></returns>
+        [Transaction]
         public static FairMarketValueCategory MapFairMarketValueCategory(string fairMarketValueCategory)
         {
             return fairMarketValueCategory.GetValueFromDescription<FairMarketValueCategory>();
@@ -55,6 +60,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="releaseTermType"></param>
         /// <returns></returns>
+        [Transaction]
         public static ReleaseTermType MapReleaseTermType(string releaseTermType)
         {
             return releaseTermType.GetValueFromDescription<ReleaseTermType>();
@@ -66,6 +72,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <param name="roundingRule">Basic string of what the rule is</param>
         /// <param name="displayName">Display name that combines multiple segments of a rule</param>
         /// <returns></returns>
+        [Transaction]
         public static RoundingRule MapRoundingRule(string roundingRule, string displayName = "")
         {
             // if we don't have a rule, default the value
@@ -84,6 +91,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="roundingCategory"></param>
         /// <returns></returns>
+        [Transaction]
         public static RoundingCategory MapRoundingCategory(string roundingCategory)
         {
             return roundingCategory.GetValueFromDescription<RoundingCategory>();
@@ -95,6 +103,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// <param name="roundingResidualTreatment"></param>
         /// <param name="displayName">Display name that combines multiple segments of a rule</param>
         /// <returns></returns>
+        [Transaction]
         public static RoundingResidualTreatment MapRoundingResidualTreatment(string roundingResidualTreatment, string displayName = "")
         {
             var treatment = roundingResidualTreatment.GetValueFromDescription<RoundingResidualTreatment>();
@@ -111,6 +120,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="terminationType"></param>
         /// <returns></returns>
+        [Transaction]
         public static TerminationType MapTerminationType(string terminationType)
         {
             return terminationType.GetValueFromDescription<TerminationType>();
@@ -121,6 +131,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="terminationAction"></param>
         /// <returns></returns>
+        [Transaction]
         public static TerminationAction MapTerminationAction(string terminationAction)
         {
             return terminationAction.GetValueFromDescription<TerminationAction>();
@@ -131,6 +142,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="terminationExercisePeriod"></param>
         /// <returns></returns>
+        [Transaction]
         public static TerminationExercisePeriod MapTerminationExercisePeriod(string terminationExercisePeriod)
         {
             return terminationExercisePeriod.GetValueFromDescription<TerminationExercisePeriod>();
@@ -141,6 +153,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="pricingModel"></param>
         /// <returns></returns>
+        [Transaction]
         public static PricingModel MapPricingModel(string pricingModel)
         {
             return pricingModel.GetValueFromDescription<PricingModel>();
@@ -151,6 +164,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="expenseAllocation"></param>
         /// <returns></returns>
+        [Transaction]
         public static ExpenseAllocation MapExpenseAllocation(string expenseAllocation)
         {
             return expenseAllocation.GetValueFromDescription<ExpenseAllocation>();
@@ -161,6 +175,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="grantLifeModel"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantLifeModel MapGrantLifeModel(string grantLifeModel)
         {
             return grantLifeModel.GetValueFromDescription<GrantLifeModel>();
@@ -171,6 +186,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="straightLineExpensingMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static StraightLineExpensingMethod MapStraightLineExpensingMethod(string straightLineExpensingMethod)
         {
             return straightLineExpensingMethod.GetValueFromDescription<StraightLineExpensingMethod>();
@@ -181,6 +197,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="grantNumberLevel"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantNumberLevel MapGrantNumberLevel(string grantNumberLevel)
         {
             return grantNumberLevel.GetValueFromDescription<GrantNumberLevel>();
@@ -191,6 +208,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="expenseStartType"></param>
         /// <returns></returns>
+        [Transaction]
         public static ExpenseStartType MapExpenseStartType(string expenseStartType)
         {
             return expenseStartType.GetValueFromDescription<ExpenseStartType>();
@@ -201,6 +219,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="grantDateMarketPriceType"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantDateMarketPriceType MapGrantDateMarketPriceType(string grantDateMarketPriceType)
         {
             return grantDateMarketPriceType.GetValueFromDescription<GrantDateMarketPriceType>();
@@ -211,6 +230,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="grantActionSetup"></param>
         /// <returns></returns>
+        [Transaction]
         public static GrantActionSetup MapGrantActionSetup(string grantActionSetup)
         {
             return grantActionSetup.GetValueFromDescription<GrantActionSetup>();
@@ -221,6 +241,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="rsTaxPaymentMethodTiming"></param>
         /// <returns></returns>
+        [Transaction]
         public static RSTaxPaymentMethodTiming MapRSTaxPaymentMethodTiming(string rsTaxPaymentMethodTiming)
         {
             return rsTaxPaymentMethodTiming.GetValueFromDescription<RSTaxPaymentMethodTiming>();
@@ -231,6 +252,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="piuVestingMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static PiuVestingType MapPiuVestingMethod(string piuVestingMethod)
         {
             return piuVestingMethod.GetValueFromDescription<PiuVestingType>();
@@ -241,6 +263,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="piuDistributionMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static PiuDistributionMethod MapPiuDistributionMethod(string piuDistributionMethod)
         {
             return piuDistributionMethod.GetValueFromDescription<PiuDistributionMethod>();
@@ -251,6 +274,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="piuDistAccountingType"></param>
         /// <returns></returns>
+        [Transaction]
         public static PiuDistributionAccountingType MapPiuDistributionAccountingType(string piuDistAccountingType)
         {
             return piuDistAccountingType.GetValueFromDescription<PiuDistributionAccountingType>();
@@ -261,6 +285,7 @@ namespace EM.Services.Mappings.FromDTO.Plans
         /// </summary>
         /// <param name="piuCashDistAccountingMethod"></param>
         /// <returns></returns>
+        [Transaction]
         public static PiuDistributionAccountingMethod MapPiuDistributionAccountingMethod(string piuDistAccountingMethod)
         {
             return piuDistAccountingMethod.GetValueFromDescription<PiuDistributionAccountingMethod>();

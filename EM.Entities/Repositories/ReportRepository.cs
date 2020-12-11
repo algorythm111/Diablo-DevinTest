@@ -67,6 +67,7 @@ using EM.NCalc;
 using EM.DTO.Reports;
 using System.Data.Entity;
 using EM.BusinessLogic.Features.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -182,6 +183,7 @@ namespace EM.Entities.Repositories
 
         #region Batch Report 
 
+        [Transaction]
         public List<BatchReport> GetAllBatchReports(int companyId, int roleId)
         {
             return QueryBatchReports(companyId, roleId);
@@ -193,6 +195,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="batchReportId"></param>
         /// <returns></returns>
+        [Transaction]
         public BatchReport GetBatchReportById(int companyId, int batchReportId)
         {
             return QueryBatchReports(companyId, batchReportId: batchReportId).FirstOrDefault();
@@ -203,6 +206,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="batchReport"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult PersistBatchReport(BatchReport batchReport)
         {
             var result = new SaveResult();
@@ -268,6 +272,7 @@ namespace EM.Entities.Repositories
         /// <param name="batchReportId"></param>
         /// <param name="batchReportTypes"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes)
         {
             var result = new SaveResult();
@@ -302,6 +307,7 @@ namespace EM.Entities.Repositories
         /// <param name="batchReportId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteBatchReport(int batchReportId, int userId)
         {
             return DeleteByPrimaryKey("ems_report_batch", "reportbatchid", batchReportId.ToString(), userId);
@@ -314,6 +320,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="batchReportId"></param>
         /// <returns></returns>
+        [Trace]
         private List<BatchReport> QueryBatchReports(int companyId, int? roleId = null, int? batchReportId = null)
         {
             var predicate = PredicateBuilder.True<EMS_REPORT_BATCH>();
@@ -415,6 +422,7 @@ namespace EM.Entities.Repositories
         /// 
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public Dictionary<int, string> GetReportCategories()
         {
             var categories = context.EMS_REPORT_CATEGORIES.Select(x => new
@@ -433,6 +441,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="categoryId"></param>
         /// <returns></returns>
+        [Transaction]
         public Dictionary<int, string> GetReportSubcategories(int? categoryId = null)
         {
             var predicate = PredicateBuilder.True<EMS_REPORT_SUBCATEGORY>();
@@ -452,6 +461,7 @@ namespace EM.Entities.Repositories
         /// 
         /// </summary>
         /// <returns></returns>
+        [Transaction]
         public List<Report> QueryReportsSimple(int companyId, int roleId, int userId)
         {
             //userId input parm for use in goodReportCodes object when userid level control implemented for ems_report_company
@@ -494,6 +504,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="batchReportEntryId"></param>
         /// <returns></returns>
+        [Transaction]
         public BatchReportEntry GetBatchReportEntryDetails(int companyId, int batchReportEntryId)
         {
             var entities = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHENTRYID == batchReportEntryId).Select(x => new BatchReportEntry
@@ -562,6 +573,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="bre"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveBatchReportEntry(int companyId, int roleId, int userId, BatchReportEntry bre)
         {
             var result = new SaveResult();
@@ -587,6 +599,7 @@ namespace EM.Entities.Repositories
             return !paramsSaveResult.Successful ? paramsSaveResult : result;
         }
 
+        [Trace]
         private SaveResult SaveBatchReportParams(BatchReportEntry bre, List<ReportParameter> parameters, int companyId,
             int userId)
         {
@@ -668,6 +681,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private SaveResult SaveBatchReportEntryDetails(BatchReportEntry bre)
         {
             var result = new SaveResult();
@@ -713,6 +727,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportCode"></param>
         /// <param name="includeCSV"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult AddBatchReportEntry(int batchReportId, string reportCode, bool includeCSV)
         {
             var result = new SaveResult();
@@ -747,6 +762,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult CreateBatchReportEntry(BatchReportEntry batchEntry)
         {
             var result = new SaveResult();
@@ -791,6 +807,7 @@ namespace EM.Entities.Repositories
         /// <param name="batchReportId"></param>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteBatchReportEntry(int batchReportId, string reportCode)
         {
             var result = new SaveResult();
@@ -830,6 +847,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+        [Transaction]
         public List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId)
         {
 
@@ -1164,6 +1182,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="batchReportJobId"></param>
         /// <returns>SaveResult</returns>
+        [Transaction]
         public ISaveResult CancelBatchReportJob(int batchReportJobId)
         {
             var result = new SaveResult();            
@@ -1186,6 +1205,7 @@ namespace EM.Entities.Repositories
         /// <param name="batchReportJobId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteBatchReportJob(int batchReportJobId, int userId)
         {
             return DeleteByPrimaryKey("ems_job_queue", "jobid", batchReportJobId.ToString(), userId);
@@ -1197,6 +1217,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="batchReportJob"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveBatchReportJob(int companyId, BatchReportQueueEntry batchReportJob)
         {
             throw new NotImplementedException();
@@ -1212,6 +1233,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="batchReportId"></param>
         /// <returns></returns>
+        [Transaction]
         public BatchReportSchedule GetBatchReportSchedule(int companyId, int batchReportId)
         {
             var entity = (from s in context.EMS_REPORT_BATCH_SCHEDULES
@@ -1306,6 +1328,7 @@ namespace EM.Entities.Repositories
         /// <param name="batchReportId"></param>
         /// <param name="brs"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveBatchReportSchedule(int companyId, int userId, int roleId, int batchReportId, BatchReportSchedule brs)
         {
             var result = new SaveResult();
@@ -1373,6 +1396,7 @@ namespace EM.Entities.Repositories
         /// <param name="scheduleId"></param>
         /// <param name="state"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateScheduleState(int batchReportId, int scheduleId, int state)
         {
             var result = new SaveResult();
@@ -1402,6 +1426,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="reportBatchId"></param>
         /// <returns></returns>
+        [Transaction]
         public ScheduleBatchOptions GetScheduleOptions(int companyId, int reportBatchId)
         {
             var result = new ScheduleBatchOptions();
@@ -1439,6 +1464,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SubmitBatch(SubmitBatch settings, int roleId, int userId, int companyId, int priority = 1)
         {
             //Last parameter (int priority =1) added by Shravan 26-Nov-18 for passing priority for run standard and run interactive
@@ -1560,6 +1586,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="reportBatchId"></param>
         /// <returns></returns>
+        [Transaction]
         public SubmitBatchOptions GetOptions(int companyId, int reportBatchId)
         {
             var result = new SubmitBatchOptions();
@@ -1612,6 +1639,7 @@ namespace EM.Entities.Repositories
         /// <param name="jobId"></param>
         /// <param name="fileType"></param>
         /// <returns></returns>
+        [Transaction]
         public Document DownloadFile(int companyId, int jobId, int fileType)
         {
             var p_JobId = new OracleParameter("jobid", OracleDbType.Int64).Value = jobId;
@@ -1754,6 +1782,7 @@ namespace EM.Entities.Repositories
         /// <param name="jobId"></param>
         /// <param name="fileType"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteFile(int companyId, int jobId, int fileType)
         {
             var batchReport =
@@ -1954,6 +1983,7 @@ namespace EM.Entities.Repositories
         /// <param name="keyValue"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Trace]
         private ISaveResult DeleteByPrimaryKey(string tableName, string keyColName, string keyValue, int userId)
         {
             var result = new SaveResult();
@@ -1991,6 +2021,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteReport(Report report)
         {
 
@@ -2017,17 +2048,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-
+        [Transaction]
         public List<BatchReportJob> GetAllBatchJobs(int companyId)
         {
             return QueryBatchJobs(companyId);
         }
 
+        [Transaction]
         public List<BatchReportJob> GetBatchReportJobs(int companyId, DateTime startDate, DateTime endDate)
         {
             return QueryBatchJobs(companyId, startDate, endDate);
         }
+        
         //Method added by Shravan 29-Nov-18
+        [Transaction]
         public BatchReportJob GetBatchReportJobByBatchId(int companyId, int BatchId)
         {
             var batchjobs = QueryBatchJobs(companyId, null, null, BatchId);
@@ -2038,6 +2072,7 @@ namespace EM.Entities.Repositories
         }
 
         //int? BatchId = null prarameter added by Shravan 29-Nov-18
+        [Trace]
         private List<BatchReportJob> QueryBatchJobs(int companyId, DateTime? startDate = null, DateTime? endDate = null, int? BatchId = null)
         {
             var predicate = PredicateBuilder.True<Workflow.EMS_JOB_QUEUE>();
@@ -2089,24 +2124,28 @@ namespace EM.Entities.Repositories
         }
 
         //
+        [Transaction]
         public List<Report> GetAllAvailableReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId);
             return reports;
         }
 
+        [Transaction]
         public List<Report> GetFavoriteReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, true);
             return reports;
         }
 
+        [Transaction]
         public List<Report> GetRecentReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, false, true);
             return reports;
         }
 
+        [Transaction]
         public ISaveResult UpdateFavoriteReport(int companyId, int roleId, int userId, string reportCode,
             bool isFavorite)
         {
@@ -2153,6 +2192,8 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        
+        [Transaction]
         public ISaveResult UpdateHideFormulasInExcel(int companyId, int roleId, int userId, string reportCode,
            bool IsHideFormulasInExcel)
         {
@@ -2171,6 +2212,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId)
         {
 
@@ -2338,7 +2380,7 @@ namespace EM.Entities.Repositories
             return formReportFilter;
         }
 
-
+        [Transaction]
         public Report GetReport(int companyId, int roleId, int userId, string reportCode)
         {
             if (HasAccess(companyId, roleId, userId, reportCode))
@@ -2348,6 +2390,8 @@ namespace EM.Entities.Repositories
             }
             else return null;
         }
+
+        [Transaction]
         public bool IsDeletedReport(int companyId, int roleId, int userId, string reportCode)
         {
             if (HasAccess(companyId, roleId, userId, reportCode))
@@ -2360,6 +2404,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Transaction]
         public Dictionary<string, string> LoadFiltersFromSQL(string sql, int companyId, string reportCode = "")
         {
             // not parameterized on purpose as EF won't bind variables correctly in this instance
@@ -2392,6 +2437,7 @@ namespace EM.Entities.Repositories
             return filters;
         }
 
+        [Transaction]
         public Dictionary<string, string> LoadFiltersFromFunction(string functionName, string reportCode, int companyId, int roleId)
         {
             var dictionary = new Dictionary<string, string>();
@@ -2529,6 +2575,7 @@ namespace EM.Entities.Repositories
             return dictionary;
         }
 
+        [Trace]
         private static string TranslateAwardType(string awardType)
         {
             switch (awardType)
@@ -2550,6 +2597,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public ReportOptions GetCategorizationOptions(int companyId)
         {
             var options = new ReportOptions();
@@ -2602,6 +2650,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Trace]
         private List<FiscalPeriod> GetFiscalPeriods(int companyId)
         {
             var fiscalPeriods = new List<FiscalPeriod>();
@@ -2678,7 +2727,7 @@ namespace EM.Entities.Repositories
             return fiscalPeriods;
         }
 
-
+        [Transaction]
         public ISaveResult UpdateCategorizationOptions(int companyId, string reportCode, ReportOptions options)
         {
             var result = new SaveResult();
@@ -2738,6 +2787,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private List<Report> QueryReports(int companyId, int roleId, int userId, bool filterToFavorites = false,
             bool filterToRecent = false, string reportCode = "", bool capAnalyticsIncluded = false)
         {
@@ -2952,18 +3002,21 @@ namespace EM.Entities.Repositories
         }
 
 
+        [Transaction]
         public List<ReportCriteria> GetReportCriteria(int companyId, string reportCode)
         {
             var allCriteria = QueryCriteria(companyId, reportCode);
             return allCriteria;
         }
 
+        [Transaction]
         public ReportCriteria GetReportCriteriaByName(int companyId, string criteriaName)
         {
             var criteria = QueryCriteria(companyId, criteriaName: criteriaName).FirstOrDefault();
             return criteria;
         }
 
+        [Trace]
         private List<ReportCriteria> QueryCriteria(int companyId, string reportCode = null, string criteriaName = null)
         {
             var predicate = PredicateBuilder.True<EMS_REPORT_SELECTION_SETTINGS>();
@@ -2993,6 +3046,7 @@ namespace EM.Entities.Repositories
             return criterias;
         }
 
+        [Transaction]
         public ISaveResult SaveReportCriteria(int companyId, string reportCode, string criteriaName,
             ReportFilterGraph filterGraph, bool useCamelcase = false)
         {
@@ -3255,6 +3309,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="formReportFilter"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RunFormReport(int sessionId, int roleId, int userId, int companyId,
             FormReportFilter formReportFilter)
         {
@@ -3631,6 +3686,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportType"></param>
         /// <param name="filterGraph"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RunStandardReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
@@ -3762,6 +3818,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult RunStandardReportV1(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
             var result = new ReportResult
@@ -4059,6 +4116,7 @@ namespace EM.Entities.Repositories
         /// <param name="filterGraph"></param>
         /// <returns></returns>
         /// 
+        [Transaction]
         public ISaveResult RunInteractiveReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph, List<string> formulaColumns)
         {
@@ -4382,6 +4440,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportType"></param>
         /// <param name="filterGraph"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RunInteractiveReportV1(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph)
         {
@@ -4456,6 +4515,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportType"></param>
         /// <param name="filterGraph"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult RunHandsFreeReport(string sessionId, int roleId, int userId, int companyId,
             ReportType reportType, ReportFilterGraph filterGraph)
         {
@@ -4574,6 +4634,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private string GetStringData(string storedProcName, int companyId, ReportResult result, string reportSql,
             string responseType)
         {
@@ -4632,6 +4693,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportSql"></param>
         /// <param name="reportErrors"></param>
         /// <returns></returns>
+        [Transaction]
         public DataSet GetReportData(String storedProcName, int companyId, ReportResult result, string reportSql, int roleId,
             out string reportErrors)
         {
@@ -4729,6 +4791,7 @@ namespace EM.Entities.Repositories
         /// <param name="reportSql"></param>
         /// <param name="reportErrors"></param>
         /// <returns></returns>
+        [Transaction]
         public string GetReportDataV1(String storedProcName, int companyId, ReportResult result, string reportSql, int roleId,
             out string reportErrors)
         {
@@ -4795,6 +4858,7 @@ namespace EM.Entities.Repositories
         /// <param name="storedProcName"></param>
         /// <param name="reportSql"></param>
         /// <returns></returns>
+        [Trace]
         private string GetSelectSql(string storedProcName, string reportSql, Report report, ReportSupport reportSupport)
         {
             if (String.IsNullOrEmpty(storedProcName))
@@ -4811,6 +4875,7 @@ namespace EM.Entities.Repositories
         /// 
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private string GetDateParameter()
         {
             var transEntryValue = "";
@@ -4832,6 +4897,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <param name="parameters"></param>
+        [Trace]
         private void SaveFilterStringForReportHeader(string sessionId, string reportCode, string parameters)
         {
             var entity = new EMS_REPORT_FILTERS
@@ -4852,6 +4918,7 @@ namespace EM.Entities.Repositories
         /// <param name="filter"></param>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public List<ReportFilterItem> SearchFilterItems(int companyId, string filter, string value)
         {
             var items = LoadFilterItemsFromSQLWithSearch(filter, companyId, value);
@@ -4869,6 +4936,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Transaction]
         public Dictionary<string, string> LoadFilterItemsFromSQLWithSearch(string filterName, int companyId,
             string value = null)
         {
@@ -4900,6 +4968,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> SearchAwardNumber(int companyId, string value)
         {
             var grants = context.BS__EMS_OPTION_GRANTS
@@ -4933,6 +5002,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> SearchGrantee(int companyId, string value)
         {
             var equityHolders = context.EMS_EQUITYHOLDERS.Where(e => e.COMPANYID == companyId)
@@ -4964,6 +5034,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="value"></param>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> SearchFinancialAccount(int companyId, string value)
         {
             var accountNumbers = (from t in context.EMS_ORDERS
@@ -4997,6 +5068,7 @@ namespace EM.Entities.Repositories
         /// <param name="conditions"></param>
         /// <param name="reportGuid"></param>
         /// <returns></returns>
+        [Trace]
         private SaveResult CreateNewEvent(string sessionId, string eventName, string objectName, int userId,
             string conditions = "", string reportGuid = "")
         {
@@ -5031,6 +5103,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <param name="report"></param>
+        [Trace]
         private SaveResult SaveBatchReportParameters(List<ReportParameter> reportParameters, string sessionId,
             string reportCode, int batchReportEntryId, int userId)
         {
@@ -5100,6 +5173,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <param name="report"></param>
+        [Trace]
         private void SaveReportParameters(List<ReportParameter> reportParameters, string sessionId, string reportCode,
             Report report)
         {
@@ -5186,6 +5260,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="param"></param>
         /// <returns></returns>
+        [Trace]
         private object[] BuildParametersForReportParams(ReportParameter param)
         {
             return new object[]
@@ -5217,6 +5292,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Trace]
         private object[] BuildParametersForReportFilter(ReportParameter param, string sessionId, string reportCode)
         {
             return new object[]
@@ -5242,6 +5318,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Trace]
         private object[] BuildParametersForCustomInteractiveReport(CustomInteractiveReport customReport, int companyId,
             int userId, int roleId)
         {
@@ -5273,6 +5350,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Trace]
         private object[] BuildParametersForCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId,
             int userId, int roleId)
         {
@@ -5301,6 +5379,7 @@ namespace EM.Entities.Repositories
         /// <param name="sessionId"></param>
         /// <param name="reportCode"></param>
         /// <returns></returns>
+        [Trace]
         private object[] BuildParametersForInsertInteractiveReportJSONdata(CustomInteractiveReport customReport, int companyId,
             int userId)
         {
@@ -5314,6 +5393,7 @@ namespace EM.Entities.Repositories
                 };
         }
 
+        [Trace]
         private string LoadAsString(IDataReader reader, ReportResult result, string separator, bool hasErrors)
         {
             var sb = new StringBuilder();
@@ -5421,6 +5501,7 @@ namespace EM.Entities.Repositories
             return finalString;
         }
 
+        [Trace]
         private string LoadAsCsv(IDataReader reader, ReportResult result)
         {
             var sb = new StringBuilder();
@@ -5498,6 +5579,7 @@ namespace EM.Entities.Repositories
         }
 
 
+        [Trace]
         private string ReportParametersForHeader(ReportResult result, string separator = ",")
         {
             var sb = new StringBuilder();
@@ -5598,6 +5680,7 @@ namespace EM.Entities.Repositories
             return sb.ToString();
         }
 
+        [Trace]
         private static string FormatAsString(object value, string separator = ",", bool preventDateFormat = false)
         {
             var str = value?.ToString();
@@ -5638,6 +5721,7 @@ namespace EM.Entities.Repositories
         /// <param name="reader"></param>
         /// <param name="result"></param>
         /// <returns></returns>
+        [Trace]
         private DataSet SafeLoad(IDataReader reader, ReportResult result)
         {
             DataTable dtRawData = new DataTable();
@@ -5719,6 +5803,7 @@ namespace EM.Entities.Repositories
         /// <param name="reader"></param>
         /// <param name="result"></param>
         /// <returns></returns>
+        [Trace]
         private DataSet SafeLoadV1(IDataReader reader, ReportResult result)
         {
             // 1. Build up dictionary with columns and datatype/precision on them.
@@ -6400,6 +6485,7 @@ namespace EM.Entities.Repositories
         //}
 
 
+        [Trace]
         private void UseFractionalSharesPrecision(int companyId, ReportResult result, int roleId)
         {
 
@@ -6765,6 +6851,7 @@ namespace EM.Entities.Repositories
         /// <param name="reader"></param>
         /// <param name="result"></param>
         /// <returns></returns>
+        [Trace]
         private List<DataTable> SafeLoadWithGrouping(IDataReader reader, ReportResult result)
         {
             // 1. Dictionary with columns names and datatype/precision for formatting
@@ -6841,6 +6928,7 @@ namespace EM.Entities.Repositories
         /// <param name="reader"></param>
         /// <param name="result"></param>
         /// <returns></returns>
+        [Trace]
         private DataTable SimpleSafeLoad(IDataReader reader, ReportResult result)
         {
             // 1. Dictionary with columns names and datatype/precision for formatting
@@ -6909,6 +6997,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="inStr"></param>
         /// <returns></returns>
+        [Transaction]
         public string GetCrypt(string inStr)
         {
             var sql = "SELECT CRYPT(:STR) as outStr from DUAL";
@@ -6928,6 +7017,8 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+
+        [Transaction]
         public ISaveResult SaveCustomInteractiveReport(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
             var result = new SaveResult();
@@ -6984,6 +7075,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult SaveCustomInteractiveReportV1(CustomInteractiveReport customReport, int companyId, int userId, int roleId)
         {
             var parameters = BuildParametersForCustomInteractiveReportV1(customReport, companyId, userId, roleId);
@@ -7048,6 +7140,7 @@ namespace EM.Entities.Repositories
             internal string Value { get; set; }
         }
 
+        [Trace]
         private ReportResult RunVBReport(ReportResult result, string sessionId, int userId, int companyId,
             string reportResponseFormat)
         {
@@ -7174,6 +7267,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private string getExerciseStmtFileString(ReportResult model, string delimiter, string reportFromDate,
             string reportToDate, string companyname, string reportcode)
         {
@@ -7891,6 +7985,7 @@ namespace EM.Entities.Repositories
             return txtLine.ToString();
         }
 
+        [Trace]
         private string getPartSummaryFileString(ReportResult model, string delimiter, string reportFromDate,
             string reportToDate, int companyId)
         {
@@ -8244,6 +8339,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private string CellSkipper(string delimiter, int times)
         {
             var skipper = new StringBuilder();
@@ -8260,6 +8356,7 @@ namespace EM.Entities.Repositories
         /// <param name="str">String to output</param>
         /// <param name="delimiter">delimiter used</param>
         /// <returns>The CSV cell formatted string</returns>
+        [Trace]
         private string StringToFileCell(string str, string delimiter = ",")
         {
             if (str == null) return "";
@@ -8283,6 +8380,7 @@ namespace EM.Entities.Repositories
             return str;
         }
 
+        [Trace]
         private string getStockLedgerFileString(ReportResult model, string delimiter)
         {
             // build csv headers
@@ -8333,6 +8431,7 @@ namespace EM.Entities.Repositories
             return txtLine.ToString();
         }
 
+        [Trace]
         private string getOwnershipPercentFileString(ReportResult model, string delimiter)
         {
             // build csv headers
@@ -8580,6 +8679,7 @@ namespace EM.Entities.Repositories
             return txtLine.ToString();
         }
 
+        [Trace]
         private bool IsReportBatchable(int companyId, string reportCode, int userId)
         {
 
@@ -8607,6 +8707,7 @@ namespace EM.Entities.Repositories
         /// <param name="value"></param>
         /// <param name="fromDate"></param>
         /// <param name="toDate"></param>
+        [Trace]
         private void InsertXmlParams(string code, float? id, string value, DateTime? fromDate = null,
             DateTime? toDate = null)
         {
@@ -8640,6 +8741,7 @@ namespace EM.Entities.Repositories
                 paramToDate);
         }
 
+        [Trace]
         private List<FormReportData> GetISOExercisesQuery(int equityHolderId, DateTime exFromDate, DateTime exToDate)
         {
             var entities = from ex in context.BS__EMS_STOCK_OPTION_EXERCISES
@@ -8675,6 +8777,8 @@ namespace EM.Entities.Repositories
             }
             return formReportDataList;
         }
+
+        [Trace]
         private List<FormReportData> GetESPPPurchasesQuery(int equityHolderId, DateTime exFromDate, DateTime exToDate)
         {
             var entities = (from t in context.ESPP_EMPLOYEE_TRANSACTIONS
@@ -8724,6 +8828,7 @@ namespace EM.Entities.Repositories
             return formReportDataList;
         }
 
+        [Trace]
         private void GenerateGrantMergeTable(int equityHolderId, int endYear)
         {
             var sql = @"begin pkg_ems_iso_3921.generategrantmergetable(in_equityholderid => :in_equityholderid,
@@ -8740,6 +8845,7 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(sql, parameters);
         }
 
+        [Trace]
         private string GetCurrencySymbol(int companyId)
         {
             var currencyValue = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 24).Max(lv => lv.VALUE);
@@ -8756,6 +8862,7 @@ namespace EM.Entities.Repositories
             return "$";
         }
 
+        [Trace]
         private bool HasAccess(int companyId, int roleId, int userId, string reportCode)
         {
             //update the object below to include userid when userid level control is implemented for ems_report_company
@@ -8768,6 +8875,7 @@ namespace EM.Entities.Repositories
 
         #region New Report Builder
 
+        [Transaction]
         public IEnumerable<ReportFilterItem> GetBuildableReports(int companyId, int roleId)
         {
             return context.EMS_REPORTS.Include(rep => rep.EMS_REPORT_COMPANY)
@@ -8776,6 +8884,7 @@ namespace EM.Entities.Repositories
                 .Select(rep => new ReportFilterItem { Id = rep.REPORTCODE, Value = rep.REPORTNAME }).ToList();
         }
 
+        [Transaction]
         public ReportDetails GetReportDetails(int companyId, int roleId, string reportCode)
         {
             var reportDetails = new ReportDetails();
@@ -8809,6 +8918,7 @@ namespace EM.Entities.Repositories
         #endregion New Report Builder
 
 
+        [Transaction]
         public string GenerateCapAnalyticsReportCode(string reportCode)
         {
             var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();

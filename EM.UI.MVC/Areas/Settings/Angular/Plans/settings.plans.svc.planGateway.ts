@@ -1,0 +1,120 @@
+﻿namespace settings.plans {
+
+    export class PlanGetawayService {
+
+        static readonly $inject = ["$resource", "gatewaySvc", "$q"];
+        constructor(
+            private $resource,
+            private gatewaySvc: GatewayService,
+            private $q: ng.IQService
+        ) { }
+
+        getSecurityListPromise() {
+            const securityListResource = this.gatewaySvc.createResource(`/EM/api/securities`);
+            const deferredValue = this.$q.defer();
+            const actualPromise = securityListResource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        };
+
+        getPlanListPromise(includeProposed = false) {
+            const planListResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan`, { includeProposed });
+            const deferredValue = this.$q.defer();
+            const actualPromise = planListResource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        };
+
+        getPlanDetailPromise(planId: number, isProposed?: boolean) {
+            const planDetailResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed });
+            return planDetailResource.query().$promise;
+        }
+
+        getPlanReserveShareParametersPromise(planId: number, isProposed?: boolean) {
+            const planReserveShareParametersResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/ReserveShareParameters`, { isProposed });
+            return planReserveShareParametersResource.query().$promise;
+        }
+
+        getPlanReserveSharesPromise(planId: number, isProposed?: boolean) {
+            const planReserveSharesResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/ReserveShares`, { isProposed });
+            return planReserveSharesResource.query().$promise;
+        }
+
+        getPlanGrantNamingRulesPromise(planId: number, isProposed?: boolean) {
+            const planGrantNamingRulesResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/GrantNamingRules`, { isProposed });
+            return planGrantNamingRulesResource.query().$promise;
+        }
+
+        getPlanProvisionsPromise(planId: number, isProposed?: boolean) {
+            const planProvisionsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/PlanProvisions`, { isProposed });
+            return planProvisionsResource.query().$promise;
+        }
+
+        getPlanFMVDefinitionsPromise(planId: number) {
+            const planFMVDefinitionsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/FairMarketValueDefinitions`, { id: planId });
+            return planFMVDefinitionsResource.query().$promise;
+        }
+
+        getPlanRoundingRulesPromise(planId: number) {
+            const planRoundingRulesResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/RoundingRuleDefinitions`, { id: planId });
+            return planRoundingRulesResource.query().$promise;
+        }
+
+        getPlanTaxPaymentConfigsPromise(planId: number, isProposed?: boolean) {
+            const planTaxPaymentConfigsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/TaxPaymentConfigurations`, { isProposed });
+            return planTaxPaymentConfigsResource.query().$promise;
+        }
+
+        getPlanDEUConfigsPromise(planId: number) {
+            const planDEUConfigsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/DividendEquivalentConfigurations`, { id: planId });
+            return planDEUConfigsResource.query().$promise;
+        }
+
+        getPlanTerminationConfigsPromise(planId: number, isProposed?: boolean) {
+            const planTerminationConfigsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/TerminationConfigurations`, { isProposed });
+            return planTerminationConfigsResource.query().$promise;
+        }
+
+        getPlanExercisePaymentShareElectionsPromise(planId: number, isProposed?: boolean) {
+            const planExercisePaymentShareElectionsResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/ExercisePaymentShareElections`, { isProposed });
+            const actualPromise = planExercisePaymentShareElectionsResource.query().$promise;
+            return actualPromise;
+        }
+
+        getPlanExercisePackageList() {
+            const planRsc = this.gatewaySvc.createResource(`/EM/api/plan/exercisepackages`);
+            const deferredValue = this.$q.defer();
+            const actualPromise = planRsc.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
+
+        updatePlan(plan: StockIncentivePlanDTO) {
+            const updatePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${plan.id}`, {}, false);
+            return updatePlanResource.update(plan).$promise;
+        }
+
+        createPlan(plan: StockIncentivePlanDTO) {
+            const createPlanResource = this.gatewaySvc.createResource(`/EM/api/plan`);
+            return createPlanResource.set(plan).$promise;
+        }
+
+        deletePlan(planId: number, isProposed?: boolean) {
+            const deletePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed }, false);
+            return deletePlanResource.delete().$promise;
+        }
+    }
+
+    (function () {
+        angular.module("settings.plans")
+            .service("planGatewaySvc", PlanGetawayService);
+
+    })();
+
+}

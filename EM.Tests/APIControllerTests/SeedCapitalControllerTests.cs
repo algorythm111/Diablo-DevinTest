@@ -52,7 +52,7 @@ namespace EM.Tests.APIControllerTests
         {
             AutomapperFixture.Initialize();
             _calculatorService = new SeedCapitalCalculatorService();
-            
+
             _seedCapitalRepository = new MockSeedCapitalRepository();
             _seedCapitalTransactionRepository = new MockSeedCapitalTransactionRepository(_seedCapitalRepository);
             _paymentsRepository = new MockSeedCapitalPaymentsRepository(_seedCapitalTransactionRepository, _calculatorService);
@@ -66,14 +66,14 @@ namespace EM.Tests.APIControllerTests
         public async Task CanCreateSeedCapitalIssuancePaymentResource()
         {
             // Arrange
-            const int companyId  = DefaultCompanyId;
-            var       token      = _cancellationTokenSource.Token;
-            var       payments   = await CreateNewSeedCapitalPaymentsDto(companyId, token);
-            var       controller = CreateTestController(companyId);
+            const int companyId = DefaultCompanyId;
+            var token = _cancellationTokenSource.Token;
+            var payments = await CreateNewSeedCapitalPaymentsDto(companyId, token);
+            var controller = CreateTestController(companyId);
 
-            ISaveResult         result       = null;
-            IHttpActionResult   actionResult = null;
-            HttpResponseMessage response     = null;
+            ISaveResult result = null;
+            IHttpActionResult actionResult = null;
+            HttpResponseMessage response = null;
 
             // Act
             actionResult = await controller.CreateSeedCapitalPayments(payments, token);
@@ -111,7 +111,7 @@ namespace EM.Tests.APIControllerTests
             seedCapital = result == null
                 ? null
                 : _seedCapitalRepository.GetSeedCapital(result.CreatedIds.FirstOrDefault(), companyId);
-            
+
             // So equality assertion tests pass
             security.Id = seedCapital?.Id ?? 0;
 
@@ -132,13 +132,13 @@ namespace EM.Tests.APIControllerTests
         public async Task CanGetAccruedInterestAmountForSeedCapitalTransaction()
         {
             // Arrange
-            var asofDate              = DateTime.Now.AddDays(7);
-            var companyId             = MockSeedCapitalTransactionRepository.DefaultCompanyId;
-            var interestStartDate     = new DateTime(2018, 1, 1);
-            var now                   = DateTime.Now;
-            var token                 = _cancellationTokenSource.Token;
+            var asofDate = DateTime.Now.AddDays(7);
+            var companyId = MockSeedCapitalTransactionRepository.DefaultCompanyId;
+            var interestStartDate = new DateTime(2018, 1, 1);
+            var now = DateTime.Now;
+            var token = _cancellationTokenSource.Token;
             var transactionRepository = _seedCapitalTransactionRepository as MockSeedCapitalTransactionRepository;
-            
+
             Assert.NotNull(transactionRepository);  // just in case
 
             var transaction = (await transactionRepository.Get(companyId, 100, 1, token: token))
@@ -191,7 +191,7 @@ namespace EM.Tests.APIControllerTests
             var token = _cancellationTokenSource.Token;
             var security = GetRandomSeedCapital(_seedCapitalRepository);
             var controller = CreateTestController(security.CompanyId);
-            
+
             MetaData<List<SeedCapitalDto>> metaData = null;
             IHttpActionResult actionResult = null;
             HttpResponseMessage response = null;
@@ -211,7 +211,8 @@ namespace EM.Tests.APIControllerTests
             Assert.NotEmpty(metaData.Data);
             Assert.Equal(metaData.ReturnedResults, metaData.Data.Count);
 
-            foreach (var dto in metaData.Data) {
+            foreach (var dto in metaData.Data)
+            {
                 AssertEquality(_seedCapitalRepository.GetSeedCapital(dto.Id, dto.CompanyId), dto);
             }
         }
@@ -221,13 +222,13 @@ namespace EM.Tests.APIControllerTests
         public async Task CanGetSeedCapitalOptions()
         {
             // Arrange
-            const int             companyId    = 1;
-            var                   token        = _cancellationTokenSource.Token;
-            var                   controller   = CreateTestController(companyId);
-            SeedCapitalOptionsDto model        = null;
-            IHttpActionResult     actionResult = null;
-            HttpResponseMessage   response     = null;
-            SeedCapitalOptions    options      = _seedCapitalRepository.GetSeedCapitalOptions(companyId);
+            const int companyId = 1;
+            var token = _cancellationTokenSource.Token;
+            var controller = CreateTestController(companyId);
+            SeedCapitalOptionsDto model = null;
+            IHttpActionResult actionResult = null;
+            HttpResponseMessage response = null;
+            SeedCapitalOptions options = _seedCapitalRepository.GetSeedCapitalOptions(companyId);
 
             // Act
             actionResult = await controller.GetSeedCapitalOptions(token);
@@ -259,18 +260,18 @@ namespace EM.Tests.APIControllerTests
             const int pageNumber = 1;
             const string sortColumn = "ISSUEDATE";
             var sortInfo = new SortDTO
-                           {
-                               SortColumn = sortColumn,
-                               SortDescending = false
-                           };
+            {
+                SortColumn = sortColumn,
+                SortDescending = false
+            };
             var sortJson = JsonConvert.SerializeObject(sortInfo);
 
-            var token      = _cancellationTokenSource.Token;
+            var token = _cancellationTokenSource.Token;
             var controller = CreateTestController(companyId);
 
             MetaData<List<SeedCapitalIssuanceDto>> model = null;
-            IHttpActionResult   actionResult   = null;
-            HttpResponseMessage response       = null;
+            IHttpActionResult actionResult = null;
+            HttpResponseMessage response = null;
 
             // Act
             actionResult = await controller.GetSeedCapitalTransactions(pageSize, pageNumber, null, sortJson, token);
@@ -295,7 +296,7 @@ namespace EM.Tests.APIControllerTests
             var token = _cancellationTokenSource.Token;
             var security = GetRandomSeedCapital(_seedCapitalRepository);
             var controller = CreateTestController(security.CompanyId);
-            
+
             SeedCapitalDto seedCapitalDto = null;
             IHttpActionResult actionResult = null;
             HttpResponseMessage response = null;
@@ -318,14 +319,14 @@ namespace EM.Tests.APIControllerTests
         public async Task CannotCreateSeedCapitalPaymentResourceWhenInvalid()
         {
             // Arrange
-            const int companyId  = DefaultCompanyId;
-            var       token      = _cancellationTokenSource.Token;
-            var       payments   = await CreateNewSeedCapitalPaymentsDto(companyId, token);
-            var       controller = CreateTestController(companyId);
+            const int companyId = DefaultCompanyId;
+            var token = _cancellationTokenSource.Token;
+            var payments = await CreateNewSeedCapitalPaymentsDto(companyId, token);
+            var controller = CreateTestController(companyId);
 
-            ISaveResult         result       = null;
-            IHttpActionResult   actionResult = null;
-            HttpResponseMessage response     = null;
+            ISaveResult result = null;
+            IHttpActionResult actionResult = null;
+            HttpResponseMessage response = null;
 
             // Act
             payments.PayCurrentInterestAccrued = true;
@@ -393,7 +394,7 @@ namespace EM.Tests.APIControllerTests
             var token = _cancellationTokenSource.Token;
             var security = _seedCapitalRepository.GetSeedCapital(id, companyId);
             var controller = CreateTestController(companyId);
-            
+
             IHttpActionResult actionResult = null;
             HttpResponseMessage response = null;
 
@@ -451,28 +452,29 @@ namespace EM.Tests.APIControllerTests
             var translator = new Entities.Helpers.SecurityEnumTranslator();
 
             var dto = new SeedCapitalDto
-                      {
-                          AccrualDays = AccrualDaysType.ThreeSixtyFive.ToDbString(),
-                          AdditionalConversionCost = null,
-                          BoardApprovalDate = DateTime.Now,
-                          CompanyId = companyId,
-                          ConversionPrice = 5.5m,
-                          ConversionSecurityId = 6,
-                          ConvertAccruedInterest = false,
-                          DebtMaturityDate = DateTime.Now.AddYears(2),
-                          DiscountPercentage = null,
-                          FractionalSharePayoutMethod = FractionalPayoutMethodType.CashPayout.ToDbString(),
-                          MaxAuthorizedPrincipal = 100000m,
-                          PostMoneyValuation = null,
-                          PreMoneyValuation = null,
-                          SecurityName = $"Test Seed Capital {number:D}",
-                          SecurityType = securityType.GetDescription(),
-                          SecurityTypeId = translator.TranslateSecurityType(securityType),
-                          SeedCapitalStartingNumber = seedCapitalStartingNumber,
-                          ValuationCap = null
-                      };
+            {
+                AccrualDays = AccrualDaysType.ThreeSixtyFive.ToDbString(),
+                AdditionalConversionCost = null,
+                BoardApprovalDate = DateTime.Now,
+                CompanyId = companyId,
+                ConversionPrice = 5.5m,
+                ConversionSecurityId = 6,
+                ConvertAccruedInterest = false,
+                DebtMaturityDate = DateTime.Now.AddYears(2),
+                DiscountPercentage = null,
+                FractionalSharePayoutMethod = FractionalPayoutMethodType.CashPayout.ToDbString(),
+                MaxAuthorizedPrincipal = 100000m,
+                PostMoneyValuation = null,
+                PreMoneyValuation = null,
+                SecurityName = $"Test Seed Capital {number:D}",
+                SecurityType = securityType.GetDescription(),
+                SecurityTypeId = translator.TranslateSecurityType(securityType),
+                SeedCapitalStartingNumber = seedCapitalStartingNumber,
+                ValuationCap = null
+            };
 
-            if (securityType == SecurityType.ConvertibleDebt) {
+            if (securityType == SecurityType.ConvertibleDebt)
+            {
                 dto.InterestCalculationFrequency = InterestCalculationFrequencyType.Monthly.ToDbString();
                 dto.InterestCompounding = true;
                 dto.InterestPaymentMethod = InterestPaymentMethodType.Accrued.ToDbString();
@@ -486,19 +488,19 @@ namespace EM.Tests.APIControllerTests
         private async Task<NewSeedCapitalPaymentsDto> CreateNewSeedCapitalPaymentsDto(int companyId,
             CancellationToken token)
         {
-            var issuance  = (await _seedCapitalTransactionRepository.Get(companyId, 10000, 1, token: token))
+            var issuance = (await _seedCapitalTransactionRepository.Get(companyId, 10000, 1, token: token))
                 .First(i => i.SeedCapitalSecurity.SecurityType.Equals(SecurityType.ConvertibleDebt));
 
             return new NewSeedCapitalPaymentsDto
-                      {
-                          CompanyId = companyId,
-                          IssuanceIds = new List<int> { issuance.Id },
-                          PartialInterestFixedAmount = 0m,
-                          PartialInterestPercentageAmount = 0m,
-                          PayCurrentInterestAccrued = true,
-                          PaymentDate = DateTime.Now.Date,
-                          PayPartialInterestAccrued = false
-                      };
+            {
+                CompanyId = companyId,
+                IssuanceIds = new List<int> { issuance.Id },
+                PartialInterestFixedAmount = 0m,
+                PartialInterestPercentageAmount = 0m,
+                PayCurrentInterestAccrued = true,
+                PaymentDate = DateTime.Now.Date,
+                PayPartialInterestAccrued = false
+            };
         }
 
         private SeedCapitalController CreateTestController(int companyId, int roleId = 22)
@@ -509,24 +511,32 @@ namespace EM.Tests.APIControllerTests
             context.Configuration = new HttpConfiguration();
 
             var sessionVariables = context.Request.Properties["SessionVars"] as SessionValues;
-            if (sessionVariables == null) {
+            if (sessionVariables == null)
+            {
                 throw new InternalTestFailureException("Unable to read session info from request");
             }
 
             sessionVariables.CompanyID = companyId;
             sessionVariables.RoleID = roleId;
 
-            return new SeedCapitalController(_seedCapitalRepository, _transactionRepository,
-                       _seedCapitalTransactionRepository, _calculatorService, _paymentsRepository)
-                   {
-                       ControllerContext = context
-                   };
+            return new SeedCapitalController(
+                CompanyRepository,
+                _calculatorService,
+                _paymentsRepository,
+                _seedCapitalRepository,
+                _seedCapitalTransactionRepository,
+                _transactionRepository,
+                UserRepository)
+            {
+                ControllerContext = context
+            };
         }
 
         private static SeedCapital GetRandomSeedCapital(ISeedCapitalRepository repository)
         {
             var repo = repository as MockSeedCapitalRepository;
-            if (repo == null) {
+            if (repo == null)
+            {
                 return null;
             }
 

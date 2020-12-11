@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
-using AutoMapper;
+﻿using AutoMapper;
 using EM.BusinessLogic.Companies;
 using EM.DTO.Companies;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {
@@ -14,9 +11,10 @@ namespace EM.Services.Mappings.FromDTO.Companies
 	public class FromFixExerciseSettingsDTOProfile : Profile
 	{
 		/// <summary>
-        /// Automapper configuration
-        /// </summary>
-	    protected override void Configure()
+		/// Automapper configuration
+		/// </summary>
+		[Trace]
+		protected override void Configure()
 		{
 		    Mapper.CreateMap<FixExerciseSettingsDTO, FixExerciseSettings>()
 		        .ForMember(dest => dest.ExerciseDateNonSaleMarketClosedRule,

@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.BusinessLogic.Companies.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class ExerciseRuleTranslator
     {
+        [Transaction]
         public static ExerciseRule TranslateExerciseRule(string code, bool useOracleCode = true)
         {
             if (useOracleCode)
@@ -23,6 +25,7 @@ namespace EM.Entities.Helpers
             }
         }
 
+        [Transaction]
         public static string TranslateExerciseRule(ExerciseRule code, bool useOracleCode = true)
         {
             if (useOracleCode)

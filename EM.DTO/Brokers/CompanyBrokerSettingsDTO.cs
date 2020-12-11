@@ -62,7 +62,7 @@ namespace EM.DTO.Brokers
         public bool SupportMinPriceIncrementFlag { get; set; }
         public decimal? MinPriceIncrement { get; set; }
         public string MinPriceIncrementErrorMsg { get; set; }
-        public byte[] FacilitationAccountNbr { get; set; }
+        public string FacilitationAccountNbr { get; set; }
         public bool ProrateCommissionOnPartialFill { get; set; }
 
         public string ShareOrDollarAmountCode { get; set; }

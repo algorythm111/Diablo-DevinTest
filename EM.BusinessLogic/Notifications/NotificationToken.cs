@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Notifications.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Notifications
 {
@@ -12,6 +13,7 @@ namespace EM.BusinessLogic.Notifications
         public NotificationTypeCode NotificationTypeCode { get; set; }
         public string TokenValue { get; set; }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new NotificationTokenValidator();

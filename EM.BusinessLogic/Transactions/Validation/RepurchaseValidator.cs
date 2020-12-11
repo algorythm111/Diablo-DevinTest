@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Interfaces.Persistence;
 using FluentValidation;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions.Validation
 {
@@ -20,12 +21,14 @@ namespace EM.BusinessLogic.Transactions.Validation
                 .WithMessage("Repurchase Date cannot be before the issue date");
         }
 
+        [Trace]
         private bool HasEnoughSharesToRepurchase(ITransactionRepository repo, int originalSecurityId,
             decimal sharesToRepurchase)
         {
             return repo.HasEnoughSharesIssued(originalSecurityId, sharesToRepurchase);
         }
 
+        [Trace]
         private bool RepurchaseDateIsValid(ITransactionRepository repo, int originalSecurityId, DateTime repurchaseDate)
         {
             var originalTransactionDate = repo.GetTransactionDate(originalSecurityId);

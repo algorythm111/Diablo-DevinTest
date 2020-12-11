@@ -10,6 +10,7 @@ namespace EM.Entities.Awards
         public EMS_TAX_PAYMENT_METHOD_TYPE()
         {
             EMS_RS_TAX_PMNT_METHOD = new HashSet<EMS_RS_TAX_PMNT_METHOD>();
+            EMS_PROP_RS_TAX_PMNT_METHOD = new HashSet<EMS_PROP_RS_TAX_PMNT_METHOD>();
         }
 
         [Key]
@@ -22,5 +23,6 @@ namespace EM.Entities.Awards
         public string TAXPAYMENTMETHOD { get; set; }
 
         public virtual ICollection<EMS_RS_TAX_PMNT_METHOD> EMS_RS_TAX_PMNT_METHOD { get; set; }
+        public virtual ICollection<EMS_PROP_RS_TAX_PMNT_METHOD> EMS_PROP_RS_TAX_PMNT_METHOD { get; set; }
     }
 }

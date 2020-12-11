@@ -1,15 +1,12 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Connectors.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class ConnectorEnumTranslator
     {
+        [Transaction]
         public TransferType TranslateTransferType(string code, bool manuallyQueued)
         {
             if (code.ToUpper().Trim() == "G" && manuallyQueued) return TransferType.ManualImport;
@@ -19,6 +16,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TransferType enum");
         }
 
+        [Transaction]
         public TransferStatus TranslateTransferStatus(string code)
         {
             if (code == "Completed") return TransferStatus.Successful;
@@ -34,6 +32,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TransferStatus enum");
         }
 
+        [Transaction]
         public ExportType TranslateExportType(string code)
         {
             if (code == "K") return ExportType.ToBroker;
@@ -42,7 +41,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
-
+        [Transaction]
         public string TranslateExportType(ExportType code)
         {
             if (code == ExportType.ToBroker) return "K";
@@ -51,6 +50,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public ConnectorType TranslateConnectorType(string code)
         {
             if (code == "Broker") return ConnectorType.Broker;
@@ -60,6 +60,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateConnectorType(ConnectorType code)
         {
             if (code == ConnectorType.Broker) return "Broker";
@@ -69,6 +70,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public ConnectorInterfaceType TranslateConnectorInterfaceType(string code)
         {
             if (code == "AutoEx") return ConnectorInterfaceType.AutoEx;
@@ -79,6 +81,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateConnectorInterfaceType(ConnectorInterfaceType code)
         {
             if (code == ConnectorInterfaceType.AutoEx) return "AutoEx";
@@ -89,6 +92,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public ConnectorFilterType TranslateConnectorFilterType(string code)
         {
             if (code == "X") return ConnectorFilterType.Exclude;
@@ -96,6 +100,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateConnectorFilterType(ConnectorFilterType code)
         {
             if (code == ConnectorFilterType.Exclude) return "X";
@@ -103,6 +108,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public ConnectorFilterCategory TranslateConnectorFilterCategory(string code)
         {
             if (code == "Participant - Branch") return ConnectorFilterCategory.ParticipantBranch;
@@ -128,6 +134,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateConnectorFilterCategory(ConnectorFilterCategory code)
         {
             if (code == ConnectorFilterCategory.ParticipantBranch) return "Participant - Branch";
@@ -152,6 +159,5 @@ namespace EM.Entities.Helpers
             if (code == ConnectorFilterCategory.GrantDateRange) return "Grant - Date Range";
             throw new ArgumentException("Unsupported value for " + code);
         }
-
     }
 }

@@ -12,6 +12,7 @@
         me.selectedPurchasePeriodId = 0;
         me.purchasePeriodBeginDateStr = null;
         me.purchasePeriodEndDateStr = null;
+        me.purchasePeriodPurchaseDateStr = null;
         me.purchasePeriodNumber = null;
         me.selectedEnrollmentId = 0;
         me.offeringPeriod = {};

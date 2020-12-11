@@ -11,6 +11,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.BusinessLogic.Plans.Enums;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Awards
 {
@@ -28,6 +29,7 @@ namespace EM.BusinessLogic.Awards
         
         public int VestingScheduleId { get; set; }
         public int VestingTemplateId { get; set; }
+        public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
         public DateTime AccountingCreateDate { get; set; } 
@@ -89,6 +91,7 @@ namespace EM.BusinessLogic.Awards
             VestingSchedules = new List<VestingSchedule>();
         }
 
+        [Trace]
         protected void LoadPlanTerminationSettings(IPlanRepository planRepo)
         {
             var terms = planRepo.GetPlanTerminationConfigurations(PlanId, CompanyId);

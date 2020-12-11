@@ -7,7 +7,7 @@
             </div>
             <div class="card-body card-body-element-pad">
                 <div class="row">
-                    <div class="col-sm-2 form-group" ">
+                    <div class="col-sm-2 form-group">
                         <label class="control-label" for="packageName">PACKAGE NAME</label>
                         <input type="text" class="form-control input-sm"
                                id="packageName"
@@ -15,7 +15,7 @@
                                readonly
                                ng-model="ctrl.vm.package.name" />
                     </div>
-                    <div class="col-sm-2 form-group" ">
+                    <div class="col-sm-2 form-group">
                         <label class="control-label" for="packageName">PACKAGE TYPE</label>
                         <input type="text" class="form-control input-sm"
                                id="packageName"
@@ -23,33 +23,7 @@
                                readonly
                                ng-model="ctrl.vm.package.packageTypeDetails.description" />
                     </div>
-                    <div class="col-sm-2 form-group" ">
-                        <label class="control-label" for="packageName">TOTAL RELEASED</label>
-                        <input type="text" class="form-control input-sm"
-                               id="packageName"
-                               name="packageName"
-                               readonly
-                               ng-model="ctrl.vm.package.totalReleased" />
-                    </div>
-                    <div class="col-sm-2 form-group" ">
-                        <label class="control-label" for="packageName">TOTAL COMPLETED</label>
-                        <input type="text" class="form-control input-sm"
-                               id="packageName"
-                               name="packageName"
-                               readonly
-                               ng-model="ctrl.vm.package.totalCompleted" />
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-sm-2 col-sm-push-6 form-group" ">
-                        <label class="control-label" for="packageName">TOTAL ERRORS</label>
-                        <input type="text" class="form-control input-sm"
-                               id="packageName"
-                               name="packageName"
-                               readonly
-                               ng-model="ctrl.vm.package.totalErrors" />
-                    </div>
-                    <div class="col-sm-4 col-sm-pull-2 form-group">
+                    <div class="col-sm-4 form-group">
                         <label class="control-label" for="packageName">DESCRIPTION</label>
                         <input type="text" class="form-control input-sm"
                                id="packageName"
@@ -57,13 +31,39 @@
                                readonly
                                ng-model="ctrl.vm.package.description" />
                     </div>
-                    <div class="col-sm-2 col-sm-pull-2 form-group">
+                </div>
+                <div class="row">
+                    <div class="col-sm-2 form-group">
                         <label class="control-label" for="packageName">PACKAGE STATUS</label>
                         <input type="text" class="form-control input-sm"
                                id="packageName"
                                name="packageName"
                                readonly
                                ng-model="ctrl.vm.package.statusDetails.description" />
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label class="control-label" for="packageName">TOTAL RELEASED</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalReleased" />
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label class="control-label" for="packageName">TOTAL COMPLETED</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalCompleted" />
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label class="control-label" for="packageName">TOTAL ERRORS</label>
+                        <input type="text" class="form-control input-sm"
+                               id="packageName"
+                               name="packageName"
+                               readonly
+                               ng-model="ctrl.vm.package.totalErrors" />
                     </div>
                 </div>
             </div>
@@ -156,6 +156,20 @@
                        serverfilterpromise="ctrl.vm.linkedTransactions.serverfilterpromise"
                        onclickfunc="ctrl.vm.linkedTransactions.onclickfunc"
                        callingdatapager="ctrl.vm.linkedTransactions.callingDataPager(theDirFn)">
+            </list-page>
+        </div>
+
+        <div class="card card-default" ng-if="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes">
+            <list-page name="{{ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.name}}"
+                       actionlist="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.actionlist"
+                       selectedrows="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.selectedrows"
+                       datapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.datapager"
+                       columndefs="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.columndefs"
+                       spinnerstatus="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.spinnerstatus"
+                       enableserverfiltering="'true'"
+                       serverfilterpromise="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.serverfilterpromise"
+                       onclickfunc="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.onclickfunc"
+                       callingdatapager="ctrl.vm.linkedSeedCapitalAcceptanceGrantPackageCodes.callingDataPager(theDirFn)">
             </list-page>
         </div>
     </div>

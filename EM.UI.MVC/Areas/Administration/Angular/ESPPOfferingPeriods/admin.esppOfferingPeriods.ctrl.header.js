@@ -34,6 +34,7 @@
                             vm.offeringPeriodsSvc.purchasePeriodNumber = result.data.purchasePeriodNum;
                             vm.offeringPeriodsSvc.purchasePeriodBeginDateStr = result.data.beginDate;
                             vm.offeringPeriodsSvc.purchasePeriodEndDateStr = result.data.endDate;
+                            vm.offeringPeriodsSvc.purchasePeriodPurchaseDateStr = result.data.purchaseDate;
                             vm.offeringPeriodsSvc.purchasePeriod = convertDateStringSvc.convertToDates(result.data);
                             vm.offeringPeriodsSvc.purchasePeriod.status = adminEsppOfferingPeriodsService
                                 .generatePurchasePeriodStatus(vm.offeringPeriodsSvc.purchasePeriod.beginDate, vm.offeringPeriodsSvc.purchasePeriod.endDate);

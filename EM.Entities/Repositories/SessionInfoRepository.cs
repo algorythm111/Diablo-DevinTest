@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Users;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -9,10 +10,10 @@ namespace EM.Entities.Repositories
         {
         }
 
+        [Transaction]
         public void SetSession(SessionValues sessionValues)
         {
             context.SetSession(sessionValues.SessionID, sessionValues.CompanyID, sessionValues.UserID, sessionValues.RoleID, sessionValues.IPAddress);
         }
-
     }
 }

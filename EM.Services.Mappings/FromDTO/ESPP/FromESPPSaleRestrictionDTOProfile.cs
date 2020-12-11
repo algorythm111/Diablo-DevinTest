@@ -1,11 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.ESPP;
 using EM.DTO.ESPP;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.ESPP
 {
@@ -17,6 +13,7 @@ namespace EM.Services.Mappings.ToDTO.ESPP
         /// <summary>
         /// Automapper configuration
         /// </summary>
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<ESPPSaleRestrictionDTO, ESPPSaleRestriction>();

@@ -1,21 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Reflection;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using System.Xml;
+using ComponentSpace.SAML2.Profiles.SSOBrowser;
 using EM.DTO;
 using EM.DTO.Menus;
 using EM.DTO.Users;
 using EM.LegacyBridge;
-using EM.UI.MVC.Areas.DeveloperOperations.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
 using EM.UI.MVC.Models.Menus;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Serilog;
 
 namespace EM.UI.MVC.Controllers
@@ -26,16 +28,19 @@ namespace EM.UI.MVC.Controllers
             : base(Log.Logger.ForContext<HeaderController>())
         { }
 
+        [Transaction(Web = true)]
         public ActionResult CompanyName()
         {
             return PartialView("_CompanyName", GetCompanyViewModel());
         }
 
+        [Transaction(Web = true)]
         public ActionResult CompanyID()
         {
             return PartialView("_CompanyID", GetCompanyViewModel());
         }
 
+        [Trace]
         private CompanyViewModel GetCompanyViewModel()
         {
             CompanyViewModel cvm = new CompanyViewModel();
@@ -45,6 +50,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public PartialViewResult Menu()
         {
             _logger.Debug("Loading menus");
@@ -186,6 +192,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [HttpGet]
+        [Transaction(Web = true)]
         public PartialViewResult Navigation()
         {
 
@@ -206,6 +213,7 @@ namespace EM.UI.MVC.Controllers
             return PartialView("_MainHeader", viewModel);
         }
 
+        [Transaction(Web = true)]
         public ActionResult Redirector(string url)
         {
             if (url.ToLower().Contains("help.easiadmin.com"))
@@ -221,15 +229,31 @@ namespace EM.UI.MVC.Controllers
             return Redirect(url);
         }
 
+        [Transaction(Web = true)]
         public ActionResult Netsuite()
         {
-            // get a fresh link with updated unix time
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");
+            string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
+            var xml = new XmlDocument();
             HttpStatusCode code;
-            var nsLink = api.CallMethod<string>("menu/netsuite", HttpMethod.Get, out code);
-            return Redirect(nsLink);
+          
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            if(code == HttpStatusCode.Forbidden)
+            {
+                throw new Exception("Failed to Open a Case");
+            }
+            Uri uriResult;
+            if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
+            {
+                return Redirect(nsResponse);
+            }
+            xml.LoadXml(nsResponse);
+            IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrl);
+            return new EmptyResult();
         }
 
+        [Trace]
         private NavigationViewModel CreateNavItems(List<string> whiteList)
         {
             var model = new NavigationViewModel();
@@ -658,6 +682,5 @@ namespace EM.UI.MVC.Controllers
 
             return model;
         }
-
     }
 }

@@ -17,9 +17,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			ClientData.PullData(ProcedureNames.spGetClientOutcomeScenarioCarveOut);
 
-			var carveOut = ClientData.vCarveOutWithProposedData
+			var carveOut = ClientData.v_cc_carve_out_with_proposedData
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					co => co.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(co, ss) => new CarveOutData()
@@ -54,37 +54,38 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				carveOut.RemoveAll(co =>
 					co.IsProposed &&
 					!co.IsExisting &&   //	Keep the series that are "real" in the modeling tool
-					!ClientData.ClientOutcomeScenarioSeriesData.Any(coss =>
+					!ClientData.v_cc_clientoutcomescenarioseriesData.Any(coss =>
 						coss.ScenarioID == scenarioId &&
 						coss.SecuritySeriesID == co.SecuritySeriesID));
 
 				//	Delete overriden carve-outs that aren't assigned to this scenario
 				carveOut.RemoveAll(co =>
 					co.IsOverride &&
-					!ClientData.ClientOutcomeScenarioOverrideData.Any(coso =>
+					!ClientData.v_cc_ClientOutcomeScenarioOverrideData.Any(coso =>
 						coso.ScenarioID == scenarioId &&
 						coso.OvrSecuritySeriesID == co.SecuritySeriesID));
 
+				//TODO: Ramya - Commented the below 2 sections since ClientOutcomeScenarioOverrideData and ClientOutcomeScenarioCarveOutData not in EM
 				//	Set the user-inputted carve-out amount
-				carveOut
-					.Join(
-						ClientData.ClientOutcomeScenarioCarveOutData,
-						co => co.CarveOutID,
-						coso => coso.CarveOutID,
-						(co, coso) => new { co, coso })
-					.ToList()
-					.ForEach(j => j.co.Amount = j.coso.Amount);
+				//carveOut
+				//	.Join(
+				//		ClientData.ClientOutcomeScenarioCarveOutData,
+				//		co => co.CarveOutID,
+				//		coso => coso.CarveOutID,
+				//		(co, coso) => new { co, coso })
+				//	.ToList()
+				//	.ForEach(j => j.co.Amount = j.coso.Amount);
 
-				//	Set the overridenSecuritySeriesID for the overriden carve-outs
-				carveOut.Where(co => co.IsOverride)
-					.Join(
-						ClientData.ClientOutcomeScenarioOverrideData
-							.Where(coso => coso.ScenarioID == scenarioId),
-						co => co.SecuritySeriesID,
-						coso => coso.OvrSecuritySeriesID,
-						(co, coso) => new { co, coso })
-					.ToList()
-					.ForEach(j => j.co.OverridenSecuritySeriesID = j.coso.OrgSecuritySeriesID);
+				////	Set the overridenSecuritySeriesID for the overriden carve-outs
+				//carveOut.Where(co => co.IsOverride)
+				//	.Join(
+				//		ClientData.ClientOutcomeScenarioOverrideData
+				//			.Where(coso => coso.ScenarioID == scenarioId),
+				//		co => co.SecuritySeriesID,
+				//		coso => coso.OvrSecuritySeriesID,
+				//		(co, coso) => new { co, coso })
+				//	.ToList()
+				//	.ForEach(j => j.co.OverridenSecuritySeriesID = j.coso.OrgSecuritySeriesID);
 
 				//	If we're not in wizard mode, delete real series that have been overridden
 				if (!wizardMode)
@@ -101,20 +102,20 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			ClientData.PullData(ProcedureNames.spGetOutcomeScenarioOverrides);
 
 			var cosoDict = (scenarioId.HasValue
-				? ClientData.ClientOutcomeScenarioOverrideData.Where(coso => coso.ScenarioID == scenarioId.Value).Select(coso => coso.OrgSecuritySeriesID)
+				? ClientData.v_cc_ClientOutcomeScenarioOverrideData.Where(coso => coso.ScenarioID == scenarioId.Value).Select(coso => coso.OrgSecuritySeriesID)
 				: new int[0]).Distinct().ToDictionary(k => k);
 
-			var data = ClientData.SecuritySeriesData.Where(ss =>
+			var data = ClientData.v_cc_securityseriesData.Where(ss =>
 				(!ss.Proposed || ss.Existing) &&
 				!ss.Override &&
 				!cosoDict.ContainsKey(ss.SecuritySeriesID))
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					ss => ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(ss, sit) => new { ss, sit })
 				.LeftJoin(
-					ClientData.PreferredData,
+					ClientData.v_cc_preferredData,
 					j => j.ss.SecuritySeriesID,
 					p => p.SecuritySeriesID,
 					(j, p) => new { j.ss, j.sit, p })
@@ -122,7 +123,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				{
 					ScenarioID = null,
 					OrgSecID = j.ss.SecuritySeriesID,
-					OrgSecGUID = j.ss.SecuritySeriesGUID,
+					//OrgSecGUID = j.ss.SecuritySeriesGUID,
 					OrgName = j.ss.Name,
 					OvrSecID = null,
 					OvrSecGUID = null,
@@ -135,24 +136,24 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			if (scenarioId.HasValue)
 			{
-				var union = ClientData.ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId.Value)
+				var union = ClientData.v_cc_ClientOutcomeScenarioOverrideData.Where(cso => cso.ScenarioID == scenarioId.Value)
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						cso => cso.OrgSecuritySeriesID,
 						ss1 => ss1.SecuritySeriesID,
 						(cso, ss1) => new { cso, ss1 })
 					.Join(
-						ClientData.vSecuritySeriesWithProposedData,
+						ClientData.v_cc_security_series_with_proposedData,
 						j => j.cso.OvrSecuritySeriesID,
 						ss2 => ss2.SecuritySeriesID,
 						(j, ss2) => new { j.cso, j.ss1, ss2 })
 					.Join(
-						ClientData.SecurityIssueTypeData,
+						ClientData.ems_cc_security_issue_typeData,
 						j => j.ss1.SecurityIssueTypeID,
 						sit => sit.SecurityIssueTypeID,
 						(j, sit) => new { j.cso, j.ss1, j.ss2, sit })
 					.LeftJoin(
-						ClientData.vPreferredWithProposedData,
+						ClientData.v_cc_preferred_with_proposedData,
 						j => j.ss1.SecuritySeriesID,
 						p => p.SecuritySeriesID,
 						(j, p) => new { j.cso, j.ss1, j.ss2, j.sit, p })
@@ -160,10 +161,10 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					{
 						ScenarioID = j.cso.ScenarioID,
 						OrgSecID = j.ss1.SecuritySeriesID,
-						OrgSecGUID = j.ss1.SecuritySeriesGUID,
+						//OrgSecGUID = j.ss1.SecuritySeriesGUID,
 						OrgName = j.ss1.Name,
 						OvrSecID = j.ss2.SecuritySeriesID,
-						OvrSecGUID = j.ss2.SecuritySeriesGUID,
+						//OvrSecGUID = j.ss2.SecuritySeriesGUID,
 						OvrName = j.ss2.Name,
 						SecurityIssueTypeName = j.sit.SecurityIssueTypeName,
 						SecurityIssueTypeID = (SecurityIssueTypes)j.ss1.SecurityIssueTypeID,
@@ -188,8 +189,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			ClientData.PullData(ProcedureNames.spGetClientOutcomeScenario);
 
 			//	Get the scenario record
-			ClientOutcomeScenarioTable cosRecord = ClientData.ClientOutcomeScenarioData.FirstOrDefault(cos =>
-				cos.ScenarioID == scenarioId || cos.ScenarioGUID == scenarioGuid);
+			ClientOutcomeScenarioTable cosRecord = ClientData.v_cc_outcome_scenarioData.Where(x => x.ScenarioID == scenarioId).FirstOrDefault();			
 
 			//	If no record, return empty result
 			if (cosRecord == null)
@@ -206,46 +206,47 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				ScenarioDescription = cosRecord.ScenarioDescription,
 				EnterpriseValue = cosRecord.EnterpriseValue,
 				CloseDate = cosRecord.CloseDate,
-				CreatedBy = cosRecord.CreatedBy,
-				PoAuthorizedShares = cosRecord.PoAuthorizedShares,
-				ClientAuthorizedShares = ClientData.ClientData.First().TotalOptionsAuthorized,
-				ScenarioGUID = cosRecord.ScenarioGUID,
-				UserGroupID = cosRecord.UserGroupID
+				//CreatedBy = cosRecord.CreatedBy,
+				//PoAuthorizedShares = cosRecord.PoAuthorizedShares,
+				ClientAuthorizedShares = ClientData.v_cc_clientData.First().TotalOptionsAuthorized,
+				//ScenarioGUID = cosRecord.ScenarioGUID,
+				//UserGroupID = cosRecord.UserGroupID
 			};
 
 			//	Set user information (if available)
-			var userRecord = ClientData.MembershipUsersData.FirstOrDefault(u => u.UserId == cosRecord.CreatedBy);
-			if (userRecord != null)
-			{
-				item.CreatedByUserName = userRecord.UserName;
-				var clientUser = ClientData.ClientUserData.FirstOrDefault(cu => cu.UserID == userRecord.UserId);
-				if (clientUser != null)
-					item.CreatedByInternalAdmin = clientUser.InternalAdmin;
-			}
+			//var userRecord = ClientData.MembershipUsersData.FirstOrDefault(u => u.UserId == cosRecord.CreatedBy);
+			//if (userRecord != null)
+			//{
+			//	item.CreatedByUserName = userRecord.UserName;
+			//	var clientUser = ClientData.v_cc_client_userData.FirstOrDefault(cu => cu.UserID == userRecord.UserId);
+			//	if (clientUser != null)
+			//		item.CreatedByInternalAdmin = clientUser.InternalAdmin;
+			//}
 
 			//	Create a dictionary of OrgSecuritySeriesID from ClientOutcomeScenarioOverride joined to ClientOutcomeScenarioCarveOut
 			//	with null Amount
-			var coOvr = ClientData.ClientOutcomeScenarioOverrideData
-				.Where(coso => coso.ScenarioID == scenarioId)
-				.Join(
-					ClientData.ClientOutcomeScenarioCarveOutData
-						.Where(cosco => cosco.Amount == null),
-					coso => coso.ScenarioID,
-					cosco => cosco.ScenarioID,
-					(coso, cosco) => coso.OrgSecuritySeriesID)
-					.Distinct()
-					.ToDictionary(k => k);
+			//Ramya - Commenting since overrides and scenarioCarveout are not applicable to EM
+			//var coOvr = ClientData.ClientOutcomeScenarioOverrideData
+			//	.Where(coso => coso.ScenarioID == scenarioId)
+			//	.Join(
+			//		ClientData.ClientOutcomeScenarioCarveOutData
+			//			.Where(cosco => cosco.Amount == null),
+			//		coso => coso.ScenarioID,
+			//		cosco => cosco.ScenarioID,
+			//		(coso, cosco) => coso.OrgSecuritySeriesID)
+			//		.Distinct()
+			//		.ToDictionary(k => k);
 
 			//	Any Invalid carve-outs?
-			if (ClientData.ClientOutcomeScenarioCarveOutData
-				.Where(cosco => cosco.ScenarioID == scenarioId && cosco.Amount == null)
-				.Join(
-					ClientData.CarveOutData,
-					cosco => cosco.CarveOutID,
-					co => co.CarveOutID,
-					(cosco, co) => co.SecuritySeriesID)
-				.Any(id => !coOvr.ContainsKey(id)))
-				item.InvalidCarveOuts = true;
+			//if (ClientData.ClientOutcomeScenarioCarveOutData
+			//	.Where(cosco => cosco.ScenarioID == scenarioId && cosco.Amount == null)
+			//	.Join(
+			//		ClientData.v_cc_carve_outData,
+			//		cosco => cosco.CarveOutID,
+			//		co => co.CarveOutID,
+			//		(cosco, co) => co.SecuritySeriesID)
+			//	.Any(id => !coOvr.ContainsKey(id)))
+			//	item.InvalidCarveOuts = true;
 
 			return item;
 		}
@@ -253,12 +254,12 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesOptionPlan);
 
-			var c = ClientData.ClientData.First();
+			var c = ClientData.v_cc_clientData.First();
 
-			var data = ClientData.vOptionPlanWithProposedData
+			var data = ClientData.v_cc_OptionPlanWithProposedData
 				.Where(op => op.SecuritySeriesID == securitySeriesId)
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					op => op.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(op, ss) => new SeriesOptionPlan()
@@ -292,21 +293,21 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			ClientData.PullData(ProcedureNames.spGetOutcomeScenarioSeries);
 
-			var data = ClientData.ClientOutcomeScenarioSeriesData
+			var data = ClientData.v_cc_clientoutcomescenarioseriesData
 				.Where(css => css.ScenarioID == scenarioId)
 				.Join(
-					ClientData.vSecuritySeriesWithProposedData,
+					ClientData.v_cc_security_series_with_proposedData,
 					css => css.SecuritySeriesID,
 					ss => ss.SecuritySeriesID,
 					(css, ss) => new { css, ss })
 				.Join(
-					ClientData.SecurityIssueTypeData,
+					ClientData.ems_cc_security_issue_typeData,
 					j => j.ss.SecurityIssueTypeID,
 					sit => sit.SecurityIssueTypeID,
 					(j, sit) => new OutcomeScenarioSeries()
 					{
 						SecuritySeriesID = j.ss.SecuritySeriesID,
-						SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
+						//SecuritySeriesGUID = j.ss.SecuritySeriesGUID,
 						Name = j.ss.Name,
 						SecurityIssueTypeName = sit.SecurityIssueTypeName,
 						SecurityIssueTypeID = (SecurityIssueTypes)j.ss.SecurityIssueTypeID,
@@ -325,7 +326,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			var data = ClientData.ClientAffiliateControllingPartyData
 				.Join(
-					ClientData.ClientAffiliateData,
+					ClientData.v_cc_client_affiliateData,
 					cp => cp.ControlledPartyAffiliateID,
 					ca => ca.AffiliateID,
 					(cp, ca) => new ControlledParty()

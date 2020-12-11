@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Globalization;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -104,10 +105,13 @@ namespace EM.BusinessLogic.CapControls.Common
 			IsChild = false;
 		}
 
+		[Transaction]
 		public void Load(Guid affiliateGUID, int capTableVersionId)
 		{
 			Load(null, affiliateGUID, capTableVersionId);
 		}
+
+		[Transaction]
 		public void Load(int? curInvestorID, Guid? affiliateGUID, int capTableVersionId)
 		{
 			DataAccess da = new DataAccess();
@@ -143,6 +147,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			else
 				IsControlling = false;
 		}
+
+		[Transaction]
 		public void Save(Guid userId, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -287,6 +293,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				EventLogs.LogEvent(eventItem);
 			}
 		}
+
+		[Transaction]
 		public void Delete(int clientID, int affiliateID, Guid guidUser, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
@@ -298,6 +306,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			dt.ExecuteQuery("spDeleteInvestorInformation", paramList, false);
 		}
 
+		[Transaction]
 		public void LoadInvestors(int capTableVersionId)
 		{
 			DataAccess da = new DataAccess();
@@ -320,6 +329,8 @@ namespace EM.BusinessLogic.CapControls.Common
 													Convert.ToInt32(row["affiliateSubgroupID"])));
 			}
 		}
+
+		[Transaction]
 		public void AddOver(int curAffiliateID, InvestorOver investor)
 		{
 			foreach (InvestorOver curOver in InvOver)
@@ -334,6 +345,8 @@ namespace EM.BusinessLogic.CapControls.Common
 					curAffiliateID, investor.InvestorGroupID, investor.InvestorSubgroup, investor.InvestorSubgroupID));
 			}
 		}
+
+		[Transaction]
 		public void DeleteOver(int affiliateID)
 		{
 			foreach (InvestorOver curOver in InvOver)
@@ -345,6 +358,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				}
 			}
 		}
+
+		[Transaction]
 		public List<InvestorOver> GetDisplayList()
 		{
 			List<InvestorOver> curList = new List<InvestorOver>();
@@ -360,6 +375,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return curList;
 		}
 
+		[Transaction]
 		public static bool IsInvestorIDUnique(int clientID, string investorID, int? affiliateID, int capTableVersionId)
 		{
 			DataAccess da = new DataAccess();
@@ -377,6 +393,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return Convert.ToBoolean(da.ExecuteQuery("spCheckDuplicateInvestorID", paramList, true));
 		}
 
+		[Transaction]
 		public static int GetPlaceholderInvestorId(int clientId, int capTableVersionId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -385,12 +402,15 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (new DataAccess()).ExecuteQuery("spGetClientPlaceholderInvestorId", paramList, true);
 		} //GetPlaceholderInvestorId
 
+		[Transaction]
 		public static int GetAffiliateClientId(Guid affiliateGuid)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
 			paramList.Add("@gAffiliateGuid", affiliateGuid);
 			return (new DataAccess()).ExecuteQuery("spGetAffiliateClientId", paramList, true);
 		} //GetAffiliateClientId
+
+		[Transaction]
 		public static int GetEmploymentGroupForEquityEdge(int clientID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -398,6 +418,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (new DataAccess()).ExecuteQuery("spGetEquityEdgeEmploymentGroup", paramList, true);
 		}
 
+		[Transaction]
 		public static string GetAffiliateName(int clientId, int affiliateId)
 		{
 			if (clientId == 0 || affiliateId == 0)
@@ -420,6 +441,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		/// client.  If more than 1 affiliate is found, no data will be returned.
 		/// </summary>
 		/// <returns></returns>
+		[Transaction]
 		public static int? GetAffiliateIdByName(int clientId, string entityName, string firstName, string lastName, int capTableVersionId)
 		{
 			Dictionary<string, object> paramList = BuildParentInvestorCheckParams(clientId, entityName, firstName, lastName, capTableVersionId);
@@ -431,6 +453,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				return id;
 		} //GetAffiliateIdByName
 
+		[Transaction]
 		public static int GetInvestorCreateFlag(int clientId, int childClientId, string entityName, string firstName, string lastName, int capTableVersionId)
 		{
 			Dictionary<string, object> paramList = BuildParentInvestorCheckParams(clientId, entityName, firstName, lastName, capTableVersionId);
@@ -439,6 +462,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return (new DataAccess()).ExecuteQuery("spGetParentInvestorCreateFlag", paramList, true);
 		}
 
+		[Trace]
 		private static Dictionary<string, object> BuildParentInvestorCheckParams(int clientId, string entityName, string firstName, string lastName, int capTableVersionId)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
@@ -455,6 +479,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			return paramList;
 		} //BuildParentInvestorCheckParams
 
+		[Transaction]
 		public void BuildFromDataRow(DataRow row)
 		{
 			AffiliateGUID = new Guid(row["affiliateGUID"].ToString());
@@ -587,6 +612,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public string Email { get; set; }
 		public string SecondaryEmail { get; set; }
 
+		[Transaction]
 		public void LoadInformation(int clientID, int controlledPartyAffiliateID, int capTableVersionId)
 		{
 			InvestorInformation ii = new InvestorInformation();

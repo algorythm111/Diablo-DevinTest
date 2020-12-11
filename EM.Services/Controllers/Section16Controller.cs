@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
 using EM.DTO.Section16;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -39,6 +40,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [ResponseType(typeof(MetaData<List<Section16EventDTO>>))]
         [Route("events")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetEvents(int pageSize, int page)
         {
             var items = _section16Repository.GetSection16Events(SessionVars.CompanyID,pageSize,page);
@@ -57,6 +59,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [ResponseType(typeof(ISaveResult))]
         [Route("events/{id}")]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateFilingDate(int id, [FromBody] DateTime filingDate)
         {
             var result = _section16Repository.UpdateFilingDate(SessionVars.CompanyID,id, filingDate);
@@ -77,6 +80,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [ResponseType(typeof(ISaveResult))]
         [Route("events/{id}")]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteFilingDate(int id)
         {
             var result = _section16Repository.DeleteSection16Event(SessionVars.CompanyID, id);

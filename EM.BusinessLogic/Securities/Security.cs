@@ -8,6 +8,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -63,6 +64,7 @@ namespace EM.BusinessLogic.Securities
         public decimal? VotingMultiple { get; set; }
         public bool ParticipationCap { get; set; }
         public ParticipationCapBasis? ParticipationCapBasis { get; set; }
+        public bool ParticipationIncludeDividendsInCap { get; set; }
 
         public IList<SecuritySchedule> LiquidationRightsSchedules { get; set; } = new List<SecuritySchedule>();
         public IList<SecuritySchedule> RedemptionRightsSchedules { get; set; } = new List<SecuritySchedule>();
@@ -93,6 +95,8 @@ namespace EM.BusinessLogic.Securities
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
 
+        public bool IsProposed { get; set; }
+
         public Security()
         {
             MarketPrices = new List<MarketPrice>();
@@ -103,6 +107,7 @@ namespace EM.BusinessLogic.Securities
             StockExchange = new StockExchange();
         }
 
+        [Transaction]
         public ISaveResult Save(ISecuritiesRepository securityRepository, int userId, int roleId, int equityHolderId)
         {
             if (IsValid)
@@ -119,6 +124,7 @@ namespace EM.BusinessLogic.Securities
             return errFac.GetErrorResult(result);
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new SecurityValidator();

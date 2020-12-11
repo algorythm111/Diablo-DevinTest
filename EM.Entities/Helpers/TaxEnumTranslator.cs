@@ -1,11 +1,12 @@
 ﻿using System;
-using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Taxes.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class TaxEnumTranslator
     {
+        [Transaction]
         public TaxPaymentMethod TranslateTaxPaymentMethod(string code)
         {
             if (string.IsNullOrEmpty(code) || code.ToUpper().Trim() == "" || code.ToUpper().Trim() == "X" || code.ToUpper().Trim() == "NONE") return TaxPaymentMethod.Undefined;
@@ -21,6 +22,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TaxPaymentMethod enum");
         }
 
+        [Transaction]
         public string TranslateTaxPaymentMethod(TaxPaymentMethod code)
         {
             if (code == TaxPaymentMethod.CashCheck) return "CASH";
@@ -37,6 +39,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public TaxEventType TranslateRSTaxEventType(string code)
         {
             if (code.ToUpper().Trim() == "NV") return TaxEventType.VestWithRelease;
@@ -51,6 +54,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TaxEventType enum");
         }
 
+        [Transaction]
         public string TranslateRSTaxEventType(TaxEventType code)
         {
             if (code == TaxEventType.VestWithRelease) return "NV";
@@ -65,6 +69,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public TaxItemType TranslateTaxItemType(string code)
         {
             if (code.ToUpper().Trim() == "R") return  TaxItemType.Rate;
@@ -72,6 +77,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Cannot translate " + code + " to a TaxItemType enum");
         }
 
+        [Transaction]
         public string TranslateTaxItemType(TaxItemType code)
         {
             if (code == TaxItemType.Rate) return "R";
@@ -79,6 +85,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public TaxAddressApplication TranslateTaxAddressApplication(string code)
         {
             if (code.ToUpper().Trim() == "RESI") return TaxAddressApplication.Residence;
@@ -88,6 +95,7 @@ namespace EM.Entities.Helpers
             throw new ArgumentException("Unsupported value for " + code);
         }
 
+        [Transaction]
         public string TranslateTaxAddressApplication(TaxAddressApplication code)
         {
             if (code == TaxAddressApplication.Residence) return "RESI";

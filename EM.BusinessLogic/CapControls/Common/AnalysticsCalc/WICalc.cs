@@ -5,8 +5,11 @@ using System.Globalization;
 using System.Linq;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
+using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
-//TODO:  This class might not be needed
+using NewRelic.Api.Agent;
+
+//TODO:  This class might not be needed.  Moving this to CapTableAnalyticsCalcEngine class
 namespace EM.BusinessLogic.CapControls.Common
 {
     public class WICalc
@@ -123,6 +126,8 @@ namespace EM.BusinessLogic.CapControls.Common
             ClientID = curClientID;
             ScenarioID = curScenarioID;
         }
+
+        [Transaction]
         public void SetupCalc(int curScenarioID, int capTableVersionId, AllClientData clientData = null)
         {
             ClientData = clientData;
@@ -171,6 +176,8 @@ namespace EM.BusinessLogic.CapControls.Common
             ScenarioID = curScenarioID;
             CloseDate = Scenario.CloseDate;
         }
+
+        [Transaction]
         public void RunCalc(int curScenarioID, Adjustments curAdjustments, Exercises curExercises, Outcomes curOutcomes, OutcomeScenarioForReports scenario, int capTableVersionId, AllClientData clientData = null)
         {
             if (ClientData == null && clientData != null)
@@ -191,6 +198,7 @@ namespace EM.BusinessLogic.CapControls.Common
             RunCalc(curScenarioID, capTableVersionId, clientData);
         }
 
+        [Transaction]
         public BreakPointTypes GetCurrentBPType(string key)
         {
             BreakPointTypes bpType = BreakPointTypes.OutMoney;
@@ -249,6 +257,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
             return bpType;
         }
+
+        [Transaction]
         public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, int? intoID, ref BreakPointTypes curBPType)
         {
             bool convert = true;
@@ -503,6 +513,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
             return convert;
         }
+
+        [Transaction]
         public void AddExerciseMaxEV(Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, int seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, int? intoID)
         {
             // Add to the exericse max list of not exists
@@ -526,6 +538,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Transaction]
         public void RunCalc(int curScenarioID, int capTableVersionId, AllClientData clientData = null)
         {
             SetupCalc(curScenarioID, capTableVersionId, clientData);
@@ -558,18 +572,18 @@ namespace EM.BusinessLogic.CapControls.Common
                     ClientData = clientData;
 
                 //	Make sure we have the tables we need
-                clientData.PullData(TableNames.vClientOutcomeScenarioSeniorityWithProposed, TableNames.Preferred, TableNames.vSecuritySeriesWithProposed);
+                clientData.PullData(TableNames.v_cc_ClientOutcomeScenarioSeniorityWithProposed, TableNames.v_cc_preferred, TableNames.v_cc_security_series_with_proposed);
 
                 //	Get seniority from Outcome Senario
-                var ocPreferred = clientData.vClientOutcomeScenarioSeniorityWithProposedData.Where(p => p.ScenarioID == ScenarioID)
+                var ocPreferred = clientData.v_cc_ClientOutcomeScenarioSeniorityWithProposedData.Where(p => p.ScenarioID == ScenarioID)
                     .Select(p => new { p.SecuritySeriesID, p.Seniority }).ToList();
                 var seniority = ocPreferred
                     //	Add in preferred series that are not in the outcome scenario
-                    .Concat(clientData.PreferredData
+                    .Concat(clientData.v_cc_preferredData
                         .Where(p => !ocPreferred.Any(o => o.SecuritySeriesID == p.SecuritySeriesID))
                         .Select(p => new { p.SecuritySeriesID, p.Seniority }))
                     //	Create Seniority items and renumber
-                    .Join(clientData.vSecuritySeriesWithProposedData, p => p.SecuritySeriesID, s => s.SecuritySeriesID,
+                    .Join(clientData.v_cc_security_series_with_proposedData, p => p.SecuritySeriesID, s => s.SecuritySeriesID,
                         (p, s) => new Seniority(ClientID, s.SecuritySeriesID, s.Name, p.Seniority, false, false))
                         .OrderBy(p => p.SecuritySeriesID)
                         .Renumber()
@@ -584,6 +598,8 @@ namespace EM.BusinessLogic.CapControls.Common
                     });
             }
         }
+
+        [Trace]
         private void InnerIteration()
         {
             adjustments.EnterpriseValue = EnterpriseValue;
@@ -650,6 +666,8 @@ namespace EM.BusinessLogic.CapControls.Common
             OutcomesObj.AdjustCommonShares();
             ExercisesObj.CalculateExerciseTotals(PricePerCommonShare);
         }
+
+        [Trace]
         private bool InLiquidation()
         {
             bool liquidation = false;
@@ -749,6 +767,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return liquidation;
         }
+
+        [Trace]
         private void ExerciseLoop()
         {
             decimal prevPricePerCommonShare;
@@ -968,6 +988,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
         }
+
+        [Trace]
         private int GetDecimalPlaceCount(double value)
         {
             int cnt = 0;
@@ -980,6 +1002,7 @@ namespace EM.BusinessLogic.CapControls.Common
             return (cnt < 2 ? 2 : cnt);
         } //GetDecimalPlaceCount
 
+        [Trace]
         private static int GetExponentialDecimalCount(string input)
         {
             string[] exponentParts = input.Split('E');
@@ -987,6 +1010,7 @@ namespace EM.BusinessLogic.CapControls.Common
         } //GetExponentialDecimalCount
 
 
+        [Trace]
         private decimal PPSCalc(decimal curSpps, decimal curPpps)
         {
             bool bFound = false;
@@ -1036,6 +1060,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
             return spps;
         }
+
+        [Trace]
         private void HandleCarveout()
         {
             // Temporary
@@ -1047,6 +1073,8 @@ namespace EM.BusinessLogic.CapControls.Common
             adjustments.TotalCarveOut = total;
             adjustments.RecalcTAEV();
         }
+
+        [Trace]
         private void CalulateOutcomeTotals(decimal curPricePerCommonShare)
         {
             outcomes.CalulateOutcomeTotals(curPricePerCommonShare);
@@ -1057,6 +1085,8 @@ namespace EM.BusinessLogic.CapControls.Common
             totalAvailableToCommon = (adjustments.TotalAdjustedEnterpriseValue) + ExercisesObj.TotalProceedsFromOptWar - outcomes.TotalDividendPreferencePayout - ExercisesObj.TotalProceedsFromSAR + ExercisesObj.TotalConDebtConverted;
             //			totalAvailableToCommon = (adjustments.TotalAdjustedEnterpriseValue) + ExercisesObj.TotalProceedsFromOptWar - outcomes.TotalDividendPreferencePayout + ExercisesObj.TotalConDebtConverted;
         }
+
+        [Trace]
         private decimal GetStartPricePerShare()
         {
             CalulateOutcomeTotals(0);
@@ -1070,6 +1100,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return PPSCalc(spps, spps);
         }
+
+        [Trace]
         private decimal HandleLiquidationCarveout(decimal curTAEV)
         {
             decimal cpGroupTotal = 0;
@@ -1111,6 +1143,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return curTAEV;
         }
+
+        [Trace]
         private decimal GetGrpTotals(bool firstPass, List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, int i, SortedList<decimal, Outcome> debtList, out decimal curDebtAdjust, out decimal curWarAdjust)
         {
             decimal grpTotal = 0;
@@ -1190,6 +1224,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return grpTotal;
         }
+
+        [Trace]
         private void GetGrpPercentages(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, decimal sengrpLPTotal, SortedList<decimal, Outcome> debtList)
         {
             // Get percentages with warrants
@@ -1211,6 +1247,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.PoPercentage = (sengrpLPTotal > 0) ? ((o.RedemptionTotal >= o.LpTotal) ? o.RedemptionTotal : o.LpTotal) / sengrpLPTotal : 0;
             }
         }
+
+        [Trace]
         private decimal HandleFullyFunded(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, SortedList<decimal, Outcome> debtList)
         {
             decimal curPoTotal = 0;
@@ -1250,6 +1288,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return curPoTotal;
         }
+
+        [Trace]
         private decimal HandlePartiallyFunded(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, decimal curTAEV, SortedList<decimal, Outcome> debtList, bool firstPass, int seniority)
         {
             decimal grpTotal = 0;
@@ -1511,6 +1551,8 @@ namespace EM.BusinessLogic.CapControls.Common
 
             return Math.Round(curTAEV, 6, MidpointRounding.AwayFromZero) - Math.Round(curPoTotal, 6, MidpointRounding.AwayFromZero);
         }
+
+        [Trace]
         private void HandleNoFunding(List<Outcome> grpOutcomes, SortedList<decimal, Outcome> warList, SortedList<decimal, Outcome> debtList)
         {
             foreach (Outcome o in grpOutcomes)
@@ -1536,6 +1578,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.IncludeInLiq = false;
             }
         }
+
+        [Trace]
         private bool RunLiquidation()
         {
             // Reset carveout
@@ -1725,6 +1769,8 @@ namespace EM.BusinessLogic.CapControls.Common
             }
             return true;
         }
+
+        [Transaction]
         public Dictionary<int, decimal> BuildCODebtAlloc()
         {
             Dictionary<int, decimal> PercentTotal = new Dictionary<int, decimal>();

@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -11,6 +12,7 @@ namespace EM.BusinessLogic.Securities
         public decimal Shares { get; set; }
         public string Comment { get; set; }
 
+        [Transaction]
         public ValidationResult validate()
         {
             var validator = new AuthorizedSharesValidator();

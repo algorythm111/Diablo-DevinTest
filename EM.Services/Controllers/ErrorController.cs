@@ -1,10 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net;
+﻿using System.Net;
 using System.Net.Http;
-using System.Web;
 using System.Web.Http;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -25,6 +22,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet, HttpPost, HttpPut, HttpDelete, HttpHead, HttpOptions, AcceptVerbs("PATCH")]
+        [Transaction(Web = true)]
         public HttpResponseMessage Handle404()
         {
             var responseMessage = new HttpResponseMessage(HttpStatusCode.NotFound);

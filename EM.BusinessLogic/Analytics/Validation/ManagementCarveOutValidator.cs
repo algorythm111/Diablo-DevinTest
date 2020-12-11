@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Analytics.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -23,16 +24,21 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.RateOrAmount).GreaterThan(0).When(IsFixedCarveOutBasis);
 
             RuleFor(x => x.Details).Must(IsMonotonicallyIncreasing)
-                .WithMessage("Ending value on the row prior cannot be greater than the starting value on the next row");
+                .WithMessage("Start/End values must be arranged from lower to higher without gaps or overlaps.");
             RuleFor(x => x.Details).Empty().When(IsFixedCarveOutBasis);
+            RuleFor(x => x.Details).NotEmpty().When(x => !IsFixedCarveOutBasis(x));
+
             RuleForEach(x => x.Details).SetValidator(x => new ManagementCarveOutDetailValidator(x));
         }
 
+        [Trace]
         private bool IsMonotonicallyIncreasing(IList<ManagementCarveOutDetail> x)
         {
-            return x.Zip(x.Skip(1), (a, b) => new { a, b }).All(p => p.a.EndValue < p.b.StartValue);
+            return x.Zip(x.Skip(1), (a, b) => new { a, b })
+                .All(p => p.a.EndValue < p.b.StartValue && p.b.StartValue - p.a.EndValue <= 1);
         }
 
+        [Trace]
         private bool IsFixedCarveOutBasis(ManagementCarveOut x)
         {
             return x.CarveOutBasis == CarveOutBasis.FixedAmount ||

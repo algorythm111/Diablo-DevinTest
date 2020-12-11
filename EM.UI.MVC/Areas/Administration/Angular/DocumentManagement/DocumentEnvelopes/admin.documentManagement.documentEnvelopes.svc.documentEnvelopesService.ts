@@ -7,15 +7,17 @@
                 "admin.documentManagement.documentEnvelopes.enumProvider",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
                 "admin.transactions.services.enumProvider",
-                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup) =>
-                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup)]);
+                "admin.grants.services.enumDetailLookup",
+                (gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup, grantEnumDetailLookup) =>
+                    new documentEnvelopeService(gateway, equityHolderEnumProvider, documentEnvelopeEnumProvider, recipientEnumDetailLookup, transactionEnumDetailLookup, grantEnumDetailLookup)]);
 
         class documentEnvelopeService implements IDocumentEnvelopeService {
             constructor(private gateway: IDocumentEnvelopeGateway,
                 private equityHolderEnumProvider: admin.part.services.IEnumProvider,
                 private documentEnvelopeEnumProvider: documentEnvelopes.IEnumProvider,
                 private recipientEnumDetailLookup: recipients.IEnumDetailsProvider,
-                private transactionEnumDetailLookup: admin.transactions.services.IEnumProvider) { }
+                private transactionEnumDetailLookup: admin.transactions.services.IEnumProvider,
+                private grantEnumDetailLookup: admin.grants.services.IEnumDetailProvider) { }
 
             getEnvelopeDetails(envelopeId: number): angular.IHttpPromise<IEnvelopeDetailDto> {
                 let p = this.gateway.getEnvelopeDetails(envelopeId);
@@ -111,6 +113,16 @@
                 return p;
             }
 
+            getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(id: number, pageSize: number, page: number, filter: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryFilterDto, sort: uic.types.ISort): angular.IHttpPromise<ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]> {
+                let promise = this.gateway.getSeedCapitalAcceptanceLinkedGrantPackageCodeSummaries(id, pageSize, page, filter, sort);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                    d.linkTypeEnumDetail = this.recipientEnumDetailLookup.RecipientLinkType[d.linkType];
+                    d.grantActionSetupDetail = this.grantEnumDetailLookup.grantActionSetup[d.grantActionSetup];
+                }));
+                return promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
             }
@@ -135,6 +147,11 @@
                 return this.gateway.releaseTransactionEnvelopes(packageId, transactions);
             }
 
+            releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, seedCapitalIssuance: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
+                let promise = this.gateway.releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId, seedCapitalIssuance);
+                return promise;
+            }
+
             getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gateway.getLinkedEquityHolderEnvelopeValidations(packageId, equityHolderId);
             }
@@ -157,6 +174,11 @@
 
             getLinkedTransactionEnvelopeValidations(packageId: number, transactionId: number, linkType: recipients.RecipientLinkType): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gateway.getLinkedTransactionEnvelopeValidations(packageId, transactionId, linkType);
+            }
+
+            getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuanceId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
+                let promise = this.gateway.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId, seedCapitalIssuanceId);
+                return promise;
             }
 
             getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {

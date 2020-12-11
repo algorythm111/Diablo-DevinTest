@@ -1,6 +1,7 @@
 using System;
 using System.Net.Http;
 using System.Web.Http;
+using NewRelic.Api.Agent;
 using Swashbuckle.Application;
 
 namespace EM.Services
@@ -13,6 +14,7 @@ namespace EM.Services
         /// <summary>
         /// Initial swagger setup
         /// </summary>
+        [Transaction]
         public static void Register(HttpConfiguration config)
         {
             config
@@ -223,6 +225,7 @@ namespace EM.Services
                     });
         }
 
+        [Trace]
         private static string GetXmlCommentsPath()
         {
 

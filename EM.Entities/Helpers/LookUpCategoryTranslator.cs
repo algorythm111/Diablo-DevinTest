@@ -1,10 +1,12 @@
 ﻿using System;
 using EM.Entities.Enums;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Helpers
 {
     public class LookUpCategoryTranslator
     {
+        [Transaction]
         public int translateLookUpCategory(LookupCategory lookupCategory)
         {
             if (lookupCategory == LookupCategory.State) { return 1; }

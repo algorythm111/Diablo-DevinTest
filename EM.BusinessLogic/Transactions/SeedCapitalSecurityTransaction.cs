@@ -13,6 +13,7 @@ using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -75,6 +76,7 @@ namespace EM.BusinessLogic.Transactions
 
         #region public methods
 
+        [Transaction]
         public ISaveResult Save(ITransactionRepository transRepo, int companyId, int userId, int roleId, ITransactionValidationRepository valRepo)
         {
             if (IsValid)
@@ -111,6 +113,7 @@ namespace EM.BusinessLogic.Transactions
 
         // add GetCalculatedValues method to populate the 4 needed, call repo from here if needed
 
+        [Transaction]
         public ValidationResult Validate(ITransactionValidationRepository valRepo)
         {
             var validator = new SeedCapitalSecurityTransactionValidator(valRepo);

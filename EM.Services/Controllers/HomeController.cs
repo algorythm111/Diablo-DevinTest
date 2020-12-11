@@ -19,6 +19,7 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Serilog;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -59,6 +60,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [HttpGet]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage DisplayHomePage()
         {
             string message = _siteRepository.GetHomePageText(SessionVars.RoleID, SessionVars.SUID);
@@ -75,6 +77,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [AllowAnonymous]
         [ResponseType(typeof(MetaData<string>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ShouldDisplayNewLogin()
         {
             string shouldDisplayNewLogin = _siteRepository.IsNewLoginEnabled();
@@ -91,6 +94,7 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         [ResponseType(typeof(MetaData<string>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetVersionInfo()
         {
             _logger.Debug("Starting GetVersionInfo. Executing _siteRepository.GetVersionInfo()");
@@ -110,6 +114,7 @@ namespace EM.Services.Controllers
         [Route("messageslist")]
         [ResponseType(typeof(MetaData<List<DashboardMessageDTO>>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDashboardMessagesList()
         {
             var bo = _siteRepository.GetAllDashboardMessages();
@@ -124,6 +129,7 @@ namespace EM.Services.Controllers
         [Route("messages")]
         [ResponseType(typeof(MetaData<List<DashboardMessageDTO>>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDashboardMessages()
         {
             var bo = _siteRepository.GetDashboardMessages(SessionVars.RoleID);
@@ -138,6 +144,7 @@ namespace EM.Services.Controllers
         [Route("messages")]
         [ResponseType(typeof(SaveResult))]
         [HttpPut]
+        [Transaction(Web = true)]
         public HttpResponseMessage PutDashboardMessages(DashboardMessageDTO dashboardMessageDto)
         {
             DashboardMessage item;
@@ -168,6 +175,7 @@ namespace EM.Services.Controllers
         [Route("messages/{messageId:int}")]
         [ResponseType(typeof(SaveResult))]
         [HttpDelete]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteDashboardMessages(int messageId)
         {
             var result = _siteRepository.DeleteDashboardMessage(messageId);
@@ -180,6 +188,7 @@ namespace EM.Services.Controllers
         [Route("EsppMilestone")]
         [ResponseType(typeof(MetaData<List<ESPPMilestoneDTO>>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDashboarEsppMilestones()
         {
             var bo = _siteRepository.GetESPPMilestones(SessionVars.CompanyID);
@@ -195,6 +204,7 @@ namespace EM.Services.Controllers
         [Route("EsppUploadStatus")]
         [ResponseType(typeof(MetaData<List<ESPPUploadStatusDTO>>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDashboarEsppUploadStatus()
         {
             var bo = _siteRepository.GetESPPUploadStatus(SessionVars.CompanyID);
@@ -212,6 +222,7 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         [ResponseType(typeof(MetaData<SiteSessionConfigDTO>))]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSiteConfiguration()
         {
             var siteSessionConfig = _siteRepository.GetSiteSessionConfiguration(Request.RequestUri,SessionVars.SUID);
@@ -230,6 +241,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(byte[]))]
         [SkipURLCheck]
         [HttpGet]
+        [Transaction(Web = true)]
         public HttpResponseMessage DownloadImage(int imageType)
         {
             var image = _siteRepository.DownloadImage(imageType);
@@ -245,6 +257,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("image/{imageType}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UploadImage(int imageType)
         {
             var result = new SaveResult();
@@ -262,6 +275,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("image/{imageType}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteImage(int imageType)
         {
             var result = _siteRepository.DeleteImage(SessionVars.UserID, imageType);

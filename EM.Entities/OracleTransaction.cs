@@ -1,6 +1,6 @@
-﻿using System;
-using System.Data;
+﻿using System.Data;
 using System.Data.Entity;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities
 {
@@ -20,16 +20,19 @@ namespace EM.Entities
 
         public IsolationLevel IsolationLevel { get; }
 
+        [Transaction]
         public void Commit()
         {
             _transaction.Commit();
         }
 
+        [Transaction]
         public void Dispose()
         {
             _transaction.Dispose();
         }
 
+        [Transaction]
         public void Rollback()
         {
             _transaction.Rollback();

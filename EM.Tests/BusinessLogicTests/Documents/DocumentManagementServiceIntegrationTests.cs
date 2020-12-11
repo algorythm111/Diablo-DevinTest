@@ -17,6 +17,7 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using Xunit;
+using Xunit.Abstractions;
 
 namespace EM.Tests.BusinessLogicTests.Documents
 {
@@ -28,6 +29,11 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int equityHolderId2 = 4383035;
         const int equityHolderCompanyContactId = 2;
         const int contactInfoCompanyContactId = 1;
+
+        public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper) : base(helper)
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+        }
 
         //[Fact]
         //[Trait("TestCategory", "IntegrationTest")]

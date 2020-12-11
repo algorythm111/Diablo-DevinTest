@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Securities
 {
@@ -188,6 +189,7 @@ namespace EM.BusinessLogic.Securities
 
         #region public methods
 
+        [Transaction]
         public ISaveResult Save(ISeedCapitalRepository seedCapitalrepository, int userId, int roleId, int companyId)
         {
             var task = SaveAsync(seedCapitalrepository, userId, roleId, companyId, CancellationToken.None);
@@ -195,6 +197,7 @@ namespace EM.BusinessLogic.Securities
             return task.Result;
         }
 
+        [Transaction]
         public async Task<ISaveResult> SaveAsync(ISeedCapitalRepository seedCapitalRepository, int userId, int roleId,
             int companyId, CancellationToken token)
         {
@@ -212,6 +215,7 @@ namespace EM.BusinessLogic.Securities
             }
         }
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var result = new SeedCapitalConversionValidator().Validate(this);

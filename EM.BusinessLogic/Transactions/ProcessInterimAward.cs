@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions.Validation;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Transactions
 {
@@ -40,6 +41,7 @@ namespace EM.BusinessLogic.Transactions
                 ? @"Process Vesting cannot continue until All Plans have FMV definitions set up at the plan level."
                 : string.Empty;
 
+        [Transaction]
         public ValidationResult Validate()
         {
             var validator = new ProcessInterimAwardValidator();
@@ -48,6 +50,7 @@ namespace EM.BusinessLogic.Transactions
             return result;
         }
 
+        [Transaction]
         public ISaveResult ProcessPiuRepurchase(IEventRepository eventRepository, int companyId, int userId)
         {
             if (IsValid)

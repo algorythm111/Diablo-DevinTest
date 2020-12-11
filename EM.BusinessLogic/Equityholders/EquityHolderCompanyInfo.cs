@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Equityholders.Enums;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -79,6 +80,7 @@ namespace EM.BusinessLogic.Equityholders
         }
 
 
+        [Transaction]
         public List<DateTime> GetUniqueAsOfDates(bool neverBeenTerminated, EquityHolderStatus status)
         {
             List<DateTime> asOfDates = new List<DateTime>();

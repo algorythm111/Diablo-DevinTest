@@ -2,17 +2,14 @@
 using EM.BusinessLogic.Brokers;
 using EM.DTO.Brokers;
 using EM.Utilities.Extensions;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Brokers
 {
     internal class FromBrokerPartnerDTOProfile : Profile
     {
 
+        [Trace]
         protected override void Configure()
         {
             Mapper.CreateMap<BrokerPartnerDTO, BrokerPartner>().IgnoreAllNonExisting();

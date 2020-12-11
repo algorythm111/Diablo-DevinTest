@@ -9,6 +9,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Dividends
 {
@@ -46,6 +47,7 @@ namespace EM.BusinessLogic.Dividends
         }
 
 
+        [Transaction]
         public ISaveResult CreateNewDividend(IDividendRepository dividendRepository, int companyId, int userId)
         {
             var result = Validate();
@@ -57,8 +59,7 @@ namespace EM.BusinessLogic.Dividends
             return errFac.GetErrorResult(result);
         }
 
-
-
+        [Trace]
         private ValidationResult Validate()
         {
             var validator = new DividendValidator();

@@ -1,12 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Xml;
 using AutoMapper;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Interface;
@@ -20,6 +21,8 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using log4net;
+using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -33,6 +36,7 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;
+        private readonly IUserRepository _userRepo;
 
         /// <summary>
         /// Default ctor
@@ -40,11 +44,13 @@ namespace EM.Services.Controllers
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
 
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService)
+        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
+            : base(Log.Logger.ForContext<MenuController>())
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
+            _userRepo = _userRepository;
         }
 
         /// <summary>
@@ -58,6 +64,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [ResponseType(typeof(MetaData<List<MenuItemDTO>>))]
         [Route("")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetMenuStructure()
         {
             List<MenuItem> headers = _siteRepository.GetMenuItems(SessionVars.SUID, SessionVars.CompanyID);
@@ -82,6 +89,7 @@ namespace EM.Services.Controllers
         [SkipURLCheck]
         [ResponseType(typeof(List<string>))]
         [Route("whitelist")]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetWhiteList()
         {
             var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID));
@@ -99,6 +107,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("netsuite")]
+        [Transaction(Web = true)]
         public string GetNetSuiteLink(string landingUrl = "")
         {
             //const string PartnerID = "3434883";
@@ -128,6 +137,44 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Creates a NetSuite's SAML response relative to your account.
+        /// </summary>
+        /// <returns name="samlResponse">Creates a NetSuite's SAML response relative to your account.</returns>
+        /// <response code="200">SAMLresponse</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [HttpGet]
+        [SkipURLCheck]
+        [Route("netsuiteSAML")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetNetSuiteResponse()
+        {
+            if (_userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID))
+            {
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK ,GetNetSuiteLink());
+            }
+            const string issuerIdentifier = "https://www.certent.com/";
+            string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
+            string email = _userRepo.GetUserEmail(SessionVars.UserID);
+            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId");
+            bool signAssertion = true;
+            bool encryptAssertion = true;
+
+            var attributes = new Dictionary<string, string>();
+            attributes.Add("email", email);
+            attributes.Add("account", account);
+            try
+            {
+                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to create SAML Response");
+                return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
+            }
+            
+        }
+        /// <summary>
         /// gets the help link with encrypted query string. probably will not work with angular "pages".
         /// </summary>
         /// <returns></returns>
@@ -136,6 +183,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [SkipURLCheck]
         [Route("help")]
+        [Transaction(Web = true)]
         public string GetHelpLink()
         {
             const string baseurl = @"http://help.easiadmin.com/document.php?v=";
@@ -183,6 +231,7 @@ namespace EM.Services.Controllers
         [Route("nav")]
         [ResponseType(typeof(MetaData<List<MenuSearchResultDTO>>))]
         [SkipURLCheck]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetSearchNavLinks(string searchPrefix, int limit)
         {
             // this will only work correctly on the home page area for now. the old site has specific stuff for specific areas to clean up results.
@@ -191,6 +240,7 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
 
+        [Trace]
         private string RoleHelpTranslator(RoleEnum role)
         {
             if (role == RoleEnum.Section_16_Admin) return "t";

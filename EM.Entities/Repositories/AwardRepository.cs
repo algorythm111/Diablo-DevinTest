@@ -28,6 +28,7 @@ using EM.Entities.Securities;
 using EM.Utilities.Extensions;
 using LinqKit;
 using Oracle.ManagedDataAccess.Client;
+using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -45,6 +46,7 @@ namespace EM.Entities.Repositories
             _awardEnumTranslator = awardEnumTranslator;
         }
 
+        [Transaction]
         public void VoidPendingGrants(int companyId, int equityHolderId, int userId)
         {
             var grantIds =
@@ -68,6 +70,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public void ForfeitOptions(int equityHolderId, DateTime terminationDate, int userId)
         {
             // looks like unreachable code in EMSRulesEngine.vb line 934
@@ -81,6 +84,7 @@ namespace EM.Entities.Repositories
             //context.Database.ExecuteSqlCommand("BEGIN SP_EMS_FORFEIT_OPTIONS(InEquityHolderID => :InEquityHolderID,InTerminationDate => :InTerminationDate,InUserID => :InUserID); END;", userParams);
         }
 
+        [Transaction]
         public void ForfeitAwards(int companyId, int equityHolderId, DateTime terminationDate)
         {
             // looks like unreachable code in EMSRulesEngine.vb line 934
@@ -94,6 +98,7 @@ namespace EM.Entities.Repositories
             //context.Database.ExecuteSqlCommand("BEGIN SP_EMS_TERM_RSA_CANCEL(InCompanyID => :InCompanyID,InEquityHolderID => :InEquityHolderID,InTerminationDate => :InTerminationDate); END;", userParams);
         }
 
+        [Transaction]
         public void ConvertActiveISOs(int equityHolderId, DateTime asOfDate)
         {
             var statusCodes = new List<string> { "P", "A" };
@@ -111,6 +116,7 @@ namespace EM.Entities.Repositories
         }
 
         //Added by Raghu
+        [Transaction]
         public int GetActiveISOs(int equityHolderId)
         {
             var statusCodes = new List<string> { "P", "A" };
@@ -120,6 +126,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int GetExpiringOptionsCount(int companyId, DateTime searchStart, DateTime searchEnd)
         {
             var count =
@@ -128,6 +135,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int GetVestingAwardsCount(int companyId, DateTime searchStart, DateTime searchEnd)
         {
             var count =
@@ -137,6 +145,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public List<IStockOption> GetAllStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -154,6 +163,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public int CountAllOptions(int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -169,6 +179,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public List<IRestrictedAward> GetAllRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -186,6 +197,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        [Transaction]
         public int CountAllRestrictedAwards(int companyId, Dictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -201,6 +213,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public List<IRestrictedAward> GetRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -219,6 +232,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        [Transaction]
         public IRestrictedAward GetRestrictedAward(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -230,7 +244,7 @@ namespace EM.Entities.Repositories
             return awards.FirstOrDefault();
         }
 
-
+        [Transaction]
         public IRestrictedAward GetRestrictedAwardForCancellation(int companyId, int awardId, DateTime cancellationDate)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -242,6 +256,7 @@ namespace EM.Entities.Repositories
             return awards.FirstOrDefault();
         }
 
+        [Transaction]
         public List<IPerformanceRestrictedAward> GetPerformanceRestrictedAwards(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -260,6 +275,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        [Transaction]
         public IPerformanceRestrictedAward GetPerformanceRestrictedAward(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -271,6 +287,7 @@ namespace EM.Entities.Repositories
             return awards.FirstOrDefault();
         }
 
+        [Transaction]
         public ISaveResult UpdateDatePerformanceFactorApplied(BasicVestingSegment vestingSegment, int userId)
         {
             List<BasicVestingSegment> vestingSegments = new List<BasicVestingSegment>();
@@ -298,6 +315,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IRestrictedAward GetPerformanceRestrictedAwardForCancellation(int companyId, int awardId, DateTime cancellationDate)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -309,6 +327,7 @@ namespace EM.Entities.Repositories
             return awards.FirstOrDefault();
         }
 
+        [Transaction]
         public List<IStockOption> GetStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -328,6 +347,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public IStockOption GetStockOption(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -340,6 +360,7 @@ namespace EM.Entities.Repositories
             return options.FirstOrDefault();
         }
 
+        [Transaction]
         public List<IPerformanceStockOption> GetPerformanceStockOptions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -358,6 +379,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public List<IPerformanceStockOption> GetPerformanceStockOptionVestedEvents(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -381,6 +403,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public int CountPerformanceStockOptionVestedEvents(int companyId,
             Dictionary<string, List<string>> filters = null)
         {
@@ -403,6 +426,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public IPerformanceStockOption GetPerformanceStockOption(int companyId, int awardId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -415,6 +439,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<IStockOption> GetStockOptionsForEquityHolder(int companyId, int equityHolderId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -426,6 +451,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public int CountOptions(int companyId, Dictionary<string, List<string>> filters = null, bool useFilterCount = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -443,6 +469,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int CountPerformanceOptions(int companyId, Dictionary<string, List<string>> filters = null, bool useFilterCount = false)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -459,6 +486,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int CountRestrictedAwards(int companyId, Dictionary<string, List<string>> filters = null, bool useFilterCount = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -475,6 +503,7 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public int CountPerformanceRestrictedAwards(int companyId, Dictionary<string, List<string>> filters = null, bool useFilterCount = false)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -491,18 +520,21 @@ namespace EM.Entities.Repositories
             return count;
         }
 
+        [Transaction]
         public ISaveResult CreateStockOption(int companyId, int userId, IStockOption model)
         {
             var result = PersistStockOption(model, companyId, userId, true);
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateStockOption(int companyId, int userId, IStockOption model)
         {
             var result = PersistStockOption(model, companyId, userId, false);
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteStockOption(int companyId, int awardId, int userId = 0)
         {
             var result = new SaveResult();
@@ -542,6 +574,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IAwardCancelResult CancelStockOption(int companyId, int awardId, int userId, DateTime cancelDate,
             decimal shareBalance)
         {
@@ -591,6 +624,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IAwardCancelResult CancelStockOption(int companyId, int awardId, int userId, Cancellation cancellation)
         {
             var result = new AwardCancelResult();
@@ -676,6 +710,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<StockOptionCancellation> GetStockOptionCancellationDetails(int companyId, int awardId)
         {
             var entities =
@@ -718,18 +753,21 @@ namespace EM.Entities.Repositories
             return cancellations;
         }
 
+        [Transaction]
         public ISaveResult CreatePerformanceStockOption(int companyId, int userId, IPerformanceStockOption model)
         {
             var result = PersistStockOption(model, companyId, userId, true);
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdatePerformanceStockOption(int companyId, int userId, IPerformanceStockOption model)
         {
             var result = PersistStockOption(model, companyId, userId, false);
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeletePerformanceStockOption(int companyId, int awardId)
         {
             UnwindModification(awardId, "O");
@@ -761,18 +799,21 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult CreateRestrictedAward(int companyId, int userId, IRestrictedAward model)
         {
             var result = PersistRestrictedAward(model, companyId, userId, true);
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateRestrictedAward(int companyId, int userId, IRestrictedAward model)
         {
             var result = PersistRestrictedAward(model, companyId, userId, false);
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeleteRestrictedAward(int companyId, int awardId)
         {
 
@@ -799,6 +840,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IAwardCancelResult CancelRestrictedAward(int companyId, int awardId, int roleId, int userId,
             DateTime cancelDate, decimal sharesToCancel, decimal shareBalance)
         {
@@ -856,6 +898,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public IAwardCancelResult CancelRestrictedAward(int companyId, int awardId, int roleId, int userId,
             Cancellation cancellation)
         {
@@ -1155,6 +1198,7 @@ namespace EM.Entities.Repositories
         /// <param name="id"></param>
         /// <param name="basicCancellation"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateAwardCancellationDetails(int id, BasicCancellation basicCancellation, int userId)
         {
             var result = new SaveResult();
@@ -1198,6 +1242,7 @@ namespace EM.Entities.Repositories
         /// <param name="id"></param>
         /// <param name="basicCancellation"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdateOptionCancellationDetails(int id, BasicCancellation basicCancellation, int userId)
         {
             var result = new SaveResult();
@@ -1236,6 +1281,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public List<RestrictedAwardRepurchase> GetRestrictedAwardRepurchases(int companyId, int awardId)
         {
             var entities = context.EMS_STOCK_REPURCHASES.Where(
@@ -1267,6 +1313,7 @@ namespace EM.Entities.Repositories
             return repurchases;
         }
 
+        [Transaction]
         public List<RestrictedAwardCancellation> GetRestrictedAwardCancellationDetails(int companyId, int awardId)
         {
             var entities =
@@ -1319,6 +1366,7 @@ namespace EM.Entities.Repositories
             return cancellations;
         }
 
+        [Trace]
         private decimal GetPerfomanceCancelledCash(int companyId, int awardId, DateTime date)
         {
             var entity =
@@ -1344,18 +1392,21 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public ISaveResult CreatePerformanceRestrictedAward(int companyId, int userId, IPerformanceRestrictedAward model)
         {
             var result = PersistRestrictedAward(model, companyId, userId, true);
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdatePerformanceRestrictedAward(int companyId, int userId, IPerformanceRestrictedAward model)
         {
             var result = PersistRestrictedAward(model, companyId, userId, false);
             return result;
         }
 
+        [Transaction]
         public ISaveResult DeletePerformanceRestrictedAward(int companyId, int awardId)
         {
             var result = new SaveResult();
@@ -1381,6 +1432,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public void UnwindModification(int awardId, string awardTableCode)
         {
             // award table code should be O or R
@@ -1395,6 +1447,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void DeleteDivPayment(int companyId, int awardId)
         {
             var p1 = new OracleParameter("inCompanyId", companyId);
@@ -1407,6 +1460,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public string ISO422AutoAdjustment(int awardId, int companyId, int userId, int equityHolderId = 0)
         {
             equityHolderId = equityHolderId != 0 ? equityHolderId :
@@ -1430,6 +1484,7 @@ namespace EM.Entities.Repositories
             return outMessage;
         }
 
+        [Transaction]
         public string ISO422Adjustment(int awardId, int companyId, int userId)
         {
             var equityHolderId =
@@ -1454,6 +1509,7 @@ namespace EM.Entities.Repositories
             return outMessage;
         }
 
+        [Transaction]
         public string ManualISO422Adjustment(int awardId, int companyId, int userId)
         {
             // this should only be needed if we're fixing bad existing data
@@ -1508,6 +1564,7 @@ namespace EM.Entities.Repositories
             return "This award does not need to be split at this time.";
         }
 
+        [Transaction]
         public void LinkModifiedStockOption(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate)
         {
             var p1 = new OracleParameter("in_cancelledawardid", originalAwardId);
@@ -1522,6 +1579,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void LinkModifiedRestrictedAward(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate)
         {
             var p1 = new OracleParameter("in_cancelledawardid", originalAwardId);
@@ -1536,6 +1594,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate = null)
         {
             // targetCode magic strings are GRT (grant), SAR, RSA, RS
@@ -1552,6 +1611,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public void CreateOptionPerformanceSchedules(int awardId, int userId, decimal minPossibleMultiplier,
             decimal maxPossibleMultiplier, int performanceScheduleId)
         {
@@ -1590,6 +1650,7 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand(cmd.ToString(), parameters);
         }
 
+        [Transaction]
         public void CreateRestrictedAwardPerformanceSchedules(int awardId, int userId, decimal minPossibleMultiplier,
             decimal maxPossibleMultiplier, string metricName)
         {
@@ -1613,6 +1674,7 @@ namespace EM.Entities.Repositories
         /// <param name="awardId"></param>
         /// <param name="userId"></param>
         /// <param name="performanceScheduleId"></param>
+        [Transaction]
         public void CreateOptionBankingSchedule(int awardId, int userId)
         {
             // create the banking schedule
@@ -1629,6 +1691,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="awardId"></param>
         /// <param name="userId"></param>
+        [Transaction]
         public void CreateRestrictedAwardBankingSchedule(int awardId, int userId)
         {
 
@@ -1641,6 +1704,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateOptionFairValueOverride(int companyId, int userId, int awardId,
             OptionFairValueOverride optionOverride)
         {
@@ -1677,6 +1741,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateOptionExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride)
         {
             var p1 = new OracleParameter("InGrantID", awardId);
@@ -1702,6 +1767,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateOptionForfeitureOverride(int companyId, int userId, int awardId,
             ForfeitureRateOverride forfOverride)
         {
@@ -1748,6 +1814,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateOptionServicePeriodOverride(int companyId, int userId, int awardId,
             ServicePeriodOverride spoOverride)
         {
@@ -1788,6 +1855,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateRSFairValueOverride(int companyId, int userId, int awardId,
             AwardFairValueOverride awardOverride)
         {
@@ -1816,6 +1884,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateRSExpenseOverride(int companyId, int userId, int awardId, ExpenseOverride expOverride)
         {
             var p1 = new OracleParameter("InAwardID", awardId);
@@ -1841,6 +1910,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateRSForfeitureOverride(int companyId, int userId, int awardId,
             ForfeitureRateOverride forfOverride)
         {
@@ -1886,6 +1956,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void UpdateRSServicePeriodOverride(int companyId, int userId, int awardId,
             ServicePeriodOverride spoOverride)
         {
@@ -1922,6 +1993,7 @@ namespace EM.Entities.Repositories
                 parameters);
         }
 
+        [Transaction]
         public void DeleteOptionFairValueOverride(int overrideId, int companyId)
         {
             var entity =
@@ -1930,6 +2002,7 @@ namespace EM.Entities.Repositories
             context.EMS_OPTION_FAIR_VALUE_DETAILS.Remove(entity);
         }
 
+        [Transaction]
         public void DeleteOptionExpenseOverride(int awardId, DateTime? asOfDate, int companyId)
         {
             var compareDate = asOfDate?.Date;
@@ -1941,6 +2014,7 @@ namespace EM.Entities.Repositories
             context.EMS_OPT_EXP_OVR.Remove(entity);
         }
 
+        [Transaction]
         public void DeleteOptionForfeitureOverride(int overrideId, int companyId)
         {
             var entity =
@@ -1949,6 +2023,7 @@ namespace EM.Entities.Repositories
             context.EMS_FORFEITURE_EXP_PERCENTAGES.Remove(entity);
         }
 
+        [Transaction]
         public void DeleteOptionServicePeriodOverride(int overrideId, int companyId)
         {
             var entity =
@@ -1957,6 +2032,7 @@ namespace EM.Entities.Repositories
             context.EMS_SERVICE_PERIOD_OVERRIDES.Remove(entity);
         }
 
+        [Transaction]
         public void DeleteRSFairValueOverride(int overrideId, int companyId)
         {
             var entity =
@@ -1966,6 +2042,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void DeleteRSExpenseOverride(int awardId, DateTime? asOfDate, int companyId)
         {
             var compareDate = asOfDate?.Date;
@@ -1976,6 +2053,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void DeleteRSForfeitureOverride(int overrideId, int companyId)
         {
             var entity =
@@ -1985,6 +2063,7 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
         }
 
+        [Transaction]
         public void DeleteRSServicePeriodOverride(int overrideId, int companyId)
         {
             var entity =
@@ -2002,6 +2081,7 @@ namespace EM.Entities.Repositories
         /// <param name="maximumPerformanceFactor"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult UpdatePerformanceFactor(int awardId, decimal? minimumPerformanceFactor, decimal? maximumPerformanceFactor, int userId)
         {
             var result = new SaveResult();
@@ -2041,6 +2121,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public AwardOptions GetAwardOptions(int companyId)
         {
             var options = new AwardOptions();
@@ -2116,6 +2197,7 @@ namespace EM.Entities.Repositories
             return options;
         }
 
+        [Transaction]
         public List<ISODisqualifyingDisposition> GetISODisqualifyingDispositions(int companyId, int grantId)
         {
             var entities =
@@ -2161,6 +2243,7 @@ namespace EM.Entities.Repositories
             return isodds.OrderBy(x => x.DispositionNumber).ToList();
         }
 
+        [Transaction]
         public List<DividendEquivalent> GetDividendEquivalents(int companyId, int awardId)
         {
             var asOfDate = DateTime.Now.Date;
@@ -2207,6 +2290,7 @@ namespace EM.Entities.Repositories
             return divequivs;
         }
 
+        [Transaction]
         public IEnumerable<DividendEquivalentCashAccrued> GetDividendEquivalentsCashAccrued(int companyId, int awardId)
         {
             var entities = (
@@ -2250,6 +2334,7 @@ namespace EM.Entities.Repositories
             return segments;
         }
 
+        [Transaction]
         public PerformanceFactorCash GetPerformanceFactorCash(decimal performanceFactor, decimal targetCash)
         {
             if (performanceFactor == 100)
@@ -2274,6 +2359,7 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Transaction]
         public string GetNextGrantNumber(int planId, AwardType awardType, int userId, int companyId)
         {
             var nextNum = "";
@@ -2307,6 +2393,7 @@ namespace EM.Entities.Repositories
             return nextNum;
         }
 
+        [Transaction]
         public ISaveResult DeleteISODisqualifyingDisposition(int isoddid)
         {
             try
@@ -2329,6 +2416,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public ISaveResult CreateISODisqualifyingDisposition(int companyId, int awardId, int userId,
             ISODisqualifyingDisposition isodd)
         {
@@ -2388,6 +2476,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult UpdateISODisqualifyingDisposition(int companyId, int userId,
             ISODisqualifyingDisposition isodd)
         {
@@ -2442,6 +2531,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public PerformanceCycleParameter GetPerformanceCycleParameter(int companyId, int performanceScheduleId)
         {
             var perfcycle = QueryPerformanceCycleParameters(companyId, performanceScheduleId).FirstOrDefault();
@@ -2453,11 +2543,13 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public List<PerformanceCycleParameter> GetPerformanceCycleParameters(int companyId)
         {
             return QueryPerformanceCycleParameters(companyId, null);
         }
 
+        [Transaction]
         public ISaveResult DeletePerformanceCycleParameter(int companyId, int performanceCycleId)
         {
             var result = new SaveResult();
@@ -2477,6 +2569,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult SavePerformanceCycleParameter(PerformanceCycleParameter performanceCycleParameter,
             int companyId, int userId, bool createNew)
         {
@@ -2587,6 +2680,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public Dictionary<int, string> GetStockOptionPlansForCycle(int companyId)
         {
             var entities =
@@ -2604,6 +2698,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Transaction]
         public ISaveResult ActivatePendingGrant(int awardId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -2627,6 +2722,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult ActivateAllPendingGrant(int companyId, int userId)
         {
             var result = new SaveResult();
@@ -2642,6 +2738,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult ActivatePendingRS(int awardId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -2665,6 +2762,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public ISaveResult ActivateAllPendingRS(int companyId, int userId)
         {
             var result = new SaveResult();
@@ -2688,6 +2786,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="priceType"></para>
         /// <returns></returns>
+        [Transaction]
         public decimal GetMarketPrice(int planId, DateTime asOfDate, string priceType = "LASTKNOWNGOOD")
         {
             var p1 = new OracleParameter("grantDate", asOfDate);
@@ -2717,6 +2816,7 @@ namespace EM.Entities.Repositories
         /// <param name="grantPrice"></param>
         /// <param name="marketPrice"></param>
         /// <returns></returns>
+        [Transaction]
         public decimal GetIsoGrantPrice(EquityHolder equityHolder, decimal grantPrice, decimal marketPrice)
         {
             if (equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner)
@@ -2729,6 +2829,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Transaction]
         public Dictionary<string, string> GetModificationLinks(int awardId, string awardType)
         {
             Dictionary<string, string> modificationLinks = new Dictionary<string, string>();
@@ -2750,6 +2851,7 @@ namespace EM.Entities.Repositories
             return modificationLinks;
         }
 
+        [Transaction]
         public decimal GetExerciseableShares(int awardId, DateTime asOfDate)
         {
             var entity =
@@ -2758,6 +2860,8 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault();
             return entity ?? 0;
         }
+        
+        [Trace]
         private List<PerformanceCycleParameter> QueryPerformanceCycleParameters(int companyId, int? performanceScheduleId)
         {
             var performanceCycleParameters = new List<PerformanceCycleParameter>();
@@ -2819,6 +2923,7 @@ namespace EM.Entities.Repositories
             return performanceCycleParameters;
         }
 
+        [Trace]
         private Expression<Func<BS__EMS_OPTION_GRANT, bool>> BuildOptionFilterPredicate(Dictionary<string, List<string>> filters, int companyId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_OPTION_GRANT>();
@@ -3182,10 +3287,16 @@ namespace EM.Entities.Repositories
             {
                 // not for grants
             }
+            if (filters.ContainsKey("vestingTemplateName"))
+            {
+                var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
+            }
 
             return predicate;
         }
 
+        [Trace]
         private Expression<Func<EMS_RS_AWARD, bool>> BuildAwardFilterPredicate(Dictionary<string, List<string>> filters, int companyId)
         {
             var predicate = PredicateBuilder.True<EMS_RS_AWARD>();
@@ -3584,10 +3695,16 @@ namespace EM.Entities.Repositories
             {
                 // not for grants
             }
+            if (filters.ContainsKey("vestingTemplateName"))
+            {
+                var searchItem = filters["vestingTemplateName"].FirstOrDefault().ToLower();
+                predicate = predicate.And(x => context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID).Select(y => y.VESTINGTEMPLATENAME.ToLower()).Any(y => y.Contains(searchItem)));
+            }
 
             return predicate;
         }
 
+        [Trace]
         private DateTime? GetServicePeriodOverrideBeginDate(int grantId, string awardType, 
             DateTime? asOfDate, DateTime endDate)
         {
@@ -3613,6 +3730,7 @@ namespace EM.Entities.Repositories
             return queryResult.Any() ? queryResult.FirstOrDefault() : (DateTime?)null;
         }
 
+        [Trace]
         private Expression<Func<AwardAndOption, object>> GetSortExpression(string sortCol)
         {
             Expression<Func<AwardAndOption, object>> sortExpression = x => new { x.Id };
@@ -3663,10 +3781,13 @@ namespace EM.Entities.Repositories
             if (sortCol == "companyId") sortExpression = x => new { x.CompanyId };
             if (sortCol == "prefix") sortExpression = x => new { x.Prefix };
             if (sortCol == "suffix") sortExpression = x => new { x.Suffix };
+            if (sortCol == "vestingTemplateName") sortExpression = x => new { x.VestingTemplateName };
 
             return sortExpression;
 
         }
+
+        [Trace]
         private string ParseOptionSortColumn(string sortCol)
         {
             // translate JS column defs to EF anon projection sort keys
@@ -3718,8 +3839,11 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "Id";
             if (sortCol == "sharesWithheldForTaxes") return "Id";
             if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
+
+        [Trace]
         private string ParseRSSortColumn(string sortCol)
         {
             if (sortCol == "equityHolder.displayName") return "EquityHolder.LastName";
@@ -3770,9 +3894,11 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "Id";
             if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
             if (sortCol == "finalPerformanceFactor") return "Id";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
 
+        [Trace]
         private ISaveResult PersistStockOption(IStockOption model, int companyId, int userId, bool createNew)
         {
             var result = new SaveResult();
@@ -4104,6 +4230,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private DateTime GetGrantExpirationDate(DateTime grantDate, AwardType awardType, int planId)
         {
             var baseDate = grantDate.Date;
@@ -4124,6 +4251,7 @@ namespace EM.Entities.Repositories
             return baseDate;
         }
 
+        [Trace]
         private ISaveResult PersistRestrictedAward(IRestrictedAward model, int companyId, int userId, bool createNew)
         {
             var result = new SaveResult();
@@ -4593,6 +4721,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Trace]
         private DateTime? GetDateForManuallyOverridden(decimal rsawardId, string transactionTypeCode, string newTaxPayment)
         {
             var p1 = new OracleParameter("InAwardID", rsawardId);
@@ -4616,6 +4745,7 @@ namespace EM.Entities.Repositories
             return overriden.ToDateTime();
         }
 
+        [Trace]
         private List<T> QueryStockOptions<T>(int companyId, int pageSize, int page,
             Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false, bool loadVestDateForPnq = false)
             where T : IStockOption
@@ -5186,6 +5316,7 @@ namespace EM.Entities.Repositories
             return awards;
         }
 
+        [Trace]
         private GeneralCodes GetGrantControl(decimal controlId, string controlKey, string controlLabel, string controlIsRequired, string controlType, string controlDefault,
             string textType, string controlIsChecked, EMS_AWARD_GRANT_CODE grantCodesEntity)
         {
@@ -5231,6 +5362,7 @@ namespace EM.Entities.Repositories
             return code;
         }
 
+        [Trace]
         private void SetControlTypeInfo(GeneralCodes generalCode, string code, string controlType, string defaultValue, string textType, string isChecked)
         {
             //TODO: this only works for check box and text box. needs to be updated for all the option
@@ -5249,6 +5381,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateGrantCodes(IStockOption entity, int userId, int companyId)
         {
             if (entity.BrokerData != null && entity.BrokerData.BrokerCodes.Any())
@@ -5356,6 +5489,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private void UpdateGrantCodes(IRestrictedAward entity, int userId, int companyId)
         {
             if (entity.BrokerData != null && entity.BrokerData.BrokerCodes.Any())
@@ -5462,6 +5596,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private string UpdateBrokerSettingsWithBrokerCode(GeneralCodes userCode)
         {
             string result = null;
@@ -5477,6 +5612,8 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+
+        [Transaction]
         public decimal GetOptionsSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate)
         {
             var filters = new Dictionary<string, List<string>>();
@@ -5511,6 +5648,8 @@ namespace EM.Entities.Repositories
             });
             return ShareBalanceResult.ToList().First().ShareBalance ?? 0;
         }
+
+        [Transaction]
         public decimal GetAwardSharesOutstandingOnDate(int companyId, decimal awardId, DateTime asOfDate)
         {
             var filters = new Dictionary<string, List<string>>();
@@ -5539,6 +5678,8 @@ namespace EM.Entities.Repositories
         });
             return ShareBalanceResult.ToList().First().ShareBalance ?? 0;            
         }
+        
+        [Trace]
         private List<T> QueryRestrictedAwards<T>(int companyId, int pageSize, int page,
                 Expression<Func<EMS_RS_AWARD, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, DateTime? cancellationDate = null) where T : IRestrictedAward
         {
@@ -6072,6 +6213,7 @@ namespace EM.Entities.Repositories
 
         #region query functions for list page
 
+        [Transaction]
         public List<IAward> AwardAndOptionsList(int companyId, int pageSize, int grantsLoaded, int awardsLoaded,
             Dictionary<string, List<string>> filters, DateTime asOfDate, string sortColumn = "Id", bool sortDescending = false, bool loadAll = false)
         {
@@ -6186,6 +6328,7 @@ namespace EM.Entities.Repositories
                 award.PlanName = entity.PlanName;
                 award.VestingScheduleId = entity.VestingScheduleId.ToInt();
                 award.VestingTemplateId = entity.VestingTemplateId.ToInt();
+                award.VestingTemplateName = GetVestingTemplateDetail(companyId, entity.VestingTemplateId.ToInt()).ScheduleName;
                 award.AwardComment = entity.AwardComment;
                 if (!string.IsNullOrEmpty(entity.EmployeeAwardAccountingMethod))
                 {
@@ -6306,6 +6449,7 @@ namespace EM.Entities.Repositories
             return awardAndOptions;
         }
 
+        [Transaction]
         public string DetermineBankingOrMultiplier(int perfAwardTypeId, string grantType, bool autoGenerated)
         {
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -6321,6 +6465,7 @@ namespace EM.Entities.Repositories
             return grantType;
         }
 
+        [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
             var badExerCodes = new[] { "M", "P", "C" };
@@ -6354,6 +6499,8 @@ namespace EM.Entities.Repositories
                     PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                     VestingScheduleId = x.VESTINGSCHEDULEID,
                     VestingTemplateId = x.VESTINGTEMPLATEID,
+                    VestingTemplateName = context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID)
+                                                                           .Select(y => y.VESTINGTEMPLATENAME).FirstOrDefault(),
                     AwardComment = x.GRANTCOMMENT,
                     EmployeeAwardAccountingMethod = x.ACCOUNTINGMETHODCODE,
                     AccountingCreateDate = x.CREATEDATE,
@@ -6414,6 +6561,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
+        [Trace]
         private IQueryable<AwardAndOption> GetRestrictedAwardEntities(Expression<Func<EMS_RS_AWARD, bool>> predicate, DateTime asOfDate)
         {
             var entities = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Select(x => new AwardAndOption()
@@ -6445,6 +6593,8 @@ namespace EM.Entities.Repositories
                 PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
                 VestingScheduleId = x.VESTINGSCHEDULEID,
                 VestingTemplateId = x.VESTINGTEMPLATEID,
+                VestingTemplateName = context.BS__EMS_VESTING_TEMPLATES.Where(y => y.VESTINGTEMPLATEID == x.VESTINGTEMPLATEID)
+                                                                           .Select(y => y.VESTINGTEMPLATENAME).FirstOrDefault(),
                 AwardComment = x.AWARDCOMMENT,
                 EmployeeAwardAccountingMethod = x.ACCOUNTINGMETHODCODE,
                 AccountingCreateDate = x.CREATEDATE,
@@ -6507,6 +6657,7 @@ namespace EM.Entities.Repositories
             return entities;
         }
 
+        [Trace]
         private string GetPropertyNameFromColumn(string sortCol)
         {
             if (sortCol == "equityHolder.equityHolderCode") return "EquityHolder.EquityHolderCode";
@@ -6554,12 +6705,14 @@ namespace EM.Entities.Repositories
             if (sortCol == "actualSharesEarned") return "ActualSharesEarned";
             if (sortCol == "sharesWithheldForTaxes") return "SharesWithheldForTaxes";
             if (sortCol == "finalPerformanceFactor") return "FinalPerformanceFactor";
+            if (sortCol == "vestingTemplateName") return "VestingTemplateName";
             return "Id";
         }
 
         #endregion
 
 
+        [Trace]
         private List<PerformanceCycleSegment> GetPerformanceCycleSegments(int awardId, bool isOption,
             AwardType awardType)
         {
@@ -6680,6 +6833,7 @@ namespace EM.Entities.Repositories
             return perfSegs;
         }
 
+        [Trace]
         private List<PerformanceCycleSegment> GetPerformanceCycleSegmentsForCycles(int performanceScheduleId)
         {
             var entities =
@@ -6730,7 +6884,7 @@ namespace EM.Entities.Repositories
             return perfSegs;
         }
 
-
+        [Trace]
         private List<string> GetAwardLabels(int awardId, string awardCode)
         {
             return context.BS__LOOKUP_VALUES.Where(z => z.LOOKUPCATEGORYID == (int)LookupCategory.AwardLabel &&
@@ -6739,6 +6893,7 @@ namespace EM.Entities.Repositories
                     .Contains(z.LOOKUPID)).Select(z => z.VALUE).ToList();
         }
 
+        [Trace]
         private List<AwardProcessingDefault> GetAwardProcessingDefaults(int awardId, int perfAwardType)
         {
 
@@ -6848,6 +7003,7 @@ namespace EM.Entities.Repositories
             return defaults;
         }
 
+        [Trace]
         private List<OptionFairValueOverride> GetOptionFairValueOverrides(int awardId)
         {
             var overrides = new List<OptionFairValueOverride>();
@@ -6869,6 +7025,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<int> GetOptionFairValueOverrideIdsForDelete(int awardId, List<decimal> fairValueOverrideIds)
         {
             var overrideIdsForDelete = context.EMS_OPTION_FAIR_VALUE_DETAILS
@@ -6877,6 +7034,7 @@ namespace EM.Entities.Repositories
             return overrideIdsForDelete;
         }
 
+        [Trace]
         private List<AwardFairValueOverride> GetRSFairValueOverrides(int awardId)
         {
             var overrides = new List<AwardFairValueOverride>();
@@ -6895,6 +7053,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<int> GetRSFairValueOverrideIdsForDelete(int awardId, List<decimal> fairValueOverrideIds)
         {
             var overrideIdsForDelete = context.EMS_RS_FAIR_VALUE_DETAILS
@@ -6903,6 +7062,7 @@ namespace EM.Entities.Repositories
             return overrideIdsForDelete;
         }
 
+        [Trace]
         private List<ExpenseOverride> GetOptionExpenseOverrides(int awardId)
         {
             var overrides = new List<ExpenseOverride>();
@@ -6919,6 +7079,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<ExpenseOverride> GetRSExpenseOverrides(int awardId)
         {
             var overrides = new List<ExpenseOverride>();
@@ -6935,6 +7096,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<ForfeitureRateOverride> GetForfeitureOverrides(int companyId, int awardId)
         {
             var overrides = new List<ForfeitureRateOverride>();
@@ -6968,6 +7130,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<int> GetForfeitureOverrideIdsForDelete(int companyId, int awardId, List<decimal> forfeitureOverrides)
         {
             var overrideIdsForDelete = context.EMS_FORFEITURE_EXP_PERCENTAGES
@@ -6977,6 +7140,7 @@ namespace EM.Entities.Repositories
             return overrideIdsForDelete;
         }
 
+        [Trace]
         private List<ServicePeriodOverride> GetOptionServicePeriodOverrides(int awardId)
         {
             var overrides = new List<ServicePeriodOverride>();
@@ -6996,6 +7160,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<int> GetOptionServicePeriodOverrideIdsForDelete(int awardId, List<decimal> servicePeriodOverrideIds)
         {
             var overrideIdsForDelete = context.EMS_SERVICE_PERIOD_OVERRIDES
@@ -7005,6 +7170,7 @@ namespace EM.Entities.Repositories
             return overrideIdsForDelete;
         }
 
+        [Trace]
         private List<ServicePeriodOverride> GetRSServicePeriodOverrides(int awardId)
         {
             var overrides = new List<ServicePeriodOverride>();
@@ -7024,6 +7190,7 @@ namespace EM.Entities.Repositories
             return overrides;
         }
 
+        [Trace]
         private List<int> GetRSServicePeriodOverrideIdsForDelete(int awardId, List<decimal> servicePeriodOverrideIds)
         {
             var overrideIdsForDelete = context.EMS_SERVICE_PERIOD_OVERRIDES
@@ -7033,6 +7200,7 @@ namespace EM.Entities.Repositories
             return overrideIdsForDelete;
         }
 
+        [Trace]
         private List<TerminationConfiguration> GetAwardTerminationSettings(int awardId, int planId, AwardType awardType)
         {
             Dictionary<TerminationType, TerminationAction> terms = new Dictionary<TerminationType, TerminationAction>();
@@ -7083,6 +7251,7 @@ namespace EM.Entities.Repositories
             return configs;
         }
 
+        [Trace]
         private TerminationConfiguration BuildTermConfig(string actionCode, TerminationType terminationType,
             TerminationExercisePeriod terminationExercisePeriod, int units)
         {
@@ -7097,6 +7266,7 @@ namespace EM.Entities.Repositories
             return termConfig;
         }
 
+        [Trace]
         private void UpdateTerminationActions(int awardId, List<TerminationConfiguration> termConfigs)
         {
             var planTranslator = new PlanEnumTranslator();
@@ -7238,6 +7408,7 @@ namespace EM.Entities.Repositories
 
         }
 
+        [Trace]
         private void DeleteRSCancellation(decimal awardId, decimal cancellationid, decimal userId)
         {
             var userParams = new[]
@@ -7263,6 +7434,7 @@ namespace EM.Entities.Repositories
         /// <param name="awardType"></param>
         /// <param name="performanceScheduleId"></param>
         /// <returns></returns>
+        [Trace]
         private List<VestingSchedule> GetVestingSchedule(int vestingScheduleId, VestGrantType vestGrantType, int awardId,
             AwardType awardType, int? performanceScheduleId)
         {
@@ -7408,6 +7580,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ModifyVestingSchedule(VestingSchedule vestingSchedule, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -7572,6 +7745,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="roleId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult CreateNewVestingSchedules(VestingSchedule vestingSchedule, int companyId, int userId,
             int roleId)
         {
@@ -7743,6 +7917,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOf"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteVestingSchedule(int vestingScheduleId, DateTime asOf, int userId)
         {
 
@@ -7793,6 +7968,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="awardId"></param>
         /// <returns></returns>
+        [Trace]
         private bool GetPerformaceTextForVestingSchedule(int awardId)
         {
             var param = new OracleParameter("InRSAwardID", OracleDbType.Decimal).Value = awardId;
@@ -7809,6 +7985,7 @@ namespace EM.Entities.Repositories
         /// <param name="asOfDate"></param>
         /// <param name="userId"></param>
         /// <param name="inputType"></param>
+        [Trace]
         private void MakeDEUScheduleChanges(int awardId, DateTime asOfDate, int userId, string inputType)
         {
             var p1 = new OracleParameter("inrsawardid", awardId);
@@ -7828,6 +8005,7 @@ namespace EM.Entities.Repositories
         /// <param name="awardId"></param>
         /// <param name="asOfDate"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void RsAwardUnwindVestingSchedule(int awardId, DateTime asOfDate, int userId)
         {
             var p1 = new OracleParameter("p_rsawardid", awardId);
@@ -7845,6 +8023,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="awardId"></param>
         /// <param name="asOfDate"></param>
+        [Trace]
         private void DeleteSchedulesForDEU(int awardId, DateTime asOfDate)
         {
             var p1 = new OracleParameter("InRSAwardID", awardId);
@@ -7861,6 +8040,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="awardId"></param>
         /// <param name="userId"></param>
+        [Trace]
         private void ModifyBankingCycles(int awardId, int userId)
         {
             var p1 = new OracleParameter("p_rsawardid", awardId);
@@ -7879,6 +8059,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public List<VestingTemplate> GetVestingTemplates(int companyId)
         {
             var entities =
@@ -7933,6 +8114,7 @@ namespace EM.Entities.Repositories
         /// <param name="vestingTemplateId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteVestingTemplate(int vestingTemplateId, int companyId)
         {
             var result = new SaveResult();
@@ -7989,6 +8171,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <param name="recalculate"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult SaveVestingTemplate(VestingTemplate vestingTemplate, int companyId, int userId, int roleId, bool recalculate)
         {
             var result = new SaveResult();
@@ -8104,6 +8287,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public VestingTemplate GetVestingTemplateDetail(int companyId, int vestingTemplateId)
         {
             var entity =
@@ -8160,6 +8344,7 @@ namespace EM.Entities.Repositories
         /// get dictionary object for vesting template frequencies
         /// </summary>
         /// <returns></returns>
+        [Trace]
         private Dictionary<string, string> GetVestingTemplateFrequencyOption()
         {
             var data = Enum.GetValues(typeof(VestFrequency)).Cast<VestFrequency>().OrderBy(a => a.GetDescription()).ToDictionary(k => k.GetDescription(), v => v.GetDescription());
@@ -8171,6 +8356,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="segments"></param>
         /// <returns></returns>
+        [Trace]
         private double GetVestingYears(List<VestingTemplateSegment> segments)
         {
             var date = DateTime.Today;
@@ -8212,6 +8398,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <param name="vestingTemplateId"></param>
+        [Trace]
         private void RecalculateAndProcessVestingTemplateChanges(int companyId, int userId, int vestingTemplateId)
         {
             var p1 = new OracleParameter("incompanyid", companyId);
@@ -8239,6 +8426,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
+        [Transaction]
         public List<ProcessedBankingEvent> GetProcessedBankingCycles(int companyId)
         {
 
@@ -8431,6 +8619,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <param name="processedBankingEvents"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveBankingResetResult ResetPerformanceBankingEvent(int companyId, int userId, List<ProcessedBankingEvent> processedBankingEvents)
         {
             var result = new SaveBankingResetResult();
@@ -8505,6 +8694,7 @@ namespace EM.Entities.Repositories
         /// <param name="award"></param>
         /// <param name="segmentMetricId"></param>
         /// <returns></returns>
+        [Trace]
         private KeyValuePair<string, List<string>> RestPerformanceRestrictedAwardBankingEvent(int companyId, int userId, EMS_RS_AWARD award, int segmentMetricId)
         {
             var result = new KeyValuePair<string, List<string>>(award.AWARDNUMBER, new List<string>());
@@ -8571,6 +8761,7 @@ namespace EM.Entities.Repositories
         /// <param name="grant"></param>
         /// <param name="segmentMetricId"></param>
         /// <returns></returns>
+        [Trace]
         private KeyValuePair<string, List<string>> RestPerformanceOptionBankingEvent(int companyId, int userId, BS__EMS_OPTION_GRANT grant, int segmentMetricId)
         {
             var result = new KeyValuePair<string, List<string>>(grant.GRANTNUMBER, new List<string>());
@@ -8630,6 +8821,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
         public decimal GetAvailableSharesToCancelForAwards(int awardId, DateTime cancellationDate)
         {
             var entity = context.EMS_RS_AWARDS.Where(x => x.RSAWARDID == awardId)
@@ -8642,6 +8834,7 @@ namespace EM.Entities.Repositories
 
         #region reset banking true up event for performance banking records
 
+        [Transaction]
         public List<ProcessedPerformanceTrueUpEvent> GetProcessedTrueUpEvents(int companyId)
         {
             var bankingTrueUpEvents = from award in context.EMS_RS_AWARDS
@@ -8706,6 +8899,7 @@ namespace EM.Entities.Repositories
             return trueUpEvents;
         }
 
+        [Transaction]
         public ISaveResult ResetTrueUpEvent(int companyId, int userId, List<int> vestingScheduleIds)
         {
             var result = new SaveResult();
@@ -8745,6 +8939,7 @@ namespace EM.Entities.Repositories
 
 
         #region verify and update vesting schedule if it is missing for options
+        [Transaction]
         public bool VerifyAndUpdateVestingSchedule(int grantId, int userId, VestGrantType vestGrantType)
         {
             var result = false;
@@ -8806,6 +9001,7 @@ namespace EM.Entities.Repositories
         /// <param name="pnqIds"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult ResetPnqVestedEvents(int companyId, int userId, List<int> pnqIds)
         {
             var result = new SaveResult();
@@ -8852,6 +9048,7 @@ namespace EM.Entities.Repositories
         #endregion reset pnq vesting events
 
         #region get equityholder options, grants 
+        [Transaction]
         public List<EquityHolderOption> GetEquityHolderOptions(int equityHolderId)
         {
             var badExerCodes = new[] { "M", "P", "C" };
@@ -8880,6 +9077,7 @@ namespace EM.Entities.Repositories
             return entities.ToList();
         }
 
+        [Transaction]
         public List<EquityHolderRSGrant> GetEquityHolderRSGrants(int equityHolderId)
         {
             var badExerCodes = new[] { "M", "P", "C" };
@@ -8911,6 +9109,7 @@ namespace EM.Entities.Repositories
         /// <param name="cancellationId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteAwardCancellation(int id, int cancellationId, int userId)
         {
             var result = new SaveResult();
@@ -8947,6 +9146,7 @@ namespace EM.Entities.Repositories
         /// <param name="cancellationId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
+        [Transaction]
         public ISaveResult DeleteOptionCancellation(int id, int cancellationId)
         {
             var result = new SaveResult();

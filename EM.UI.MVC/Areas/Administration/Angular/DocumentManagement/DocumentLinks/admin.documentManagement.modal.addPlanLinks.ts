@@ -52,7 +52,7 @@
                             }else {
                                 this.uiAlertsService.addNewAlert({
                                     type: "danger",
-                                    message: "The following Plans(s) are already linked to an existing Exercise Agreement Package: " + result.data.join(', ')
+                                    message: "The following Plan(s) are already linked to an existing Exercise Agreement Package: " + result.data.join(', ')
                                 });
                             }
                         })

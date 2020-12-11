@@ -6,6 +6,7 @@ using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
 
 namespace EM.Identity
 {
@@ -16,11 +17,13 @@ namespace EM.Identity
         {
         }
 
+        [Transaction]
         public override Task<ClaimsIdentity> CreateUserIdentityAsync(EMUser user)
         {
             return user.GenerateUserIdentityAsync((EMUserManager)UserManager, OAuthDefaults.AuthenticationType);
         }
 
+        [Transaction]
         public override async Task<SignInStatus> PasswordSignInAsync(string userName, string password, bool isPersistent, bool shouldLockout)
         {
             if (UserManager == null)
@@ -61,6 +64,7 @@ namespace EM.Identity
             return SignInStatus.Failure;
         }
 
+        [Trace]
         private async Task<SignInStatus> SignInOrTwoFactor(EMUser user, bool isPersistent)
         {
             var id = Convert.ToString(user.Id);
@@ -85,6 +89,7 @@ namespace EM.Identity
         }
 
 
+        [Transaction]
         public static EMSignInManager Create(IdentityFactoryOptions<EMSignInManager> options, IOwinContext context)
         {
             return new EMSignInManager(context.GetUserManager<EMUserManager>(), context.Authentication);

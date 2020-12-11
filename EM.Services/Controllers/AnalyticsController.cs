@@ -1,12 +1,18 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Analytics;
+using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
+using EM.BusinessLogic.CapControls;
+using EM.BusinessLogic.CapControls.ClientData;
+using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO;
 using EM.DTO.Analytics;
+using EM.DTO.CapControls;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +20,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.CapControls.Interfaces;
 
 namespace EM.Services.Controllers
 {
@@ -25,6 +32,7 @@ namespace EM.Services.Controllers
     {
         private readonly IAnalyticsRepository analyticsRepository;
         private readonly IAnalyticsValidationRepository validationRepo;
+        private readonly IAnalyticsReportRepository analyticsReportRepository;
         private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
 
 
@@ -45,15 +53,17 @@ namespace EM.Services.Controllers
                 return SessionVars.UserID;
             }
         }
+
         /// <summary>
         /// Default controller with dependency injection
         /// </summary>
         /// <param name="analyticsRepository"></param>
         /// <param name="validationRepo"></param>
-        public AnalyticsController(IAnalyticsRepository analyticsRepository, IAnalyticsValidationRepository validationRepo)
+        public AnalyticsController(IAnalyticsRepository analyticsRepository, IAnalyticsValidationRepository validationRepo, IAnalyticsReportRepository analyticsRepo)
         {
             this.analyticsRepository = analyticsRepository;
             this.validationRepo = validationRepo;
+            this.analyticsReportRepository = analyticsRepo;
         }
 
         #region Outcome Scenario
@@ -67,6 +77,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario")]
         [ResponseType(typeof(MetaData<List<OutcomeScenarioDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOutcomeScenarioList()
         {
             var scenarios = analyticsRepository.GetOutcomeScenarioList(CompanyId);
@@ -85,6 +96,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(OutcomeScenarioDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetOutcomeScenario(int scenarioId)
         {
             var scenario = analyticsRepository.GetOutcomeScenario(scenarioId, CompanyId);
@@ -103,6 +115,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("outcomeScenario")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateOutcomeScenario(OutcomeScenarioDTO model)
         {
             var bo = Mapper.Map<OutcomeScenario>(model);
@@ -131,6 +144,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("outcomeScenario/{scenarioId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage UpdateOutcomeScenario(OutcomeScenarioDTO model, decimal scenarioId)
         {
             var bo = Mapper.Map<OutcomeScenario>(model);
@@ -158,6 +172,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("outcomeScenario")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteOutcomeScenarios([FromBody] decimal[] id)
         {
             try
@@ -174,6 +189,22 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Get dropdown options for Outcome Scenario
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("outcomescenario/options")]
+        [ResponseType(typeof(OutcomeScenarioOptionsDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetOutcomeScenarioOptions()
+        {
+            var options = analyticsRepository.GetOutcomeScenarioOptions(CompanyId);
+            var dtos = Mapper.Map<OutcomeScenarioOptionsDTO>(options);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
         #endregion
 
         #region Management Carve-Out
@@ -185,6 +216,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetManagementCarveOutList()
         {
             var accountingOptions = analyticsRepository.GetManagementCarveOutList(CompanyId);
@@ -202,6 +234,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveout/{carveOutId:int}")]
         [ResponseType(typeof(ManagementCarveOutDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetManagementCarveOut(int carveOutId)
         {
             var security = analyticsRepository.GetManagementCarveOut(carveOutId);
@@ -219,6 +252,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveout")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateManagementCarveOut(ManagementCarveOutDTO model)
         {
             var bo = Mapper.Map<ManagementCarveOut>(model);
@@ -240,6 +274,38 @@ namespace EM.Services.Controllers
             }
         }
 
+
+        /// <summary>
+        /// Saves a Management Carve-Out
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("carveout/{id:decimal}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateManagementCarveOut(decimal id, ManagementCarveOutDTO model)
+        {
+            var bo = Mapper.Map<ManagementCarveOut>(model);
+            try
+            {
+                var result = bo.Save(analyticsRepository, validationRepo, CompanyId, UserId, id);
+                if (!result.Successful)
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+                }
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Management Carve-Out", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Management Carve-Out.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
         /// <summary>
         /// Delete the Management Carve-Out
         /// </summary>
@@ -248,6 +314,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveout/{id}")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteManagementCarveOut(int id)
         {
             var result = analyticsRepository.DeleteManagementCarveOut(id, CompanyId);
@@ -271,6 +338,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/hasCarveOutManagement")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage HasCarveOutManagement()
         {
             var hasCarveOutManagement = analyticsRepository.HasCarveOutManagement(CompanyId);
@@ -286,6 +354,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations/carveouts")]
         [ResponseType(typeof(MetaData<List<ManagementCarveOutDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCarveOutsForAllocationList()
         {
             var accountingOptions = analyticsRepository.GetCarveOutsForAllocationList(CompanyId);
@@ -295,7 +364,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get management Carve-Out Allocation list
+        /// Get Carve-Out Allocation list
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -303,6 +372,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("carveoutallocations")]
         [ResponseType(typeof(MetaData<List<CarveOutAllocationDTO>>))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetCarveOutAllocationList()
         {
             var carveOutAllocations = analyticsRepository.GetCarveOutAllocationList(CompanyId);
@@ -310,6 +380,25 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
+
+        /// <summary>
+        /// Get Carve-Out Allocation by Id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("carveoutallocations/{id:decimal}")]
+        [ResponseType(typeof(MetaData<CarveOutAllocationDTO>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetCarveOutAllocationById(decimal id)
+        {
+            var carveOutAllocation = analyticsRepository.GetCarveOutAllocationById(id, CompanyId);
+            var dto = Mapper.Map<CarveOutAllocationDTO>(carveOutAllocation);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
 
         /// <summary>
         /// Saves a new Carve-Out Allocations
@@ -320,10 +409,12 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations")]
         [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             var boList = new List<CarveOutAllocation>(allocations.Length);
-            foreach (var allocation in allocations) {
+            foreach (var allocation in allocations)
+            {
                 var bo = Mapper.Map<CarveOutAllocation>(allocation);
                 boList.Add(bo);
             }
@@ -342,6 +433,33 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Saves a new Carve-Out Allocations
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("carveoutallocations/{id}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateCarveOutAllocations(decimal id, CarveOutAllocationDTO allocation)
+        {
+            var bo = Mapper.Map<CarveOutAllocation>(allocation);
+            try
+            {
+                var result = analyticsRepository.UpdateCarveOutAllocation(bo, CompanyId, UserId);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Error while saving a Carve-Out Allocation", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Error updating Carve-Out Allocation.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
         /// Validate new Carve-Out Allocations
         /// </summary>
         /// <returns></returns>
@@ -350,6 +468,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("carveoutallocations/validate")]
         [ResponseType(typeof(FluentValidation.Results.ValidationResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage ValidateCarveOutAllocations(CarveOutAllocationDTO[] allocations)
         {
             var boList = new List<CarveOutAllocation>(allocations.Length);
@@ -382,6 +501,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("carveoutallocations")]
         [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
         public HttpResponseMessage DeleteCarveOutAllocations([FromBody] decimal[] id)
         {
             try
@@ -408,6 +528,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("waterfallanalysisoptions")]
         [ResponseType(typeof(WaterfallAnalysisOptionsDTO))]
+        [Transaction(Web = true)]
         public HttpResponseMessage GetWaterfallAnalysisOptions()
         {
             var waterfallAnalysisOptions = analyticsRepository.GetWaterfallAnalysisOptions(SessionVars.CompanyID);
@@ -415,6 +536,42 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
+        #endregion
+
+        #region Captable Analytics Reports
+        /// <summary>
+        /// Outcome Scenario Report passing scenarioId
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("outcomeScenarioReport/{scenarioId:int}")]
+        [ResponseType(typeof(OutcomeScenarioReportResultDTO))]
+        public HttpResponseMessage OutcomeScenarioReport(int scenarioId)
+        {
+            var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, scenarioId, analyticsReportRepository);
+            var dto = Mapper.Map<OutcomeScenarioReportResultDTO>(osCalc);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Outcome Scenario Report passing Enterprise Value and Exit Date
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>        
+        [HttpGet]
+        [Route("outcomeScenarioReport")]
+        [ResponseType(typeof(OutcomeScenarioReportResultDTO))]
+        public HttpResponseMessage OutcomeScenarioReport(decimal enterpriseValue, DateTime exitDate)
+        {
+            var osCalc = new OutcomeScenarioReportResult(SessionVars.CompanyID, enterpriseValue, exitDate, analyticsReportRepository);
+            var dto = Mapper.Map<OutcomeScenarioReportResultDTO>(osCalc);
+            var response = Request.CreateResponseMessage(dto);
+            return response;
+        }
+
         #endregion
     }
 }

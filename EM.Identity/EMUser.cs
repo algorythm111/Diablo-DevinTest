@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using EM.Identity.Claims;
 using Microsoft.AspNet.Identity;
+using NewRelic.Api.Agent;
 
 namespace EM.Identity
 {
@@ -19,11 +20,13 @@ namespace EM.Identity
             SecurityStamp = new Guid().ToString();
         }
 
+        [Transaction]
         public void SetId(string userID)
         {
             Id = userID;
         }
 
+        [Transaction]
         public async Task<ClaimsIdentity> GenerateUserIdentityAsync(UserManager<EMUser> manager, string authenticationType)
         {
             var userIdentity = await manager.CreateIdentityAsync(this, authenticationType);
@@ -32,8 +35,5 @@ namespace EM.Identity
 
             return userIdentity;
         }
-
-
-
     }
 }

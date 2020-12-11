@@ -4,11 +4,13 @@ using EM.BusinessLogic.Documents.Links;
 using EM.DTO.Documents;
 using EM.Utilities.Extensions;
 using System;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromLinkDTO
 {
     public class LinkTypeConverter : TypeConverter<LinkDTO, ILink>
     {
+        [Trace]
         protected override ILink ConvertCore(LinkDTO source)
         {
             if (source == null)

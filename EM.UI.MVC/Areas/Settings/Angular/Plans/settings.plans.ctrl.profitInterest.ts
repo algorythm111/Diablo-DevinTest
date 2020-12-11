@@ -137,7 +137,8 @@
                     this.showWarning = true;
                 }
 
-                this.stockDistRoundingRule = this.getStockDistRoundingRule().roundingRule;
+                const stockDistRoundingRule = this.getStockDistRoundingRule();
+                this.stockDistRoundingRule = stockDistRoundingRule && stockDistRoundingRule.roundingRule;
                 this.updateStockDistRounding();
             }
 

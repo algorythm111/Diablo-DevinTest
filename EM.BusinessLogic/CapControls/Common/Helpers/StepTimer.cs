@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -27,10 +28,14 @@ namespace EM.BusinessLogic.CapControls.Common
 		public string TimeFormat { get; set; }
 		public List<Step> Steps { get; private set; }
 
+		[Transaction]
+
 		public void AddStep(string format, params object[] args)
 		{
 			AddStep(string.Format(format, args));
 		}
+
+		[Transaction]
 		public void AddStep(string name)
 		{
 			Steps.Add(new Step() { Name = name, Time = DateTime.Now - _stepStart });
@@ -43,6 +48,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				return Steps.LastOrDefault();
 			}
 		}
+
 		public string LastStepText
 		{
 			get
@@ -51,10 +57,13 @@ namespace EM.BusinessLogic.CapControls.Common
 				return step == null ? null : step.Name + '\t' + step.Time.ToString(TimeFormat);
 			}
 		}
+
+		[Transaction]
 		public void RestartTimer()
 		{
 			_stepStart = DateTime.Now;
 		}
+
 		public TimeSpan TotalTime
 		{
 			get { return DateTime.Now - _start; }
@@ -63,6 +72,8 @@ namespace EM.BusinessLogic.CapControls.Common
 		{
 			get { return TotalTime.ToString(TimeFormat); }
 		}
+
+		[Transaction]
 		public override string ToString()
 		{
 			return string.Join("\r\n",
