@@ -102,7 +102,7 @@ namespace EM.Tests.APIControllerTests
             //Assert.True(reportResult.PositiveAdjustments.Count > 0);
         }
 
-        [Fact]//(Skip = "Ignore")]
+        [Fact(Skip = "Ignore")]
         public void PersonalOutcomeReportTest()
         {
             int companyId = 154526;
