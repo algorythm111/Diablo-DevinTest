@@ -25,7 +25,7 @@ namespace EM.Entities.DataAccess
         private readonly Expression<Func<decimal, string, string>> _f_to_char;
         private readonly Lazy<Expression<Func<string, string>>> _awardTypeEnumStringTranslator;
         private readonly Lazy<Expression<Func<string, AwardType?>>> _awardTypeEnumTranslator;
-        
+
 
         public DocumentManagementDal(IOracleContext oracleContext,
             IOracleFunctions oracleFunctions,
@@ -213,7 +213,7 @@ namespace EM.Entities.DataAccess
                 x =>
                 {
                     string awardTypeString = x.ToString();
-                    return () => awardTypeString;
+                    return () => _f_concat.Invoke(awardTypeString, "");
                 });
         }
 

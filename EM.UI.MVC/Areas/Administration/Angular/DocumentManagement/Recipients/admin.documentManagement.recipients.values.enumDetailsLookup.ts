@@ -133,7 +133,7 @@
                     enum: RecipientLinkType.DistributionGroup
                 },
                 [RecipientLinkType.EquityHolder]: {
-                    description: "Equity Holder",
+                    description: "Participant",
                     enum: RecipientLinkType.EquityHolder
                 },
                 [RecipientLinkType.Exercise]: {
