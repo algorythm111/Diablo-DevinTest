@@ -870,7 +870,7 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in entities.ToList())
             {
-                var securityName = entity.SECURITYNAME;
+                var securityName = entity.SECURITYNAME ?? entity.TICKERSYMBOL;
                 if (!string.IsNullOrEmpty(entity.SERIES))
                 {
                     securityName = securityName + " - " + entity.SERIES;

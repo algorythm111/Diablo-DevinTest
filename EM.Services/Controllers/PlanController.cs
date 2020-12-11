@@ -48,6 +48,24 @@ namespace EM.Services.Controllers
             }
         }
 
+        private int EquityHolderId
+        {
+            get
+            {
+                return SessionVars.ProxyEquityHolderID == 0
+                    ? SessionVars.ProxyEquityHolderID
+                    : SessionVars.EquityHolderID;
+            }
+        }
+
+        private int RoleId
+        {
+            get
+            {
+                return SessionVars.RoleID;
+            }
+        }
+
         private bool CapTablesAnalyticsEnabled
         {
             get {
@@ -485,6 +503,35 @@ namespace EM.Services.Controllers
 
             var response = Request.CreateResponse(HttpStatusCode.OK, result);
             return response;
+        }
+
+        /// <summary>
+        /// Converts an existing proposed plan to regular plan.
+        /// </summary>
+        /// <param name="proposedPlanId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors updating the plan. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [Route("{proposedPlanId:int}/convertProposed")]
+        [ResponseType(typeof(ISaveResult[]))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage ConvertProposed(int proposedPlanId)
+        {
+            if (!CapTablesAnalyticsEnabled)
+            {
+                return Request.CreateResponse(HttpStatusCode.Forbidden);
+            }
+
+            var result = _planRepository.ConvertProposed(proposedPlanId, CompanyId, UserId);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         [Trace]

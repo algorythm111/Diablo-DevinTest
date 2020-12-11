@@ -569,6 +569,7 @@
                 valuationCap: data.valuationCap || null,
                 isProposed: !!data.isProposed,
                 securityTypeId: data.securityTypeId,
+                displaySecurityName: data.displaySecurityName,
             };
 
             for (let index = 0; index < data.interestRates.length; index++) {
