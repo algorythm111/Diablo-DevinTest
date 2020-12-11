@@ -25,6 +25,7 @@ namespace EM.Entities.DataAccess
         private readonly Expression<Func<decimal, string, string>> _f_to_char;
         private readonly Lazy<Expression<Func<string, string>>> _awardTypeEnumStringTranslator;
         private readonly Lazy<Expression<Func<string, AwardType?>>> _awardTypeEnumTranslator;
+        
 
         public DocumentManagementDal(IOracleContext oracleContext,
             IOracleFunctions oracleFunctions,
@@ -232,36 +233,9 @@ namespace EM.Entities.DataAccess
             IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
                 .OfType<AwardType>();
 
-            Dictionary<AwardType, List<string>> awardTypeDbValues = new Dictionary<AwardType, List<string>>()
-            {
-                {AwardType.ISO, new List<string>(){ "I", "ISO" } },
-                {AwardType.NQSO, new List<string>(){ "N", "NQSO" } },
-                {AwardType.SSAR, new List<string>(){ "SSAR"} },
-                {AwardType.CSAR, new List<string>(){ "CSAR" } },
-                {AwardType.PNQ, new List<string>(){ "PNQ" } },
-                {AwardType.RSA, new List<string>(){ "A", "RSA" } },
-                {AwardType.RSP, new List<string>(){ "P", "RSP" } },
-                {AwardType.RSU, new List<string>(){ "U", "RSU" } },
-                {AwardType.PSS, new List<string>(){ "PSS" } },
-                {AwardType.CRSU, new List<string>(){ "CRSU" } },
-                {AwardType.PSU, new List<string>(){ "PSU" } },
-                {AwardType.CPSU, new List<string>(){ "CPSU" } },
-                {AwardType.DSU, new List<string>(){ "DSU" } },
-                {AwardType.PSA, new List<string>(){ "PSA" } },
-                {AwardType.UKU, new List<string>(){ "UKU" } },
-                {AwardType.UKA, new List<string>(){ "UKA" } },
-                {AwardType.PSSB, new List<string>(){ "PSS-B" } },
-                {AwardType.PSSM, new List<string>(){ "PSS-M" } },
-                {AwardType.PSUB, new List<string>(){ "PSU-B" } },
-                {AwardType.PSUM, new List<string>(){ "PSU-M" } },
-                {AwardType.CPSUB, new List<string>(){ "CPSU-B" } },
-                {AwardType.CPSUM, new List<string>(){ "CPSU-M" } },
-                {AwardType.PIU, new List<string>(){ "PIU" } },
-            };
-
             foreach (AwardType awardType in awardTypeTranslation)
             {
-                if (awardTypeDbValues.TryGetValue(awardType, out List<string> dbValues))
+                if (awardEnumTranslator.AwardTypeDbValues.TryGetValue(awardType, out List<string> dbValues))
                 {
                     foreach (string dbValue in dbValues)
                     {
