@@ -235,8 +235,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToAdjustmentDTOProfile());
                 config.AddProfile(new ToCarveoutRangeDTOProfile());
                 config.AddProfile(new ToCarveOutAdjustmentDTOProfile());
-               
-
 
                 // dividends
                 config.AddProfile(new ToDividendDTOProfile());

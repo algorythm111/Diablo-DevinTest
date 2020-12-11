@@ -105,6 +105,11 @@
             return createPlanResource.set(plan).$promise;
         }
 
+        convertProposedPlan(plan: StockIncentivePlanDTO): ng.IPromise<ISaveResult> {
+            const createPlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/:id/convertProposed`, {id: plan.id });
+            return createPlanResource.set().$promise;
+        }
+
         deletePlan(planId: number, isProposed?: boolean) {
             const deletePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed }, false);
             return deletePlanResource.delete().$promise;

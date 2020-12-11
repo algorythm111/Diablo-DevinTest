@@ -352,6 +352,7 @@
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcome.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeData.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeParentParams.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeReportResult.cs" />
@@ -632,7 +633,6 @@
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
-    <Compile Include="Interfaces\Persistence\IAnalyticsReportRepository.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
