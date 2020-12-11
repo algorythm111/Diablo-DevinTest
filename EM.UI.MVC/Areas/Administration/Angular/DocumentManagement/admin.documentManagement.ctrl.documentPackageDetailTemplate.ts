@@ -91,6 +91,7 @@
                 quickView: (doc: IDocument) => void,
                 changeLinkType: (linkType: admin.documentManagement.recipients.AttachmentType) => void;
                 linkToDisabled: () => boolean;
+                shouldShowLinkDescription: () => boolean;
             }
 
             constructor(private $scope: any,
@@ -151,6 +152,7 @@
                     quickView: this.quickView.bind(this),
                     changeLinkType: this.changeLinkType.bind(this),
                     linkToDisabled: this.linkToDisabled.bind(this),
+                    shouldShowLinkDescription: this.shouldShowLinkDescription.bind(this),
                 };
 
                 this.selection = {
@@ -158,7 +160,7 @@
                 };
 
                 this.vm = {
-                    linkDescriptionMessage: null,
+                    linkDescriptionMessage: "Document(s) will visible to all participant portal users",
                     acceptedTypes: ["htm", "html", "doc", "docx", "pdf", "HTM", "HTML", "DOC", "DOCX", "PDF"],
                     mergeTypes: ["htm", "html", "doc", "docx", "HTM", "HTML", "DOC", "DOCX"],
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
@@ -240,7 +242,7 @@
                             disabled: false
                         }
                     ],
-                    attachmentType: admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
+                    attachmentType: $stateParams.packageType ? null : admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
                     title: "New Document Package",
                     categoryOptions: [],
                     participantListGridOptions: {
@@ -360,7 +362,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
                         ],
                         [documentPackages.PackageType.Signature]: [
-                            {enum: null, description: ""},
+                            { enum: null, description: "" },
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
@@ -369,7 +371,7 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
                         ],
                         [documentPackages.PackageType.StandAlone]: [
-                            { enum: null, description: ""},
+                            { enum: null, description: "" },
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],
@@ -1723,6 +1725,10 @@
                         this.vm.package.packageType !== documentManagement.documentPackages.PackageType.StandAlone &&
                         this.vm.package.packageType !== documentManagement.documentPackages.PackageType.CertificateRepresentation) ||
                     this.vm.isPackageReleased;
+            }
+
+            private shouldShowLinkDescription(): boolean {
+                return this.vm.package.packageType === documentManagement.documentPackages.PackageType.Distribution;
             }
         }
     })();
