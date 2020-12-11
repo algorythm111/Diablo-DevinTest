@@ -6,6 +6,7 @@ using System;
 using System.Data;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
+using EM.BusinessLogic.CapControls.WaterfallAnalysis;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {

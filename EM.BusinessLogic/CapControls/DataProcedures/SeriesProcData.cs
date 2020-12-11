@@ -147,7 +147,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			//var calcProcs = new AnalyticsCalculation.CalcProcedures(ClientId, ClientData, CapTableVersionId);
 			var calcProcs = new AnalyticsCalculation.CalcProcedures(ClientId, ClientData, CapTableVersionId);
-			var data = ClientData.vCarveOutAllocationWithProposedData
+			var data = ClientData.v_cc_CarveOutAllocationWithProposedData
 				.Where(co => securitySeriesId == null || co.SecuritySeriesID == securitySeriesId)
 				.Join(
 					ClientData.v_cc_client_affiliateData,

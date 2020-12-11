@@ -104,6 +104,13 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             ClientData = new AllClientData(capControlsRep);
         }
 
+        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID) //TODO:  adding this to reduce build errors for WFA report
+        {
+            CompanyId = companyId;
+            ScenarioID = scenarioID;
+            ClientData = new AllClientData(CompanyId, 0); 
+        }
+
         public void SetupCalc(int curScenarioID, AllClientData clientData = null)
         {
             ClientData = clientData;

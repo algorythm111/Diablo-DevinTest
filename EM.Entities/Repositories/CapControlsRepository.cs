@@ -14,6 +14,7 @@ using System.IO;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
+using EM.BusinessLogic.CapControls.WaterfallAnalysis;
 
 namespace EM.Entities.Repositories
 {
@@ -1023,26 +1024,27 @@ namespace EM.Entities.Repositories
                 var p31 = new OracleParameter("p_seriesIssSched", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p32 = new OracleParameter("p_seriesIssTrans", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p33 = new OracleParameter("p_SAR", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p34 = new OracleParameter("p_coRangesWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p35 = new OracleParameter("p_coWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p36 = new OracleParameter("p_COSSeniorWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p37 = new OracleParameter("p_conWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p38 = new OracleParameter("p_debtWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p39 = new OracleParameter("p_divWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p40 = new OracleParameter("p_planWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p41 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p42 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p43 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p44 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p45 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p46 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p47 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p48 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p49 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p50 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p51 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p52 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p53 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p34 = new OracleParameter("p_COA", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p35 = new OracleParameter("p_coRangesWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p36 = new OracleParameter("p_coWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p37 = new OracleParameter("p_COSSeniorWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p38 = new OracleParameter("p_conWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p39 = new OracleParameter("p_debtWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p40 = new OracleParameter("p_divWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p41 = new OracleParameter("p_planWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p42 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p43 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p44 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p45 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p46 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p47 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p48 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p49 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p50 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p51 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p52 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p53 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p54 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
@@ -1097,6 +1099,7 @@ namespace EM.Entities.Repositories
                 command.Parameters.Add(p51);
                 command.Parameters.Add(p52);
                 command.Parameters.Add(p53);
+                command.Parameters.Add(p54);
 
                 try
                 {
