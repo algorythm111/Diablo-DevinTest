@@ -350,13 +350,15 @@ namespace EM.Entities.Repositories
                     SupportMinPriceIncrementFlag = entity.SupportMinPriceIncrementFlag == "Y",
                     MinPriceIncrement = entity.MinPriceIncrement,
                     MinPriceIncrementErrorMsg = entity.MinPriceIncrementErrorMsg,
-                    FacilitationAccountNbr = Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
+                    FacilitationAccountNbr = entity.FacilitationAccountNbr == null ?
+                        null:
+                        Convert.ToBase64String(entity.FacilitationAccountNbr, 0, entity.FacilitationAccountNbr.Length).Replace("+", ""),
 
                     SupportFixSellAll = entity.SupportFixSellAll == "Y",
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
                     SupportFixSellToCover = entity.SupportFixSellToCover == "Y",
 
-                    ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y",
+                    ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y", 
                     ChgMarginInterestNonSale = entity.ChgMarginInterestNonSale == "Y",
                     NonSection16DefaultBroker = entity.NonSection16DefaultBroker == "Y",
                     NonSection16DedicatedFixBroker = entity.NonSection16DedicatedFixBroker == "Y",
