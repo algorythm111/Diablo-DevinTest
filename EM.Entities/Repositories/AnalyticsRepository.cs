@@ -115,27 +115,32 @@ namespace EM.Entities.Repositories
                 {
                     decimal? Id = null;
                     string Name = null;
+                    ProposedSeriesType seriesType = default;
 
                     if (x.PROPOSEDSECURITYID != null)
                     {
                         Id = x.PROPOSEDSECURITYID;
                         Name = x.EMS_PROPOSED_SECURITIES.SECURITYNAME;
+                        seriesType = ProposedSeriesType.Security;
                     }
                     else if (x.EMS_PROPOSED_SEEDCAPITAL != null)
                     {
                         Id = x.PROPOSEDSEEDCAPITALID;
                         Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
+                        seriesType = ProposedSeriesType.SeedCapital;
                     }
                     else if (x.PROPOSEDPLANID != null)
                     {
                         Id = x.PROPOSEDPLANID;
                         Name = x.EMS_PROPOSED_PLAN.PROPOSEDPLANNAME;
+                        seriesType = ProposedSeriesType.Plan;
                     }
 
                     return new ProposedSeries()
                     {
                         Id = Id.ToInt(),
                         Name = Name,
+                        ProposedSeriesType = seriesType,
                     };
                 }).ToList(),
             };
@@ -257,7 +262,7 @@ namespace EM.Entities.Repositories
                     .Select(x => new ProposedSeries()
                     {
                         Id = (int)x.SECURITYID,
-                        Name = x.SECURITYNAME,
+                        Name = x.SECURITYNAME ?? x.TICKERSYMBOL,
                         ProposedSeriesType = ProposedSeriesType.Security,
                     });
 

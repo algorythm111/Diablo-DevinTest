@@ -1142,7 +1142,6 @@
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
-    <Compile Include="Repositories\AnalyticsReportRepository.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />

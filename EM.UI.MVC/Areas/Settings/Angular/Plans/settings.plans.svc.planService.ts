@@ -172,6 +172,10 @@
             const createPromise = this.planGatewaySvc.createPlan(plan);
             return createPromise;
         }
+        convertProposedPlan(plan: StockIncentivePlanDTO): ng.IPromise<ISaveResult> {
+            const createPromise = this.planGatewaySvc.convertProposedPlan(plan);
+            return createPromise;
+        }
 
         deletePlan(planId, isProposed?: boolean) {
             const deletePromise = this.planGatewaySvc.deletePlan(planId, isProposed);

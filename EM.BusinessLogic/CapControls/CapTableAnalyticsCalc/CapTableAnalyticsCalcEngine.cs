@@ -97,7 +97,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public Outcomes OutcomesObj { get { return outcomes; } }
         public AllClientData ClientData { get; set; }
 
-        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID, IAnalyticsReportRepository capControlsRep)
+        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioID = scenarioID;
