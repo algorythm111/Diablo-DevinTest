@@ -50,7 +50,7 @@
         }
 
         attachmentTypeLookup[AttachmentType.PublicToPortalUsers] = {
-            description: "Public to Portal Users",
+            description: "All Portal Users",
             enum: AttachmentType.PublicToPortalUsers
         }
 
@@ -60,7 +60,7 @@
         }
 
         attachmentTypeLookup[AttachmentType.GrantAcceptanceCode] = {
-            description: "Grant Acceptance Code",
+            description: "Grant Package Codes",
             enum: AttachmentType.GrantAcceptanceCode
         }
 
@@ -69,9 +69,8 @@
             enum: admin.documentManagement.recipients.AttachmentType.Securities
         }
 
-        // Not MVP will be added back later
         attachmentTypeLookup[AttachmentType.SecurityIssues] = {
-            description: "Security Issues",
+            description: "Security Transactions",
             enum: AttachmentType.SecurityIssues
         }
 
