@@ -949,7 +949,8 @@ namespace EM.Entities.Repositories
         {
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
-            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, Convert.ToDateTime("12/31/20101"));
+            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, System.DateTime.Now);
+            reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
         }
 
         [Transaction]
