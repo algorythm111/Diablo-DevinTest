@@ -207,56 +207,69 @@ namespace EM.Entities.DataAccess
         }
         private Expression<Func<string, string>> GetAwardTypeEnumStringTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
-            Expression<Func<string, string>> translator = x => _f_concat.Invoke("Grant", "");
-
-            IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
-                .OfType<AwardType>()
-                .Except(new AwardType[]
+            return GetAwardTypeEnumTranslator<string>(awardEnumTranslator,
+                () => _f_concat.Invoke("Grant", ""),
+                x =>
                 {
-                    AwardType.ALL,
-                    AwardType.PSA,
-                    AwardType.SEC,
-                    AwardType.SAR,
-                    AwardType.RS,
-                    AwardType.ISONQSO,
-                    AwardType.OPTIONSARONLY
+                    string awardTypeString = x.ToString();
+                    return () => awardTypeString;
                 });
-
-            foreach (AwardType awardType in awardTypeTranslation)
-            {
-                string awardTypeString = awardType.ToString();
-                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
-
-                Expression<Func<string, string>> inner = x => x == dbValue ? _f_concat.Invoke(awardTypeString, "") : translator.Invoke(x);
-                translator = inner.Expand();
-            }
-
-            return translator;
         }
+
         private Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
-            Expression<Func<string, AwardType?>> translator = x => null;
+            return GetAwardTypeEnumTranslator<AwardType?>(awardEnumTranslator,
+                () => null,
+                x => () => x);
+        }
+
+        private Expression<Func<string, T>> GetAwardTypeEnumTranslator<T>(IAwardEnumTranslator awardEnumTranslator,
+            Expression<Func<T>> defaultVal,
+            Func<AwardType, Expression<Func<T>>> selector)
+        {
+            Expression<Func<string, T>> translator = x => defaultVal.Invoke();
 
             IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
-                .OfType<AwardType>()
-                .Except(new AwardType[]
-                {
-                    AwardType.ALL,
-                    AwardType.PSA,
-                    AwardType.SEC,
-                    AwardType.SAR,
-                    AwardType.RS,
-                    AwardType.ISONQSO,
-                    AwardType.OPTIONSARONLY
-                });
+                .OfType<AwardType>();
+
+            Dictionary<AwardType, List<string>> awardTypeDbValues = new Dictionary<AwardType, List<string>>()
+            {
+                {AwardType.ISO, new List<string>(){ "I", "ISO" } },
+                {AwardType.NQSO, new List<string>(){ "N", "NQSO" } },
+                {AwardType.SSAR, new List<string>(){ "SSAR"} },
+                {AwardType.CSAR, new List<string>(){ "CSAR" } },
+                {AwardType.PNQ, new List<string>(){ "PNQ" } },
+                {AwardType.RSA, new List<string>(){ "A", "RSA" } },
+                {AwardType.RSP, new List<string>(){ "P", "RSP" } },
+                {AwardType.RSU, new List<string>(){ "U", "RSU" } },
+                {AwardType.PSS, new List<string>(){ "PSS" } },
+                {AwardType.CRSU, new List<string>(){ "CRSU" } },
+                {AwardType.PSU, new List<string>(){ "PSU" } },
+                {AwardType.CPSU, new List<string>(){ "CPSU" } },
+                {AwardType.DSU, new List<string>(){ "DSU" } },
+                {AwardType.PSA, new List<string>(){ "PSA" } },
+                {AwardType.UKU, new List<string>(){ "UKU" } },
+                {AwardType.UKA, new List<string>(){ "UKA" } },
+                {AwardType.PSSB, new List<string>(){ "PSS-B" } },
+                {AwardType.PSSM, new List<string>(){ "PSS-M" } },
+                {AwardType.PSUB, new List<string>(){ "PSU-B" } },
+                {AwardType.PSUM, new List<string>(){ "PSU-M" } },
+                {AwardType.CPSUB, new List<string>(){ "CPSU-B" } },
+                {AwardType.CPSUM, new List<string>(){ "CPSU-M" } },
+                {AwardType.PIU, new List<string>(){ "PIU" } },
+            };
 
             foreach (AwardType awardType in awardTypeTranslation)
             {
-                string awardTypeString = awardType.ToString();
-                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
-
-                Expression<Func<string, AwardType?>> inner = x => x == dbValue ? awardType : translator.Invoke(x);
-                translator = inner.Expand();
+                if (awardTypeDbValues.TryGetValue(awardType, out List<string> dbValues))
+                {
+                    foreach (string dbValue in dbValues)
+                    {
+                        Expression<Func<T>> awardTypeString = selector(awardType);
+                        Expression<Func<string, T>> inner = x => x == dbValue ? awardTypeString.Invoke() : translator.Invoke(x);
+                        translator = inner.Expand();
+                    }
+                }
             }
 
             return translator;
