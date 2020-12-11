@@ -11,7 +11,7 @@ namespace EM.DTO.Securities
         public string Series { get; set; }
         public string TickerSymbol { get; set; }
         public string ISIN { get; set; }
-        public StockExchangeDTO StockExchange { get; set; } 
+        public StockExchangeDTO StockExchange { get; set; }
         public string SecurityName { get; set; }
         public int? NextCertificateNumber { get; set; }
         public DateTime? DateCreated { get; set; }
@@ -41,11 +41,14 @@ namespace EM.DTO.Securities
         {
             get
             {
+                var securityName = string.IsNullOrEmpty(SecurityName) ? TickerSymbol : SecurityName;
+
                 if (string.IsNullOrEmpty(Series))
                 {
-                    return SecurityName;
+                    return securityName;
                 }
-                return SecurityName + " - " + Series;
+
+                return securityName + " - " + Series;
             }
         }
 
