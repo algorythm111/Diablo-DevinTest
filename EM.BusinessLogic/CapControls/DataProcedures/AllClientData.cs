@@ -130,7 +130,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public List<SecuritySeriesCertificateInformationTable> vSecuritySeriesCertificateInformationWithProposedData { get; private set; }
 		public List<CallProvisionTable> vCallProvisionWithProposedData { get; private set; }
 		public List<SecuritySeriesScheduleTable> v_cc_securitySeriesScheduleData { get; private set; }
-		public List<CarveOutAllocationTable> vCarveOutAllocationWithProposedData { get; private set; }
+		public List<CarveOutAllocationTable> v_cc_CarveOutAllocationWithProposedData { get; private set; }
 		public List<CarveoutRangesTable> v_cc_carve_out_ranges_with_proposedData { get; private set; }
 		public List<ConvertibleTable> v_cc_ConvertibleData { get; private set; }
 		public List<SeriesIssueNotesTable> SeriesIssueNotesData { get; private set; }
@@ -473,16 +473,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				v_cc_stock_appreciation_rightData = StockAppreciationRightTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vCallProvisionWithProposed;
+			//name = TableNames.vCallProvisionWithProposed;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	vCallProvisionWithProposedData = CallProvisionTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
+			name = TableNames.v_cc_CarveOutAllocationWithProposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vCallProvisionWithProposedData = CallProvisionTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
-			name = TableNames.vCarveOutAllocationWithProposed;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				vCarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
+				v_cc_CarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.v_cc_carve_out_ranges_with_proposed;
@@ -545,12 +545,12 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				v_cc_RedemptionWithProposedData = RedemptionTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vSecuritySeriesCertificateInformationWithProposed;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				vSecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
+			//name = TableNames.vSecuritySeriesCertificateInformationWithProposed;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	vSecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
 			name = TableNames.v_cc_SecuritySeriesScheduleWithProposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{

@@ -59,7 +59,7 @@
 	</class>
 	<!--<class name="CapControls.Common.WICalc">
 		<dependency procedure="spGetAnalyticsAll" />
-		<dependency class="CapControls.Common.OutcomeScenario" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
 		<dependency class="CapControls.Common.Adjustments" />
 	</class>-->
 	<!--<class name="CapTableBuilder">
@@ -93,7 +93,7 @@
 		<dependency procedure="spGetSeriesDebt" />
 		<dependency procedure="spGetSeriesOptionPlan" />
 		<dataSources>
-			<dataSource name="vCallProvisionWithProposed" />
+			<!--<dataSource name="vCallProvisionWithProposed" />-->
 			<dataSource name="v_cc_carve_out_ranges_with_proposed" />
 			<dataSource name="v_cc_carve_out_with_proposed" />
 			<dataSource name="v_cc_ConvertibleWithProposed" />
@@ -101,7 +101,7 @@
 			<dataSource name="v_cc_PreferenceWithProposed" />
 			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="v_cc_RedemptionWithProposed" />
-			<dataSource name="vSecuritySeriesCertificateInformationWithProposed" />
+			<!--<dataSource name="vSecuritySeriesCertificateInformationWithProposed" />-->
 			<dataSource name="v_cc_StockAppreciationRightWithProposed" />
 			<dataSource name="v_cc_WarrantWithProposed" />
 		</dataSources>
@@ -140,16 +140,16 @@
 	</class>
 	<class name="CapControls.Reports.MultiOutcomeOverEV.MultiModifySeries">
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
-	</class>
-	<class name="CapControls.Reports.MultiOutcomeOverEVData">
-		<dependency class="CapControls.Reports.MultiOutcomeOverEVParams" />
-		<dependency class="CapControls.Reports.OutcomeOverEVData" />
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVData">
+		<dependency class="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVParams" />
+		<dependency class="EM.BusinessLogic.CapControls.WaterfallAnalysis.OutcomeOverEVData" />
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
 	</class>
-	<class name="CapControls.Reports.MultiOutcomeOverEVParams">
-		<dependency class="CapControls.Common.OutcomeScenario" />
+	<class name="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVParams">
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
 	</class>
-	<class name="CapControls.Reports.OptionHoldingsData">
+	<!--<class name="CapControls.Reports.OptionHoldingsData">
 		<dependency procedure="spGetOptionHoldingsReportData" />
 	</class>
 	<class name="CapControls.Reports.OptionPlanProposalData">
@@ -157,25 +157,25 @@
 	</class>
 	<class name="CapControls.Reports.OptionPlanStrategyData">
 		<dependency procedure="spGetOptionHoldingsReportData" />
-	</class>
-	<class name="CapControls.Reports.OutcomeOverEVData">
+	</class>-->
+	<class name="EM.BusinessLogic.CapControls.WaterfallAnalysis.OutcomeOverEVData">
 		<dependency procedure="spGetAnalyticsAll" />
-		<dependency class="CapControls.Common.OutcomeScenario" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
 		<dependency class="CapControls.Common.Adjustments" />
-		<dependency class="CapControls.Reports.PersonalOutcomeData" />
+		<dependency class="EM.BusinessLogic.CapControls.PersonalOutcomeData" />
 	</class>
-	<class name="CapControls.Reports.PersonalOutcomeData">
+	<class name="EM.BusinessLogic.CapControls.PersonalOutcomeData">
 		<dataSources>
-			<dataSource name="ClientAffiliate" />
+			<dataSource name="v_cc_client_affiliate" />
 		</dataSources>
 		<dependency procedure="fnGetFullName" />
 		<dependency procedure="spGetAllControlledParties" />
 	</class>
-	<class name="CapControls.Reports.PersonalOwnershipData">
+  <!--<class name="CapControls.Reports.PersonalOwnershipData">
 		<dependency procedure="spGetLedgerDetails" />
 	</class>
 	<class name="CapControls.Reports.SecurityDetailData">
-		<dependency class="CapControls.Common.SecuritySeriesInformation" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
 		<dependency class="CapControls.Schedules.ScheduleList" />
 		<dependency procedure="spGetOutcomeScenarioOverrides" />
 		<dependency procedure="spGetSecuritySeries" />
@@ -199,23 +199,23 @@
 	</class>
 	<class name="CapControls.WFAChart">
 		<dataSources>
-			<dataSource name="ClientAffiliate" />
+			<dataSource name="v_cc_client_affiliate" />
 		</dataSources>
 		<dependency procedure="fnGetFullName" />
 		<dependency procedure="spGetAllControlledParties" />
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
-	</class>
-	<class name="CapControls.WfaChartController">
+	</class>-->
+	<class name="CapControls.WFAChartData"> <!--WfaChartController-->
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
-		<dependency class="CapControls.Common.OutcomeScenario" />
-		<dependency class="CapControls.Reports.MultiOutcomeOverEVData" />
-		<dependency class="CapControls.Common.SecuritySeriesInformation" />
-		<dependency class="CapControls.Reports.BreakPointsData" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
+		<dependency class="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVData" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
+		<!--<dependency class="CapControls.Reports.BreakPointsData" />-->
 	</class>
 	<class name="CapControls.IssueOwnership.IssueOwn">
 		<dependency class="CapControls.Common.IssueOwner" />
-		<dependency class="CapControls.Common.SecuritySeriesInformation" />
-	</class>-->
+		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
+	</class>
 
 	
 	<!-- Procedures -->
@@ -650,7 +650,7 @@
 		<dependency procedure="fnGetFullName" />
 		<dataSources>
 			<dataSource name="v_cc_client_affiliate" />
-			<dataSource name="ClientAffiliateControllingParty" />
+			<!--<dataSource name="ClientAffiliateControllingParty" />-->
 		</dataSources>
 	</procedure>
 	<procedure name="spGetSeriesDebt">
@@ -693,7 +693,7 @@
 		<dataSources>
 			<dataSource name="v_cc_client_affiliate" />
 			<dataSource name="v_cc_employee" />
-			<dataSource name="vCarveOutAllocationWithProposed" />
+			<dataSource name="v_cc_CarveOutAllocationWithProposed" />
 		</dataSources>
 	</procedure>
 	<procedure name="spGetLedgerInformation">

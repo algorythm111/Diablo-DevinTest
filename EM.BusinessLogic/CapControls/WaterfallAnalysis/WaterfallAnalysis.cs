@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EM.BusinessLogic.CapControls
+namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 {
     public class WaterfallAnalysis
     {
