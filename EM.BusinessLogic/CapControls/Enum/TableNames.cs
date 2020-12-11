@@ -55,7 +55,7 @@
 		v_cc_SeriesIssueTransaction, //SeriesIssueTransaction,
 		v_cc_stock_appreciation_right,//StockAppreciationRight,
 		vCallProvisionWithProposed,
-		vCarveOutAllocationWithProposed,
+		v_cc_CarveOutAllocationWithProposed,
 		v_cc_carve_out_ranges_with_proposed, //vCarveoutRangesWithProposed,
 		v_cc_carve_out_with_proposed, //vCarveOutWithProposed,
 		v_cc_ClientOutcomeScenarioSeniorityWithProposed, //vClientOutcomeScenarioSeniorityWithProposed,

@@ -171,11 +171,11 @@ namespace EM.Tests.RepositoryTests
             carveOut.Details.RemoveAt(1);
 
             carveOut.Details.Add(new ManagementCarveOutDetail()
-             {
-                 EndValue = 3000,
-                 StartValue = 2001,
-                 Range = 5
-             });
+            {
+                EndValue = 3000,
+                StartValue = 2001,
+                Range = 5
+            });
 
             var result = carveOut.Save(AnalyticsRepository, AnalyticsValidator, companyId, userId, id);
 
@@ -232,13 +232,20 @@ namespace EM.Tests.RepositoryTests
         [InlineData(2)]
         public void CreateOutcomeScenarioWithSecurityLinkTest(int numberOfSecurityLinks)
         {
-            var securities = SecuritiesRepository.GetSecurityList(companyId);
+            var securities = Enumerable.Range(0, numberOfSecurityLinks).Select(i =>
+            {
+                var security = CreateProposedSecurity(companyId);
+                var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
+                security.Id = securityResult.CreatedIds.Single();
+                return security;
+            });
+
             var links = securities.Select(x => new ProposedSeries()
             {
                 Id = x.Id,
                 Name = x.SecurityName,
                 ProposedSeriesType = ProposedSeriesType.Security
-            }).Take(numberOfSecurityLinks);
+            });
 
             var outcomeScenario = CreateOutcomeScenario();
             outcomeScenario.Links.AddRange(links);
@@ -260,6 +267,7 @@ namespace EM.Tests.RepositoryTests
                 {
                     Assert.Equal(x.expected.Id, x.actual.Id);
                     Assert.Equal(x.expected.Name, x.actual.Name);
+                    Assert.Equal(x.expected.ProposedSeriesType, x.actual.ProposedSeriesType);
                 });
         }
 
@@ -295,7 +303,7 @@ namespace EM.Tests.RepositoryTests
         public void DeleteLinkedSecurity()
         {
             // Create Security
-            var security = CreateSecurity(companyId);
+            var security = CreateProposedSecurity(companyId);
             var securityResult = SecuritiesRepository.SaveSecurity(security, userId, 22, 0);
             security.Id = securityResult.CreatedIds.Single();
 
@@ -312,13 +320,14 @@ namespace EM.Tests.RepositoryTests
             outcomeScenario.Links.Add(series);
             var createResult = AnalyticsRepository.CreateOutcomeScenario(outcomeScenario, companyId, userId);
             Assert.True(createResult.Successful);
-            var id = createResult.CreatedIds.Single();
+            outcomeScenario.ScenarioId = createResult.CreatedIds.Single();
 
             // Delete security
-            SecuritiesRepository.DeleteSecurity(series.Id, companyId);
+            var deleteResult = SecuritiesRepository.DeleteProposedSecurity(series.Id, companyId, userId);
+            Assert.True(deleteResult.Successful);
 
             // See what happens
-            var updatedOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(id, companyId);
+            var updatedOutcomeScenario = AnalyticsRepository.GetOutcomeScenario(outcomeScenario.ScenarioId, companyId);
             Assert.Empty(updatedOutcomeScenario.Links);
         }
 
@@ -371,7 +380,7 @@ namespace EM.Tests.RepositoryTests
             return carveOut;
         }
 
-        public static Security CreateSecurity(int companyId)
+        public static Security CreateProposedSecurity(int companyId)
         {
             var security = new Security
             {
@@ -386,6 +395,7 @@ namespace EM.Tests.RepositoryTests
                 IncludeInBrokerInterface = false,
                 DateCreated = DateTime.Now.AddYears(-3),
                 ParticipationCapMultiple = 1,
+                IsProposed = true,
             };
 
             return security;

@@ -534,8 +534,8 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addEquityHolderDocumentLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantPackageCodeLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.html" />
-    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentSection.html" />
-    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.packageLinksSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentsSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.linkingSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.recipientsSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />

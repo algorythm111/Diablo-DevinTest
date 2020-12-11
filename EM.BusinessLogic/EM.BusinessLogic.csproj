@@ -351,7 +351,9 @@
     <Compile Include="CapControls\DataProcedures\DataProceduresBase.cs" />
     <Compile Include="CapControls\DataProcedures\AllClientData.cs" />
     <Compile Include="CapControls\DataAccess\DataAccess.cs" />
+    <Compile Include="CapControls\DataProcedures\PreferredSeriesMultiEVProcData.cs" />
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeScenarioReportResult.cs" />
+    <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcome.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeData.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeParentParams.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeReportResult.cs" />
@@ -454,8 +456,17 @@
     <Compile Include="CapControls\WarrantPlanExerciseData.cs" />
     <Compile Include="CapControls\WarrantPlanOwnershipData.cs" />
     <Compile Include="CapControls\WarrantPlanSeriesData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\ManualResetEvent.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\MultiOutcomeOverEVData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\MultiOutcomeOverEVParams.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\OutcomeOverEVData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\OutcomeOverEVParams.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\SummaryOutcomeData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\SummaryOutcomeParams.cs" />
     <Compile Include="CapControls\WaterfallAnalysis\WaterfallAnalysis.cs" />
     <Compile Include="CapControls\DataProcedures\WfaProcData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\ChartData.cs" />
+    <Compile Include="CapControls\WaterfallAnalysis\WFAChartData.cs" />
     <Compile Include="Common\DateSensitiveStrongPrimitive.cs" />
     <Compile Include="Communications\ActivationNoticeOptions.cs" />
     <Compile Include="Communications\ActivationNoticeRecipients.cs" />
@@ -632,7 +643,6 @@
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
-    <Compile Include="Interfaces\Persistence\IAnalyticsReportRepository.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
