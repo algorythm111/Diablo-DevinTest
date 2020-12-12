@@ -26,6 +26,7 @@ namespace EM.Entities.DataAccess
         private readonly Lazy<Expression<Func<string, string>>> _awardTypeEnumStringTranslator;
         private readonly Lazy<Expression<Func<string, AwardType?>>> _awardTypeEnumTranslator;
 
+
         public DocumentManagementDal(IOracleContext oracleContext,
             IOracleFunctions oracleFunctions,
             IAwardEnumTranslator awardEnumTranslator)
@@ -207,56 +208,42 @@ namespace EM.Entities.DataAccess
         }
         private Expression<Func<string, string>> GetAwardTypeEnumStringTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
-            Expression<Func<string, string>> translator = x => _f_concat.Invoke("Grant", "");
-
-            IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
-                .OfType<AwardType>()
-                .Except(new AwardType[]
+            return GetAwardTypeEnumTranslator<string>(awardEnumTranslator,
+                () => _f_concat.Invoke("Grant", ""),
+                x =>
                 {
-                    AwardType.ALL,
-                    AwardType.PSA,
-                    AwardType.SEC,
-                    AwardType.SAR,
-                    AwardType.RS,
-                    AwardType.ISONQSO,
-                    AwardType.OPTIONSARONLY
+                    string awardTypeString = x.ToString();
+                    return () => _f_concat.Invoke(awardTypeString, "");
                 });
-
-            foreach (AwardType awardType in awardTypeTranslation)
-            {
-                string awardTypeString = awardType.ToString();
-                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
-
-                Expression<Func<string, string>> inner = x => x == dbValue ? _f_concat.Invoke(awardTypeString, "") : translator.Invoke(x);
-                translator = inner.Expand();
-            }
-
-            return translator;
         }
+
         private Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
-            Expression<Func<string, AwardType?>> translator = x => null;
+            return GetAwardTypeEnumTranslator<AwardType?>(awardEnumTranslator,
+                () => null,
+                x => () => x);
+        }
+
+        private Expression<Func<string, T>> GetAwardTypeEnumTranslator<T>(IAwardEnumTranslator awardEnumTranslator,
+            Expression<Func<T>> defaultVal,
+            Func<AwardType, Expression<Func<T>>> selector)
+        {
+            Expression<Func<string, T>> translator = x => defaultVal.Invoke();
 
             IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
-                .OfType<AwardType>()
-                .Except(new AwardType[]
-                {
-                    AwardType.ALL,
-                    AwardType.PSA,
-                    AwardType.SEC,
-                    AwardType.SAR,
-                    AwardType.RS,
-                    AwardType.ISONQSO,
-                    AwardType.OPTIONSARONLY
-                });
+                .OfType<AwardType>();
 
             foreach (AwardType awardType in awardTypeTranslation)
             {
-                string awardTypeString = awardType.ToString();
-                string dbValue = awardEnumTranslator.TranslateAwardType(awardType);
-
-                Expression<Func<string, AwardType?>> inner = x => x == dbValue ? awardType : translator.Invoke(x);
-                translator = inner.Expand();
+                if (awardEnumTranslator.AwardTypeDbValues.TryGetValue(awardType, out List<string> dbValues))
+                {
+                    foreach (string dbValue in dbValues)
+                    {
+                        Expression<Func<T>> awardTypeString = selector(awardType);
+                        Expression<Func<string, T>> inner = x => x == dbValue ? awardTypeString.Invoke() : translator.Invoke(x);
+                        translator = inner.Expand();
+                    }
+                }
             }
 
             return translator;
