@@ -33,6 +33,7 @@
                 linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
                 linkedTransactions: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedTransactionSummaryDto>, listViewProps>;
                 linkedSeedCapitalAcceptanceGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto>, listViewProps>;
+                linkedNones: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -44,6 +45,7 @@
                 callingLinkedDistributionGroupDataPagerCallback: () => void;
                 callingLinkedTransactionDataPagerCallback: () => void;
                 callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: () => void;
+                callingLinkedNoneDataPagerCallback: () => void;
             };
 
             constructor(
@@ -85,7 +87,9 @@
                     linkedTransactions: null,
                     callingLinkedTransactionDataPagerCallback: null,
                     linkedSeedCapitalAcceptanceGrantPackageCodes: null,
-                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null
+                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null,
+                    linkedNones: null,
+                    callingLinkedNoneDataPagerCallback: null
                 };
 
 
@@ -161,7 +165,15 @@
                                 }
                             }) : preResolved.promise;
 
-                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise];
+                    let linkedNonePromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedNone ?
+                        this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addLinkedNoneListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise, linkedNonePromise];
                 }
             }
 
@@ -1572,6 +1584,95 @@
 
             private callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPager(fn: () => void) {
                 this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback = fn;
+            }
+
+            // Linked None
+            private addLinkedNoneListViewModel() {
+                let defer = this.$q.defer<uic.types.IListPageServerFilter[]>();
+                defer.resolve([
+                    {
+                        id: nameof<documentEnvelopes.ILinkedRecipientSummaryDto>("statusEnumDetail") + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
+                        value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                    },
+                ]);
+
+                this.vm.linkedNones = {
+                    actionlist: [
+                        {
+                            action: this.releaseSelectedLinkedNones.bind(this),
+                            disabled: false,
+                            displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
+                            disabled: false,
+                            displayName: "VOID SELECTED ENVELOPES"
+                        }
+                    ],
+                    selectedrows: [],
+                    columndefs: [
+                        { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
+                        {
+                            displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
+                            visible: true, filter: { type: "select" }
+                        },
+                        {
+                            displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
+                    ],
+                    serverfilterpromise: defer.promise,
+                    spinnerstatus: { active: false },
+                    datapager: this.LinkedNoneDatapager.bind(this),
+                    name: "Signature Documents",
+                    callingDataPager: this.callingLinkedLinkedNoneDataPager.bind(this),
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id)) :
+                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id))
+                };
+
+                this.configureVmWatch(this.vm.linkedNones, this.vm.linkedNones.actionlist);
+            }
+
+            private LinkedNoneDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]> {
+                this.vm.linkedNones.spinnerstatus.active = true;
+                let promise = this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                }));
+                promise.finally(() => {
+                    this.vm.linkedNones.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private releaseSelectedLinkedNones() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedNones.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedNones.spinnerstatus.active = true;
+                this.documentEnvelopeService.releaseLinkedNoneEnvelopes(this.vm.package.id)
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedNoneDataPagerCallback))
+                    .catch(() => {
+                        this.vm.linkedNones.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedLinkedNoneDataPager(fn: () => void) {
+                this.vm.callingLinkedNoneDataPagerCallback = fn;
             }
 
 

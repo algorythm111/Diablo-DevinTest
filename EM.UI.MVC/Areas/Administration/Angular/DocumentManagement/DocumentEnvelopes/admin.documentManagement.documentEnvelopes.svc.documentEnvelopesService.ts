@@ -123,6 +123,10 @@
                 return promise;
             }
 
+            getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]> {
+                return this.gateway.getLinkedNoneSummaries(packageId);
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gateway.releaseEquityHolderEnvelopes(packageId, equityHolders);
             }
@@ -152,6 +156,10 @@
                 return promise;
             }
 
+            releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult> {
+                return this.gateway.releaseLinkedNoneEnvelopes(packageId);
+            }
+
             getLinkedEquityHolderEnvelopeValidations(packageId: number, equityHolderId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 return this.gateway.getLinkedEquityHolderEnvelopeValidations(packageId, equityHolderId);
             }
@@ -179,6 +187,10 @@
             getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId: number, seedCapitalIssuanceId: number): angular.IHttpPromise<IEnvelopeValidationDto[]> {
                 let promise = this.gateway.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(packageId, seedCapitalIssuanceId);
                 return promise;
+            }
+
+            getLinkedNoneEnvelopeValidations(packageId: number): ng.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gateway.getLinkedNoneEnvelopeValidations(packageId);
             }
 
             getDocumentsContent(documentIds: number[]): angular.IHttpPromise<string> {
