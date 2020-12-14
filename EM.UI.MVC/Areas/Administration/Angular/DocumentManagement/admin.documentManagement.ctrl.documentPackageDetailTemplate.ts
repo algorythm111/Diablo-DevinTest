@@ -35,6 +35,7 @@
                 mergeTypes: string[],
                 hasSigners: boolean,
                 package: documentPackages.IPackageDetailDto,
+                detailsSection: { open: boolean, show?: boolean },
                 documentsSection: any,
                 signatureWorkflowSection: { open: boolean, show: boolean },
                 documentLinkingSection: any,
@@ -168,6 +169,7 @@
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
+                    detailsSection: {open: true},
                     documentsSection: {},
                     signatureWorkflowSection: { open: false, show: $stateParams?.packageType !== undefined && $stateParams?.packageType !== null && $stateParams?.packageType !== documentPackages.PackageType.Distribution },
                     documentLinkingSection: {},
@@ -393,7 +395,6 @@
                     this.uiAlertsService.clearAlerts();
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
-                    var mergeTypesAlert = false;
                     var invalidFileAlert = false;
                     angular.forEach(this.vm.package.documents, (value, key) => {
                         documentsAggregateSize = documentsAggregateSize + value.contentLength;
@@ -404,7 +405,6 @@
                             let newFile: IDocument = { fileName: files[i].name, name: "", categoryId: null, fileData: files[i], useMergeTags: true, documentIndex: 0, contentLength: files[i].size, contentType: files[i].type };
                             if (this.vm.mergeTypes.indexOf(extension) < 0) {
                                 newFile.useMergeTags = false;
-                                mergeTypesAlert = true;
                             }
                             documentsAggregateSize = documentsAggregateSize + newFile.contentLength;
                             //restricting to 20MB i.e. 20000000 in KB
@@ -421,12 +421,6 @@
                     }
                     if (exceededLimitAlert) {
                         this.uiAlertsService.createErrorAlert("Total size of all document templates may not exceed 20 megabytes (MB)");
-                    }
-                    if (mergeTypesAlert) {
-                        this.uiAlertsService.addNewAlert({
-                            type: "warning",
-                            message: "doc, docx, html, htm only are merge types."
-                        });
                     }
                     if (invalidFileAlert) {
                         this.uiAlertsService.addNewAlert({
@@ -1508,13 +1502,16 @@
                 this.vm.package.recipients = this.vm.package.recipients.sort((a, b) => { return a.signOrder - b.signOrder; });
             }
 
-            private saveChanges() {
+            private saveChanges(): ng.IPromise<any> {
                 this.actions.adjustOrdinalsBeforeSave();
                 var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
+                    let defer = this.$q.defer<any>();
+                    defer.reject();
+                    return defer.promise;
                 }
                 else {
                     if (this.vm.package.id !== null && this.vm.package.id !== 0) {
