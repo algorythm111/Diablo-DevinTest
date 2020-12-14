@@ -1502,13 +1502,16 @@
                 this.vm.package.recipients = this.vm.package.recipients.sort((a, b) => { return a.signOrder - b.signOrder; });
             }
 
-            private saveChanges() {
+            private saveChanges(): ng.IPromise<any> {
                 this.actions.adjustOrdinalsBeforeSave();
                 var activeForm = this.vm.newPackageForm;
                 if (activeForm.$invalid) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.");
                     this.validationService.setFormDirty(activeForm);
+                    let defer = this.$q.defer<any>();
+                    defer.reject();
+                    return defer.promise;
                 }
                 else {
                     if (this.vm.package.id !== null && this.vm.package.id !== 0) {
