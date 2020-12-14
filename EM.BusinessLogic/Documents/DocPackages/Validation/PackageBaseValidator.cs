@@ -1,17 +1,17 @@
 ﻿using EM.BusinessLogic.Common.Validation;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Documents.Recipients.Validation;
 using EM.BusinessLogic.Documents.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Documents.Enums;
 using FluentValidation;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Documents.DocPackages.Validation
 {

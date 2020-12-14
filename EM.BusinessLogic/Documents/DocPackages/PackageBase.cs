@@ -1,9 +1,7 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Recipients;
+﻿using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Services;
-using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using System.Collections.Generic;
 using System.Web;
 

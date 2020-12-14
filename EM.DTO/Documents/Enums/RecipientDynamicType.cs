@@ -1,4 +1,4 @@
-﻿namespace EM.BusinessLogic.Documents.Enums
+﻿namespace EM.DTO.Documents.Enums
 {
     public enum RecipientDynamicType
     {
@@ -11,6 +11,7 @@
         LinkedSecurities,
         LinkedSecurityIssues,
         LinkedSeedCapitalIssues,
-        LinkedTransactions
+        LinkedTransactions,
+        LinkedNone, // Indicates no dynamic recipient linking
     }
 }

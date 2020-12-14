@@ -1,6 +1,6 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
+﻿using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.DTO.Documents.Enums;
 using FluentValidation;
 using NewRelic.Api.Agent;
 

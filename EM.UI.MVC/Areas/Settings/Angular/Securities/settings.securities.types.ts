@@ -1,6 +1,7 @@
 declare namespace settings.securities {
 
     export interface ISecurityOrSeedCapital {
+        displaySecurityName: string;
         id: number;
         isProposed: boolean;
         securityName: string;
@@ -9,7 +10,6 @@ declare namespace settings.securities {
     }
 
     export interface ISecurity extends ISecurityOrSeedCapital {
-        displaySecurityName: string;
         tickerSymbol: string;
         dateCreated: Date;
         currentAuthorizedShared: number;

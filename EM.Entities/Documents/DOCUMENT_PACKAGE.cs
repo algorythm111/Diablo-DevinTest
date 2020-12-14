@@ -1,5 +1,5 @@
-﻿using EM.Entities.Companies;
-using EM.BusinessLogic.Documents.Enums;
+﻿using EM.DTO.Documents.Enums;
+using EM.Entities.Companies;
 using System;
 using System.Collections.Generic;
 

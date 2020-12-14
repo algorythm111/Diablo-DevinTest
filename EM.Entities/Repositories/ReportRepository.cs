@@ -5176,7 +5176,7 @@ namespace EM.Entities.Repositories
                     batchParam.PARAMVALUE = param.ParamId?.ToString() ?? param.ParamValue ?? "";
                 }
 
-                if (!string.IsNullOrEmpty(batchParam.PARAMVALUE) || !string.IsNullOrEmpty(batchParam.REPORTJSONDATA))
+                if (!string.IsNullOrEmpty(batchParam.PARAMVALUE))
                 {
                     context.EMS_REPORT_BATCH_REPORT_PARAMS.Add(batchParam);
                     result.CreatedIds.Add(batchParam.REPORTBATCHPARAMID.ToInt());

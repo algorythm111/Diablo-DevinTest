@@ -32,58 +32,51 @@
             enum: SignerRole.Approver,
         }*/
 
-        //ATTACHMENT TYPES
-        let attachmentTypeLookup = {};
-        attachmentTypeLookup[AttachmentType.EquityHolder] = {
-            description: "Participants",
-            enum: AttachmentType.EquityHolder
-        }
-
-        attachmentTypeLookup[AttachmentType.Grants] = {
-            description: "Grants",
-            enum: AttachmentType.Grants
-        }
-
-        attachmentTypeLookup[AttachmentType.Plans] = {
-            description: "Plans",
-            enum: AttachmentType.Plans
-        }
-
-        attachmentTypeLookup[AttachmentType.PublicToPortalUsers] = {
-            description: "Public to Portal Users",
-            enum: AttachmentType.PublicToPortalUsers
-        }
-
-        attachmentTypeLookup[AttachmentType.SeedCapital] = {
-            description: "Seed Capital",
-            enum: AttachmentType.SeedCapital
-        }
-
-        attachmentTypeLookup[AttachmentType.GrantAcceptanceCode] = {
-            description: "Grant Acceptance Code",
-            enum: AttachmentType.GrantAcceptanceCode
-        }
-
-        attachmentTypeLookup[AttachmentType.Securities] = {
-            description: "Securities",
-            enum: admin.documentManagement.recipients.AttachmentType.Securities
-        }
-
-        // Not MVP will be added back later
-        attachmentTypeLookup[AttachmentType.SecurityIssues] = {
-            description: "Security Issues",
-            enum: AttachmentType.SecurityIssues
-        }
-
-        attachmentTypeLookup[AttachmentType.Transactions] = {
-            description: "Transactions",
-            enum: AttachmentType.Transactions
-        }
-
         let enumDetailLookup: IEnumDetailsProvider = {
             AuthenticationLookup: lookup,
             SignerRoleLookup: signerRoleLookup,
-            AttachmentTypeLookup: attachmentTypeLookup,
+            AttachmentTypeLookup: {
+                [AttachmentType.EquityHolder]: {
+                    description: "Participants",
+                    enum: AttachmentType.EquityHolder
+                },
+                [AttachmentType.Grants]: {
+                    description: "Grants",
+                    enum: AttachmentType.Grants
+                },
+                [AttachmentType.Plans]: {
+                    description: "Plans",
+                    enum: AttachmentType.Plans
+                },
+                [AttachmentType.PublicToPortalUsers]: {
+                    description: "All Portal Users",
+                    enum: AttachmentType.PublicToPortalUsers
+                },
+                [AttachmentType.SeedCapital]: {
+                    description: "Seed Capital",
+                    enum: AttachmentType.SeedCapital
+                },
+                [AttachmentType.GrantAcceptanceCode]: {
+                    description: "Grant Package Codes",
+                    enum: AttachmentType.GrantAcceptanceCode
+                },
+                [AttachmentType.Securities]: {
+                    description: "Securities",
+                    enum: admin.documentManagement.recipients.AttachmentType.Securities
+                },
+                [AttachmentType.SecurityIssues]: {
+                    description: "Security Transactions",
+                    enum: AttachmentType.SecurityIssues
+                },
+                [AttachmentType.Transactions]: {
+                    description: "Transactions",
+                    enum: AttachmentType.Transactions
+                },
+                [AttachmentType.None]: {
+                    description: "None",
+                    enum: AttachmentType.None
+                }
+            },
             RecepientDynamicTypeLookup: {
                 [RecipientDynamicType.LinkedCompanyContacts]: {
                     description: "Linked Company Contacts",
@@ -124,6 +117,10 @@
                 [RecipientDynamicType.LinkedTransactions]: {
                     description: "Linked Transasctions",
                     enum: RecipientDynamicType.LinkedTransactions
+                },
+                [RecipientDynamicType.LinkedNone]: {
+                    description: "None",
+                    enum: RecipientDynamicType.LinkedNone
                 }
             },
             RecipientLinkType: {
@@ -136,7 +133,7 @@
                     enum: RecipientLinkType.DistributionGroup
                 },
                 [RecipientLinkType.EquityHolder]: {
-                    description: "Equity Holder",
+                    description: "Participant",
                     enum: RecipientLinkType.EquityHolder
                 },
                 [RecipientLinkType.Exercise]: {

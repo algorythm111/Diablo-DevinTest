@@ -27,10 +27,8 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)              
-                                { ControllerContext = context };
-
+            var context = new ContextGenerator().GenerateControllerContext(suid);            
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
             var result = controller.OutcomeScenarioReport(scenarioId);
             var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
@@ -48,10 +46,8 @@ namespace EM.Tests.APIControllerTests
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
-            var context = new ContextGenerator().GenerateControllerContext(suid);
-            var controller = new AnalyticsController(AnalyticsRepository, AnalyticsValidationRepository, AnalyticsReportRepository)
-            { ControllerContext = context };
-
+            var context = new ContextGenerator().GenerateControllerContext(suid);            
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
             var result = controller.OutcomeScenarioReport(1000000, Convert.ToDateTime("1/1/2020"));
             var OSResult = result.Content.ReadAsAsync<MetaData<OutcomeScenarioReportResultDTO>>().Result;
 
@@ -84,6 +80,44 @@ namespace EM.Tests.APIControllerTests
 
             setup.CleanupSession(suid);
 
+        }
+
+        [Fact(Skip = "Ignore")]
+        public void BreakpointReportTest()
+        {
+            int companyId = 154526;
+            DateTime exitDate = Convert.ToDateTime("12/31/2021");
+            var setup = SessionScaffolder;
+            var suid = setup.DirectSessionGeneration(DefaultUser);
+            setup.Setup(suid, 22, companyId);
+
+            var context = new ContextGenerator().GenerateControllerContext(suid);
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
+            var result = controller.BreakpointReport(exitDate);
+            var OSResult = result.Content.ReadAsAsync<MetaData<System.Collections.Generic.List<BreakpointReportDTO>>>().Result;
+
+            Assert.NotNull(OSResult.Data);
+            var reportResult = OSResult.Data;
+            //Assert.Equal(154526, reportResult.CompanyId);
+            //Assert.True(reportResult.PositiveAdjustments.Count > 0);
+        }
+
+        [Fact(Skip = "Ignore")]
+        public void PersonalOutcomeReportTest()
+        {
+            int companyId = 154526;
+            var setup = SessionScaffolder;
+            var suid = setup.DirectSessionGeneration(DefaultUser);
+            setup.Setup(suid, 22, companyId);
+
+            var context = new ContextGenerator().GenerateControllerContext(suid);
+            var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
+            var result = controller.PersonalOutcomeReport();
+            var OSResult = result.Content.ReadAsAsync<MetaData<PersonalOutcomeReportDTO>>().Result;
+
+            Assert.NotNull(OSResult.Data);
+            var reportResult = OSResult.Data;
+            Assert.True(reportResult.InvestorList.Count > 0);
         }
 
     }

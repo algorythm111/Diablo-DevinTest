@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public decimal Shares { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
-			//public decimal Return { get; set; } //"nm" or "#.#x"
+			public decimal Return { get; set; } //"nm" or "#.#x"
 
 		}
 
@@ -61,7 +61,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public decimal PricePerShare { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
-			//public decimal Return { get; set; } //only on Total row "#.#x"
+			public decimal Return { get; set; } //only on Total row "#.#x"
 		}
 
 		public class Warrant
@@ -73,7 +73,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public decimal PricePerShare { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		public class ConvertibleDebt
@@ -86,7 +86,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		public class OptionPlan
@@ -99,7 +99,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		public class PreferredStock
@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public string OptimalDecision { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		public class SAFE
@@ -123,7 +123,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public string OptimalDecision { get; set; }
 			public decimal AsConverteShares { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		//tentative, don't have mock up yet for SAR
@@ -137,7 +137,7 @@ namespace EM.BusinessLogic.CapControls.PersonalOutcomeReport
 			public decimal Exercisable { get; set; }
 			public decimal CostBasis { get; set; }
 			public decimal Proceeds { get; set; }
-			//public decimal Return { get; set; } //"#.#x
+			public decimal Return { get; set; } //"#.#x
 		}
 
 		public PersonalOutcomeReportResult ()
