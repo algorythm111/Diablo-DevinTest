@@ -171,14 +171,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             results.Errors.Should().BeEmpty();
         }
 
-        //[Fact(Skip = "Dev Test")]
-        [Fact]
+        [Fact(Skip = "Dev Test")]
+        //[Fact]
         [Trait("TestCategory", "DevTest")]
         public void GetLinkedEquityHolderEnvelopes()
         {
-            var res = this.DocumentManagementService.GetLinkedNoneEnvelopes(1158132, 1001590);
-            //var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
-            //    98, 100, 1, new Dictionary<string, List<string>>(), null);
+            var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
+                98, 100, 1, new Dictionary<string, List<string>>(), null);
         }
 
         [Theory(Skip = "Dev Test")]
