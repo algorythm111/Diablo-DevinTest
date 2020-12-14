@@ -911,7 +911,7 @@ namespace EM.Entities.Repositories
 
             return this.Materialize(query, page, pageSize);
         }
-        
+
         [Transaction]
         public void DeletePackage(decimal id, decimal companyId)
         {
@@ -2610,6 +2610,35 @@ namespace EM.Entities.Repositories
             IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery> query = sortAndFilter(envelopes);
 
             return this.Materialize(query.Select(selector), page, pageSize);
+        }
+
+        [Transaction]
+        public (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopes<T>(int companyId, int packageId,
+            Expression<Func<LinkedPackageRecipientQuery, T>> selector,
+            Func<IQueryable<LinkedPackageRecipientQuery>, IQueryable<LinkedPackageRecipientQuery>> sortAndFilter)
+        {
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetDocumentEnvelopeQuerySelector();
+
+            IQueryable<LinkedPackageRecipientQuery> query1 = this.context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId && x.DOCUMENTPACKAGEID == packageId)
+                .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.Any())
+                .FullOuterJoin(this.context.DOCUMENT_ENVELOPES.Where(x => x.DOCUMENT_PACKAGE.COMPANYID == companyId && x.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId),
+                    p => true,
+                    e => e.EnvelopeStatus != EnvelopeStatus.Voided,
+                    (p, e) => new LinkedPackageRecipientQuery()
+                    {
+                        CompanyContactQuery = null,
+                        EquityHolder = null,
+                        PackageEnvelope = e != null ? envelopeSelector.Invoke(e) : null,
+                        PackageEnvelopeRecipient = null,
+                        PackageEnvelopeRecipientLink = null,
+                        PackageRecipient = null,
+                        PackageRecipientLink = null,
+                    });
+
+            IQueryable<T> query = sortAndFilter(query1).Select(selector);
+
+            return this.Materialize(query, 1, int.MaxValue);
         }
 
         [Transaction]
