@@ -356,7 +356,7 @@ namespace EM.Entities.Repositories
                     SupportFixSellRemaining = entity.SupportFixSellRemaining == "Y",
                     SupportFixSellToCover = entity.SupportFixSellToCover == "Y",
 
-                    ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y",
+                    ChgMarginInterestSale = entity.ChgMarginInterestSale == "Y", 
                     ChgMarginInterestNonSale = entity.ChgMarginInterestNonSale == "Y",
                     NonSection16DefaultBroker = entity.NonSection16DefaultBroker == "Y",
                     NonSection16DedicatedFixBroker = entity.NonSection16DedicatedFixBroker == "Y",

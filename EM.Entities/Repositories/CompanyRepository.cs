@@ -1306,7 +1306,9 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTMINPRICEINCREMENTFLAG = companyBrokerSettings.SupportMinPriceIncrementFlag ? "Y" : "N";
                 entity.MINPRICEINCREMENT = companyBrokerSettings.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = companyBrokerSettings.MinPriceIncrementErrorMsg;
-                entity.FACILITATIONACCOUNTNBR = Convert.FromBase64String(companyBrokerSettings.FacilitationAccountNbr + new string('+', 4 - companyBrokerSettings.FacilitationAccountNbr.Length % 4));
+                entity.FACILITATIONACCOUNTNBR = string.IsNullOrWhiteSpace(companyBrokerSettings.FacilitationAccountNbr) ?
+                    null :
+                    Convert.FromBase64String(companyBrokerSettings.FacilitationAccountNbr + new string('+', 4 - companyBrokerSettings.FacilitationAccountNbr.Length % 4));
                 entity.SUPPORTFIXSELLALLFLAG = companyBrokerSettings.SupportFixSellAll ? "Y" : "N";
                 entity.CHGMARGININTERESTSALEFLAG = companyBrokerSettings.ChargeForSameDaySale ? "Y" : "N";
                 entity.CHGMARGININTERESTNONSALEFLAG = companyBrokerSettings.ChgMarginInterestNonSale ? "Y" : "N";
@@ -1823,7 +1825,8 @@ namespace EM.Entities.Repositories
                 entity.SUPPORTFIXSELLTOCOVERFLAG = cb.SupportFixSellToCover ? "Y" : "N";
                 entity.SUPPORTMINPRICEINCREMENTFLAG = cb.SupportMinPriceIncrementFlag ? "Y" : "N";
                 entity.STOPFIXEXPIRELIMITCANCELORDMSG = cb.StopFixExpireLimitCancelOrdMsg ? "Y" : "N";
-                entity.FACILITATIONACCOUNTNBR = Convert.FromBase64String(cb.FacilitationAccountNbr + new string('+', 4 - cb.FacilitationAccountNbr.Length % 4));
+                entity.FACILITATIONACCOUNTNBR = string.IsNullOrWhiteSpace(cb.FacilitationAccountNbr) ?
+                    null : Convert.FromBase64String(cb.FacilitationAccountNbr + new string('+', 4 - cb.FacilitationAccountNbr.Length % 4));
                 entity.MINPRICEINCREMENT = cb.MinPriceIncrement;
                 entity.MINPRICEINCREMENTERRORMSG = cb.MinPriceIncrementErrorMsg;
                 entity.STCBUFFERAMOUNT = cb.StcBufferAmount;
