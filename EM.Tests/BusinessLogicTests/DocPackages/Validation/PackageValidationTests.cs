@@ -106,11 +106,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(5);
+            results.Errors.Count.Should().Be(4);
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
-            results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
             results.Errors.Should().Contain("Grant Package Code(s) are attached to another Exercise Agreement Package");
         }
 
@@ -199,11 +198,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(5);
+            results.Errors.Count.Should().Be(4);
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
-            results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
             results.Errors.Should().Contain("Grant Package Code(s) are attached to another Grant Acceptance Package");
         }
 
