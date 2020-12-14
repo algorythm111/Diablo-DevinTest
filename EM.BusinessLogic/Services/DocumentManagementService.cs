@@ -2638,13 +2638,7 @@ namespace EM.BusinessLogic.Services
         public List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
-            LinkedPackageRecipientQuery linkedRecipient = _documentManagementRepository.GetLinkedNoneEnvelopes(companyId, packageId,
-                l => l,
-                q => q.OrderBy(l => l))
-            .envelopes
-            .Single();
-
-            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, null,
                 null,
                 null,
                 new List<Validator<LinkedPackageRecipientQuery>>());
@@ -3448,19 +3442,19 @@ namespace EM.BusinessLogic.Services
             {
                 T2 t2 = linkSelector(package, selectedEnvelope);
 
-                if (t2 == null)
+                if (includeLinkedRecipient && t2 == null)
                 {
                     ++failedRelease;
                     continue;
                 }
 
-                if (statusSelector(t2) != null)
+                if (includeLinkedRecipient && statusSelector(t2) != null)
                 {
                     ++alreadyReleasedCount;
                     continue;
                 }
 
-                if (!validSelector(t2))
+                if (includeLinkedRecipient && !validSelector(t2))
                 {
                     ++failedRelease;
                     continue;
@@ -3701,7 +3695,7 @@ namespace EM.BusinessLogic.Services
             Regex emailValidator = new Regex(ConstantProvider.SimpleEmailRegexPattern);
 
             List<LinkedEnvelopeValidationDTO> dynValidations = dynValidators.Concat(this.GetDynamicRecipientValidations<T>(s => phoneValidator.IsMatch(s ?? string.Empty), s => emailValidator.IsMatch(s ?? string.Empty)))
-                .Where(vr => !vr.Validation.Invoke(linkedRecipient))
+                .Where(vr => linkedRecipient != null && !vr.Validation.Invoke(linkedRecipient))
                 .Select(vr => new LinkedEnvelopeValidationDTO()
                 {
                     DisplayName = linkedRecipientDisplayName,
@@ -3725,32 +3719,34 @@ namespace EM.BusinessLogic.Services
                     }))
                 .ToList();
 
-            var t = new List<(string email, LinkedEnvelopeValidationDTO validation)>()
+            var t = new List<(string email, LinkedEnvelopeValidationDTO validation)>();
+            if (linkedRecipient != null)
             {
-               (linkedRecipientEmail,  new LinkedEnvelopeValidationDTO()
+                t.Add((linkedRecipientEmail, new LinkedEnvelopeValidationDTO()
                 {
                     DisplayName = linkedRecipientDisplayName,
                     RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
                     RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
                     SignOrder = linkedRecipient.PackageRecipient.SignOrder,
                     ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-                })
+                }));
             }
-            .Union(packageRecipients.Select(pr => (email: pr.Email, validation: new LinkedEnvelopeValidationDTO()
+
+            t.AddRange(packageRecipients.Select(pr => (email: pr.Email, validation: new LinkedEnvelopeValidationDTO()
             {
                 DisplayName = $"{pr.LastName}, {pr.FistName}",
                 RecipientIndex = pr.RecipientIndex,
                 RecipientRole = pr.RecipientRole.ToString(),
                 SignOrder = pr.SignOrder,
                 ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-            })))
-            .GroupBy(v => v.email)
-            .Where(g => g.Key != null)
-            .Where(g => g.Skip(1).Any());
+            })));
 
             List<LinkedEnvelopeValidationDTO> packageValidation = t
-            .SelectMany(g => g.Select(p => p.validation))
-            .ToList();
+                .GroupBy(v => v.email)
+                .Where(g => g.Key != null)
+                .Where(g => g.Skip(1).Any())
+                .SelectMany(g => g.Select(p => p.validation))
+                .ToList();
 
             return dynValidations.Concat(staticValidations)
                 .Concat(packageValidation)

@@ -137,7 +137,7 @@
 
             getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]> {
                 return this.gatewaySvc
-                    .createResourceWithParams("/em/api/documentmanagement/packages/:id/linkedPlans", {
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedNone", {
                         packageId: packageId
                     })
                     .query()
@@ -188,6 +188,7 @@
 
             releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseLinkedNone")
+                    .set()
                     .$promise;
             }
 

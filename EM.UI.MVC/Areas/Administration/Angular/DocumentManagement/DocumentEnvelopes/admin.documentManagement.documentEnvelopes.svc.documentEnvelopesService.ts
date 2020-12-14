@@ -124,7 +124,10 @@
             }
 
             getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]> {
-                return this.gateway.getLinkedNoneSummaries(packageId);
+                let promise = this.gateway.getLinkedNoneSummaries(packageId); promise.then(r => r.data.forEach(d => {
+                    d.statusEnumDetail = this.documentEnvelopeEnumProvider.envelopeStatus[d.status];
+                }));
+                return promise;
             }
 
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
