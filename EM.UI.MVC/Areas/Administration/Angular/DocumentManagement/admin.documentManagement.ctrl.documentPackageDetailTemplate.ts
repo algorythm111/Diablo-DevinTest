@@ -30,6 +30,9 @@
 
         class DocumentPackageDetailTemplateController implements ng.IController {
             existingPlaceholderSigner: recipients.ISigner = null;
+            participantSignerFirstName = "PARTICIPANT SIGNER";
+            grantParticipantSignerFirstName = "GRANT PARTICIPANT SIGNER";
+            exerciseParticipantSignerFirstName = "EXERCISE PARTICIPANT SIGNER";
             vm: {
                 acceptedTypes: string[],
                 mergeTypes: string[],
@@ -169,7 +172,7 @@
                     hasSigners: $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone,
 
                     package: this.returnPristinePackage(this.selection.packageTypeSelectedOption, true),
-                    detailsSection: {open: true},
+                    detailsSection: { open: true },
                     documentsSection: {},
                     signatureWorkflowSection: { open: false, show: $stateParams?.packageType !== undefined && $stateParams?.packageType !== null && $stateParams?.packageType !== documentPackages.PackageType.Distribution },
                     documentLinkingSection: {},
@@ -381,7 +384,6 @@
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.None],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.EquityHolder],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Grants],
-                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Securities],
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Transactions],
                         ],
                     },
@@ -541,6 +543,11 @@
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
                     this.vm.newPlaceHolderSigner.isParticipantContact = false;
+                    this.vm.newPlaceHolderSigner.firstName = this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance ? this.grantParticipantSignerFirstName :
+                        this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ? this.exerciseParticipantSignerFirstName :
+                            this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance ? this.grantParticipantSignerFirstName :
+                            this.participantSignerFirstName;
+
                     if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
                         this.vm.attachmentType = recipients.AttachmentType.EquityHolder
                         this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
@@ -662,7 +669,7 @@
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
 
                     //set signer defaults
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.grantParticipantSignerFirstName, admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
 
                 }
@@ -679,7 +686,7 @@
                         dynamicType = recipients.RecipientDynamicType.LinkedPlans;
                     }
 
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("EXERCISE PARTICIPANT SIGNER", dynamicType);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.exerciseParticipantSignerFirstName, dynamicType);
                     this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
@@ -699,7 +706,7 @@
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.hasSigners = true;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode;
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.grantParticipantSignerFirstName, admin.documentManagement.recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.package.recipients.unshift(this.vm.newPlaceHolderSigner);
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.StandAlone) {
@@ -1239,19 +1246,19 @@
                 if (index < 0) index = 0;
 
                 if (linkType === admin.documentManagement.recipients.AttachmentType.EquityHolder) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedEquityHolders);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedEquityHolders);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Grants) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrants);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedGrants);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Plans) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedPlans);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedPlans);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers) {
@@ -1259,19 +1266,19 @@
                     this.vm.linkDescriptionMessage = "Document(s) will visible to all participant portal users";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Securities) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurities);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedSecurities);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.SecurityIssues) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedSecurityIssues);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedSecurityIssues);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.SeedCapital) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("GRANT PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedGrantPackageCodes);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.grantParticipantSignerFirstName, recipients.RecipientDynamicType.LinkedGrantPackageCodes);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.Transactions) {
-                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner("PARTICIPANT SIGNER", recipients.RecipientDynamicType.LinkedTransactions);
+                    this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedTransactions);
                     this.vm.linkDescriptionMessage = "Document(s) will be visible to each linked participant";
                 }
                 else if (linkType === admin.documentManagement.recipients.AttachmentType.None) {

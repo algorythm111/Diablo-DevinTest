@@ -165,11 +165,11 @@
                     enum: RecipientLinkType.Security
                 },
                 [RecipientLinkType.SecurityIssue]: {
-                    description: "Security Issue",
+                    description: "Certificate Number",
                     enum: RecipientLinkType.SecurityIssue
                 },
                 [RecipientLinkType.SeedCapitalIssue]: {
-                    description: "Seed Capital Issue",
+                    description: "Seed Capital ID",
                     enum: RecipientLinkType.SeedCapitalIssue
                 },
                 [RecipientLinkType.StockOption]: {
