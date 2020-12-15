@@ -702,6 +702,7 @@
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.hasSigners = false;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
+                    this.changeLinkType(this.vm.attachmentType);
                 }
                 else if (packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
