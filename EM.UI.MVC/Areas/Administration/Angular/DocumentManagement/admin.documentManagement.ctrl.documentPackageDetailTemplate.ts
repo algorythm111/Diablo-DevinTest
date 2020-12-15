@@ -521,6 +521,10 @@
                     }
                 }
 
+                if (this.vm.package.packageType === documentPackages.PackageType.Distribution && this.vm.package.publicToParticipantPortal) {
+                    this.vm.attachmentType = recipients.AttachmentType.PublicToPortalUsers;
+                }
+
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.recipients.forEach(r => {
@@ -1247,6 +1251,7 @@
                 let existingPlaceHolderSigner = this.vm.package.recipients.filter(x => x.type === recipients.SignerSource.Dynamic)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
                 if (index < 0) index = 0;
+                this.vm.package.publicToParticipantPortal = linkType === recipients.AttachmentType.PublicToPortalUsers;
 
                 if (linkType === admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.participantSignerFirstName, recipients.RecipientDynamicType.LinkedEquityHolders);
