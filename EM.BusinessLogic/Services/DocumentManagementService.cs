@@ -1993,7 +1993,7 @@ namespace EM.BusinessLogic.Services
                      DisplayName = null,
                      EntityId = packageId,
                      EnvelopeCode = x.PackageEnvelope != null ? concat.Invoke(envelopeCodePrefix, concat.Invoke("-", numberFormatter.Invoke(x.PackageEnvelope.SequenceNumber, null))) : null,
-                     EnvelopeId = x.PackageEnvelope != null ? x.PackageEnvelope.Id : null,
+                     EnvelopeId = x.PackageEnvelope != null ? x.PackageEnvelope.Id : (int?)null,
                      EquityHolderCode = null,
                      FirstName = null,
                      LastName = null,
