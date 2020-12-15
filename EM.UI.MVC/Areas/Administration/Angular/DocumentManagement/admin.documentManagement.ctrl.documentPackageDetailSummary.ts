@@ -33,6 +33,7 @@
                 linkedDistributionGroups: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedDistributionGroupSummaryDto>, listViewProps>;
                 linkedTransactions: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedTransactionSummaryDto>, listViewProps>;
                 linkedSeedCapitalAcceptanceGrantPackageCodes: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto>, listViewProps>;
+                linkedNones: Pick<uic.types.IListPageViewModel<documentEnvelopes.ILinkedRecipientSummaryDto>, listViewProps>;
                 departments: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 experienceGroups: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
                 jobTitles: ng.IHttpPromise<settings.utilities.lookups.services.ILookupCategory>;
@@ -44,6 +45,7 @@
                 callingLinkedDistributionGroupDataPagerCallback: () => void;
                 callingLinkedTransactionDataPagerCallback: () => void;
                 callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: () => void;
+                callingLinkedNoneDataPagerCallback: () => void;
             };
 
             constructor(
@@ -85,7 +87,9 @@
                     linkedTransactions: null,
                     callingLinkedTransactionDataPagerCallback: null,
                     linkedSeedCapitalAcceptanceGrantPackageCodes: null,
-                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null
+                    callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback: null,
+                    linkedNones: null,
+                    callingLinkedNoneDataPagerCallback: null
                 };
 
 
@@ -161,7 +165,15 @@
                                 }
                             }) : preResolved.promise;
 
-                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise];
+                    let linkedNonePromise = this.vm.package.linkedTypeDetails?.enum === admin.documentManagement.recipients.RecipientDynamicType.LinkedNone ?
+                        this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id)
+                            .then(r => {
+                                if (r.data.length > 0) {
+                                    this.addLinkedNoneListViewModel();
+                                }
+                            }) : preResolved.promise;
+
+                    return [eqhPromise, grantPromise, plansPromise, gpcPromise, distGroupPromise, transactionPromise, linkedNonePromise];
                 }
             }
 
@@ -259,7 +271,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
                                 department: undefined,
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -471,7 +483,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -688,7 +700,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -924,7 +936,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1084,7 +1096,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1272,7 +1284,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1464,7 +1476,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1574,6 +1586,97 @@
                 this.vm.callingLinkedSeedCapitalAcceptanceGrantPackageCodeDataPagerCallback = fn;
             }
 
+            // Linked None
+            private addLinkedNoneListViewModel() {
+                let defer = this.$q.defer<uic.types.IListPageServerFilter[]>();
+                defer.resolve([
+                    {
+                        id: nameof<documentEnvelopes.ILinkedRecipientSummaryDto>("statusEnumDetail") + "." + nameof<IEnumDetail<documentEnvelopes.EnvelopeStatus>>("description"),
+                        value: _.values(this.envelopeEnumProvider.envelopeStatus).map(e => e.description)
+                    },
+                ]);
+
+                this.vm.linkedNones = {
+                    actionlist: [
+                        {
+                            action: this.releaseSelectedLinkedNones.bind(this),
+                            disabled: false,
+                            displayName: "RELEASE SELECTED"
+                        },
+                        {
+                            action: () => this.voidEnvelopes(this.vm.linkedNones.selectedrows).then(() => this.vm.callingLinkedNoneDataPagerCallback()),
+                            disabled: false,
+                            displayName: "VOID SELECTED ENVELOPES"
+                        }
+                    ],
+                    selectedrows: [],
+                    columndefs: [
+                        { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('envelopeCode').name, visible: true, type: "numberStr", },
+                        {
+                            displayName: "STATUS", field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop("statusEnumDetail").chain('description').name,
+                            visible: true, filter: { type: "select" }
+                        },
+                        {
+                            displayName: 'STATUS DATE', field: nameOfChain(this.vm).prop('linkedNones').prop('selectedrows').prop(0).prop('statusDate').name,
+                            visible: true, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
+                        },
+                    ],
+                    serverfilterpromise: defer.promise,
+                    spinnerstatus: { active: false },
+                    datapager: this.LinkedNoneDatapager.bind(this),
+                    name: "Signature Documents",
+                    callingDataPager: this.callingLinkedLinkedNoneDataPager.bind(this),
+                    onclickfunc: e =>
+                        e.envelopeId === undefined || e.envelopeId === null ?
+                            this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id)) :
+                            this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id).then(x => {
+                                this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
+                            })
+                };
+
+                this.configureVmWatch(this.vm.linkedNones, this.vm.linkedNones.actionlist);
+            }
+
+            private LinkedNoneDatapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort): ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]> {
+                this.vm.linkedNones.spinnerstatus.active = true;
+                let promise = this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id);
+                promise.then(r => r.data.forEach(d => {
+                    d.statusDate = d.statusDate == null ? null : new Date(d.statusDate);
+                }));
+                promise.finally(() => {
+                    this.vm.linkedNones.spinnerstatus.active = false;
+                });
+
+                return promise;
+            }
+
+            private releaseSelectedLinkedNones() {
+                this.alertService.clearAlerts();
+                let c: number = this.vm.linkedNones.selectedrows.length;
+                if (c > 200) {
+                    this.alertService.addNewAlert({
+                        message: "You have selected " + c + " items. Only 200 can be released at a time.",
+                        type: "warning"
+                    });
+                    return;
+                }
+
+                this.vm.linkedNones.spinnerstatus.active = true;
+                this.documentEnvelopeService.releaseLinkedNoneEnvelopes(this.vm.package.id)
+                    .then(r => this.handleReleaseCallback(r, this.vm.callingLinkedNoneDataPagerCallback))
+                    .catch(() => {
+                        this.vm.linkedNones.spinnerstatus.active = false;
+                        this.alertService.addNewAlert({
+                            message: "Error Releasing Documents",
+                            type: "danger",
+                        });
+                    });
+            }
+
+            private callingLinkedLinkedNoneDataPager(fn: () => void) {
+                this.vm.callingLinkedNoneDataPagerCallback = fn;
+            }
+
 
             // Common
             private handleReleaseCallback(result: ISaveResult, fn: () => void): void {
@@ -1612,15 +1715,19 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
+            private goToEnvelopeDetailPromise(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
                 this.vm.loading = true;
                 envelopePromise
                     .then(d => {
-                        if (d.data.length == 1 && d.data[0].envelopeCode != null) {
-                            this.$state.go("EnvelopeDetail", { envelopeId: d.data[0].envelopeId })
-                        }
+                        this.goToEnvelopeDetail(d.data[0]);
                     })
                     .finally(() => { this.vm.loading = false });
+            }
+
+            private goToEnvelopeDetail(envelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
+                if (envelope !== undefined && envelope !== null) {
+                    this.$state.go("EnvelopeDetail", { envelopeId: envelope.envelopeId })
+                }
             }
 
             private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {
