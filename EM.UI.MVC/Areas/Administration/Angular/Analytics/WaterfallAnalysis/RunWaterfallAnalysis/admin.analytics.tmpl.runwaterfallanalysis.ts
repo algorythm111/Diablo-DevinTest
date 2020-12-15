@@ -7,15 +7,7 @@
         spinnerStatus = { active: true };
         waterfallAnalysisOptions;
         volatilityRate;
-        selectedwaterfallAnalysis = {
-            exitDate: null,
-            enterpriseValueFrom: null,
-            enterpriseValueTo: null,
-            showGrossProceeds: true,
-            securities: null,
-            participants: null,
-            outcomeScenarios: null
-        };
+        public selectedwaterfallAnalysis;
 
         //#region Injection notation needed for proper minification
         public static readonly $inject = [
@@ -29,9 +21,8 @@
             "uiGridConstants",
             "uiGridValidateService",
             "validationService",
-            "$q"
+            "$q",
         ];
-        //#endregion
 
         constructor(
             public analyticsSvc: AdminAnalyticsService,
@@ -44,9 +35,10 @@
             private uiGridConstants: uiGrid.IUiGridConstants,
             private uiGridValidateService,
             private validationService: ValidationService,
-            private $q: IQService
+            private $q: IQService,
         ) {
-            uiAlertsService.clearAlerts();
+            this.reset();
+            this.uiAlertsService.clearAlerts();
             this.getWaterfallAnalysisOptions();
         }
 
@@ -85,7 +77,7 @@
             return data;
         }
 
-        initializeSecuritiesAndParticipants () {
+        initializeSecuritiesAndParticipants() {
             this.waterfallAnalysisOptions.securities.unshift({ id: "-1", value: "-- All --" });
             this.waterfallAnalysisOptions.securities[0].isSelected = true;
             this.waterfallAnalysisOptions.participants.unshift({ id: "-2", value: "-- All --" });
@@ -107,15 +99,7 @@
         }
 
         cancelClick() {
-            this.selectedwaterfallAnalysis = {
-                exitDate: null,
-                enterpriseValueFrom: null,
-                enterpriseValueTo: null,
-                showGrossProceeds: true,
-                securities: null,
-                participants: null,
-                outcomeScenarios: null
-            };
+            this.reset();
         }
 
         runClick() {
@@ -125,6 +109,19 @@
             else {
                 // TODO
             }
+        }
+
+        private reset() {
+            this.selectedwaterfallAnalysis = {
+                exitDate: null,
+                enterpriseValueFrom: null,
+                enterpriseValueTo: null,
+                showGrossProceeds: true,
+                securities: null,
+                participants: null,
+                outcomeScenarios: null,
+                reportType: "html",
+            };
         }
     }
 
