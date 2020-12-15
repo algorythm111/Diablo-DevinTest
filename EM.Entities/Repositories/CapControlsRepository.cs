@@ -615,6 +615,22 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate)
         {
+
+
+            //BreakPointsParams bpp = new BreakPointsParams();
+            //bpp.ClientID = clientID;
+            //bpp.ExitDate = exitDate;
+
+            //BreakPointsData bpd = new BreakPointsData(bpp, true);
+            //List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
+            //                                select new BreakpointReport()
+            //                                {
+            //                                    EnterpriseValue = Convert.ToDecimal(rw["EV"]),
+            //                                    PricePerShare = Convert.ToDecimal(rw["PPS"]),
+            //                                    SeriesName = rw["SeriesName"].ToString(),
+            //                                    Description = rw["Description"].ToString()
+            //                                }).ToList();
+
             //ClientInfo.ClientName   client.clientname
             //ClientInfo.ClientLogo  clientlogo.logoPath
             //ClientInfo.CopyrightText  null
@@ -628,21 +644,19 @@ namespace EM.Entities.Repositories
             //DetailFilter
             //DetailSort
 
-
-
             List<BreakpointReport> brList = new List<BreakpointReport>();
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
-            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m , "Common Warrants @ $0.01", "Warrants convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
+            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Test Debt - Term Loan", "Principal and and interest paid in full"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
+            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
+            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m, "Common Warrants @ $0.01", "Warrants convert into common stock"));
+            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011m, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
             brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
-            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
+            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
             brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock", "Converts into common stock"));
             brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
-            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011m, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Test Debt - Term Loan", "Principal and and interest paid in full"));
+            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
+            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
 
             return brList;
         }
@@ -706,7 +720,8 @@ namespace EM.Entities.Repositories
             inv2.SummaryList = summList2;
 
             List<PersonalOutcome.CarveOutDTO> coList2 = new List<PersonalOutcome.CarveOutDTO>();
-            coList2.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Carve-Out", 350000));
+            coList2.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Carve-Out", 350000));
+            coList2.Add(new PersonalOutcome.CarveOutDTO("Carve-Out Test", "Fixed Carve-Out", 250000));
             coList2.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 600000));
             inv2.CarveOutList = coList2;
 
@@ -722,7 +737,7 @@ namespace EM.Entities.Repositories
 
             PersonalOutcome.InvestorDTO inv3 = new PersonalOutcome.InvestorDTO();
             inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Sujatja Selvaraj", "789 Certent", "A-Team Team", "Desk 789", "Pleasanton", "Dublin", "CA", "95822", "USA");
+            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Sujatha Selvaraj", "789 Certent", "A-Team Team", "Desk 789", "Pleasanton", "Dublin", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList3 = new List<PersonalOutcome.SummaryDTO>();
             summList3.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", null, 6895000, null, "nm"));
@@ -732,7 +747,7 @@ namespace EM.Entities.Repositories
             inv3.SummaryList = summList3;
 
             List<PersonalOutcome.CarveOutDTO> coList3 = new List<PersonalOutcome.CarveOutDTO>();
-            coList3.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 1", "Fixed Rate %", 6895000));
+            coList3.Add(new PersonalOutcome.CarveOutDTO("Carve-Out 2", "Fixed Rate %", 6895000));
             coList3.Add(new PersonalOutcome.CarveOutDTO("Totals", "", 6895000));
             inv3.CarveOutList = coList3;
 

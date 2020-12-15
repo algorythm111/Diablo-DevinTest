@@ -17,6 +17,10 @@ namespace EM.BusinessLogic.CapControls
             SeriesName = seriesName;
             Description = description;
         }
+
+        public BreakpointReport()
+        {
+        }
     }
 
 }
