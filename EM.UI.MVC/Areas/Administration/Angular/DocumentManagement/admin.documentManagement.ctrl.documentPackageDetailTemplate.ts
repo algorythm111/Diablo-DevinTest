@@ -362,6 +362,7 @@
                         ],
                         [documentPackages.PackageType.ExerciseAgreement]: [
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
                         ],
                         [documentPackages.PackageType.GrantAcceptance]: [
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
