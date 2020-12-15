@@ -14117,7 +14117,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 FirstName = null,
                 LastName = null,
                 MiddleName = null,
-                Status = null,
+                Status = default,
                 StatusDate = null,
                 CompanyName = null,
                 EnvelopeCode = null,
