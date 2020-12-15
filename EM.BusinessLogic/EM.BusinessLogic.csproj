@@ -358,6 +358,7 @@
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeParentParams.cs" />
     <Compile Include="CapControls\PersonalOutcomeReport\PersonalOutcomeReportResult.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitDataRow.cs" />
+    <Compile Include="CapControls\PIUExitReport\PIUExitRaw.cs" />
     <Compile Include="CapControls\PIUExitReport\PIUExitReport.cs" />
     <Compile Include="CapControls\ReportRequest.cs" />
     <Compile Include="CapControls\ProcedureMapping\ProcedureMap1.Designer.cs">

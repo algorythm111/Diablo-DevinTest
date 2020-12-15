@@ -15,6 +15,7 @@ using NewRelic.Api.Agent;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.CapControls.WaterfallAnalysis;
+using EM.Utilities.Extensions;
 
 namespace EM.Entities.Repositories
 {
@@ -972,8 +973,119 @@ namespace EM.Entities.Repositories
         [Transaction]
         public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
         {
+
+            var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
+                @"begin SP_EMS_RPT_PIU_EXIT(p_companyid => :COMPANYID, p_rptenddate =>:REPORTTODATE, p_includePIU => :IncludePIU, p_isSummary =>:IsSummary, out_recordset => :RECORDSET); end;",
+                new object[] {
+                    new OracleParameter("COMPANYID", companyId),
+                    new OracleParameter("REPORTTODATE", exitDate.Date),
+                    new OracleParameter("IncludePIU", "Y"),
+                    new OracleParameter("IsSummary", summary?"Y":"N"),
+                    new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
+
+            var piuExit = MapRawToBusinessObject(piuExitRaw);
+            return piuExit;
+        }
+
+        private PIUExitReport MapRawToBusinessObject(List<PIUExitRaw> raw)
+        {
             PIUExitReport report = new PIUExitReport();
-            report.LoadReport();
+
+            PIUExitRaw header = raw.Find(x => x.report_row == 18);
+            PIUExitRaw totals = raw.Find(x => x.report_row == 19);
+            var reportdata = raw.FindAll(x => x.report_row >= 20);
+
+            Dictionary<string, string> headerKey = new Dictionary<string, string>();
+
+            decimal max = header.max_col;
+
+            for (int i = 1; i <= max; i++)
+            {
+                string headertext = header.GetType().GetProperty("COL" + i).GetValue(header, null).ToString();
+                string totaltext = totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString();
+
+                if (headertext.Contains("Common_"))
+                    headerKey.Add(headertext.Replace("Common_", "Common"), "Common");
+                else if (headertext.Contains("Preferred_"))
+                    headerKey.Add(headertext.Replace("Preferred_", "Preferred"), "Preferred");
+                else if (headertext.Contains("VestTrigger_"))
+                    headerKey.Add(headertext.Replace("VestTrigger_", ""), "VestTrigger");
+                else if (headertext.Contains("OwnershipAtTrigger_"))
+                    headerKey.Add(headertext.Replace("OwnershipAtTrigger_", "Ownership At Trigger"), "OwnershipAtTrigger");
+                else if (headertext == "PricePerShare") headerKey.Add("Price Per Share", "PricePerShare");
+                else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIU", "TimeBasedPIU");
+                else if (headertext == "PerformancePIU") headerKey.Add("Performance-Based PIUs", "PerformancePIU");
+                else if (headertext == "TotalIssued") headerKey.Add("Total Issued", "TotalIssued");
+                else if (headertext == "CommonOwnership") headerKey.Add("Common Ownership", "CommonOwnership");
+                else if (headertext == "CommonWithConvertible") headerKey.Add("Common With Convertible", "CommonWithConvertible");
+                else if (headertext == "OwnershipWithPerformancePIU")
+                    headerKey.Add("Ownership With Performance PIUs", "OwnershipWithPerformancePIU");
+                else
+                    headerKey.Add(headertext, headertext);
+                ;
+                report.ColumnHeaders.Add(headerKey.ElementAt(i - 1).Value);
+                report.ColumnTotals.Add(headerKey.ElementAt(i - 1).Value, ConversionExtensions.ToDouble(totaltext));
+            }
+
+            reportdata.ForEach(
+                delegate (PIUExitRaw dataRow)
+                {
+                    PIUExitDataRow person = new PIUExitDataRow();
+
+                    for (int i = 1; i <= headerKey.Count; i++)
+                    {
+                        string celldata = dataRow.GetType().GetProperty("COL" + i).GetValue(dataRow, null)?.ToString();
+
+                        switch (headerKey.ElementAt(i - 1).Value)
+                        {
+                            case "Name":
+                                person.FinancialSponsor = celldata.Contains(" (*)");
+                                person.Name = celldata.Replace(" (*)", "");
+                                break;
+                            case "Common":
+                                person.Common.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(celldata));
+                                break;
+                            case "Preferred":
+                                person.Preferred.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(celldata));
+                                break;
+                            case "VestTrigger":
+                                person.VestTrigger.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(celldata));
+                                break;
+                            case "OwnershipAtTrigger":
+                                person.OwnershipAtTrigger.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(celldata));
+                                break;
+                            //case "PricePerShare":
+                            //    person.PricePerShare = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "TimeBasedPIU":
+                            //    person.TimeBasedPIU = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "PerformancePIU":
+                            //    person.PerformancePIU = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "TotalIssued":
+                            //    person.TotalIssued = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "CommonOwnership":
+                            //    person.CommonOwnership = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "CommonWithConvertible":
+                            //    person.CommonWithConvertible = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            //case "OwnershipWithPerformancePIU":
+                            //    person.OwnershipWithPerformancePIU = ConversionExtensions.ToDouble(celldata);
+                            //    break;
+                            default:
+                                if (celldata.IsNumeric())
+                                    person.GetType().GetProperty(headerKey.ElementAt(i - 1).Value).SetValue(person, ConversionExtensions.ToDouble(celldata));
+                                else
+                                    person.GetType().GetProperty(headerKey.ElementAt(i - 1).Value).SetValue(person, celldata);
+                                break;
+                        }
+                    }
+
+                    report.ReportData.Add(person);
+                });
 
             return report;
         }
