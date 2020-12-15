@@ -271,7 +271,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedEquityHolderEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedEquityHolderSummaries(this.existingPackage.id, 1, 1, {
                                 department: undefined,
                                 displayName: undefined,
                                 envelopeCode: undefined,
@@ -483,7 +483,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -700,7 +700,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedPlanEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedPlanSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -936,7 +936,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1096,7 +1096,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedDistributionGroupEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedDistributionGroupSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1284,7 +1284,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedTransactionEnvelopeValidations(this.existingPackage.id, e.entityId, e.linkTypeEnumDetail.enum)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedTransactionSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1476,7 +1476,7 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(this.existingPackage.id, e.entityId)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
+                            this.goToEnvelopeDetailPromise(this.documentEnvelopeService.getLinkedSeedCapitalAcceptanceGrantPackageCodeSummaries(this.existingPackage.id, 1, 1, {
                                 displayName: undefined,
                                 envelopeCode: undefined,
                                 equityHolderCode: undefined,
@@ -1629,7 +1629,9 @@
                     onclickfunc: e =>
                         e.envelopeId === undefined || e.envelopeId === null ?
                             this.showEnvelopeValidation(this.documentEnvelopeService.getLinkedNoneEnvelopeValidations(this.existingPackage.id)) :
-                            this.goToEnvelopeDetail(this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id))
+                            this.documentEnvelopeService.getLinkedNoneSummaries(this.existingPackage.id).then(x => {
+                                this.goToEnvelopeDetail(x.data.filter(d => d.envelopeId == e.envelopeId)[0]);
+                            })
                 };
 
                 this.configureVmWatch(this.vm.linkedNones, this.vm.linkedNones.actionlist);
@@ -1713,15 +1715,19 @@
                     .finally(() => this.vm.loading = false);
             }
 
-            private goToEnvelopeDetail(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
+            private goToEnvelopeDetailPromise(envelopePromise: ng.IHttpPromise<documentEnvelopes.ILinkedRecipientSummaryDto[]>) {
                 this.vm.loading = true;
                 envelopePromise
                     .then(d => {
-                        if (d.data.length == 1 && d.data[0].envelopeCode != null) {
-                            this.$state.go("EnvelopeDetail", { envelopeId: d.data[0].envelopeId })
-                        }
+                        this.goToEnvelopeDetail(d.data[0]);
                     })
                     .finally(() => { this.vm.loading = false });
+            }
+
+            private goToEnvelopeDetail(envelope: documentEnvelopes.ILinkedRecipientSummaryDto) {
+                if (envelope !== undefined && envelope !== null) {
+                    this.$state.go("EnvelopeDetail", { envelopeId: envelope.envelopeId })
+                }
             }
 
             private voidEnvelopes(envelopes: documentEnvelopes.ILinkedRecipientSummaryDto[]) {

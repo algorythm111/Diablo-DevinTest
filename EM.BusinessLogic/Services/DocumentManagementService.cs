@@ -2669,7 +2669,7 @@ namespace EM.BusinessLogic.Services
                 EnvelopeStatus = data.EnvelopeStatus.ToString(),
                 StatusDate = data.StatusDate,
                 CreatedDate = data.CreatedDate,
-                LinkType = data.LinkType.ToString(),
+                LinkType = data.LinkType?.ToString(),
                 ReleaseDate = data.ReleaseDate,
                 LinkToCode = data.LinkToCode
             };
@@ -6029,12 +6029,12 @@ namespace EM.BusinessLogic.Services
         internal class EnvelopeDetailDtoQuery
         {
             public int PackageId { get; set; }
-            public int EntityId { get; set; }
+            public int? EntityId { get; set; }
             public int SequenceNumber { get; set; }
             public EnvelopeStatus EnvelopeStatus { get; set; }
             public DateTimeOffset StatusDate { get; set; }
             public DateTimeOffset CreatedDate { get; set; }
-            public RecipientLinkType LinkType { get; set; }
+            public RecipientLinkType? LinkType { get; set; }
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
         }
