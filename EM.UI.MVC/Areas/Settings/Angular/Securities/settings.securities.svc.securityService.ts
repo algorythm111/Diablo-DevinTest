@@ -94,7 +94,6 @@
             "$q",
             "$window",
             "gatewaySvc",
-            "profileState",
             "roleEnum",
             "securityGatewaySvc",
             "seedCapitalGateway",
@@ -108,7 +107,6 @@
             private $q: ng.IQService,
             private $window: ng.IWindowService,
             private gatewaySvc: GatewayService,
-            private profileState: any,
             private roleEnum: RoleEnum,
             private securityGatewaySvc: SecurityGatewaySvc,
             private seedCapitalGateway: SeedCapitalGateway,
@@ -119,8 +117,7 @@
 
             this.sharePrecision = this.$localStorage.userProfileLocal.sharePrecision;
 
-            this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled
-                && this.profileState.storage.roleId === this.roleEnum.Stock_Option_Admin;
+            this.capTableAnalyticsEnabled = this.$localStorage.userProfileLocal.capTableAnalyticsEnabled;
 
             // VariableInterestRate constructor exposed on service object
             this.VariableInterestRate = this.variableInterestRate;
@@ -258,7 +255,7 @@
                 this.securityGatewaySvc.getSecurityListPromise(),
             ] as IPromise<ISecurityOrSeedCapital[]>[];
 
-            // Get non-seed capital security types only if current role is ESPP Plan Admin or ESPP accounting admin
+            // Get non-seed capital security types only if current role is ESPP Plan Admin or ESPP Accounting Admin
             if (roleId !== this.roleEnum.ESPP_Plan_Admin && roleId !== this.roleEnum.ESPP_ACCOUNTING_ADMIN) {
                 promises.push(this.seedCapitalGateway.getSeedCapitalList());
             }
