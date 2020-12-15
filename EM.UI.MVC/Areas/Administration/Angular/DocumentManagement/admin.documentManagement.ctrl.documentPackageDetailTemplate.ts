@@ -249,7 +249,7 @@
                             disabled: false
                         }
                     ],
-                    attachmentType: $stateParams.packageType ? null : admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
+                    attachmentType: null,
                     title: "New Document Package",
                     categoryOptions: [],
                     participantListGridOptions: {
@@ -538,7 +538,7 @@
                 }
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                this.existingPlaceholderSigner = this.vm.newPlaceHolderSigner;
+                this.existingPlaceholderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic)[0];
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
@@ -546,7 +546,7 @@
                     this.vm.newPlaceHolderSigner.firstName = this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance ? this.grantParticipantSignerFirstName :
                         this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.ExerciseAgreement ? this.exerciseParticipantSignerFirstName :
                             this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance ? this.grantParticipantSignerFirstName :
-                            this.participantSignerFirstName;
+                                this.participantSignerFirstName;
 
                     if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
                         this.vm.attachmentType = recipients.AttachmentType.EquityHolder
@@ -691,6 +691,7 @@
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
+                    this.changeLinkType(this.vm.attachmentType);
                     this.vm.hasSigners = true;
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
