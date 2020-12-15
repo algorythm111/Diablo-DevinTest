@@ -432,7 +432,12 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsExerciseAgreementDocument(Document document)
         {
-            return false;
+            if (document == null)
+            {
+                return false;
+            }
+
+            return document.Links.Count == 1 && document.Links.First().Type == DocumentLinkType.ExercisePackage;
         }
 
         [Trace]
@@ -929,7 +934,40 @@ namespace EM.Entities.Repositories
         [Trace]
         private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsExerciseAgreement(Document documentBo, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
         {
-            throw new NotImplementedException();
+            int exercisePackageCodeId = documentBo.Links.FirstOrDefault().Id;
+
+            decimal packageRecipientId = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal();
+            List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments = this.GetExcerciseAgreementPackageDocuments(documentBo.CompanyId, exercisePackageCodeId);
+            List<DOCUMENT_PKG_RCPT_LINK> packageLinks = this.GetExcerciseAgreementPackageLinks(documentBo, exercisePackageCodeId);
+            List<DOCUMENT_ENVELOPE> envelopes = this.GetExcerciseAgreementPackageEnvelopes(documentBo, exercisePackageCodeId); ;
+
+            yield return new DocumentPackageExerciseAgreement()
+            {
+                COMPANYID = documentBo.CompanyId,
+                DESCRIPTION = documentBo.DocumentDescription,
+                EXERCISEPACKAGECODEID = exercisePackageCodeId,
+                LASTMODDATETIME = DateTime.Now,
+                LASTMODUSERID = 0,
+                NAME = _oracleContext.BS__LOOKUP_VALUES.FirstOrDefault(x => x.LOOKUPID == exercisePackageCodeId).VALUE,
+                DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
+                DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                {
+                    new DocumentPackageRecipientDynamic()
+                    {
+                        DOCUMENTPACKAGERECIPIENTID =packageRecipientId,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = 0,
+                        RecipientAuth = RecipientAuth.Portal,
+                        RecipientDynamicType = RecipientDynamicType.LinkedPlans,
+                        RECIPIENTINDEX = 1,
+                        RecipientRole = RecipientRole.Signer,
+                        SIGNORDER = 1,
+                        DOCUMENT_PKG_RCPT_LINKS = packageLinks
+                    }
+                },
+                DOCUMENT_ENVELOPES = envelopes
+            };
         }
 
         [Trace]
@@ -1164,6 +1202,55 @@ namespace EM.Entities.Repositories
             {
                 return docName;
             }
+        }
+
+        [Trace]
+        private List<DOCUMENT_PACKAGE_DOCUMENT> GetExcerciseAgreementPackageDocuments(decimal companyId, decimal exercisePackageCodeId)
+        {
+            return _migrationScheduleDal.GetEmsParticipantDocuments(companyId)
+                .AsNoTracking()
+                .Join(_migrationScheduleDal.GetViewEmsParticipantDocumentLink(companyId)
+                    .Where(l => l.SOURCEID == exercisePackageCodeId && l.SOURCETYPE == DocumentLinkType.ExercisePackage),
+                    d => d.DOCID,
+                    l => l.DOCID,
+                    (d, l) => new { d, l })
+                .ToList()
+                .Select((x, index) => new DOCUMENT_PACKAGE_DOCUMENT()
+                {
+                    DOCID = x.d.DOCID,
+                    DOCUMENTINDEX = index + 1,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0
+                })
+                .ToList();
+        }
+
+        private List<DOCUMENT_PKG_RCPT_LINK> GetExcerciseAgreementPackageLinks(Document documentBo, decimal exercisePackageCodeId)
+        {
+            var links = new List<DOCUMENT_PKG_RCPT_LINK>();
+            var plans = _oracleContext.BS__EMS_STOCK_OPTION_PLANS.Where(s => s.EXERCISEPACKAGECODEID == exercisePackageCodeId &&
+            s.BS__EMS_SECURITIES.COMPANYID == documentBo.CompanyId).Select(ip =>
+              new
+              {
+                  ip.STOCKOPTIONPLANID
+              }).ToList()
+                .Select(p =>
+                new DocumentPackageRecipientLinkPlan()
+                {
+                    DOCUMENTPKGRCPTLINKID = _oracleContext.GetSequence(_seq_document_pkg_rcpt_link).GetNextVal(),
+                    STOCKOPTIONPLANID = p.STOCKOPTIONPLANID,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 0,
+                }
+            );
+
+            links.AddRange(plans.ToList());
+            return links;
+        }
+
+        private List<DOCUMENT_ENVELOPE> GetExcerciseAgreementPackageEnvelopes(Document documentBo, decimal exercisePackageCodeId)
+        {
+            return new List<DOCUMENT_ENVELOPE>();
         }
 
         [Trace]
