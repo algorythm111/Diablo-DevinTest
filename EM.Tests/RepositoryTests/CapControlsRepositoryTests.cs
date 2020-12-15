@@ -151,5 +151,35 @@ namespace EM.Tests.RepositoryTests
 
             Assert.False(!result.Successful);
         }
+
+        [Fact(Skip = "CapTable Report Test")]
+        public void OutcomeScenarioTest()
+        {
+            int companyid = 154314;
+            int scenarioId = 1000063;
+            var result = CapControlsRepository.GetOutcomeScenarioReport(companyid,scenarioId);
+
+            Assert.True(result.CarveOutAdjustmentsToEVTable.Count > 0);
+        }
+
+        [Fact(Skip = "CapTable Report Test")]
+        public void WaterfallAnalysisReportTest()
+        {
+            int companyid = 154314;
+            int scenarioId = 1000063;
+
+            var result = CapControlsRepository.GetWaterfallAnalysisReport(companyid, 0,55000000M , Convert.ToDateTime("12/25/2022"), scenarioId, null, null, true, 50);
+
+            Assert.True(result.Count > 0);
+        }
+
+        [Fact(Skip = "CapTable Report Test")]
+        public void OutcomeScenarioHardcodedReportTest()
+        {
+
+            var result = CapControlsRepository.GetOutcomeScenarioReport_HardcodedData();
+
+            Assert.True(result.PositiveAdjustments.Count > 0);
+        }
     }
 }

@@ -15,6 +15,9 @@ using NewRelic.Api.Agent;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.CapControls.OutcomeAnalysis;
 using EM.BusinessLogic.CapControls.WaterfallAnalysis;
+using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.CapControls.Enum;
+using static EM.BusinessLogic.CapControls.OutcomeAnalysis.OutcomeScenarioReportResult;
 
 namespace EM.Entities.Repositories
 {
@@ -979,6 +982,256 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public OutcomeScenarioReportResult GetOutcomeScenarioReport_HardcodedData()
+        {
+            var osCalc = new OutcomeScenarioReportResult();
+            var scenario = new OutcomeScenarioForReports();
+            scenario.Description = "Test Outcome Scenario";
+            scenario.EnterpriseValue = 10000000M;
+            scenario.CloseDate = Convert.ToDateTime("12/12/2025");
+            osCalc.Scenario = scenario;
+
+            var posAdjs = new List<Adjustment>();
+            var posAdj = new Adjustment();
+            posAdj.Description = "Cash in Bank";
+            posAdj.AdjustmentAmount = 200000M;
+            posAdjs.Add(posAdj);
+
+            var posAdj1 = new Adjustment();
+            posAdj1.Description = "Repayment to loan";
+            posAdj1.AdjustmentAmount = 0;
+            posAdjs.Add(posAdj1);
+
+            var posAdjT = new Adjustment();
+            posAdjT.Description = "Total";
+            posAdjT.AdjustmentAmount = 200000M;
+            posAdjs.Add(posAdjT);
+            osCalc.PositiveAdjustments = posAdjs;
+
+            var negAdjs = new List<Adjustment>();
+            var negAdj = new Adjustment();
+            negAdj.Description = "Attorney fees";
+            negAdj.AdjustmentAmount = 50000M;
+            negAdjs.Add(negAdj);
+
+            var negAdj1 = new Adjustment();
+            negAdj1.Description = "Broker Fees";
+            negAdj1.AdjustmentAmount = 0;
+            negAdjs.Add(negAdj1);
+
+            var negAdjT = new Adjustment();
+            negAdjT.Description = "Total";
+            negAdjT.AdjustmentAmount = 50000M;
+            negAdjs.Add(negAdjT);
+            osCalc.NegativeAdjustments = negAdjs;
+            osCalc.TotalPositiveAdjuments = 200000M;
+            osCalc.TotalNegativeAdjuments = 50000M;
+
+            var distEq = new Dictionary<string, decimal>();
+            distEq.Add("Enterprise Value", 10000000M);
+            distEq.Add("Plus Positive Adjustments", 200000M);
+            distEq.Add("Less Negative Adjustments", -50000M);
+            distEq.Add("Plus Proceeds from Common Option Exercise", 250000M);
+            distEq.Add("Plus Proceeds from Common Warrant Exercise", 500M);
+            distEq.Add("Total", 10000000M + 200000M - 50000M + 250000M + 500M);
+            osCalc.DistributableEquityTable = distEq;
+
+            var COs = new List<CarveOutAdjustment>();
+            var CO = new CarveOutAdjustment();
+            CO.carveOutName  = "Test Carve-Out 1";
+            CO.carveOutDescription = "Fixed Carve-Out";
+            CO.carveOutAmount = 2510000M;
+            CO.carveOutAllocation = 0;
+            COs.Add(CO);
+
+            var COT = new CarveOutAdjustment();
+            COT.carveOutName = "Total";
+            COT.carveOutDescription = "";
+            COT.carveOutAmount = 2510000M;
+            COT.carveOutAllocation = 0;
+            COs.Add(COT);
+
+            var PSAs = new List<PreferredStockAnalysis>();
+            var PSA = new PreferredStockAnalysis();
+            PSA.SeriesDisplayName = "Series B Preferred Stock (2 Issuances)";
+            PSA.RedemptionDividend = 0;
+            PSA.RedemptionBasePreference = 0;
+            PSA.RedemptionTotal = 0;
+            PSA.LpDividends = 0;
+            PSA.LpBasePreference = 2062500M;
+            PSA.LpTotal = 2062500M;
+            PSA.CcpCommonProrata = 1794888M;
+            PSA.CcpDividends = 0;
+            PSA.CcpBasePreference = 0;
+            PSA.CcpTotal = 1794888M;
+            PSAs.Add(PSA);
+
+            var PSA1 = new PreferredStockAnalysis();
+            PSA1.SeriesDisplayName = "Series A Preferred Stock  (3 issuances)";
+            PSA1.RedemptionDividend = 0;
+            PSA1.RedemptionBasePreference = 0;
+            PSA1.RedemptionTotal = 0;
+            PSA1.LpDividends = 844397M;
+            PSA1.LpBasePreference = 1687500M;
+            PSA1.LpTotal = 2531897M;
+            PSA1.CcpCommonProrata = 2937090M;
+            PSA1.CcpDividends = 844397M;
+            PSA1.CcpBasePreference = 0;
+            PSA1.CcpTotal = 3781487M;
+            PSAs.Add(PSA1);
+            osCalc.PreferredStockAnalysisTable = PSAs;
+
+            var PSDs = new List<PreferredStockDecisionResults>();
+            var PSD = new PreferredStockDecisionResults();
+            PSD.SeriesName = "Series B Preferred Stock";
+            PSD.OptimalDecision = "Liquidation";
+            PSD.CommonShares = 0;
+            PSD.Outcome = 2062000M;
+            PSDs.Add(PSD);
+
+            var PSD1 = new PreferredStockDecisionResults();
+            PSD1.SeriesName = "Series A Preferred Stock";
+            PSD1.OptimalDecision = "Convert";
+            PSD1.CommonShares = 2250000M;
+            PSD1.Outcome = 3781487M;
+            PSDs.Add(PSD1);
+
+            var PSDT = new PreferredStockDecisionResults();
+            PSDT.SeriesName = "TOTAL PREFERRED PAYOUTS";
+            PSDT.OptimalDecision = "";
+            PSDT.CommonShares = 2250000M;
+            PSDT.Outcome = 5974524M;
+            PSDs.Add(PSDT);
+            osCalc.PreferredStockDecisionResultsTable = PSDs;
+
+            var optProceeds = new List<ProceedSecurities>();
+            var opt = new ProceedSecurities();
+            opt.ProceedsName = ".25 Options";
+            opt.Exercisable = 1000000M;
+            opt.Exercised = 1000000M;
+            opt.ExerciseProceeds = 250000M;
+            optProceeds.Add(opt);
+
+            var optT = new ProceedSecurities();
+            optT.ProceedsName = "TOTAL PROCEEDS";
+            optT.Exercisable = 1000000M;
+            optT.Exercised = 1000000M;
+            optT.ExerciseProceeds = 250000M;
+            optProceeds.Add(optT);
+            osCalc.ProceedsFromOptions = optProceeds;
+
+            var warProceeds = new List<ProceedSecurities>();
+            var war = new ProceedSecurities();
+            war.ProceedsName = ".01";
+            war.Exercisable = 50000M; //This is Warrants Available Column
+            war.Exercised = 50000M;
+            war.ExerciseProceeds = 500M;
+            warProceeds.Add(war);
+
+            var warT = new ProceedSecurities();
+            warT.ProceedsName = "TOTAL PROCEEDS";
+            warT.Exercisable = 50000M;
+            warT.Exercised = 50000M;
+            warT.ExerciseProceeds = 500M;
+            warProceeds.Add(warT);
+            osCalc.ProceedsFromWarrants = warProceeds;
+
+            var prefwarProceeds = new List<ProceedSecurities>();
+            var prefwar = new ProceedSecurities();
+            prefwar.ProceedsName = ".01";
+            prefwar.Exercisable = 10000M; //This is Warrants Available Column
+            prefwar.Exercised = 10000M;
+            prefwar.ExerciseProceeds = 75000M;
+            prefwarProceeds.Add(prefwar);
+
+            var prefwarT = new ProceedSecurities();
+            prefwarT.ProceedsName = "TOTAL PROCEEDS";
+            prefwarT.Exercisable = 10000M;
+            prefwarT.Exercised = 10000M;
+            prefwarT.ExerciseProceeds = 75000M;
+            prefwarProceeds.Add(prefwarT);
+            osCalc.ProceedsFromPreferredWarrants = prefwarProceeds;
+
+            var SARProceeds = new List<ProceedSAR>();
+            var SAR = new ProceedSAR();
+            SAR.ProceedsName = "0.05";
+            SAR.RightsAvailable = 100000M;
+            SAR.RightsAmount = 500M;
+            SAR.RightsExercised = 100000M;
+            SAR.PayoutsForStockRights = 5000M;
+            SARProceeds.Add(SAR);
+
+            var SART = new ProceedSAR();
+            SART.ProceedsName = "TOTAL PROCEEDS";
+            SART.RightsAvailable = 100000M;
+            SART.RightsAmount = 500M;
+            SART.RightsExercised = 100000M;
+            SART.PayoutsForStockRights = 5000M;
+            SARProceeds.Add(SART);
+            osCalc.ProceedsFromSAR = SARProceeds;
+
+            var DebtProceeds = new List<ProceedConvertibleDebt>();
+            var Debt = new ProceedConvertibleDebt();
+            Debt.ProceedsName = ".25 Price";
+            Debt.OutstandingConvDebt = 2792931M;
+            Debt.DebtAvailabletoConvert = 2792931M;
+            Debt.SharesToConvert = 11171722M;
+            Debt.ConversionProceeds = 14583267M;
+            Debt.RemainingDebt = 0;
+            DebtProceeds.Add(Debt);
+
+            var DebtT = new ProceedConvertibleDebt();
+            DebtT.ProceedsName = "TOTAL PAYOUTS";
+            DebtT.OutstandingConvDebt = 2792931M;
+            DebtT.DebtAvailabletoConvert = 2792931M;
+            DebtT.SharesToConvert = 11171722M;
+            DebtT.ConversionProceeds = 14583267M;
+            DebtT.RemainingDebt = 0;
+            DebtProceeds.Add(DebtT);
+            osCalc.ProceedsFromDebt = DebtProceeds;
+
+            var CSAAfter = new List<TotalCommonAfterConversion>();
+            var CSA = new TotalCommonAfterConversion();
+            CSA.Description = "Common Shares (Before any conversions)";
+            CSA.Shares = 10000000M;
+            CSA.Amount = 13053733M;
+            CSAAfter.Add(CSA);
+
+            var CSA1 = new TotalCommonAfterConversion();
+            CSA1.Description = "Total Options Exercised into Common";
+            CSA1.Shares = 1000000M;
+            CSA1.Amount = 1305373M;
+            CSAAfter.Add(CSA1);
+
+            var CSAT = new TotalCommonAfterConversion();
+            CSAT.Description = "TOTAL COMMON AFTER ALL CONVERSIONS";
+            CSAT.Shares = 10000000M + 1000000M;
+            CSAT.Amount = 13053733M + 1305373M;
+            CSAAfter.Add(CSAT);
+            osCalc.CSATotalCommonAfterConversions = CSAAfter;
+
+            var CSAAvailable = new List<TotalAmountAvailableToCommon>();
+            var CSAa = new TotalAmountAvailableToCommon();
+            CSAa.Description = "Total Distributable Equity";
+            CSAa.Amount = 34982166M;
+            CSAAvailable.Add(CSAa);
+
+            var CSAa1 = new TotalAmountAvailableToCommon();
+            CSAa1.Description = "Less Total Dividend and Preference Payouts";
+            CSAa1.Amount = -2906897M;
+            CSAAvailable.Add(CSAa1);
+
+            var CSAaT = new TotalAmountAvailableToCommon();
+            CSAaT.Description = "TOTAL AVAILABLE TO COMMON";
+            CSAaT.Amount = 34982166M - 2906897M;
+            CSAAvailable.Add(CSAaT);
+            osCalc.CSATotalAmountAvailableToCommon = CSAAvailable;
+            osCalc.PricePerCommonShare = 1.305373M;
+
+            return osCalc;
+        }
+
+        [Transaction]
         public OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId)
         {
             var osCalc = new OutcomeScenarioReportResult(companyId, scenarioId, this);
@@ -990,6 +1243,14 @@ namespace EM.Entities.Repositories
         {
             var osCalc = new OutcomeScenarioReportResult(companyId, enterpriseValue, exitDate, this);
             return osCalc;
+        }
+
+        [Transaction]
+        public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, int[] securityIds, int[] equityHolderIds, bool showProceeds, int numberOfNodes)
+        {
+            WFAChartData chartData = new WFAChartData();
+            List<WaterfallAnalysis> WFACalc = chartData.GetChartData(companyId, scenarioId, exitDate, startEV, endEV, showProceeds, 0, 0, numberOfNodes, this);
+            return WFACalc;
         }
 
         [Transaction]
