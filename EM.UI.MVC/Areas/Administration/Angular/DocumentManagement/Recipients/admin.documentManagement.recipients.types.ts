@@ -14,6 +14,7 @@
         isPlaceHolderSigner: boolean,
         isDistributionGroupSigner: boolean,
         isParticipantContact: boolean,
+        allowDynamicCarbonCopy: boolean,
         type: recipients.SignerSource,
         entityId: number,
         dynamicType: recipients.RecipientDynamicType,
