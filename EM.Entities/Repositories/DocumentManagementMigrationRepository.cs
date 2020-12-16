@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -1403,13 +1404,19 @@ namespace EM.Entities.Repositories
                 @event.CompanyId = (int)_migration.COMPANYID;
                 @event.CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME;
                 @event.MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID;
-                _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(@event);
+                _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(@event).Wait();
             }
 
             [Transaction]
             public void SubmitEvents(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
             {
-                _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementCompanyDataMigrationEvent()
+                this.SubmitEventsAsync(results, durationMs, success).Wait();
+            }
+
+            private Task SubmitEventsAsync(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
+            {
+                List<Task> tasks = new List<Task>();
+                tasks.Add(_appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementCompanyDataMigrationEvent()
                 {
                     CCID = _migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
                     CompanyId = (int)_migration.COMPANYID,
@@ -1418,13 +1425,13 @@ namespace EM.Entities.Repositories
                     MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
                     MigrationSuccess = success,
                     SourceDocumentCount = results.Count,
-                });
+                }));
 
                 foreach ((EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool) result in results)
                 {
                     if (result.Item2 == null)
                     {
-                        _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                        tasks.Add(_appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
                         {
                             MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
                             DocId = (int)result.Item1.DOCID,
@@ -1434,13 +1441,13 @@ namespace EM.Entities.Repositories
                             CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME,
                             Success = false,
                             DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
-                        });
+                        }));
                         continue;
                     }
 
                     foreach (DOCUMENT_PACKAGE package in result.Item2 ?? new List<DOCUMENT_PACKAGE>())
                     {
-                        _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                        tasks.Add(_appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
                         {
                             MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
                             DocId = (int)result.Item1.DOCID,
@@ -1450,10 +1457,11 @@ namespace EM.Entities.Repositories
                             CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME,
                             Success = result.Item3,
                             DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
-                        });
+                        }));
                     }
                 }
 
+                return Task.WhenAll(tasks.ToArray());
             }
         }
     }
