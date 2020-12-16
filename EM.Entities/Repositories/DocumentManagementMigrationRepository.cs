@@ -1413,6 +1413,7 @@ namespace EM.Entities.Repositories
                 this.SubmitEventsAsync(results, durationMs, success).Wait();
             }
 
+            [Trace]
             private Task SubmitEventsAsync(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
             {
                 List<Task> tasks = new List<Task>();
