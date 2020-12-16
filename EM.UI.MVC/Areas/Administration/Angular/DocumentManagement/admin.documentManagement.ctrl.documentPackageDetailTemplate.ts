@@ -254,7 +254,7 @@
                             disabled: false
                         }
                     ],
-                    attachmentType: $stateParams.packageType ? null : admin.documentManagement.recipients.AttachmentType.PublicToPortalUsers,
+                    attachmentType: null,
                     title: "New Document Package",
                     categoryOptions: [],
                     participantListGridOptions: {
@@ -367,6 +367,7 @@
                         ],
                         [documentPackages.PackageType.ExerciseAgreement]: [
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.Plans],
+                            recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
                         ],
                         [documentPackages.PackageType.GrantAcceptance]: [
                             recipientsEnumDetailProvider.AttachmentTypeLookup[admin.documentManagement.recipients.AttachmentType.GrantAcceptanceCode],
@@ -526,6 +527,10 @@
                     }
                 }
 
+                if (this.vm.package.packageType === documentPackages.PackageType.Distribution && this.vm.package.publicToParticipantPortal) {
+                    this.vm.attachmentType = recipients.AttachmentType.PublicToPortalUsers;
+                }
+
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.GrantAcceptance && this.vm.package.recipients.length > 0) {
                     this.vm.hasSigners = true;
                     this.vm.package.recipients.forEach(r => {
@@ -544,7 +549,7 @@
                 }
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
-                this.existingPlaceholderSigner = this.vm.newPlaceHolderSigner;
+                this.existingPlaceholderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic)[0];
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
@@ -694,6 +699,7 @@
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Signature) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
+                    this.changeLinkType(this.vm.attachmentType);
                     this.vm.hasSigners = true;
                 }
                 else if (packageTypeSelectedOption == admin.documentManagement.documentPackages.PackageType.Distribution) {
@@ -704,6 +710,7 @@
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
                     this.vm.hasSigners = false;
                     this.vm.attachmentType = admin.documentManagement.recipients.AttachmentType.Securities;
+                    this.changeLinkType(this.vm.attachmentType);
                 }
                 else if (packageTypeSelectedOption === admin.documentManagement.documentPackages.PackageType.SeedCapitalAcceptance) {
                     this.vm.package = this.returnPristinePackage(packageTypeSelectedOption, false);
@@ -1252,6 +1259,7 @@
                 let existingPlaceHolderSigner = this.vm.package.recipients.filter(x => x.type === recipients.SignerSource.Dynamic)[0];
                 let index = this.vm.package.recipients.indexOf(existingPlaceHolderSigner);
                 if (index < 0) index = 0;
+                this.vm.package.publicToParticipantPortal = linkType === recipients.AttachmentType.PublicToPortalUsers;
 
                 if (linkType === admin.documentManagement.recipients.AttachmentType.EquityHolder) {
                     this.vm.newPlaceHolderSigner = this.returnPlaceHolderSigner(this.vm.package.packageType, recipients.RecipientDynamicType.LinkedEquityHolders);
