@@ -714,8 +714,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv2 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Dmytro Lazariev", "456 Certent", "Worldwide Team", "Desk 123", "East York", "Toronto", "ON", "M", "USA");
+            inv2.closingInfo = closingInfo;
+            inv2.investorInfo = new PersonalOutcome.InvestorInformation("Dmytro Lazariev", "456 Certent", "Worldwide Team", "Desk 123", "East York", "Toronto", "ON", "M", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList2 = new List<PersonalOutcome.SummaryDTO>();
             summList2.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", null, 3500000, null, "nm"));
@@ -741,8 +741,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv3 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Sujatha Selvaraj", "789 Certent", "A-Team Team", "Desk 789", "Pleasanton", "Dublin", "CA", "95822", "USA");
+            inv3.closingInfo = closingInfo;
+            inv3.investorInfo = new PersonalOutcome.InvestorInformation("Sujatha Selvaraj", "789 Certent", "A-Team Team", "Desk 789", "Pleasanton", "Dublin", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList3 = new List<PersonalOutcome.SummaryDTO>();
             summList3.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", null, 6895000, null, "nm"));
@@ -771,8 +771,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv4 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Nils Hedglin", "ABC Certent", "A-Team Team", "Desk ABC", "Sacramento", "Roseville", "CA", "95822", "USA");
+            inv4.closingInfo = closingInfo;
+            inv4.investorInfo = new PersonalOutcome.InvestorInformation("Nils Hedglin", "ABC Certent", "A-Team Team", "Desk ABC", "Sacramento", "Roseville", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList4 = new List<PersonalOutcome.SummaryDTO>();
             summList4.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", null, 150000, null, "nm"));
@@ -807,8 +807,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv5 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Ramya Swaminathan", "DEF Certent", "A-Team Team", "", "", "Pleasanton", "CA", "95822", "USA");
+            inv5.closingInfo = closingInfo;
+            inv5.investorInfo = new PersonalOutcome.InvestorInformation("Ramya Swaminathan", "DEF Certent", "A-Team Team", "", "", "Pleasanton", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList5 = new List<PersonalOutcome.SummaryDTO>();
             summList5.Add(new PersonalOutcome.SummaryDTO("Carve-Out 2", null, 2500000, null, "nm"));
@@ -825,8 +825,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv6 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Arpana Mansfield", "1A2 Certent", "A-Team Team", "", "", "Dublin", "CA", "95822", "USA");
+            inv6.closingInfo = closingInfo;
+            inv6.investorInfo = new PersonalOutcome.InvestorInformation("Arpana Mansfield", "1A2 Certent", "A-Team Team", "", "", "Dublin", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList6 = new List<PersonalOutcome.SummaryDTO>();
             summList6.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", null, 275000, null, "nm"));
@@ -853,8 +853,8 @@ namespace EM.Entities.Repositories
             //////////////////////////////////////////////////////////////////////////////////////
 
             PersonalOutcome.InvestorDTO inv7 = new PersonalOutcome.InvestorDTO();
-            inv1.closingInfo = closingInfo;
-            inv1.investorInfo = new PersonalOutcome.InvestorInformation("Matthew Lee", "B2C Certent", "Product Team", "", "", "Somewhere in the Mountain Time Zone", "CA", "95822", "USA");
+            inv7.closingInfo = closingInfo;
+            inv7.investorInfo = new PersonalOutcome.InvestorInformation("Matthew Lee", "B2C Certent", "Product Team", "", "", "Somewhere in the Mountain Time Zone", "CA", "95822", "USA");
 
             List<PersonalOutcome.SummaryDTO> summList7 = new List<PersonalOutcome.SummaryDTO>();
             summList7.Add(new PersonalOutcome.SummaryDTO("Carve-Out 1", null, 100000, null, "nm"));
@@ -971,6 +971,7 @@ namespace EM.Entities.Repositories
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
+            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport(companyId, 1000044);
         }
 
         [Transaction]
