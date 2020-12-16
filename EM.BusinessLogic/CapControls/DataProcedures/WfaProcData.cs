@@ -319,25 +319,27 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		}
 		public List<ControlledParty> spGetAllControlledParties()
 		{
-			ClientData.PullData(ProcedureNames.spGetAllControlledParties);
+			return new List<ControlledParty>();
+			//TODO:  Think this is not needed.  So commenting.  check it.
+			//ClientData.PullData(ProcedureNames.spGetAllControlledParties);
 
+			////var calcProcs = new AnalyticsCalculation.CalcProcedures(ClientId, ClientData, CapTableVersionId);
 			//var calcProcs = new AnalyticsCalculation.CalcProcedures(ClientId, ClientData, CapTableVersionId);
-			var calcProcs = new AnalyticsCalculation.CalcProcedures(ClientId, ClientData, CapTableVersionId);
 
-			var data = ClientData.ClientAffiliateControllingPartyData
-				.Join(
-					ClientData.v_cc_client_affiliateData,
-					cp => cp.ControlledPartyAffiliateID,
-					ca => ca.AffiliateID,
-					(cp, ca) => new ControlledParty()
-					{
-						AffiliateId = cp.AffiliateID,
-						ControlledAffiliateId = cp.ControlledPartyAffiliateID,
-						InvestorName = calcProcs.fnGetFullName(ca.EntityName, ca.FirstName, ca.MiddleName, ca.LastName, ca.Suffix)
-					})
-				.ToList();
+			//var data = ClientData.ClientAffiliateControllingPartyData
+			//	.Join(
+			//		ClientData.v_cc_client_affiliateData,
+			//		cp => cp.ControlledPartyAffiliateID,
+			//		ca => ca.AffiliateID,
+			//		(cp, ca) => new ControlledParty()
+			//		{
+			//			AffiliateId = cp.AffiliateID,
+			//			ControlledAffiliateId = cp.ControlledPartyAffiliateID,
+			//			InvestorName = calcProcs.fnGetFullName(ca.EntityName, ca.FirstName, ca.MiddleName, ca.LastName, ca.Suffix)
+			//		})
+			//	.ToList();
 
-			return data;
+			//return data;
 
 		}
 

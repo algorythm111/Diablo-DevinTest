@@ -41,6 +41,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
         OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId);
         OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate);
+        OutcomeScenarioReportResult GetOutcomeScenarioReport_HardcodedData();
+        List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, int[] securityIds, int[] equityHolderIds, bool showProceeds, int numberOfNodes);
         DataSet ReturnCompanyData(int companyId, string tableNames);
     }
 }

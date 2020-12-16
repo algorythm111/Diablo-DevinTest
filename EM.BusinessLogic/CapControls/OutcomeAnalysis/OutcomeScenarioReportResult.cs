@@ -126,6 +126,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal Amount { get; set; }
         }
 
+        public OutcomeScenarioReportResult() { }
+
         public OutcomeScenarioReportResult(int companyId, int scenarioId, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
