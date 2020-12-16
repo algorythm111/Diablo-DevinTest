@@ -5,6 +5,7 @@ using System.Dynamic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Audits;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Audits;
@@ -514,9 +515,18 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"       ) a");
 
             Log.Information($"getauditrecordcount-start");
-            Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+            }
+            
             var list = SplitIntoChunks(sql.ToString(), 3000);
-            list.ForEach(Log.Information);
+
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                list.ForEach(Log.Information);
+            }
+
             Log.Information($"getauditrecordcount-end");
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray()).FirstOrDefault();
@@ -551,9 +561,19 @@ namespace EM.Entities.Repositories
             var p = new object[] { p1, p2 };
 
             Log.Information($"getnodeinfo-start");
-            Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+            }
+            
             var list = SplitIntoChunks(sql.ToString(), 3000);
-            list.ForEach(Log.Information);
+
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                list.ForEach(Log.Information);
+            }
+            
             Log.Information($"getnodeinfo-end");
 
             var data = context.Database.DynamicSqlQuery(sql.ToString(), p).ToList();
@@ -568,10 +588,13 @@ namespace EM.Entities.Repositories
 
             nodes.ForEach(node =>
             {
-                Log.Information($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
-                node.Count = GetAuditTableRecordsCount(nodeId, node.NodeId, companyId, filters); 
-                Log.Information($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
-                Log.Information($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                using (Log.CreateContext(cb=> cb.WithPii()))
+                {
+                    Log.Information($"GetOpenTabCount - start counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                    node.Count = GetAuditTableRecordsCount(nodeId, node.NodeId, companyId, filters); 
+                    Log.Information($"GetOpenTabCount - table name - {node.TableName}, count - {node.Count}");
+                    Log.Information($"GetOpenTabCount - end counting for rootnodeid - {nodeId}, nodeid - {node.NodeId}");
+                }
             });
 
             var result = nodes.Where(a => a.Count > 0).ToList();
@@ -1168,9 +1191,19 @@ namespace EM.Entities.Repositories
             sql.AppendLine($"    order by a.row_number");
 
             Log.Information($"getdata-start");
-            Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));
+
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                Log.Information(string.Join(" - ", p.Select(a => $"{((OracleParameter)a).ParameterName} - {((OracleParameter)a).Value}")));    
+            }
+            
             var list = SplitIntoChunks(sql.ToString(), 3000);
-            list.ForEach(Log.Information);
+
+            using (Log.CreateContext(cb=> cb.WithPii()))
+            {
+                list.ForEach(Log.Information);
+            }
+            
             Log.Information($"getdata-end");
 
             var data = context.Database.DynamicAuditSqlQuery(sql.ToString(), p.ToArray());
