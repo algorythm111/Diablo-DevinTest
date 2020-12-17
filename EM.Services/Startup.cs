@@ -398,7 +398,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
-            collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
+            //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
