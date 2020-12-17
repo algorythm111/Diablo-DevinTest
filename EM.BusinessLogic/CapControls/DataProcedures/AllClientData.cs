@@ -127,7 +127,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public List<CarveOutTable> v_cc_carve_outData { get; private set; }
 		//public List<ClientUserTable> v_cc_client_userData { get; private set; }
 		public List<MembershipUsersTable> MembershipUsersData { get; private set; }
-		public List<SecuritySeriesCertificateInformationTable> vSecuritySeriesCertificateInformationWithProposedData { get; private set; }
+		public List<SecuritySeriesCertificateInformationTable> v_cc_SecuritySeriesCertificateInformationWithProposedData { get; private set; }
 		public List<CallProvisionTable> vCallProvisionWithProposedData { get; private set; }
 		public List<SecuritySeriesScheduleTable> v_cc_securitySeriesScheduleData { get; private set; }
 		public List<CarveOutAllocationTable> v_cc_CarveOutAllocationWithProposedData { get; private set; }
@@ -545,13 +545,13 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				v_cc_RedemptionWithProposedData = RedemptionTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			//name = TableNames.vSecuritySeriesCertificateInformationWithProposed;
-			//if (allTables || tableDict.ContainsKey(name))
-			//{
-			//	vSecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
-			//	_pulledData[name] = true;
-			//}
-			name = TableNames.v_cc_SecuritySeriesScheduleWithProposed;
+            name = TableNames.v_cc_SecuritySeriesCertificateInformationWithProposed;
+            if (allTables || tableDict.ContainsKey(name))
+            {
+                v_cc_SecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
+                _pulledData[name] = true;
+            }
+            name = TableNames.v_cc_SecuritySeriesScheduleWithProposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
 				v_cc_SecuritySeriesScheduleWithProposedData = SecuritySeriesScheduleTable.FromDataTable(data.Tables[i++]);

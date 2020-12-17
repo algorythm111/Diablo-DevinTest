@@ -424,7 +424,6 @@
     <Compile Include="CapControls\Common\AnalysticsCalc\Exercise.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\Exercises.cs" />
     <Compile Include="CapControls\ITransferDataResult.cs" />
-    <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisReturn.cs" />
     <Compile Include="CapControls\OutcomeAnalysis\OutcomeAnalysisSelection.cs" />
     <Compile Include="CapControls\Common\AnalysticsCalc\Outcomes.cs" />
     <Compile Include="CapControls\Common\OutcomeScenarioCarveOut.cs" />
@@ -1608,7 +1607,6 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
-    <None Include="CapControls\OutcomeAnalysis\outcomeanalysisreturn.json" />
     <None Include="CapControls\WaterfallAnalysis\waterfallanalysis.json" />
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

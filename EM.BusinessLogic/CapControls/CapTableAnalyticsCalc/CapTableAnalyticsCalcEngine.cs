@@ -695,7 +695,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            }                            
                         }
                     }
                 }
@@ -733,7 +736,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.DebtPrefAggList[key].Include = true;
+                            if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.DebtPrefAggList[key].Include = true;
+                            }
                         }
                     }
                 }
@@ -807,10 +813,15 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             // Remove from warrant and outcome
                             string key = OutcomesObj.BuildConvertsKey(ovp.Value);
                             if (ovp.Value.FromType == SecurityIssueTypes.Warrant)
-                                ExercisesObj.WarrantPrefAggList[key].Include = false;
-                            else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
-                                ExercisesObj.DebtPrefAggList[key].Include = false;
-
+                                if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.WarrantPrefAggList[key].Include = false;
+                                }
+                                else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
+                                if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.DebtPrefAggList[key].Include = false;
+                                }
                             remove.Add(ovp.Key);
                         }
                     }
