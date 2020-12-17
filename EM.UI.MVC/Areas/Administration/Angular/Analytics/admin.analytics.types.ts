@@ -99,6 +99,60 @@ declare namespace admin.analytics {
         outcomeScenarios: { key: number, value: string }[];
     }
 
+    const enum FilterType {
+        Text = "Text",
+        DropDown = "DropDown",
+        DateRange = "DateRange",
+        Checkbox = "Checkbox",
+        CheckboxDropDown = "CheckboxDropDown",
+        RadioList = "RadioList",
+        SearchAndAdd = "SearchAndAdd"
+    }
+    export interface ReportFilterItemDTO {
+        id: string;
+        value: any;
+        isSelected?: boolean
+    }
+    export interface ReportFilterDTO {
+        id: number;
+        filterType: FilterType;
+        filterCode: string;
+        filterName: string;
+        sortOrder?: number;
+        isRange: boolean;
+        gridHeader?: string;
+        reportFilterItems: ReportFilterItemDTO[];
+    }
+
+    export interface ReportFilterGraphDTO {
+        isSummary?: boolean;
+        reportCode: string;
+        isBirtReport?: boolean;
+        isCustomBirt?: boolean;
+        useLegacyReport?: boolean;
+        includeCSV?: boolean;
+        includeCCSV?: boolean;
+        includeHTML?: boolean;
+        includeXLSX?: boolean;
+        includeTXT?: boolean;
+        emailOnComplete?: boolean;
+        emailAddress?: string;
+        isHideFormulasInExcel?: boolean;
+        isCapTableAnalytics?: boolean;
+        filters: ReportFilterDTO[];
+    }
+
+    export interface WaterfallAnalysisReportParams {
+        exitDate: Date,
+        enterpriseValueFrom: number,
+        enterpriseValueTo: number,
+        showGrossProceeds: boolean,
+        securities: ReportFilterItemDTO[],
+        participants: ReportFilterItemDTO[],
+        outcomeScenarios: ReportFilterItemDTO,
+        reportType: string;
+    }
+
     const enum OutcomeScenarioType {
         Standard,
         PIU

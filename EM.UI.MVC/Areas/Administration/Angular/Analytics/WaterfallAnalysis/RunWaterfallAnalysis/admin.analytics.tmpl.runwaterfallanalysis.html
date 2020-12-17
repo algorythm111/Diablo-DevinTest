@@ -22,7 +22,7 @@
                                             <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO</label>
                                             <select name="outcomeScenario" ng-model="ctrl.selectedwaterfallAnalysis.outcomeScenarios" class="form-control input-sm"
                                                     id="outcomeScenario" element-modifier="inputValModifier" ng-change="ctrl.outcomeScenarioChanged()"
-                                                    ng-options="outcomeScenario.value as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios">
+                                                    ng-options="outcomeScenario as outcomeScenario.value for outcomeScenario in ctrl.waterfallAnalysisOptions.outcomeScenarios">
                                                 <option value="" selected>-- Choose --</option>
                                             </select>
                                         </div>

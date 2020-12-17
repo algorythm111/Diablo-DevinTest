@@ -969,6 +969,7 @@ namespace EM.Entities.Repositories
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport(companyId, 1000044);
+            reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
 
         [Transaction]
@@ -1244,6 +1245,26 @@ namespace EM.Entities.Repositories
             }
 
             return resultset;
+        }
+
+        [Trace]
+        private object ExecuteWaterfalAnalysisReport(int companyId, IList<ReportFilter> filters)
+        {
+            var exitDateStr = filters.FirstOrDefault(x => x.FilterCode == "ExitDate")?.ReportFilterItems.First().Value;
+
+            var enterpriseValueParam = filters.FirstOrDefault(x => x.FilterCode == "EnterpriseValue");
+            var enterpriseValueFrom = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
+            var enterpriseValueTo = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+
+            var showGrossProceedsStr = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value;
+
+            var participantsStrs = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
+
+            var securitiesStrs = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
+
+            var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
+
+            return GetWaterfalAnalysis();
         }
 
         #endregion

@@ -7,19 +7,110 @@
         spinnerStatus = { active: true };
         waterfallAnalysisOptions;
         volatilityRate;
-        public selectedwaterfallAnalysis;
+        public selectedwaterfallAnalysis: WaterfallAnalysisReportParams;
+
+        private readonly reportCode = 'Waterfall_Analysis';
+
+        private get exitDateFilter(): ReportFilterDTO {
+            return {
+                filterCode: 'ExitDate',
+                filterName: 'Exit Date',
+                filterType: FilterType.DateRange,
+                id: 0,
+                isRange: false,
+                reportFilterItems: [
+                    { id: 'exitDate',value: this.selectedwaterfallAnalysis.exitDate }
+                ]
+            }
+        }
+
+        private get enterpriseValueFilter(): ReportFilterDTO {
+            return {
+                filterCode: 'EnterpriseValue',
+                filterName: 'Enterprise Value',
+                filterType: FilterType.DropDown,
+                id: 0,
+                isRange: true,
+                reportFilterItems: [
+                    { id: 'enterpriseValueFrom', value: this.selectedwaterfallAnalysis.enterpriseValueFrom },
+                    { id: 'enterpriseValueTo', value: this.selectedwaterfallAnalysis.enterpriseValueTo },
+                ]
+            }
+        }
+
+        private get showGrossProceedsFilter(): ReportFilterDTO {
+            return {
+                filterCode: 'ShowGrossProceeds',
+                filterName: 'Show Gross Proceeds',
+                filterType: FilterType.Checkbox,
+                id: 0,
+                isRange: false,
+                reportFilterItems: [
+                    { id: 'showGrossProceeds', value: this.selectedwaterfallAnalysis.showGrossProceeds }
+                ]
+            }
+        }
+
+        private get securitiesFilter(): ReportFilterDTO {
+            const securities = this.selectedwaterfallAnalysis.securities;
+            const reportFilterItems = Array.isArray(securities) ? securities : [securities];
+            return {
+                filterCode: 'Securities',
+                filterName: 'securities',
+                filterType: FilterType.DropDown,
+                id: 0,
+                isRange: true,
+                reportFilterItems: reportFilterItems.filter(x => Number(x.id) !== -1)
+            }
+        }
+
+        private get participantsFilter(): ReportFilterDTO {
+            const participants = this.selectedwaterfallAnalysis.participants;
+            const reportFilterItems = Array.isArray(participants) ? participants : [participants];
+            return {
+                filterCode: 'Participants',
+                filterName: 'participants',
+                filterType: FilterType.DropDown,
+                id: 0,
+                isRange: true,
+                reportFilterItems: reportFilterItems.filter(x => Number(x.id) !== -1)
+            }
+        }
+
+        private get outcomeScenariosFilter(): ReportFilterDTO {
+            const outcomeScenario = this.selectedwaterfallAnalysis.outcomeScenarios;
+            const reportFilterItems = outcomeScenario ? [outcomeScenario] : [];
+            return {
+                filterCode: 'OutcomeScenarios',
+                filterName: 'outcomeScenarios',
+                filterType: FilterType.DropDown,
+                id: 0,
+                isRange: true,
+                reportFilterItems
+            }
+        }
+
+        private get reportTypeFilter(): ReportFilterDTO {
+            return {
+                filterCode: 'ReportType',
+                filterName: 'reportType',
+                filterType: FilterType.Text,
+                id: 0,
+                isRange: true,
+                reportFilterItems: [
+                    {id: this.selectedwaterfallAnalysis.reportType, value: true }
+                ] 
+            }
+        }
 
         //#region Injection notation needed for proper minification
         public static readonly $inject = [
             "analyticsSvc",
             "analyticsGatewaySvc",
+            "reportSvc",
             "$scope",
             "$state",
-            "$uibModal",
-            "$localStorage",
             "uiAlertsService",
-            "uiGridConstants",
-            "uiGridValidateService",
             "validationService",
             "$q",
         ];
@@ -27,19 +118,17 @@
         constructor(
             public analyticsSvc: AdminAnalyticsService,
             private analyticsGatewaySvc: AnalyticsGatewayService,
+            private reportService: ReportService,
             private $scope: ng.IScope,
             private $state: ng.ui.IStateService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $localStorage: LocalStorageService,
             private uiAlertsService: IUiAlertsService,
-            private uiGridConstants: uiGrid.IUiGridConstants,
-            private uiGridValidateService,
             private validationService: ValidationService,
             private $q: IQService,
         ) {
             this.reset();
             this.uiAlertsService.clearAlerts();
             this.getWaterfallAnalysisOptions();
+            this.reportService.initializeData(this.reportCode);
         }
 
         getWaterfallAnalysisOptions() {
@@ -107,7 +196,8 @@
                 this.validationService.setFormDirty(this.runWaterfallAnalysisForm);
             }
             else {
-                // TODO
+                this.reportService.reportFilterObj.filters = this.getReportFilters();
+                this.reportService.runStandardReport()
             }
         }
 
@@ -122,6 +212,20 @@
                 outcomeScenarios: null,
                 reportType: "html",
             };
+        }
+
+        private getReportFilters(): ReportFilterDTO[] {
+            
+            const filters: ReportFilterDTO[] = [
+                this.outcomeScenariosFilter,
+                this.exitDateFilter,
+                this.enterpriseValueFilter,
+                this.reportTypeFilter,
+                this.securitiesFilter,
+                this.participantsFilter,
+                this.showGrossProceedsFilter,
+            ];
+            return filters;
         }
     }
 
