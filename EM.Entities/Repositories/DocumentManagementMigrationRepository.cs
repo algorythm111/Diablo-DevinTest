@@ -473,7 +473,7 @@ namespace EM.Entities.Repositories
             }
 
             return document.Links.All(l => l.Type == DocumentLinkType.EquityHolder ||
-                l.Type == DocumentLinkType.Exercise ||
+            l.Type == DocumentLinkType.Exercise ||
                 l.Type == DocumentLinkType.Grant ||
                 l.Type == DocumentLinkType.RsAward
             );
@@ -1056,6 +1056,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsStandAlone(Document document)
         {
+            bool isDeleted = false;
             RecipientDynamicType recipientDynamicType = default;
             DOCUMENT_PKG_RCPT_LINK link = null;
             DocumentLink docLink = document.Links.FirstOrDefault();
@@ -1103,6 +1104,7 @@ namespace EM.Entities.Repositories
                     LASTMODDATETIME = DateTime.Now,
                     LASTMODUSERID = 0,
                 };
+                isDeleted = this.ShouldDocumentImportAsDeletedForExerciseLinkType(document);
             }
             else
             {
@@ -1115,7 +1117,7 @@ namespace EM.Entities.Repositories
                 DESCRIPTION = null,
                 DOCUMENTPACKAGEID = _oracleContext.GetSequence(_seq_document_package).GetNextVal(),
                 EFFECTIVEDATE = document.EffectiveDate,
-                ISDELETED = null,
+                ISDELETED = isDeleted? "Y" : null,
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = 0,
                 NAME = "Stand Alone",
@@ -1149,6 +1151,35 @@ namespace EM.Entities.Repositories
                 },
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
             };
+        }
+
+        [Trace]
+        private bool ShouldDocumentImportAsDeletedForExerciseLinkType(Document document)
+        {
+            DocumentLink docLink = document.Links.FirstOrDefault();
+            if (docLink.Type == DocumentLinkType.Exercise)
+            {
+               var participantDocsCountForExercise =  _migrationScheduleDal.GetViewEmsParticipantDocumentLink(document.CompanyId)
+                    .Where(l => l.SOURCETYPE == DocumentLinkType.Exercise && l.SOURCEID == docLink.Id).Count();
+
+                var grantDocsCountForExercise = _oracleContext.EMS_GRANT_DOCUMENTS
+                    .Where(g => g.COMPANYID == document.CompanyId && g.EXERCISEID == docLink.Id).Count();
+
+                if (participantDocsCountForExercise == grantDocsCountForExercise)
+                {
+                    return true;
+                }
+                else if(participantDocsCountForExercise == 1 && grantDocsCountForExercise == 0)
+                {
+                    return false;
+                }
+                else
+                {
+                    _logger.LogError("Document was not mappable to Exercise package documents (count mismatch)");
+                    throw new Exception($"Document {docLink.Id} was not mappable to Exercise package documents (count mismatch)");
+                }
+            }
+            return false;
         }
 
         [Trace]
