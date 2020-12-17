@@ -962,8 +962,8 @@ namespace EM.Entities.Repositories
             {
                 DocId = documentTypeNull.Id,
                 DocNumber = documentTypeNull.DocumentCode,
-                RsAwardInPending = releasedAward,
-                StockOptionsInPending = releasedStocks,
+                RsAwardPending = releasedAward,
+                StockOptionsPending = releasedStocks,
                 GrantPackageCodeId = gpcId
             });
 
