@@ -1,4 +1,5 @@
-﻿declare var useTotango: boolean;
+﻿
+declare var useTotango: boolean;
 declare var usePendo: boolean;
 declare var useContivio: boolean;
 declare const totango: TotangoContext;
