@@ -18,6 +18,13 @@ namespace EM.Entities.BackgroundJobs
         }
         public void ProcessDeletingModeledExercises()
         {
+            /*
+             * NEED TO UPDATE JOB BEFORE TURNING ON:  
+             * Issue 1: There is a delete trigger on table: BS__EMS_STOCK_OPTION_EXERCISE called T_AD_BS__EMS_STOCK_OPT_EXER that does almost same thing as SP_EMS_UPDATE_SHARES_EXPIRED. 
+             *          Update the bussiness logic accordly.
+             * Issue 2: Something to consider, the SP_EMS_UPDATE_SHARES_EXPIRED is run as a raw sql executed immediately. This means that if you run this logic in the datatbase the delete trigger gets exectued before the SP
+             *          but in entity framework the save context is after the SP so the delete trigger gets run after. Might not be the intent, just something to consider when making change. 
+             */
             try
             {
                 _logger.LogInformation("Start deleting modeled exercises");
