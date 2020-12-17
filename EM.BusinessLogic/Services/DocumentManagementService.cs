@@ -3848,7 +3848,7 @@ namespace EM.BusinessLogic.Services
                 LinkType = d.LinkedType,
                 Name = d.Name,
                 PackageType = PackageType.CertificateRepresentation,
-                Status = d.TotalReleased > 0 ? PackageStatus.Released : PackageStatus.PendingRelease,
+                Status = d.EffectiveDate != null ? (d.EffectiveDate > DateTime.Now ? PackageStatus.PendingRelease : PackageStatus.Released) : PackageStatus.PendingRelease,
                 TotalCompleted = d.TotalCompleted,
                 TotalErrors = d.TotalErrors,
                 TotalReleased = d.TotalReleased,
