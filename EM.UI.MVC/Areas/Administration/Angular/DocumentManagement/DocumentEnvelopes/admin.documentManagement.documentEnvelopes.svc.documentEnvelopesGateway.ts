@@ -135,6 +135,15 @@
                     .$promise;
             }
 
+            getLinkedNoneSummaries(packageId: number): angular.IHttpPromise<ILinkedRecipientSummaryDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedNone", {
+                        packageId: packageId
+                    })
+                    .query()
+                    .$promise;
+            }
+
             releaseEquityHolderEnvelopes(packageId: number, equityHolders: ILinkedEquityHolderSummaryDto[]): angular.IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseequityholders")
                     .set(equityHolders)
@@ -174,6 +183,12 @@
             releaseSeedCapitalAcceptanceGrantPackageCodeEnvelopes(packageId: number, linkedEnvelopes: ILinkedSeedCapitalAcceptanceGrantPackageCodeSummaryDto[]): IPromise<ISaveResult> {
                 return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseSeedCapitalAcceptanceGrantPackageCode")
                     .set(linkedEnvelopes)
+                    .$promise;
+            }
+
+            releaseLinkedNoneEnvelopes(packageId: number): ng.IPromise<ISaveResult> {
+                return this.gatewaySvc.createResourceWithParams("/em/api/documentmanagement/packages/" + packageId + "/releaseLinkedNone")
+                    .set()
                     .$promise;
             }
 
@@ -246,6 +261,15 @@
                     .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedSeedCapitalAcceptanceGrantPackageCode/:securityIssuanceId/validation", {
                         packageId: packageId,
                         securityIssuanceId: securityIssuanceId,
+                    })
+                    .query()
+                    .$promise;
+            }
+
+            getLinkedNoneEnvelopeValidations(packageId: number): ng.IHttpPromise<IEnvelopeValidationDto[]> {
+                return this.gatewaySvc
+                    .createResourceWithParams("/em/api/documentmanagement/packages/:packageId/linkedNone/validation", {
+                        packageId: packageId,
                     })
                     .query()
                     .$promise;

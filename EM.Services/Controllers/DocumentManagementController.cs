@@ -27,6 +27,7 @@ using System.Threading.Tasks;
 using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
+using System.Web.UI.WebControls;
 
 namespace EM.Services.Controllers
 {
@@ -526,6 +527,51 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int packageId, int securityIssuanceId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
+            return Request.CreateResponseMessage(validationDTOs);
+        }
+
+        /// <summary>
+        /// Get the envelope for static set of recipients
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedNone")]
+        [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPackageLinkedNoneEnvelope(int packageId)
+        {
+            (List<LinkedRecipientEnvelopeDTO> PagedDataSource, int totalCount) = _documentManagementService.GetLinkedNoneEnvelopes(SessionVars.CompanyID, packageId);
+            return Request.CreateResponseMessage(PagedDataSource, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Release single envelope for static set of recipients
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("packages/{packageId:int}/releaseLinkedNone")]
+        [ResponseType(typeof(MetaData<ISaveResult>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> ReleaseLinkedNoneEnvelopes(int packageId)
+        {
+            ISaveResult saveResult = await _documentManagementService.ReleaseLinkedNoneEnvelopes(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, packageId);
+            return Request.CreateResponse(saveResult);
+        }
+
+        /// <summary>
+        /// Get validations for static set of recipients
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedNone/validation")]
+        [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedEnvelopeEnvelopeValidations(int packageId)
+        {
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidations(SessionVars.CompanyID, packageId);
             return Request.CreateResponseMessage(validationDTOs);
         }
 

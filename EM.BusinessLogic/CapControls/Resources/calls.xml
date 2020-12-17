@@ -38,7 +38,7 @@
 		</dataSources>
 	</class>-->
 	<!--<class name="CapControls.Analytics.OutcomeAnalysis">
-		<dependency class="CapControls.Common.WICalc" />
+		<dependency class="EM.BusinessLogic.Analytics.CapTableAnalyticsCalc.CapTableAnalyticsCalcEngine" />
 	</class>-->
 	<!--<class name="CapControls.CreateEditWiz04_1">
 		<dataSources>
@@ -57,11 +57,11 @@
 		<dependency class="EM.BusinessLogic.CapControls.Common.Adjustments" />
 		<dependency procedure="spGetAnalyticsAll" />
 	</class>
-	<!--<class name="CapControls.Common.WICalc">
+	<class name="EM.BusinessLogic.Analytics.CapTableAnalyticsCalc.CapTableAnalyticsCalcEngine">
 		<dependency procedure="spGetAnalyticsAll" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
-		<dependency class="CapControls.Common.Adjustments" />
-	</class>-->
+		<dependency class="EM.BusinessLogic.CapControls.Common.Adjustments" />
+	</class>
 	<!--<class name="CapTableBuilder">
 		<dependency procedure="spGetCapTableBaseData" />
 		<dependency class="CapControls.Common.DebtsDividends" />
@@ -93,7 +93,7 @@
 		<dependency procedure="spGetSeriesDebt" />
 		<dependency procedure="spGetSeriesOptionPlan" />
 		<dataSources>
-			<!--<dataSource name="vCallProvisionWithProposed" />-->
+			<!--<dataSource name="vCallProvisionWithProposed" />--> <!--This view doesn't have any data in CC-->
 			<dataSource name="v_cc_carve_out_ranges_with_proposed" />
 			<dataSource name="v_cc_carve_out_with_proposed" />
 			<dataSource name="v_cc_ConvertibleWithProposed" />
@@ -101,7 +101,7 @@
 			<dataSource name="v_cc_PreferenceWithProposed" />
 			<dataSource name="v_cc_preferred_with_proposed" />
 			<dataSource name="v_cc_RedemptionWithProposed" />
-			<!--<dataSource name="vSecuritySeriesCertificateInformationWithProposed" />-->
+			<dataSource name="v_cc_SecuritySeriesCertificateInformationWithProposed" />
 			<dataSource name="v_cc_StockAppreciationRightWithProposed" />
 			<dataSource name="v_cc_WarrantWithProposed" />
 		</dataSources>
@@ -161,7 +161,7 @@
 	<class name="EM.BusinessLogic.CapControls.WaterfallAnalysis.OutcomeOverEVData">
 		<dependency procedure="spGetAnalyticsAll" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
-		<dependency class="CapControls.Common.Adjustments" />
+		<dependency class="EM.BusinessLogic.CapControls.Common.Adjustments" />
 		<dependency class="EM.BusinessLogic.CapControls.PersonalOutcomeData" />
 	</class>
 	<class name="EM.BusinessLogic.CapControls.PersonalOutcomeData">
@@ -205,17 +205,17 @@
 		<dependency procedure="spGetAllControlledParties" />
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
 	</class>-->
-	<class name="CapControls.WFAChartData"> <!--WfaChartController-->
+	<class name="EM.BusinessLogic.CapControls.WaterfallAnalysis.WFAChartData"> <!--WfaChartController-->
 		<dependency procedure="spGetPreferredSeriesMultiEV" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
 		<dependency class="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVData" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
 		<!--<dependency class="CapControls.Reports.BreakPointsData" />-->
 	</class>
-	<class name="CapControls.IssueOwnership.IssueOwn">
+	<!--<class name="CapControls.IssueOwnership.IssueOwn">
 		<dependency class="CapControls.Common.IssueOwner" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
-	</class>
+	</class>-->
 
 	
 	<!-- Procedures -->
@@ -647,7 +647,7 @@
 		</dataSources>
 	</procedure>
 	<procedure name="spGetAllControlledParties">
-		<dependency procedure="fnGetFullName" />
+		<!--<dependency procedure="fnGetFullName" />-->
 		<dataSources>
 			<dataSource name="v_cc_client_affiliate" />
 			<!--<dataSource name="ClientAffiliateControllingParty" />-->

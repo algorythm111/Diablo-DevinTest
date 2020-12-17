@@ -126,12 +126,15 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal Amount { get; set; }
         }
 
+        public OutcomeScenarioReportResult() { }
+
         public OutcomeScenarioReportResult(int companyId, int scenarioId, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
-            AllClientData clientData = new AllClientData(capControlsRep);
+            var clientData = new AllClientData(companyId,capControlsRep);
+            clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(ScenarioId, clientData);
             PopulateReportData();
         }
@@ -141,10 +144,11 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             CompanyId = companyId;
             //ScenarioId = scenarioId;
             calcEngine = new CapTableAnalyticsCalcEngine(companyId, -99, capControlsRep);
-            AllClientData clientData = new AllClientData(capControlsRep);
+            var clientData = new AllClientData(companyId, capControlsRep);
             calcEngine.Scenario = new OutcomeScenarioForReports(companyId, -99, false, clientData);
             calcEngine.Scenario.CloseDate = exitDate;
             calcEngine.Scenario.EnterpriseValue = enterpriseValue;
+            clientData.PullData(typeof(CapTableAnalyticsCalcEngine));
             calcEngine.RunCalc(-99, clientData);
             PopulateReportData();
         }

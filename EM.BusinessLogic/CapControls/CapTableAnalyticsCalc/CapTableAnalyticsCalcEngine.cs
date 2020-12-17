@@ -3,6 +3,7 @@ using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -22,6 +23,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public int ScenarioID { get; set; }
         public OutcomeScenarioForReports Scenario { get; set; }
         public decimal EnterpriseValue { get; set; }
+        public decimal? OVEnterpriseValue { get; set; }
         public DateTime ExitDate { get; set; } //TODO:  was CloseDate in WICalc
         public CapControls.Common.Exercises ExercisesObj { get; set; }
         public Dictionary<string, Outcome> Outcomes { get { return outcomes.SeriesChoiceList; } }
@@ -121,7 +123,13 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 Scenario = new OutcomeScenarioForReports(CompanyId, curScenarioID, false, clientData);
                 ScenarioName = Scenario.Description;
             }
-            EnterpriseValue = Scenario.EnterpriseValue;
+
+            if (OVEnterpriseValue == null)
+                EnterpriseValue = Scenario.EnterpriseValue;
+            else
+                EnterpriseValue = (decimal)OVEnterpriseValue;
+
+            //EnterpriseValue = Scenario.EnterpriseValue;
 
             DataTable outDT = null;
             DataTable exDT = null;
@@ -687,7 +695,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            }                            
                         }
                     }
                 }
@@ -725,7 +736,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.DebtPrefAggList[key].Include = true;
+                            if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.DebtPrefAggList[key].Include = true;
+                            }
                         }
                     }
                 }
@@ -799,10 +813,15 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             // Remove from warrant and outcome
                             string key = OutcomesObj.BuildConvertsKey(ovp.Value);
                             if (ovp.Value.FromType == SecurityIssueTypes.Warrant)
-                                ExercisesObj.WarrantPrefAggList[key].Include = false;
-                            else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
-                                ExercisesObj.DebtPrefAggList[key].Include = false;
-
+                                if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.WarrantPrefAggList[key].Include = false;
+                                }
+                                else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
+                                if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.DebtPrefAggList[key].Include = false;
+                                }
                             remove.Add(ovp.Key);
                         }
                     }
@@ -1351,6 +1370,41 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 o.PoTotal = 0;
                 o.IncludeInLiq = false;
             }
+        }
+
+        [Transaction]
+        public Dictionary<int, decimal> BuildCODebtAlloc()
+        {
+            Dictionary<int, decimal> PercentTotal = new Dictionary<int, decimal>();
+            Dictionary<int, decimal> PercentReturn = new Dictionary<int, decimal>();
+
+            decimal total = 0;
+            foreach (OutcomeScenarioCarveOut oc in Scenario.CarveOuts)
+            {
+                decimal curTotal = oc.GetAdjustmentAmount(EnterpriseValue, DistE, outcomes.SeriesList);
+                total += curTotal;
+                PercentTotal.Add(oc.SecuritySeriesID, curTotal);
+            }
+
+            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggBySeries)
+            {
+                decimal curTotal = kvp.Value.OustandingDebtValue;
+                total += curTotal;
+                PercentTotal.Add(kvp.Key, curTotal);
+            }
+            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggPrefBySeries)
+            {
+                decimal curTotal = kvp.Value.OustandingDebtValue;
+                total += curTotal;
+                PercentTotal.Add(kvp.Key, curTotal);
+            }
+
+            foreach (KeyValuePair<int, decimal> kvp in PercentTotal)
+            {
+                PercentReturn.Add(kvp.Key, (kvp.Value / total));
+            }
+
+            return PercentReturn;
         }
 
     }

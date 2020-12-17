@@ -11,7 +11,6 @@ using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -19,7 +18,6 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
-using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
@@ -50,7 +48,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.Entity.Spatial;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -911,7 +908,7 @@ namespace EM.Entities.Repositories
 
             return this.Materialize(query, page, pageSize);
         }
-        
+
         [Transaction]
         public void DeletePackage(decimal id, decimal companyId)
         {
@@ -2610,6 +2607,38 @@ namespace EM.Entities.Repositories
             IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery> query = sortAndFilter(envelopes);
 
             return this.Materialize(query.Select(selector), page, pageSize);
+        }
+
+        [Transaction]
+        public (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopes<T>(int companyId, int packageId,
+            Expression<Func<LinkedPackageRecipientQuery, T>> selector,
+            Func<IQueryable<LinkedPackageRecipientQuery>, IQueryable<LinkedPackageRecipientQuery>> sortAndFilter)
+        {
+            Expression<Func<DOCUMENT_ENVELOPE, PackageEnvelopeQuery>> envelopeSelector = this.GetDocumentEnvelopeQuerySelector();
+
+            IQueryable<DOCUMENT_PACKAGE> query1 = this.context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId && x.DOCUMENTPACKAGEID == packageId)
+                .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.Any(dpr => !(dpr is DocumentPackageRecipientDynamic)));
+
+            IQueryable<LinkedPackageRecipientQuery> query2 = query1
+                .LeftJoin(this.context.DOCUMENT_ENVELOPES.Where(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                    x => x,
+                    x => x.DOCUMENT_PACKAGE,
+                    (x1, x2) => new { Package = x1, Envelope = x2 })
+                .Union(this.context.DOCUMENT_ENVELOPES.Where(e => e.EnvelopeStatus == EnvelopeStatus.Voided)
+                    .Join(query1,
+                        x => x.DOCUMENT_PACKAGE,
+                        x => x,
+                        (x1, x2) => new { Package = x2, Envelope = x1 })
+                )
+                .Select(x => new LinkedPackageRecipientQuery()
+                {
+                    PackageEnvelope = envelopeSelector.Invoke(x.Envelope)
+                });
+
+            IQueryable<T> query = sortAndFilter(query2).Select(selector);
+
+            return this.Materialize(query, 1, int.MaxValue);
         }
 
         [Transaction]

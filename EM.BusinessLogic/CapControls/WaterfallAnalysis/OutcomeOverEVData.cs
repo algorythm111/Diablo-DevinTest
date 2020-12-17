@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.CapControls.Common;
+﻿using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
+using EM.BusinessLogic.CapControls.Common;
 using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
@@ -26,7 +27,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		public int MaxOutList;
 		public int MaxOut { get; set; }
 		public int MaxVisible { get; set; }
-		public WICalc wiCalc { get; set; }
+		public CapTableAnalyticsCalcEngine wiCalc { get; set; }
 		public List<OutcomesOverEVItem> AllOutcomes { get; set; }
 		public List<decimal> AllEV { get; set; }
 		private List<TAEVItem> Outcomes;
@@ -180,15 +181,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				// Setup wicalc
 				wiCalc = null;
 
-
-				wiCalc = new WICalc((int)prms.ClientID, (int)prms.ScenarioID);
+				wiCalc = new CapTableAnalyticsCalcEngine((int)prms.ClientID, (int)prms.ScenarioID);
 
 				if (SeriesGuids != null)
 					wiCalc.SeriesGuids = SeriesGuids;
 
 				wiCalc.forEV = true;
 				wiCalc.OVEnterpriseValue = ev;
-				wiCalc.CloseDate = scenario.CloseDate;
+				wiCalc.ExitDate = scenario.CloseDate;
 
 				adjustments.TotalCarveOut = 0;
 				adjustments.EnterpriseValue = ev;
@@ -200,7 +200,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				outcomes.ClearWarrantDebtPref();
 
 				// Run calc
-				wiCalc.RunCalc((int)scenario.ScenarioID, adjustments, exericses, outcomes, scenario, 0/*CapTableVersion.DefaultVersion*/);
+				wiCalc.RunCalc((int)scenario.ScenarioID, adjustments, exericses, outcomes, scenario);
 				if (calcPersonalOutcome)
 				{
 					pd = new PersonalOutcomeData(prms.ClientID.Value, ClientData);

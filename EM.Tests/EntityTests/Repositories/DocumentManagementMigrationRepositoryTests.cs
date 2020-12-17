@@ -203,7 +203,7 @@ namespace EM.Tests.EntityTests.Repositories
             featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                 .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-            appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+            appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                 .Returns(Task.CompletedTask);
 
             documents.ForEach(d =>
@@ -324,7 +324,7 @@ namespace EM.Tests.EntityTests.Repositories
             featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                 .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-            appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+            appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                 .Returns(Task.CompletedTask);
 
             documents.ForEach(d =>
@@ -775,7 +775,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documentRepository.GetDocumentById((int)companyId, documentBo.Id).Returns(new Document()
@@ -903,7 +903,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 // Act
@@ -1316,7 +1316,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
@@ -1426,7 +1426,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID)
@@ -1728,7 +1728,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID).Returns(documentBusinessObject);
@@ -1834,7 +1834,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documentRepository.GetDocumentById((int)companyId, (int)ems_participant_document_link.DOCID).Returns(documentBusinessObject);
@@ -2563,7 +2563,7 @@ namespace EM.Tests.EntityTests.Repositories
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
 
-                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementMigrationEvent>())
+                appMonitoringEventService.SubmitDocumentManagementMigrationEvent(Arg.Any<DocumentManagementCompanyDataMigrationEvent>())
                     .Returns(Task.CompletedTask);
 
                 documents.ForEach(d => configureDocumentRepository(documentRepository, d));

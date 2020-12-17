@@ -9,6 +9,7 @@ using EM.BusinessLogic.CapControls.Enum;
 //using CapControls.ProcedureMapping;
 using System.Linq;
 using System.Threading;
+using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -225,7 +226,7 @@ namespace EM.BusinessLogic.CapControls
 	}
 	public class PersonalOutcomeData
 	{
-		public WICalc wiCalc { get; set; }
+		public CapTableAnalyticsCalcEngine wiCalc { get; set; }
 		public List<CarveOutDetail> Carveout { get; set; }
 		public string InvestorName { get; set; }
 		public string ScenarioName { get; set; }
@@ -277,12 +278,12 @@ namespace EM.BusinessLogic.CapControls
 				tEvent.Set();
 			}
 		}
-		private void GetData(PersonalOutcomeParentParams prms, bool loadParent, WICalc calced = null)
+		private void GetData(PersonalOutcomeParentParams prms, bool loadParent, CapTableAnalyticsCalcEngine calced = null)
 		{
 			// Run the wi calc
-			wiCalc = calced ?? new WICalc(prms.ClientID.Value, prms.ScenarioID.Value);
+			wiCalc = calced ?? new CapTableAnalyticsCalcEngine(prms.ClientID.Value, prms.ScenarioID.Value);
 			if (calced == null)
-				wiCalc.RunCalc((int)prms.ScenarioID, 0);
+				wiCalc.RunCalc((int)prms.ScenarioID);
 
 			// Load investor list
 			if (loadParent)
@@ -396,7 +397,7 @@ namespace EM.BusinessLogic.CapControls
 			foreach (OutcomeScenarioCarveOut ocs in wiCalc.Scenario.CarveOuts)
 			{
 				SecuritySeriesInformation si = new SecuritySeriesInformation();
-				si.ClientID = wiCalc.ClientID;
+				si.ClientID = wiCalc.CompanyId;
 
 				si.Load(ocs.SecuritySeriesID, ClientData);
 
@@ -1378,7 +1379,7 @@ namespace EM.BusinessLogic.CapControls
 			}).OrderBy(d => d.AffiliateId).ToDictionary(k => k.AffiliateId, v => v.Party.ToList());
 		}
 
-		public void FromWICalc(WICalc calced, List<Investor> investors, bool showControl, Dictionary<int, List<Investor>> controlledParties)
+		public void FromWICalc(CapTableAnalyticsCalcEngine calced, List<Investor> investors, bool showControl, Dictionary<int, List<Investor>> controlledParties)
 		{
 			ParentDict = new Dictionary<int, ParentAffData>();
 			ParentList = new List<ParentAffData>();
@@ -1391,7 +1392,7 @@ namespace EM.BusinessLogic.CapControls
 				};
 				ParentDict.Add(pad.AffiliateID, pad);
 				ParentList.Add(pad);
-				pad.GetControlledParties(calced.ClientID, pad.AffiliateID, showControl, pad.InvestorName, controlledParties[i.AffiliateID]);
+				pad.GetControlledParties(calced.CompanyId, pad.AffiliateID, showControl, pad.InvestorName, controlledParties[i.AffiliateID]);
 			});
 			GetData(null, false, calced);
 

@@ -71,7 +71,6 @@ namespace EM.Entities.DataAccess
 
                     from doc in erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_DOCUMENTS
 
-                    where erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic
                     select new DocumentEnvelopeRecipientLinkDocumentDatas()
                     {
                         BS__EMS_OPTION_GRANT = so,

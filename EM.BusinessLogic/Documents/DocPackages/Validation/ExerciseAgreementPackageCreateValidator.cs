@@ -17,8 +17,6 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
         public ExerciseAgreementPackageCreateValidator(IDocumentManagementRepository documentManagementRepository) : base(documentManagementRepository)
         {
             RuleFor(x => x.Id.Value).Equal(0).When(x => x.Id.HasValue);
-            RuleFor(x => x.Documents).NotEmpty().Must(x => x.Any(y => y.UseMergeTags == true))
-                .WithMessage("Package must have at least one document that uses merge tags");
             RuleFor(x => x.Recipients).NotEmpty().Must(x => x.OfType<DynamicRecipient>().Count(y => y.DynamicType == RecipientDynamicType.LinkedPlans || y.DynamicType == RecipientDynamicType.LinkedGrantPackageCodes) == 1)
                 .WithMessage($"Package must have a dynamic recipient that links to plan or grant package code");
             RuleFor(x => x.Name)

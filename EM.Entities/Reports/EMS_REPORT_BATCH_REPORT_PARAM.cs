@@ -21,8 +21,6 @@ namespace EM.Entities.Reports
 
         public decimal? LASTMODUSERID { get; set; }
 
-        public string REPORTJSONDATA { get; set; }
-
         [Key]
         public decimal REPORTBATCHPARAMID { get; set; }
 
