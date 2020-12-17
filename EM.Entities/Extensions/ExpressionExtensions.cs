@@ -25,7 +25,7 @@ namespace EM.Entities.Extensions
         }
         public static Expression<Func<T, bool>> AndNumberExactFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, int>> selector, Dictionary<string, List<string>> filters)
         {
-            return exp.And(StringFilter(selector, filters));
+            return exp.And(NumberExactFilter(selector, filters));
         }
 
         public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime>> selector, Dictionary<string, List<string>> filters)
@@ -106,7 +106,7 @@ namespace EM.Entities.Extensions
               (selector.Invoke(x).HasValue && start <= selector.Invoke(x) && selector.Invoke(x) <= end));
         }
 
-        public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTimeOffset?>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTimeOffset?>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -181,7 +181,7 @@ namespace EM.Entities.Extensions
             string propName = me.Member.Name.FormatCamelCase();
             string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
             bool successfulConversion = int.TryParse(filterValueString, out int filterValue);
-            return x => filterValueString == null || (successfulConv selector.Invoke(x) == filterValue;
+            return x => filterValueString == null || (successfulConversion && selector.Invoke(x) == filterValue);
         }
 
         private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(Expression<Func<T, TEnum>> selector,

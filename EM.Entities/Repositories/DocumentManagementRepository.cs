@@ -914,18 +914,52 @@ namespace EM.Entities.Repositories
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
             IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId);
+            Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
             var query1 = packages.Select(x => new PackageDTO()
             {
-
+                CompanyId = x.COMPANYID,
+                Description = x.DESCRIPTION,
+                EffectiveDate = null,
+                Id = x.DOCUMENTPACKAGEID,
+                LastModDateTime = x.LASTMODDATETIME,
+                LastModUserId = x.LASTMODUSERID,
+                LinkedType = null,
+                Name = x.NAME,
+                PackageType = packageTypeSelector.Invoke(x),
+                PublicToParticipantPortal = null,
+                Status = null,
+                TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                TotalEnvelopeCount = x.DOCUMENT_ENVELOPES.Count(),
             });
 
             var pred = PredicateBuilder.True<PackageDTO>()
+                .AndStringFilter(x => x.Name, filters)
                 .AndStringFilter(x => x.Description, filters)
                 .AndEnumFilter(x => x.LinkedType, (x, s) => x.LinkedType == s, filters)
-                .AndEnumFilter(x => x.PackageType, (x,s) => x.PackageType == s, filters)
-                .AndEnumFilter(x => x.Status, (x,s) => x.Status == s, filters)
-                .AndNumberFilterExact()
+                .AndEnumFilter(x => x.PackageType, (x, s) => x.PackageType == s, filters)
+                .AndEnumFilter(x => x.Status, (x, s) => x.Status == s, filters)
+                .AndNumberExactFilter(x => x.TotalCompleted, filters)
+                .AndNumberExactFilter(x => x.TotalReleased, filters)
+                .AndNumberExactFilter(x => x.TotalErrors, filters)
+                .AndDateFilter(x => x.EffectiveDate, filters)
                 ;
+            var query2 = query1.Where(pred)
+                .OrderBy(x => 0)
+                .Sort(x => x.Name, sortDto)
+                .Sort(x => x.Description, sortDto)
+                .Sort(x => x.LinkedType, sortDto)
+                .Sort(x => x.PackageType, sortDto)
+                .Sort(x => x.Status, sortDto)
+                .Sort(x => x.TotalCompleted, sortDto)
+                .Sort(x => x.TotalReleased, sortDto)
+                .Sort(x => x.TotalErrors, sortDto)
+                .Sort(x => x.EffectiveDate, sortDto)
+                .Sort(x => x.Id, true)
+                ;
+
+            return this.Materialize(query2, page, pageSize);
         }
 
         [Transaction]
