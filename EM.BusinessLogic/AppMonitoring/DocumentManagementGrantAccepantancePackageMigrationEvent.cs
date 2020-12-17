@@ -9,8 +9,8 @@ namespace EM.BusinessLogic.AppMonitoring
     public class DocumentManagementGrantAccepantancePackageMigrationEvent : DocumentManagementMigrationEvent
     {
         public override DiabloEventCategory DiabloEventCategory { get; } = DiabloEventCategory.DocumentManagementGrantAcceptancePackageMigration;
-        public int RsAwardPending { get; set; }
-        public int StockOptionsPending { get; set; }
+        public int PendingRsAwards { get; set; }
+        public int PendingStockOptions { get; set; }
         public int GrantPackageCodeId { get; set; }
     }
 }
