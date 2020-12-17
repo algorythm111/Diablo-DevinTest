@@ -152,7 +152,7 @@ namespace EM.Tests.RepositoryTests
             Assert.False(!result.Successful);
         }
 
-        [Fact(Skip = "CapTable Report Test")]
+        [Fact/*(Skip = "CapTable Report Test")*/]
         public void OutcomeScenarioTest()
         {
             int companyid = 154314;
@@ -162,7 +162,7 @@ namespace EM.Tests.RepositoryTests
             Assert.True(result.CarveOutAdjustmentsToEVTable.Count > 0);
         }
 
-        [Fact(Skip = "CapTable Report Test")]
+        [Fact/*(Skip = "CapTable Report Test")*/]
         public void WaterfallAnalysisReportTest()
         {
             int companyid = 154314;

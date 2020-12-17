@@ -1425,16 +1425,17 @@ namespace EM.Entities.Repositories
                 var p42 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p43 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p44 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p45 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p46 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p47 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p48 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p49 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p50 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p51 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p52 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p53 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p54 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p45 = new OracleParameter("p_ssCertWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);                
+                var p46 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p47 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p48 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p49 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p50 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p51 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p52 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p53 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
@@ -1490,6 +1491,7 @@ namespace EM.Entities.Repositories
                 command.Parameters.Add(p52);
                 command.Parameters.Add(p53);
                 command.Parameters.Add(p54);
+                command.Parameters.Add(p55);
 
                 try
                 {
