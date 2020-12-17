@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.DTO.Documents.Enums;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +11,7 @@ namespace EM.DTO.Documents
     {
         public int TotalCompleted { get; set; }
         public int TotalReleased { get; set; }
-        public string LinkedType { get; set; }
+        public RecipientDynamicType LinkedType { get; set; }
         public int TotalErrors { get; set; }
         public int TotalEnvelopeCount{ get; set; }
     }

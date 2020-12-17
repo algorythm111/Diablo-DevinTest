@@ -18,6 +18,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
+using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities.Awards;
@@ -907,6 +908,24 @@ namespace EM.Entities.Repositories
             query = sorter(query);
 
             return this.Materialize(query, page, pageSize);
+        }
+
+        [Transaction]
+        public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
+        {
+            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId);
+            var query1 = packages.Select(x => new PackageDTO()
+            {
+
+            });
+
+            var pred = PredicateBuilder.True<PackageDTO>()
+                .AndStringFilter(x => x.Description, filters)
+                .AndEnumFilter(x => x.LinkedType, (x, s) => x.LinkedType == s, filters)
+                .AndEnumFilter(x => x.PackageType, (x,s) => x.PackageType == s, filters)
+                .AndEnumFilter(x => x.Status, (x,s) => x.Status == s, filters)
+                .AndNumberFilterExact()
+                ;
         }
 
         [Transaction]
