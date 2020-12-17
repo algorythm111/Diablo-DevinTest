@@ -9,22 +9,25 @@ namespace EM.BusinessLogic.Services
 {
     public class AppMonitoringEventService : IAppMonitoringEventService
     {
-        private readonly IEventService<DocumentManagementMigrationEvent> _documentManagementMigrationEventService;
+        private readonly IEventService<DocumentManagementCompanyDataMigrationEvent> _documentManagementCompanyDataMigrationEventService;
         private readonly IEventService<DocumentManagementDocumentMigrationEvent> _documentManagementDocumentMigrationEventService;
+        private readonly IEventService<DocumentManagementMigrationEvent> _documentManagementMigrationEventService;
 
         public AppMonitoringEventService(
-            IEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService,
-            IEventService<DocumentManagementDocumentMigrationEvent> documentManagementDocumentMigrationEventService)
+            IEventService<DocumentManagementCompanyDataMigrationEvent> documentManagementCompanyDataMigrationEventService,
+            IEventService<DocumentManagementDocumentMigrationEvent> documentManagementDocumentMigrationEventService,
+            IEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService)
         {
-            _documentManagementMigrationEventService = documentManagementMigrationEventService;
+            _documentManagementCompanyDataMigrationEventService = documentManagementCompanyDataMigrationEventService;
             _documentManagementDocumentMigrationEventService = documentManagementDocumentMigrationEventService;
+            _documentManagementMigrationEventService = documentManagementMigrationEventService;
         }
 
         [Transaction]
-        public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent documentManagementMigrationEvent)
+        public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementCompanyDataMigrationEvent documentManagementMigrationEvent)
         {
             documentManagementMigrationEvent.Timestamp = DateTimeOffset.Now;
-            await _documentManagementMigrationEventService.SubmitEvent(documentManagementMigrationEvent).ConfigureAwait(false);
+            await _documentManagementCompanyDataMigrationEventService.SubmitEvent(documentManagementMigrationEvent).ConfigureAwait(false);
         }
 
         [Transaction]
@@ -32,6 +35,13 @@ namespace EM.BusinessLogic.Services
         {
             documentManagementDocumentMigrationEvent.Timestamp = DateTimeOffset.Now;
             await _documentManagementDocumentMigrationEventService.SubmitEvent(documentManagementDocumentMigrationEvent).ConfigureAwait(false);
+        }
+
+        [Transaction]
+        public async Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent @event)
+        {
+            @event.Timestamp = DateTimeOffset.Now;
+            await _documentManagementMigrationEventService.SubmitEvent(@event).ConfigureAwait(false);
         }
     }
 }

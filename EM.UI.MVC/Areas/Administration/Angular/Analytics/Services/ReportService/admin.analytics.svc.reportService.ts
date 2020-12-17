@@ -11,7 +11,7 @@ namespace admin.analytics {
     fromFiscalPeriodSelected = null;
     toFiscalPeriodSelected = null;
     filters: any = {};
-    reportFilterObj: any = {};
+    reportFilterObj: ReportFilterGraphDTO = {} as any;
     report: any = {};
     reportFormat = 'html';
     state = this.profileState.storage;
@@ -91,6 +91,7 @@ namespace admin.analytics {
     //#endregion
 
     //#region Methods: Public
+  
     initializeData(reportCode) {
       this.resetReport();
       this.reportCode = reportCode;

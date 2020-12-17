@@ -21,6 +21,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -145,7 +146,7 @@ namespace EM.Entities.Repositories
                     .ToList();
                 _logger.LogInformation("Discovered {count} documents", documents.Count);
                 _logger.LogInformation("Mapping documents to package");
-
+                var migrationEventServiceWrapper = new MigrationEventServiceWrapper(_appMonitoringEventService, migration);
                 foreach (EMS_PARTICIPANT_DOCUMENT document in documents)
                 {
                     using (_logger.CreateContext(lb => lb.WithProperty("DocId", (int)document.DOCID)
@@ -165,7 +166,7 @@ namespace EM.Entities.Repositories
                         List<DOCUMENT_PACKAGE> packages = null;
                         try
                         {
-                            packages = this.ProcessDocument(document, documents);
+                            packages = this.ProcessDocument(document, documents, migrationEventServiceWrapper);
                             _oracleContext.DOCUMENT_PACKAGES.AddRange(packages);
                             _oracleContext.MIG_MIGRATED_DATAS.AddRange(packages.Select(p => new MIG_MIGRATED_DATA()
                             {
@@ -204,7 +205,7 @@ namespace EM.Entities.Repositories
                 if (aggExecption.Any())
                 {
                     transaction.Rollback();
-                    this.SubmitEvents(migration, results, stopWatch.ElapsedMilliseconds, false);
+                    migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, false);
                     throw new AggregateException("Errors migrating migration", aggExecption);
                 }
                 else
@@ -221,7 +222,7 @@ namespace EM.Entities.Repositories
 
                     _oracleContext.SaveChanges();
                     transaction.Commit();
-                    this.SubmitEvents(migration, results, stopWatch.ElapsedMilliseconds, true);
+                    migrationEventServiceWrapper.SubmitEvents(results, stopWatch.ElapsedMilliseconds, true);
                 }
             }
         }
@@ -297,7 +298,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
+        private List<DOCUMENT_PACKAGE> ProcessDocument(EMS_PARTICIPANT_DOCUMENT document, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, MigrationEventServiceWrapper migrationEventServiceWrapper)
         {
             _logger.LogInformation("Processing document");
             //DEVNOTE: Using the document BO instead of the entity because the entity doesn't seem to get all the document links. In the BO links are extracted from a view V_EMS_P_DOC_LINK
@@ -325,7 +326,7 @@ namespace EM.Entities.Repositories
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.GrantAcceptance))
                 {
-                    yield return this.ProcessDocumentAsGrantAcceptance(documentLtip, documentTypeNull, allDocuments);
+                    yield return this.ProcessDocumentAsGrantAcceptance(documentLtip, documentTypeNull, allDocuments, migrationEventServiceWrapper);
                 }
                 else if (this.Compare(migrationPackageType, MigrationPackageType.SeedCapitalAcceptance))
                 {
@@ -933,7 +934,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsGrantAcceptance(Document document, Document documentTypeNull, List<EMS_PARTICIPANT_DOCUMENT> allDocuments)
+        private IEnumerable<DOCUMENT_PACKAGE> ProcessDocumentAsGrantAcceptance(Document document, Document documentTypeNull, List<EMS_PARTICIPANT_DOCUMENT> allDocuments, MigrationEventServiceWrapper migrationEventServiceWrapper)
         {
             int gpcId = documentTypeNull.Links.FirstOrDefault().Id;
 
@@ -951,7 +952,20 @@ namespace EM.Entities.Repositories
 
             decimal packageRecipientId = _oracleContext.GetSequence(_seq_document_package_recipient).GetNextVal();
             List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments = this.GetGrantAcceptancePackageDocuments(documentTypeNull.CompanyId, gpcId);
-            List<DOCUMENT_ENVELOPE> envelopes = this.GetGrantAcceptancePackageEnvelopes(documentTypeNull.CompanyId, gpcId, packageRecipientId);
+            int companyId = documentTypeNull.CompanyId;
+            List<DOCUMENT_ENVELOPE> envelopes = this.GetGrantAcceptancePackageEnvelopes(companyId, gpcId, packageRecipientId);
+
+            int releasedAward = _oracleContext.EMS_RS_AWARDS.Count(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == gpcId && x.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Pending);
+            int releasedStocks = _oracleContext.BS__EMS_OPTION_GRANTS.Count(x => x.COMPANYID == companyId && x.GRANTPACKAGECODEID == gpcId && x.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Pending);
+
+            migrationEventServiceWrapper.SubmitEvent(new DocumentManagementGrantAccepantancePackageMigrationEvent()
+            {
+                DocId = documentTypeNull.Id,
+                DocNumber = documentTypeNull.DocumentCode,
+                PendingRsAwards = releasedAward,
+                PendingStockOptions = releasedStocks,
+                GrantPackageCodeId = gpcId
+            });
 
             yield return new DocumentPackageGrantAcceptance()
             {
@@ -1099,55 +1113,6 @@ namespace EM.Entities.Repositories
                 },
                 DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>()
             };
-        }
-
-        [Trace]
-        private void SubmitEvents(MIG_MIGRATION_SCHEDULE migration, List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
-        {
-            _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementMigrationEvent()
-            {
-                CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                CompanyId = (int)migration.COMPANYID,
-                CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                DurationMs = durationMs,
-                MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
-                MigrationSuccess = success,
-                SourceDocumentCount = results.Count,
-            });
-
-            foreach ((EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool) result in results)
-            {
-                if (result.Item2 == null)
-                {
-                    _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
-                    {
-                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
-                        DocId = (int)result.Item1.DOCID,
-                        PackageType = null,
-                        CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                        CompanyId = (int)migration.COMPANYID,
-                        CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                        Success = false,
-                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
-                    });
-                    continue;
-                }
-
-                foreach (DOCUMENT_PACKAGE package in result.Item2 ?? new List<DOCUMENT_PACKAGE>())
-                {
-                    _appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
-                    {
-                        MigrationScheduleId = (int)migration.MIGMIGRATIONSCHEDULEID,
-                        DocId = (int)result.Item1.DOCID,
-                        PackageType = package.PackageType,
-                        CCID = migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                        CompanyId = (int)migration.COMPANYID,
-                        CompanyName = migration.BS__EMS_COMPANY.COMPANYNAME,
-                        Success = result.Item3,
-                        DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
-                    });
-                }
-            }
         }
 
         [Trace]
@@ -1419,6 +1384,86 @@ namespace EM.Entities.Repositories
             public const string SecurityType = "securitytype";
             public const string SecurityIssueCertificate = "securityissuecertificate";
             public const string SecurityCertificate = "securitycertificate";
+        }
+
+        private class MigrationEventServiceWrapper
+        {
+            private readonly IAppMonitoringEventService _appMonitoringEventService;
+            private readonly MIG_MIGRATION_SCHEDULE _migration;
+
+            public MigrationEventServiceWrapper(IAppMonitoringEventService appMonitoringEventService, MIG_MIGRATION_SCHEDULE migration)
+            {
+                _appMonitoringEventService = appMonitoringEventService;
+                _migration = migration;
+            }
+
+            [Transaction]
+            public void SubmitEvent(DocumentManagementMigrationEvent @event)
+            {
+                @event.CCID = @event.CCID ?? _migration.BS__EMS_COMPANY.CLIENTCOMPANYID;
+                @event.CompanyId = (int)_migration.COMPANYID;
+                @event.CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME;
+                @event.MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID;
+                _appMonitoringEventService.SubmitDocumentManagementMigrationEvent(@event).Wait();
+            }
+
+            [Transaction]
+            public void SubmitEvents(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
+            {
+                this.SubmitEventsAsync(results, durationMs, success).Wait();
+            }
+
+            [Trace]
+            private Task SubmitEventsAsync(List<(EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool)> results, long durationMs, bool success)
+            {
+                List<Task> tasks = new List<Task>();
+                tasks.Add(_appMonitoringEventService.SubmitDocumentManagementMigrationEvent(new DocumentManagementCompanyDataMigrationEvent()
+                {
+                    CCID = _migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                    CompanyId = (int)_migration.COMPANYID,
+                    CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME,
+                    DurationMs = durationMs,
+                    MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
+                    MigrationSuccess = success,
+                    SourceDocumentCount = results.Count,
+                }));
+
+                foreach ((EMS_PARTICIPANT_DOCUMENT, List<DOCUMENT_PACKAGE>, bool) result in results)
+                {
+                    if (result.Item2 == null)
+                    {
+                        tasks.Add(_appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                        {
+                            MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
+                            DocId = (int)result.Item1.DOCID,
+                            PackageType = null,
+                            CCID = _migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                            CompanyId = (int)_migration.COMPANYID,
+                            CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME,
+                            Success = false,
+                            DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
+                        }));
+                        continue;
+                    }
+
+                    foreach (DOCUMENT_PACKAGE package in result.Item2 ?? new List<DOCUMENT_PACKAGE>())
+                    {
+                        tasks.Add(_appMonitoringEventService.SubmitDocumentManagementDocumentMigrationEvent(new DocumentManagementDocumentMigrationEvent()
+                        {
+                            MigrationScheduleId = (int)_migration.MIGMIGRATIONSCHEDULEID,
+                            DocId = (int)result.Item1.DOCID,
+                            PackageType = package.PackageType,
+                            CCID = _migration.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                            CompanyId = (int)_migration.COMPANYID,
+                            CompanyName = _migration.BS__EMS_COMPANY.COMPANYNAME,
+                            Success = result.Item3,
+                            DocNumber = $"{result.Item1.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX}{result.Item1.DOCNUMBER:00000000}",
+                        }));
+                    }
+                }
+
+                return Task.WhenAll(tasks.ToArray());
+            }
         }
     }
 }

@@ -46,6 +46,10 @@
     padding-left: 25px;
 }
 
+#packageCreationId .card-body-element-pad-top-zero {
+    padding-top: 0px;
+}
+
 #packageCreationId .card-body-element-pad-top-bottom {
     padding-top: 1rem;
     padding-bottom: 1rem;

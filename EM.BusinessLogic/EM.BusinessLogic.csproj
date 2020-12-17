@@ -241,6 +241,8 @@
     <Compile Include="AppMonitoring\BaseEvent.cs" />
     <Compile Include="Analytics\WaterfallAnalysisOptions.cs" />
     <Compile Include="AppMonitoring\DocumentManagementDocumentMigrationEvent.cs" />
+    <Compile Include="AppMonitoring\DocumentManagementGrantAccepantancePackageMigrationEvent.cs" />
+    <Compile Include="AppMonitoring\DocumentManagementCompanyDataMigrationEvent.cs" />
     <Compile Include="AppMonitoring\DocumentManagementMigrationEvent.cs" />
     <Compile Include="Audits\AuditJoinInfo.cs" />
     <Compile Include="Audits\AuditParam.cs" />

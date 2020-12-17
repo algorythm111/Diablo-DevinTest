@@ -56,6 +56,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         UtxLotTransaction[] GetUtxLotTransferInOutTransactions(int equityHolderId, int companyId, int transactionId);
         UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
         bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource);
-        void HandleCompletedAndSoldLsSales(IEnumerable<decimal> transactionIds);
+        void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds);
     }
 }
