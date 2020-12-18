@@ -621,47 +621,19 @@ namespace EM.Entities.Repositories
         public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate)
         {
 
+            BreakPointsParams bpp = new BreakPointsParams();
+            bpp.ClientID = clientID;
+            bpp.ExitDate = exitDate;
 
-            //BreakPointsParams bpp = new BreakPointsParams();
-            //bpp.ClientID = clientID;
-            //bpp.ExitDate = exitDate;
-
-            //BreakPointsData bpd = new BreakPointsData(bpp, true);
-            //List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
-            //                                select new BreakpointReport()
-            //                                {
-            //                                    EnterpriseValue = Convert.ToDecimal(rw["EV"]),
-            //                                    PricePerShare = Convert.ToDecimal(rw["PPS"]),
-            //                                    SeriesName = rw["SeriesName"].ToString(),
-            //                                    Description = rw["Description"].ToString()
-            //                                }).ToList();
-
-            //ClientInfo.ClientName   client.clientname
-            //ClientInfo.ClientLogo  clientlogo.logoPath
-            //ClientInfo.CopyrightText  null
-            //ClientInfo.ClientCurrencyInfo  ClientCurrency
-            //                                  currency.currencyid
-            //                                  currency.isocode
-            //                                  currency.currencyname
-            //                                  currency.symbol
-            //                                  currency.friendlyname
-            //                                  currency.showFxRateWarning
-            //DetailFilter
-            //DetailSort
-
-            List<BreakpointReport> brList = new List<BreakpointReport>();
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Test Debt - Term Loan", "Principal and and interest paid in full"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m, "Common Warrants @ $0.01", "Warrants convert into common stock"));
-            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011m, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock", "Converts into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
-            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
+            BreakPointsData bpd = new BreakPointsData(bpp, true, false,this);
+            List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
+                                             select new BreakpointReport()
+                                             {
+                                                 EnterpriseValue = Convert.ToDecimal(rw["EV"]),
+                                                 PricePerShare = Convert.ToDecimal(rw["PPS"]),
+                                                 SeriesName = rw["SeriesName"].ToString(),
+                                                 Description = rw["Description"].ToString()
+                                             }).ToList();
 
             return brList;
         }

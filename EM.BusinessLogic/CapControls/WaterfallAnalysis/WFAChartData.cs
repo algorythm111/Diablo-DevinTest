@@ -444,7 +444,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			{
 				ClientID = clientId,
 				ExitDate = exitDate
-			}, true, true, clientData).Results);
+			}, true, true).Results);
 			timer.AddStep("Breakpoints");
 			string time = timer.ToString();
 			return breakPoints;
