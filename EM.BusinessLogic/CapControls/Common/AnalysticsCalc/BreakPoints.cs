@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
 //using Telerik.Web.UI;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
@@ -403,7 +404,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         {
             if (!AggBreakPoints.ContainsKey(0))
             {
-                WICalc zeroCalc = new WICalc(ClientID, ScenarioID);
+                CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
                 AddBreakPoints(0, "", "", BreakPointTypes.OutMoney, zeroCalc, 0, SecurityIssueTypes.Common);
             }
         }
@@ -412,8 +413,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public void FindPrefBP()
         {
 
-            WICalc wiCalc = new WICalc(ClientID, ScenarioID);
-            WICalc zeroCalc = new WICalc(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
 
 
             // Loop through each preferred and look for remaining breakpoints
@@ -540,7 +541,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private void AddBreakPoints(decimal ev, string key, string name, BreakPointTypes bpType, WICalc wiCalc, decimal calcEV, SecurityIssueTypes issType)
+        private void AddBreakPoints(decimal ev, string key, string name, BreakPointTypes bpType, CapTableAnalyticsCalcEngine wiCalc, decimal calcEV, SecurityIssueTypes issType)
         {
             // Quist does not need pro-rata breakpoints
             if (bpType == BreakPointTypes.ProRata && SkipProRata)
@@ -616,7 +617,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                         string wkey = o.FromID.ToString() + "|" + o.FromPrice.ToString();
                         string wkey2 = o.SeriesID.ToString() + "|" + o.FromPrice.ToString();
 
-                        if (wiCalc.ExercisesObj.WarrantPrefAggList[wkey2].Include)
+                        if (wiCalc.ExercisesObj.WarrantPrefAggList.Count>0 && wiCalc.ExercisesObj.WarrantPrefAggList[wkey2].Include)
                         {
                             decimal val = (wiCalc.Liquidation ? o.PoTotal : o.OptTotal) - wiCalc.ExercisesObj.WarrantPrefAggList[wkey2].Amount;
 
@@ -704,7 +705,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         [Transaction]
         public void FindNonConBP()
         {
-            WICalc wiCalc = new WICalc(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
 
             decimal nonEV = BinarySearchForDistE(NonConDebtRange.Min, NonConDebtRange.Max, wiCalc);
 
@@ -749,7 +750,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             bool bFound = false;
 
-            WICalc wiCalc = new WICalc(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
 
             // Run max ev calc until all convert
             while (!bFound)
@@ -786,7 +787,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         {
 
             PriceBP = new Dictionary<decimal, decimal>();
-            WICalc wiCalc = new WICalc(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
 
             MinMaxEV mm = FindMaxEVRange();
 
@@ -874,7 +875,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private decimal BinarySearchFindMaxEV(decimal min, decimal max, string seriesKey, decimal? price, SecurityIssueTypes? issType, bool toCommon, int? intoID, ref BreakPointTypes curBPType, WICalc wiCalc)
+        private decimal BinarySearchFindMaxEV(decimal min, decimal max, string seriesKey, decimal? price, SecurityIssueTypes? issType, bool toCommon, int? intoID, ref BreakPointTypes curBPType, CapTableAnalyticsCalcEngine wiCalc)
         {
             bool fnd = false;
             BreakPointTypes retBPType = BreakPointTypes.Convert;
@@ -906,7 +907,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private decimal BinarySearchForType(decimal min, decimal max, string seriesKey, BreakPointTypes bpTypeMIN, BreakPointTypes bpTypeMAX, WICalc wiCalc)
+        private decimal BinarySearchForType(decimal min, decimal max, string seriesKey, BreakPointTypes bpTypeMIN, BreakPointTypes bpTypeMAX, CapTableAnalyticsCalcEngine wiCalc)
         {
             bool fnd = false;
 
@@ -937,7 +938,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private decimal BinarySearchForDistE(decimal min, decimal max, WICalc wiCalc)
+        private decimal BinarySearchForDistE(decimal min, decimal max, CapTableAnalyticsCalcEngine wiCalc)
         {
             bool fnd = false;
             decimal minDist = 0;
@@ -1011,13 +1012,13 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private void Recalc(decimal ev, WICalc wiCalc)
+        private void Recalc(decimal ev, CapTableAnalyticsCalcEngine wiCalc)
         {
             TotalCalcs++;
 
             wiCalc.forEV = true;
             wiCalc.OVEnterpriseValue = ev;
-            wiCalc.CloseDate = scenario.CloseDate;
+            wiCalc.ExitDate = scenario.CloseDate;
 
             adjustments.TotalCarveOut = 0;
             adjustments.EnterpriseValue = ev;
@@ -1028,7 +1029,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             exercises.ResetIncludeList();
 
             // Run calc
-            wiCalc.RunCalc((int)scenario.ScenarioID, adjustments, exercises, outcomes, scenario, CapTableVersionId);
+            wiCalc.RunCalc((int)scenario.ScenarioID, adjustments, exercises, outcomes, scenario);
 
             if (wiCalc.Liquidation)
                 if (ev > MaxLiq)
@@ -1065,7 +1066,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private void LoadDebugData(WICalc wiCalc)
+        private void LoadDebugData(CapTableAnalyticsCalcEngine wiCalc)
         {
             var exToIssueType = new Dictionary<ExerciseTypes, SecurityIssueTypes>()
             {
@@ -1142,7 +1143,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Transaction]
-        public void BuildShareAgg(WICalc wiCalc)
+        public void BuildShareAgg(CapTableAnalyticsCalcEngine wiCalc)
         {
             int commonID = wiCalc.OutcomesObj.CommonSeriesID;
 

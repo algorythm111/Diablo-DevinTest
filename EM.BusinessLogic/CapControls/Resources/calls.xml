@@ -210,7 +210,7 @@
 		<dependency class="EM.BusinessLogic.CapControls.Common.OutcomeScenarioForReports" />
 		<dependency class="EM.BusinessLogic.CapControls.WaterfallAnalysis.MultiOutcomeOverEVData" />
 		<dependency class="EM.BusinessLogic.CapControls.Common.SecuritySeriesInformation" />
-		<!--<dependency class="CapControls.Reports.BreakPointsData" />-->
+		<dependency class="EM.BusinessLogic.CapControls.BreakPointsData" />
 	</class>
 	<!--<class name="CapControls.IssueOwnership.IssueOwn">
 		<dependency class="CapControls.Common.IssueOwner" />
