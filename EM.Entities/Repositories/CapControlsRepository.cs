@@ -1514,20 +1514,34 @@ namespace EM.Entities.Repositories
         private object ExecuteWaterfalAnalysisReport(int companyId, IList<ReportFilter> filters)
         {
             var exitDateStr = filters.FirstOrDefault(x => x.FilterCode == "ExitDate")?.ReportFilterItems.First().Value;
+            DateTime exitDate = string.IsNullOrEmpty(exitDateStr) ? DateTime.MinValue : DateTime.Parse(exitDateStr);
 
             var enterpriseValueParam = filters.FirstOrDefault(x => x.FilterCode == "EnterpriseValue");
-            var enterpriseValueFrom = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
-            var enterpriseValueTo = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            var enterpriseValueFromStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
+            var enterpriseValueToStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            decimal enterpriseValueFrom = string.IsNullOrEmpty(enterpriseValueFromStr) ? 0m : decimal.Parse(enterpriseValueFromStr);
+            decimal enterpriseValueTo = string.IsNullOrEmpty(enterpriseValueToStr) ? 0m : decimal.Parse(enterpriseValueToStr);
 
-            var showGrossProceedsStr = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value;
+            var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsStrs = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => int.Parse(x.Id)); 
 
-            var securitiesStrs = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
+            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => int.Parse(x.Id));
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
+            int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
-            return GetWaterfalAnalysis();
+            return GetWaterfallAnalysisReport(
+                companyId,
+                enterpriseValueFrom,
+                enterpriseValueTo,
+                exitDate,
+                outcomeScenarioId,
+                securitiesIds.ToArray(),
+                participantsIds.ToArray(),
+                showGrossProceeds,
+                1
+            );
         }
 
         #endregion
