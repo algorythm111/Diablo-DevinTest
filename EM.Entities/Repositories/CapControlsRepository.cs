@@ -946,6 +946,7 @@ namespace EM.Entities.Repositories
             string filePath = Directory.GetCurrentDirectory();
 
             string wfString = File.ReadAllText(filePath + @"/waterfalanalysis.json");
+            string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
 
             wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
 
@@ -1531,6 +1532,7 @@ namespace EM.Entities.Repositories
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
+            return GetWaterfalAnalysis();
             return GetWaterfallAnalysisReport(
                 companyId,
                 enterpriseValueFrom,
