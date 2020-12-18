@@ -727,22 +727,6 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
         {
-            (int totalData, List<PackageDtoQuery> packageQuery) = _documentManagementRepository.GetPackages(companyId, pageSize, page,
-                _getPackageQueryContainer,
-                this.GetFilters(filter).Concat(new List<Expression<Func<PackageDtoQuery, bool>>>()
-                {
-                    p => p.PackageType != PackageType.StandAlone
-                }).ToList(),
-                this.GetSort(sortDto));
-
-            var packages = packageQuery.Select(p => this.CreateDto(p)).ToList();
-
-            return (packages, totalData);
-        }
-
-        [Transaction]
-        public (List<PackageDTO> pageData, int filterCount) GetPackagesPerf(int companyId, int pageSize, int page, Dictionary<string, List<string>> filter, SortDTO sortDto)
-        {
             return _documentManagementRepository.GetPackages(companyId, pageSize, page, filter, sortDto);
         }
 
@@ -4030,10 +4014,10 @@ namespace EM.BusinessLogic.Services
                 CompanyId = package.CompanyId,
                 LastModDateTime = package.LastModDateTime,
                 LastModUserId = package.LastModUserId,
-                LinkedType = package.LinkType.HasValue ? package.LinkType.Value.ToString() : null,
+                LinkedType = package.LinkType,
                 Name = package.Name,
-                PackageType = package.PackageType.ToString(),
-                Status = package.Status.ToString(),
+                PackageType = package.PackageType,
+                Status = package.Status,
                 TotalCompleted = package.TotalCompleted,
                 TotalErrors = package.TotalErrors,
                 TotalReleased = package.TotalReleased,
@@ -4055,9 +4039,9 @@ namespace EM.BusinessLogic.Services
                 LastModDateTime = package.LastModDateTime,
                 LastModUserId = package.LastModUserId,
                 Name = package.Name,
-                PackageType = package.PackageType.ToString(),
+                PackageType = package.PackageType,
                 PublicToParticipantPortal = package.PublicToParticipantPortal,
-                Status = package.Status.ToString()
+                Status = package.Status
             };
 
             packageDetailDto.Documents = documents.Select(d => new DocumentDTO()

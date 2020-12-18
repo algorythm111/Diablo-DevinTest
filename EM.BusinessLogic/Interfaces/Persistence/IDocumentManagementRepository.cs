@@ -76,10 +76,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal? GetGrantPackageCodeId(decimal companyId, string value);
         IEnumerable<string> GetOtherPackageNames(decimal companyId, decimal id);
         IEnumerable<string> GetPackageNames(decimal companyId);
-        (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
-            IDocumentPackageQueryContainer<T> queryContainer,
-            List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter);
         T GetPackage<T>(decimal companyId, decimal id, IDocumentPackageQueryContainer<T> queryContainer);
         PackageType GetPackageTypeByEnvelopeId(decimal envelopeId);
         void DeletePackage(decimal id, decimal companyId);

@@ -34,6 +34,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int equityHolderCompanyContactId = 2;
         const int contactInfoCompanyContactId = 1;
         private readonly ITestOutputHelper _testOutputHelper;
+
         public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper) : base(helper)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -178,316 +179,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         {
             var result = this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId,
                 98, 100, 1, new Dictionary<string, List<string>>(), null);
-        }
-
-        [Theory(Skip = "Dev Test")]
-        //[Theory]
-        [InlineData(2, 5)]
-        [InlineData(20, 5)]
-        [InlineData(1, 100)]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesRestrictPageSize(int page, int pageSize)
-        {
-            List<PackageDTO> packages = this.GetPackageDTOs();
-            int totalPackages = packages.Count;
-            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
-
-            pageData.Should().BeInAscendingOrder(p => p.Id);
-
-            packages = packages
-                .OrderBy(p => p.Id)
-                .Skip((page - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-
-            pageData.Should()
-                .BeEquivalentTo(packages, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(totalPackages);
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesNoFilterNoOrder()
-        {
-            var expected = this.GetPackageDTOs()
-                .OrderBy(p => p.Id)
-                .ToList();
-            (List<PackageDTO> pageData, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, null, null);
-
-            pageData.Should().BeInAscendingOrder(p => p.Id);
-
-            pageData.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesNameFilterNoOrder()
-        {
-            string filterValue = "diSt";
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"name", new  List<string>(){ filterValue } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.Name.ToUpper().Contains(filterValue.ToUpper()))
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Theory(Skip = "Dev Test")]
-        //[Theory]
-        [InlineData("Distribution")]
-        [InlineData("ExerciseAgreement")]
-        [InlineData("GrantAcceptance")]
-        [InlineData("CertificateRepresentation")]
-        [InlineData("SeedCapitalAcceptance")]
-        [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesPackageTypeFilterNoOrder(params string[] filters)
-        {
-            var expected = this.GetPackageDTOs()
-                .Where(dto => filters.Any(f => f == dto.PackageType))
-                .OrderBy(p => p.Id)
-                .ToList();
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"packageType", filters.ToList() }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, expected.Count * 2, 1, filter, null);
-
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Theory(Skip = "Dev Test")]
-        //[Theory]
-        [InlineData("Distribution")]
-        [InlineData("ExerciseAgreement")]
-        [InlineData("GrantAcceptance")]
-        [InlineData("CertificateRepresentation")]
-        [InlineData("SeedCapitalAcceptance")]
-        [InlineData("Signature")]
-        [InlineData("Distribution", "ExerciseAgreement", "GrantAcceptance", "CertificateRepresentation", "SeedCapitalAcceptance", "Signature")]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesPackageTypeFilterNoOrderWithPaging(params string[] filters)
-        {
-            int pageSize = 5;
-            int pageNumber = 2;
-            var expected = this.GetPackageDTOs()
-                .Where(dto => filters.Any(f => f == dto.PackageType))
-                .OrderBy(p => p.Id)
-                .ToList();
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"packageType", filters.ToList() }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, pageSize, pageNumber, filter, null);
-
-            var pageData = expected.Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToList();
-            packages.Should()
-                .BeEquivalentTo(pageData, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesPackageStatusFilterNoOrder()
-        {
-            string released = "Released";
-
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"status", new  List<string>(){ released } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.Status == released)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesTotalCompletedFilterNoOrder()
-        {
-            int count = 2;
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {nameof(PackageDTO.TotalCompleted).FormatCamelCase(), new  List<string>(){ count.ToString() } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.TotalCompleted == count)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesTotalReleasedFilterNoOrder()
-        {
-            int count = 2;
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"totalReleased", new  List<string>(){ count.ToString() } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.TotalReleased == count)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesTotalErrorsFilterNoOrder()
-        {
-            int count = 2;
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {"totalErrors", new  List<string>(){ count.ToString() } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.TotalErrors == count)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Fact(Skip = "Data Generator")]
-        //[Fact]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesLinkTypeFilterNoOrder()
-        {
-            string linkedEquityHolders = "LinkedEquityHolders";
-            string linkedPlans = "LinkedPlans";
-            var filter = new Dictionary<string, List<string>>()
-            {
-                {nameof(PackageDTO.LinkedType).FormatCamelCase(), new  List<string>(){ linkedEquityHolders, linkedPlans } }
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 50, 1, filter, null);
-
-            var expected = this.GetPackageDTOs()
-                .Where(dto => dto.LinkedType == linkedEquityHolders || dto.LinkedType == linkedPlans)
-                .OrderBy(p => p.Id)
-                .ToList();
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
-        }
-
-        [Theory(Skip = "Dev Test")]
-        //[Theory]
-        [InlineData(nameof(PackageDTO.LinkedType), false)]
-        [InlineData(nameof(PackageDTO.LinkedType), true)]
-        [InlineData(nameof(PackageDTO.Name), false)]
-        [InlineData(nameof(PackageDTO.Name), true)]
-        [InlineData(nameof(PackageDTO.PackageType), false)]
-        [InlineData(nameof(PackageDTO.PackageType), true)]
-        [InlineData(nameof(PackageDTO.Status), false)]
-        [InlineData(nameof(PackageDTO.Status), true)]
-        [InlineData(nameof(PackageDTO.TotalCompleted), false)]
-        [InlineData(nameof(PackageDTO.TotalCompleted), true)]
-        [InlineData(nameof(PackageDTO.TotalErrors), false)]
-        [InlineData(nameof(PackageDTO.TotalErrors), true)]
-        [InlineData(nameof(PackageDTO.TotalReleased), false)]
-        [InlineData(nameof(PackageDTO.TotalReleased), true)]
-        [Trait("TestCategory", "DevTest")]
-        public void GetPackagesSorting(string column, bool descending)
-        {
-            var sortDto = new SortDTO()
-            {
-                SortColumn = column.FormatCamelCase(),
-                SortDescending = descending
-            };
-            (List<PackageDTO> packages, int filterCount) = this.DocumentManagementService.GetPackages(companyId, 200, 1, null, sortDto);
-
-            IEnumerable<PackageDTO> expected = this.GetPackageDTOs();
-            if (sortDto.SortColumn == nameof(PackageDTO.LinkedType).FormatCamelCase())
-            {
-                // Due to null sorting being handled differently, relying on manual tests for this case.
-                //IEnumerable<DocumentRecipientDynamicType?> types = packages.Select(p => p.LinkedType == null ? null as DocumentRecipientDynamicType? :
-                //    Enum.Parse(typeof(DocumentRecipientDynamicType), p.LinkedType) as DocumentRecipientDynamicType?)
-                //    .ToList();
-                //if (descending) types.Should().BeInDescendingOrder(t => t);
-                //else types.Should().BeInAscendingOrder(t => t);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.Name).FormatCamelCase())
-            {
-                if (descending) packages.Should().BeInDescendingOrder(p => p.Name); else packages.Should().BeInAscendingOrder(p => p.Name);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.PackageType).FormatCamelCase())
-            {
-                IEnumerable<PackageType?> types = packages.Select(p => p.PackageType == null ? null as PackageType? :
-                    Enum.Parse(typeof(PackageType), p.PackageType) as PackageType?)
-                    .ToList();
-                if (descending) types.Should().BeInDescendingOrder(t => t);
-                else types.Should().BeInAscendingOrder(t => t);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.Status).FormatCamelCase())
-            {
-                IEnumerable<PackageStatus?> statuses = packages.Select(p => p.Status == null ? null as PackageStatus? :
-                    Enum.Parse(typeof(PackageStatus), p.Status) as PackageStatus?)
-                    .ToList();
-                if (descending) statuses.Should().BeInDescendingOrder(s => s);
-                else statuses.Should().BeInAscendingOrder(s => s);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.TotalCompleted).FormatCamelCase())
-            {
-                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalCompleted); else packages.Should().BeInAscendingOrder(p => p.TotalCompleted);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.TotalErrors).FormatCamelCase())
-            {
-                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalErrors); else packages.Should().BeInAscendingOrder(p => p.TotalErrors);
-            }
-            else if (sortDto.SortColumn == nameof(PackageDTO.TotalReleased).FormatCamelCase())
-            {
-                if (descending) packages.Should().BeInDescendingOrder(p => p.TotalReleased); else packages.Should().BeInAscendingOrder(p => p.TotalReleased);
-            }
-
-            packages.Should()
-                .BeEquivalentTo(expected, config => config.Excluding(pack => pack.LastModUserId).Excluding(pack => pack.LastModDateTime));
-            filterCount.Should().Be(expected.Count());
         }
 
         [Fact(Skip = "Dev Test")]
@@ -835,10 +526,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "Distribution",
-                    Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
+                    PackageType = PackageType.Distribution,
+                    Status = package.EffectiveDate > now ? PackageStatus.PendingRelease : PackageStatus.Released,
                     TotalCompleted = 0,
                     TotalReleased = 0,
                     TotalErrors = 0
@@ -852,10 +543,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "Distribution",
-                    Status = package.EffectiveDate > now ? "PendingRelease" : "Released",
+                    PackageType = PackageType.Distribution,
+                    Status = package.EffectiveDate > now ? PackageStatus.PendingRelease : PackageStatus.Released,
                     TotalCompleted = 2,
                     TotalReleased = 6,
                     TotalErrors = 1
@@ -878,10 +569,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "ExerciseAgreement",
-                    Status = "PendingRelease",
+                    PackageType = PackageType.ExerciseAgreement,
+                    Status = PackageStatus.PendingRelease,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -894,10 +585,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "ExerciseAgreement",
-                    Status = "Released",
+                    PackageType = PackageType.ExerciseAgreement,
+                    Status = PackageStatus.Released,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3
@@ -918,10 +609,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "GrantAcceptance",
-                    Status = "PendingRelease",
+                    PackageType = PackageType.GrantAcceptance,
+                    Status = PackageStatus.PendingRelease,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -934,10 +625,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "GrantAcceptance",
-                    Status = "Released",
+                    PackageType = PackageType.GrantAcceptance,
+                    Status = PackageStatus.Released,
                     TotalCompleted = 1,
                     TotalReleased = 22,
                     TotalErrors = 4
@@ -957,10 +648,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "Signature",
-                    Status = "PendingRelease",
+                    PackageType = PackageType.Signature,
+                    Status = PackageStatus.PendingRelease,
                     TotalCompleted = 0,
                     TotalReleased = 0
                 };
@@ -973,10 +664,10 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     Description = package.Description,
                     Id = created.CreatedIds[0],
-                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType.ToString(),
+                    LinkedType = recipients.OfType<DynamicRecipient>().FirstOrDefault()?.DynamicType,
                     Name = package.Name,
-                    PackageType = "Signature",
-                    Status = "Released",
+                    PackageType = PackageType.Signature,
+                    Status = PackageStatus.Released,
                     TotalCompleted = 1,
                     TotalReleased = 8,
                     TotalErrors = 3

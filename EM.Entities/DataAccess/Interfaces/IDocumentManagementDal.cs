@@ -17,6 +17,8 @@ namespace EM.Entities.DataAccess.Interfaces
     {
         IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId);
         IQueryable<DocumentPackageRecipientDocumentDatas> GetPackageRecipientLinkDocumentDatas(decimal companyId);
+        IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId);
+
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector();
         Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,

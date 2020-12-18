@@ -897,44 +897,33 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public (int totalData, List<T> packages) GetPackages<T>(int companyId, int pageSize, int page,
-            IDocumentPackageQueryContainer<T> queryContainer,
-            List<Expression<Func<T, bool>>> filters,
-            Func<IQueryable<T>, IQueryable<T>> sorter)
-        {
-            var query = this.GetPackagesQuery(companyId, queryContainer)
-                .Where(filters.DefaultIfEmpty(t => true).Aggregate((f1, f2) => f1.And(f2)));
-
-            query = sorter(query);
-
-            return this.Materialize(query, page, pageSize);
-        }
-
-        [Transaction]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
             IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId);
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
-            var query1 = packages.Select(x => new PackageDTO()
-            {
-                CompanyId = x.COMPANYID,
-                Description = x.DESCRIPTION,
-                EffectiveDate = null,
-                Id = x.DOCUMENTPACKAGEID,
-                LastModDateTime = x.LASTMODDATETIME,
-                LastModUserId = x.LASTMODUSERID,
-                LinkedType = null,
-                Name = x.NAME,
-                PackageType = packageTypeSelector.Invoke(x),
-                PublicToParticipantPortal = null,
-                Status = null,
-                TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
-                TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
-                TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
-                TotalEnvelopeCount = x.DOCUMENT_ENVELOPES.Count(),
-            });
+            IQueryable<PackageDTO> query1 = packages
+                .Where(x => !(x is DocumentPackageStandAlone))
+                .Select(x => new PackageDTO()
+                {
+                    CompanyId = x.COMPANYID,
+                    Description = x.DESCRIPTION,
+                    EffectiveDate = (x as DocumentPackageExtended).EFFECTIVEDATE,
+                    Id = x.DOCUMENTPACKAGEID,
+                    LastModDateTime = x.LASTMODDATETIME,
+                    LastModUserId = (int?)x.LASTMODUSERID,
+                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType,
+                    Name = x.NAME,
+                    PackageType = packageTypeSelector.Invoke(x),
+                    PublicToParticipantPortal = (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y",
+                    Status = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE >= DateTimeOffset.Now ? PackageStatus.Released : PackageStatus.PendingRelease :
+                        x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided) ? PackageStatus.Released : PackageStatus.PendingRelease,
+                    TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
+                    TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
+                    TotalReleased = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided),
+                    TotalEnvelopeCount = x.DOCUMENT_ENVELOPES.Count(),
+                });
 
-            var pred = PredicateBuilder.True<PackageDTO>()
+            Expression<Func<PackageDTO, bool>> pred = PredicateBuilder.True<PackageDTO>()
                 .AndStringFilter(x => x.Name, filters)
                 .AndStringFilter(x => x.Description, filters)
                 .AndEnumFilter(x => x.LinkedType, (x, s) => x.LinkedType == s, filters)
@@ -944,8 +933,10 @@ namespace EM.Entities.Repositories
                 .AndNumberExactFilter(x => x.TotalReleased, filters)
                 .AndNumberExactFilter(x => x.TotalErrors, filters)
                 .AndDateFilter(x => x.EffectiveDate, filters)
+                .Expand()
                 ;
-            var query2 = query1.Where(pred)
+
+            IOrderedQueryable<PackageDTO> query2 = query1.Where(pred)
                 .OrderBy(x => 0)
                 .Sort(x => x.Name, sortDto)
                 .Sort(x => x.Description, sortDto)
@@ -959,7 +950,8 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.Id, true)
                 ;
 
-            return this.Materialize(query2, page, pageSize);
+            (int totalCount, List<PackageDTO> data) result = this.Materialize(query2, page, pageSize);
+            return (result.data, result.totalCount);
         }
 
         [Transaction]

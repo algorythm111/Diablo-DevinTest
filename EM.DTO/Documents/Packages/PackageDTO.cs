@@ -11,7 +11,7 @@ namespace EM.DTO.Documents
     {
         public int TotalCompleted { get; set; }
         public int TotalReleased { get; set; }
-        public RecipientDynamicType LinkedType { get; set; }
+        public RecipientDynamicType? LinkedType { get; set; }
         public int TotalErrors { get; set; }
         public int TotalEnvelopeCount{ get; set; }
     }

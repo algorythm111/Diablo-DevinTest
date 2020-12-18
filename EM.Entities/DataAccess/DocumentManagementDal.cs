@@ -100,6 +100,11 @@ namespace EM.Entities.DataAccess
                     }));
         }
 
+        public IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId)
+        {
+            return _context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId);
+        }
+
         public Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector() =>
             p => p is DocumentPackageDistribution ? PackageType.Distribution :
                 p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
@@ -170,6 +175,18 @@ namespace EM.Entities.DataAccess
         public Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator()
         {
             return _awardTypeEnumTranslator.Value;
+        }
+
+        public Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
+        {
+            return x => x is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
+                x is DocumentPackageDistribution ? PackageType.Distribution :
+                x is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
+                x is DocumentPackageGrantAcceptance ? PackageType.GrantAcceptance :
+                x is DocumentPackageSeedCapitalAcceptance ? PackageType.SeedCapitalAcceptance :
+                x is DocumentPackageSignature ? PackageType.Signature :
+                x is DocumentPackageStandAlone ? PackageType.StandAlone :
+                ((PackageType?)null).Value;
         }
 
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()

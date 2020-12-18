@@ -141,6 +141,15 @@ namespace EM.Entities.Extensions
             return exp.And(EnumFilter(selector, comparator, filters));
         }
 
+        public static Expression<Func<T, bool>> AndEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
+            Expression<Func<T, TEnum?>> selector,
+            Expression<Func<T, TEnum?, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            return exp.And(EnumFilter(selector, comparator, filters));
+        }
+
         public static Expression<Func<T, bool>> OrEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
             Expression<Func<T, TEnum>> selector,
             Expression<Func<T, TEnum, bool>> comparator,
@@ -201,13 +210,15 @@ namespace EM.Entities.Extensions
             Expression<Func<T, TEnum, bool>> comparator,
             Dictionary<string, List<string>> filters)
         {
+            Type tenum = Nullable.GetUnderlyingType(typeof(TEnum)) ?? typeof(TEnum); // Nullable check
+
             List<TEnum> enums = filters != null && filters.TryGetValue(propName, out List<string> enumStrings) && enumStrings.Any() ?
-                enumStrings.Select(es => Enum.Parse(typeof(TEnum), es)).OfType<TEnum>().ToList() : null;
+                enumStrings.Select(es => Enum.Parse(tenum, es)).OfType<TEnum>().ToList() : null;
 
             bool nullcheck = enums == null;
             Expression<Func<T, bool>> pred = x => nullcheck;
 
-            var enumCheck = Enum.GetValues(typeof(TEnum))
+            Expression<Func<T, bool>> enumCheck = Enum.GetValues(tenum)
                 .OfType<TEnum>()
                 .Select(x =>
                 {

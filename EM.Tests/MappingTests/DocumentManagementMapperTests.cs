@@ -53,7 +53,6 @@ namespace EM.Tests.MappingTests
         public void PackageMapperTest(PackageType packageType, RecipientDynamicType recipientDynamicType, RecipientLinkType recipientLinkType, RecipientType recipientType,
             Type expectedPackageType, Type expectedStaticRecipientType, Type expectedDynamicRecipientLinkType)
         {
-            string packageTypeName = new Utilities.LazyEnumNameLookup<PackageType>().Value[packageType];
             string recipientDynamicTypeName = new Utilities.LazyEnumNameLookup<RecipientDynamicType>().Value[recipientDynamicType];
             string recipientLinkTypeName = new Utilities.LazyEnumNameLookup<RecipientLinkType>().Value[recipientLinkType];
             string recipientTypeName = new Utilities.LazyEnumNameLookup<RecipientType>().Value[recipientType];
@@ -61,7 +60,7 @@ namespace EM.Tests.MappingTests
             {
                 Description = "Package to test mapping",
                 Name = "Mapping Test Package",
-                PackageType = packageTypeName,
+                PackageType = packageType,
                 Documents = new List<DocumentDTO>()
                 {
                     new DocumentDTO()
