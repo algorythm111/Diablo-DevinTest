@@ -184,7 +184,8 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
+                    //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
+                    //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
 
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
@@ -399,7 +400,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
-            collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
+            //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
