@@ -5171,7 +5171,8 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private bool TryGetFilterValue(Dictionary<string, List<string>> filter, string property, out List<string> values)
         {
-            return filter.TryGetValue(property.FormatCamelCase(), out values);
+            values = null;
+            return filter != null && filter.TryGetValue(property.FormatCamelCase(), out values);
         }
 
         [Trace]
