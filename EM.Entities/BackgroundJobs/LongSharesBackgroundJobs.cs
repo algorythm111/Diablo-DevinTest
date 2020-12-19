@@ -321,7 +321,7 @@ namespace EM.Entities.BackgroundJobs
                 .Where(t => t.STATUS == completedStatus && t.ORDERID == null)
                 .Select(t => t.TRANSACTIONID)
                 .ToArray();
-            longSharesRepository.HandleCompletedAndSoldLsSales(unprocessedHistoricSales);
+            longSharesRepository.HandleCompletedAndSoldLsTransactions(unprocessedHistoricSales);
         }
 
         [Transaction]

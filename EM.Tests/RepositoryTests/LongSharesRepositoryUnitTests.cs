@@ -224,7 +224,7 @@ namespace EM.Tests.RepositoryTests
             uut.GetLongSharesRaw(companyId, Arg.Any<int>(), equityHolderId,
                 Arg.Any<LotStatus[]>(), true, saleDateOverride)
                 .Returns(rawLots);
-            uut.WhenForAnyArgs(u => u.HandleCompletedAndSoldLsSales(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
+            uut.WhenForAnyArgs(u => u.HandleCompletedAndSoldLsTransactions(Arg.Any<IEnumerable<decimal>>())).DoNotCallBase();
 
             uut.WhenForAnyArgs(u => u.GetCurrentMarketPriceTdaQuote(default, default, default)).DoNotCallBase();
             uut.GetCurrentMarketPriceTdaQuote(companyId, equityHolderId, brokerId).Returns((123, "TestTicker"));
@@ -271,7 +271,7 @@ namespace EM.Tests.RepositoryTests
             if (expectSuccess)
             {
                 Assert.Collection(result.LotsToReview, l => { Assert.Equal(lotId, l.lotid); });
-                uut.Received(1).HandleCompletedAndSoldLsSales(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
+                uut.Received(1).HandleCompletedAndSoldLsTransactions(Arg.Is<IEnumerable<decimal>>(i => i.Single() == 0));
                 oracleDbContext.Received().SaveChanges();
             }
             else
@@ -1254,7 +1254,7 @@ namespace EM.Tests.RepositoryTests
             decimal grantPrice = 50;
             decimal sharesSold = 1000;
             decimal salePrice = 150;
-            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
+            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSTransactionDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1320,7 +1320,7 @@ namespace EM.Tests.RepositoryTests
             decimal eqHolderId = 1;
             decimal purchasePrice = 250;
             int userId = 1;
-            var sale = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
+            var sale = new Entities.Repositories.LongSharesRepository.LSTransactionDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1415,7 +1415,7 @@ namespace EM.Tests.RepositoryTests
             decimal discountRate = 10;
             decimal eqHolderId = 1;
             int userId = 1;
-            var sale = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
+            var sale = new Entities.Repositories.LongSharesRepository.LSTransactionDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1478,7 +1478,7 @@ namespace EM.Tests.RepositoryTests
         public void ProcessLongShareSaleDispositions_QDISO_or_NonISO(AwardType grantTypeCode, int grantYear, int grantMonth, int grantDay)
         {
             // arrange
-            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
+            var lsSaleInfo = new Entities.Repositories.LongSharesRepository.LSTransactionDDInfo
             {
                 Transaction = new EMS_LONG_SHARES_TRANSACTION
                 {
@@ -1526,7 +1526,7 @@ namespace EM.Tests.RepositoryTests
         [InlineData(null, false)]
         public void ParseIsQualified423Plan(string value, bool expected)
         {
-            var uut = new Entities.Repositories.LongSharesRepository.LSSaleDDInfo
+            var uut = new Entities.Repositories.LongSharesRepository.LSTransactionDDInfo
             {
                 Qualified423Plan = value,
             };
