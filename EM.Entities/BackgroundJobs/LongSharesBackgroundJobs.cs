@@ -306,6 +306,7 @@ namespace EM.Entities.BackgroundJobs
         public void CompleteUnprocessedSoldLsTransactions()
         {
             var soldStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
+            var completedStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
             var unprocessedSoldTrxIds = dbContext.EMS_LONG_SHARES_TRANSACTIONS
                 .Where(t => t.STATUS == soldStatus && t.EMS_LONG_SHARES_LOT.COMPANYID > 0)
                 .GroupBy(t => t.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, t => t.LOTID)
@@ -315,6 +316,12 @@ namespace EM.Entities.BackgroundJobs
             {
                 longSharesRepository.CompleteSoldLongShareSales(kvp.Key, kvp.ToList());
             }
+
+            var unprocessedHistoricSales = dbContext.EMS_LONG_SHARES_TRANSACTIONS
+                .Where(t => t.STATUS == completedStatus && t.ORDERID == null)
+                .Select(t => t.TRANSACTIONID)
+                .ToArray();
+            longSharesRepository.HandleCompletedAndSoldLsSales(unprocessedHistoricSales);
         }
 
         [Transaction]
