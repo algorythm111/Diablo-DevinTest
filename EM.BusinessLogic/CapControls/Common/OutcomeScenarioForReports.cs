@@ -75,7 +75,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		private AllClientData SetClientData(int clientId, AllClientData clientData)
 		{
 			//if (clientData == null)
-			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);			
+			//	clientData = new AllClientData(clientId, CapTableVersion.DefaultVersion);
 			if (clientData.ScenarioId == null)
 				clientData = new AllClientData(clientId, clientData.capControlsRepository);
 			clientData.PullData(this.GetType());
