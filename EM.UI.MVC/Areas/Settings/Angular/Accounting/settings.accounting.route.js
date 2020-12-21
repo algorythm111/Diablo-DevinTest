@@ -10,8 +10,6 @@
         // default route
         if (userProfile.roleId === 250) {
             $urlRouterProvider.when('', 'Modeling');
-        } else if (userProfile.roleId === 900) {
-            $urlRouterProvider.when('', 'FiscalPeriodSetup');
         } else {
             $urlRouterProvider.when('', 'AccountingSetup');
         }
