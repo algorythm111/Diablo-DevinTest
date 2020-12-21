@@ -945,7 +945,6 @@ namespace EM.Entities.Repositories
 
             string filePath = Directory.GetCurrentDirectory();
 
-            string wfString = File.ReadAllText(filePath + @"/waterfalanalysis.json");
             string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
 
             wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
