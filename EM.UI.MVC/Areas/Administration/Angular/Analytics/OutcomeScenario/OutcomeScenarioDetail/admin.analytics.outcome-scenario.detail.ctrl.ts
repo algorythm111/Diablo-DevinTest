@@ -324,7 +324,7 @@
                     title: 'Execute Outcome Scenarios',
                     reportCode: 'Outcome_Scenarios',
                     filterCodes: ['ReportType'],
-                    isInteractive: true
+                    isInteractive: false
                 } as IAnalyticsReportModal)
             });
         }
