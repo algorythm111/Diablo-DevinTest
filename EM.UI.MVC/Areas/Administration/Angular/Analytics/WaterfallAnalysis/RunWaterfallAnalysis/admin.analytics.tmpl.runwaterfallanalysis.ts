@@ -15,7 +15,7 @@
             return {
                 filterCode: 'ExitDate',
                 filterName: 'Exit Date',
-                filterType: FilterType.DateRange,
+                filterType: FilterType.Text,
                 id: 0,
                 isRange: false,
                 reportFilterItems: [
