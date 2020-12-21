@@ -101,5 +101,12 @@ namespace EM.Tests.RepositoryTests
             //LongSharesRepository.CompleteSoldLongShareSales(113852, new List<decimal> { 8576, 9486, 9632 });
             LongSharesRepository.CompleteSoldLongShareSales(113852, new List<decimal> { 8576 });
         }
+
+        [Fact(Skip = "DevTest")]
+        [Trait("TestCategory", "DevTest")]
+        public void CompleteUnprocessedSoldLsTransactions()
+        {
+            LongSharesBackgroundJobs.CompleteUnprocessedSoldLsTransactions();
+        }
     }
 }

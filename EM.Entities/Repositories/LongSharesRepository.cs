@@ -215,6 +215,7 @@ namespace EM.Entities.Repositories
                 #region TransactionType TransferOutOfPartnerAccount
                 if (transactionType == LSTransactionType.TransferOutOfPartnerAccount)
                 {
+                    List<decimal> transactionIdsToProcess = new List<decimal>();
 
                     decimal currentLotSharesOutstanding = 0;
                     decimal numberOfSharesRemainingToDebit = bo.NumberOfShares;
@@ -285,6 +286,7 @@ namespace EM.Entities.Repositories
 
                                 LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                 lotsOutstandingShares.Add(lotOutstandingShares);
+                                transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                                 break;
                             }
                             else
@@ -306,6 +308,7 @@ namespace EM.Entities.Repositories
 
                                 LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                 lotsOutstandingShares.Add(lotOutstandingShares);
+                                transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                             }
                         }
                     }
@@ -334,6 +337,7 @@ namespace EM.Entities.Repositories
                                 context.SaveChanges();
                                 LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)lsLot.LOTID, sharesOutstanding);
                                 lotsOutstandingShares.Add(lotOutstandingShares);
+                                transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                             }
 
                             //FIFO Here for remaining shares to debit
@@ -360,6 +364,7 @@ namespace EM.Entities.Repositories
 
                                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                     lotsOutstandingShares.Add(lotOutstandingShares);
+                                    transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                                     break;
                                 }
                                 else
@@ -380,6 +385,7 @@ namespace EM.Entities.Repositories
 
                                     LotOutstandingShares lotOutstandingShares = CreateLotOutStandingSharesObject((int)activeLot.LOTID, currentLotSharesOutstanding);
                                     lotsOutstandingShares.Add(lotOutstandingShares);
+                                    transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                                 }
                             }
                         }
@@ -397,10 +403,12 @@ namespace EM.Entities.Repositories
                             lotsOutstandingShares.Add(lotOutstandingShares);
 
                             VerifyAndChangeLotStatus(sharesOutstanding, lsLot);
-
                             context.SaveChanges();
+                            transactionIdsToProcess.Add(newTrx.TRANSACTIONID);
                         }
                     }
+
+                    HandleCompletedAndSoldLsTransactions(transactionIdsToProcess);
                 }
 
                 #endregion
@@ -1463,7 +1471,7 @@ namespace EM.Entities.Repositories
                     })
                 .ToArray();
 
-            HandleCompletedAndSoldLsSales(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray());
+            HandleCompletedAndSoldLsTransactions(lotSales.Select(s => s.SaleTransaction.TRANSACTIONID).Distinct().ToArray());
 
             foreach (var lotSale in lotSales)
             {
@@ -1563,7 +1571,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public virtual void HandleCompletedAndSoldLsSales(IEnumerable<decimal> transactionIds)
+        public virtual void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds)
         {
             if (transactionIds == null || !transactionIds.Any())
             {
@@ -1702,59 +1710,60 @@ namespace EM.Entities.Repositories
                     esppQry,
                     et => et.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
                     espp => espp.EsppData.EMPLOYEETRANSACTIONID,
-                    (SaleTransaction, espp) => new
+                    (lsTrx, espp) => new
                     {
-                        SaleTransaction,
+                        lsTrx,
                         espp
                     }
                 )
                 .LeftJoin(
                     grantQry,
-                    e => e.SaleTransaction.EMS_LONG_SHARES_LOT.EXERCISEID,
+                    e => e.lsTrx.EMS_LONG_SHARES_LOT.EXERCISEID,
                     grant => grant.EXERCISEID,
                     (x, GrantData) => new
                     {
-                        x.SaleTransaction,
-                        Lot = x.SaleTransaction.EMS_LONG_SHARES_LOT,
+                        x.lsTrx,
+                        // weird oracle issue. needed so lot nav property works of lsTrx
+                        Lot = x.lsTrx.EMS_LONG_SHARES_LOT,
                         GrantData,
                         x.espp
                     }
                 )
                 .ToList();
 
-            foreach (var trx in transactions)
+            foreach (var t in transactions)
             {
-                var grantType = !string.IsNullOrEmpty(trx.GrantData?.OPTIONTYPECODE) ?
-                    _awardEnumTranslator.TranslateAwardType(trx.GrantData?.OPTIONTYPECODE) :
+                var grantType = !string.IsNullOrEmpty(t.GrantData?.OPTIONTYPECODE) ?
+                    _awardEnumTranslator.TranslateAwardType(t.GrantData?.OPTIONTYPECODE) :
                     (AwardType?)null;
 
-                var priceBasis = !string.IsNullOrEmpty(trx.espp?.EsppData?.PRICEBASISCODE) ?
-                    _esppEnumTranslator.TranslatePlanPurchasePriceBasis(trx.espp.EsppData.PRICEBASISCODE) :
+                var priceBasis = !string.IsNullOrEmpty(t.espp?.EsppData?.PRICEBASISCODE) ?
+                    _esppEnumTranslator.TranslatePlanPurchasePriceBasis(t.espp.EsppData.PRICEBASISCODE) :
                     (ESPPPurchasePriceBasis?)null;
-                var lsSaleDDInfo = new LSSaleDDInfo
+                var lsTrxDDInfo = new LSTransactionDDInfo
                 {
-                    Transaction = trx.SaleTransaction,
+                    Transaction = t.lsTrx,
 
-                    GrantId = trx.GrantData?.GRANTID,
-                    ExerciseId = trx.GrantData?.EXERCISEID,
-                    GrantDate = trx.GrantData?.GRANTDATE,
-                    FmvExercise = trx.GrantData?.MARKETPRICE,
-                    GrantPrice = trx.GrantData?.GRANTPRICE,
+                    GrantId = t.GrantData?.GRANTID,
+                    ExerciseId = t.GrantData?.EXERCISEID,
+                    GrantDate = t.GrantData?.GRANTDATE,
+                    FmvExercise = t.GrantData?.MARKETPRICE,
+                    GrantPrice = t.GrantData?.GRANTPRICE,
                     GrantType = grantType,
 
                     // ESPP data
-                    EnrollmentDate = trx.espp?.EsppData?.EnrollmentDate,
-                    Qualified423Plan = trx.espp?.EsppData?.QUALIFIED423PLAN,
-                    PurchaseDate = trx.espp?.EsppData?.PURCHASEDATE,
-                    PurchasePrice = trx.espp?.EsppData?.PURCHASEPRICE,
-                    EsppGrantDateFmv = trx.espp?.EsppGrantDateFmv,
-                    EsppEffectiveGrantDate = trx.espp?.EsppEffectiveGrantDate,
-                    PurchaseDateFmv = trx.espp?.EsppData?.PurchaseDateFmv,
-                    DiscountRate = trx.espp?.EsppData?.DISCOUNTRATE,
+                    EnrollmentDate = t.espp?.EsppData?.EnrollmentDate,
+                    Qualified423Plan = t.espp?.EsppData?.QUALIFIED423PLAN,
+                    PurchaseDate = t.espp?.EsppData?.PURCHASEDATE,
+                    PurchasePrice = t.espp?.EsppData?.PURCHASEPRICE,
+                    EsppGrantDateFmv = t.espp?.EsppGrantDateFmv,
+                    EsppEffectiveGrantDate = t.espp?.EsppEffectiveGrantDate,
+                    PurchaseDateFmv = t.espp?.EsppData?.PurchaseDateFmv,
+                    DiscountRate = t.espp?.EsppData?.DISCOUNTRATE,
                     PriceBasis = priceBasis
                 };
-                ProcessLongShareSaleDispositions(lsSaleDDInfo);
-                trx.SaleTransaction.DDCHECKED = "Y";
+                ProcessLongShareSaleDispositions(lsTrxDDInfo);
+                t.lsTrx.DDCHECKED = "Y";
             }
             context.SaveChanges();
         }
@@ -2080,7 +2089,7 @@ namespace EM.Entities.Repositories
             // Create DD record and Deactivate lot if applicable for a successful historic sale record
             if (isHistoricalRecord)
             {
-                HandleCompletedAndSoldLsSales(sales.Select(s => s.TRANSACTIONID));
+                HandleCompletedAndSoldLsTransactions(sales.Select(s => s.TRANSACTIONID));
             }
 
             var saleResult = new LotSaleSubmittedResult
@@ -5015,7 +5024,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public virtual void ProcessLongShareSaleDispositions(LSSaleDDInfo sale)
+        public virtual void ProcessLongShareSaleDispositions(LSTransactionDDInfo trxInfo)
         {
             var completedOrSoldStatuses = new[]
             {
@@ -5023,18 +5032,23 @@ namespace EM.Entities.Repositories
                 _lsEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed)
             };
 
-            if (sale == null ||
-                sale.Transaction == null ||
-                sale.Transaction.EMS_LONG_SHARES_LOT == null ||
-                sale.Transaction.DDCHECKED == "Y" ||
-                !completedOrSoldStatuses.Contains(sale.Transaction.STATUS))
+            if (trxInfo == null ||
+                trxInfo.Transaction == null ||
+                trxInfo.Transaction.EMS_LONG_SHARES_LOT == null ||
+                trxInfo.Transaction.DDCHECKED == "Y" ||
+                !completedOrSoldStatuses.Contains(trxInfo.Transaction.STATUS))
             {
                 // ls sale has been checked already or is not ready for dd creation
                 return;
             }
 
-            if (!sale.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.HasValue ||
-                !sale.Transaction.FULFILLDATETIME.HasValue)
+            bool isSale = _lsEnumTranslator.TranslateLSTransactionType(trxInfo.Transaction.TRANSACTIONTYPE) == LSTransactionType.Sale;
+            // transfer outs don't always have fulfill date. use date created
+            DateTime? transactionDateTime = !trxInfo.Transaction.FULFILLDATETIME.HasValue && !isSale ?
+                trxInfo.Transaction.DATETIMECREATED : trxInfo.Transaction.FULFILLDATETIME;
+
+            if (!trxInfo.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.HasValue ||
+                !transactionDateTime.HasValue)
             {
                 // we cannot calculate disposition date, do not create Q/DD
                 return;
@@ -5045,21 +5059,21 @@ namespace EM.Entities.Repositories
 
             // check if disposition record should be created for ESPP
             var esppSrc = _lsEnumTranslator.TranslateLotSource(LotSource.ESPP);
-            if (sale.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc &&
-                sale.IsQualified423Plan() &&
-                sale.EsppEffectiveGrantDate.HasValue)
+            if (trxInfo.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == esppSrc &&
+                trxInfo.IsQualified423Plan() &&
+                trxInfo.EsppEffectiveGrantDate.HasValue)
             {
                 // calculate offering date for ESPP
                 qualifiedLotSourceType = "espp";
-                grantDate = sale.EsppEffectiveGrantDate.Value;
+                grantDate = trxInfo.EsppEffectiveGrantDate.Value;
             }
 
             // check if disposition record should be created for ISO
             var exerSrc = _lsEnumTranslator.TranslateLotSource(LotSource.OptionExercise);
-            if (sale.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == exerSrc &&
-                sale.GrantType.GetValueOrDefault(AwardType.ALL) == AwardType.ISO)
+            if (trxInfo.Transaction.EMS_LONG_SHARES_LOT.ACQUISITIONSOURCE == exerSrc &&
+                trxInfo.GrantType.GetValueOrDefault(AwardType.ALL) == AwardType.ISO)
             {
-                grantDate = sale.GrantDate;
+                grantDate = trxInfo.GrantDate;
                 qualifiedLotSourceType = "iso";
             }
 
@@ -5070,90 +5084,90 @@ namespace EM.Entities.Repositories
             }
 
             var qdFromOfferingDate = grantDate.GetValueOrDefault().AddYears(QDLotSaleFromOfferingPeriodYears);
-            var qdFromPurchaseDate = sale.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears);
-            bool isQualifiedDisposition = sale.Transaction.FULFILLDATETIME.Value >= qdFromOfferingDate &&
-                sale.Transaction.FULFILLDATETIME.Value >= qdFromPurchaseDate;
+            var qdFromPurchaseDate = trxInfo.Transaction.EMS_LONG_SHARES_LOT.LOTDATE.GetValueOrDefault().AddYears(QDLotSaleFromPurchaseYears);
+            bool isQualifiedDisposition = transactionDateTime.Value >= qdFromOfferingDate &&
+                transactionDateTime.Value >= qdFromPurchaseDate;
             // QD ISO. do not create DD records
             if (isQualifiedDisposition && qualifiedLotSourceType == "iso")
             {
                 return;
             }
 
-
             ISaveResult ddSaveResult = null;
             decimal totalIncome;
             switch (qualifiedLotSourceType)
             {
                 case "espp":
-                    decimal discountRate = sale.DiscountRate.GetValueOrDefault() / 100;
-                    decimal purchasePrice = sale.PurchasePrice.HasValue ?
-                        sale.PurchasePrice.GetValueOrDefault() :
+                    decimal discountRate = trxInfo.DiscountRate.GetValueOrDefault() / 100;
+                    decimal purchasePrice = trxInfo.PurchasePrice.HasValue ?
+                        trxInfo.PurchasePrice.GetValueOrDefault() :
                         GetEsppPurchasePrice(
-                        sale.EsppGrantDateFmv.GetValueOrDefault(),
-                        sale.PurchaseDateFmv.GetValueOrDefault(),
+                        trxInfo.EsppGrantDateFmv.GetValueOrDefault(),
+                        trxInfo.PurchaseDateFmv.GetValueOrDefault(),
                         discountRate,
-                        sale.PriceBasis.GetValueOrDefault());
+                        trxInfo.PriceBasis.GetValueOrDefault());
 
                     totalIncome = CalculateEsppDispositionOrdinaryIncome(
                         purchasePrice,
-                        sale.Transaction.SHARESFILLED.GetValueOrDefault(),
-                        sale.EsppGrantDateFmv.GetValueOrDefault(),
-                        sale.PurchaseDateFmv.GetValueOrDefault(),
-                        sale.Transaction.SALEPRICE.GetValueOrDefault(),
+                        trxInfo.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        trxInfo.EsppGrantDateFmv.GetValueOrDefault(),
+                        trxInfo.PurchaseDateFmv.GetValueOrDefault(),
+                        trxInfo.Transaction.SALEPRICE.GetValueOrDefault(),
                         discountRate,
                         isQualifiedDisposition);
+
                     var newEsppDD = new ESPPDisposition
                     {
                         Id = 0,
-                        DispositionNumber = sale.Transaction.TRANSACTIONID.ToString(),
-                        DispositionDate = sale.Transaction.FULFILLDATETIME.GetValueOrDefault().Date,
-                        DispositionPrice = sale.Transaction.SALEPRICE,
-                        Shares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
-                        DispositionType = ESPPDispositionType.Sale,
+                        DispositionNumber = trxInfo.Transaction.TRANSACTIONID.ToString(),
+                        DispositionDate = transactionDateTime.GetValueOrDefault().Date,
+                        DispositionPrice = trxInfo.Transaction.SALEPRICE,
+                        Shares = trxInfo.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        DispositionType = isSale ? ESPPDispositionType.Sale : ESPPDispositionType.OtherTransfer,
                         EquityHolder = new BusinessLogic.Equityholders.EquityHolder
                         {
-                            EquityHolderId = sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt(),
-                            Id = sale.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt()
+                            EquityHolderId = trxInfo.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt(),
+                            Id = trxInfo.Transaction.EMS_LONG_SHARES_LOT.EQUITYHOLDERID.GetValueOrDefault().ToInt()
                         },
                         DispositionPurchaseLots = new List<ESPPDispositionPurchaseLot>()
                         {
                             new ESPPDispositionPurchaseLot
                             {
-                                EmployeeTransactionid = sale.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
+                                EmployeeTransactionid = trxInfo.Transaction.EMS_LONG_SHARES_LOT.EMPLOYEETRANSACTIONID,
                                 OrdinaryIncome = totalIncome,
-                                LotShares = sale.Transaction.SHARESFILLED,
-                                Qualified423Plan = sale.Qualified423Plan,
+                                LotShares = trxInfo.Transaction.SHARESFILLED,
+                                Qualified423Plan = trxInfo.Qualified423Plan,
                                 PurchasePrice = purchasePrice,
-                                PurchaseDateFMV = sale.PurchaseDateFmv,
-                                GrantDateFMV = sale.EsppGrantDateFmv,
-                                EnrollmentGrantDate = sale.EnrollmentDate,
-                                PurchaseDate = sale.PurchaseDate.Value,
-                                DiscountRate = sale.DiscountRate
+                                PurchaseDateFMV = trxInfo.PurchaseDateFmv,
+                                GrantDateFMV = trxInfo.EsppGrantDateFmv,
+                                EnrollmentGrantDate = trxInfo.EnrollmentDate,
+                                PurchaseDate = trxInfo.PurchaseDate.Value,
+                                DiscountRate = trxInfo.DiscountRate
                             }
                         },
-                        TotalLotShares = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        TotalLotShares = trxInfo.Transaction.SHARESFILLED.GetValueOrDefault(),
                         TotalOrdinaryIncome = totalIncome
                     };
 
-                    ddSaveResult = this._esppDDRepo.SaveEsppDispositionNoTransaction(sale.Transaction.LASTMODUSERID.ToInt(), newEsppDD);
+                    ddSaveResult = this._esppDDRepo.SaveEsppDispositionNoTransaction(trxInfo.Transaction.LASTMODUSERID.ToInt(), newEsppDD);
                     break;
 
                 case "iso":
-                    totalIncome = CalculateIsoDDOrdinaryIncome(sale.FmvExercise, sale.GrantPrice, sale.Transaction.SHARESFILLED, sale.Transaction.SALEPRICE);
+                    totalIncome = CalculateIsoDDOrdinaryIncome(trxInfo.FmvExercise, trxInfo.GrantPrice, trxInfo.Transaction.SHARESFILLED, trxInfo.Transaction.SALEPRICE);
                     var newIsoDD = new ISODisqualifyingDisposition
                     {
-                        DispositionNumber = sale.Transaction.TRANSACTIONID.ToInt(),
-                        DispositionDate = sale.Transaction.FULFILLDATETIME.GetValueOrDefault().Date,
-                        MarketPriceOnDispositionDate = sale.Transaction.SALEPRICE.GetValueOrDefault(),
-                        SharesDisposed = sale.Transaction.SHARESFILLED.GetValueOrDefault(),
-                        Source = DispositionSource.Sale,
+                        DispositionNumber = trxInfo.Transaction.TRANSACTIONID.ToInt(),
+                        DispositionDate = transactionDateTime.GetValueOrDefault().Date,
+                        MarketPriceOnDispositionDate = trxInfo.Transaction.SALEPRICE.GetValueOrDefault(),
+                        SharesDisposed = trxInfo.Transaction.SHARESFILLED.GetValueOrDefault(),
+                        Source = isSale ? DispositionSource.Sale : DispositionSource.Other,
                         OrdinaryIncome = totalIncome,
-                        ExerciseId = sale.ExerciseId.ToInt()
+                        ExerciseId = trxInfo.ExerciseId.ToInt()
                     };
                     ddSaveResult = this._awardRepo.CreateISODisqualifyingDisposition(
-                        sale.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.ToInt(),
-                        sale.GrantId.GetValueOrDefault().ToInt(),
-                        sale.Transaction.LASTMODUSERID.ToInt(),
+                        trxInfo.Transaction.EMS_LONG_SHARES_LOT.COMPANYID.ToInt(),
+                        trxInfo.GrantId.GetValueOrDefault().ToInt(),
+                        trxInfo.Transaction.LASTMODUSERID.ToInt(),
                         newIsoDD);
                     break;
 
@@ -5318,7 +5332,7 @@ namespace EM.Entities.Repositories
             public decimal UnreconciledShares { get; set; }
         }
 
-        public class LSSaleDDInfo
+        public class LSTransactionDDInfo
         {
             public EMS_LONG_SHARES_TRANSACTION Transaction { get; set; }
 

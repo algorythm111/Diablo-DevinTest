@@ -305,9 +305,10 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         public void CompleteUnprocessedSoldLsTransactions()
         {
+            var saleType = longSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.Sale);
             var soldStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Sold);
             var unprocessedSoldTrxIds = dbContext.EMS_LONG_SHARES_TRANSACTIONS
-                .Where(t => t.STATUS == soldStatus && t.EMS_LONG_SHARES_LOT.COMPANYID > 0)
+                .Where(t => t.TRANSACTIONTYPE == saleType && t.STATUS == soldStatus && t.EMS_LONG_SHARES_LOT.COMPANYID > 0)
                 .GroupBy(t => t.EMS_LONG_SHARES_LOT.COMPANYID ?? 0, t => t.LOTID)
                 .ToArray();
 
@@ -315,6 +316,18 @@ namespace EM.Entities.BackgroundJobs
             {
                 longSharesRepository.CompleteSoldLongShareSales(kvp.Key, kvp.ToList());
             }
+
+            var salesAndTransferOuts = new[]
+            {
+                saleType,
+                longSharesEnumTranslator.TranslateLSTransactionType(LSTransactionType.TransferOutOfPartnerAccount)
+            };
+            var completedStatus = longSharesEnumTranslator.TranslateLSTransactionStatus(LSTransactionStatus.Completed);
+            var unprocessedHistoricSales = dbContext.EMS_LONG_SHARES_TRANSACTIONS
+                .Where(t => salesAndTransferOuts.Contains(t.TRANSACTIONTYPE) && t.STATUS == completedStatus && t.ORDERID == null)
+                .Select(t => t.TRANSACTIONID)
+                .ToArray();
+            longSharesRepository.HandleCompletedAndSoldLsTransactions(unprocessedHistoricSales);
         }
 
         [Transaction]
