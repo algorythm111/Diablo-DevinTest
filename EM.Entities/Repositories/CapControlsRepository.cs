@@ -1505,7 +1505,6 @@ namespace EM.Entities.Repositories
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
-            return GetWaterfalAnalysis();
             return GetWaterfallAnalysisReport(
                 companyId,
                 enterpriseValueFrom,
@@ -1515,7 +1514,7 @@ namespace EM.Entities.Repositories
                 securitiesIds.ToArray(),
                 participantsIds.ToArray(),
                 showGrossProceeds,
-                1
+                50
             );
         }
 

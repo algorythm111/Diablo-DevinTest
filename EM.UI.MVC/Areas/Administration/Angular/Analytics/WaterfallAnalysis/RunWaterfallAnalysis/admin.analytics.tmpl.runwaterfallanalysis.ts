@@ -2,7 +2,7 @@
 
     class adminAnalyticsWaterfallAnalysisController {
         runWaterfallAnalysisForm: IFormController;
-        isLoaded: boolean = true;
+        loading: boolean;
         pageName: string = 'Waterfall Analysis';
         spinnerStatus = { active: true };
         waterfallAnalysisOptions;
@@ -196,8 +196,14 @@
                 this.validationService.setFormDirty(this.runWaterfallAnalysisForm);
             }
             else {
+                this.loading = true;
                 this.reportService.reportFilterObj.filters = this.getReportFilters();
-                this.reportService.runStandardReport()
+                const prom: IPromise<any> = this.reportService.runStandardReport();
+                prom.finally(() => this.loading = false);
+                prom.catch(e => {
+                    console.error(e);
+                    this.uiAlertsService.clearAndError(null, 'Error while initialize report');
+                });
             }
         }
 
