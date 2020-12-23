@@ -72,6 +72,16 @@
           DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\QTBinaries\%(RecursiveDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
+
+ <Target Name="CopyBinariesForSyncFusionBlink">
+    <ItemGroup>
+      <EMBlinkBinaries Include="$(BUILD_BINARIESDIRECTORY)\BlinkBinaries\**\*" />
+    </ItemGroup>
+
+    <Copy SourceFiles="@(EMBlinkBinaries)"
+          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\BlinkBinaries\%(RecursiveDir)"
+          OverwriteReadOnlyFiles="true" />
+  </Target>
   
   <Target Name="TransformConfigs">
     <ItemGroup>      
