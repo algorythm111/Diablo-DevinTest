@@ -24,7 +24,7 @@ namespace EM.DTO.CapControls
         public List<ProceedConvertibleDebtDTO> ProceedsFromDebt;
         public List<PrefStockDecisionResultsForLiquidationDTO> PSDForLiquidation;
         public List<TotalCommonAfterConversionDTO> CSATotalCommonAfterConversions;
-        public List<TotalDollarsAvailableToCommonDTO> CSATotalDollarsAvailableToCommon;
+        public List<CSATotalAmountAvailableToCommonDTO> CSATotalAmountAvailableToCommon;
         public decimal PricePerCommonShare;
 
         public class CarveOutAdjustmentDTO
@@ -108,7 +108,7 @@ namespace EM.DTO.CapControls
             public decimal Amount { get; set; }
         }
 
-        public class TotalDollarsAvailableToCommonDTO
+        public class CSATotalAmountAvailableToCommonDTO
         {
             public string Description { get; set; }
             public decimal Amount { get; set; }

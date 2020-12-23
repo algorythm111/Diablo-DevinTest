@@ -941,9 +941,9 @@ namespace EM.Entities.Repositories
         {
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
-            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, System.DateTime.Now);
+            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
-            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport(companyId, 1000044);
+            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport_HardcodedData();
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
 
@@ -1000,8 +1000,8 @@ namespace EM.Entities.Repositories
                 else
                     headerKey.Add(headertext, headertext);
                 ;
-                report.ColumnHeaders.Add(headerKey.ElementAt(i - 1).Value);
-                report.ColumnTotals.Add(headerKey.ElementAt(i - 1).Value, ConversionExtensions.ToDouble(totaltext));
+                report.ColumnHeaders.Add(headerKey.ElementAt(i - 1).Key);
+                report.ColumnTotals.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(totaltext));
             }
 
             reportdata.ForEach(
@@ -1136,6 +1136,7 @@ namespace EM.Entities.Repositories
             COT.carveOutAmount = 2510000M;
             COT.carveOutAllocation = 0;
             COs.Add(COT);
+            osCalc.CarveOutAdjustmentsToEVTable = COs;
 
             var PSAs = new List<PreferredStockAnalysis>();
             var PSA = new PreferredStockAnalysis();
@@ -1151,6 +1152,7 @@ namespace EM.Entities.Repositories
             PSA.CcpBasePreference = 0;
             PSA.CcpTotal = 1794888M;
             PSAs.Add(PSA);
+            osCalc.PreferredStockAnalysisTable = PSAs;
 
             var PSA1 = new PreferredStockAnalysis();
             PSA1.SeriesDisplayName = "Series A Preferred Stock  (3 issuances)";
