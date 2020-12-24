@@ -1,0 +1,178 @@
+﻿<!-- bulk edit header -->
+<div class="modal-header">
+    <h3 class="modal-title">{{ ctrl.data.title }}</h3>
+    <div ng-repeat="alert in ctrl.uiAlertsService.alerts" role="alert" class="ng-cloak">
+        <div class="alert alert-{{alert.type}}">
+            <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+            <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+        </div>
+    </div>
+</div>
+
+<!-- bulk edit body -->
+<div class="modal-body" ng-form="launchReportForm" style="min-height: 200px;">
+    <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <div class="radio radio-primary">
+                        <input type="radio" id="rbOutcomeScenario" name="executeType" value="OutcomeScenario"
+                            required element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                        <label class="control-label" for="sendNotificationToParticipant">Outcome Scenario</label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="rbManualParameters" name="executeType" value="ManualParameters" required
+                            element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                        <label class="control-label" for="sendNotificationToRole">Enter Enterprise Value and Exit Date</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.outcomeScenarioBlockVisible">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO</label>
+                    <select name="outcomeScenario" ng-model="ctrl.outcomeScenario"
+                        class="form-control input-sm" id="outcomeScenario" element-modifier="inputValModifier"
+                        ng-options="outcomeScenario as outcomeScenario.name for outcomeScenario in ctrl.options.outcomeScenarios">
+                        <option value="" selected>-- Choose --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.manualParametersBlockVisible">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
+                    <input type="text" formatted-numbers value-type="price" precision="2"
+                        ng-model="ctrl.enterpriseValue" class="form-control input-sm" id="enterpriseValue" min="0"
+                        ng-min="0" max="999999999999" ng-max="999999999999" element-modifier="inputValModifier"
+                        ng-required="ctrl.manualParametersBlockVisible" />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label" for="exitDate">EXIT DATE</label>
+                    <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.exitDate"
+                        is-required="ctrl.manualParametersBlockVisible">
+                    </date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12"
+                ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
+                
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'CheckboxDropDown'">
+                    <div class="form form-group report-multiselect-group">
+                        <label class="control-label">{{filter.filterName | uppercase}}</label>
+                        <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
+                            options="p.id as p.value for p in filter.reportFilterItems"
+                            show-all="filter.reportFilterItems[0].isSelected !== true || ctrl.showUncheckAll"
+                            header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
+                            enable-filter="true" filter-placeholder="Filter..">
+                        </multiselect>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'SearchAndAdd'">
+                    <div class="form form-group">
+
+                        <label class="control-label" for="{{::filter.filterName}}">{{::filter.filterName |
+                            uppercase}}</label>
+                        <search-and-add item-list="filter.reportFilterItems"
+                            preselected-items="filter.selectedFilterItems" grid-header="{{::filter.gridHeader}}"
+                            input-id="{{::filter.filterName}}" input-name="{{::filter.filterName}}"
+                            modal-name="{{::filter.filterName}}"></search-and-add>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'Text'">
+                    <div class="form form-group">
+                        <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName |
+                            uppercase}}</label>
+                        <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt"
+                            id="{{filter.filterName}}txt" element-modifier="inputValModifier"
+                            ng-model="filter.selectedFilterItems" />
+                    </div>
+                </div>
+
+                <div
+                    ng-if="ctrl.showFilter(filter) && filter.filterType === 'DateRange' && filter.filterCode !== 'ReportDateRange'">
+                    <div class="form form-group">
+                        <label class="control-label" for="{{filter.filterName}}">{{filter.filterName |
+                            uppercase}}</label>
+                        <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}"
+                            from-name="{{filter.filterType}}From-{{filter.filterCode}}"
+                            from-date="filter.reportFilterItems[0].value"
+                            is-required="filter.filterName === 'Report Date Range:'"
+                            to-id="{{filter.filterType}}To-{{filter.filterCode}}"
+                            to-name="{{filter.filterType}}To-{{filter.filterCode}}"
+                            to-date="filter.reportFilterItems[1].value">
+                        </date-range>
+
+                    </div>
+                </div>
+
+                <div
+                    ng-if="ctrl.showFilter(filter) && filter.filterType === 'DateRange' && filter.filterCode === 'ReportDateRange'">
+                    <div class="form form-group clearfix">
+                        <label class="control-label" for="{{filter.filterName}}">{{filter.filterName |
+                            uppercase}}</label>
+                        <div class="col-md-12">
+                            <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}"
+                                from-name="{{filter.filterType}}From-{{filter.filterCode}}"
+                                from-date="filter.reportFilterItems[0].value"
+                                is-required="filter.filterName === 'Report Date Range:'"
+                                to-id="{{filter.filterType}}To-{{filter.filterCode}}"
+                                to-name="{{filter.filterType}}To-{{filter.filterCode}}"
+                                to-date="filter.reportFilterItems[1].value">
+                            </date-range>
+                        </div>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'Checkbox'">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="{{filter.filterName}}cb" ng-model="filter.selectedFilterItems">
+                        <label class="control-label" for="{{filter.filterName}}cb">{{filter.filterName}}</label>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'RadioList'">
+                    <div class="form form-group report-multiselect-group">
+                        <label class="control-label">{{filter.filterName | uppercase}}</label>
+                        <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
+                            options="p.id as p.value for p in filter.reportFilterItems" enable-filter="true"
+                            selected-header="options selected" multiple="false" complex-models="true">
+                        </multiselect>
+                    </div>
+                </div>
+
+                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'DropDown'">
+                    <div class="form form-group">
+                        <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName |
+                            uppercase}}</label>
+                        <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems"
+                            class="form-control input-sm" id="{{filter.filterName}}-dropdown"
+                            element-modifier="inputValModifier"
+                            ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
+                            ng-options="item as item.value for item in filter.reportFilterItems">
+                            <option value="" disabled>-- Choose --</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- bulk edit footer -->
+<div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.run()">
+        Run
+    </button>
+</div>
