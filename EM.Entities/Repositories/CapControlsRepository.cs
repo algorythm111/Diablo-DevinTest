@@ -915,11 +915,39 @@ namespace EM.Entities.Repositories
 
             List<WaterfallAnalysis> wfAnalysis = new List<WaterfallAnalysis>();
 
-            string filePath = Directory.GetCurrentDirectory();
+            //string filePath = Directory.GetCurrentDirectory();
 
-            string wfString = File.ReadAllText(filePath + @"/waterfalanalysis.json");
+            //string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
 
-            wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+            //wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+
+            var seriesNames = new[]
+            {
+                "Common Stock",
+                "Series A",
+                "Series B",
+                "Series C"
+            };
+
+            wfAnalysis = seriesNames.Select(name => new WaterfallAnalysis()
+            {
+                SeriesName = name,
+                SeriesData = new List<SeriesData>()
+            }).ToList();
+
+            var rnd = new Random();
+            foreach(var item in wfAnalysis)
+            {
+                for (var i = 0; i < 50; i++)
+                {
+                    var enterpriseValue = rnd.Next() + rnd.NextDouble();
+                    item.SeriesData.Add(new SeriesData()
+                    {
+                        Outcome = i * 1000000,
+                        EnterpriseValue = enterpriseValue.ToDecimal()
+                    });
+                }
+            }
 
             return wfAnalysis;
         }
@@ -1495,20 +1523,36 @@ namespace EM.Entities.Repositories
         private object ExecuteWaterfalAnalysisReport(int companyId, IList<ReportFilter> filters)
         {
             var exitDateStr = filters.FirstOrDefault(x => x.FilterCode == "ExitDate")?.ReportFilterItems.First().Value;
+            DateTime exitDate = string.IsNullOrEmpty(exitDateStr) ? DateTime.MinValue : DateTime.Parse(exitDateStr);
 
             var enterpriseValueParam = filters.FirstOrDefault(x => x.FilterCode == "EnterpriseValue");
-            var enterpriseValueFrom = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
-            var enterpriseValueTo = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            var enterpriseValueFromStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
+            var enterpriseValueToStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            decimal enterpriseValueFrom = string.IsNullOrEmpty(enterpriseValueFromStr) ? 0m : decimal.Parse(enterpriseValueFromStr);
+            decimal enterpriseValueTo = string.IsNullOrEmpty(enterpriseValueToStr) ? 0m : decimal.Parse(enterpriseValueToStr);
 
-            var showGrossProceedsStr = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value;
+            var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsStrs = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => int.Parse(x.Id)); 
 
-            var securitiesStrs = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
+            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => int.Parse(x.Id));
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
+            int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
+            // TODO: Remove tis method call after fix GetWaterfallAnalysisReport
             return GetWaterfalAnalysis();
+            return GetWaterfallAnalysisReport(
+                companyId,
+                enterpriseValueFrom,
+                enterpriseValueTo,
+                exitDate,
+                outcomeScenarioId,
+                securitiesIds.ToArray(),
+                participantsIds.ToArray(),
+                showGrossProceeds,
+                50
+            );
         }
 
         #endregion

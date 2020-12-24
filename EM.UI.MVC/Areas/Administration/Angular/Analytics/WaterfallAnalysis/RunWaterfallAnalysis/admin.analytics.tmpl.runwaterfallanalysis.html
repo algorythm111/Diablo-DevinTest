@@ -9,7 +9,7 @@
         </div>
     </div><!-- End title bar -->
     <div class="container ng-cloak">
-        <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized">
+        <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized || ctrl.loading">
             <div class="row">
                 <div class="col-sm-12" ng-click="ctrl.keepAlive(false)">
                     <div class="card card-default">
