@@ -982,9 +982,16 @@ namespace EM.Entities.Repositories
                 string totaltext = totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString();
 
                 if (headertext.Contains("Common_"))
-                    headerKey.Add(headertext.Replace("Common_", "Common"), "Common");
+                {
+                    int c = headerKey.Where(x => x.Key == headertext.Replace("Common_", "Common")).Count();
+                    headerKey.Add(headertext.Replace("Common_", "Common") + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Common");
+                }
                 else if (headertext.Contains("Preferred_"))
-                    headerKey.Add(headertext.Replace("Preferred_", "Preferred"), "Preferred");
+                {
+                    int c = headerKey.Where(x => x.Key == headertext.Replace("Preferred_", "Preferred")).Count();
+
+                    headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0?" (" + (c + 1) + ")":"").ToString(), "Preferred");
+                }
                 else if (headertext.Contains("VestTrigger_"))
                     headerKey.Add(headertext.Replace("VestTrigger_", ""), "VestTrigger");
                 else if (headertext.Contains("OwnershipAtTrigger_"))
