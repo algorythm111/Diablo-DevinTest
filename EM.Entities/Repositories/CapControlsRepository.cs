@@ -935,11 +935,12 @@ namespace EM.Entities.Repositories
                 SeriesData = new List<SeriesData>()
             }).ToList();
 
+            var rnd = new Random();
             foreach(var item in wfAnalysis)
             {
-                var enterpriseValue = new Random().Next() + new Random().NextDouble();
                 for (var i = 0; i < 50; i++)
                 {
+                    var enterpriseValue = rnd.Next() + rnd.NextDouble();
                     item.SeriesData.Add(new SeriesData()
                     {
                         Outcome = i * 1000000,
