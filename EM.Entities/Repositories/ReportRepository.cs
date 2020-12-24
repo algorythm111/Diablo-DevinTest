@@ -2840,7 +2840,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded && !capTableAnalyticsFlag)
+            if (!capAnalyticsIncluded || !capTableAnalyticsFlag)
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }
