@@ -3480,14 +3480,15 @@ namespace EM.Entities.Repositories
         [Trace]
         private byte[] ConvertHtmlToPdf(string html)
         {
-            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.WebKit);
+            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
 
-            WebKitConverterSettings settings = new WebKitConverterSettings();
+            BlinkConverterSettings settings = new BlinkConverterSettings();
 
-            //Set WebKit path   - QtLibraries is copied to bin folder from resolved nuget packages as a post build event. 
-            settings.WebKitPath = Path.Combine(HttpRuntime.BinDirectory, "QTBinaries");
+            //Set Blink path   - BlinkBinaries is copied to bin folder from resolved nuget packages as a post build event. 
+            settings.BlinkPath = Path.Combine(HttpRuntime.BinDirectory, "BlinkBinaries");
+           
 
-            //Assign WebKit settings to HTML converter
+            //Assign Blink settings to HTML converter
             htmlConverter.ConverterSettings = settings;
 
             //Convert HTML string to PDF
