@@ -915,11 +915,38 @@ namespace EM.Entities.Repositories
 
             List<WaterfallAnalysis> wfAnalysis = new List<WaterfallAnalysis>();
 
-            string filePath = Directory.GetCurrentDirectory();
+            //string filePath = Directory.GetCurrentDirectory();
 
-            string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
+            //string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
 
-            wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+            //wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+
+            var seriesNames = new[]
+            {
+                "Common Stock",
+                "Series A",
+                "Series B",
+                "Series C"
+            };
+
+            wfAnalysis = seriesNames.Select(name => new WaterfallAnalysis()
+            {
+                SeriesName = name,
+                SeriesData = new List<SeriesData>()
+            }).ToList();
+
+            foreach(var item in wfAnalysis)
+            {
+                var enterpriseValue = new Random().Next() + new Random().NextDouble();
+                for (var i = 0; i < 50; i++)
+                {
+                    item.SeriesData.Add(new SeriesData()
+                    {
+                        Outcome = i * 1000000,
+                        EnterpriseValue = enterpriseValue.ToDecimal()
+                    });
+                }
+            }
 
             return wfAnalysis;
         }
@@ -1512,6 +1539,7 @@ namespace EM.Entities.Repositories
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
+            return GetWaterfalAnalysis();
             return GetWaterfallAnalysisReport(
                 companyId,
                 enterpriseValueFrom,
