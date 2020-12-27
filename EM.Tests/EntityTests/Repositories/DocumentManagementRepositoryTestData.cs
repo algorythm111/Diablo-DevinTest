@@ -1104,10 +1104,18 @@ namespace EM.Tests.EntityTests.Repositories
 
             public static IEnumerable<object[]> Should_SortData()
             {
-                return datas().Select(d => new object[] { d.Item1, d.Item2 });
-                IEnumerable<(List<DOCUMENT_PACKAGE>, List<PackageDTO>)> datas()
+                return datas().SelectMany(d => d.Select(d1 => new object[] { d1 }));
+                IEnumerable<IEnumerable<SortData<PackageDTO>>> datas()
                 {
-                    yield break;
+                    yield return SortData<PackageDTO>.StringSort(x => x.Name, s => new PackageDTO() { Name = s });
+                    yield return SortData<PackageDTO>.StringSort(x => x.Description, s => new PackageDTO() { Description = s });
+                    yield return SortData<PackageDTO>.EnumSort(x => x.LinkedType, s => new PackageDTO() { LinkedType = s });
+                    yield return SortData<PackageDTO>.EnumSort(x => x.PackageType, s => new PackageDTO() { PackageType = s });
+                    yield return SortData<PackageDTO>.EnumSort(x => x.Status, s => new PackageDTO() { Status = s });
+                    yield return SortData<PackageDTO>.NumberSort(x => x.TotalCompleted, s => new PackageDTO() { TotalCompleted = s });
+                    yield return SortData<PackageDTO>.NumberSort(x => x.TotalReleased, s => new PackageDTO() { TotalReleased = s });
+                    yield return SortData<PackageDTO>.NumberSort(x => x.TotalErrors, s => new PackageDTO() { TotalErrors = s });
+                    yield return SortData<PackageDTO>.DateSort(x => x.EffectiveDate, s => new PackageDTO() { EffectiveDate = s });
                 }
             }
 

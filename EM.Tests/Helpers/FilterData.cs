@@ -40,7 +40,7 @@ namespace EM.Tests.Helpers
             return this.TestName;
         }
 
-        public static FilterData<T> SimpleFilter_String(Expression<Func<T, object>> propSelector, Func<string, T> propSetter)
+        public static FilterData<T> SimpleFilter_String(Expression<Func<T, string>> propSelector, Func<string, T> propSetter)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
