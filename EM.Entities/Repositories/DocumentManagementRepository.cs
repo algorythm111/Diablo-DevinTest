@@ -911,7 +911,8 @@ namespace EM.Entities.Repositories
                     Id = x.DOCUMENTPACKAGEID,
                     LastModDateTime = x.LASTMODDATETIME,
                     LastModUserId = (int?)x.LASTMODUSERID,
-                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType,
+                    LinkedType = x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().Any() ?
+                        x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType : (RecipientDynamicType?)null,
                     Name = x.NAME,
                     PackageType = packageTypeSelector.Invoke(x),
                     PublicToParticipantPortal = (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y",
@@ -923,6 +924,22 @@ namespace EM.Entities.Repositories
                     TotalEnvelopeCount = x.DOCUMENT_ENVELOPES.Count(),
                 });
 
+            IQueryable<PackageDTO> query2 = this.FilterAndSort(query1, filters, sortDto);
+
+            (int totalCount, List<PackageDTO> data) = this.Materialize(query2, page, pageSize);
+            return (data, totalCount);
+        }
+
+        /// <summary>
+        /// This method is exposed to facilitate unit testing and should not be used outside this class.
+        /// </summary>
+        /// <param name="query"></param>
+        /// <param name="filters"></param>
+        /// <param name="sortDto"></param>
+        /// <returns></returns>
+        [Transaction]
+        internal IQueryable<PackageDTO> FilterAndSort(IQueryable<PackageDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDto)
+        {
             Expression<Func<PackageDTO, bool>> pred = PredicateBuilder.True<PackageDTO>()
                 .AndStringFilter(x => x.Name, filters)
                 .AndStringFilter(x => x.Description, filters)
@@ -936,7 +953,7 @@ namespace EM.Entities.Repositories
                 .Expand()
                 ;
 
-            IOrderedQueryable<PackageDTO> query2 = query1.Where(pred)
+            return query.Where(pred)
                 .OrderBy(x => 0)
                 .Sort(x => x.Name, sortDto)
                 .Sort(x => x.Description, sortDto)
@@ -949,9 +966,6 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.EffectiveDate, sortDto)
                 .Sort(x => x.Id, true)
                 ;
-
-            (int totalCount, List<PackageDTO> data) result = this.Materialize(query2, page, pageSize);
-            return (result.data, result.totalCount);
         }
 
         [Transaction]
