@@ -1021,67 +1021,7 @@ namespace EM.Tests.EntityTests.Repositories
                         LASTMODUSERID = 22,
                         NAME = "the name",
                     }, PackageStatus.Released);
-
-                    yield return Map(new DocumentPackageStandAlone()
-                    {
-                        COMPANYID = 20,
-                        DESCRIPTION = "the desc",
-                        DOCUMENTPACKAGEID = 21,
-                        DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                        DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
-                        EFFECTIVEDATE = null,
-                        ISDELETED = null,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 22,
-                        NAME = "the name",
-                    }, PackageStatus.PendingRelease);
-                    yield return Map(new DocumentPackageStandAlone()
-                    {
-                        COMPANYID = 20,
-                        DESCRIPTION = "the desc",
-                        DOCUMENTPACKAGEID = 21,
-                        DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                        DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
-                        EFFECTIVEDATE = DateTimeOffset.Now.AddDays(2),
-                        ISDELETED = null,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 22,
-                        NAME = "the name",
-                    }, PackageStatus.PendingRelease);
-                    yield return Map(new DocumentPackageStandAlone()
-                    {
-                        COMPANYID = 20,
-                        DESCRIPTION = "the desc",
-                        DOCUMENTPACKAGEID = 21,
-                        DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                        DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>(),
-                        EFFECTIVEDATE = DateTimeOffset.Now.AddDays(-2),
-                        ISDELETED = null,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 22,
-                        NAME = "the name",
-                    }, PackageStatus.Released);
-                    yield return Map(new DocumentPackageStandAlone()
-                    {
-                        COMPANYID = 20,
-                        DESCRIPTION = "the desc",
-                        DOCUMENTPACKAGEID = 21,
-                        DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
-                        DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
-                        {
-                            new DocumentPackageRecipientDynamic()
-                            {
-                                RecipientDynamicType = RecipientDynamicType.LinkedGrants
-                            }
-                        },
-                        EFFECTIVEDATE = null,
-                        ISDELETED = null,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = 22,
-                        NAME = "the name",
-                    }, PackageStatus.PendingRelease);
                 }
-
             }
 
             public static IEnumerable<object[]> Should_FilterData()
@@ -1132,7 +1072,7 @@ namespace EM.Tests.EntityTests.Repositories
                     LinkedType = package.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault()?.RecipientDynamicType,
                     Name = package.NAME,
                     PackageType = package.PackageType,
-                    PublicToParticipantPortal = (package as DocumentPackageDistribution)?.PUBLICTOPARTICIPANTPORTAL == "Y",
+                    PublicToParticipantPortal = package is DocumentPackageDistribution ? (package as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y" : (bool?)null,
                     Status = packageStatus,
                     TotalCompleted = package.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                     TotalEnvelopeCount = package.DOCUMENT_ENVELOPES.Count(),

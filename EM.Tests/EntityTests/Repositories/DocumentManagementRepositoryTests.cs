@@ -196,6 +196,46 @@ namespace EM.Tests.EntityTests.Repositories
                     .BeEquivalentTo(packageDTO);
             }
 
+            [Fact]
+            public void Should_FilterOutStandAlone()
+            {
+                // Arrange
+                int companyId = 18;
+                int pageSize = 10;
+                int page = 1;
+                Dictionary<string, List<string>> filters = null;
+                SortDTO sortDTO = null;
+
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { new DocumentPackageStandAlone(){
+                    COMPANYID = companyId,
+                    DESCRIPTION = "desc",
+                    DOCUMENTPACKAGEID = 22,
+                    DOCUMENT_ENVELOPES = new    List<DOCUMENT_ENVELOPE>(),
+                    DOCUMENT_PACKAGE_RECIPIENTS = new List<DOCUMENT_PACKAGE_RECIPIENT>()
+                    {
+                        new DocumentPackageRecipientDynamic()
+                        {
+                            RecipientDynamicType = RecipientDynamicType.LinkedEquityHolders
+                        }
+                    },
+                    EFFECTIVEDATE = DateTimeOffset.Now.AddDays(-2),
+                    ISDELETED = null,
+                    LASTMODDATETIME = DateTime.Now,
+                    LASTMODUSERID = 23,
+                    NAME = "Stand Alone",
+                }}.AsQueryable());
+                documentManagementDal.GetPackageTypeSelector().Returns(x => x.PackageType);
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(documentManagementDal: documentManagementDal);
+                (List<PackageDTO> pageData, int filterCount) = uut.GetPackages(companyId, pageSize, page, filters, sortDTO);
+
+                // Assert
+                pageData.Should().BeEmpty();
+            }
+
             [Theory]
             [MemberData(nameof(DocumentManagementRepositoryTestData.GetPackages.Should_FilterData), MemberType = typeof(DocumentManagementRepositoryTestData.GetPackages))]
             internal void Should_FilterData(FilterData<PackageDTO> filterData)

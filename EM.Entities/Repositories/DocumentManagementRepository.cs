@@ -907,7 +907,7 @@ namespace EM.Entities.Repositories
                 {
                     CompanyId = x.COMPANYID,
                     Description = x.DESCRIPTION,
-                    EffectiveDate = (x as DocumentPackageExtended).EFFECTIVEDATE,
+                    EffectiveDate = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE : null,
                     Id = x.DOCUMENTPACKAGEID,
                     LastModDateTime = x.LASTMODDATETIME,
                     LastModUserId = (int?)x.LASTMODUSERID,
@@ -915,8 +915,8 @@ namespace EM.Entities.Repositories
                         x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault().RecipientDynamicType : (RecipientDynamicType?)null,
                     Name = x.NAME,
                     PackageType = packageTypeSelector.Invoke(x),
-                    PublicToParticipantPortal = (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y",
-                    Status = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE >= DateTimeOffset.Now ? PackageStatus.Released : PackageStatus.PendingRelease :
+                    PublicToParticipantPortal = x is DocumentPackageDistribution ? (x as DocumentPackageDistribution).PUBLICTOPARTICIPANTPORTAL == "Y" : (bool?)null,
+                    Status = x is DocumentPackageExtended ? (x as DocumentPackageExtended).EFFECTIVEDATE <= DateTimeOffset.Now ? PackageStatus.Released : PackageStatus.PendingRelease :
                         x.DOCUMENT_ENVELOPES.Any(e => e.EnvelopeStatus != EnvelopeStatus.Voided) ? PackageStatus.Released : PackageStatus.PendingRelease,
                     TotalCompleted = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Completed),
                     TotalErrors = x.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
