@@ -14,5 +14,7 @@ namespace EM.Entities
     {
         Expression<Func<string, string, string>> F_CONCAT { get; }
         Expression<Func<decimal, string, string>> F_TO_CHAR { get; }
+        Expression<Func<decimal, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG { get; }
+        Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE { get; }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
@@ -275,10 +276,12 @@ namespace EM.Tests.EntityTests.Repositories
             NotificationEnumTranslator notificationEnumTranslator = null,
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
-            IOracleFunctions oracleFunctions = null)
+            IOracleFunctions oracleFunctions = null,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null)
         {
             return new DocumentManagementRepository(databaseContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
-                logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions);
+                logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
+                equityHolderEnumTranslator);
         }
     }
 }

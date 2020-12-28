@@ -23,12 +23,37 @@ namespace EM.Entities.Extensions
         {
             return exp.Or(StringFilter(selector, filters));
         }
+
+        public static Expression<Func<T, bool>> AndEnumStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            List<string> filterValues = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
+            Expression<Func<T, bool>> predicate = PredicateBuilder.False<T>();
+            bool nullCheck = filterValues == null;
+            foreach (string pred in filterValues ?? new List<string>())
+            {
+                predicate = predicate.Or(x => selector.Invoke(x) == pred);
+            }
+
+            return exp.And(x => nullCheck || predicate.Invoke(x));
+        }
+
         public static Expression<Func<T, bool>> AndNumberExactFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, int>> selector, Dictionary<string, List<string>> filters)
         {
             return exp.And(NumberExactFilter(selector, filters));
         }
 
-        public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndNumberExactFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, int?>> selector, Dictionary<string, List<string>> filters)
+        {
+            return exp.And(NumberExactFilter(selector, filters));
+        }
+
+        public static Expression<Func<T, bool>> AndDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -54,7 +79,7 @@ namespace EM.Entities.Extensions
               (start <= selector.Invoke(x) && selector.Invoke(x) <= end));
         }
 
-        public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTimeOffset>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTimeOffset>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -80,7 +105,7 @@ namespace EM.Entities.Extensions
               (start <= selector.Invoke(x) && selector.Invoke(x) <= end));
         }
 
-        public static Expression<Func<T, bool>> GetDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime?>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndDateFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, DateTime?>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -181,6 +206,19 @@ namespace EM.Entities.Extensions
         }
 
         private static Expression<Func<T, bool>> NumberExactFilter<T>(Expression<Func<T, int>> selector, Dictionary<string, List<string>> filters)
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            bool successfulConversion = int.TryParse(filterValueString, out int filterValue);
+            return x => filterValueString == null || (successfulConversion && selector.Invoke(x) == filterValue);
+        }
+
+        private static Expression<Func<T, bool>> NumberExactFilter<T>(Expression<Func<T, int?>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {

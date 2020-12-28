@@ -16,8 +16,9 @@ namespace EM.DTO.Documents
         public virtual string MiddleName { get; set; }
         public virtual string LastName { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
-        public virtual EnvelopeStatus Status { get; set; }
+        public virtual EnvelopeStatus? Status { get; set; }
         public virtual DateTimeOffset? StatusDate { get; set; }
-        public virtual string LinkType { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public virtual RecipientLinkType? LinkType { get; set; }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
@@ -7,10 +8,12 @@ using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
+using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
 using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
@@ -31,6 +34,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
+using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Entities.Securities;
@@ -53,6 +57,8 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -69,6 +75,7 @@ namespace EM.Entities.Repositories
         private readonly SecurityEnumTranslator _securityEnumTranslator;
         private readonly IDocumentManagementDal _documentManagementDal;
         private readonly IOracleFunctions _oracleFunctions;
+        private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
@@ -78,7 +85,8 @@ namespace EM.Entities.Repositories
             NotificationEnumTranslator notificationEnumTranslator,
             SecurityEnumTranslator securityEnumTranslator,
             IDocumentManagementDal documentManagementDal,
-            IOracleFunctions oracleFunctions) :
+            IOracleFunctions oracleFunctions,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator) :
             base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
@@ -89,6 +97,7 @@ namespace EM.Entities.Repositories
             _securityEnumTranslator = securityEnumTranslator;
             _documentManagementDal = documentManagementDal;
             _oracleFunctions = oracleFunctions;
+            _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
 
         #region link
@@ -1274,7 +1283,7 @@ namespace EM.Entities.Repositories
                 .AndStringFilter(x => x.DocumentFriendlyName, filters)
                 .AndStringFilter(x => x.EnvelopeCode, filters)
                 .AndEnumFilter(x => x.EnvelopeStatus, (x, e) => x.EnvelopeStatus == e, filters)
-                .GetDateFilter(x => x.EnvelopeStatusDate, filters)
+                .AndDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
                 .Expand();
@@ -1850,7 +1859,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopes<T>(int companyId,
+        public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, T>> equityHolderSelector,
             Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> sortAndFilter,
@@ -1905,6 +1914,167 @@ namespace EM.Entities.Repositories
                         .Select(equityHolderSelector);
 
             return this.Materialize(query, page, pageSize);
+        }
+
+        public (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetLinkedEquityHoldersEnvelopes(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filter,
+            SortDTO sortDto)
+        {
+            var query1 = _documentManagementDal.GetPackages(companyId)
+                .AsNoTracking()
+                .Where(x => x.DOCUMENTPACKAGEID == packageId && x.COMPANYID == companyId);
+
+            var query2 = query1.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientDynamic>())
+                .SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
+                .OfType<DocumentPackageRecipientLinkEquityHolder>();
+            var query3 = query1.SelectMany(x => x.DOCUMENT_ENVELOPES)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
+                .Where(x => x.RecipientLinkType == RecipientLinkType.EquityHolder)
+                .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
+                .Join(this.context.EMS_EQUITYHOLDERS, x => x.ENTITYLINKID, x => x.EQUITYHOLDERID, (x1, x2) => new
+                {
+                    EnvelopeLink = x1,
+                    EquityHolder = x2
+                });
+
+            var query4 = query2.FullOuterJoin(query3,
+                x => new { EntityId = x.EQUITYHOLDERID, Voided = false },
+                x => new { EntityId = x.EnvelopeLink.ENTITYLINKID, Voided = x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
+                (x1, x2) => new { PackageLink = x1, EnvelopeLink = x2 });
+
+            var F_EMS_EQH_MOST_RECENT_STAT_CHG = _oracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG;
+            var F_WRAP_PKG_EQH_TERM_DATE = _oracleFunctions.F_WRAP_PKG_EQH_TERM_DATE;
+            var F_CONCAT = _oracleFunctions.F_CONCAT;
+
+            Expression<Func<EMS_EQUITYHOLDER, LookupCategory, string>> departmentSelector = (eqh, lc) => eqh.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                .Where(x1 => x1.LOOKUPCATEGORYID == (decimal)lc)
+                .Where(x => x.ASOFDATE <= DateTime.Now)
+                .OrderByDescending(x => x.ASOFDATE)
+                .Select(x1 => x1.BS__LOOKUP_VALUE.VALUE)
+                .FirstOrDefault();
+            Expression<Func<EMS_EQUITYHOLDER, string>> displayNameSeelctor = (eqh) => F_CONCAT.Invoke(eqh.LASTNAME,
+                F_CONCAT.Invoke(", ",
+                F_CONCAT.Invoke(eqh.FIRSTNAME,
+                F_CONCAT.Invoke(" ", eqh.MIDDLENAME))))
+                .Trim();
+            Expression<Func<EMS_EQUITYHOLDER, string>> eqhStatusTranslator = this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderStatus>(x => _equityHolderEnumTranslator.TranslateEquityHolderStatus(x),
+                x => x.EMS_EQUITYHOLDER_DATA.Where(x1 => x1.ASOFDATE <= DateTime.Now).OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.STATUSCODE).FirstOrDefault());
+            Expression<Func<EMS_EQUITYHOLDER, string>> eqhRelationshipTranslator = this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderRelationship>(x => _equityHolderEnumTranslator.TranslateEquityHolderRelationship(x),
+                x => x.EMS_EQUITYHOLDER_DATA.Where(x1 => x1.ASOFDATE <= DateTime.Now).OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.RELATIONSHIPTOCOMPANYCODE).FirstOrDefault(),
+                x => x != EquityHolderRelationship.Unknown);
+
+            Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
+
+            var query5 = query4
+                .Select(x => new
+                {
+                    x.PackageLink,
+                    x.EnvelopeLink,
+                    EquityHolder = x.PackageLink != null ? x.PackageLink.EMS_EQUITYHOLDER :
+                        x.EnvelopeLink.EquityHolder != null ? x.EnvelopeLink.EquityHolder : null
+                })
+                .Select(x => new LinkedEquityHolderEnvelopeDTO()
+                {
+                    Department = departmentSelector.Invoke(x.EquityHolder, LookupCategory.Department),
+                    DisplayName = displayNameSeelctor.Invoke(x.EquityHolder),
+                    EntityId = (int)x.EquityHolder.EQUITYHOLDERID,
+                    EnvelopeCode = envelopeCode.Invoke(x.EnvelopeLink.EnvelopeLink != null ? x.EnvelopeLink.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE : null),
+                    EnvelopeId = x.EnvelopeLink.EnvelopeLink != null ? (int)x.EnvelopeLink.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : (int?)null,
+                    EquityHolderCode = x.EquityHolder.EQUITYHOLDERCODE,
+                    EquityHolderStatus = eqhStatusTranslator.Invoke(x.EquityHolder),
+                    ExperienceGroup = departmentSelector.Invoke(x.EquityHolder, LookupCategory.ExperienceGroup),
+                    FirstName = x.EquityHolder.FIRSTNAME,
+                    HireDate = F_EMS_EQH_MOST_RECENT_STAT_CHG.Invoke(x.EquityHolder.EQUITYHOLDERID, "A", DateTime.Now),
+                    JobTitle = departmentSelector.Invoke(x.EquityHolder, LookupCategory.JobTitle),
+                    LastName = x.EquityHolder.LASTNAME,
+                    LinkType = RecipientLinkType.EquityHolder,
+                    MiddleName = x.EquityHolder.MIDDLENAME,
+                    RelationshipToCompany = eqhRelationshipTranslator.Invoke(x.EquityHolder),
+                    Status = x.EnvelopeLink.EnvelopeLink == null ? (EnvelopeStatus?)null : x.EnvelopeLink.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus,
+                    StatusDate = x.EnvelopeLink.EnvelopeLink == null ? null : x.EnvelopeLink.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x1 => (DateTimeOffset?)x1.TIMESTAMP),
+                    Subsidiary = departmentSelector.Invoke(x.EquityHolder, LookupCategory.SubsidiaryCode),
+                    TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(x.EquityHolder.EQUITYHOLDERID, DateTime.Now)
+                });
+
+            var query6 = this.FilterAndSort(query5, filter, sortDto);
+
+            return this.Materialize(query6, page, pageSize);
+        }
+
+        private Expression<Func<T1, string>> GetDbTranslation<T1, T2>(Func<T2, string> dbValueSelector,
+            Expression<Func<T1, string>> valueSelector,
+            Func<T2, bool> filter = null)
+            where T2 : Enum
+        {
+            return Enum.GetValues(typeof(T2))
+                .OfType<T2>()
+                .Where(x => filter == null || filter(x))
+                .Select(x =>
+                {
+                    string dbValue = dbValueSelector(x);
+                    string enumValue = x.ToString();
+                    Expression<Func<T1, string>> selector = x1 => valueSelector.Invoke(x1) == dbValue ? enumValue : null;
+                    return selector;
+                })
+                 .Aggregate((x1, x2) => (x3 => x2.Invoke(x3) ?? x1.Invoke(x3)))
+                 .Expand();
+        }
+
+        [Transaction]
+        internal IQueryable<LinkedEquityHolderEnvelopeDTO> FilterAndSort(IQueryable<LinkedEquityHolderEnvelopeDTO> query, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        {
+            return this.SortCommon(query.Where(PredicateBuilder.True<LinkedEquityHolderEnvelopeDTO>()
+                .AndEnumStringFilter(x => x.Department, filters)
+                .AndEnumStringFilter(x => x.ExperienceGroup, filters)
+                .AndDateFilter(x => x.HireDate, filters)
+                .AndEnumStringFilter(x => x.JobTitle, filters)
+                .AndEnumStringFilter(x => x.RelationshipToCompany, filters)
+                .AndStringFilter(x => x.EquityHolderStatus, filters)
+                .AndStringFilter(x => x.Subsidiary, filters)
+                .AndDateFilter(x => x.TerminationDate, filters)
+                .And(this.FilterCommon<LinkedEquityHolderEnvelopeDTO>(filters))
+                .Expand())
+                .OrderBy(x => 0)
+                .Sort(x => x.Department, sortDTO)
+                .Sort(x => x.ExperienceGroup, sortDTO)
+                .Sort(x => x.HireDate, sortDTO)
+                .Sort(x => x.JobTitle, sortDTO)
+                .Sort(x => x.RelationshipToCompany, sortDTO)
+                .Sort(x => x.EquityHolderStatus, sortDTO)
+                .Sort(x => x.Subsidiary, sortDTO)
+                .Sort(x => x.TerminationDate, sortDTO), sortDTO)
+                .Sort(x => x.EntityId, true);
+        }
+
+        [Transaction]
+        internal Expression<Func<T, bool>> FilterCommon<T>(Dictionary<string, List<string>> filters)
+            where T : LinkedRecipientEnvelopeDTO
+        {
+            return PredicateBuilder.True<T>()
+                .AndNumberExactFilter(x => x.EnvelopeId, filters)
+                .AndNumberExactFilter(x => x.EntityId, filters)
+                .AndStringFilter(x => x.EquityHolderCode, filters)
+                .AndEnumFilter(x => x.Status, (x1, x2) => x1.Status == x2, filters)
+                .AndDateFilter(x => x.StatusDate, filters)
+                .AndStringFilter(x => x.DisplayName, filters)
+                .AndStringFilter(x => x.EnvelopeCode, filters);
+        }
+
+        [Transaction]
+        internal IOrderedQueryable<T> SortCommon<T>(IOrderedQueryable<T> query, SortDTO sortDTO)
+            where T : LinkedRecipientEnvelopeDTO
+        {
+            return query
+                .Sort(x => x.DisplayName, sortDTO)
+                .Sort(x => x.EquityHolderCode, sortDTO)
+                .Sort(x => x.Status, sortDTO)
+                .Sort(x => x.StatusDate, sortDTO)
+                .Sort(x => x.EnvelopeCode, sortDTO);
         }
 
         [Transaction]
@@ -4175,6 +4345,13 @@ namespace EM.Entities.Repositories
                 IssueDate = x.ISSUEDATE,
                 SecurityName = x.EmsSeedCapital.SecurityName
             };
+        }
+
+        private Expression<Func<DOCUMENT_ENVELOPE, string>> EnvelopeCodeSelector()
+        {
+            var F_CONCAT = _oracleFunctions.F_CONCAT;
+            var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
+            return e => e == null ? null : F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke((int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER, null));
         }
         #endregion
 
