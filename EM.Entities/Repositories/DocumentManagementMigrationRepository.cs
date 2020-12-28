@@ -1236,8 +1236,7 @@ namespace EM.Entities.Repositories
         private List<DOCUMENT_PKG_RCPT_LINK> GetExcerciseAgreementPackageLinks(Document documentBo, decimal exercisePackageCodeId)
         {
             var links = new List<DOCUMENT_PKG_RCPT_LINK>();
-            var plans = _oracleContext.BS__EMS_STOCK_OPTION_PLANS.Where(s => s.EXERCISEPACKAGECODEID == exercisePackageCodeId &&
-            s.BS__EMS_SECURITIES.COMPANYID == documentBo.CompanyId).Select(ip =>
+            var plans = _migrationScheduleDal.GetStockOptionPlans(documentBo.CompanyId).Where(s => s.EXERCISEPACKAGECODEID == exercisePackageCodeId).Select(ip =>
               new
               {
                   ip.STOCKOPTIONPLANID
@@ -1269,16 +1268,11 @@ namespace EM.Entities.Repositories
                     LASTMODDATETIME = DateTime.Now
                 });
 
-            var grantDocs = _oracleContext.EMS_GRANT_DOCUMENTS
-                .Where(g => g.COMPANYID == documentBo.CompanyId)
-               .ToList();
+            var grantDocs = _migrationScheduleDal.GetGrantDocuments(documentBo.CompanyId);
 
-            var exercises = _oracleContext.BS__EMS_STOCK_OPTION_EXERCISES
-                .Include(g => g.BS__EMS_OPTION_GRANT)
-                .Include(g => g.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
-                .Where(g => g.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.EXERCISEPACKAGECODEID == exercisePackageCodeId
-                && g.BS__EMS_OPTION_GRANT.COMPANYID == documentBo.CompanyId)
-                .ToList();
+
+            var exercises = _migrationScheduleDal.GetStockOptionExercises(documentBo.CompanyId)
+               .Where(g => g.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.EXERCISEPACKAGECODEID == exercisePackageCodeId);
 
             var envelopes = grantDocs
               .Join(exercises,
