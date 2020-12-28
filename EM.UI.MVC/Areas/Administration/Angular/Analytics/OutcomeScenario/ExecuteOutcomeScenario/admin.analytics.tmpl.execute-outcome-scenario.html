@@ -1,6 +1,6 @@
 ﻿<!-- bulk edit header -->
 <div class="modal-header">
-    <h3 class="modal-title">{{ ctrl.data.title }}</h3>
+    <h3 class="modal-title">Execute Outcome Scenario</h3>
     <div ng-repeat="alert in ctrl.uiAlertsService.alerts" role="alert" class="ng-cloak">
         <div class="alert alert-{{alert.type}}">
             <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
@@ -18,12 +18,16 @@
                     <div class="radio radio-primary">
                         <input type="radio" id="rbOutcomeScenario" name="executeType" value="OutcomeScenario"
                             required element-modifier="inputValModifier" ng-model="ctrl.executeType">
-                        <label class="control-label" for="sendNotificationToParticipant">Outcome Scenario</label>
+                        <label class="control-label" for="rbOutcomeScenario" ng-click="ctrl.executeType = 'OutcomeScenario'">
+                            Outcome Scenario
+                        </label>
                     </div>
                     <div class="radio radio-primary">
                         <input type="radio" id="rbManualParameters" name="executeType" value="ManualParameters" required
                             element-modifier="inputValModifier" ng-model="ctrl.executeType">
-                        <label class="control-label" for="sendNotificationToRole">Enter Enterprise Value and Exit Date</label>
+                        <label class="control-label" for="rbManualParameters" ng-click="ctrl.executeType = 'ManualParameters'">
+                            Enter Enterprise Value and Exit Date
+                        </label>
                     </div>
                 </div>
             </div>
@@ -60,108 +64,17 @@
             </div>
         </div>
         <div class="row">
-            <div class="col-md-12"
-                ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
-                
+            <div class="col-md-12">
 
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'CheckboxDropDown'">
-                    <div class="form form-group report-multiselect-group">
-                        <label class="control-label">{{filter.filterName | uppercase}}</label>
-                        <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
-                            options="p.id as p.value for p in filter.reportFilterItems"
-                            show-all="filter.reportFilterItems[0].isSelected !== true || ctrl.showUncheckAll"
-                            header="-- All --" selected-header="options selected" multiple="true" complex-models="true"
-                            enable-filter="true" filter-placeholder="Filter..">
-                        </multiselect>
-                    </div>
-                </div>
-
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'SearchAndAdd'">
-                    <div class="form form-group">
-
-                        <label class="control-label" for="{{::filter.filterName}}">{{::filter.filterName |
-                            uppercase}}</label>
-                        <search-and-add item-list="filter.reportFilterItems"
-                            preselected-items="filter.selectedFilterItems" grid-header="{{::filter.gridHeader}}"
-                            input-id="{{::filter.filterName}}" input-name="{{::filter.filterName}}"
-                            modal-name="{{::filter.filterName}}"></search-and-add>
-                    </div>
-                </div>
-
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'Text'">
-                    <div class="form form-group">
-                        <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName |
-                            uppercase}}</label>
-                        <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt"
-                            id="{{filter.filterName}}txt" element-modifier="inputValModifier"
-                            ng-model="filter.selectedFilterItems" />
-                    </div>
-                </div>
-
-                <div
-                    ng-if="ctrl.showFilter(filter) && filter.filterType === 'DateRange' && filter.filterCode !== 'ReportDateRange'">
-                    <div class="form form-group">
-                        <label class="control-label" for="{{filter.filterName}}">{{filter.filterName |
-                            uppercase}}</label>
-                        <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}"
-                            from-name="{{filter.filterType}}From-{{filter.filterCode}}"
-                            from-date="filter.reportFilterItems[0].value"
-                            is-required="filter.filterName === 'Report Date Range:'"
-                            to-id="{{filter.filterType}}To-{{filter.filterCode}}"
-                            to-name="{{filter.filterType}}To-{{filter.filterCode}}"
-                            to-date="filter.reportFilterItems[1].value">
-                        </date-range>
-
-                    </div>
-                </div>
-
-                <div
-                    ng-if="ctrl.showFilter(filter) && filter.filterType === 'DateRange' && filter.filterCode === 'ReportDateRange'">
-                    <div class="form form-group clearfix">
-                        <label class="control-label" for="{{filter.filterName}}">{{filter.filterName |
-                            uppercase}}</label>
-                        <div class="col-md-12">
-                            <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}"
-                                from-name="{{filter.filterType}}From-{{filter.filterCode}}"
-                                from-date="filter.reportFilterItems[0].value"
-                                is-required="filter.filterName === 'Report Date Range:'"
-                                to-id="{{filter.filterType}}To-{{filter.filterCode}}"
-                                to-name="{{filter.filterType}}To-{{filter.filterCode}}"
-                                to-date="filter.reportFilterItems[1].value">
-                            </date-range>
-                        </div>
-                    </div>
-                </div>
-
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'Checkbox'">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="{{filter.filterName}}cb" ng-model="filter.selectedFilterItems">
-                        <label class="control-label" for="{{filter.filterName}}cb">{{filter.filterName}}</label>
-                    </div>
-                </div>
-
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'RadioList'">
-                    <div class="form form-group report-multiselect-group">
-                        <label class="control-label">{{filter.filterName | uppercase}}</label>
-                        <multiselect class="multiselect" ng-model="filter.selectedFilterItems"
-                            options="p.id as p.value for p in filter.reportFilterItems" enable-filter="true"
-                            selected-header="options selected" multiple="false" complex-models="true">
-                        </multiselect>
-                    </div>
-                </div>
-
-                <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'DropDown'">
-                    <div class="form form-group">
-                        <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName |
-                            uppercase}}</label>
-                        <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems"
-                            class="form-control input-sm" id="{{filter.filterName}}-dropdown"
-                            element-modifier="inputValModifier"
-                            ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
-                            ng-options="item as item.value for item in filter.reportFilterItems">
-                            <option value="" disabled>-- Choose --</option>
-                        </select>
-                    </div>
+                <div class="form form-group">
+                    <label class="control-label" for="outcomeScenario">REPORT TYPE</label>
+                    <select name="reportType" ng-model="ctrl.reportType" class="form-control input-sm"
+                        id="reportType" element-modifier="inputValModifier">
+                        <option value="" disabled>-- Choose --</option>
+                        <option value="html" selected>Web Report (HTML)</option>
+                        <option value="xlsx">Excel File (XLXS)</option>
+                        <option value="pdf">PDF File (PDF)</option>
+                    </select>
                 </div>
 
             </div>
