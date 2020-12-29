@@ -1176,8 +1176,8 @@ namespace EM.Entities.Repositories
                var participantDocsCountForExercise =  _migrationScheduleDal.GetViewEmsParticipantDocumentLink(document.CompanyId)
                     .Where(l => l.SOURCETYPE == DocumentLinkType.Exercise && l.SOURCEID == docLink.Id).Count();
 
-                var grantDocsCountForExercise = _oracleContext.EMS_GRANT_DOCUMENTS
-                    .Where(g => g.COMPANYID == document.CompanyId && g.EXERCISEID == docLink.Id).Count();
+                var grantDocsCountForExercise = _migrationScheduleDal.GetGrantDocuments(document.CompanyId)
+                    .Where(g => g.EXERCISEID == docLink.Id).Count();
 
                 if (participantDocsCountForExercise == grantDocsCountForExercise)
                 {

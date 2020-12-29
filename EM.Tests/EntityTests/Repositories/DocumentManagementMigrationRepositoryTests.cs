@@ -1165,7 +1165,7 @@ namespace EM.Tests.EntityTests.Repositories
                    DOCUMENTPACKAGEID = 1,
                    DOCUMENT_ENVELOPES = new List<DOCUMENT_ENVELOPE>(),
                    EFFECTIVEDATE = bo.EffectiveDate,
-                   ISDELETED = null,
+                   ISDELETED = "Y",
                    LASTMODDATETIME = DateTime.Now,
                    LASTMODUSERID = 0,
                    NAME = "Stand Alone",
@@ -1314,6 +1314,8 @@ namespace EM.Tests.EntityTests.Repositories
                     .Returns(existingPackageDocuments.AsQueryable());
                 migrationScheduleDal.GetMigratedPackageEnvelopes(companyId)
                     .Returns(existingEnvelopes.AsQueryable());
+                migrationScheduleDal.GetGrantDocuments(companyId)
+                   .Returns(new List<EMS_GRANT_DOCUMENT>().AsQueryable());
 
                 featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId)
                     .Returns(new IsFeatureEnabledResult(null, false, false, null));
