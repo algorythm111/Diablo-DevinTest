@@ -6,6 +6,10 @@ using EM.Entities.Migrations;
 using System.Linq;
 using NewRelic.Api.Agent;
 using EM.Entities.Views;
+using EM.Entities.Plans;
+using EM.Entities.Awards;
+using EM.Entities.Exercises;
+using System.Data.Entity;
 
 namespace EM.Entities.DataAccess
 {
@@ -64,6 +68,27 @@ namespace EM.Entities.DataAccess
         public IQueryable<EMS_PARTICIPANT_DOCUMENT> GetEmsParticipantDocuments(decimal companyId)
         {
             return _oracleContext.EMS_PARTICIPANT_DOCUMENTS.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<BS__EMS_STOCK_OPTION_PLAN> GetStockOptionPlans(decimal companyId)
+        {
+            return _oracleContext.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<EMS_GRANT_DOCUMENT> GetGrantDocuments(decimal companyId)
+        {
+            return _oracleContext.EMS_GRANT_DOCUMENTS.Where(x => x.COMPANYID == companyId);
+        }
+
+        [Transaction]
+        public IQueryable<BS__EMS_STOCK_OPTION_EXERCISE> GetStockOptionExercises(decimal companyId)
+        {
+            return _oracleContext.BS__EMS_STOCK_OPTION_EXERCISES
+                .Include(g => g.BS__EMS_OPTION_GRANT)
+                .Include(g => g.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
+                .Where(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
         }
 
         [Transaction]
