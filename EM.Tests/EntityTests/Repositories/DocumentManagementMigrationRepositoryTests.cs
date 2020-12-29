@@ -2658,7 +2658,7 @@ namespace EM.Tests.EntityTests.Repositories
             [InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
             [InlineData(GrantActionStatus.Declined, EnvelopeStatus.Completed, RecipientStatus.Completed)]
             [InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            public void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_Exercises(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
+            public void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_SingleExercise(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
             {
                 int exercisePackageId = 11;
                 int planId = 11;
@@ -2782,6 +2782,358 @@ namespace EM.Tests.EntityTests.Repositories
                     exerciseDocuments);
             }
 
+            [Theory]
+            [InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            [InlineData(GrantActionStatus.Declined, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            [InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            public void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_MultipleExercises(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
+            {
+                int exercisePackageId = 11;
+                int planId = 11;
+                int exerciseId1 = 1;
+                int exerciseId2 = 2;
+                int docNumber = 123;
+                int categoryId = 43;
+                string expectedPhone = "the phone";
+                var equityHolder = new EMS_EQUITYHOLDER()
+                {
+                    FIRSTNAME = "fname",
+                    LASTNAME = "lname",
+                    EQUITYHOLDERCODE = "eqh code",
+                    EMAILADDRESS = "the email",
+                    EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
+                    {
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-3),
+                            CELLPHONE = "123456789",
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-2),
+                            CELLPHONE = expectedPhone,
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-1),
+                            CELLPHONE = "159483726",
+                            LOCATIONTYPECODE = "W"
+                        }
+                    }
+                };
+                var plans = new List<BS__EMS_STOCK_OPTION_PLAN>()
+                {
+                    new BS__EMS_STOCK_OPTION_PLAN()
+                    {
+                        STOCKOPTIONPLANID = planId,
+                        EXERCISEPACKAGECODEID = exercisePackageId
+                    }
+                };
+
+                var exerciseDocuments = new List<EMS_PARTICIPANT_DOCUMENT>()
+                {
+                    new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                         COMPANYID = companyId,
+                         DOCID = 2,
+                         DESCR = "",
+                         DOCNUMBER = docNumber,
+                         ASOFDATE = DateTime.Now.AddDays(-5),
+                         CATEGORYID = categoryId,
+                         FILESIZE = 1000,
+                         MERGETYPEDOCUMENT = "N",
+                         PUBLICFLAG = "N",
+                         TYPE = "the type" + 2,
+                        EMS_GRANT_DOCUMENT = new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                EXERCISEID = exerciseId1
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            new EMS_PARTICIPANT_DOCUMENT_LINK()
+                            {
+                                COMPANYID = companyId,
+                                DOCID = 2,
+                                SOURCEID = exerciseId1,
+                                SOURCETYPE = "EXERCISE"
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCUMENT = new byte[] { 1, 2, 3 }
+                        }
+                    },
+                     new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                         COMPANYID = companyId,
+                         DOCID = 3,
+                         DESCR = "",
+                         DOCNUMBER = docNumber+1,
+                         ASOFDATE = DateTime.Now.AddDays(-5),
+                         CATEGORYID = categoryId,
+                         FILESIZE = 1000,
+                         MERGETYPEDOCUMENT = "N",
+                         PUBLICFLAG = "N",
+                         TYPE = "the type" + 2,
+                        EMS_GRANT_DOCUMENT = new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                EXERCISEID = exerciseId2
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            new EMS_PARTICIPANT_DOCUMENT_LINK()
+                            {
+                                COMPANYID = companyId,
+                                DOCID = 3,
+                                SOURCEID = exerciseId2,
+                                SOURCETYPE = "EXERCISE"
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCUMENT = new byte[] { 1, 2, 3 }
+                        }
+                    }
+                };
+
+                var stockOptionExercise1 = new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    EXERCISEID = exerciseId1,
+                    BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = equityHolder,
+                        GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
+                        COMPANYID = companyId,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = planId,
+                            EXERCISEPACKAGECODEID = exercisePackageId
+                        }
+                    }
+                };
+
+
+                var stockOptionExercise2 = new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    EXERCISEID = exerciseId2,
+                    BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = equityHolder,
+                        GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
+                        COMPANYID = companyId,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = planId,
+                            EXERCISEPACKAGECODEID = exercisePackageId
+                        }
+                    }
+                };
+
+                this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(exercisePackageId, planId,
+                    expectedPhone,
+                    equityHolder,
+                     new List<EMS_GRANT_DOCUMENT>()
+                     {
+                         new EMS_GRANT_DOCUMENT()
+                         {
+                             EXERCISEID = exerciseId1
+                         },
+                         new EMS_GRANT_DOCUMENT()
+                         {
+                             EXERCISEID = exerciseId2
+                         }
+                     },
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
+                    {
+                        (1, new List<EMS_GRANT_DOCUMENT>())
+                    },
+                    plans,
+                    new List<(BS__EMS_STOCK_OPTION_EXERCISE, EnvelopeStatus, RecipientStatus)>()
+                    {
+                        (stockOptionExercise1, envelopeStatus, recipientStatus),
+                        (stockOptionExercise2, envelopeStatus, recipientStatus)
+                    },
+                    new List<BS__EMS_STOCK_OPTION_EXERCISE>() {
+                        stockOptionExercise1,stockOptionExercise2
+                    },
+                    exerciseDocuments);
+            }
+
+            [Theory]
+            [InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            [InlineData(GrantActionStatus.Declined, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            [InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
+            public void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_MultipleDocumentsExercise(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
+            {
+                int exercisePackageId = 11;
+                int planId = 11;
+                int exerciseId1 = 1;
+                int docNumber = 123;
+                int categoryId = 43;
+                string expectedPhone = "the phone";
+                var equityHolder = new EMS_EQUITYHOLDER()
+                {
+                    FIRSTNAME = "fname",
+                    LASTNAME = "lname",
+                    EQUITYHOLDERCODE = "eqh code",
+                    EMAILADDRESS = "the email",
+                    EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
+                    {
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-3),
+                            CELLPHONE = "123456789",
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-2),
+                            CELLPHONE = expectedPhone,
+                            LOCATIONTYPECODE = "R"
+                        },
+                        new EMS_EQUITYHOLDER_LOCATION()
+                        {
+                            ASOFDATE = DateTime.Now.AddDays(-1),
+                            CELLPHONE = "159483726",
+                            LOCATIONTYPECODE = "W"
+                        }
+                    }
+                };
+                var plans = new List<BS__EMS_STOCK_OPTION_PLAN>()
+                {
+                    new BS__EMS_STOCK_OPTION_PLAN()
+                    {
+                        STOCKOPTIONPLANID = planId,
+                        EXERCISEPACKAGECODEID = exercisePackageId
+                    }
+                };
+
+                var exerciseDocuments = new List<EMS_PARTICIPANT_DOCUMENT>()
+                {
+                    new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                         COMPANYID = companyId,
+                         DOCID = 2,
+                         DESCR = "",
+                         DOCNUMBER = docNumber,
+                         ASOFDATE = DateTime.Now.AddDays(-5),
+                         CATEGORYID = categoryId,
+                         FILESIZE = 1000,
+                         MERGETYPEDOCUMENT = "N",
+                         PUBLICFLAG = "N",
+                         TYPE = "the type" + 2,
+                        EMS_GRANT_DOCUMENT = new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                EXERCISEID = exerciseId1
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            new EMS_PARTICIPANT_DOCUMENT_LINK()
+                            {
+                                COMPANYID = companyId,
+                                DOCID = 2,
+                                SOURCEID = exerciseId1,
+                                SOURCETYPE = "EXERCISE"
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCUMENT = new byte[] { 1, 2, 3 }
+                        }
+                    },
+                     new EMS_PARTICIPANT_DOCUMENT()
+                    {
+                         COMPANYID = companyId,
+                         DOCID = 3,
+                         DESCR = "",
+                         DOCNUMBER = docNumber+1,
+                         ASOFDATE = DateTime.Now.AddDays(-5),
+                         CATEGORYID = categoryId,
+                         FILESIZE = 1000,
+                         MERGETYPEDOCUMENT = "N",
+                         PUBLICFLAG = "N",
+                         TYPE = "the type" + 2,
+                        EMS_GRANT_DOCUMENT = new List<EMS_GRANT_DOCUMENT>()
+                        {
+                            new EMS_GRANT_DOCUMENT()
+                            {
+                                EXERCISEID = exerciseId1
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_LINK = new List<EMS_PARTICIPANT_DOCUMENT_LINK>()
+                        {
+                            new EMS_PARTICIPANT_DOCUMENT_LINK()
+                            {
+                                COMPANYID = companyId,
+                                DOCID = 3,
+                                SOURCEID = exerciseId1,
+                                SOURCETYPE = "EXERCISE"
+                            }
+                        },
+                        EMS_PARTICIPANT_DOCUMENT_FILE = new EMS_PARTICIPANT_DOCUMENT_FILE()
+                        {
+                            DOCUMENT = new byte[] { 1, 2, 3 }
+                        }
+                    }
+                };
+
+                var stockOptionExercise1 = new BS__EMS_STOCK_OPTION_EXERCISE()
+                {
+                    EXERCISEID = exerciseId1,
+                    BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = equityHolder,
+                        GRANTACTIONSTATUSCODE = (decimal)grantActionStatus,
+                        COMPANYID = companyId,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = planId,
+                            EXERCISEPACKAGECODEID = exercisePackageId
+                        }
+                    }
+                };
+
+                this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(exercisePackageId, planId,
+                    expectedPhone,
+                    equityHolder,
+                     new List<EMS_GRANT_DOCUMENT>()
+                     {
+                         new EMS_GRANT_DOCUMENT()
+                         {
+                             EXERCISEID = exerciseId1
+                         },
+                         new EMS_GRANT_DOCUMENT()
+                         {
+                             EXERCISEID = exerciseId1
+                         }
+                     },
+                    new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
+                    {
+                        (1, new List<EMS_GRANT_DOCUMENT>())
+                    },
+                    plans,
+                    new List<(BS__EMS_STOCK_OPTION_EXERCISE, EnvelopeStatus, RecipientStatus)>()
+                    {
+                        (stockOptionExercise1, envelopeStatus, recipientStatus)
+                    },
+                    new List<BS__EMS_STOCK_OPTION_EXERCISE>() {
+                        stockOptionExercise1
+                    },
+                    exerciseDocuments);
+            }
+
+
             private void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(
                 int exercisePackageId,
                 int planId,
@@ -2859,6 +3211,9 @@ namespace EM.Tests.EntityTests.Repositories
                 const int seq_document_envelope_document = 110;
                 decimal docNumber = documents.Max(d => d.DOCNUMBER);
                 string epcValue = "gpc code";
+
+                int expectedEnvelopeCount = (exerciseDocuments.GroupBy(d => d.EMS_PARTICIPANT_DOCUMENT_LINK.FirstOrDefault().SOURCEID)
+                .Select(d => d)).Count();
 
                 this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage(documents,
                     o => o.WithMockData(x => x.V_EMS_P_DOC_LINK, documents.Select(d => d.DOCID).Select(docId => new V_EMS_P_DOC_LINK()
@@ -3090,7 +3445,7 @@ namespace EM.Tests.EntityTests.Repositories
                             o.Excluding(ctx => ctx.DOCUMENT_ENVELOPES);
                             return o;
                         });
-                        p.DOCUMENT_ENVELOPES.Should().HaveCount(exerciseDocuments.Count);
+                        p.DOCUMENT_ENVELOPES.Should().HaveCount(expectedEnvelopeCount);
                     });
             }
 
