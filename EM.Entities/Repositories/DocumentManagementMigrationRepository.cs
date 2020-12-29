@@ -1287,13 +1287,8 @@ namespace EM.Entities.Repositories
             {
                 DOCUMENTENVELOPEID = _oracleContext.GetSequence(_seq_document_envelope).GetNextVal(),
                 EnvelopeStatus =
-                x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE != null ? (x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ? EnvelopeStatus.Completed :
-                            x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ? EnvelopeStatus.Completed :
-                            x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined ? EnvelopeStatus.Declined :
-                            x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.None ? EnvelopeStatus.Completed :
-                            x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Pending ? EnvelopeStatus.Completed :
-                            throw new Exception($"Grant Action Status Code {x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE} is not handled.")):
-                        throw new Exception("Could not determine grant type"),
+                x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE != null ? EnvelopeStatus.Completed :
+                        throw new Exception("Could not determine envelope status"),
                 EXTERNALID = null,
                 VENDORURL = null,
                 DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
@@ -1344,13 +1339,8 @@ namespace EM.Entities.Repositories
                             RecipientAuth = RecipientAuth.Portal,
                             RECIPIENTINDEX = 1,
                             RecipientRole = RecipientRole.Signer,
-                            RecipientStatus =  x.Key.BS__EMS_OPTION_GRANT != null ? (x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Accepted ? RecipientStatus.Completed :
-                                    x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Acknowledged ? RecipientStatus.Completed :
-                                    x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Declined ? RecipientStatus.Declined :
-                                    x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.Pending ? RecipientStatus.Completed :
-                                    x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE == (decimal)GrantActionStatus.None ? RecipientStatus.Completed :
-                                    throw new Exception($"Grant Action Status Code {x.Key.BS__EMS_OPTION_GRANT.GRANTACTIONSTATUSCODE} is not handled.")) :
-                                throw new Exception("Could not determine grant type"),
+                            RecipientStatus =  x.Key.BS__EMS_OPTION_GRANT != null ? RecipientStatus.Completed :
+                                throw new Exception("Could not determine grant recipient status"),
                             RecipientType = RecipientType.Dynamic,
                             SIGNORDER = 1,
                             SMSPHONE =x.Key.BS__EMS_OPTION_GRANT != null ? x.Key.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION

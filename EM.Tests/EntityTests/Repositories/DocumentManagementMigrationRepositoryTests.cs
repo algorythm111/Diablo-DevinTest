@@ -2656,7 +2656,7 @@ namespace EM.Tests.EntityTests.Repositories
 
             [Theory]
             [InlineData(GrantActionStatus.Accepted, EnvelopeStatus.Completed, RecipientStatus.Completed)]
-            [InlineData(GrantActionStatus.Declined, EnvelopeStatus.Declined, RecipientStatus.Declined)]
+            [InlineData(GrantActionStatus.Declined, EnvelopeStatus.Completed, RecipientStatus.Completed)]
             [InlineData(GrantActionStatus.Acknowledged, EnvelopeStatus.Completed, RecipientStatus.Completed)]
             public void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_Exercises(GrantActionStatus grantActionStatus, EnvelopeStatus envelopeStatus, RecipientStatus recipientStatus)
             {
@@ -3090,6 +3090,7 @@ namespace EM.Tests.EntityTests.Repositories
                             o.Excluding(ctx => ctx.DOCUMENT_ENVELOPES);
                             return o;
                         });
+                        p.DOCUMENT_ENVELOPES.Should().HaveCount(exerciseDocuments.Count);
                     });
             }
 
