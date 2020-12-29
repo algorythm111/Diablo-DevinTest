@@ -1020,10 +1020,10 @@ namespace EM.Entities.Repositories
 
                     headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0?" (" + (c + 1) + ")":"").ToString(), "Preferred");
                 }
+                else if (headertext.Contains("OwnershipAtTrigger_"))
+                    headerKey.Add(headertext.Replace("OwnershipAtTrigger_ VestTrigger_", "Ownership At "), "OwnershipAtTrigger");
                 else if (headertext.Contains("VestTrigger_"))
                     headerKey.Add(headertext.Replace("VestTrigger_", ""), "VestTrigger");
-                else if (headertext.Contains("OwnershipAtTrigger_"))
-                    headerKey.Add(headertext.Replace("OwnershipAtTrigger_", "Ownership At Trigger"), "OwnershipAtTrigger");
                 else if (headertext == "PricePerShare") headerKey.Add("Price Per Share", "PricePerShare");
                 else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIU", "TimeBasedPIU");
                 else if (headertext == "PerformancePIU") headerKey.Add("Performance-Based PIUs", "PerformancePIU");
