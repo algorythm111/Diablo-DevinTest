@@ -2305,6 +2305,7 @@ namespace EM.Tests.EntityTests.Repositories
                         p.Should().BeEquivalentTo(new DocumentPackageGrantAcceptance()
                         {
                             BS__EMS_COMPANY = null,
+                            BS__LOOKUP_VALUE_GrantPackageCode = null,
                             COMPANYID = companyId,
                             DESCRIPTION = null,
                             DOCUMENTPACKAGEID = seq_document_package,
@@ -2639,7 +2640,8 @@ namespace EM.Tests.EntityTests.Repositories
                 this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(exercisePackageId, planId,
                     expectedPhone,
                     equityHolder,
-                    new List<EMS_GRANT_DOCUMENT>() {                  
+                    new List<EMS_GRANT_DOCUMENT>()
+                    {
                     },
                     new List<(decimal, List<EMS_GRANT_DOCUMENT>)>()
                     {
@@ -2649,7 +2651,8 @@ namespace EM.Tests.EntityTests.Repositories
                     new List<(BS__EMS_STOCK_OPTION_EXERCISE, EnvelopeStatus, RecipientStatus)>()
                     {
                     },
-                    new List<BS__EMS_STOCK_OPTION_EXERCISE>() { 
+                    new List<BS__EMS_STOCK_OPTION_EXERCISE>()
+                    {
                     },
                     new List<EMS_PARTICIPANT_DOCUMENT>() { });
             }
@@ -3184,7 +3187,7 @@ namespace EM.Tests.EntityTests.Repositories
                     }
                 }).ToList();
 
-                this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(exercisePackageId, planId, expectedPhone, equityHolder, grantDocs, documents, plans, stockOptionExercises, exercices,exerciseDocuments);
+                this.Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(exercisePackageId, planId, expectedPhone, equityHolder, grantDocs, documents, plans, stockOptionExercises, exercices, exerciseDocuments);
             }
             private void Migrate_Companies_Should_Migrate_ExerciseAgreementPackage_WithExercises(
                int exercisePackageId,
@@ -3553,7 +3556,7 @@ namespace EM.Tests.EntityTests.Repositories
             }
         }
 
-            private static DocumentManagementMigrationRepository CreateUUT(
+        private static DocumentManagementMigrationRepository CreateUUT(
             ILogger<DocumentManagementMigrationRepository> logger = null,
             IMigrationScheduleDal migrationScheduleDal = null,
             IOracleContext oracleContext = null,
