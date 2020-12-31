@@ -54,6 +54,7 @@ namespace EM.BusinessLogic.Securities
         public DividendsPaidUponType DividendsPaidConvertible { get; set; }
         public string DividendsPaidNonConvertible { get; set; } = "N";
         public int Seniority { get; set; } = 1;
+        public decimal? LiquidationPrefMultiple { get; set; }
         public bool? DividendCompounding { get; set; }
         public bool Participation { get; set; }
         public DividendsAccrualFrequencyType DividendsAccrualFrequency { get; set; }
@@ -71,29 +72,22 @@ namespace EM.BusinessLogic.Securities
         public IList<SecuritySchedule> DividendRightsSchedules { get; set; } = new List<SecuritySchedule>();
 
         public bool LiquidationPreference { get; set; }
-        public decimal? LiquidationPrefMultiple { get; set; }
-        public DateTime? LiquidationPrefBeginDate { get; set; }
-        public DateTime? LiquidationPrefExpirationDate { get; set; }
+        public LiquidationRightsPreference? LiquidationRightsPreference { get; set; }
         public decimal? LiquidationPrefPricePerShare { get; set; }
-        public bool? LiquidationPrefVariesOverTime { get; set; }
 
         public bool RedemptionRights { get; set; }
-        public decimal? RedemptionMultiple { get; set; }
-        public DateTime? RedemptionBeginDate { get; set; }
-        public DateTime? RedemptionExpirationDate { get; set; }
-        public bool? RedemptionVariesOverTime { get; set; }
+        public decimal? RedemptionOriginalIssuePercent { get; set; }
 
         public bool DividendRights { get; set; }
         public DividendPayout? DividendPayout { get; set; }
         public decimal? DividendRate { get; set; }
-        public AccrualDaysType? DividendAccuralDays { get; set; }
-        public DateTime? DividendStartDate { get; set; }
-        public DateTime? DividendExpirationDate { get; set; }
+        public AccrualDaysType? DividendAccrualDays { get; set; }
         public DividendsPaidIn? DividendsPaidIn { get; set; }
-        public bool? DividendRateVariesOverTime { get; set; }
         public bool? DividendPaidUponLiquidation { get; set; }
         public bool? DividendPaidUponConversion { get; set; }
         public bool? DividendPaidUponRedemption { get; set; }
+        public DividendPaymentPriceCalculation? DividendPaymentPriceCalc { get; set; }
+        public decimal? DividendFixedValuePerShare { get; set; }
 
         public bool IsProposed { get; set; }
 

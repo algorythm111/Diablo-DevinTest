@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.Entities.Awards;
+﻿using EM.DTO.Documents.Enums;
 using EM.Entities.Taxes;
 
 namespace EM.Entities.Documents

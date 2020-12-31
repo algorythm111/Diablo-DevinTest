@@ -127,14 +127,14 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public List<CarveOutTable> v_cc_carve_outData { get; private set; }
 		//public List<ClientUserTable> v_cc_client_userData { get; private set; }
 		public List<MembershipUsersTable> MembershipUsersData { get; private set; }
-		public List<SecuritySeriesCertificateInformationTable> vSecuritySeriesCertificateInformationWithProposedData { get; private set; }
+		public List<SecuritySeriesCertificateInformationTable> v_cc_SecuritySeriesCertificateInformationWithProposedData { get; private set; }
 		public List<CallProvisionTable> vCallProvisionWithProposedData { get; private set; }
 		public List<SecuritySeriesScheduleTable> v_cc_securitySeriesScheduleData { get; private set; }
-		public List<CarveOutAllocationTable> vCarveOutAllocationWithProposedData { get; private set; }
+		public List<CarveOutAllocationTable> v_cc_CarveOutAllocationWithProposedData { get; private set; }
 		public List<CarveoutRangesTable> v_cc_carve_out_ranges_with_proposedData { get; private set; }
 		public List<ConvertibleTable> v_cc_ConvertibleData { get; private set; }
 		public List<SeriesIssueNotesTable> SeriesIssueNotesData { get; private set; }
-		public IAnalyticsReportRepository capControlsRepository { get; set; }
+		public ICapControlsRepository capControlsRepository { get; set; }
 
 		public int ClientId { get; private set; }
 		public int CapTableVersionId { get; set; }
@@ -142,16 +142,13 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		private ProcedureDependency _mapping;
 		private Dictionary<TableNames, bool> _pulledData;
 		const string ProcedureDependencyMap = "ProcedureDependencyMap";
-
-		public AllClientData(IAnalyticsReportRepository capControlsRep)
-        {
+		public AllClientData(ICapControlsRepository capControlsRep)
+		{
 			capControlsRepository = capControlsRep;
 		}
 
-		public AllClientData(int clientId, IAnalyticsReportRepository capControlsRep)
+		public AllClientData(int clientId, ICapControlsRepository capControlsRep)
 		{
-			//const string ProcedureDependencyMap = "ProcedureDependencyMap";
-			//ICapControlsRepository capControlsRepository = null;
 			capControlsRepository = capControlsRep;
 			//	Cache Mapping so XML doesn't need to be parsed and validated each time
 			_mapping = (ProcedureDependency)MemoryCache.Default[ProcedureDependencyMap];
@@ -245,13 +242,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				}
 
 				//	Get the data
-				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter);
-				//DataSet data = capControlsRepository.ReturnDataset("PKG_EMS_CAPCONTROLS.sp_GetCompanyData", new Dictionary<string, object>()
-				//{
-				//	{ "@nClientID", ClientId },
-				//	{ "@sTableList", tableParameter },
-				//	{ "@capTableVersionId",  CapTableVersionId }
-				//});
+				DataSet data = capControlsRepository.ReturnCompanyData(ClientId, tableParameter);				
 
 				//	Get each table
 				if (System.Diagnostics.Debugger.IsAttached)
@@ -482,16 +473,16 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				v_cc_stock_appreciation_rightData = StockAppreciationRightTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vCallProvisionWithProposed;
+			//name = TableNames.vCallProvisionWithProposed;
+			//if (allTables || tableDict.ContainsKey(name))
+			//{
+			//	vCallProvisionWithProposedData = CallProvisionTable.FromDataTable(data.Tables[i++]);
+			//	_pulledData[name] = true;
+			//}
+			name = TableNames.v_cc_CarveOutAllocationWithProposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
-				vCallProvisionWithProposedData = CallProvisionTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
-			name = TableNames.vCarveOutAllocationWithProposed;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				vCarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
+				v_cc_CarveOutAllocationWithProposedData = CarveOutAllocationTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
 			name = TableNames.v_cc_carve_out_ranges_with_proposed;
@@ -554,13 +545,13 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				v_cc_RedemptionWithProposedData = RedemptionTable.FromDataTable(data.Tables[i++]);
 				_pulledData[name] = true;
 			}
-			name = TableNames.vSecuritySeriesCertificateInformationWithProposed;
-			if (allTables || tableDict.ContainsKey(name))
-			{
-				vSecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
-				_pulledData[name] = true;
-			}
-			name = TableNames.v_cc_SecuritySeriesScheduleWithProposed;
+            name = TableNames.v_cc_SecuritySeriesCertificateInformationWithProposed;
+            if (allTables || tableDict.ContainsKey(name))
+            {
+                v_cc_SecuritySeriesCertificateInformationWithProposedData = SecuritySeriesCertificateInformationTable.FromDataTable(data.Tables[i++]);
+                _pulledData[name] = true;
+            }
+            name = TableNames.v_cc_SecuritySeriesScheduleWithProposed;
 			if (allTables || tableDict.ContainsKey(name))
 			{
 				v_cc_SecuritySeriesScheduleWithProposedData = SecuritySeriesScheduleTable.FromDataTable(data.Tables[i++]);

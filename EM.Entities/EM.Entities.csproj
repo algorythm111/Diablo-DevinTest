@@ -143,8 +143,8 @@
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Compression.Base">
-      <HintPath>Libs\Syncfusion.Compression.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Compression.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
     </Reference>
     <Reference Include="Syncfusion.Core">
       <HintPath>Libs\Syncfusion.Core.dll</HintPath>
@@ -155,14 +155,14 @@
     <Reference Include="Syncfusion.DocToPDFConverter.Base">
       <HintPath>Libs\Syncfusion.DocToPDFConverter.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.HtmlConverter.Base">
-      <HintPath>Libs\Syncfusion.HtmlConverter.Base.dll</HintPath>
+    <Reference Include="Syncfusion.HtmlConverter.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.HtmlConverter.Base.dll</HintPath>
     </Reference>
     <Reference Include="Syncfusion.OfficeChart.Base">
       <HintPath>Libs\Syncfusion.OfficeChart.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Pdf.Base">
-      <HintPath>Libs\Syncfusion.Pdf.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Pdf.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.ComponentModel.Composition" />
@@ -435,7 +435,9 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\IMigrationScheduleDal.cs" />
@@ -547,6 +549,8 @@
     <Compile Include="Exercises\EMS_EXERCISE_TRANSACTION.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER.cs" />
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
+    <Compile Include="Extensions\ExpressionExtensions.cs" />
+    <Compile Include="Extensions\IOrderedQueryableExtensions.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />
@@ -943,6 +947,7 @@
     <Compile Include="Integrations\Configurations\EMS_INTG_TYPE_Configuration.cs" />
     <Compile Include="Integrations\EMS_INTG_VALIDATION_ERRORS.cs" />
     <Compile Include="IOracleContext.cs" />
+    <Compile Include="IOracleFunctions.cs" />
     <Compile Include="IQueryableExtensions.cs" />
     <Compile Include="ISequence.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
@@ -1039,6 +1044,7 @@
     <Compile Include="Notifications\NOTIFICATION_TYPE_GROUP.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE.cs" />
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
+    <Compile Include="OracleFunctionsProxy.cs" />
     <Compile Include="OracleTransaction.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />
@@ -1135,7 +1141,7 @@
     <Compile Include="Reports\EMS_EMPLOYEE_FORM_TO_ROLE.cs" />
     <Compile Include="Reports\EMS_REPORT_COMPANY.cs" />
     <Compile Include="Reports\EMS_REPORT_ERROR_LOG.cs" />
-    <Compile Include="Repositories\AnalyticsReportRepository.cs" />
+    <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
@@ -1152,6 +1158,7 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
+    <Compile Include="Results\ConvertSeriesResult.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_PROPOSED_SECURITY_SCHEDULE.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_AUTH_SHARES_Configuration.cs" />

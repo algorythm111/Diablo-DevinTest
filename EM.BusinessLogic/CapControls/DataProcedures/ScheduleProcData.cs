@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 									(sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
 								.Any(sq => sq.SecuritySeriesID == sss.SecuritySeriesID && sq.ScheduleID == sss.ScheduleID),
 
-						IsAssignedGrants = ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
+						IsAssignedGrants = false //ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID) TODO: Commenting this since there was no data for QA_ARRT7.  need to check if this is needed
 					})
 				.ToList();
 			return data;
@@ -70,7 +70,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 							.Join(ClientData.v_cc_series_issueData,
 								sis => sis.IssueID, ss => ss.IssueID, (sis, ss) => new { ss.SecuritySeriesID, sis.ScheduleID })
 							.Any(sq => sq.SecuritySeriesID == sss.SecuritySeriesID && sq.ScheduleID == sss.ScheduleID),
-						IsAssignedGrants = ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
+						IsAssignedGrants = false //ClientData.OptionProposalGrantData.Any(opg => opg.ScheduleID == s.ScheduleID)
+												 // TODO: Commenting this since there was no data for QA_ARRT7.  need to check if this is needed
+
 					})
 				.ToList();
 

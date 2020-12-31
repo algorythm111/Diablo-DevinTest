@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Documents.Enums;
-using System;
+using EM.DTO.Documents.Enums;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.Services.Mappings.ToDTO.Documents.Enums
 {

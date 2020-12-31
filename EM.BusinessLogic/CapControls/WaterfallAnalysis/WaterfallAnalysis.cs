@@ -1,23 +1,26 @@
 ﻿using System;
+using System.Collections.Generic;
 
-namespace EM.BusinessLogic.CapControls
+namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 {
     public class WaterfallAnalysis
     {
-        public string SeriesInvestor { get; set; }
-        public string CalcDecision { get; set; }
-        public decimal EnterpriseValue { get; set; }
-        public decimal Payout { get; set; }
-        public decimal PricePerShare { get; set; }
-        public decimal WarrantsExercisable { get; set; }
-        public decimal WarrantsExercised { get; set; }
-        public string ConvertsInto { get; set; }
-        public string OptimalDecision { get; set; }
-        public decimal TotalExercisable { get; set; }
-        public decimal TotalExercised { get; set; }
-        public string Convertibility { get; set; }
-        public decimal RightsExercisable { get; set; }
-        public decimal RightsExercised { get; set; }
-
+        public string SeriesName { get; set; }
+        public List<SeriesData> SeriesData { get; set; }
+        public decimal Liquidation { get; set; } //data.First().LastLiq
     }
+
+    public class SeriesData
+    {
+        public decimal Outcome { get; set; } //Y Axis Value for the chart
+        public int CalcDecision { get; set; } //Dont know what this is -- 
+        public decimal EnterpriseValue { get; set; }    //comes from ChartData.EV
+        public decimal InvCostBasis { get; set; }
+		public decimal PricePerShare { get; set; }
+		public bool FromWar { get; set; }
+		public bool FromCon { get; set; }
+        public decimal Shares { get; set; }
+        public decimal TotalShares { get; set; }
+        public decimal Mult { get; set; }
+	}
 }

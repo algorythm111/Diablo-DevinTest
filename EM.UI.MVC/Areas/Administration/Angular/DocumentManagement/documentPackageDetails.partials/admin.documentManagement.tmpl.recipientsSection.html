@@ -1,6 +1,6 @@
 ﻿<uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.signatureWorkflowSection.open" ng-if="ctrl.vm.signatureWorkflowSection.show">
     <uib-accordion-heading>
-        <span class="card-heading no-border">SIGNATURE WORKFLOW</span>
+        <span class="card-heading no-border">Signature Workflow</span>
         <span class="pull-right">
             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.signatureWorkflowSection.open, 'glyphicon-chevron-right': !ctrl.vm.signatureWorkflowSection.open}"></i>
         </span>
@@ -23,8 +23,13 @@
                 </div>
             </div>
         </div>
+        <div class="row" ng-if="ctrl.actions.shouldShowSignatureDescription()">
+            <div class="col-sm-12">
+                <div class="card-body-element-pad card-body-element-pad-top-zero">{{ctrl.actions.getSignatureDescriptionMessage()}}</div>
+            </div>
+        </div>
         <ul ui-sortable="ctrl.vm.signersSortableOptions" ng-model="ctrl.vm.package.recipients" class="list-group list-group-flush" ng-if="ctrl.vm.hasSigners">
-            <li ng-repeat="signer in ctrl.vm.package.recipients track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
+            <li ng-repeat="signer in ctrl.actions.getPackageRecipients() track by $index" ng-class="{'list-group-item place-holder': signer.isDistributionGroupSigner == true || signer.isPlaceHolderSigner ==true, 'list-group-item': signer.isDistributionGroupSigner == false && signer.isPlaceHolderSigner ==false}">
                 <div class="row">
                     <div class="col-sm-1">
                         <div class="form form-group" ng-if="ctrl.vm.package.setSigningOrder && signer.role !== 'CarbonCopy'">
@@ -36,43 +41,42 @@
                         <div class="row">
                             <div class="col-sm-8">
                                 <div class="form form-group">
-                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label> 
+                                    <label class="control-label" ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner">NAME: &nbsp; &nbsp;</label>
                                     <span>{{signer.firstName.trim() + ' ' + signer.lastName.trim()}}</span>
-                                    <i class="fa fa-info-circle" title="Each contact in the distribution group will receive their own unique copy of the document to sign." ng-if="signer.isDistributionGroupSigner"></i>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label> 
+                                    <label class="control-label">EMAIL:&nbsp; &nbsp;</label>
                                     <span>{{signer.email | limitTo: 30 }}{{signer.email.length > 30 ? '...' : ''}}</span>
                                 </div>
 
                                 <div ng-if="!signer.isPlaceHolderSigner && !signer.isDistributionGroupSigner" class="form form-group">
-                                    <label class="control-label">PHONE:&nbsp;&nbsp;</label> 
+                                    <label class="control-label">PHONE:&nbsp;&nbsp;</label>
                                     <span>{{signer.phone | telephone}}</span>
                                 </div>
 
                                 <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
-                                    <label class="control-label">SIGNATURE:&nbsp;&nbsp;</label> 
+                                    <label class="control-label">SIGNATURE:&nbsp;&nbsp;</label>
                                     <span>{{'[[SIGNATURE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
                                 </div>
 
                                 <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
-                                    <label class="control-label">SIGNATURE DATE:&nbsp;&nbsp;</label> 
+                                    <label class="control-label">SIGNATURE DATE:&nbsp;&nbsp;</label>
                                     <span>{{'[[SIGNATURE_DATE_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
                                 </div>
 
                                 <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
-                                    <label class="control-label">SIGNER INITIALS:&nbsp;&nbsp;</label> 
-                                    <span>{{'[[SIGNATURE_INITAL_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
+                                    <label class="control-label">SIGNER INITIALS:&nbsp;&nbsp;</label>
+                                    <span>{{'[[SIGNATURE_INITIAL_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
                                 </div>
 
                                 <div ng-if="signer.role !== 'CarbonCopy'" class="form form-group">
-                                    <label class="control-label">SIGNER NAME:&nbsp;&nbsp;</label> 
+                                    <label class="control-label">SIGNER NAME:&nbsp;&nbsp;</label>
                                     <span>{{'[[SIGNATURE_NAME_' + ctrl.getRecipientIndex($index) + ']]'}}</span>
                                 </div>
-                                
+
                                 <div ng-if="signer.isPlaceHolderSigner || signer.isDistributionGroupSigner">
-                                <br/><br/>
+                                    <br /><br />
                                 </div>
                             </div>
                             <div class="col-sm-4">
@@ -85,8 +89,8 @@
                                     <select name="signerTypes" id="signerTypes" class="input-sm form-control"
                                             ng-model="signer.role"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.SignerRoleLookup | recipientRoleFilter: signer"
-                                            ng-disabled="signer.isPlaceHolderSigner || ctrl.vm.isPackageReleased"
-                                            ng-change="ctrl.updateRecipientsIndex()"
+                                            ng-disabled="ctrl.vm.isPackageReleased || (signer.isPlaceHolderSigner && !signer.allowDynamicCarbonCopy)"
+                                            ng-change="ctrl.updateRecipientsIndex(); ctrl.checkSignerAuth(signer)"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>
@@ -97,6 +101,7 @@
                                             ng-model="signer.authentication"
                                             ng-disabled="signer.isPlaceHolderSigner || signer.type == 'EquityHolder' || ctrl.vm.isPackageReleased"
                                             ng-options="value.enum as value.description for (key, value) in ctrl.recipientsEnumDetailProvider.AuthenticationLookup | recipientAuthFilter: signer"
+                                            ng-change="ctrl.checkSignerAuth(signer)"
                                             element-modifier="inputValModifier"
                                             required></select>
                                 </div>

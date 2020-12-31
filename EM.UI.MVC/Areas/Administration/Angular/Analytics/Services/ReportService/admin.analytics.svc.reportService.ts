@@ -11,7 +11,7 @@ namespace admin.analytics {
     fromFiscalPeriodSelected = null;
     toFiscalPeriodSelected = null;
     filters: any = {};
-    reportFilterObj: any = {};
+    reportFilterObj: ReportFilterGraphDTO = {} as any;
     report: any = {};
     reportFormat = 'html';
     state = this.profileState.storage;
@@ -91,6 +91,7 @@ namespace admin.analytics {
     //#endregion
 
     //#region Methods: Public
+  
     initializeData(reportCode) {
       this.resetReport();
       this.reportCode = reportCode;
@@ -101,10 +102,34 @@ namespace admin.analytics {
       const promise4 = this.getAllCriteria(this.reportCode);
 
       this.$q.all([promise1, promise2, promise3, promise4])
-        .then((results) => {
-          // Move Report Type to last
-          const reportTypeFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'ReportType');
-          if (reportTypeFilterIndex >= 0) {
+          .then((results) => {
+            // Move Show Ownership With Zero Proceeds to last
+            const showOwnershipWithZeroProceedsFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'ShowOwnershipWithZeroProceeds');
+            if (showOwnershipWithZeroProceedsFilterIndex >= 0) {
+                const showOwnershipWithZeroProceeds = results[0].filters.splice(showOwnershipWithZeroProceedsFilterIndex, 1)[0];
+                results[0].filters.push(showOwnershipWithZeroProceeds);
+              }
+
+            // Set "-- None --" as selected default value for Participants dropdown
+            const ParticipantsFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'Participants');
+            if (ParticipantsFilterIndex >= 0) {
+                const noneIdIndex = _.findIndex(results[0].filters[ParticipantsFilterIndex].reportFilterItems, (x: any) => x.id === 'none');
+                if (noneIdIndex >= 0) {
+                    const allIdIndex = _.findIndex(results[0].filters[ParticipantsFilterIndex].reportFilterItems, (x: any) => x.id === 'all');
+                    if (allIdIndex >= 0)
+                        results[0].filters[ParticipantsFilterIndex].reportFilterItems[allIdIndex].isSelected = false;
+
+                    results[0].filters[ParticipantsFilterIndex].reportFilterItems[noneIdIndex].isSelected = true;
+                    const noneItem = results[0].filters[ParticipantsFilterIndex].reportFilterItems[noneIdIndex];
+                    results[0].filters[ParticipantsFilterIndex].reportFilterItems.splice(noneIdIndex, 1)[0];
+                    results[0].filters[ParticipantsFilterIndex].reportFilterItems.unshift(noneItem);
+                    results[0].filters[ParticipantsFilterIndex].selectedFilterItems = noneItem;
+                }
+            }
+
+            // Move Report Type to last
+            const reportTypeFilterIndex = _.findIndex(results[0].filters, (x: any) => x.filterCode === 'ReportType');
+            if (reportTypeFilterIndex >= 0) {
             const reportTypeFilter = results[0].filters.splice(reportTypeFilterIndex, 1)[0];
             reportTypeFilter.reportFilterItems = [
               {
@@ -137,7 +162,7 @@ namespace admin.analytics {
     }
 
     runStandardReport(isInteractive = false) {
-      debugger
+      
       const runTime = [];
       const filterObj = this.getCleanFilters() as any;
 
@@ -192,6 +217,7 @@ namespace admin.analytics {
       const getReportPromise = this.gateway.getReport(reportCode);
       getReportPromise.then((response) => {
         this.report = response;
+        this.report.isCapTableAnalytics = true;
         if (!angular.isDefined(this.report.frequency)) {
           this.report.frequency = { id: '', value: '' };
         }
@@ -235,6 +261,7 @@ namespace admin.analytics {
       const filterObj: any = this.newFilterObject(this.reportFilterObj);
       filterObj.isBirtReport = this.report.isBirtReport;
       filterObj.isCustomBirt = this.report.isCustomBirt;
+      filterObj.isCapTableAnalytics = true;
 
       return filterObj;
     }

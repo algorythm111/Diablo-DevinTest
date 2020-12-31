@@ -1,11 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
-using EM.BusinessLogic.Documents.Envelopes;
-using EM.BusinessLogic.Equityholders.Queries;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.BusinessLogic.Equityholders.Queries;
 
 namespace EM.BusinessLogic.Documents.Queries
 {

@@ -3,11 +3,39 @@ using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Transactions.Enums;
 using System;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
 
 namespace EM.Entities.Helpers
 {
     public class AwardEnumTranslator : IAwardEnumTranslator
     {
+        public Dictionary<AwardType, List<string>> AwardTypeDbValues { get; } = new Dictionary<AwardType, List<string>>()
+        {
+            {AwardType.ISO, new List<string>(){ "I", "ISO" } },
+            {AwardType.NQSO, new List<string>(){ "N", "NQSO" } },
+            {AwardType.SSAR, new List<string>(){ "SSAR"} },
+            {AwardType.CSAR, new List<string>(){ "CSAR" } },
+            {AwardType.PNQ, new List<string>(){ "PNQ" } },
+            {AwardType.RSA, new List<string>(){ "A", "RSA" } },
+            {AwardType.RSP, new List<string>(){ "P", "RSP" } },
+            {AwardType.RSU, new List<string>(){ "U", "RSU" } },
+            {AwardType.PSS, new List<string>(){ "PSS" } },
+            {AwardType.CRSU, new List<string>(){ "CRSU" } },
+            {AwardType.PSU, new List<string>(){ "PSU" } },
+            {AwardType.CPSU, new List<string>(){ "CPSU" } },
+            {AwardType.DSU, new List<string>(){ "DSU" } },
+            {AwardType.PSA, new List<string>(){ "PSA" } },
+            {AwardType.UKU, new List<string>(){ "UKU" } },
+            {AwardType.UKA, new List<string>(){ "UKA" } },
+            {AwardType.PSSB, new List<string>(){ "PSS-B" } },
+            {AwardType.PSSM, new List<string>(){ "PSS-M" } },
+            {AwardType.PSUB, new List<string>(){ "PSU-B" } },
+            {AwardType.PSUM, new List<string>(){ "PSU-M" } },
+            {AwardType.CPSUB, new List<string>(){ "CPSU-B" } },
+            {AwardType.CPSUM, new List<string>(){ "CPSU-M" } },
+            {AwardType.PIU, new List<string>(){ "PIU" } },
+        };
+
         [Transaction]
         public AwardType TranslateAwardType(string code)
         {
@@ -448,7 +476,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "SPECIAL PROCESS") return SpecialInstructions.SpecialProcess;
             throw new ArgumentException("Cannot transalte " + code + " to a SpecialInstructions enum");
         }
-        
+
         [Transaction]
         public EmployeeAwardAccountingMethod TranslateAccountingMethodWhenEmployee(string code)
         {

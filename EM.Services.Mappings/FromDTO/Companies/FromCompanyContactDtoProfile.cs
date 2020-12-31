@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.Documents.Enums;
 using EM.DTO.Companies;
+using EM.DTO.Documents.Enums;
 using EM.Utilities;
-using System;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.Services.Mappings.FromDTO.Companies
 {

@@ -22,17 +22,5 @@ namespace EM.BusinessLogic.CapControls
         public Dictionary<string, double> OwnershipAtTrigger = new Dictionary<string, double>();
         public double OwnershipWithPerformancePIU { get; set; }
 
-        public PIUExitDataRow(string name, bool financialSponsor, double pricePerShare, double timeBasedPIU, double performancePIU, double totalIssued, double commonOwnership, double commonWithConvertible, double ownershipWithPerformancePIU)
-        {
-            Name = name;
-            FinancialSponsor = financialSponsor;
-            PricePerShare = pricePerShare;
-            TimeBasedPIU = timeBasedPIU;
-            PerformancePIU = performancePIU;
-            TotalIssued = totalIssued;
-            CommonOwnership = commonOwnership;
-            CommonWithConvertible = commonWithConvertible;
-            OwnershipWithPerformancePIU = ownershipWithPerformancePIU;
-        }
     }
 }

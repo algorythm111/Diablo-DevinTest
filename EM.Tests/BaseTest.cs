@@ -1,5 +1,8 @@
 ﻿using Certent.EM.AppMonitoring;
+using Certent.EM.AppMonitoring.Enrichment;
+using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
+using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
@@ -42,6 +45,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 using Polly;
 using System;
 using System.Collections.Generic;
@@ -131,7 +136,7 @@ namespace EM.Tests
 
         public IUserManagementRepository UserManagementRepository => _scope.ServiceProvider.GetService<UserManagementRepository>();
         public ICapControlsRepository CapControlsRepository => _scope.ServiceProvider.GetService<ICapControlsRepository>();
-        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<SeedCapitalRepository>();
+        public ISeedCapitalRepository SeedCapitalRepository => _scope.ServiceProvider.GetService<ISeedCapitalRepository>();
         public ISessionProvider SessionProvider => _scope.ServiceProvider.GetService<ISessionProvider>();
         public IFIXService FIXService => _scope.ServiceProvider.GetService<IFIXService>();
         public ILongSharesRepository LongSharesRepository => _scope.ServiceProvider.GetService<ILongSharesRepository>();
@@ -162,7 +167,6 @@ namespace EM.Tests
         public IEquityHolderGroupRepository EquityHolderGroupRepository => _scope.ServiceProvider.GetService<IEquityHolderGroupRepository>();
         public IEquityHolderQueryFactory EquityHolderQueryFactory => _scope.ServiceProvider.GetService<IEquityHolderQueryFactory>();
         public IAnalyticsRepository AnalyticsRepository => _scope.ServiceProvider.GetService<IAnalyticsRepository>();
-        public IAnalyticsReportRepository AnalyticsReportRepository => _scope.ServiceProvider.GetService<IAnalyticsReportRepository>();
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
         public IPhoneNumberUtil PhoneNumberUtil => _scope.ServiceProvider.GetService<IPhoneNumberUtil>();
@@ -194,6 +198,7 @@ namespace EM.Tests
 
             // connection
             collection.AddScoped<IOracleContext, OracleContext>();
+            collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
 
@@ -327,7 +332,6 @@ namespace EM.Tests
             collection.AddScoped<CarveOutAllocationsValidator>();
             collection.AddScoped<AnalyticsEnumTranslator>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
-            collection.AddScoped<IAnalyticsReportRepository, AnalyticsReportRepository>();
             collection.AddScoped<IAnalyticsValidationRepository, AnalyticsValidationRepository>();
             collection.AddScoped<OutcomeScenarioValidator>();
             collection.AddScoped<CarveOutAllocationsValidator>();
@@ -336,16 +340,45 @@ namespace EM.Tests
             collection.AddScoped<IMigrationScheduleDal, MigrationScheduleDal>();
             collection.AddScoped<EventServiceFactory>();
             collection.AddScoped<IEventServiceLoggerAdapter, EventServiceLoggerAdapter>();
-            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
-                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
+            collection.AddScoped<IEnrichment>(isp => new Enrichment()
+                .AddKeyValueEnricher("Environment", "Integration Tests")
+                .AddKeyValueEnricher("MachineName", Environment.MachineName));
+            collection.AddScoped<IEventService<DocumentManagementCompanyDataMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                 .CreateNewRelicEventService<DocumentManagementCompanyDataMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                     isp.GetRequiredService<IEnrichment>(),
+                     new List<JsonConverter>()
+                     {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                     }));
             collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
                 .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
-                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client")));
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
+            collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
 
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 

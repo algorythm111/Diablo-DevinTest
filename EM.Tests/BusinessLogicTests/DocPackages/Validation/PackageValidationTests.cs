@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -11,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Services;
+using EM.DTO.Documents.Enums;
 using EM.Tests.BusinessLogicTests.Documents;
 using EM.Utilities.Interfaces;
 using FluentAssertions;
@@ -106,11 +106,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(5);
+            results.Errors.Count.Should().Be(4);
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
-            results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
             results.Errors.Should().Contain("Grant Package Code(s) are attached to another Exercise Agreement Package");
         }
 
@@ -199,11 +198,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
             var results = uut.UpdatePackage(package, userId, companyId);
 
             // Assert
-            results.Errors.Count.Should().Be(5);
+            results.Errors.Count.Should().Be(4);
             results.Errors.Should().Contain("Package name must be unique.");
             results.Errors.Should().Contain("Package type change is not allowed after creation.");
             results.Errors.Should().Contain("Link type can't be changes after package has been released.");
-            results.Errors.Should().Contain("Package must have at least one document that uses merge tags");
             results.Errors.Should().Contain("Grant Package Code(s) are attached to another Grant Acceptance Package");
         }
 

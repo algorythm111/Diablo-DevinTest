@@ -170,15 +170,22 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepository;
         private readonly IUserRepository _userRepo;
         private readonly ICompanyRepository _companyRepo;
+        private readonly ICapControlsRepository _capControlsRepository;
 
-        public ReportRepository(IOracleContext databaseContext, ICommunicationRepository communicationRepository, IFeatureRepository featureRepository, IUserRepository userRepository,
-            ICompanyRepository companyRepository)
-            : base(databaseContext)
+        public ReportRepository(
+            IOracleContext databaseContext,
+            ICommunicationRepository communicationRepository,
+            IFeatureRepository featureRepository,
+            IUserRepository userRepository,
+            ICompanyRepository companyRepository,
+            ICapControlsRepository capControlsRepository
+        ) : base(databaseContext)
         {
             _communicationRepository = communicationRepository;
             _featureRepository = featureRepository;
             _userRepo = userRepository;
             _companyRepo = companyRepository;
+            _capControlsRepository = capControlsRepository;
         }
 
         #region Batch Report 
@@ -2833,7 +2840,7 @@ namespace EM.Entities.Repositories
             if(cSelection16FilerFlag == "N")
                 predicate = predicate.And(x => x.SECTION16RELATIVEFLAG == "N");
 
-            if (!capAnalyticsIncluded && !capTableAnalyticsFlag)
+            if (!capAnalyticsIncluded || !capTableAnalyticsFlag)
             {
                 predicate = predicate.And(x => x.CAPANALYTICSRELATIVEFLAG == "N");
             }
@@ -3781,6 +3788,13 @@ namespace EM.Entities.Repositories
             batch.Reports.Add(batchEntry);
             result.Report.Batch = batch;
 
+            if (filterGraph.IsCapTableAnalytics)
+            {
+                var reportJsonData = _capControlsRepository.GetReportJsonData(filterGraph.ReportCode, companyId, filterGraph.Filters);
+                var reportJsonDataParameter = CreateReportJsonDataParameter(reportJsonData);
+                result.ReportParameters.Add(reportJsonDataParameter);
+            }
+
             //fv.SaveFiltersForReportRun ems_reports_launch_page.aspx ln 1165
             var saveReportParamsResult = SaveBatchReportParameters(result.ReportParameters, sessionId,
                 result.Report.ReportCode, batchEntry.Id, result.Report.UserId);
@@ -3816,6 +3830,21 @@ namespace EM.Entities.Repositories
             result.CreatedIds.Add(batch.Id);
             return result;
 
+        }
+
+        [Trace]
+        private ReportParameter CreateReportJsonDataParameter(string reportJsonData)
+        {
+            var uuid = Guid.NewGuid().ToString();
+            var entity = new EMS_REPORT_JSON_DATA() { JSON_DATA = reportJsonData, UUID = uuid };
+            context.EMS_REPORT_JSON_DATA.Add(entity);
+            
+            var parameter = new ReportParameter()
+            {
+                ParamCode = "ReportJsonData",
+                ParamValue = uuid
+            };
+            return parameter;
         }
 
         [Transaction]
@@ -8871,7 +8900,6 @@ namespace EM.Entities.Repositories
                                                  && (x.USERID == 0 /*|| x.USERID== userId)*/)
                                                  && (x.REPORTCODE == reportCode)).Count() > 0;
         }
-
 
         #region New Report Builder
 

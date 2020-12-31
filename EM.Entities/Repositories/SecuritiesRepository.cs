@@ -232,6 +232,42 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        public IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHoderId)
+        {
+            var result = new ConvertSeriesResult(securityId);
+            var security = GetProposedSecurity(securityId, companyId, userId);
+
+            if (security == null)
+            {
+                result.Errors.Add("Proposed security not found");
+                return result;
+            }
+
+            security.Id = 0;
+            security.CompanyId = companyId;
+            security.IsProposed = false;
+
+            var saveResult = SaveSecurity(security, userId, roleId, equityHoderId);
+            result.Add(saveResult);
+
+            if (!saveResult.Successful)
+            {
+                result.Errors.Add("Error converting proposed security.");
+                return result;
+            }
+
+            var deleteResult = DeleteProposedSecurity(securityId, companyId, userId);
+            result.Add(deleteResult);
+
+            if (!deleteResult.Successful)
+            {
+                result.Warnings.Add("Production security has been created, but an error occurred while deleting the proposed security. Please, try to delete it manually or contact customer support.");
+            }
+
+            return result;
+        }
+
         [Trace]
         private Expression<Func<BS__EMS_SECURITY_MARKET_PRICE, bool>> BuildFilterPredicate(Dictionary<string, List<string>> filters)
         {
@@ -834,7 +870,7 @@ namespace EM.Entities.Repositories
 
             foreach (var entity in entities.ToList())
             {
-                var securityName = entity.SECURITYNAME;
+                var securityName = entity.SECURITYNAME ?? entity.TICKERSYMBOL;
                 if (!string.IsNullOrEmpty(entity.SERIES))
                 {
                     securityName = securityName + " - " + entity.SERIES;
@@ -958,28 +994,22 @@ namespace EM.Entities.Repositories
                 ParticipationIncludeDividendsInCap = x.PARTICIPANTINCDIVINCAP == "Y",
 
                 LiquidationPreference = x.LIQUIDATIONPREFERENCE == "Y",
-                LiquidationPrefBeginDate = x.LIQUIDATIONPREFBEGINDATE,
-                LiquidationPrefExpirationDate = x.LIQUIDATIONPREFEXPIRATIONDATE,
+                LiquidationRightsPreference = x.LIQUIDATIONPREFPREFERENCE,
                 LiquidationPrefPricePerShare = x.LIQUIDATIONPREFPRICEPERSHARE,
-                LiquidationPrefVariesOverTime = x.LIQUIDATIONPREFVARIESOVERTIME == null ? (bool?)null : x.LIQUIDATIONPREFVARIESOVERTIME == "Y",
 
                 RedemptionRights = x.REDEMPTIONRIGHTS == "Y",
-                RedemptionMultiple = x.REDEMPTIONMULTIPLE,
-                RedemptionBeginDate = x.REDEMPTIONBEGINDATE,
-                RedemptionExpirationDate = x.REDEMPTIONEXPIRATIONDATE,
-                RedemptionVariesOverTime = x.REDEMPTIONVARIESOVERTIME == null ? (bool?)null : x.REDEMPTIONVARIESOVERTIME == "Y",
+                RedemptionOriginalIssuePercent = x.REDEMPTIONORIGISSUEPCT,
 
                 DividendRights = x.DIVIDENDRIGHTS == "Y",
                 DividendPayout = x.DIVIDENDPAYOUT,
                 DividendRate = x.DIVIDENDRATE,
-                DividendAccuralDays = x.DIVIDENDACCURALDAYS,
-                DividendStartDate = x.DIVIDENDSTARTDATE,
-                DividendExpirationDate = x.DIVIDENDEXPIRATIONDATE,
+                DividendAccrualDays = x.DIVIDENDACCURALDAYS,
                 DividendsPaidIn = x.DIVIDENDSPAIDIN,
-                DividendRateVariesOverTime = x.DIVIDENDRATEVARIESOVERTIME == null ? (bool?)null : x.DIVIDENDRATEVARIESOVERTIME == "Y",
                 DividendPaidUponLiquidation = x.DIVIDENDPAIDUPONLIQUIDATION == null ? (bool?)null : x.DIVIDENDPAIDUPONLIQUIDATION == "Y",
                 DividendPaidUponConversion = x.DIVIDENDPAIDUPONCONVERSION == null ? (bool?)null : x.DIVIDENDPAIDUPONCONVERSION == "Y",
                 DividendPaidUponRedemption = x.DIVIDENDPAIDUPONREDEMPTION == null ? (bool?)null : x.DIVIDENDPAIDUPONREDEMPTION == "Y",
+                DividendPaymentPriceCalc = x.DIVIDENDPAYMENTPRICECALC,
+                DividendFixedValuePerShare = x.DIVIDENDFIXEDVALUEPERSHARE,
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -1041,28 +1071,22 @@ namespace EM.Entities.Repositories
                 security.ParticipationIncludeDividendsInCap = entity.ParticipationIncludeDividendsInCap;
 
                 security.LiquidationPreference = entity.LiquidationPreference;
-                security.LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate;
-                security.LiquidationPrefExpirationDate = entity.LiquidationPrefExpirationDate;
+                security.LiquidationRightsPreference = securityEnumTranslator.TranslateLiquidationRightsPreference(entity.LiquidationRightsPreference);
                 security.LiquidationPrefPricePerShare = entity.LiquidationPrefPricePerShare;
-                security.LiquidationPrefVariesOverTime = entity.LiquidationPrefVariesOverTime;
 
                 security.RedemptionRights = entity.RedemptionRights;
-                security.RedemptionMultiple = entity.RedemptionMultiple;
-                security.RedemptionBeginDate = entity.RedemptionBeginDate;
-                security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
-                security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
+                security.RedemptionOriginalIssuePercent = entity.RedemptionOriginalIssuePercent;
 
                 security.DividendRights = entity.DividendRights;
                 security.DividendPayout = securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout);
                 security.DividendRate = entity.DividendRate;
-                security.DividendAccuralDays = entity.DividendAccuralDays.ToAccrualDaysType();
-                security.DividendStartDate = entity.DividendStartDate;
-                security.DividendExpirationDate = entity.DividendExpirationDate;
+                security.DividendAccrualDays = entity.DividendAccrualDays.ToAccrualDaysType();
                 security.DividendsPaidIn = securityEnumTranslator.TranslateDividendsPaidIn(entity.DividendsPaidIn);
-                security.DividendRateVariesOverTime = entity.DividendRateVariesOverTime;
                 security.DividendPaidUponLiquidation = entity.DividendPaidUponLiquidation;
                 security.DividendPaidUponConversion = entity.DividendPaidUponConversion;
                 security.DividendPaidUponRedemption = entity.DividendPaidUponRedemption;
+                security.DividendPaymentPriceCalc = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(entity.DividendPaymentPriceCalc);
+                security.DividendFixedValuePerShare = entity.DividendFixedValuePerShare;
 
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
@@ -1138,28 +1162,22 @@ namespace EM.Entities.Repositories
                 ParticipationIncludeDividendsInCap = x.PARTICIPANTINCDIVINCAP == "Y",
 
                 LiquidationPreference = x.LIQUIDATIONPREFERENCE == "Y",
-                LiquidationPrefBeginDate = x.LIQUIDATIONPREFBEGINDATE,
-                LiquidationPrefExpirationDate = x.LIQUIDATIONPREFEXPIRATIONDATE,
+                LiquidationRightsPreference = x.LIQUIDATIONPREFPREFERENCE,
                 LiquidationPrefPricePerShare = x.LIQUIDATIONPREFPRICEPERSHARE,
-                LiquidationPrefVariesOverTime = x.LIQUIDATIONPREFVARIESOVERTIME == null ? (bool?)null : x.LIQUIDATIONPREFVARIESOVERTIME == "Y",
 
                 RedemptionRights = x.REDEMPTIONRIGHTS == "Y",
-                RedemptionMultiple = x.REDEMPTIONMULTIPLE,
-                //RedemptionBeginDate = x.REDEMPTIONBEGINDATE,
-                //RedemptionExpirationDate = x.REDEMPTIONEXPIRATIONDATE,
-                //RedemptionVariesOverTime = x.REDEMPTIONVARIESOVERTIME == null ? (bool?)null : x.REDEMPTIONVARIESOVERTIME == "Y",
+                RedemptionOriginalIssuePercent = x.REDEMPTIONORIGISSUEPCT,
 
                 DividendRights = x.DIVIDENDRIGHTS == "Y",
                 DividendPayout = x.DIVIDENDPAYOUT,
                 DividendRate = x.DIVIDENDRATE,
                 DividendAccuralDays = x.DIVIDENDACCURALDAYS,
-                DividendStartDate = x.DIVIDENDSTARTDATE,
-                DividendExpirationDate = x.DIVIDENDEXPIRATIONDATE,
                 DividendsPaidIn = x.DIVIDENDSPAIDIN,
-                DividendRateVariesOverTime = x.DIVIDENDRATEVARIESOVERTIME,
                 DividendPaidUponLiquidation = x.DIVIDENDPAIDUPONLIQUIDATION,
                 DividendPaidUponConversion = x.DIVIDENDPAIDUPONCONVERSION,
                 DividendPaidUponRedemption = x.DIVIDENDPAIDUPONREDEMPTION,
+                DividendPaymentPriceCalc = x.DIVIDENDPAYMENTPRICECALC,
+                DividendFixedValuePerShare = x.DIVIDENDFIXEDVALUEPERSHARE,
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -1223,28 +1241,22 @@ namespace EM.Entities.Repositories
                     ParticipationIncludeDividendsInCap = entity.ParticipationIncludeDividendsInCap,
 
                     LiquidationPreference = entity.LiquidationPreference,
-                    LiquidationPrefBeginDate = entity.LiquidationPrefBeginDate,
-                    LiquidationPrefExpirationDate = entity.LiquidationPrefExpirationDate,
+                    LiquidationRightsPreference = securityEnumTranslator.TranslateLiquidationRightsPreference(entity.LiquidationRightsPreference),
                     LiquidationPrefPricePerShare = entity.LiquidationPrefPricePerShare,
-                    LiquidationPrefVariesOverTime = entity.LiquidationPrefVariesOverTime,
 
                     RedemptionRights = entity.RedemptionRights,
-                    RedemptionMultiple = entity.RedemptionMultiple,
-                    //security.RedemptionBeginDate = entity.RedemptionBeginDate;
-                    //security.RedemptionExpirationDate = entity.RedemptionExpirationDate;
-                    //security.RedemptionVariesOverTime = entity.RedemptionVariesOverTime;
+                    RedemptionOriginalIssuePercent = entity.RedemptionOriginalIssuePercent,
 
                     DividendRights = entity.DividendRights,
                     DividendPayout = securityEnumTranslator.TranslateDividendPayout(entity.DividendPayout),
                     DividendRate = entity.DividendRate,
-                    DividendAccuralDays = entity.DividendAccuralDays.ToAccrualDaysType(),
-                    DividendStartDate = entity.DividendStartDate,
-                    DividendExpirationDate = entity.DividendExpirationDate,
+                    DividendAccrualDays = entity.DividendAccuralDays.ToAccrualDaysType(),
                     DividendsPaidIn = securityEnumTranslator.TranslateDividendsPaidIn(entity.DividendsPaidIn),
-                    DividendRateVariesOverTime = entity.DividendRateVariesOverTime.ToNullableBoolean(),
                     DividendPaidUponLiquidation = entity.DividendPaidUponLiquidation.ToNullableBoolean(),
                     DividendPaidUponConversion = entity.DividendPaidUponConversion.ToNullableBoolean(),
                     DividendPaidUponRedemption = entity.DividendPaidUponRedemption.ToNullableBoolean(),
+                    DividendPaymentPriceCalc = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(entity.DividendPaymentPriceCalc),
+                    DividendFixedValuePerShare = entity.DividendFixedValuePerShare,
 
                     IsProposed = true
                 };
@@ -1340,28 +1352,22 @@ namespace EM.Entities.Repositories
                     entity.PARTICIPANTINCDIVINCAP = security.ParticipationIncludeDividendsInCap ? "Y" : "N";
 
                     entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
-                    entity.LIQUIDATIONPREFBEGINDATE = security.LiquidationPrefBeginDate;
-                    entity.LIQUIDATIONPREFEXPIRATIONDATE = security.LiquidationPrefExpirationDate;
+                    entity.LIQUIDATIONPREFPREFERENCE = securityEnumTranslator.TranslateLiquidationRightsPreference(security.LiquidationRightsPreference);
                     entity.LIQUIDATIONPREFPRICEPERSHARE = security.LiquidationPrefPricePerShare;
-                    entity.LIQUIDATIONPREFVARIESOVERTIME = security.LiquidationPrefVariesOverTime.ToDbString();
 
                     entity.REDEMPTIONRIGHTS = security.RedemptionRights ? "Y" : "N";
-                    entity.REDEMPTIONMULTIPLE = security.RedemptionMultiple;
-                    entity.REDEMPTIONBEGINDATE = security.RedemptionBeginDate;
-                    entity.REDEMPTIONEXPIRATIONDATE = security.RedemptionExpirationDate;
-                    entity.REDEMPTIONVARIESOVERTIME = security.RedemptionVariesOverTime.ToDbString();
+                    entity.REDEMPTIONORIGISSUEPCT = security.RedemptionOriginalIssuePercent;
 
                     entity.DIVIDENDRIGHTS = security.DividendRights ? "Y" : "N";
                     entity.DIVIDENDPAYOUT = securityEnumTranslator.TranslateDividendPayout(security.DividendPayout);
                     entity.DIVIDENDRATE = security.DividendRate;
-                    entity.DIVIDENDACCURALDAYS = security.DividendAccuralDays.HasValue ? security.DividendAccuralDays.Value.ToDbString() : null;
-                    entity.DIVIDENDSTARTDATE = security.DividendStartDate;
-                    entity.DIVIDENDEXPIRATIONDATE = security.DividendExpirationDate;
+                    entity.DIVIDENDACCURALDAYS = security.DividendAccrualDays.HasValue ? security.DividendAccrualDays.Value.ToDbString() : null;
                     entity.DIVIDENDSPAIDIN = securityEnumTranslator.TranslateDividendsPaidIn(security.DividendsPaidIn);
-                    entity.DIVIDENDRATEVARIESOVERTIME = security.DividendRateVariesOverTime.ToDbString();
                     entity.DIVIDENDPAIDUPONLIQUIDATION = security.DividendPaidUponLiquidation.ToDbString();
                     entity.DIVIDENDPAIDUPONCONVERSION = security.DividendPaidUponConversion.ToDbString();
                     entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
+                    entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
+                    entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
 
                     SetSecurityDividendPropertyValues(security, entity);
                     SetSecuritySchedules(security, entity);
@@ -1496,28 +1502,22 @@ namespace EM.Entities.Repositories
                 entity.PARTICIPANTINCDIVINCAP = security.ParticipationIncludeDividendsInCap ? "Y" : "N";
 
                 entity.LIQUIDATIONPREFERENCE = security.LiquidationPreference ? "Y" : "N";
-                entity.LIQUIDATIONPREFBEGINDATE = security.LiquidationPrefBeginDate;
-                entity.LIQUIDATIONPREFEXPIRATIONDATE = security.LiquidationPrefExpirationDate;
+                entity.LIQUIDATIONPREFPREFERENCE = securityEnumTranslator.TranslateLiquidationRightsPreference(security.LiquidationRightsPreference);
                 entity.LIQUIDATIONPREFPRICEPERSHARE = security.LiquidationPrefPricePerShare;
-                entity.LIQUIDATIONPREFVARIESOVERTIME = security.LiquidationPrefVariesOverTime.ToDbString();
 
                 entity.REDEMPTIONRIGHTS = security.RedemptionRights ? "Y" : "N";
-                entity.REDEMPTIONMULTIPLE = security.RedemptionMultiple;
-                //entity.REDEMPTIONBEGINDATE = security.RedemptionBeginDate;
-                //entity.REDEMPTIONEXPIRATIONDATE = security.RedemptionExpirationDate;
-                //entity.REDEMPTIONVARIESOVERTIME = security.RedemptionVariesOverTime.ToDbString();
+                entity.REDEMPTIONORIGISSUEPCT = security.RedemptionOriginalIssuePercent;
 
                 entity.DIVIDENDRIGHTS = security.DividendRights ? "Y" : "N";
                 entity.DIVIDENDPAYOUT = securityEnumTranslator.TranslateDividendPayout(security.DividendPayout);
                 entity.DIVIDENDRATE = security.DividendRate;
-                entity.DIVIDENDACCURALDAYS = security.DividendAccuralDays.HasValue ? security.DividendAccuralDays.Value.ToDbString() : null;
-                entity.DIVIDENDSTARTDATE = security.DividendStartDate;
-                entity.DIVIDENDEXPIRATIONDATE = security.DividendExpirationDate;
+                entity.DIVIDENDACCURALDAYS = security.DividendAccrualDays.HasValue ? security.DividendAccrualDays.Value.ToDbString() : null;
                 entity.DIVIDENDSPAIDIN = securityEnumTranslator.TranslateDividendsPaidIn(security.DividendsPaidIn);
-                entity.DIVIDENDRATEVARIESOVERTIME = security.DividendRateVariesOverTime.ToDbString();
                 entity.DIVIDENDPAIDUPONLIQUIDATION = security.DividendPaidUponLiquidation.ToDbString();
                 entity.DIVIDENDPAIDUPONCONVERSION = security.DividendPaidUponConversion.ToDbString();
                 entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
+                entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
+                entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
 
                 SetSecurityDividendPropertyValues(security, entity);
                 SetSecuritySchedules(security, entity);

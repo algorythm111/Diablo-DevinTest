@@ -105,7 +105,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		{
 			_clientServices = new List<ClientApplicationService>();
 			ClientID = curClientID;
-			LoadInformation(null, 0);
+			//LoadInformation(null, 0); //TODO:  Commenting it for now. Uncomment and fix if needed later
 		}
 		public ClientInformation(int curClientID, int parentID)
 		{

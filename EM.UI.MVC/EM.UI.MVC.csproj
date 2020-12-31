@@ -406,6 +406,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
@@ -530,8 +534,8 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addEquityHolderDocumentLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addGrantPackageCodeLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addPlanLinks.html" />
-    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentSection.html" />
-    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.packageLinksSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.documentsSection.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.linkingSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\documentPackageDetails.partials\admin.documentManagement.tmpl.recipientsSection.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.grantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.plansList.html" />
@@ -1726,6 +1730,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
@@ -1978,7 +1983,6 @@
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.route.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsGateway.js" />
     <Content Include="Areas\Administration\Angular\Communications\admin.comms.svc.commsMainService.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.deu.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.transactions.ts" />
@@ -1995,8 +1999,6 @@
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.module.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.module.js" />
     <Content Include="Areas\Settings\Angular\Company\settings.company.module.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.js" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.js" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.module.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.svc.contactDetailsControllerService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\Contacts\settings.company.contacts.filters.ts" />
@@ -2005,7 +2007,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.ctrl.contactList.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profitInterest.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.route.ts" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planService.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.fmv.html" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.rounding.html" />
@@ -3140,7 +3141,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\listpage.template.html" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.dir.masker.js" />
     <Content Include="Scripts\Angular\modules\userprofile\userprofile.module.js" />
-    <Content Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.js" />
     <Content Include="Scripts\Angular\modules\util\util.deleteSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.downloadFileSvc.js" />
     <Content Include="Scripts\Angular\modules\util\util.filter.alphanumeric.js" />

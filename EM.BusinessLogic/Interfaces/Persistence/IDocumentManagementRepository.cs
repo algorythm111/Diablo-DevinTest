@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.Documents;
 using EM.BusinessLogic.Documents.DocPackages;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Queries;
@@ -10,6 +9,10 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Queries;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Common;
+using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
+using EM.DTO.Documents.Envelopes;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -166,6 +169,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
+        (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopes<T>(int companyId, int packageId,
+            Expression<Func<LinkedPackageRecipientQuery, T>> selector,
+            Func<IQueryable<LinkedPackageRecipientQuery>, IQueryable<LinkedPackageRecipientQuery>> sortAndFilter);
         List<T> GetPackageRecipients<T>(int companyId,
                     int packageId,
                     int pageSize,
@@ -198,11 +204,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
-        (int count, List<T> data) GetEnvelopeDocumentLibraryList<T>(int companyId,
-            Expression<Func<DocumentLibraryDocumentQuery, T>> selector,
-            Func<IQueryable<DocumentLibraryDocumentQuery>, IQueryable<DocumentLibraryDocumentQuery>> filterAndSort,
-            int page,
-            int pageSize);
         bool EquityholderLinkExists(int companyId, int packageId);
         bool GrantLinksExists(int companyId, int packageId);
         bool PlanLinksExists(int companyId, int packageId);
@@ -210,5 +211,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool GrantPackageCodeLinksExists(int companyId, int packageId);
         bool SecurityLinksExists(int companyId, int packageId);
         bool SecurityIssueLinksExists(int companyId, int packageId);
+        (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
     }
 }

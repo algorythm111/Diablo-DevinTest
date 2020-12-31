@@ -9,6 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Translators
 {
     public interface IAwardEnumTranslator
     {
+        Dictionary<AwardType, List<string>> AwardTypeDbValues { get; }
         AwardType TranslateAwardType(string code);
         string TranslateAwardType(AwardType code);
         GrantStatus TranslateGrantStatus(string code);

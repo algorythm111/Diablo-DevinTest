@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Documents.Enums;
+﻿using EM.DTO.Documents.Enums;
 
 namespace EM.Entities.Documents
 {

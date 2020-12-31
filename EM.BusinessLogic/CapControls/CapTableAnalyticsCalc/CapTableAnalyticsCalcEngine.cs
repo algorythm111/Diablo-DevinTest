@@ -1,8 +1,10 @@
 ﻿using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Common;
+using EM.BusinessLogic.CapControls.Common.AnalyticsCalc;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
 using EM.BusinessLogic.Interfaces.Persistence;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -22,6 +24,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public int ScenarioID { get; set; }
         public OutcomeScenarioForReports Scenario { get; set; }
         public decimal EnterpriseValue { get; set; }
+        public decimal? OVEnterpriseValue { get; set; }
         public DateTime ExitDate { get; set; } //TODO:  was CloseDate in WICalc
         public CapControls.Common.Exercises ExercisesObj { get; set; }
         public Dictionary<string, Outcome> Outcomes { get { return outcomes.SeriesChoiceList; } }
@@ -97,11 +100,18 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public Outcomes OutcomesObj { get { return outcomes; } }
         public AllClientData ClientData { get; set; }
 
-        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID, IAnalyticsReportRepository capControlsRep)
+        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             ScenarioID = scenarioID;
             ClientData = new AllClientData(capControlsRep);
+        }
+
+        public CapTableAnalyticsCalcEngine(int companyId, int scenarioID) //TODO:  adding this to reduce build errors for WFA report
+        {
+            CompanyId = companyId;
+            ScenarioID = scenarioID;
+            ClientData = new AllClientData(CompanyId, 0); 
         }
 
         public void SetupCalc(int curScenarioID, AllClientData clientData = null)
@@ -114,7 +124,13 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 Scenario = new OutcomeScenarioForReports(CompanyId, curScenarioID, false, clientData);
                 ScenarioName = Scenario.Description;
             }
-            EnterpriseValue = Scenario.EnterpriseValue;
+
+            if (OVEnterpriseValue == null)
+                EnterpriseValue = Scenario.EnterpriseValue;
+            else
+                EnterpriseValue = (decimal)OVEnterpriseValue;
+
+            //EnterpriseValue = Scenario.EnterpriseValue;
 
             DataTable outDT = null;
             DataTable exDT = null;
@@ -680,7 +696,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.WarrantPrefAggList[key].Include = true;
+                            }                            
                         }
                     }
                 }
@@ -718,7 +737,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
                             key = OutcomesObj.BuildConvertsKey(kv.Value);
-                            ExercisesObj.DebtPrefAggList[key].Include = true;
+                            if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                            {
+                                ExercisesObj.DebtPrefAggList[key].Include = true;
+                            }
                         }
                     }
                 }
@@ -792,10 +814,15 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             // Remove from warrant and outcome
                             string key = OutcomesObj.BuildConvertsKey(ovp.Value);
                             if (ovp.Value.FromType == SecurityIssueTypes.Warrant)
-                                ExercisesObj.WarrantPrefAggList[key].Include = false;
-                            else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
-                                ExercisesObj.DebtPrefAggList[key].Include = false;
-
+                                if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.WarrantPrefAggList[key].Include = false;
+                                }
+                                else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
+                                if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+                                {
+                                    ExercisesObj.DebtPrefAggList[key].Include = false;
+                                }
                             remove.Add(ovp.Key);
                         }
                     }
@@ -1345,6 +1372,407 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 o.IncludeInLiq = false;
             }
         }
+
+        [Transaction]
+        public Dictionary<int, decimal> BuildCODebtAlloc()
+        {
+            Dictionary<int, decimal> PercentTotal = new Dictionary<int, decimal>();
+            Dictionary<int, decimal> PercentReturn = new Dictionary<int, decimal>();
+
+            decimal total = 0;
+            foreach (OutcomeScenarioCarveOut oc in Scenario.CarveOuts)
+            {
+                decimal curTotal = oc.GetAdjustmentAmount(EnterpriseValue, DistE, outcomes.SeriesList);
+                total += curTotal;
+                PercentTotal.Add(oc.SecuritySeriesID, curTotal);
+            }
+
+            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggBySeries)
+            {
+                decimal curTotal = kvp.Value.OustandingDebtValue;
+                total += curTotal;
+                PercentTotal.Add(kvp.Key, curTotal);
+            }
+            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggPrefBySeries)
+            {
+                decimal curTotal = kvp.Value.OustandingDebtValue;
+                total += curTotal;
+                PercentTotal.Add(kvp.Key, curTotal);
+            }
+
+            foreach (KeyValuePair<int, decimal> kvp in PercentTotal)
+            {
+                PercentReturn.Add(kvp.Key, (kvp.Value / total));
+            }
+
+            return PercentReturn;
+        }
+
+
+        [Transaction]
+        public BreakPointTypes GetCurrentBPType(string key)
+        {
+            BreakPointTypes bpType = BreakPointTypes.OutMoney;
+
+            Outcome o = OutcomesObj.FindOutcome(key);
+
+            // If we are in liquidation convert to correct breakpoint
+            if (Liquidation)
+            {
+                if (o.LiquidationDecision == OptDecision.OutMoney)
+                    bpType = BreakPointTypes.OutMoney;
+                else if (o.LiquidationDecision == OptDecision.ProRata)
+                    bpType = BreakPointTypes.ProRata;
+                else if (o.LiquidationDecision == OptDecision.Redemption)
+                    bpType = BreakPointTypes.Redemption;
+                else if (o.LiquidationDecision == OptDecision.Liquidation)
+                    bpType = BreakPointTypes.Liquidation;
+            }
+            else
+            {
+                if (o.CalcChoice == CalcChoice.Convert)
+                    bpType = BreakPointTypes.Convert;
+                else if (o.CalcChoice == CalcChoice.Liquidation)
+                    bpType = BreakPointTypes.Liquidation;
+                else if (o.CalcChoice == CalcChoice.Redeem)
+                    bpType = BreakPointTypes.Redemption;
+
+                //Check caps
+                if (o.SeriesCap != null && o.CalcChoice == CalcChoice.Convert)
+                {
+                    if (o.SeriesCapChoice == CapChoice.CapDividend)
+                        bpType = BreakPointTypes.CapTotalPlusDiv;
+                    else if (o.SeriesCapChoice == CapChoice.CappedTotal)
+                        bpType = BreakPointTypes.CapTotal;
+                    else if (o.SeriesCapChoice == CapChoice.Convert)
+                        bpType = BreakPointTypes.CapConvert;
+                    else if (o.SeriesCapChoice == CapChoice.ConvertBelowCap)
+                        bpType = BreakPointTypes.ConvertBelowCap;
+                    else if (o.SeriesCapChoice == CapChoice.ConvertPlusDiv)
+                        bpType = BreakPointTypes.CapConvertPlusDiv;
+
+
+                }
+            }
+
+            // Check if warrant to pref or debt to pref
+            if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+            {
+                if (!ExercisesObj.WarrantPrefAggList[key].Include)
+                    bpType = BreakPointTypes.OutMoney;
+            }
+            if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
+            {
+                if (!ExercisesObj.DebtPrefAggList[key].Include)
+                    bpType = BreakPointTypes.OutMoney;
+            }
+            return bpType;
+        }
+
+        public decimal DistERaw
+        {
+            get
+            {
+                decimal de = 0;
+                de = adjustments.TotalAdjustedEnterpriseValue;
+
+                if (Liquidation)
+                {
+                    de += ExercisesObj.TotalProceedsFromWarPrefInclude;
+                }
+                else
+                {
+                    de += ExercisesObj.TotalProceedsFromOptInclude;
+                    de += ExercisesObj.TotalProceedsFromWarInclude;
+                    de += ExercisesObj.TotalProceedsFromWarPrefInclude;
+                }
+
+                return de;
+            }
+        }
+
+        [Transaction]
+        public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, int? intoID, ref BreakPointTypes curBPType)
+        {
+            bool convert = true;
+
+            // Check the preferred
+            if (issType == null || issType == SecurityIssueTypes.PreferredStock || issType == SecurityIssueTypes.PreferredUnits)
+            {
+
+                if (seriesKey != null)
+                {
+                    Outcome o = null;
+
+                    o = OutcomesObj.FindOutcome(seriesKey);
+
+                    if (!seriesNames.ContainsKey(seriesKey))
+                        seriesNames.Add(seriesKey, o.SeriesName);
+
+                    if (o.IsPrefered)
+                    {
+                        BreakPointTypes bpType = GetCurrentBPType(seriesKey);
+                        curBPType = bpType;
+                        if (bpType != BreakPointTypes.Convert && bpType != BreakPointTypes.CapConvert && bpType != BreakPointTypes.CapConvertPlusDiv)
+                        {
+                            if (!o.IsRedeemable)
+                            {
+                                convert = false;
+                            }
+                            else
+                            {
+                                if (bpType != BreakPointTypes.Redemption)
+                                    convert = false;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (KeyValuePair<string, Outcome> v in OutcomesObj.SeriesChoiceList)
+                    {
+                        Outcome o = v.Value;
+                        string key = v.Key;
+                        string intoKey = v.Key;
+
+                        // add it the the series max list
+                        if (o.FromID != null)
+                        {
+                            key += "|" + o.FromPrice;
+                            intoKey = o.SeriesID + "|" + o.FromPrice;
+                        }
+
+                        if (!seriesNames.ContainsKey(key))
+                            seriesNames.Add(key, o.SeriesName);
+
+                        if (o.IsPrefered)
+                        {
+                            BreakPointTypes bpType = GetCurrentBPType(intoKey);
+                            curBPType = bpType;
+
+                            if (bpType != BreakPointTypes.Convert && bpType != BreakPointTypes.CapConvert && bpType != BreakPointTypes.CapConvertPlusDiv)
+                            {
+                                if (!o.IsRedeemable)
+                                {
+                                    convert = false;
+                                    //break;
+                                    continue;
+                                }
+                                else
+                                {
+                                    if (bpType != BreakPointTypes.Redemption)
+                                    {
+                                        convert = false;
+                                        continue;
+                                    }
+                                    else
+                                    {
+                                        // add it the the series max list
+                                        if (!sMax.ContainsKey(key))
+                                        {
+                                            sMax.Add(key, new MinMaxEV(minEV, EnterpriseValue, o.IssueType, true, null, true, intoKey));
+                                        }
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (sMax != null)
+                                {
+                                    if (!sMax.ContainsKey(key))
+                                    {
+                                        sMax.Add(key, new MinMaxEV(minEV, EnterpriseValue, o.IssueType, true, null, false, intoKey));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (issType == null || (issType == SecurityIssueTypes.ConDebt) || (issType == SecurityIssueTypes.OptionPlan) || (issType == SecurityIssueTypes.StockAppreciationRight) || (issType == SecurityIssueTypes.Warrant))
+            {
+                // If we have a price we are checking a single exercisable object so just look it up
+                if (price != null)
+                {
+                    // If it is to common we can look it up in the Exercises list
+                    if (toCommon)
+                    {
+                        // We have a price so get it and check it and be done
+                        if (!Exercises[(decimal)price].Include)
+                        {
+                            convert = false;
+                        }
+                    }
+                    else
+                    {
+                        string key = ((int)intoID).ToString() + "|" + price.ToString();
+
+                        // Preferred warrant so look up in pref list
+                        if (issType == SecurityIssueTypes.Warrant)
+                        {
+                            if (!ExercisesObj.WarrantPrefAggList[key].Include)
+                            {
+                                convert = false;
+                            }
+                        }
+                        if (issType == SecurityIssueTypes.ConDebt)
+                        {
+                            if (!ExercisesObj.DebtPrefAggList[key].Include)
+                            {
+                                convert = false;
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    // Check options
+                    foreach (KeyValuePair<decimal, Exercise> v in ExercisesOptions)
+                    {
+                        Exercise e = v.Value;
+
+                        if (!Exercises[e.Price].Include)
+                        {
+                            convert = false;
+                            continue;
+                        }
+                        else
+                        {
+                            if (eMax != null)
+                                AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.OptionPlan, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                        }
+                    }
+                    // Check all warrants
+                    foreach (KeyValuePair<decimal, Exercise> v in ExercisesWarrants)
+                    {
+                        Exercise e = v.Value;
+
+                        if (!Exercises[e.Price].Include)
+                        {
+                            convert = false;
+                            break;
+                        }
+                        else
+                        {
+                            if (eMax != null)
+                                AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.Warrant, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                        }
+                    }
+
+                    // Check all warrants to preferred
+                    foreach (KeyValuePair<string, Exercise> v in ExercisesObj.WarrantPrefAggList)
+                    {
+                        Exercise e = v.Value;
+
+                        string key = ExercisesObj.BuildConvertsKey(e);
+
+                        Outcome o = OutcomesObj.FindOutcome(key);
+                        // We are not interested in redeemable and this should never happen but
+                        if (!o.IsRedeemable)
+                        {
+
+                            if (!ExercisesObj.WarrantPrefAggList[key].Include)
+                            {
+                                convert = false;
+                                continue;
+                            }
+                            else
+                            {
+                                if (eMax != null)
+                                    AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.Warrant, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                            }
+                        }
+                    }
+
+                    // Check debt
+                    foreach (KeyValuePair<decimal, Exercise> v in ExercisesDebt)
+                    {
+                        Exercise e = v.Value;
+
+                        if (!Exercises[e.Price].Include)
+                        {
+                            convert = false;
+                            continue;
+                        }
+                        else
+                        {
+                            if (eMax != null)
+                                AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.ConDebt, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                        }
+                    }
+
+                    // Check all debts to preferred
+                    foreach (KeyValuePair<string, Exercise> v in ExercisesObj.DebtPrefAggList)
+                    {
+                        Exercise e = v.Value;
+
+                        string key = ExercisesObj.BuildConvertsKey(e);
+
+                        Outcome o = OutcomesObj.FindOutcome(key);
+                        // We are not interested in redeemable and this should never happen but
+                        if (!o.IsRedeemable)
+                        {
+                            if (!ExercisesObj.DebtPrefAggList[key].Include)
+                            {
+                                convert = false;
+                                continue;
+                            }
+                            else
+                            {
+                                if (eMax != null)
+                                    AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.ConDebt, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                            }
+                        }
+                    }
+
+                    // Check sars
+                    foreach (KeyValuePair<decimal, Exercise> v in ExercisesSARS)
+                    {
+                        Exercise e = v.Value;
+                        if (!Exercises[e.Price].Include)
+                        {
+                            convert = false;
+                            continue;
+                        }
+                        else
+                        {
+                            if (eMax != null)
+                                AddExerciseMaxEV(eMax, minEV, e.Price, e.SeriesID, SecurityIssueTypes.StockAppreciationRight, e.SeriesName, seriesNames, e.ConvertsToCommon, e.ConvertsInto);
+                        }
+                    }
+
+                }
+            }
+            return convert;
+        }
+
+        [Transaction]
+        public void AddExerciseMaxEV(Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, int seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, int? intoID)
+        {
+            // Add to the exericse max list of not exists
+            if (!eMax.ContainsKey(seriesID))
+            {
+                Dictionary<decimal, MinMaxEV> priceDict = new Dictionary<decimal, MinMaxEV>();
+                priceDict.Add(price, new MinMaxEV(minEV, EnterpriseValue, issType, toCommon, intoID, false, null));
+                eMax.Add(seriesID, priceDict);
+
+                if (!seriesNames.ContainsKey(seriesID.ToString()))
+                    seriesNames.Add(seriesID.ToString(), seriesName);
+
+            }
+            else
+            {
+                // Series exists so check if current price exists
+                Dictionary<decimal, MinMaxEV> priceDict = eMax[seriesID];
+                if (!priceDict.ContainsKey(price))
+                {
+                    priceDict.Add(price, new MinMaxEV(minEV, EnterpriseValue, issType, toCommon, intoID, false, null));
+                }
+            }
+        }
+
+
 
     }
 }

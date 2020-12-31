@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
-using EM.BusinessLogic.Documents.Enums;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.DTO.Documents;
+using EM.DTO.Documents.Enums;
 using EM.Utilities.Extensions;
-using System;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.Services.Mappings.FromDTO.Documents.FromRecipientDTO
 {

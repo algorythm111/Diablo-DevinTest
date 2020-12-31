@@ -1379,16 +1379,16 @@ namespace EM.BusinessLogic.CapControls.Common
 				RedemptionPricePercent = redData.RedemptionPercentage * 100;
 			}
 
-			var callData = clientData.vCallProvisionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
-			IsCallProvision = (callData != null);
+			//var callData = clientData.vCallProvisionWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			//IsCallProvision = (callData != null);
 
-			if (callData != null)
-			{
-				CallProvisionVoluntary = callData.IsMandatoryCall;
-				CallProvisionPrice = callData.CallPrice;
-			}
+			//if (callData != null)
+			//{
+			//	CallProvisionVoluntary = callData.IsMandatoryCall;
+			//	CallProvisionPrice = callData.CallPrice;
+			//}
 
-			var certData = clientData.vSecuritySeriesCertificateInformationWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
+			var certData = clientData.v_cc_SecuritySeriesCertificateInformationWithProposedData.FirstOrDefault(d => d.SecuritySeriesID == SecuritySeriesID);
 			if (certData != null)
 			{
 				DisplayJurisdiction = certData.ShowJurisdiction;
