@@ -1921,11 +1921,11 @@ namespace EM.Entities.Repositories
             Dictionary<string, List<string>> filter,
             SortDTO sortDto)
         {
-            var query1 = _documentManagementDal.GetPackages(companyId)
+            IQueryable<DOCUMENT_PACKAGE> query1 = _documentManagementDal.GetPackages(companyId)
                 .AsNoTracking()
                 .Where(x => x.DOCUMENTPACKAGEID == packageId && x.COMPANYID == companyId);
 
-            var query2 = query1.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
+            IQueryable<DocumentPackageRecipientLinkEquityHolder> query2 = query1.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
                 .OfType<DocumentPackageRecipientDynamic>())
                 .SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
                 .OfType<DocumentPackageRecipientLinkEquityHolder>();
@@ -1945,9 +1945,9 @@ namespace EM.Entities.Repositories
                 x => new { EntityId = x.EnvelopeLink.ENTITYLINKID, Voided = x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
                 (x1, x2) => new { PackageLink = x1, EnvelopeLink = x2 });
 
-            var F_EMS_EQH_MOST_RECENT_STAT_CHG = _oracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG;
-            var F_WRAP_PKG_EQH_TERM_DATE = _oracleFunctions.F_WRAP_PKG_EQH_TERM_DATE;
-            var F_CONCAT = _oracleFunctions.F_CONCAT;
+            Expression<Func<decimal, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG = _oracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG;
+            Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE = _oracleFunctions.F_WRAP_PKG_EQH_TERM_DATE;
+            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
 
             Expression<Func<EMS_EQUITYHOLDER, LookupCategory, string>> departmentSelector = (eqh, lc) => eqh.EMS_EQUITYHOLDER_LOOKUP_CATEG
                 .Where(x1 => x1.LOOKUPCATEGORYID == (decimal)lc)
@@ -1987,7 +1987,6 @@ namespace EM.Entities.Repositories
                 x is DocumentPackageRecipientDynamic ? true :
                 false;
 
-            //Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = (prl, erl) =>
             Expression<Func<DocumentPackageRecipientLinkEquityHolder, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = (prl, erl) =>
                 erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus :
                 !prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS.AsQueryable().All(packageRecipientValidator) ? EnvelopeStatus.Invalid :
@@ -2042,6 +2041,7 @@ namespace EM.Entities.Repositories
             return this.Materialize(query6, page, pageSize);
         }
 
+        [Trace]
         private Expression<Func<T1, string>> GetDbTranslation<T1, T2>(Func<T2, string> dbValueSelector,
             Expression<Func<T1, string>> valueSelector,
             Func<T2, bool> filter = null)
