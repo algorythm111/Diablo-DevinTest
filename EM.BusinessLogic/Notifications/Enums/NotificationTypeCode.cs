@@ -19,6 +19,8 @@
         OptionsExpiring90Days,
         OptionsGranted,
         RSUsAwarded,
-        SharesDeposited
+        SharesDeposited,
+        PreclearanceSubmitted,
+        PreclearanceProcessed
     }
 }
