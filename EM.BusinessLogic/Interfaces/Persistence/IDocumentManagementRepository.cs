@@ -215,5 +215,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool SecurityIssueLinksExists(int companyId, int packageId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto);
+        List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidation(int companyId, int packageId, int equityHolderId);
     }
 }

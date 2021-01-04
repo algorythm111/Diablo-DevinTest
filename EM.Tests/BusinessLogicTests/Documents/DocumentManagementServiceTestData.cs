@@ -481,7 +481,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
                         }
@@ -506,7 +506,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
                         }
@@ -531,7 +531,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
                         }
@@ -556,7 +556,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
                         },
@@ -564,7 +564,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
                         }
@@ -608,7 +608,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{lastName}, {firstName}",
                         RecipientIndex = recipientIndex,
-                        RecipientRole = recipientRole.ToString(),
+                        RecipientRole = recipientRole,
                         SignOrder = signOrder,
                         ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
                     }
@@ -635,7 +635,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                         }
@@ -2674,7 +2674,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -2713,7 +2713,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -2835,7 +2835,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -2876,7 +2876,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -2919,7 +2919,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -2960,7 +2960,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -3082,7 +3082,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -3123,7 +3123,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -3166,7 +3166,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -3207,7 +3207,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -3329,7 +3329,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -3370,7 +3370,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -3413,7 +3413,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -3454,7 +3454,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -3566,7 +3566,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
                         }
@@ -3661,7 +3661,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
                         }
@@ -3712,7 +3712,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
                         }
@@ -3807,7 +3807,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
                         }
@@ -3859,7 +3859,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
                         }
@@ -3980,7 +3980,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.EmailTwoFactor}."
                         }
@@ -4057,7 +4057,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
                         }
@@ -4099,7 +4099,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid mobile phone. Valid mobile phone required for {RecipientAuth.SmsTwoFactor}."
                         }
@@ -4176,7 +4176,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
                         }
@@ -4219,7 +4219,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.None}."
                         }
@@ -4746,7 +4746,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -4791,7 +4791,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -4838,7 +4838,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -4883,7 +4883,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -5475,7 +5475,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -5516,7 +5516,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         {
                             DisplayName = $"{lastName}, {firstName}",
                             RecipientIndex = recipientIndex,
-                            RecipientRole = recipientRole.ToString(),
+                            RecipientRole = recipientRole,
                             SignOrder = signOrder,
                             ValidationMessage = $"Invalid email. Valid email required for {recipientAuth}."
                         }
@@ -5559,7 +5559,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }
@@ -5600,7 +5600,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                             {
                                 DisplayName = $"{lastName}, {firstName}",
                                 RecipientIndex = recipientIndex,
-                                RecipientRole = recipientRole.ToString(),
+                                RecipientRole = recipientRole,
                                 SignOrder = signOrder,
                                 ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
                             }

@@ -6939,7 +6939,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{linkedEquityHolderRecipientEnvelopeQuery.EquityHolder.LastName}, {linkedEquityHolderRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = linkedEquityHolderRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = linkedEquityHolderRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = linkedEquityHolderRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = linkedEquityHolderRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -6947,7 +6947,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -6955,7 +6955,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -7148,7 +7148,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -7156,7 +7156,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     },
@@ -7244,7 +7244,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -7252,7 +7252,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -7355,7 +7355,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7363,7 +7363,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7371,7 +7371,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -7474,7 +7474,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedAwardRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedAwardRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedAwardRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7482,7 +7482,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7490,7 +7490,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -7684,7 +7684,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -7692,7 +7692,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -7780,7 +7780,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -7788,7 +7788,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -7891,7 +7891,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7899,7 +7899,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -7907,7 +7907,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -8010,7 +8010,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedPlanRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedPlanRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedPlanRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8018,7 +8018,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8026,7 +8026,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -8220,7 +8220,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -8228,7 +8228,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -8317,7 +8317,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -8325,7 +8325,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -8428,7 +8428,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8436,7 +8436,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8444,7 +8444,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -8547,7 +8547,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedGrantPackageCodeRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedGrantPackageCodeRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8555,7 +8555,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8563,7 +8563,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -8761,7 +8761,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.EquityHolderQuery.LastName}, {LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.EquityHolderQuery.FirstName}",
                         RecipientIndex = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8769,7 +8769,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8777,7 +8777,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -8873,7 +8873,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.CompanyContactInfoQuery.LastName}, {LinkedDistributionGroupEnvelopeRecipientQuery.CompanyContactQuery.CompanyContactInfoQuery.FirstName}",
                         RecipientIndex = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedDistributionGroupEnvelopeRecipientQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8881,7 +8881,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -8889,7 +8889,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -10490,7 +10490,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -10498,7 +10498,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -10587,7 +10587,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -10595,7 +10595,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -10698,7 +10698,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -10706,7 +10706,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -10714,7 +10714,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -10817,7 +10817,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedTransactionRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedTransactionRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedTransactionRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -10825,7 +10825,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -10833,7 +10833,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
@@ -12669,7 +12669,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Grant Acceptance is disabled, go to Settings > Company > Configure Participant Portal to enable feature."
                     },
@@ -12677,7 +12677,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = @"Grant Action Setup is ""None""."
                     }
@@ -12780,7 +12780,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.LastName}, {LinkedSeedCapitalIssueRecipientEnvelopeQuery.EquityHolder.FirstName}",
                         RecipientIndex = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientIndex,
-                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole.ToString(),
+                        RecipientRole = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.RecipientRole,
                         SignOrder = LinkedSeedCapitalIssueRecipientEnvelopeQuery.PackageRecipient.SignOrder,
                         ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -12788,7 +12788,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery1.LastName}, {recipientQuery1.FistName}",
                         RecipientIndex = recipientQuery1.RecipientIndex,
-                        RecipientRole = recipientQuery1.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery1.RecipientRole,
                         SignOrder =recipientQuery1 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     },
@@ -12796,7 +12796,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     {
                         DisplayName = $"{recipientQuery2.LastName}, {recipientQuery2.FistName}",
                         RecipientIndex = recipientQuery2.RecipientIndex,
-                        RecipientRole = recipientQuery2.RecipientRole.ToString(),
+                        RecipientRole = recipientQuery2.RecipientRole,
                         SignOrder =recipientQuery2 .SignOrder,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }

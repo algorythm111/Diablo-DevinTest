@@ -2493,18 +2493,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
-            LinkedEquityHolderRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopesOld(companyId, packageId,
-                e => e,
-                q => q.Where(e => e.EquityHolder.Id == equityHolderId).OrderBy(e => e),
-                1,
-                1)
-            .envelopes
-            .Single();
-
-            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
-                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
-                linkedRecipient.EquityHolder.Email,
-                new List<Validator<LinkedPackageRecipientQuery>>());
+            return _documentManagementRepository.GetLinkedEquityHolderEnvelopeValidation(companyId, packageId, equityHolderId);
         }
 
         [Transaction]
@@ -3685,7 +3674,7 @@ namespace EM.BusinessLogic.Services
                 {
                     DisplayName = linkedRecipientDisplayName,
                     RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
-                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole,
                     SignOrder = linkedRecipient.PackageRecipient.SignOrder,
                     ValidationMessage = vr.ValidationMessage(linkedRecipient)
                 })
@@ -3698,7 +3687,7 @@ namespace EM.BusinessLogic.Services
                     {
                         DisplayName = $"{pr.LastName}, {pr.FistName}",
                         RecipientIndex = pr.RecipientIndex,
-                        RecipientRole = pr.RecipientRole.ToString(),
+                        RecipientRole = pr.RecipientRole,
                         SignOrder = pr.SignOrder,
                         ValidationMessage = vr.ValidationMessage(pr)
                     }))
@@ -3711,7 +3700,7 @@ namespace EM.BusinessLogic.Services
                 {
                     DisplayName = linkedRecipientDisplayName,
                     RecipientIndex = linkedRecipient.PackageRecipient.RecipientIndex,
-                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole.ToString(),
+                    RecipientRole = linkedRecipient.PackageRecipient.RecipientRole,
                     SignOrder = linkedRecipient.PackageRecipient.SignOrder,
                     ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                 }));
@@ -3721,7 +3710,7 @@ namespace EM.BusinessLogic.Services
             {
                 DisplayName = $"{pr.LastName}, {pr.FistName}",
                 RecipientIndex = pr.RecipientIndex,
-                RecipientRole = pr.RecipientRole.ToString(),
+                RecipientRole = pr.RecipientRole,
                 SignOrder = pr.SignOrder,
                 ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
             })));
