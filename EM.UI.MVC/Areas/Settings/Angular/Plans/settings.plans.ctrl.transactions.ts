@@ -43,6 +43,7 @@
             }
         }
 
+        me.isPlanExercisePackageListDisplayed = userProfile.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT") < 0;
 
         // validation
         $scope.$watch('transactionsForm.$valid', function (value) {
