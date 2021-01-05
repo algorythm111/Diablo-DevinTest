@@ -399,7 +399,7 @@
                 this.vm.signatureWorkflowSection.open = true;
                 this.vm.documentLinkingSection.open = true;
 
-                this.$scope.$on('docsUploaded', (event, files: IFile[]) => {
+                this.$scope.$on('docsUploaded', (event, files: FileList) => {
                     this.uiAlertsService.clearAlerts();
                     var documentsAggregateSize = 0;
                     var exceededLimitAlert = false;
@@ -468,6 +468,16 @@
                             setActions(this.vm.actionList);
                         });
                 }
+            }
+
+            public get allowMultipleFiles() {
+                return this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation;
+            }
+
+            public get isDocumentUploadButtonDisabled() {
+                return this.vm.isPackageReleased
+                    || (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
+                    || this.existingPackage?.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone;
             }
 
             private initiateExistingPackage() {
