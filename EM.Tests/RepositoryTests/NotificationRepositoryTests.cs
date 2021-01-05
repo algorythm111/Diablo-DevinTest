@@ -161,5 +161,19 @@ namespace EM.Tests.RepositoryTests
                 NotificationTypeCode.SharesDeposited,
                 false);
         }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void QueuePreclearanceNotifications()
+        {
+            var companyId = 108791;
+            var notiInfos = new[]
+            {
+                (NotificationTypeCode.PreclearanceProcessed, NotificationQueueType.EquityHolderId, 4176061m)
+            };
+
+            NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
+            NotificationRepository.ProcessNotificationQueueItems();
+        }
     }
 }

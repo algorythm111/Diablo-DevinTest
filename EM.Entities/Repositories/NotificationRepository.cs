@@ -202,6 +202,52 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="entities"></param>
+        /// <returns></returns>
+        [Transaction]
+        [Obsolete]
+        public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotificationNoSchedule(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities)
+        {
+            var companyNotificationCache = new Dictionary<NotificationTypeCode, decimal?>();
+            var result = new List<(decimal entityId, decimal? queueid, bool successful)>();
+            foreach (var (notificationTypeCode, notificationQueueType, entityId) in entities)
+            {
+                try
+                {
+                    if (!companyNotificationCache.ContainsKey(notificationTypeCode))
+                    {
+                        var typeTemplateId = GetCompanyTypeTemplateIdWithoutSchedule(
+                            companyId,
+                            notificationTypeCode);
+                        companyNotificationCache.Add(notificationTypeCode, typeTemplateId);
+                    }
+
+                    var templateId = companyNotificationCache[notificationTypeCode];
+                    if (!templateId.HasValue)
+                    {
+                        result.Add((entityId, null, false));
+                        continue;
+                    }
+
+                    var queueId = QueueNewNotification(templateId.Value, notificationQueueType, entityId, NotificationQueueState.Ready, false, DateTime.Now);
+                    context.SaveChanges();
+                    result.Add((entityId, queueId, true));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Queue notification exception (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}, Queue Type: {NotificationQueueType}, Entity ID: {EntityId}).",
+                        companyId, notificationTypeCode, notificationQueueType, entityId);
+                    result.Add((entityId, null, false));
+                }
+            }
+            return result;
+        }
+
         [Trace]
         private bool TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(decimal companyId, NotificationTypeCode notificationTypeCode, bool useDefaultIfAutomationNotFound, out decimal? typeTemplateId, out DateTime? nextRunTime)
         {
@@ -312,6 +358,72 @@ namespace EM.Entities.Repositories
             }
             typeTemplateId = typeTemplate.TYPETEMPLATEID;
             return true;
+        }
+
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="notificationTypeCode"></param>
+        /// <returns></returns>
+        [Trace]
+        [Obsolete]
+        private decimal? GetCompanyTypeTemplateIdWithoutSchedule(decimal companyId, NotificationTypeCode notificationTypeCode)
+        {
+            NOTIFICATION_TYPE_TEMPLATE typeTemplate;
+            Partner typeTemplatePartner;
+            decimal? companyDedicatedFixbroker;
+            var scheduleIds = Enumerable.Empty<decimal>();
+            var typeCode = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
+            var automations = _notificationDal.GetNotificationAutomations(companyId, typeCode).ToList();
+            var count = automations.Count();
+            if (count < 0 || count > 1)
+            {
+                _logger.LogError("Invalid notification automation (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                return null;
+            }
+            if (count == 0)
+            {   
+                var defaultTypeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(typeCode).ToList();
+                if (defaultTypeTemplates.Count() != 1)
+                {
+                    _logger.LogError("Invalid default notification type template (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+                typeTemplate = defaultTypeTemplates[0];
+
+                var id = _companyRepository.GetCompanyById(companyId.ToInt()).DedicatedFixBrokerId;
+                companyDedicatedFixbroker = id <= 0 ? (decimal?)null : id;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+            }
+            else
+            {
+                if (!"Y".Equals(automations[0].ENABLED, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Notification automation disabled (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+                typeTemplate = automations[0].NOTIFICATION_TYPE_TEMPLATE;
+                companyDedicatedFixbroker = automations[0].BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+            }
+
+            var featureIds = typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
+                typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                    .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
+                    .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
+            foreach (var featureId in featureIds)
+            {
+                if (!IsFeatureEnabled(companyId, featureId, typeTemplatePartner, companyDedicatedFixbroker))
+                {
+                    _logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Notification Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+            }
+            return typeTemplate.TYPETEMPLATEID;
         }
 
         [Transaction]

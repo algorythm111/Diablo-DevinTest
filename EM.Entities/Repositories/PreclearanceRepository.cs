@@ -25,6 +25,7 @@ using EM.Entities.Equityholders;
 using EM.Utilities.Extensions;
 using EM.Entities.Views;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Notifications.Enums;
 
 namespace EM.Entities.Repositories
 {
@@ -39,6 +40,7 @@ namespace EM.Entities.Repositories
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly PreclearanceEnumTranslator _preclearanceEnumTranslator;
         private readonly SecurityEnumTranslator _securityEnumTranslator;
+        private readonly INotificationRepository _notificationRepository;
 
         public const string PRECLEARANCE_FEATURE_DISABLED = "PreclearanceFeatureDisabled";
         public const string PRECLEARANCE_INVALID_REQUEST = "PreclearanceInvalidRequest";
@@ -78,7 +80,8 @@ namespace EM.Entities.Repositories
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
             AwardEnumTranslator awardEnumTranslator,
             PreclearanceEnumTranslator preclearanceEnumTranslator,
-            SecurityEnumTranslator securityEnumTranslator
+            SecurityEnumTranslator securityEnumTranslator,
+            INotificationRepository notificationRepository
         ) : base(dbContext)
         {
             _dbContext = dbContext;
@@ -88,6 +91,7 @@ namespace EM.Entities.Repositories
             _awardEnumTranslator = awardEnumTranslator;
             _preclearanceEnumTranslator = preclearanceEnumTranslator;
             _securityEnumTranslator = securityEnumTranslator;
+            _notificationRepository = notificationRepository;
         }
 
         #endregion
@@ -198,7 +202,7 @@ namespace EM.Entities.Repositories
             }
 
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
-
+            
             return result;
         }
 
@@ -487,7 +491,11 @@ namespace EM.Entities.Repositories
             entity.APPROVERCOMMENTS = model.ApproverComment;
 
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
-
+            if((entity.STATUS == PreclearanceRequestStatusApprovedStr || entity.STATUS == PreclearanceRequestStatusDeniedStr) && result.Successful)
+            {
+                _notificationRepository.QueueNotificationNoSchedule(companyId,
+                    new[] { (NotificationTypeCode.PreclearanceProcessed, NotificationQueueType.EquityHolderId, entity.EQUITYHOLDERID.GetValueOrDefault()) });
+            }
             return result;
 
         }
