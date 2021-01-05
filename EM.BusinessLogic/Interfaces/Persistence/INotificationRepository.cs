@@ -34,5 +34,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ISaveResult UpdateAutomatedNotificationConfiguration(AutomatedNotificationConfiguration configuration, int companyId);
         bool QueueIdExists(decimal id, decimal companyId);
+        IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotificationNoSchedule(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities);
     }
 }

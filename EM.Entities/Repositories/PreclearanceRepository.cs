@@ -206,17 +206,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Trace]
-        private void QueuePreClearanceNotification(
-            decimal companyId,
-            List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> notificationInfos)
-        {
-            if (notificationInfos.Any())
-            {
-                _notificationRepository.QueueNotification(companyId, notificationInfos, true);
-            } 
-        }
-
         [Transaction]
         public async Task<ISaveResult> ProcessPreclearanceAttestationRequestAsync(PreclearanceAttestionRequest model, decimal companyId)
         {
@@ -504,8 +493,8 @@ namespace EM.Entities.Repositories
             result.RecordsChanged += await _dbContext.SaveChangesAsync();
             if((entity.STATUS == PreclearanceRequestStatusApprovedStr || entity.STATUS == PreclearanceRequestStatusDeniedStr) && result.Successful)
             {
-                QueuePreClearanceNotification(companyId,
-               new List<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)>() { (NotificationTypeCode.PreclearanceProcessed, NotificationQueueType.EquityHolderId, (decimal)entity.EQUITYHOLDERID) });
+                _notificationRepository.QueueNotificationNoSchedule(companyId,
+                    new[] { (NotificationTypeCode.PreclearanceProcessed, NotificationQueueType.EquityHolderId, entity.EQUITYHOLDERID.GetValueOrDefault()) });
             }
             return result;
 
