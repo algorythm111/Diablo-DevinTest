@@ -202,7 +202,15 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="entities"></param>
+        /// <returns></returns>
         [Transaction]
+        [Obsolete]
         public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotificationNoSchedule(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities)
         {
             var companyNotificationCache = new Dictionary<NotificationTypeCode, decimal?>();
@@ -352,7 +360,15 @@ namespace EM.Entities.Repositories
             return true;
         }
 
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="notificationTypeCode"></param>
+        /// <returns></returns>
         [Trace]
+        [Obsolete]
         private decimal? GetCompanyTypeTemplateIdWithoutSchedule(decimal companyId, NotificationTypeCode notificationTypeCode)
         {
             NOTIFICATION_TYPE_TEMPLATE typeTemplate;
