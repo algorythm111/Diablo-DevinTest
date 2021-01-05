@@ -4632,7 +4632,7 @@ namespace EM.Entities.Repositories
                     new
                     {
                         transactionid = a.TRANSACTIONID,
-                        transactiondate = a.DATETIMECREATED,
+                        transactiondate = a.FULFILLDATETIME,
                         lotid = a.LOTID,
                         fixorderid = a.EMS_ORDER == null ? null : a.EMS_ORDER.FIXORDERID,
                         transactiontype = a.TRANSACTIONTYPE,
