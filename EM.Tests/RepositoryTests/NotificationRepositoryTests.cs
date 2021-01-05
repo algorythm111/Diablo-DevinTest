@@ -162,7 +162,7 @@ namespace EM.Tests.RepositoryTests
                 false);
         }
 
-        [Fact(Skip = "Ignore")]
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void QueuePreclearanceNotifications()
         {
@@ -173,7 +173,6 @@ namespace EM.Tests.RepositoryTests
             };
 
             NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
-            NotificationRepository.ChangeQueueStatusOfItemsReadyToBeProcessed();
             NotificationRepository.ProcessNotificationQueueItems();
         }
     }

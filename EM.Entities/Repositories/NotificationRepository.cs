@@ -226,7 +226,7 @@ namespace EM.Entities.Repositories
                         continue;
                     }
 
-                    var queueId = QueueNewNotification(templateId.Value, notificationQueueType, entityId, NotificationQueueState.Queued, false, DateTime.Now);
+                    var queueId = QueueNewNotification(templateId.Value, notificationQueueType, entityId, NotificationQueueState.Ready, false, DateTime.Now);
                     context.SaveChanges();
                     result.Add((entityId, queueId, true));
                 }
