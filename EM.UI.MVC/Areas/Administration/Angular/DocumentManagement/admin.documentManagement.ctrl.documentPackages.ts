@@ -65,7 +65,7 @@
                         { displayName: "TOTAL ERRORS", field: "totalErrors", visible: true, type: "number" },
                         { displayName: "EFFECTIVE DATE", field: "effectiveDate", type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
                         {
-                            displayName: "LINKED TYPE",
+                            displayName: "LINK TYPE",
                             field: "linkedTypeDetails.description",
                             visible: true,
                             filter: { type: "select" },

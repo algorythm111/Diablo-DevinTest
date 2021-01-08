@@ -56,6 +56,10 @@
                 packageDto.packageTypeDetails = packageDto.packageType == null ? null : this.enumDetailLookup.PackageTypeLookup[packageDto.packageType];
                 packageDto.statusDetails = packageDto.status == null ? null : this.enumDetailLookup.PackageStatusLookup[packageDto.status];
                 packageDto.effectiveDate = packageDto.effectiveDate == null ? null : new Date(packageDto.effectiveDate);
+
+                if (packageDto.publicToParticipantPortal && !packageDto.linkedTypeDetails) {
+                    packageDto.linkedTypeDetails = { description: "All Portal Users", enum: null };
+                }
             }
         }
     })();
