@@ -12,6 +12,7 @@ using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -243,6 +244,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public bool ContactExists(int companyId, int equityHolderId)
+        {
+            var filters = new Dictionary<string, List<string>>()
+            {
+                {"equityHolderId", new List<string>(){ equityHolderId.ToString() } }
+            };
+            var (totalCount, _) = GetContacts(companyId, 1, 1, filters, new SortDTO());
+
+            return totalCount > 0;
+        }
+
+        [Transaction]
         public ContactInfoCompanyContact UpdateContact(int companyID, UpdateContactInfoContact updateCompanyContact)
         {
             var contact = this.UpdateCommonContact(companyID, updateCompanyContact);
@@ -320,7 +333,7 @@ namespace EM.Entities.Repositories
                 .Distinct();
 
             var linkedContactIds = dprContactIds.Union(dprlContactIds).Union(derContactIds).ToList();
-   
+
             IQueryable<CompanyContactQueryEntity> contactQuery = _oracleContext.COMPANY_CONTACT
                 .Where(cc => cc.EquityHolder == null && cc.CONTACTINFOID != null && cc.COMPANYID == companyId) // Safety as equityholderid gets nulled out when equity holder is deleted
                 .Select(cc => new CompanyContactQueryEntity()
@@ -411,6 +424,10 @@ namespace EM.Entities.Repositories
                         var filterValue = filter.Value.First().Trim().ToUpper();
                         query = query.Where(c => c.EquityHolder.EQUITYHOLDERCODE.ToUpper().Contains(filterValue));
                         break;
+                    case "equityHolderId":
+                        var equityHolderId = filter.Value.First().Trim().ToInt();
+                        query = query.Where(c => c.EquityHolder.EQUITYHOLDERID == equityHolderId);
+                        break;
                     case "jobTitle":
                         var jobTitleValues = _oracleContext.BS__LOOKUP_VALUES.Where(lv => lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle &&
                                 lv.COMPANYID == companyId &&
@@ -461,10 +478,10 @@ namespace EM.Entities.Repositories
             return query;
         }
 
-        [Trace] 
+        [Trace]
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetDistributionGroups(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.DistributionGroup;
 
-        [Trace] 
+        [Trace]
         private Expression<Func<BS__LOOKUP_VALUE, bool>> GetJobTitles(int companyId) => lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.JobTitle;
 
         [Trace]
