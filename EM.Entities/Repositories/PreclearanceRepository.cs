@@ -322,6 +322,9 @@ namespace EM.Entities.Repositories
 
             result.CreatedIds = entities.Select(o => (int)o.PRECLEARANCEID).ToList();
 
+            _notificationRepository.QueueNotificationNoSchedule(companyId,
+                new[] { (NotificationTypeCode.PreclearanceSubmitted, NotificationQueueType.EquityHolderId, equityHolderId) });
+
             return result;
         }
 
