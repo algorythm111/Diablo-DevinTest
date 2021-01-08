@@ -96,6 +96,7 @@ namespace EM.BusinessLogic.Services
         private readonly IExerciseEnumTranslator _exerciseEnumTranslator;
         private readonly ITransactionEnumTranslator _transactionEnumTranslator;
         private readonly IPhoneNumberUtil _phoneNumberUtil;
+        private readonly IEmConfiguration _emConfiguration;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -132,7 +133,8 @@ namespace EM.BusinessLogic.Services
             ICommunicationRepository communicationRepository,
             IExerciseEnumTranslator exerciseEnumTranslator,
             ITransactionEnumTranslator transactionEnumTranslator,
-            IPhoneNumberUtil phoneNumberUtil)
+            IPhoneNumberUtil phoneNumberUtil,
+            IEmConfiguration emConfiguration)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -163,6 +165,7 @@ namespace EM.BusinessLogic.Services
             _exerciseEnumTranslator = exerciseEnumTranslator;
             _transactionEnumTranslator = transactionEnumTranslator;
             _phoneNumberUtil = phoneNumberUtil;
+            _emConfiguration = emConfiguration;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -2357,9 +2360,9 @@ namespace EM.BusinessLogic.Services
                 (p, i) => links.First(),
                 l => l.EnvelopeStatus,
                 l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
-                al => new EnvelopeRecipient()
+                (al, envelope) => new EnvelopeRecipient()
                 {
-                    Email = al.Email,
+                    Email = al.Email ?? $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
                     EntityId = al.TransactionId,
                     EnvelopeId = 0,
                     ExternalId = null,
@@ -3402,12 +3405,26 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private async Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
+        private Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
             Func<PackageDtoQuery, T1, T2> linkSelector,
             Func<T2, EnvelopeStatus?> statusSelector,
             Func<T2, bool> validSelector,
             Func<T2, EnvelopeRecipient> envelopeRecipientSelector,
+            bool includeLinkedRecipient = true)
+        {
+            return ReleaseEnvelopes(companyId, userId, roleId, packageId, selectedEnvelopes, linkSelector, statusSelector, validSelector,
+                (x, _) => envelopeRecipientSelector(x),
+                includeLinkedRecipient);
+        }
+
+        [Trace]
+        private async Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
+            List<T1> selectedEnvelopes,
+            Func<PackageDtoQuery, T1, T2> linkSelector,
+            Func<T2, EnvelopeStatus?> statusSelector,
+            Func<T2, bool> validSelector,
+            Func<T2, Envelope, EnvelopeRecipient> envelopeRecipientSelector,
             bool includeLinkedRecipient = true)
         {
             var result = new DocumentManagementSaveResult()
@@ -3463,7 +3480,17 @@ namespace EM.BusinessLogic.Services
                 PackageRelease release = _documentManagementRepository.CreateRelease(companyId);
                 var toSendDocs = new List<Document>();
 
-                EnvelopeRecipient linkRecipient = includeLinkedRecipient ? envelopeRecipientSelector(t2) : null;
+                Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Documents.Envelopes.Envelope()
+                {
+                    ExternalId = null,
+                    Id = 0,
+                    PackageId = packageId,
+                    ReleaseId = release.Id,
+                    Status = EnvelopeStatus.Created,
+                    VendorUrl = null,
+                }, userId);
+
+                EnvelopeRecipient linkRecipient = includeLinkedRecipient ? envelopeRecipientSelector(t2, envelope) : null;
 
                 foreach (Document doc in packageDocuments)
                 {
@@ -3481,16 +3508,6 @@ namespace EM.BusinessLogic.Services
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
                 {
-                    Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Documents.Envelopes.Envelope()
-                    {
-                        ExternalId = null,
-                        Id = 0,
-                        PackageId = packageId,
-                        ReleaseId = release.Id,
-                        Status = EnvelopeStatus.Created,
-                        VendorUrl = null,
-                    }, userId);
-
                     this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
                     {
                         CompanyId = companyId,

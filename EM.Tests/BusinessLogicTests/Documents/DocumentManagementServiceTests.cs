@@ -14734,7 +14734,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
             ICommunicationRepository communicationRepository = null,
             IExerciseEnumTranslator exerciseEnumTranslator = null,
             ITransactionEnumTranslator transactionEnumTranslator = null,
-            IPhoneNumberUtil phoneNumberUtil = null)
+            IPhoneNumberUtil phoneNumberUtil = null,
+            IEmConfiguration emConfiguration = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -14765,7 +14766,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 communicationRepository,
                 exerciseEnumTranslator,
                 transactionEnumTranslator,
-                phoneNumberUtil);
+                phoneNumberUtil,
+                emConfiguration);
         }
     }
 }
