@@ -18,17 +18,45 @@ namespace EM.BusinessLogic.DomainServices
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string,string> headers = null)
         {
             var toAddress = new EmailAddress(email);
+            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
+            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
+            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
+            return response.StatusCode == HttpStatusCode.Accepted;
+        }
+
+        [Transaction]
+        public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
+        {
+            if (emails?.Any() ?? true)
+            {
+                return false;
+            }
+            var toAddresses = emails.Select(email => new EmailAddress(email)).ToList();
+            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
+            var msg = MailHelper.CreateSingleEmailToMultipleRecipients(from, toAddresses, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+
+            SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
+            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
+            return response.StatusCode == HttpStatusCode.Accepted;
+        }
+
+        private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)
+        {
             //retry settings are hardcoded for now. Can be moved to config if ever needed. 
             var noOfRetries = 1;
+
             var options = new SendGridClientOptions
             {
                 ApiKey = sendgridApiKey,
                 ReliabilitySettings = new ReliabilitySettings(noOfRetries, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(3))
             };
-            var client = new SendGridClient(options);
-            var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);
-            var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
+            return new SendGridClient(options);
+        }
+
+        private void SetMessageOptions(SendGridMessage msg, Dictionary<string, string> certentCustomArgsDictionary, string emailSenderBccAddress, Dictionary<string, string> headers = null)
+        {
             if (!string.IsNullOrWhiteSpace(emailSenderBccAddress))
             {
                 msg.AddBcc(new EmailAddress(emailSenderBccAddress));
@@ -39,17 +67,6 @@ namespace EM.BusinessLogic.DomainServices
             if (headers != null && headers.Any())
             {
                 msg.AddHeaders(headers);
-            }
-
-            Response response = client.SendEmailAsync(msg).Result;
-
-            if (response.StatusCode == HttpStatusCode.Accepted)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
             }
         }
     }
