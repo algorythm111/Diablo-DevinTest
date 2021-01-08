@@ -2265,6 +2265,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_WARRANTS = npo.PCWWarrants ? "Y" : "N";
             entity.PPT_PCW_NET_SHARES = npo.PCWNetShares ? "Y" : "N";
             entity.PPT_PCW_SHARESWTHELDFTAXES = npo.PCWSharesWithheldForTaxes ? "Y" : "N";
+            entity.PPT_PCW_ESPPSHARESOWNED = npo.PCWEsppSharesOwned ? "Y" : "N";
             entity.PPT_PCW_PIU_GRANTED = npo.PCWPiuGranted ? "Y" : "N";
             entity.PPT_PCW_PIU_VESTED = npo.PCWPiuVested ? "Y" : "N";
             entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
@@ -2596,6 +2597,7 @@ namespace EM.Entities.Repositories
                 PCWWarrants = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_WARRANTS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWNetShares = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_NET_SHARES, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWSharesWithheldForTaxes = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_SHARESWTHELDFTAXES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                PCWEsppSharesOwned = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_ESPPSHARESOWNED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
