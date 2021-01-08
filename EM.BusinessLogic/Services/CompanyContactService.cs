@@ -298,6 +298,12 @@ namespace EM.Services.Services
             {
                 yield return "Participant not found.";
             }
+
+            if (_companyContactRepository.ContactExists(companyContact.CompanyId, companyContact.EquityHolderId))
+            {
+                yield return "Participant may not be linked to multiple company contacts.";
+            }
+
             yield break;
         }
 
@@ -319,7 +325,7 @@ namespace EM.Services.Services
                 yield return "Last name is required.";
             }
 
-            if (!string.IsNullOrWhiteSpace(companyContact.Phone) &&  !_phoneValidator.Validate(companyContact.Phone).IsValid)
+            if (!string.IsNullOrWhiteSpace(companyContact.Phone) && !_phoneValidator.Validate(companyContact.Phone).IsValid)
             {
                 yield return "Phone number invalid.";
             }

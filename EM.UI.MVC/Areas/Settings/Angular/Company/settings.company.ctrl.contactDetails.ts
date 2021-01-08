@@ -98,10 +98,14 @@
                     }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "Failed to update contact"
-                            });
+                            if (invalid.data && invalid.data.messages) {
+                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
+                            } else {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: "Failed to update contact"
+                                });
+                            }
                         } else {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
@@ -126,10 +130,14 @@
                     }).catch(invalid => { // invalid here represents the response from server
                         this.uiAlertsService.clearAlerts();
                         if (invalid) {
-                            this.uiAlertsService.addNewAlert({
-                                type: "danger",
-                                message: "Failed to create contact"
-                            });
+                            if (invalid.data && invalid.data.messages) {
+                                this.uiAlertsService.clearAndErrors(null, invalid.data.messages);
+                            } else {
+                                this.uiAlertsService.addNewAlert({
+                                    type: "danger",
+                                    message: "Failed to create contact"
+                                });
+                            }
                         } else {
                             this.uiAlertsService.addNewAlert({
                                 type: "danger",
