@@ -932,7 +932,7 @@ namespace EM.Entities.Companies
         public string PPT_PCW_SHARESWTHELDFTAXES { get; set; }
 
         [StringLength(1)]
-        public string PPT_PCW_ESPPSHARESOWNED { get; set; }
+        public string PPT_PCW_ESPPSHARESHELD { get; set; }
 
         [StringLength(1)]
         public string PPT_PCW_PIU_GRANTED { get; set; }
