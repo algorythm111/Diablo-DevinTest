@@ -810,15 +810,9 @@ namespace EM.Entities.Repositories
                 IEnumerable<string> recipients = Enumerable.Empty<string>();
                 if (entity.PreclearanceId.HasValue)
                 {
-                    // TODO this query doesn't pull all SOAs. Work with Jesus to get a correct query.
-                    recipients = context.BS__EMS_CONTACT_INFO
-                        .SelectMany(ci => ci.BS__EMS_USER, (ci, u) => new
-                        {
-                            ci,
-                            IsSoa = u.BS__EMS_USER_ROLE.Any(r => r.BS__EMS_ROLE.ROLENAME == "Stock Option Admin")
-                        })
-                        .Where(x => x.IsSoa && x.ci.COMPANYID == entity.CompanyId)
-                        .Select(x => x.ci.EMAILADDRESS)
+                    recipients = context.BS__EMS_COMPANY_ROLE_USERS.AsNoTracking()
+                        .Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22)
+                        .Select(cru => cru.BS__EMS_USER_ROLE.BS__EMS_USER.BS__EMS_CONTACT_INFO.EMAILADDRESS)
                         .ToArray();
                 }
                 else
