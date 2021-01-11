@@ -35,6 +35,7 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
+using EM.Entities.Preclearance;
 
 namespace EM.Entities.Repositories
 {
@@ -790,7 +791,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var entity = _notificationDal.GetQueueData(
+                EntityData entity = _notificationDal.GetQueueData(
                         queueId,
                         EnvelopeRecipientCompanyContactToEntityData(),
                         EnvelopeRecipientEquityHolderToEntityData(),
@@ -802,8 +803,22 @@ namespace EM.Entities.Repositories
                         EnvelopeRecipientDefaultToEntityData(),
                         EquityHolderToEntityData(),
                         GrantToEntityData(),
-                        RsAwardToEntityData()
+                        RsAwardToEntityData(),
+                        GetPreclearanceData()
                     );
+
+                IEnumerable<string> recipients = Enumerable.Empty<string>();
+                if (entity.PreclearanceId.HasValue)
+                {
+                    recipients = context.BS__EMS_COMPANY_ROLE_USERS.AsNoTracking()
+                        .Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22)
+                        .Select(cru => cru.BS__EMS_USER_ROLE.BS__EMS_USER.BS__EMS_CONTACT_INFO.EMAILADDRESS)
+                        .ToArray();
+                }
+                else
+                {
+                    recipients = new[] { entity.EmailAddress };
+                }
 
                 if (entity == null)
                 {
@@ -892,17 +907,40 @@ namespace EM.Entities.Repositories
                 #endregion
 
                 RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
-
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
 
                 if (inSandboxMode)
                 {
                     //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
                     //This beats the separation of concerns but limited due to existing design.
-                    LogSandBoxEmail(entity.EmailAddress, renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
+                    LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
                 }
 
-                bool result = await _sendgrid.SendEmail(entity.EmailAddress, renderedEmail, certentIdentifierDictionary, sendgridApiKey, config.SenderEmail, config.SenderName, config.BccEmail, config.Headers);
+                bool result;
+                if (recipients.Count() > 1)
+                {
+                    result = await _sendgrid.SendSingleEmailToMultipleRecipients(
+                        recipients,
+                        renderedEmail,
+                        certentIdentifierDictionary,
+                        sendgridApiKey,
+                        config.SenderEmail,
+                        config.SenderName,
+                        config.BccEmail,
+                        config.Headers).ConfigureAwait(false);
+                }
+                else
+                {
+                    result = await _sendgrid.SendEmail(
+                        recipients.FirstOrDefault(),
+                        renderedEmail,
+                        certentIdentifierDictionary,
+                        sendgridApiKey,
+                        config.SenderEmail,
+                        config.SenderName,
+                        config.BccEmail,
+                        config.Headers).ConfigureAwait(false);
+                }
 
                 if (!result)
                 {
@@ -1728,7 +1766,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1754,7 +1793,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1780,7 +1820,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1806,7 +1847,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1832,7 +1874,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1858,7 +1901,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = s.ID,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1884,7 +1928,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1910,7 +1955,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1936,7 +1982,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1962,7 +2009,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1988,7 +2036,36 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
+            };
+        }
+
+
+        [Trace]
+        private Expression<Func<NOTIFICATION_QUEUE, PRECLEARANCE_REQUEST, EntityData>> GetPreclearanceData()
+        {
+            return (q, pr) => new EntityData()
+            {
+                Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
+                CompanyDedicatedFixBroker = null,
+                CompanyId = pr.EMS_EQUITYHOLDER.COMPANYID,
+                EmailAddress = null,
+                EquityHolderId = pr.EQUITYHOLDERID,
+                ExerciseId = null,
+                FirstName = pr.EMS_EQUITYHOLDER.FIRSTNAME,
+                GrantId = null,
+                LastName = pr.EMS_EQUITYHOLDER.LASTNAME,
+                Phone = null,
+                QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
+                Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = pr.PRECLEARANCEID
             };
         }
 
@@ -2041,6 +2118,7 @@ namespace EM.Entities.Repositories
             public string SigningSessionLink { get; set; }
             public string Subject { get; set; }
             public decimal TypeTemplateId { get; set; }
+            public decimal? PreclearanceId { get; set; }
         }
 
         private class Configuration

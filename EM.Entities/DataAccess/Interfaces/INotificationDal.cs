@@ -5,6 +5,7 @@ using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
 using EM.Entities.Notifications;
+using EM.Entities.Preclearance;
 using EM.Entities.Securities;
 using System;
 using System.Collections.Generic;
@@ -43,7 +44,8 @@ namespace EM.Entities.DataAccess.Interfaces
             Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, T>> envelopeRecipientSelector,
             Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector,
             Expression<Func<NOTIFICATION_QUEUE, BS__EMS_OPTION_GRANT, T>> grantSelector,
-            Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector) where T : class;
+            Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector,
+            Expression<Func<NOTIFICATION_QUEUE, PRECLEARANCE_REQUEST, T>> preclearanceSelector) where T : class;
         IQueryable<decimal> GetTypeTemplateFeatureIds(decimal typeTemplateId);
         decimal? GetTypeTemplateId(decimal partnerId, string typeCode);
         bool QueueIdExists(decimal id, decimal companyId);

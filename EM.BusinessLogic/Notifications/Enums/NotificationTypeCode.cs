@@ -21,6 +21,7 @@
         RSUsAwarded,
         SharesDeposited,
         PreclearanceSubmitted,
-        PreclearanceProcessed
+        PreclearanceProcessed,
+        PreclearanceRequested
     }
 }

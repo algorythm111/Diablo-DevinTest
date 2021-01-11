@@ -7,6 +7,7 @@ using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
 using EM.Entities.Notifications;
+using EM.Entities.Preclearance;
 using EM.Entities.Securities;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -206,7 +207,8 @@ namespace EM.Entities.DataAccess
             Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, T>> envelopeRecipientSelector,
             Expression<Func<NOTIFICATION_QUEUE, EMS_EQUITYHOLDER, T>> equityHolderSelector,
             Expression<Func<NOTIFICATION_QUEUE, BS__EMS_OPTION_GRANT, T>> grantSelector,
-            Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector) where T : class
+            Expression<Func<NOTIFICATION_QUEUE, EMS_RS_AWARD, T>> rsAwardSelector,
+            Expression<Func<NOTIFICATION_QUEUE, PRECLEARANCE_REQUEST, T>> preclearanceSelector) where T : class
         {
             return _context.NOTIFICATION_QUEUE
                 .Where(x => x.QUEUEID == queueId)
@@ -258,7 +260,14 @@ namespace EM.Entities.DataAccess
                     x => new { Type = x.l.RecipientLinkType, Id = x.l.ENTITYLINKID },
                     lg => new { Type = RecipientLinkType.StockOption, Id = lg.GRANTID },
                     (x, lg) => new { x.q, x.e, x.g, x.ra, x.r, x.lc, x.le, x.lx, x.la, x.ls, x.lsc, lg = lg == null ? null : envelopeRecipientStockOptionSelector.Invoke(x.q, x.r, lg) })
-                .Select(x => x.e ?? x.g ?? x.ra ?? x.lc ?? x.le ?? x.lx ?? x.la ?? x.ls ?? x.lsc ?? x.lg ?? (x.r == null ? null : envelopeRecipientSelector.Invoke(x.q, x.r)))
+                .LeftJoin(_context.PRECLEARANCE_REQUESTS,
+                    x => new { Type = x.q.NotificationQueueType, Id = x.q.ENTITYID },
+                    pr => new { Type = NotificationQueueType.PreclearanceRequestId, Id = pr.PRECLEARANCEID },
+                    (x, pr) => new
+                    {
+                        x.q, x.e, x.g, x.ra, x.r, x.lc, x.le, x.lx, x.la, x.ls, x.lsc, x.lg, pr = pr == null ? null : preclearanceSelector.Invoke(x.q, pr)
+                    })
+                .Select(x => x.e ?? x.g ?? x.ra ?? x.lc ?? x.le ?? x.lx ?? x.la ?? x.ls ?? x.lsc ?? x.lg ?? (x.r == null ? null : envelopeRecipientSelector.Invoke(x.q, x.r)) ?? x.pr)
                 .AsExpandable()
                 .FirstOrDefault();
         }
