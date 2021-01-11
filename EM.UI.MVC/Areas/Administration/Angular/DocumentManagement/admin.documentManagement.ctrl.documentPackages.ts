@@ -83,7 +83,7 @@
                         },
                         {
                             action: this.cloneSelected.bind(this),
-                            disabled: false, 
+                            disabled: false,
                             displayName: "CLONE SELECTED"
                         },
                         {
@@ -118,6 +118,16 @@
                     refreshAfterDelFn: this.attachReloadFunction.bind(this),
                     reloadData: null
                 };
+            }
+
+            public dataTransformer(data: documentPackages.IPackageDto[]) {
+                return data.map(x => {
+                    let packageDto = { ...x };
+                    if (packageDto.publicToParticipantPortal && !packageDto.linkedTypeDetails) {
+                        packageDto.linkedTypeDetails = { description: "All Portal Users", enum: null };
+                    }
+                    return packageDto;
+                });
             }
 
             dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: any): ng.IHttpPromise<documentPackages.IPackageDto[]> {
@@ -190,7 +200,7 @@
                         message: "Cloning " + this.vm.selectedPackages.length + " packages."
                     });
                     let packageCount = this.vm.selectedPackages.length;
-                    let promise : IPromise<util.interfaces.ISaveResult> = null;
+                    let promise: IPromise<util.interfaces.ISaveResult> = null;
 
                     this.vm.selectedPackages.forEach(x => {
                         if (promise === null) {
@@ -202,10 +212,10 @@
                                     errorList.push(x.name);
                                 }
                             })
-                            .catch(err => { 
-                                errorList.push(x.name); 
-                            });
-                        } 
+                                .catch(err => {
+                                    errorList.push(x.name);
+                                });
+                        }
                         else {
                             promise = promise.finally(() => this.documentPackageService.clonePackage(x.id));
                             promise.then(result => {
@@ -215,31 +225,31 @@
                                     errorList.push(x.name);
                                 }
                             })
-                            .catch(err => {
-                                errorList.push(x.name);
-                            });
+                                .catch(err => {
+                                    errorList.push(x.name);
+                                });
                         }
                     });
 
                     promise.finally(() => {
-                         this.uiAlertsService.clearAlerts();                            
-                            if (successCount === packageCount) {
-                                this.uiAlertsService.addNewAlert({
-                                    type: "success",
-                                    message: "Successfully cloned package(s)."
-                                });
-                                this.$state.reload();
-                            }
-                            else {
-                                let failString = "";
-                                errorList.forEach(name => {
-                                    failString = failString + "'" + name + "', ";
-                                });
-                                this.uiAlertsService.addNewAlert({
-                                    type: "warning",
-                                    message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
-                                });
-                            }
+                        this.uiAlertsService.clearAlerts();
+                        if (successCount === packageCount) {
+                            this.uiAlertsService.addNewAlert({
+                                type: "success",
+                                message: "Successfully cloned package(s)."
+                            });
+                            this.$state.reload();
+                        }
+                        else {
+                            let failString = "";
+                            errorList.forEach(name => {
+                                failString = failString + "'" + name + "', ";
+                            });
+                            this.uiAlertsService.addNewAlert({
+                                type: "warning",
+                                message: "Not all packages successfully cloned. Following package(s) failed: " + failString.substring(0, failString.length > 1 ? failString.length - 2 : failString.length) + "."
+                            });
+                        }
                     });
 
                 }
