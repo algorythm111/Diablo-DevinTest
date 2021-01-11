@@ -3,7 +3,7 @@
     companyName: string;
 }
 
-declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection' | 'DocumentManagement';
+declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection' | 'PlanExercisePackageForTransaction';
 
 interface UserProfileLocalStorage {
     readonly accessibleMenus: string[];

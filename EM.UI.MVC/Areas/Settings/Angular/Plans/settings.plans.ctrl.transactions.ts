@@ -43,7 +43,7 @@
             }
         }
 
-        me.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("DocumentManagement") < 0;
+        me.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("PlanExercisePackageForTransaction") < 0;
 
         // validation
         $scope.$watch('transactionsForm.$valid', function (value) {

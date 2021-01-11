@@ -9,7 +9,7 @@ namespace EM.DTO.Users
     public enum UserProfileFeatures
     {
         ExerciseAgreementTypeSelection,
-        DocumentManagement,
+        PlanExercisePackageForTransaction,
     }
 
     public class UserProfileDTO
