@@ -497,9 +497,9 @@
                                         ng-model="ctrl.securitySvc.securityDetail.dividendsPaidIn" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-3" ng-if="ctrl.isPaymentPriceCalculationDisplayed">
                             <div class="form-group">
-                                <label class="form-label" for="dividendCompounding">
+                                <label class="form-label" for="paymentPriceCalculation">
                                     PAYMENT PRICE CALCULATION
                                 </label>
                                 <select id="paymentPriceCalculation"
@@ -512,7 +512,7 @@
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.isDividendFixedValuePerShareDisplayed">
                             <div class="form-group">
-                                <label class="form-label">
+                                <label class="form-label" for="fixedValuePerShare">
                                     FIXED VALUE PER SHARE
                                 </label>
                                 <input id="fixedValuePerShare"
