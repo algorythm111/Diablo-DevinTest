@@ -31,6 +31,7 @@ namespace EM.DTO.Companies
         public bool PCWWarrants { get; set; }
         public bool PCWNetShares { get; set; }
         public bool PCWSharesWithheldForTaxes { get; set; }
+        public bool PCWEsppSharesHeld { get; set; }
         public bool PCWPiuGranted { get; set; }
         public bool PCWPiuVested { get; set; }
         public bool PCWPiuUnvested { get; set; }
