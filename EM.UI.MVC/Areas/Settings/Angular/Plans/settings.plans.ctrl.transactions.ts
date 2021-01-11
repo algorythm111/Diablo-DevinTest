@@ -43,7 +43,7 @@
             }
         }
 
-        me.isPlanExercisePackageListDisplayed = userProfile.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT") < 0;
+        me.isPlanExercisePackageListDisplayed = userProfile.enabledFeatures.indexOf("DocumentManagement") < 0;
 
         // validation
         $scope.$watch('transactionsForm.$valid', function (value) {

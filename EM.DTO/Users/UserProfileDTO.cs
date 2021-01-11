@@ -1,14 +1,15 @@
-using System.Collections.Generic;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using System.Collections.Generic;
 
 namespace EM.DTO.Users
 {
     public enum UserProfileFeatures
     {
-        ExerciseAgreementTypeSelection
+        ExerciseAgreementTypeSelection,
+        DocumentManagement,
     }
 
     public class UserProfileDTO

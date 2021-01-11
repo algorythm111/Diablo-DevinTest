@@ -3,9 +3,9 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Users;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -63,7 +63,11 @@ namespace EM.BusinessLogic.Features
         {
             if (this.IsFeatureEnabled(companyId).enabled)
             {
-                return new List<UserProfileFeatures>() { UserProfileFeatures.ExerciseAgreementTypeSelection }.Concat(base.GetUserProfileFeatures(companyId));
+                var features = new List<UserProfileFeatures>() {
+                    UserProfileFeatures.ExerciseAgreementTypeSelection,
+                    UserProfileFeatures.DocumentManagement,
+                };
+                return features.Concat(base.GetUserProfileFeatures(companyId));
             }
             return base.GetUserProfileFeatures(companyId);
         }
