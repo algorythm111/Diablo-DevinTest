@@ -182,7 +182,7 @@ namespace EM.Tests.RepositoryTests
         public void ProcessPreclearanceSOANotification()
         {
             var companyId = 108791m;
-            var requestId = 1000024m;
+            var requestId = 1000108m;
             var notiInfos = new[]
             {
                 (NotificationTypeCode.PreclearanceRequested, NotificationQueueType.PreclearanceRequestId, requestId)

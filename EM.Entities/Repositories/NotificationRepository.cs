@@ -810,9 +810,13 @@ namespace EM.Entities.Repositories
                 IEnumerable<string> recipients = Enumerable.Empty<string>();
                 if (entity.PreclearanceId.HasValue)
                 {
-                    recipients = context.BS__EMS_COMPANY_ROLE_USERS.AsNoTracking()
-                        .Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22)
-                        .Select(cru => cru.BS__EMS_USER_ROLE.BS__EMS_USER.BS__EMS_CONTACT_INFO.EMAILADDRESS)
+                    recipients = context.BS__EMS_USERS.AsNoTracking()
+                        .Join(context.BS__EMS_COMPANY_ROLE_USERS.Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22),
+                            beu => beu.USERID,
+                            cru => cru.USERID,
+                            (beu, cru) => beu.BS__EMS_CONTACT_INFO.EMAILADDRESS)
+                        .Where(e => e != null)
+                        .Distinct()
                         .ToArray();
                 }
                 else

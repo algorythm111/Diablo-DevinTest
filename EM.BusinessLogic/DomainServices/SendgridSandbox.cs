@@ -26,20 +26,13 @@ namespace EM.BusinessLogic.DomainServices
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
-            Response response = GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).Result;
-            if (response.StatusCode == HttpStatusCode.OK)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
+            return response.StatusCode == HttpStatusCode.OK;
         }
 
         public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
-            if (emails?.Any() ?? true)
+            if (emails == null || !emails.Any())
             {
                 return false;
             }
@@ -53,14 +46,7 @@ namespace EM.BusinessLogic.DomainServices
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
             Response response = await GetConfiguredSendgridClient(sendgridApiKey).SendEmailAsync(msg).ConfigureAwait(false);
-            if (response.StatusCode == HttpStatusCode.OK)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
+            return response.StatusCode == HttpStatusCode.OK;
         }
 
         private SendGridClient GetConfiguredSendgridClient(string sendgridApiKey)
