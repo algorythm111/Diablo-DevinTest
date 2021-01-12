@@ -695,7 +695,8 @@ namespace EM.Entities.Repositories
         {
             var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
             var securities = new List<KeyValuePair<int, string>>();
-            var securityEntities = context.Database.SqlQuery<SecuritySeriesTable>($"select * from v_cc_securityseries where clientid = {companyId}").Select(x => new
+
+            var securityEntities = context.Database.SqlQuery<SecuritySeriesTable>($"select * from v_cc_securityseries where clientid = :companyId", companyId).Select(x => new
             {
                 securityID = x.SecuritySeriesID,
                 name = x.Name
