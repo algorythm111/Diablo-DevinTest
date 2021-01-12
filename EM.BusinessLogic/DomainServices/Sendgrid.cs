@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.DomainServices
         [Transaction]
         public async Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
-            if (emails?.Any() ?? true)
+            if (emails == null || !emails.Any())
             {
                 return false;
             }
