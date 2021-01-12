@@ -2766,7 +2766,7 @@ namespace EM.BusinessLogic.Services
                     ISaveResult eventResult = this.CreateEnvelopeEvent(envelopeId, new EnvelopeEvent()
                     {
                         CompanyId = companyId,
-                        EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                        EnvelopeEventStatus = EnvelopeEventStatus.Received,
                         EnvelopeId = envelopeId,
                         EnvelopeRecipientId = null,
                         EventType = EnvelopeEventType.Voided,
@@ -3158,41 +3158,7 @@ namespace EM.BusinessLogic.Services
                 }
                 #endregion
 
-                // Send declined notification if needed
-                if (envelope.Status == EnvelopeStatus.Declined
-                    && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
-                    && packageType.Value != PackageType.ExerciseAgreement
-                    && !_documentManagementRepository.AnyEnvelopeNotificationsOfType(companyId.Value, envelope.Id, NotificationTypeCode.DocMgmtEnvelopeDeclinedExternal, NotificationTypeCode.DocMgmtEnvelopeDeclinedPortal))
-                {
-                    this.QueueEnvelopeRecipientNotification(
-                        companyId.Value,
-                        envelope.Id,
-                        recipients
-                        .Where(x => x.RecipientStatus != RecipientStatus.Pending)
-                        .Select(x => (
-                                (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeDeclinedPortal : NotificationTypeCode.DocMgmtEnvelopeDeclinedExternal),
-                                NotificationQueueType.DocumentEnvelopeRecipientId,
-                                (decimal)x.Id))
-                            .ToList());
-                }
-
-                #region Send completed notifications if needed
-                if (envelope.Status == EnvelopeStatus.Completed
-                    && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
-                    && packageType.Value != PackageType.ExerciseAgreement
-                    && !_documentManagementRepository.AnyEnvelopeCompletedNotifications(companyId.Value, envelope.Id))
-                {
-                    this.QueueEnvelopeRecipientNotification(
-                        companyId.Value,
-                        envelope.Id,
-                        recipients
-                            .Select(x => (
-                                (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeCompletedPortal : NotificationTypeCode.DocMgmtEnvelopeCompletedExternal),
-                                NotificationQueueType.DocumentEnvelopeRecipientId,
-                                (decimal)x.Id))
-                            .ToList());
-                }
-                #endregion
+                this.QueueNotifications(companyId, envelope, recipients, packageType);
 
                 #region Update documents (if required)
                 if (documentUpdateRequired)
@@ -3262,6 +3228,61 @@ namespace EM.BusinessLogic.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Unexpected exception (Document Envelope ID: {EnvelopeId}).", documentEnvelopeId);
+            }
+        }
+
+        [Trace]
+        private void QueueNotifications(decimal? companyId, Envelope envelope, List<EnvelopeRecipient> recipients, Lazy<PackageType> packageType)
+        {
+            // Send declined notification if needed
+            if (envelope.Status == EnvelopeStatus.Voided
+                && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
+                && packageType.Value != PackageType.ExerciseAgreement
+                && !_documentManagementRepository.AnyEnvelopeNotificationsOfType(companyId.Value, envelope.Id, NotificationTypeCode.DocMgmtEnvelopeVoidedExternal, NotificationTypeCode.DocMgmtEnvelopeVoidedPortal))
+            {
+                this.QueueEnvelopeRecipientNotification(
+                    companyId.Value,
+                    envelope.Id,
+                    recipients
+                    .Where(x => x.RecipientStatus != RecipientStatus.Pending)
+                    .Select(x => (
+                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeVoidedPortal: NotificationTypeCode.DocMgmtEnvelopeVoidedExternal),
+                            NotificationQueueType.DocumentEnvelopeRecipientId,
+                            (decimal)x.Id))
+                        .ToList());
+            }
+            // Send declined notification if needed
+            else if (envelope.Status == EnvelopeStatus.Declined
+               && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
+               && packageType.Value != PackageType.ExerciseAgreement
+               && !_documentManagementRepository.AnyEnvelopeNotificationsOfType(companyId.Value, envelope.Id, NotificationTypeCode.DocMgmtEnvelopeDeclinedExternal, NotificationTypeCode.DocMgmtEnvelopeDeclinedPortal))
+            {
+                this.QueueEnvelopeRecipientNotification(
+                    companyId.Value,
+                    envelope.Id,
+                    recipients
+                    .Where(x => x.RecipientStatus != RecipientStatus.Pending)
+                    .Select(x => (
+                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeDeclinedPortal : NotificationTypeCode.DocMgmtEnvelopeDeclinedExternal),
+                            NotificationQueueType.DocumentEnvelopeRecipientId,
+                            (decimal)x.Id))
+                        .ToList());
+            }
+            // Send Completed notification if needed
+            else if (envelope.Status == EnvelopeStatus.Completed
+                && recipients.Any(x => x.RecipientRole != RecipientRole.CarbonCopy)
+                && packageType.Value != PackageType.ExerciseAgreement
+                && !_documentManagementRepository.AnyEnvelopeCompletedNotifications(companyId.Value, envelope.Id))
+            {
+                this.QueueEnvelopeRecipientNotification(
+                    companyId.Value,
+                    envelope.Id,
+                    recipients
+                        .Select(x => (
+                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeCompletedPortal : NotificationTypeCode.DocMgmtEnvelopeCompletedExternal),
+                            NotificationQueueType.DocumentEnvelopeRecipientId,
+                            (decimal)x.Id))
+                        .ToList());
             }
         }
 

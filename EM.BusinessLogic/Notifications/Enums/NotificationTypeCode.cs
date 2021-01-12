@@ -6,6 +6,8 @@
         DocMgmtEnvelopeCompletedPortal,
         DocMgmtEnvelopeDeclinedExternal,
         DocMgmtEnvelopeDeclinedPortal,
+        DocMgmtEnvelopeVoidedExternal,
+        DocMgmtEnvelopeVoidedPortal,
         DocMgmtGrantAcceptSignerPortal,
         DocMgmtSignerExternal,
         DocMgmtSignerPortal,
