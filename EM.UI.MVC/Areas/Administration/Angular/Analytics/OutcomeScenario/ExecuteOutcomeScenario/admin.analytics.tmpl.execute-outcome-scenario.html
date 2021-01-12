@@ -37,7 +37,7 @@
                 <div class="form form-group">
                     <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO</label>
                     <select name="outcomeScenario" ng-model="ctrl.outcomeScenario"
-                        class="form-control input-sm" id="outcomeScenario" element-modifier="inputValModifier"
+                        class="form-control input-sm" id="outcomeScenario" required element-modifier="inputValModifier"
                         ng-options="outcomeScenario as outcomeScenario.name for outcomeScenario in ctrl.options.outcomeScenarios">
                         <option value="" selected>-- Choose --</option>
                     </select>
