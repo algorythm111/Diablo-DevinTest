@@ -28,7 +28,7 @@
         safeForReadOnly: false
       },
       {
-        displayName: 'Execute',
+        displayName: 'Execute Outcome Scenario',
         action: () => this.modalOutcomeScenarios(),
         safeForReadOnly: false
       },
@@ -162,9 +162,9 @@
     }
 
     modalOutcomeScenarios() {
-      var uibModalInstance = this.openReportModal({
+      this.openExecuteOutcomeScenarioModal({
         data: () => ({
-          title: 'Execute Outcome Scenarios',
+          title: 'Execute Outcome Scenario',
           reportCode: 'Outcome_Scenarios',
           filterCodes: ['ReportType'],
           isInteractive: false
@@ -253,6 +253,18 @@
       return this.$uibModal.open({
         templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
         controller: 'AdminAnalyticsReportModalController',
+        controllerAs: 'ctrl',
+        backdrop: 'static',
+        keyboard: false,
+        size: 'sm',
+        resolve: { ...resolve }
+      })
+    }
+
+    private openExecuteOutcomeScenarioModal(resolve: any) {
+      return this.$uibModal.open({
+        templateUrl: '/em/Areas/Administration/Angular/Analytics/OutcomeScenario/ExecuteOutcomeScenario/admin.analytics.tmpl.execute-outcome-scenario.html',
+        controller: 'AdminAnalyticsExecuteOutcomeScenarioModalController',
         controllerAs: 'ctrl',
         backdrop: 'static',
         keyboard: false,
