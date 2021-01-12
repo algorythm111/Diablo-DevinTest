@@ -971,7 +971,7 @@ namespace EM.Entities.Repositories
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
-            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport_HardcodedData();
+            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport_HardcodedData();//GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
 
@@ -1100,6 +1100,20 @@ namespace EM.Entities.Repositories
                 });
 
             return report;
+        }
+
+        [Transaction]
+        public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
+        {
+            var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
+            if(outcomeScenario.ReportFilterItems.Count() > 0)
+                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
+            else
+            {
+                var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
+                var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTime.Parse(exitDate), this);
+            }
         }
 
         [Transaction]

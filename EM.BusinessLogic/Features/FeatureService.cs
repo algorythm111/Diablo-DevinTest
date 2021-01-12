@@ -39,7 +39,14 @@ namespace EM.BusinessLogic.Features
         [Transaction]
         public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
         {
-            return _features.SelectMany(f => f.GetUserProfileFeatures(companyId)).Distinct().ToList();
+            var userProfileFeatures = Enum.GetValues(typeof(UserProfileFeatures)).OfType<UserProfileFeatures>();
+
+            foreach (var feature in _features)
+            {
+                userProfileFeatures = feature.FilterUserProfileFeatures(companyId, userProfileFeatures);
+            }
+
+            return userProfileFeatures.ToList();
         }
 
         [Trace]

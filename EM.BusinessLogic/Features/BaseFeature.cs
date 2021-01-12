@@ -36,9 +36,9 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public virtual IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        public virtual IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features)
         {
-            yield break;
+            return features;
         }
 
         [Trace]
