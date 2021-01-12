@@ -29,6 +29,7 @@ using EM.DTO.Securities;
 using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using FluentValidation.Results;
 using LinqKit;
 using Microsoft.Extensions.Logging;
@@ -39,12 +40,12 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
 using Document = EM.BusinessLogic.Documents.Document;
-using EM.Utilities.Interfaces;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -5652,6 +5653,7 @@ namespace EM.BusinessLogic.Services
                             EnvelopeRecipientId = entityId,
                             EventType = EnvelopeEventType.NotificationQueueIdCreated,
                             IsValid = true,
+                            UserMessage = CreateUserMessage(companyId, envelopeId, entityId),
                             NotificationQueueId = queueid,
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
@@ -5674,6 +5676,35 @@ namespace EM.BusinessLogic.Services
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Recipient Name - Recipient E-mail Address
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="envelopeId"></param>
+        /// <param name="envelopRecipientId"></param>
+        /// <returns></returns>
+        [Trace]
+        private string CreateUserMessage(decimal companyId, decimal envelopeId, decimal envelopRecipientId)
+        {
+            var result = new StringBuilder();
+
+            var envelopRecipients = _documentManagementRepository.GetEnvelopeRecipientsByRecipientId(companyId, envelopRecipientId);
+            var envelopRecipient = envelopRecipients.FirstOrDefault(x => x.EnvelopeId == envelopeId);
+
+            if (envelopRecipient != null)
+            {
+                result.Append(JoinFirstAndLastNames(envelopRecipient.FirstName, envelopRecipient.LastName));
+
+                if (!string.IsNullOrWhiteSpace(envelopRecipient.Email))
+                {
+                    result.Append(" - ");
+                    result.Append(envelopRecipient.Email);
+                }
+            }
+
+            return result.ToString();
         }
 
         [Trace]
