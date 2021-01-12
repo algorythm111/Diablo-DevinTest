@@ -4,6 +4,8 @@
     {
         DocMgmtEnvelopeCompletedExternal,
         DocMgmtEnvelopeCompletedPortal,
+        DocMgmtEnvelopeDeclinedExternal,
+        DocMgmtEnvelopeDeclinedPortal,
         DocMgmtGrantAcceptSignerPortal,
         DocMgmtSignerExternal,
         DocMgmtSignerPortal,
