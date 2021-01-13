@@ -4,16 +4,23 @@ using EM.Entities.Equityholders;
 using System;
 using System.Linq;
 using NewRelic.Api.Agent;
+using System.Linq.Expressions;
+using EM.Entities.Functions;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Interfaces.Translators;
 
 namespace EM.Entities.DataAccess
 {
     public class EquityHolderQueryFactory : IEquityHolderQueryFactory
     {
         private readonly IOracleContext _oracleContext;
+        private readonly IEquityHolderEnumTranslator _equityHolderEnumTranslator;
 
-        public EquityHolderQueryFactory(IOracleContext oracleContext)
+        public EquityHolderQueryFactory(IOracleContext oracleContext,
+            IEquityHolderEnumTranslator equityHolderEnumTranslator)
         {
             _oracleContext = oracleContext;
+            _equityHolderEnumTranslator = equityHolderEnumTranslator;
         }
 
         [Transaction]
@@ -91,6 +98,63 @@ namespace EM.Entities.DataAccess
                     .Where(ed3 => ed3.EQUITYHOLDERID == ed2.EQUITYHOLDERID && ed3.ASOFDATE <= DateTime.Now)
                     .Where(ed3 => ed3.EMS_EQUITYHOLDER.COMPANYID == companyId)
                     .Max(ed3 => ed3.ASOFDATE));
+        }
+
+        [Transaction]
+        public Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategorySelector()
+        {
+            return (eqh, lc, dt) => eqh.EMS_EQUITYHOLDER_LOOKUP_CATEG
+                .Where(x1 => x1.LOOKUPCATEGORYID == (decimal)lc)
+                .Where(x => x.ASOFDATE <= dt)
+                .OrderByDescending(x => x.ASOFDATE)
+                .Select(x1 => x1.BS__LOOKUP_VALUE.VALUE)
+                .FirstOrDefault();
+        }
+
+        [Transaction]
+        public Expression<Func<EMS_EQUITYHOLDER, string>> DisplayNameSelector()
+        {
+
+            return eqh => OracleFunctions.F_CONCAT(eqh.LASTNAME,
+                 OracleFunctions.F_CONCAT(", ",
+                 OracleFunctions.F_CONCAT(eqh.FIRSTNAME,
+                 OracleFunctions.F_CONCAT(" ", eqh.MIDDLENAME))))
+                 .Trim();
+        }
+
+        [Transaction]
+        public Expression<Func<EMS_EQUITYHOLDER, string>> StatusTranslator()
+        {
+            return this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderStatus>(x => _equityHolderEnumTranslator.TranslateEquityHolderStatus(x),
+                x => x.EMS_EQUITYHOLDER_DATA.Where(x1 => x1.ASOFDATE <= DateTime.Now).OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.STATUSCODE).FirstOrDefault());
+        }
+
+        [Transaction]
+        public Expression<Func<EMS_EQUITYHOLDER, string>> RelationshipTranslator()
+        {
+            return this.GetDbTranslation<EMS_EQUITYHOLDER, EquityHolderRelationship>(x => _equityHolderEnumTranslator.TranslateEquityHolderRelationship(x),
+                x => x.EMS_EQUITYHOLDER_DATA.Where(x1 => x1.ASOFDATE <= DateTime.Now).OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.RELATIONSHIPTOCOMPANYCODE).FirstOrDefault(),
+                x => x != EquityHolderRelationship.Unknown);
+        }
+
+        [Trace]
+        private Expression<Func<T1, string>> GetDbTranslation<T1, T2>(Func<T2, string> dbValueSelector,
+            Expression<Func<T1, string>> valueSelector,
+            Func<T2, bool> filter = null)
+            where T2 : Enum
+        {
+            return Enum.GetValues(typeof(T2))
+                .OfType<T2>()
+                .Where(x => filter == null || filter(x))
+                .Select(x =>
+                {
+                    string dbValue = dbValueSelector(x);
+                    string enumValue = x.ToString();
+                    Expression<Func<T1, string>> selector = x1 => valueSelector.Invoke(x1) == dbValue ? enumValue : null;
+                    return selector;
+                })
+                 .Aggregate((x1, x2) => (x3 => x2.Invoke(x3) ?? x1.Invoke(x3)))
+                 .Expand();
         }
     }
 }
