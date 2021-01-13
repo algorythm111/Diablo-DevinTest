@@ -5649,6 +5649,10 @@ namespace EM.BusinessLogic.Services
                     {
                         toNotify.Add((NotificationTypeCode.DocMgmtGrantAcceptSignerPortal, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
                     }
+                    else if (packageType == PackageType.SeedCapitalAcceptance && recipient.RecipientType == RecipientType.Dynamic)
+                    {
+                        toNotify.Add((NotificationTypeCode.DocMgmtSeedCapAcceptSignerPortal, NotificationQueueType.DocumentEnvelopeRecipientId, recipient.Id));
+                    }
                     else
                     {
                         portal = recipient.RecipientAuth == RecipientAuth.Portal;

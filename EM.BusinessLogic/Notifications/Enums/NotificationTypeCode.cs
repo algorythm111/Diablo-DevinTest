@@ -9,6 +9,7 @@
         DocMgmtEnvelopeVoidedExternal,
         DocMgmtEnvelopeVoidedPortal,
         DocMgmtGrantAcceptSignerPortal,
+        DocMgmtSeedCapAcceptSignerPortal,
         DocMgmtSignerExternal,
         DocMgmtSignerPortal,
         DocMgmtViewerExternal,
