@@ -5677,35 +5677,6 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        /// <summary>
-        /// Recipient Name - Recipient E-mail Address
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="envelopeId"></param>
-        /// <param name="envelopRecipientId"></param>
-        /// <returns></returns>
-        [Trace]
-        private string CreateUserMessage(decimal companyId, decimal envelopeId, decimal envelopRecipientId)
-        {
-            var result = new StringBuilder();
-
-            var envelopRecipients = _documentManagementRepository.GetEnvelopeRecipientsByRecipientId(companyId, envelopRecipientId);
-            var envelopRecipient = envelopRecipients.FirstOrDefault(x => x.EnvelopeId == envelopeId);
-
-            if (envelopRecipient != null)
-            {
-                result.Append(JoinFirstAndLastNames(envelopRecipient.FirstName, envelopRecipient.LastName));
-
-                if (!string.IsNullOrWhiteSpace(envelopRecipient.Email))
-                {
-                    result.Append(" - ");
-                    result.Append(envelopRecipient.Email);
-                }
-            }
-
-            return result.ToString();
-        }
-
         [Trace]
         private string JoinFirstAndLastNames(string firstName, string lastName)
         {
