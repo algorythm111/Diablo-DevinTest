@@ -29,6 +29,7 @@ using EM.DTO.Securities;
 using EM.DTO.Transactions;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using FluentValidation.Results;
 using LinqKit;
 using Microsoft.Extensions.Logging;
@@ -39,12 +40,12 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using DocLib = Certent.EM.DocumentManagement.Abstractions;
 using Document = EM.BusinessLogic.Documents.Document;
-using EM.Utilities.Interfaces;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -1331,14 +1332,14 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId, ee => ee)
+            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId)
                 .Select(ee => new EnvelopeEventDTO()
                 {
-                    EventType = ee.EnvelopeEventType.ToString(),
+                    EventType = ee.EventType.ToString(),
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
-                    EnvelopeRecipientId = ee.EnvelopeRecipientId
+                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId
                 })
                 .ToList();
         }
