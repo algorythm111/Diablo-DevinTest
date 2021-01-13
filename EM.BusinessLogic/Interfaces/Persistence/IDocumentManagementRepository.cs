@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool EnvelopeRecipientExists(decimal recipientId, decimal envelopeId, decimal companyId);
         ISaveResult AddNewEnvelopeEvent(EnvelopeEvent envelopeEvent, decimal? userId, decimal? roleId);
         (int filterCount, List<EnvelopeEvent> envelopeEvents) GetEnvelopeEvents(decimal companyId, decimal envelopeId, Func<IQueryable<EnvelopeEvent>, IQueryable<EnvelopeEvent>> sortAndFilter, int page, int pageSize);
-        List<PackageEnvelopeEventQuery> GetEnvelopeEvents(int companyId, int envelopeId);
+        List<EnvelopeEvent> GetEnvelopeEvents(int companyId, int envelopeId);
         IEnumerable<UnprocessedEnvelopeEvent> LockUnprocessedEnvelopeEvents();
         void UpdateEnvelopeEventStatus(decimal envelopeEventId, EnvelopeEventStatus envelopeEventStatus);
         ISaveResult SaveTransaction(Func<List<decimal>> work);

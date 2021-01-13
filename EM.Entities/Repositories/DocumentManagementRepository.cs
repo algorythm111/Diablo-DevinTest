@@ -1736,7 +1736,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<PackageEnvelopeEventQuery> GetEnvelopeEvents(int companyId, int envelopeId)
+        public List<EnvelopeEvent> GetEnvelopeEvents(int companyId, int envelopeId)
         {
             var query = this.context.DOCUMENT_ENVELOPE_EVENTS
                 .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID == envelopeId)
@@ -1761,14 +1761,14 @@ namespace EM.Entities.Repositories
 
             var result = query.ToList().Select(e =>
             {
-                return new PackageEnvelopeEventQuery()
+                return new EnvelopeEvent()
                 {
-                    EnvelopeEventType = e.EnvelopeEventType,
+                    EventType = e.EnvelopeEventType,
                     TimeStamp = e.TIMESTAMP,
                     Message = GetCustomMessage(e.EnvelopeEventType, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
                     PerformedBy = e.PERFORMEDBY,
                     UserMessage = e.USER_MESSAGE,
-                    EnvelopeRecipientId = (int?)e.DOCUMENTENVELOPERECIPIENTID
+                    EnvelopeRecipientId = e.DOCUMENTENVELOPERECIPIENTID
                 };
             });
 

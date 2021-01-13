@@ -1332,11 +1332,11 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId)
                 .Select(ee => new EnvelopeEventDTO()
                 {
-                    EventType = ee.EnvelopeEventType.ToString(),
+                    EventType = ee.EventType.ToString(),
                     Message = ee.UserMessage == null ? ee.Message : ee.UserMessage,
                     TimeStamp = ee.TimeStamp,
                     PerformedBy = ee.PerformedBy,
-                    EnvelopeRecipientId = ee.EnvelopeRecipientId
+                    EnvelopeRecipientId = (int?)ee.EnvelopeRecipientId
                 })
                 .ToList();
         }
