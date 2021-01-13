@@ -1736,18 +1736,43 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<T> GetEnvelopeEvents<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeEventQuery, T>> selector)
+        public List<PackageEnvelopeEventQuery> GetEnvelopeEvents(int companyId, int envelopeId)
         {
-            return this.context.DOCUMENT_ENVELOPE_EVENTS
+            var query = this.context.DOCUMENT_ENVELOPE_EVENTS
                 .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID == envelopeId)
                 .Where(ee => ee.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Include(ee => ee.DOCUMENT_ENVELOPE_RECIPIENT)
                 .LeftJoin(this.context.DOCUMENT_ENVELOPE_MESSAGES,
                     ee => ee.EnvelopeMessageType,
                     m => m.EnvelopeMessageType,
-                    this.GetEnvelopeEventQuerySelector())
-                .AsExpandable()
-                .Select(selector)
-                .ToList();
+                    (e, m) => new
+                    {
+                        e.EnvelopeEventType,
+                        e.TIMESTAMP,
+                        m.MESSAGE,
+                        e.PERFORMEDBY,
+                        e.USER_MESSAGE,
+                        e.DOCUMENTENVELOPERECIPIENTID,
+                        e.DOCUMENT_ENVELOPE_RECIPIENT.FIRSTNAME,
+                        e.DOCUMENT_ENVELOPE_RECIPIENT.LASTNAME,
+                        e.DOCUMENT_ENVELOPE_RECIPIENT.EMAIL,
+                    })
+                .AsExpandable();
+
+            var result = query.ToList().Select(e =>
+            {
+                return new PackageEnvelopeEventQuery()
+                {
+                    EnvelopeEventType = e.EnvelopeEventType,
+                    TimeStamp = e.TIMESTAMP,
+                    Message = GetCustomMessage(e.EnvelopeEventType, e.FIRSTNAME, e.LASTNAME, e.EMAIL) ?? e.MESSAGE,
+                    PerformedBy = e.PERFORMEDBY,
+                    UserMessage = e.USER_MESSAGE,
+                    EnvelopeRecipientId = (int?)e.DOCUMENTENVELOPERECIPIENTID
+                };
+            });
+
+            return result.ToList();
         }
 
         [Transaction]
@@ -3486,7 +3511,7 @@ namespace EM.Entities.Repositories
 
             //Set Blink path   - BlinkBinaries is copied to bin folder from resolved nuget packages as a post build event. 
             settings.BlinkPath = Path.Combine(HttpRuntime.BinDirectory, "BlinkBinaries");
-           
+
 
             //Assign Blink settings to HTML converter
             htmlConverter.ConverterSettings = settings;
@@ -3525,6 +3550,33 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region private
+        [Trace]
+        private string GetCustomMessage(EnvelopeEventType EnvelopeEventType, string firstName, string lastName, string email)
+        {
+            if (EnvelopeEventType == EnvelopeEventType.NotificationQueueIdCreated
+                || EnvelopeEventType == EnvelopeEventType.RecipientValidationError
+                || EnvelopeEventType == EnvelopeEventType.RecipientError)
+            {
+                var message = string.IsNullOrWhiteSpace(firstName)
+                    ? lastName?.Trim()
+                    : (string.IsNullOrWhiteSpace(lastName)
+                        ? firstName.Trim()
+                        : string.Join(" ", firstName.Trim(), lastName.Trim()));
+
+                if (EnvelopeEventType == EnvelopeEventType.NotificationQueueIdCreated && !string.IsNullOrWhiteSpace(email))
+                {
+                    message = string.IsNullOrWhiteSpace(message) ? email : message + " - " + email;
+                }
+
+                if (!string.IsNullOrWhiteSpace(message))
+                {
+                    return message;
+                }
+            }
+
+            return null;
+        }
+
         [Trace]
         private IQueryable<T> GetPackagesQuery<T>(decimal companyId,
             IDocumentPackageQueryContainer<T> queryContainer,

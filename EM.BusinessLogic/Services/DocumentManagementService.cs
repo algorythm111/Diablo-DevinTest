@@ -1329,7 +1329,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public List<EnvelopeEventDTO> GetEnvelopeEvents(int companyId, int envelopeId)
         {
-            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId, ee => ee)
+            return _documentManagementRepository.GetEnvelopeEvents(companyId, envelopeId)
                 .Select(ee => new EnvelopeEventDTO()
                 {
                     EventType = ee.EnvelopeEventType.ToString(),
@@ -5653,7 +5653,6 @@ namespace EM.BusinessLogic.Services
                             EnvelopeRecipientId = entityId,
                             EventType = EnvelopeEventType.NotificationQueueIdCreated,
                             IsValid = true,
-                            UserMessage = CreateUserMessage(companyId, envelopeId, entityId),
                             NotificationQueueId = queueid,
                             PerformedBy = null,
                             TimeStamp = DateTimeOffset.Now
