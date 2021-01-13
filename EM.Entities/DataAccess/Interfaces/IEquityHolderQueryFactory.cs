@@ -29,9 +29,10 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(int companyId, LookupCategory lookupCategory);
         IQueryable<EMS_EQUITYHOLDER_LOCATION> GetEquityHolderLocations(int companyId, string locationType);
         IQueryable<EMS_EQUITYHOLDER_DATA> GetEquityHolderData(int companyId);
-        Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategorySelector();
+        Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategoryValueSelector();
         Expression<Func<EMS_EQUITYHOLDER, string>> DisplayNameSelector();
         Expression<Func<EMS_EQUITYHOLDER, string>> StatusTranslator();
         Expression<Func<EMS_EQUITYHOLDER, string>> RelationshipTranslator();
+        Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> GetEquityHolderLocationSelector();
     }
 }

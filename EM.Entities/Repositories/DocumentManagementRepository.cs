@@ -1857,6 +1857,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        [Obsolete("This method has been replaced with more performant and maintainable method.")]
         public (int filterCount, List<T> envelopes) GetPackageLinkedEquityHolderEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedEquityHolderRecipientEnvelopeQuery, T>> equityHolderSelector,
@@ -1924,72 +1925,38 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<decimal, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG = _oracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG;
             Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE = _oracleFunctions.F_WRAP_PKG_EQH_TERM_DATE;
-            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
-
-            Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> departmentSelector = _equityHolderQueryFactory.LookupCategorySelector();
+            Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> lookupCategoryValueSelector = _equityHolderQueryFactory.LookupCategoryValueSelector();
             Expression<Func<EMS_EQUITYHOLDER, string>> displayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhStatusTranslator = _equityHolderQueryFactory.StatusTranslator();
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhRelationshipTranslator = _equityHolderQueryFactory.RelationshipTranslator();
-
             Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
 
-            Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
-            Expression<Func<string, bool>> emailValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
-            Expression<Func<string, bool>> phoneValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimplePhoneRegexPattern) > 0;
+            Expression<Func<DocumentPackageRecipientLinkEquityHolder, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = this.GetEnvelopeStatusSelector<DocumentPackageRecipientLinkEquityHolder>(
+                this.GetEquityHolderDynamicRecipientValidations(),
+                this.GetStaticRecipientValidations());
 
-            Expression<Func<DocumentPackageRecipientCompanyContact, bool>> companyContactInfoRecipientValidation = x => emailValidator.Invoke(x.COMPANY_CONTACT.ContactInfo.EMAILADDRESS) &&
-                (x.RecipientAuth != RecipientAuth.SmsTwoFactor || phoneValidator.Invoke(x.COMPANY_CONTACT.ContactInfo.CELLPHONE));
-            Expression<Func<DocumentPackageRecipientCompanyContact, bool>> companyContactEquityHolderRecipientValidation = x => emailValidator.Invoke(x.COMPANY_CONTACT.EquityHolder.EMAILADDRESS) &&
-                (x.RecipientAuth != RecipientAuth.SmsTwoFactor || phoneValidator.Invoke(x.COMPANY_CONTACT.EquityHolder.EMS_EQUITYHOLDER_LOCATION.Where(x1 => x1.ASOFDATE <= DateTime.Now && x1.LOCATIONTYPECODE == "R")
-                    .OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.CELLPHONE).FirstOrDefault()));
-            Expression<Func<DocumentPackageRecipientEquityHolder, bool>> equityHolderRecipientValidation = x => x.RecipientAuth == RecipientAuth.Portal &&
-                emailValidator.Invoke(x.EMS_EQUITYHOLDER.EMAILADDRESS);
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, DateTimeOffset?>> statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
-            Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, bool>> packageRecipientValidator = x =>
-                x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ? companyContactInfoRecipientValidation.Invoke(x as DocumentPackageRecipientCompanyContact) :
-                x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ? companyContactEquityHolderRecipientValidation.Invoke(x as DocumentPackageRecipientCompanyContact) :
-                x is DocumentPackageRecipientEquityHolder ? equityHolderRecipientValidation.Invoke(x as DocumentPackageRecipientEquityHolder) :
-                x is DocumentPackageRecipientDynamic ? true :
-                false;
-
-            Expression<Func<DocumentPackageRecipientLinkEquityHolder, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> envelopeStatusSelector = (prl, erl) =>
-                erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus :
-                !prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS.AsQueryable().All(packageRecipientValidator) ? EnvelopeStatus.Invalid :
-                prl.DocumentPackageRecipentDynamic.RecipientAuth != RecipientAuth.Portal ? EnvelopeStatus.Invalid :
-                EnvelopeStatus.Pending;
-
-            Expression<Func<DocumentPackageRecipientLinkEquityHolder, DOCUMENT_ENVELOPE_RCPT_LINK, DateTimeOffset?>> statusDateSelector = (prl, erl) =>
-                erl != null &&
-                    erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageDistribution &&
-                    (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE != null &&
-                    (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE <= DateTimeOffset.Now ? (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE :
-                prl != null &&
-                    prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageDistribution &&
-                    (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE != null &&
-                    (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE <= DateTimeOffset.Now ? (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE :
-                erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP) :
-              (DateTimeOffset?)null;
-
-            IQueryable<LinkedEquityHolderEnvelopeDTO> query = this.GetEquityHolderEnvelopeQuery(companyId, packageId, (prl, erl, eq) => new LinkedEquityHolderEnvelopeDTO()
+            IQueryable < LinkedEquityHolderEnvelopeDTO > query = this.GetEquityHolderEnvelopeQuery(companyId, packageId, (prl, erl, eq) => new LinkedEquityHolderEnvelopeDTO()
             {
-                Department = departmentSelector.Invoke(eq, LookupCategory.Department, DateTime.Now),
+                Department = lookupCategoryValueSelector.Invoke(eq, LookupCategory.Department, DateTime.Now),
                 DisplayName = displayNameSelector.Invoke(eq),
                 EntityId = (int)eq.EQUITYHOLDERID,
                 EnvelopeCode = envelopeCode.Invoke(erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE : null),
                 EnvelopeId = erl != null ? (int)erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : (int?)null,
                 EquityHolderCode = eq.EQUITYHOLDERCODE,
                 EquityHolderStatus = eqhStatusTranslator.Invoke(eq),
-                ExperienceGroup = departmentSelector.Invoke(eq, LookupCategory.ExperienceGroup, DateTime.Now),
+                ExperienceGroup = lookupCategoryValueSelector.Invoke(eq, LookupCategory.ExperienceGroup, DateTime.Now),
                 FirstName = eq.FIRSTNAME,
                 HireDate = F_EMS_EQH_MOST_RECENT_STAT_CHG.Invoke(eq.EQUITYHOLDERID, "A", DateTime.Now),
-                JobTitle = departmentSelector.Invoke(eq, LookupCategory.JobTitle, DateTime.Now),
+                JobTitle = lookupCategoryValueSelector.Invoke(eq, LookupCategory.JobTitle, DateTime.Now),
                 LastName = eq.LASTNAME,
                 LinkType = RecipientLinkType.EquityHolder,
                 MiddleName = eq.MIDDLENAME,
                 RelationshipToCompany = eqhRelationshipTranslator.Invoke(eq),
-                Status = envelopeStatusSelector.Invoke(prl, erl).Value,
-                StatusDate = erl == null ? null : erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x1 => (DateTimeOffset?)x1.TIMESTAMP),
-                Subsidiary = departmentSelector.Invoke(eq, LookupCategory.SubsidiaryCode, DateTime.Now),
+                Status = envelopeStatusSelector.Invoke(prl, prl.DocumentPackageRecipentDynamic, erl).Value,
+                StatusDate = statusDateSelector.Invoke(prl, erl),
+                Subsidiary = lookupCategoryValueSelector.Invoke(eq, LookupCategory.SubsidiaryCode, DateTime.Now),
                 TerminationDate = F_WRAP_PKG_EQH_TERM_DATE.Invoke(eq.EQUITYHOLDERID, DateTime.Now)
             });
             IQueryable<LinkedEquityHolderEnvelopeDTO> query6 = this.FilterAndSort(query, filter, sortDto);
@@ -2000,119 +1967,15 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidation(int companyId, int packageId, int equityHolderId)
         {
-            Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
-            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
-            Expression<Func<string, bool>> emailValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
-            Expression<Func<string, bool>> phoneValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimplePhoneRegexPattern) > 0;
+            List<Expression<Func<DocumentPackageRecipientLinkEquityHolder, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>> validators = this.GetEquityHolderDynamicRecipientValidations();
+            List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> staticValidations = this.GetStaticRecipientValidations();
 
-            Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = (eqh) => F_CONCAT.Invoke(eqh.LASTNAME,
-                F_CONCAT.Invoke(", ",
-                F_CONCAT.Invoke(eqh.FIRSTNAME,
-                F_CONCAT.Invoke(" ", eqh.MIDDLENAME))))
-                .Trim();
-            Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = x => F_CONCAT.Invoke(x.LASTNAME, F_CONCAT.Invoke(", ", x.FIRSTNAME)).Trim();
-
-            Expression<Func<DocumentPackageRecipientCompanyContact, bool>> companyContactInfoRecipientValidation = x => emailValidator.Invoke(x.COMPANY_CONTACT.ContactInfo.EMAILADDRESS) &&
-                (x.RecipientAuth != RecipientAuth.SmsTwoFactor || phoneValidator.Invoke(x.COMPANY_CONTACT.ContactInfo.CELLPHONE));
-            Expression<Func<DocumentPackageRecipientCompanyContact, bool>> companyContactEquityHolderRecipientValidation = x => emailValidator.Invoke(x.COMPANY_CONTACT.EquityHolder.EMAILADDRESS) &&
-                (x.RecipientAuth != RecipientAuth.SmsTwoFactor || phoneValidator.Invoke(x.COMPANY_CONTACT.EquityHolder.EMS_EQUITYHOLDER_LOCATION.Where(x1 => x1.ASOFDATE <= DateTime.Now && x1.LOCATIONTYPECODE == "R")
-                    .OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.CELLPHONE).FirstOrDefault()));
-            Expression<Func<DocumentPackageRecipientEquityHolder, bool>> equityHolderRecipientValidation = x => x.RecipientAuth == RecipientAuth.Portal &&
-                emailValidator.Invoke(x.EMS_EQUITYHOLDER.EMAILADDRESS);
-
-            Expression<Func<RecipientAuth, string>> authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
-
-            Expression<Func<EMS_EQUITYHOLDER, string>> homeCellPhoneSelector = x => x.EMS_EQUITYHOLDER_LOCATION.Where(x1 => x1.ASOFDATE <= DateTime.Now && x1.LOCATIONTYPECODE == "R")
-                    .OrderByDescending(x1 => x1.ASOFDATE).Select(x1 => x1.CELLPHONE).FirstOrDefault();
-
-            var validators = new List<Expression<Func<DocumentPackageRecipientLinkEquityHolder, LinkedEnvelopeValidationDTO>>>()
-            {
-                x => x.DocumentPackageRecipentDynamic.RecipientAuth == RecipientAuth.Portal ?
-                    null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke(x.EMS_EQUITYHOLDER),
-                        RecipientIndex = (int)x.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                        RecipientRole = x.DocumentPackageRecipentDynamic.RecipientRole,
-                        SignOrder = (int)x.DocumentPackageRecipentDynamic.SIGNORDER,
-                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
-                    },
-                x => emailValidator.Invoke(x.EMS_EQUITYHOLDER.EMAILADDRESS) ?
-                    null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke(x.EMS_EQUITYHOLDER),
-                        RecipientIndex = (int)x.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                        RecipientRole = x.DocumentPackageRecipentDynamic.RecipientRole,
-                        SignOrder = (int)x.DocumentPackageRecipentDynamic.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.DocumentPackageRecipentDynamic.RecipientAuth), "."))
-                    }
-            };
-            var staticValidations = new List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>>()
-            {
-                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
-                    phoneValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.CELLPHONE) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
-                    phoneValidator.Invoke(homeCellPhoneSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder)) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x => x is DocumentPackageRecipientEquityHolder  ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
-                    } : null,
-                x => x is DocumentPackageRecipientEquityHolder  ?
-                    x.RecipientAuth == RecipientAuth.Portal ? null : new LinkedEnvelopeValidationDTO()
-                    {
-
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
-                    } : null,
-            };
-
-
-            var query = this.GetEquityHolderEnvelopeQuery(companyId, packageId, (prl, erl, eq) => prl)
+            IQueryable<DocumentPackageRecipientLinkEquityHolder> query = this.GetEquityHolderEnvelopeQuery(companyId, packageId, (prl, erl, eq) => prl)
                 .AsExpandable()
                 .Where(x => x != null)
                 .Where(x => x.EQUITYHOLDERID == equityHolderId);
 
-            var validationMessages = validators.Select(x => query.Select(x1 => x.Invoke(x1)))
+            var validationMessages = validators.Select(x => query.Select(x1 => x.Invoke(x1, x1.DocumentPackageRecipentDynamic)))
                 .Aggregate((x1, x2) => x1.Union(x2))
                 .Union(staticValidations.Select(x => query.SelectMany(x1 => x1.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS).Select(x1 => x.Invoke(x1)))
                     .Aggregate((x1, x2) => x1.Union(x2)))
@@ -2120,121 +1983,6 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             return validationMessages;
-        }
-
-        [Trace]
-        private List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> GetStaticRecipientValidations()
-        {
-            return new List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>>()
-            {
-                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
-                    phoneValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.CELLPHONE) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
-                    phoneValidator.Invoke(homeCellPhoneSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder)) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
-                    } : null,
-                x => x is DocumentPackageRecipientEquityHolder  ?
-                    emailValidator.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
-                    {
-
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
-                    } : null,
-                x => x is DocumentPackageRecipientEquityHolder  ?
-                    x.RecipientAuth == RecipientAuth.Portal ? null : new LinkedEnvelopeValidationDTO()
-                    {
-
-                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
-                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
-                    } : null,
-            };
-        }
-
-        [Trace]
-        private IQueryable<T> GetEquityHolderEnvelopeQuery<T>(
-            int companyId,
-            int packageId,
-            Expression<Func<DocumentPackageRecipientLinkEquityHolder, DOCUMENT_ENVELOPE_RCPT_LINK, EMS_EQUITYHOLDER, T>> selector)
-        {
-            IQueryable<DOCUMENT_PACKAGE> query1 = _documentManagementDal.GetPackages(companyId)
-                .AsNoTracking()
-                .Where(x => x.DOCUMENTPACKAGEID == packageId && x.COMPANYID == companyId);
-
-            IQueryable<DocumentPackageRecipientLinkEquityHolder> query2 = query1.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
-                .OfType<DocumentPackageRecipientDynamic>())
-                .SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
-                .OfType<DocumentPackageRecipientLinkEquityHolder>();
-            var query3 = query1.SelectMany(x => x.DOCUMENT_ENVELOPES)
-                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
-                .SelectMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
-                .Where(x => x.RecipientLinkType == RecipientLinkType.EquityHolder)
-                .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
-                .Join(this.context.EMS_EQUITYHOLDERS, x => x.ENTITYLINKID, x => x.EQUITYHOLDERID, (x1, x2) => new
-                {
-                    EnvelopeLink = x1,
-                    EquityHolder = x2
-                });
-
-            var query4 = query2.FullOuterJoin(query3,
-                x => new { EntityId = x.EQUITYHOLDERID, Voided = false },
-                x => new { EntityId = x.EnvelopeLink.ENTITYLINKID, Voided = x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
-                (x1, x2) => new { PackageLink = x1, EnvelopeLink = x2 });
-            IQueryable<T> query5 = query4
-                .Select(x => selector.Invoke(x.PackageLink, x.EnvelopeLink.EnvelopeLink, x.PackageLink != null ? x.PackageLink.EMS_EQUITYHOLDER : x.EnvelopeLink.EquityHolder != null ? x.EnvelopeLink.EquityHolder : null));
-
-            return query5;
-        }
-
-        [Trace]
-        private Expression<Func<T, string>> GetEnumToNameTranslation<T>(Expression<Func<T, T, bool>> comparator)
-            where T : Enum
-        {
-            return Enum.GetValues(typeof(T))
-                  .OfType<T>()
-                  .Select(x =>
-                  {
-                      var stringValue = x.ToString();
-                      Expression<Func<T, string>> selector = x1 => comparator.Invoke(x, x1) ? stringValue : null;
-                      return selector;
-                  })
-                  .Aggregate((x1, x2) => (x3 => x2.Invoke(x3) ?? x1.Invoke(x3)))
-                  .Expand();
         }
 
         [Transaction]
@@ -2261,32 +2009,6 @@ namespace EM.Entities.Repositories
                 .Sort(x => x.Subsidiary, sortDTO)
                 .Sort(x => x.TerminationDate, sortDTO), sortDTO)
                 .Sort(x => x.EntityId, false);
-        }
-
-        [Transaction]
-        internal Expression<Func<T, bool>> FilterCommon<T>(Dictionary<string, List<string>> filters)
-            where T : LinkedRecipientEnvelopeDTO
-        {
-            return PredicateBuilder.True<T>()
-                .AndNumberExactFilter(x => x.EnvelopeId, filters)
-                .AndNumberExactFilter(x => x.EntityId, filters)
-                .AndStringFilter(x => x.EquityHolderCode, filters)
-                .AndEnumFilter(x => x.Status, (x1, x2) => x1.Status == x2, filters)
-                .AndDateFilter(x => x.StatusDate, filters)
-                .AndStringFilter(x => x.DisplayName, filters)
-                .AndStringFilter(x => x.EnvelopeCode, filters);
-        }
-
-        [Transaction]
-        internal IOrderedQueryable<T> SortCommon<T>(IOrderedQueryable<T> query, SortDTO sortDTO)
-            where T : LinkedRecipientEnvelopeDTO
-        {
-            return query
-                .Sort(x => x.DisplayName, sortDTO)
-                .Sort(x => x.EquityHolderCode, sortDTO)
-                .Sort(x => x.Status, sortDTO)
-                .Sort(x => x.StatusDate, sortDTO)
-                .Sort(x => x.EnvelopeCode, sortDTO);
         }
 
         [Transaction]
@@ -4183,17 +3905,6 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<DOCUMENT_PACKAGE_DOCUMENT, PackageDocumentQuery>> GetDocumentPackageDocumentQuerySelector()
-        {
-            var docQuerySelector = this.GetDocumentQuerySelector();
-            return d => d == null ? null : new PackageDocumentQuery()
-            {
-                Id = (int)d.DOCID,
-                SignedDoc = docQuerySelector.Invoke(d.EMS_PARTICIPANT_DOCUMENT)
-            };
-        }
-
-        [Trace]
         private Expression<Func<EMS_PARTICIPANT_DOCUMENT, DocumentQuery>> GetDocumentQuerySelector()
         {
             return d => d == null ? null : new DocumentQuery()
@@ -4559,12 +4270,291 @@ namespace EM.Entities.Repositories
             };
         }
 
+        [Trace]
         private Expression<Func<DOCUMENT_ENVELOPE, string>> EnvelopeCodeSelector()
         {
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
             return e => e == null ? null : F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke((int)e.DOCUMENT_PACKAGE_RELEASE.COUNTER, null));
         }
+
+        [Transaction]
+        internal Expression<Func<T, bool>> FilterCommon<T>(Dictionary<string, List<string>> filters)
+            where T : LinkedRecipientEnvelopeDTO
+        {
+            return PredicateBuilder.True<T>()
+                .AndNumberExactFilter(x => x.EnvelopeId, filters)
+                .AndNumberExactFilter(x => x.EntityId, filters)
+                .AndStringFilter(x => x.EquityHolderCode, filters)
+                .AndEnumFilter(x => x.Status, (x1, x2) => x1.Status == x2, filters)
+                .AndDateFilter(x => x.StatusDate, filters)
+                .AndStringFilter(x => x.DisplayName, filters)
+                .AndStringFilter(x => x.EnvelopeCode, filters);
+        }
+
+        [Transaction]
+        internal IOrderedQueryable<T> SortCommon<T>(IOrderedQueryable<T> query, SortDTO sortDTO)
+            where T : LinkedRecipientEnvelopeDTO
+        {
+            return query
+                .Sort(x => x.DisplayName, sortDTO)
+                .Sort(x => x.EquityHolderCode, sortDTO)
+                .Sort(x => x.Status, sortDTO)
+                .Sort(x => x.StatusDate, sortDTO)
+                .Sort(x => x.EnvelopeCode, sortDTO);
+        }
+
+        [Trace]
+        private Expression<Func<T, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> GetEnvelopeStatusSelector<T>(
+            List<Expression<Func<T, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>> dynamicValidations,
+            List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> staticValidations)
+        {
+            Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> recipientStatusValidator = (x, dpr) => EnvelopeStatus.Pending;
+            Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, bool>> packageRecipientsValidator = x => true;
+
+            foreach (Expression<Func<T, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>> validation in dynamicValidations)
+            {
+                Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> temp = (x, dpr) => validation.Invoke(x, dpr) != null ? EnvelopeStatus.Invalid : recipientStatusValidator.Invoke(x, dpr);
+                recipientStatusValidator = temp.Expand();
+            }
+            foreach (Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>> validation in staticValidations)
+            {
+                Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, bool>> temp = x => validation.Invoke(x) != null ? false : packageRecipientsValidator.Invoke(x);
+                packageRecipientsValidator = temp.Expand();
+            }
+
+            return (x, dpr, erl) =>
+                erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus :
+                !dpr.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS.AsQueryable().All(packageRecipientsValidator) ? EnvelopeStatus.Invalid :
+                recipientStatusValidator.Invoke(x, dpr);
+        }
+
+        [Trace]
+        private Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, DateTimeOffset?>> GetEnvelopeStatusDateSelector()
+        {
+            return (prl, erl) =>
+                erl != null &&
+                    erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE is DocumentPackageDistribution &&
+                    (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE != null &&
+                    (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE <= DateTimeOffset.Now ? (erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE :
+                prl != null &&
+                    prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageDistribution &&
+                    (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE != null &&
+                    (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE <= DateTimeOffset.Now ? (prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageDistribution).EFFECTIVEDATE :
+                erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP) :
+              (DateTimeOffset?)null;
+        }
+
+        [Trace]
+        private List<Expression<Func<DocumentPackageRecipientLinkEquityHolder, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>> GetEquityHolderDynamicRecipientValidations()
+        {
+            var eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
+            return new List<Expression<Func<DocumentPackageRecipientLinkEquityHolder, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>>()
+            {
+                (x, dpr) => x.DocumentPackageRecipentDynamic.RecipientAuth == RecipientAuth.Portal ?
+                    null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER),
+                        RecipientIndex = (int)x.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
+                        RecipientRole = x.DocumentPackageRecipentDynamic.RecipientRole,
+                        SignOrder = (int)x.DocumentPackageRecipentDynamic.SIGNORDER,
+                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                    },
+            }
+            .Concat(this.GetGeneralDynamicRecipientValidations<DocumentPackageRecipientLinkEquityHolder>(x => x.EMS_EQUITYHOLDER.EMAILADDRESS, x => eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER)))
+            .ToList();
+        }
+
+        [Trace]
+        private List<Expression<Func<T, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>> GetGeneralDynamicRecipientValidations<T>(Expression<Func<T, string>> emailSelector, Expression<Func<T, string>> displayNameSelector)
+        {
+            Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
+            Expression<Func<string, bool>> emailValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
+            Expression<Func<RecipientAuth, string>> authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
+            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
+
+            return new List<Expression<Func<T, DocumentPackageRecipientDynamic, LinkedEnvelopeValidationDTO>>>()
+            {
+                // Assert Email     
+                (x, dpr) => emailValidator.Invoke(emailSelector.Invoke(x)) ?
+                    null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(dpr.RecipientAuth), "."))
+                    }
+            };
+        }
+
+        [Trace]
+        private List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> GetStaticRecipientValidations()
+        {
+            return new List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>>()
+            {
+                // This ensures all recipient types are validated. As new types are added, add to this condition
+                x => x is DocumentPackageRecipientCompanyContact || x is DocumentPackageRecipientEquityHolder || x is DocumentPackageRecipientDynamic ? null : new LinkedEnvelopeValidationDTO()
+                {
+                    DisplayName = null,
+                    RecipientIndex = (int)x.RECIPIENTINDEX,
+                    RecipientRole = x.RecipientRole,
+                    SignOrder = (int)x.SIGNORDER,
+                    ValidationMessage = "Recipient Type Is Not Supported"
+                }
+            }
+            .Concat(this.GetStaticCompanyContactRecipientValidations())
+            .Concat(this.GetStaticEquityHolderRecipientValidations())
+            .ToList();
+        }
+
+        [Trace]
+        private List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> GetStaticCompanyContactRecipientValidations()
+        {
+            Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
+            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
+
+            Expression<Func<string, bool>> emailValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
+            Expression<Func<string, bool>> phoneValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleE164PhoneRegexPattern) > 0;
+
+            Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = x => F_CONCAT.Invoke(x.LASTNAME, F_CONCAT.Invoke(", ", x.FIRSTNAME)).Trim();
+
+            Expression<Func<RecipientAuth, string>> authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
+            Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
+            Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> eqhLocationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
+
+            return new List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>>()
+            {
+                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
+                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    } : null,
+                x => x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
+                    emailValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    } : null,
+                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo != null ?
+                    phoneValidator.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo.CELLPHONE) ? null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    } : null,
+                x =>x.RecipientAuth == RecipientAuth.SmsTwoFactor && x is DocumentPackageRecipientCompanyContact && (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ?
+                    phoneValidator.Invoke(eqhLocationSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder, "R", DateTime.Now).CELLPHONE) ? null : new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = F_CONCAT.Invoke( "Invalid mobile phone. Valid mobile phone required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(x.RecipientAuth), "."))
+                    } : null,
+            };
+        }
+
+        [Trace]
+        private List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>> GetStaticEquityHolderRecipientValidations()
+        {
+            Expression<Func<string, string, decimal?>> F_REGEXP_INSTR = _oracleFunctions.F_REGEXP_INSTR;
+            Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
+
+            Expression<Func<string, bool>> emailValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleEmailRegexPattern) > 0;
+            Expression<Func<string, bool>> phoneValidator = x => F_REGEXP_INSTR.Invoke(x, ConstantProvider.SimpleE164PhoneRegexPattern) > 0;
+
+            Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = x => F_CONCAT.Invoke(x.LASTNAME, F_CONCAT.Invoke(", ", x.FIRSTNAME)).Trim();
+
+            Expression<Func<RecipientAuth, string>> authTypeTranslator = this.GetEnumToNameTranslation<RecipientAuth>((x1, x2) => x1 == x2);
+            Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = _equityHolderQueryFactory.DisplayNameSelector();
+            Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> eqhLocationSelector = _equityHolderQueryFactory.GetEquityHolderLocationSelector();
+
+            return new List<Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, LinkedEnvelopeValidationDTO>>>()
+            {
+                x => x is DocumentPackageRecipientEquityHolder  ?
+                    emailValidator.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER.EMAILADDRESS) ? null : new LinkedEnvelopeValidationDTO()
+                    {
+
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                    } : null,
+                x => x is DocumentPackageRecipientEquityHolder  ?
+                    x.RecipientAuth == RecipientAuth.Portal ? null : new LinkedEnvelopeValidationDTO()
+                    {
+
+                        DisplayName = eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder),
+                        RecipientIndex = (int)x.RECIPIENTINDEX,
+                        RecipientRole = x.RecipientRole,
+                        SignOrder = (int)x.SIGNORDER,
+                        ValidationMessage = "Invalid authentication type. Participant Portal must be used for this recipient."
+                    } : null,
+            };
+        }
+
+        [Trace]
+        private IQueryable<T> GetEquityHolderEnvelopeQuery<T>(
+            int companyId,
+            int packageId,
+            Expression<Func<DocumentPackageRecipientLinkEquityHolder, DOCUMENT_ENVELOPE_RCPT_LINK, EMS_EQUITYHOLDER, T>> selector)
+        {
+            IQueryable<DOCUMENT_PACKAGE> query1 = _documentManagementDal.GetPackages(companyId)
+                .AsNoTracking()
+                .Where(x => x.DOCUMENTPACKAGEID == packageId && x.COMPANYID == companyId);
+
+            IQueryable<DocumentPackageRecipientLinkEquityHolder> query2 = query1.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS
+                .OfType<DocumentPackageRecipientDynamic>())
+                .SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
+                .OfType<DocumentPackageRecipientLinkEquityHolder>();
+            var query3 = query1.SelectMany(x => x.DOCUMENT_ENVELOPES)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
+                .Where(x => x.RecipientLinkType == RecipientLinkType.EquityHolder)
+                .Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
+                .Join(this.context.EMS_EQUITYHOLDERS, x => x.ENTITYLINKID, x => x.EQUITYHOLDERID, (x1, x2) => new
+                {
+                    EnvelopeLink = x1,
+                    EquityHolder = x2
+                });
+
+            var query4 = query2.FullOuterJoin(query3,
+                x => new { EntityId = x.EQUITYHOLDERID, Voided = false },
+                x => new { EntityId = x.EnvelopeLink.ENTITYLINKID, Voided = x.EnvelopeLink.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
+                (x1, x2) => new { PackageLink = x1, EnvelopeLink = x2 });
+            IQueryable<T> query5 = query4
+                .Select(x => selector.Invoke(x.PackageLink, x.EnvelopeLink.EnvelopeLink, x.PackageLink != null ? x.PackageLink.EMS_EQUITYHOLDER : x.EnvelopeLink.EquityHolder != null ? x.EnvelopeLink.EquityHolder : null));
+
+            return query5;
+        }
+
+        [Trace]
+        private Expression<Func<T, string>> GetEnumToNameTranslation<T>(Expression<Func<T, T, bool>> comparator)
+            where T : Enum
+        {
+            return Enum.GetValues(typeof(T))
+                  .OfType<T>()
+                  .Select(x =>
+                  {
+                      var stringValue = x.ToString();
+                      Expression<Func<T, string>> selector = x1 => comparator.Invoke(x, x1) ? stringValue : null;
+                      return selector;
+                  })
+                  .Aggregate((x1, x2) => (x3 => x2.Invoke(x3) ?? x1.Invoke(x3)))
+                  .Expand();
+        }
+
         #endregion
 
         private class EnvelopeRecipientDataContainer

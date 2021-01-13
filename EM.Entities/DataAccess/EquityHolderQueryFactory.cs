@@ -101,7 +101,7 @@ namespace EM.Entities.DataAccess
         }
 
         [Transaction]
-        public Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategorySelector()
+        public Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategoryValueSelector()
         {
             return (eqh, lc, dt) => eqh.EMS_EQUITYHOLDER_LOOKUP_CATEG
                 .Where(x1 => x1.LOOKUPCATEGORYID == (decimal)lc)
@@ -137,6 +137,15 @@ namespace EM.Entities.DataAccess
                 x => x != EquityHolderRelationship.Unknown);
         }
 
+        [Transaction]
+        public Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> GetEquityHolderLocationSelector()
+        {
+            return (eqh, locationType, asOfDate) => eqh.EMS_EQUITYHOLDER_LOCATION.Where(x => x.ASOFDATE <= asOfDate)
+                .Where(x => x.LOCATIONTYPECODE == locationType)
+                .OrderByDescending(x => x.ASOFDATE)
+                .FirstOrDefault();
+        }
+
         [Trace]
         private Expression<Func<T1, string>> GetDbTranslation<T1, T2>(Func<T2, string> dbValueSelector,
             Expression<Func<T1, string>> valueSelector,
@@ -156,5 +165,6 @@ namespace EM.Entities.DataAccess
                  .Aggregate((x1, x2) => (x3 => x2.Invoke(x3) ?? x1.Invoke(x3)))
                  .Expand();
         }
+
     }
 }
