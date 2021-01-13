@@ -127,6 +127,7 @@
     <Compile Include="Extensions\URLExtensions.cs" />
     <Compile Include="Helpers\ReportHelper.cs" />
     <Compile Include="Helpers\SUIDGenerator.cs" />
+    <Compile Include="Interfaces\IEmConfiguration.cs" />
     <Compile Include="Interfaces\IPhoneNumberUtil.cs" />
     <Compile Include="LazyEnumLookup.cs" />
     <Compile Include="LazyEnumNameLookup.cs" />

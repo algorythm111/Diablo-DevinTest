@@ -472,6 +472,8 @@ namespace EM.Services
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
             collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EmConfiguration").Get<EmConfigurationProvider>()))
+                .AddScoped<IEmConfiguration>(isp => isp.GetRequiredService<IOptions<EmConfigurationProvider>>().Value);
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]
