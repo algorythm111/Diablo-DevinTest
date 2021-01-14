@@ -8,6 +8,7 @@ using System.Linq.Expressions;
 using EM.Entities.Functions;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Translators;
+using LinqKit;
 
 namespace EM.Entities.DataAccess
 {
