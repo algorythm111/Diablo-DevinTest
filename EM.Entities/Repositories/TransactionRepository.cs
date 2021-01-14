@@ -3286,7 +3286,7 @@ namespace EM.Entities.Repositories
                 evt.CashDistributed = entity.RESIDUALCASHPAID ?? 0;
                 evt.SharesWithheldForTaxes = entity.SHARESWITHHELDFORTAXES ?? 0;
                 evt.SharesWithheldFmvOverride = entity.SHARESWHFMV ?? 0;
-
+                evt.CashDEUDistributions = GetCashDEUDistributions(evt.AwardId, evt.EventDate);
                 evt.EquityHolder.Id = evt.EquityholderId;
                 evt.EquityHolder.EquityHolderCode = entity.Equityholder.Code;
                 evt.EquityHolder.FirstName = entity.Equityholder.FirstName;
@@ -3325,6 +3325,16 @@ namespace EM.Entities.Repositories
             }
 
             return events;
+        }
+
+        [Trace]
+        private decimal GetCashDEUDistributions(int rsawardid, DateTime? vestdate)
+        {
+            var result = (from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
+                          from de in context.EMS_DIV_EQUIVALENTS
+                          where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate
+                         select new { vss.CASHDEU, vss.CASHDEUINTEREST }).ToList();
+            return result.Sum(d => d.CASHDEU) + result.Sum(d => d.CASHDEUINTEREST);
         }
 
         [Trace]
