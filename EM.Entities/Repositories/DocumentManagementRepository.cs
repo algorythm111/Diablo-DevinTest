@@ -3100,8 +3100,14 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId)
         {
-            var codeExternal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedExternal);
-            var codePortal = _notificationEnumTranslator.TranslateNotificationTypeCode(NotificationTypeCode.DocMgmtEnvelopeCompletedPortal);
+            return this.AnyEnvelopeNotificationsOfType(companyid, envelopeId, NotificationTypeCode.DocMgmtEnvelopeCompletedExternal, NotificationTypeCode.DocMgmtEnvelopeCompletedPortal);
+        }
+
+        [Transaction]
+        public bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType)
+        {
+            string codeExternal = _notificationEnumTranslator.TranslateNotificationTypeCode(externalNotificationType);
+            var codePortal = _notificationEnumTranslator.TranslateNotificationTypeCode(portalNotificationType);
             return context.DOCUMENT_ENVELOPES
                 .Where(x => x.DOCUMENT_PACKAGE.COMPANYID == companyid && x.DOCUMENTENVELOPEID == envelopeId)
                 .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
