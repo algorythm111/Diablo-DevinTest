@@ -123,8 +123,8 @@ namespace EM.Entities.Equityholders
         public string PRECLEARANCEREQD { get; set; }
         [StringLength(1)]
         public string FINANCIALSPONSOR { get; set; }
-
-
+        [StringLength(25)]
+        public string ACCACTIVATIONSETTING { get; set; }
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }

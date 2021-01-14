@@ -50,6 +50,7 @@ namespace EM.DTO.Equityholders
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string isFinancialSponsor { get; set; }
+        public string accActivationSetting { get; set; }
         public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential"};
