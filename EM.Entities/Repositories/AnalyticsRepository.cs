@@ -16,6 +16,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using EM.BusinessLogic.CapControls.ClientData;
 
 namespace EM.Entities.Repositories
 {
@@ -694,10 +695,11 @@ namespace EM.Entities.Repositories
         {
             var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
             var securities = new List<KeyValuePair<int, string>>();
-            var securityEntities = context.BS__EMS_SECURITIES.Where(x => x.COMPANYID == companyId).Select(x => new
+
+            var securityEntities = context.Database.SqlQuery<SecuritySeriesTable>($"select * from v_cc_securityseries where clientid = :companyId", companyId).Select(x => new
             {
-                securityID = x.SECURITYID,
-                name = x.SECURITYNAME
+                securityID = x.SecuritySeriesID,
+                name = x.Name
             });
             foreach (var security in securityEntities)
             {
