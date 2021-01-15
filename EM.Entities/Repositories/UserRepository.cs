@@ -269,12 +269,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool IsNetSuiteSamlSSOEnabled(int userId)
-        {
-            return !(context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SAMLSSO == "Y");
-        }
-
-        [Transaction]
         public int GetWebsiteSessionTimeout(string suid)
         {
             int timeout = ConfigurationManager.AppSettings["DefaultTimeout"].ToInt();
