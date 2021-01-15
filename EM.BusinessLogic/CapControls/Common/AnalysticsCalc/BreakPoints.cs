@@ -9,6 +9,7 @@ using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
 using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.DataProcedures;
 using EM.BusinessLogic.CapControls.Enum;
+using EM.BusinessLogic.Interfaces.Persistence;
 using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
@@ -235,6 +236,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
     {
         public int ClientID { get; set; }
         public int ScenarioID { get; set; }
+        public ICapControlsRepository CapControlsRepository { get; set; }
         public DateTime CloseDate { get; set; }
 
 
@@ -404,7 +406,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         {
             if (!AggBreakPoints.ContainsKey(0))
             {
-                CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+                CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
                 AddBreakPoints(0, "", "", BreakPointTypes.OutMoney, zeroCalc, 0, SecurityIssueTypes.Common);
             }
         }
@@ -413,8 +415,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public void FindPrefBP()
         {
 
-            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
-            CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
+            CapTableAnalyticsCalcEngine zeroCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
 
 
             // Loop through each preferred and look for remaining breakpoints
@@ -705,7 +707,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         [Transaction]
         public void FindNonConBP()
         {
-            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
 
             decimal nonEV = BinarySearchForDistE(NonConDebtRange.Min, NonConDebtRange.Max, wiCalc);
 
@@ -750,7 +752,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             bool bFound = false;
 
-            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
 
             // Run max ev calc until all convert
             while (!bFound)
@@ -787,7 +789,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         {
 
             PriceBP = new Dictionary<decimal, decimal>();
-            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID);
+            CapTableAnalyticsCalcEngine wiCalc = new CapTableAnalyticsCalcEngine(ClientID, ScenarioID, CapControlsRepository);
 
             MinMaxEV mm = FindMaxEVRange();
 
@@ -1002,7 +1004,8 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             var serDT = data[t++];
             foreach (DataRow row in serDT.Rows)
             {
-                SeriesNames.Add(row["securitySeriesID"].ToString(), row["name"].ToString());
+               // if (!SeriesNames.ContainsKey(row["securitySeriesID"].ToString()))
+                    SeriesNames.Add(row["securitySeriesID"].ToString(), row["name"].ToString());
             }
             // Load client data
             adjustments = new Adjustments(ClientID, ev, ScenarioID, scenario.CloseDate, true, 0, adjDT, debtDetDT, capTableVersionId, clientData);

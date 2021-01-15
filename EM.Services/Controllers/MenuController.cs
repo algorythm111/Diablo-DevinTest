@@ -148,10 +148,6 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetNetSuiteResponse()
         {
-            if (_userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID))
-            {
-                return Request.CreateResponse(System.Net.HttpStatusCode.OK ,GetNetSuiteLink());
-            }
             const string issuerIdentifier = "https://www.certent.com/";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
