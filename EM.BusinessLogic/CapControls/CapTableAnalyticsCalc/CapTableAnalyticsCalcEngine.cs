@@ -104,7 +104,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         {
             CompanyId = companyId;
             ScenarioID = scenarioID;
-            ClientData = new AllClientData(capControlsRep);
+            ClientData = new AllClientData(companyId, capControlsRep);
         }
 
         public CapTableAnalyticsCalcEngine(int companyId, int scenarioID) //TODO:  adding this to reduce build errors for WFA report
@@ -181,7 +181,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
             // Save exercises
             ExercisesObj = curExercises;
 
-            RunCalc(curScenarioID, clientData);
+            RunCalc(curScenarioID, ClientData);
         }
 
         public void RunCalc(int curScenarioID, AllClientData clientData = null)
