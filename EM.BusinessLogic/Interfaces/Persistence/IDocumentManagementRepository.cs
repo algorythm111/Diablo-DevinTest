@@ -117,61 +117,55 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                     Func<IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>, IQueryable<LinkedEquityHolderRecipientEnvelopeQuery>> sortAndFilter,
                    int page,
                    int pageSize);
-        (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetLinkedEquityHoldersEnvelopes(int companyId,
-            int packageId,
-            int pageSize,
-            int page,
-            Dictionary<string, List<string>> filter,
-            SortDTO sortDto);
-        (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedAwardEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedAwardRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedAwardRecipientEnvelopeQuery>, IQueryable<LinkedAwardRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedPlanEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedPlanRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedPlanRecipientEnvelopeQuery>, IQueryable<LinkedPlanRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedGrantPackageCodeEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedGrantPackageCodeRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>, IQueryable<LinkedGrantPackageCodeRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetPackageLinkedDistributionGroupEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedDistributionGroupEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedDistributionGroupEnvelopeRecipientQuery, T>> selector,
             Func<IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>, IQueryable<LinkedDistributionGroupEnvelopeRecipientQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedPlanEnvelopesOld<T>(int companyId,
             Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize,
             int packageId = 0);
-        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetExerciseAcceptancePackageLinkedGrantPackageCodeEnvelopesOld<T>(int companyId,
             Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize,
             int packageId = 0);
-        (int filterCount, List<T> envelopes) GetPackageLinkedTransactionEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetPackageLinkedTransactionEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedTransactionRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedTransactionRecipientEnvelopeQuery>, IQueryable<LinkedTransactionRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes<T>(int companyId,
+        (int filterCount, List<T> envelopes) GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld<T>(int companyId,
             int packageId,
             Expression<Func<LinkedSeedCapitalIssueRecipientEnvelopeQuery, T>> selector,
             Func<IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>, IQueryable<LinkedSeedCapitalIssueRecipientEnvelopeQuery>> sortAndFilter,
             int page,
             int pageSize);
-        (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopes<T>(int companyId, int packageId,
+        (int filterCount, List<T> envelopes) GetLinkedNoneEnvelopesOld<T>(int companyId, int packageId,
             Expression<Func<LinkedPackageRecipientQuery, T>> selector,
             Func<IQueryable<LinkedPackageRecipientQuery>, IQueryable<LinkedPackageRecipientQuery>> sortAndFilter);
         List<T> GetPackageRecipients<T>(int companyId,
@@ -215,6 +209,28 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool SecurityIssueLinksExists(int companyId, int packageId);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetEnvelopeDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto);
+        (int filterCount, List<LinkedEquityHolderEnvelopeDTO> envelopes) GetEquityHolderEnvelopesByEquityHolder(int companyId,
+            int packageId,
+            int pageSize,
+            int page,
+            Dictionary<string, List<string>> filter,
+            SortDTO sortDto);
         List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidation(int companyId, int packageId, int equityHolderId);
+        (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrant(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) GetLinkedCompanyContactsEnvelopesByDistributionGroup(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionEnvelopesByTransaction(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) GetLinkedSeedCapitalIssueEnvelopesByGrantPackageCodeForSeedCapitalAcceptance(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopes(int companyId, int packageId);
+        (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
+        List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId);
+        List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int packageId, int transactionId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId);
+        List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
     }
 }

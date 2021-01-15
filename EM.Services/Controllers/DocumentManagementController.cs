@@ -213,7 +213,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedAwardEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -245,7 +245,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedAwardEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedAwardEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedAwardEnvelopeValidationsOld(SessionVars.CompanyID, packageId, grantId, linkType);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -267,7 +267,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedPlanEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -299,7 +299,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedPlanEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedPlanEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedPlanEnvelopeValidationsOld(SessionVars.CompanyID, packageId, grantId, linkType);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -321,7 +321,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -353,7 +353,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopeValidations(int packageId, int grantId, RecipientLinkType linkType)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, grantId, linkType);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedGrantPackageCodeEnvelopeValidationsOld(SessionVars.CompanyID, packageId, grantId, linkType);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -373,7 +373,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedDistributionGroupEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopes(SessionVars.CompanyID,
+            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -411,7 +411,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedDistributionGroupEnvelopeValidations(int packageId, int companyContactId)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedDistributionGroupEnvelopeValidations(SessionVars.CompanyID, packageId, companyContactId);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedDistributionGroupEnvelopeValidationsOld(SessionVars.CompanyID, packageId, companyContactId);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -430,7 +430,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedTransactionEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedTransactionEnvelopes(SessionVars.CompanyID,
+            (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedTransactionEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -469,7 +469,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedTransactionEnvelopeValidations(int packageId, int transactionId, RecipientLinkType linkType)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedTransactionEnvelopeValidations(SessionVars.CompanyID, packageId, transactionId, linkType);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedTransactionEnvelopeValidationsOld(SessionVars.CompanyID, packageId, transactionId, linkType);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -488,7 +488,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(SessionVars.CompanyID,
+            (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,
@@ -526,7 +526,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int packageId, int securityIssuanceId)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(SessionVars.CompanyID, packageId, securityIssuanceId);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(SessionVars.CompanyID, packageId, securityIssuanceId);
             return Request.CreateResponseMessage(validationDTOs);
         }
 
@@ -541,7 +541,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetPackageLinkedNoneEnvelope(int packageId)
         {
-            (List<LinkedRecipientEnvelopeDTO> PagedDataSource, int totalCount) = _documentManagementService.GetLinkedNoneEnvelopes(SessionVars.CompanyID, packageId);
+            (List<LinkedRecipientEnvelopeDTO> PagedDataSource, int totalCount) = _documentManagementService.GetLinkedNoneEnvelopesOld(SessionVars.CompanyID, packageId);
             return Request.CreateResponseMessage(PagedDataSource, totalRecords: totalCount);
         }
 
@@ -571,7 +571,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedEnvelopeEnvelopeValidations(int packageId)
         {
-            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidations(SessionVars.CompanyID, packageId);
+            List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidationsOld(SessionVars.CompanyID, packageId);
             return Request.CreateResponseMessage(validationDTOs);
         }
 

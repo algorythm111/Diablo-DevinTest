@@ -277,11 +277,14 @@ namespace EM.Tests.EntityTests.Repositories
             SecurityEnumTranslator securityEnumTranslator = null,
             IDocumentManagementDal documentManagementDal = null,
             IOracleFunctions oracleFunctions = null,
-            IEquityHolderEnumTranslator equityHolderEnumTranslator = null)
+            IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
+            IContactInfoDal contactInfoDal = null,
+            IGrantDal grantDal = null,
+            ITransactionDal transactionDal = null)
         {
             return new DocumentManagementRepository(databaseContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator);
+                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal);
         }
     }
 }

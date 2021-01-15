@@ -501,6 +501,7 @@ namespace EM.Services
             collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
+            collection.AddScoped<IContactInfoDal, ContactInfoDal>();
 
             return collection.BuildServiceProvider(true);
         }
