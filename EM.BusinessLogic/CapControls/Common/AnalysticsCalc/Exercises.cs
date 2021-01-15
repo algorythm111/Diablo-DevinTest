@@ -158,14 +158,19 @@ namespace EM.BusinessLogic.CapControls.Common
                 else if ((Convert.ToByte(row["grantType"]) == 12))
                     exType = ExerciseTypes.SARS;
 
-                BaseList.Add(Convert.ToInt32(row["issueID"]),
-                                 new Exercise((decimal)row["exercisePrice"], (decimal)row["numberOfOptions"], exType,
-                                (row["NumberOfRights"] != DBNull.Value) ? (decimal)row["NumberOfRights"] : (decimal)0, 0, 0, 0,
-                                ((row["WarrantConvertsInto"] != DBNull.Value) ? Convert.ToInt32(row["WarrantConvertsInto"]) : (int?)null),
-                                Convert.ToBoolean(row["WarrantIntoCommon"]),
-                                ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
-                                Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), Convert.ToInt32(row["securitySeriesID"]), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
-                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"])));
+                if (!BaseList.ContainsKey(Convert.ToInt32(row["issueID"])))
+                {
+                    BaseList.Add(Convert.ToInt32(row["issueID"]),
+                                new Exercise((row["exercisePrice"] != DBNull.Value) ? (decimal)row["exercisePrice"] : (decimal)0,                                
+                                (decimal)row["numberOfOptions"], exType,
+                               (row["NumberOfRights"] != DBNull.Value) ? (decimal)row["NumberOfRights"] : (decimal)0, 0, 0, 0,
+                               ((row["WarrantConvertsInto"] != DBNull.Value) ? Convert.ToInt32(row["WarrantConvertsInto"]) : (int?)null),
+                               Convert.ToBoolean(row["WarrantIntoCommon"]),
+                               ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
+                               Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), Convert.ToInt32(row["securitySeriesID"]), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
+                               Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"])));
+
+                }
             }
         }
 
