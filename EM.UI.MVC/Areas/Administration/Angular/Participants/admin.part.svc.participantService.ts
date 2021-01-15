@@ -755,6 +755,7 @@
                 userId: '',
                 companyId: '',
                 hasLongShareLot:false,
+                accActivationSetting: 'requireOneShare',
                 taxWithholdings: [],
                 compensationHistory: [],
                 taxDistributions: [],
