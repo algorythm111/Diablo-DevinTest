@@ -202,7 +202,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void UpdateEnvelopeDocument(int id, EnvelopeDocument envelopeDocument, decimal companyId);
         bool AnyEnvelopeCompletedNotifications(decimal companyid, decimal envelopeId);
         Expression<Func<GrantQuery, RecipientLinkType, decimal>> GetSharesBalanceSelector(DateTime asofDate);
-        T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector);
+        T GetEnvelopeDetails<T>(int companyId, int envelopeId, Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, string, T>> selector);
         List<T> GetEnvelopeDocuments<T>(int companyId, int envelopeId, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         List<T> GetCompanyDocuments<T>(int companyId, List<int> documentIds, Expression<Func<PackageEnvelopeDocumentQuery, T>> selector);
         bool EquityholderLinkExists(int companyId, int packageId);

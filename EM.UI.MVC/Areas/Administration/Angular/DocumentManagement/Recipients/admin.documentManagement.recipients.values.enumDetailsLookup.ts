@@ -137,7 +137,7 @@
                     enum: RecipientLinkType.EquityHolder
                 },
                 [RecipientLinkType.Exercise]: {
-                    description: "Exercise",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.Exercise
                 },
                 [RecipientLinkType.GrantPackageCode]: {
@@ -145,7 +145,7 @@
                     enum: RecipientLinkType.GrantPackageCode
                 },
                 [RecipientLinkType.PIURepurchase]: {
-                    description: "PIU Repurchase",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.PIURepurchase
                 },
                 [RecipientLinkType.Plan]: {
@@ -157,7 +157,7 @@
                     enum: RecipientLinkType.RsAward
                 },
                 [RecipientLinkType.RsEvent]: {
-                    description: "RS Event",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.RsEvent
                 },
                 [RecipientLinkType.Security]: {

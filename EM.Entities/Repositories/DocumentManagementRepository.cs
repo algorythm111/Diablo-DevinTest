@@ -2668,7 +2668,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public T GetEnvelopeDetails<T>(int companyId, int envelopeId,
-            Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, T>> selector)
+            Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, string, T>> selector)
         {
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             Expression<Func<DOCUMENT_PACKAGE, PackageType, DocumentPackageQuery>> packageQuerySelector = this.GetDocumentPackageQuerySelector();
@@ -2713,16 +2713,45 @@ namespace EM.Entities.Repositories
                             join rsa in this.context.EMS_RS_AWARDS on erl.ENTITYLINKID equals rsa.RSAWARDID into rsaGroup
                             from rsa in rsaGroup.DefaultIfEmpty()
 
+                            join si in this.context.BS__EMS_SECURITY_ISSUES on erl.ENTITYLINKID equals si.SECURITYISSUEID into siGroup
+                            from si in siGroup.DefaultIfEmpty()
+
+                            join sci in this.context.EMS_SEEDCAPITAL_SEC_ISSUE on erl.ENTITYLINKID equals sci.ID into sciGroup
+                            from sci in sciGroup.DefaultIfEmpty()
+
+                            join rse in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals rse.RSTAXABLEEVENTID into rseGroup
+                            from rse in rseGroup.DefaultIfEmpty()
+
                             where er.RecipientType == RecipientType.Dynamic
                             select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
-                             erl.RecipientLinkType == RecipientLinkType.EquityHolder ? eqh.EQUITYHOLDERCODE :
+                             erl.RecipientLinkType == RecipientLinkType.EquityHolder ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(eqh.FIRSTNAME, " "), eqh.LASTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.StockOption ? so.GRANTNUMBER :
                              erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.AWARDNUMBER :
+                             //erl.RecipientLinkType == RecipientLinkType.Exercise ? "TODO Transaction ID" :
+                             erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? OracleFunctions.F_TO_CHAR((int)si.CERTIFICATENUMBER, null) :
+                             erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? OracleFunctions.F_TO_CHAR((int)sci.SEEDCAPITALID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.RsEvent ? OracleFunctions.F_TO_CHAR((int)rse.TRANSACTIONREFERENCEID, null) :
+                             //erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? "TODO Transaction ID" :
+                             null
+                            ).FirstOrDefault(),
+                    AwardType = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
+                            join erl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS on er.DOCUMENTENVELOPERECIPIENTID equals erl.DOCUMENTENVELOPERECIPIENTID
+
+                            join so in this.context.BS__EMS_OPTION_GRANTS on erl.ENTITYLINKID equals so.GRANTID into soGroup
+                            from so in soGroup.DefaultIfEmpty()
+
+                            join rsa in this.context.EMS_RS_AWARDS on erl.ENTITYLINKID equals rsa.RSAWARDID into rsaGroup
+                            from rsa in rsaGroup.DefaultIfEmpty()
+
+                            where er.RecipientType == RecipientType.Dynamic
+                            select
+                             erl.RecipientLinkType == RecipientLinkType.StockOption ? so.OPTIONTYPECODE :
+                             erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.RESTRICTEDSTOCKTYPECODE :
                              null
                             ).FirstOrDefault(),
                     Id = (int)e.DOCUMENTENVELOPEID
                 })
-                .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients, e.Code, e.Id))
+                .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients, e.Code, e.Id, e.AwardType))
                 .Single();
 
             return data;

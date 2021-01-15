@@ -162,6 +162,7 @@
         linkTypeDetail: IEnumDetail<recipients.RecipientLinkType>;
         releaseDate: string | Date;
         linkToCode: string;
+        awardType: string;
     }
 
     export interface IEnvelopeDocumentDto {

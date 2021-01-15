@@ -2652,7 +2652,7 @@ namespace EM.BusinessLogic.Services
         public EnvelopeDetailDTO GetEnvelopeDetail(int companyId, int envelopeId)
         {
             var data = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                (p, e, events, recipients, linkToCode, _) => new EnvelopeDetailDtoQuery()
+                (p, e, events, recipients, linkToCode, _, awardTypeCode) => new EnvelopeDetailDtoQuery()
                 {
                     PackageId = p.Id,
                     EntityId = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).EntityId,
@@ -2663,7 +2663,12 @@ namespace EM.BusinessLogic.Services
                     LinkType = recipients.FirstOrDefault(r => r.RecipientType == RecipientType.Dynamic).RecipientLinkType,
                     ReleaseDate = events.Where(ee => ee.EnvelopeEventType == EnvelopeEventType.Released).Max(ee => (DateTimeOffset?)ee.TimeStamp),
                     LinkToCode = linkToCode,
+                    AwardTypeCode = awardTypeCode,
                 });
+
+            var awardType = string.IsNullOrWhiteSpace(data.AwardTypeCode)
+                ? null
+                : _grantEnumTranslator.TranslateAwardType(data.AwardTypeCode).ToString();
 
             return new EnvelopeDetailDTO()
             {
@@ -2675,7 +2680,8 @@ namespace EM.BusinessLogic.Services
                 CreatedDate = data.CreatedDate,
                 LinkType = data.LinkType?.ToString(),
                 ReleaseDate = data.ReleaseDate,
-                LinkToCode = data.LinkToCode
+                LinkToCode = data.LinkToCode,
+                AwardType = awardType,
             };
         }
 
@@ -2789,7 +2795,7 @@ namespace EM.BusinessLogic.Services
                     }
 
                     PackageEnvelopeQuery envelope = _documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                          (p, pe, events, recipients, _s, _i) => pe);
+                          (p, pe, events, recipients, _s, _i, _) => pe);
 
                     if (envelope == null || envelope.EnvelopeStatus == EnvelopeStatus.Voided)
                     {
@@ -3250,7 +3256,7 @@ namespace EM.BusinessLogic.Services
                     recipients
                     .Where(x => x.RecipientStatus != RecipientStatus.Pending)
                     .Select(x => (
-                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeVoidedPortal: NotificationTypeCode.DocMgmtEnvelopeVoidedExternal),
+                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeVoidedPortal : NotificationTypeCode.DocMgmtEnvelopeVoidedExternal),
                             NotificationQueueType.DocumentEnvelopeRecipientId,
                             (decimal)x.Id))
                         .ToList());
@@ -6099,6 +6105,7 @@ namespace EM.BusinessLogic.Services
             public RecipientLinkType? LinkType { get; set; }
             public DateTimeOffset? ReleaseDate { get; set; }
             public string LinkToCode { get; set; }
+            public string AwardTypeCode { get; set; }
         }
 
         private class Validator<T>
