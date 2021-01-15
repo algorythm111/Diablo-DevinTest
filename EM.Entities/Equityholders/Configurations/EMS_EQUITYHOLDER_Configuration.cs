@@ -65,6 +65,9 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.NICKNAME)
                 .IsUnicode(false);
 
+            Property(e => e.ACCACTIVATIONSETTING)
+                .IsUnicode(false);
+
             Property(e => e.PRECLEARANCEREQD).IsUnicode(false);
             Property(e => e.FINANCIALSPONSOR).IsUnicode(false);
 
