@@ -2712,6 +2712,9 @@ namespace EM.Entities.Repositories
 
                             join rsa in this.context.EMS_RS_AWARDS on erl.ENTITYLINKID equals rsa.RSAWARDID into rsaGroup
                             from rsa in rsaGroup.DefaultIfEmpty()
+                            
+                            join ex in this.context.BS__EMS_STOCK_OPTION_EXERCISES on erl.ENTITYLINKID equals ex.EXERCISEID into exGroup
+                            from ex in exGroup.DefaultIfEmpty()
 
                             join si in this.context.BS__EMS_SECURITY_ISSUES on erl.ENTITYLINKID equals si.SECURITYISSUEID into siGroup
                             from si in siGroup.DefaultIfEmpty()
@@ -2719,22 +2722,21 @@ namespace EM.Entities.Repositories
                             join sci in this.context.EMS_SEEDCAPITAL_SEC_ISSUE on erl.ENTITYLINKID equals sci.ID into sciGroup
                             from sci in sciGroup.DefaultIfEmpty()
 
-                            join rse in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals rse.RSTAXABLEEVENTID into rseGroup
-                            from rse in rseGroup.DefaultIfEmpty()
-
+                            join te in this.context.EMS_RS_TAXABLE_EVENTS on erl.ENTITYLINKID equals te.RSTAXABLEEVENTID into rseGroup
+                            from te in rseGroup.DefaultIfEmpty()
+                            
                             where er.RecipientType == RecipientType.Dynamic
                             select erl.RecipientLinkType == RecipientLinkType.CompanyContact ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(er.LASTNAME, ", "), er.FIRSTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.EquityHolder ? OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(eqh.FIRSTNAME, " "), eqh.LASTNAME) :
                              erl.RecipientLinkType == RecipientLinkType.StockOption ? so.GRANTNUMBER :
                              erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.AWARDNUMBER :
-                             //erl.RecipientLinkType == RecipientLinkType.Exercise ? "TODO Transaction ID" :
+                             erl.RecipientLinkType == RecipientLinkType.Exercise ? OracleFunctions.F_TO_CHAR((int)ex.TRANSACTIONREFERENCEID, null) :
                              erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? OracleFunctions.F_TO_CHAR((int)si.CERTIFICATENUMBER, null) :
                              erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? OracleFunctions.F_TO_CHAR((int)sci.SEEDCAPITALID, null) :
-                             erl.RecipientLinkType == RecipientLinkType.RsEvent ? OracleFunctions.F_TO_CHAR((int)rse.TRANSACTIONREFERENCEID, null) :
-                             //erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? "TODO Transaction ID" :
+                             erl.RecipientLinkType == RecipientLinkType.RsEvent || erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
                              null
                             ).FirstOrDefault(),
-                    AwardType = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
+                    AwardTypeCode = (from er in e.DOCUMENT_ENVELOPE_RECIPIENTS
                             join erl in this.context.DOCUMENT_ENVELOPE_RCPT_LINKS on er.DOCUMENTENVELOPERECIPIENTID equals erl.DOCUMENTENVELOPERECIPIENTID
 
                             join so in this.context.BS__EMS_OPTION_GRANTS on erl.ENTITYLINKID equals so.GRANTID into soGroup
@@ -2751,7 +2753,7 @@ namespace EM.Entities.Repositories
                             ).FirstOrDefault(),
                     Id = (int)e.DOCUMENTENVELOPEID
                 })
-                .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients, e.Code, e.Id, e.AwardType))
+                .Select(e => selector.Invoke(e.Package, e.Envelope, e.Events, e.Recipients, e.Code, e.Id, e.AwardTypeCode))
                 .Single();
 
             return data;
