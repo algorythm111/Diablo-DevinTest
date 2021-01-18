@@ -71,7 +71,7 @@
             },
             eventType: {
                 [EnvelopeEventType.Completed]: {
-                    description: "Completed",
+                    description: "Envelope Completed",
                     enum: EnvelopeEventType.Completed
                 },
                 [EnvelopeEventType.Created]: {
@@ -79,11 +79,11 @@
                     enum: EnvelopeEventType.Created
                 },
                 [EnvelopeEventType.DeletedAtVendor]: {
-                    description: "Deleted At Vendor",
+                    description: "Envelope Deleted at Vendor",
                     enum: EnvelopeEventType.DeletedAtVendor
                 },
                 [EnvelopeEventType.Error]: {
-                    description: "Error",
+                    description: "Envelope Error",
                     enum: EnvelopeEventType.Error
                 },
                 [EnvelopeEventType.NotificationQueueIdCreated]: {
@@ -91,7 +91,7 @@
                     enum: EnvelopeEventType.NotificationQueueIdCreated
                 },
                 [EnvelopeEventType.Queued]: {
-                    description: "Queued",
+                    description: "Envelope Queued",
                     enum: EnvelopeEventType.Queued
                 },
                 [EnvelopeEventType.RecipientApproved]: {
@@ -127,7 +127,7 @@
                     enum: EnvelopeEventType.Voided
                 },
                 [EnvelopeEventType.Migration]: {
-                    description: "Envelope Migration",
+                    description: "Envelope Migrated",
                     enum: EnvelopeEventType.Migration
                 }
             },

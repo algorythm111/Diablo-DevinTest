@@ -15,6 +15,7 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
+using System.Net;
 
 namespace EM.Services.Controllers
 {
@@ -48,7 +49,7 @@ namespace EM.Services.Controllers
         [Route("contacts")]
         [ResponseType(typeof(MetaData<List<CompanyContactDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "")
+        public HttpResponseMessage GetCompanyContacts(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
             Dictionary<string, List<string>> filterDict = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters);
             SortDTO sortDto = JsonConvert.DeserializeObject<SortDTO>(sort) ?? new SortDTO();
@@ -65,7 +66,8 @@ namespace EM.Services.Controllers
         {
             contactDTO.CompanyId = SessionVars.CompanyID;
             ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Create(_companyContactService);
-            return Request.CreateResponse(saveResult);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         [HttpGet]
@@ -86,7 +88,8 @@ namespace EM.Services.Controllers
         {
             contactDTO.CompanyId = SessionVars.CompanyID;
             ISaveResultOfT<CompanyContactDTO> saveResult = Mapper.Map<ICompanyContact>(contactDTO).Update(_companyContactService);
-            return Request.CreateResponse(saveResult);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+            return Request.CreateResponse(statusCode, saveResult);
         }
 
         /// <summary>

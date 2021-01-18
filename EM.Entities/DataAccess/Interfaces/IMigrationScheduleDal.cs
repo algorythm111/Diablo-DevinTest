@@ -1,7 +1,10 @@
 ﻿using EM.BusinessLogic.Migrations;
+using EM.Entities.Awards;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
 using EM.Entities.Migrations;
+using EM.Entities.Plans;
 using EM.Entities.Views;
 using System;
 using System.Collections.Generic;
@@ -18,6 +21,9 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<DOCUMENT_PACKAGE> GetMigratedPackages(decimal companyId);
         IQueryable<DOCUMENT_PACKAGE_DOCUMENT> GetMigratedPackageDocuments(decimal companyId);
         IQueryable<DOCUMENT_ENVELOPE> GetMigratedPackageEnvelopes(decimal companyId);
+        IQueryable<BS__EMS_STOCK_OPTION_PLAN> GetStockOptionPlans(decimal companyId);
+        IQueryable<EMS_GRANT_DOCUMENT> GetGrantDocuments(decimal companyId);
+        IQueryable<BS__EMS_STOCK_OPTION_EXERCISE> GetStockOptionExercises(decimal companyId);
         IQueryable<DocumentPackageRecipientLinkGrantPackageCode> GetGrantPackageCodeLinks();
         IQueryable<DOCUMENT_PACKAGE_RELEASE> GetDocumentPackageReleases(decimal companyId);
         IQueryable<EMS_PARTICIPANT_DOCUMENT> GetEmsParticipantDocuments(decimal companyId);

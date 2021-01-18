@@ -3128,6 +3128,7 @@ namespace EM.Entities.Repositories
                 entity.PROHIBITOPTIONLONGSHARES = equityHolder.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = equityHolder.ProhibitRsLongShares ? "Y" : "N";
                 entity.FINANCIALSPONSOR = equityHolder.isFinancialSponsor;
+                entity.ACCACTIVATIONSETTING = equityHolder.AccActivationSetting;
 
                 if (createNew) entity.SYSENTRYDATE = DateTime.Now;
                 entity.TRANSFERAGENTACCOUNTNUMBER = equityHolder.TransferAgentAccountNumber;
@@ -5482,6 +5483,7 @@ namespace EM.Entities.Repositories
                                 PreClearanceRequired = e.PRECLEARANCEREQD,
                                 ValidBrokerageAccounts = OracleFunctions.F_PART_BROKERAGE_ACCT_COUNT(e.COMPANYID, e.EQUITYHOLDERID),
                                 isFinancialSponsor = e.FINANCIALSPONSOR,
+                                AccActivationSetting = e.ACCACTIVATIONSETTING,
 
                                 //sub components of an equityholder
                                 HomeCountry = OracleFunctions.F_EMS_EQH_LAST_VAL_LOOKUP(e.EQUITYHOLDERID, comparisonDate, "HOMECOUNTRYLOOKUPID", "N"),
@@ -5599,6 +5601,7 @@ namespace EM.Entities.Repositories
                 //string taxid = context.Database.SqlQuery<string>("SELECT DECRYPT(TAXID) FROM EMS_EQUITYHOLDER WHERE EQUITYHOLDERID = :EQUITYHOLDERID", eqh.Id).FirstOrDefault();
                 //eqh.TaxID = taxid;
                 eqh.isFinancialSponsor = entity.isFinancialSponsor;
+                eqh.AccActivationSetting = entity.AccActivationSetting;
 
                 eqh.ProhibitEsppLongShares = !string.IsNullOrWhiteSpace(entity.ProhibitEsppLongShares) &&
                     entity.ProhibitEsppLongShares.Equals("Y", StringComparison.OrdinalIgnoreCase);

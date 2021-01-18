@@ -184,7 +184,8 @@ namespace EM.Services
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
                     RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
                     RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
+                    //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
+                    //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
 
                     // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
                     RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
@@ -399,7 +400,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<IPlanRoundingProvider, PlanRoundingProvider>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
-            collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
+            //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
             collection.AddScoped<IAnalyticsRepository, AnalyticsRepository>();
@@ -411,8 +412,8 @@ namespace EM.Services
             collection.AddScoped<IEnrichment>(isp => new Enrichment()
                 .AddKeyValueEnricher("Environment", isp.GetService<IConfigurationRoot>().GetSection("Environment").Value)
                 .AddKeyValueEnricher("MachineName", Environment.MachineName));
-            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
-                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+            collection.AddScoped<IEventService<DocumentManagementCompanyDataMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementCompanyDataMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
                     isp.GetRequiredService<IEnrichment>(),
@@ -424,6 +425,17 @@ namespace EM.Services
                     }));
             collection.AddScoped<IEventService<DocumentManagementDocumentMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
                 .CreateNewRelicEventService<DocumentManagementDocumentMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
                     isp.GetRequiredService<IEnrichment>(),
@@ -460,6 +472,8 @@ namespace EM.Services
                 return Options.Create(isp.GetService<IConfigurationRoot>().GetSection("DocMgmtEnvelopeServiceOptions").Get<DocMgmtEnvelopeServiceOptions>());
             });
             collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("NewRelicConfiguration").Get<NewRelicConfigurationProvider>()));
+            collection.AddScoped(isp => Options.Create(isp.GetService<IConfigurationRoot>().GetSection("EmConfiguration").Get<EmConfigurationProvider>()))
+                .AddScoped<IEmConfiguration>(isp => isp.GetRequiredService<IOptions<EmConfigurationProvider>>().Value);
             collection.AddMemoryCache();
             collection.AddHttpClient<IProviderClient, ProviderClient>()
                 .AddTransientHttpErrorPolicy(builder => builder.WaitAndRetryAsync(new[]

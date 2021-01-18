@@ -3,14 +3,19 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
 using EM.DTO.Users;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
     public class DocumentManagementFeature : BaseFeature
     {
+        private static readonly List<UserProfileFeatures> supportedUserProfileFeatures = new List<UserProfileFeatures>() {
+            UserProfileFeatures.ExerciseAgreementTypeSelection,
+            UserProfileFeatures.PlanExercisePackageForTransaction,
+        };
+
         private readonly IFeatureRepository _featureRepository;
         private readonly IFeatureFilterRepository _featureFilterRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
@@ -59,13 +64,14 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> userProfileFeatures)
         {
-            if (this.IsFeatureEnabled(companyId).enabled)
+            if (!this.IsFeatureEnabled(companyId).enabled)
             {
-                return new List<UserProfileFeatures>() { UserProfileFeatures.ExerciseAgreementTypeSelection }.Concat(base.GetUserProfileFeatures(companyId));
+                userProfileFeatures = userProfileFeatures.Except(supportedUserProfileFeatures);
             }
-            return base.GetUserProfileFeatures(companyId);
+
+            return base.FilterUserProfileFeatures(companyId, userProfileFeatures);
         }
 
         [Trace]

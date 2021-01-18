@@ -9,7 +9,7 @@
         </div>
     </div><!-- End title bar -->
     <div class="container ng-cloak">
-        <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized">
+        <treasure-overlay-spinner active="!ctrl.analyticsSvc.isInitialized.initialized || ctrl.loading">
             <div class="row">
                 <div class="col-sm-12" ng-click="ctrl.keepAlive(false)">
                     <div class="card card-default">
@@ -93,7 +93,7 @@
                                                     id="reportType"
                                                     element-modifier="inputValModifier">
                                                 <option value="html" selected>Web Report (HTML)</option>
-                                                <option value="xlsx">Excel File (XLXS)</option>
+                                                <option value="xlsx">Excel File (XLSX)</option>
                                             </select>
                                         </div>
                                     </div>

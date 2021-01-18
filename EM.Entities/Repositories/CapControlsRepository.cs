@@ -621,47 +621,19 @@ namespace EM.Entities.Repositories
         public List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate)
         {
 
+            BreakPointsParams bpp = new BreakPointsParams();
+            bpp.ClientID = clientID;
+            bpp.ExitDate = exitDate;
 
-            //BreakPointsParams bpp = new BreakPointsParams();
-            //bpp.ClientID = clientID;
-            //bpp.ExitDate = exitDate;
-
-            //BreakPointsData bpd = new BreakPointsData(bpp, true);
-            //List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
-            //                                select new BreakpointReport()
-            //                                {
-            //                                    EnterpriseValue = Convert.ToDecimal(rw["EV"]),
-            //                                    PricePerShare = Convert.ToDecimal(rw["PPS"]),
-            //                                    SeriesName = rw["SeriesName"].ToString(),
-            //                                    Description = rw["Description"].ToString()
-            //                                }).ToList();
-
-            //ClientInfo.ClientName   client.clientname
-            //ClientInfo.ClientLogo  clientlogo.logoPath
-            //ClientInfo.CopyrightText  null
-            //ClientInfo.ClientCurrencyInfo  ClientCurrency
-            //                                  currency.currencyid
-            //                                  currency.isocode
-            //                                  currency.currencyname
-            //                                  currency.symbol
-            //                                  currency.friendlyname
-            //                                  currency.showFxRateWarning
-            //DetailFilter
-            //DetailSort
-
-            List<BreakpointReport> brList = new List<BreakpointReport>();
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Series B Preferred Stock", "Start of Pro - Rata allocation"));
-            brList.Add(new BreakpointReport(8516195, 0.000000000000000000000000m, "Test Debt - Term Loan", "Principal and and interest paid in full"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series A Preferred Stock", "Start of Pro-Rata allocation"));
-            brList.Add(new BreakpointReport(10578695, 0.000000000000000000000000m, "Series B Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(13311934, 0.010000000262016200000000m, "Common Warrants @ $0.01", "Warrants convert into common stock"));
-            brList.Add(new BreakpointReport(13211934, 0.000000000263326275471011m, "Series A Preferred Stock", "Liquidation: Receives full preference plus dividends if declared"));
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "Series C Bridge - 8% @ $0.25", "Debt convert into common stock"));
-            brList.Add(new BreakpointReport(15723934, 0.250000000038613000000000m, "2015 LTIP @ $0.25", "Options convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock", "Converts into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock 0.75 Warrants", "Warrants previously converted into preferred stock convert into common stock"));
-            brList.Add(new BreakpointReport(27172507, 0.750000000035019000000000m, "Series A Preferred Stock Warrants @ $0.75", "Warrants converts into preferred stock"));
-            brList.Add(new BreakpointReport(46107866, 1.500000000033210000000000m, "Series B Preferred Stock", "Converts into common stock"));
+            BreakPointsData bpd = new BreakPointsData(bpp, true, false,this);
+            List<BreakpointReport> brList = (from rw in bpd.Results.AsEnumerable()
+                                             select new BreakpointReport()
+                                             {
+                                                 EnterpriseValue = Convert.ToDecimal(rw["EV"]),
+                                                 PricePerShare = Convert.ToDecimal(rw["PPS"]),
+                                                 SeriesName = rw["SeriesName"].ToString(),
+                                                 Description = rw["Description"].ToString()
+                                             }).ToList();
 
             return brList;
         }
@@ -943,11 +915,39 @@ namespace EM.Entities.Repositories
 
             List<WaterfallAnalysis> wfAnalysis = new List<WaterfallAnalysis>();
 
-            string filePath = Directory.GetCurrentDirectory();
+            //string filePath = Directory.GetCurrentDirectory();
 
-            string wfString = File.ReadAllText(filePath + @"/waterfalanalysis.json");
+            //string wfString = File.ReadAllText(filePath + @"/waterfallanalysis.json");
 
-            wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+            //wfAnalysis = JsonConvert.DeserializeObject<List<WaterfallAnalysis>>(wfString);
+
+            var seriesNames = new[]
+            {
+                "Common Stock",
+                "Series A",
+                "Series B",
+                "Series C"
+            };
+
+            wfAnalysis = seriesNames.Select(name => new WaterfallAnalysis()
+            {
+                SeriesName = name,
+                SeriesData = new List<SeriesData>()
+            }).ToList();
+
+            var rnd = new Random();
+            foreach(var item in wfAnalysis)
+            {
+                for (var i = 0; i < 50; i++)
+                {
+                    var enterpriseValue = rnd.Next() + rnd.NextDouble();
+                    item.SeriesData.Add(new SeriesData()
+                    {
+                        Outcome = i * 1000000,
+                        EnterpriseValue = enterpriseValue.ToDecimal()
+                    });
+                }
+            }
 
             return wfAnalysis;
         }
@@ -969,9 +969,9 @@ namespace EM.Entities.Repositories
         {
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
-            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(1, System.DateTime.Now);
+            reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1);
-            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport(companyId, 1000044);
+            reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenarioReport_HardcodedData();//GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
 
@@ -1010,13 +1010,20 @@ namespace EM.Entities.Repositories
                 string totaltext = totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString();
 
                 if (headertext.Contains("Common_"))
-                    headerKey.Add(headertext.Replace("Common_", "Common"), "Common");
+                {
+                    int c = headerKey.Where(x => x.Key == headertext.Replace("Common_", "Common")).Count();
+                    headerKey.Add(headertext.Replace("Common_", "Common") + (c > 0 ? " (" + (c + 1) + ")" : "").ToString(), "Common");
+                }
                 else if (headertext.Contains("Preferred_"))
-                    headerKey.Add(headertext.Replace("Preferred_", "Preferred"), "Preferred");
+                {
+                    int c = headerKey.Where(x => x.Key == headertext.Replace("Preferred_", "Preferred")).Count();
+
+                    headerKey.Add(headertext.Replace("Preferred_", "Preferred") + (c > 0?" (" + (c + 1) + ")":"").ToString(), "Preferred");
+                }
+                else if (headertext.Contains("OwnershipAtTrigger_"))
+                    headerKey.Add(headertext.Replace("OwnershipAtTrigger_ VestTrigger_", "Ownership At "), "OwnershipAtTrigger");
                 else if (headertext.Contains("VestTrigger_"))
                     headerKey.Add(headertext.Replace("VestTrigger_", ""), "VestTrigger");
-                else if (headertext.Contains("OwnershipAtTrigger_"))
-                    headerKey.Add(headertext.Replace("OwnershipAtTrigger_", "Ownership At Trigger"), "OwnershipAtTrigger");
                 else if (headertext == "PricePerShare") headerKey.Add("Price Per Share", "PricePerShare");
                 else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIU", "TimeBasedPIU");
                 else if (headertext == "PerformancePIU") headerKey.Add("Performance-Based PIUs", "PerformancePIU");
@@ -1028,8 +1035,8 @@ namespace EM.Entities.Repositories
                 else
                     headerKey.Add(headertext, headertext);
                 ;
-                report.ColumnHeaders.Add(headerKey.ElementAt(i - 1).Value);
-                report.ColumnTotals.Add(headerKey.ElementAt(i - 1).Value, ConversionExtensions.ToDouble(totaltext));
+                report.ColumnHeaders.Add(headerKey.ElementAt(i - 1).Key);
+                report.ColumnTotals.Add(headerKey.ElementAt(i - 1).Key, ConversionExtensions.ToDouble(totaltext));
             }
 
             reportdata.ForEach(
@@ -1093,6 +1100,20 @@ namespace EM.Entities.Repositories
                 });
 
             return report;
+        }
+
+        [Transaction]
+        public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
+        {
+            var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
+            if(outcomeScenario.ReportFilterItems.Count() > 0)
+                return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
+            else
+            {
+                var enterpriseValue = filters.FirstOrDefault(item => item.FilterCode == "EnterpriseValue").ReportFilterItems[0].Value;
+                var exitDate = filters.FirstOrDefault(item => item.FilterCode == "ExitDate").ReportFilterItems[0].Value;
+                return new OutcomeScenarioReportResult(companyId, decimal.Parse(enterpriseValue), DateTime.Parse(exitDate), this);
+            }
         }
 
         [Transaction]
@@ -1164,6 +1185,7 @@ namespace EM.Entities.Repositories
             COT.carveOutAmount = 2510000M;
             COT.carveOutAllocation = 0;
             COs.Add(COT);
+            osCalc.CarveOutAdjustmentsToEVTable = COs;
 
             var PSAs = new List<PreferredStockAnalysis>();
             var PSA = new PreferredStockAnalysis();
@@ -1179,6 +1201,7 @@ namespace EM.Entities.Repositories
             PSA.CcpBasePreference = 0;
             PSA.CcpTotal = 1794888M;
             PSAs.Add(PSA);
+            osCalc.PreferredStockAnalysisTable = PSAs;
 
             var PSA1 = new PreferredStockAnalysis();
             PSA1.SeriesDisplayName = "Series A Preferred Stock  (3 issuances)";
@@ -1425,16 +1448,17 @@ namespace EM.Entities.Repositories
                 var p42 = new OracleParameter("p_liqWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p43 = new OracleParameter("p_prefWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
                 var p44 = new OracleParameter("p_redWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p45 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p46 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p47 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p48 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p49 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p50 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p51 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p52 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p53 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
-                var p54 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p45 = new OracleParameter("p_ssCertWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);                
+                var p46 = new OracleParameter("p_ssSchedWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p47 = new OracleParameter("p_ssWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p48 = new OracleParameter("p_SARWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p49 = new OracleParameter("p_warrantsWithProposed", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p50 = new OracleParameter("p_warrant", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p51 = new OracleParameter("p_SARFMV", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p52 = new OracleParameter("p_optionGrantType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p53 = new OracleParameter("p_seriesIssueStatus", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p54 = new OracleParameter("p_secIssueType", OracleDbType.RefCursor, ParameterDirection.Output);
+                var p55 = new OracleParameter("p_freq", OracleDbType.RefCursor, ParameterDirection.Output);
 
                 command.Parameters.Add(p1);
                 command.Parameters.Add(p2);
@@ -1490,6 +1514,7 @@ namespace EM.Entities.Repositories
                 command.Parameters.Add(p52);
                 command.Parameters.Add(p53);
                 command.Parameters.Add(p54);
+                command.Parameters.Add(p55);
 
                 try
                 {
@@ -1512,20 +1537,36 @@ namespace EM.Entities.Repositories
         private object ExecuteWaterfalAnalysisReport(int companyId, IList<ReportFilter> filters)
         {
             var exitDateStr = filters.FirstOrDefault(x => x.FilterCode == "ExitDate")?.ReportFilterItems.First().Value;
+            DateTime exitDate = string.IsNullOrEmpty(exitDateStr) ? DateTime.MinValue : DateTime.Parse(exitDateStr);
 
             var enterpriseValueParam = filters.FirstOrDefault(x => x.FilterCode == "EnterpriseValue");
-            var enterpriseValueFrom = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
-            var enterpriseValueTo = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            var enterpriseValueFromStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueFrom")?.Value;
+            var enterpriseValueToStr = enterpriseValueParam?.ReportFilterItems.FirstOrDefault(x => x.Id == "enterpriseValueTo")?.Value;
+            decimal enterpriseValueFrom = string.IsNullOrEmpty(enterpriseValueFromStr) ? 0m : decimal.Parse(enterpriseValueFromStr);
+            decimal enterpriseValueTo = string.IsNullOrEmpty(enterpriseValueToStr) ? 0m : decimal.Parse(enterpriseValueToStr);
 
-            var showGrossProceedsStr = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value;
+            var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsStrs = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id);
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => int.Parse(x.Id)); 
 
-            var securitiesStrs = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
+            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => int.Parse(x.Id));
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
+            int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
 
+            // TODO: Remove tis method call after fix GetWaterfallAnalysisReport
             return GetWaterfalAnalysis();
+            return GetWaterfallAnalysisReport(
+                companyId,
+                enterpriseValueFrom,
+                enterpriseValueTo,
+                exitDate,
+                outcomeScenarioId,
+                securitiesIds.ToArray(),
+                participantsIds.ToArray(),
+                showGrossProceeds,
+                50
+            );
         }
 
         #endregion

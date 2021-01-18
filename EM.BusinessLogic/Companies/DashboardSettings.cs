@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.Companies
         public bool PCWWarrants { get; set; }
         public bool PCWNetShares { get; set; }
         public bool PCWSharesWithheldForTaxes { get; set; }
+        public bool PCWEsppSharesHeld { get; set; }
         public bool PCWPiuGranted { get; set; }
         public bool PCWPiuVested { get; set; }
         public bool PCWPiuUnvested { get; set; }
@@ -43,7 +44,7 @@ namespace EM.BusinessLogic.Companies
         { }
 
         public DashboardSettings(string splashScreenMessage, bool showActionsWidget, bool showNewsAndUpdatesWidget, DateTime activityStartDate, 
-                                 bool showActivityWidget, bool showChartWidget, bool showEstimatedValueColumn, 
+                                 bool showActivityWidget, bool showChartWidget, bool showEstimatedValueColumn,
                                  EstimatedValueMethod methodForEstimatedValueColumn, bool showFMVEstimatedValueColumnHeader, 
                                  bool showFMVModeler, bool PCWVestedExercisable, bool PCWUnvestedExercisable,
                                  bool PCWUnvestedOptions, bool PCWExercisePending, bool PCWUnvestedAwards,

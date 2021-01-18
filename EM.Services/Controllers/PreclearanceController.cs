@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> ProcessPreclearanceRequest(int preclearanceId, ProcessPreclearanceRequestModel model)
         {
             var companyId = SessionVars.ProxyCompanyID > 0 ? SessionVars.ProxyCompanyID : SessionVars.CompanyID;
-
+            
             ISaveResult result = await _preclearanceRepository.ProcessPreclearanceRequestAsync(preclearanceId, model, companyId);
 
             return Request.CreateResponse(result);

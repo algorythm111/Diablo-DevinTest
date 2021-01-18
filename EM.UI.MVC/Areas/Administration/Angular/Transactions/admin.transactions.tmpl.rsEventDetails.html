@@ -203,20 +203,6 @@
                                 <date-picker-input input-id="scheduledDate" input-name="scheduledDate" date-model="ctrl.transactionSvc.rsEvent.scheduledDate" is-readonly="true"></date-picker-input>
                             </div>
 
-                            <!-- Event Shares -->
-                            <div class="form-group col-sm-3">
-                                <label for="eventShares" class="form-label">EVENT SHARES</label>
-                                <input type="text" name="eventShares" id="eventShares" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.eventShares" valuetype="shares" format-numbers />
-                            </div>
-
-                            <!-- DE Shares -->
-                            <div class="form-group col-sm-3">
-                                <label for="DEShares" class="form-label">DE SHARES</label>
-                                <input type="text" name="DEShares" id="DEShares" class="form-control input-sm text-right" readonly
-                                       valuetype="deus" ng-model="ctrl.transactionSvc.rsEvent.dividendEquivalentShares" format-numbers />
-                            </div>
-
                             <!-- Tax Payment Method -->
                             <div class="form-group col-sm-3">
                                 <label for="taxPaymentMethod" class="form-label">TAX PAYMENT METHOD</label>
@@ -231,18 +217,18 @@
                                        ng-value="ctrl.transactionSvc.rsEvent.shareElectionMethod" />
                             </div>
 
-                            <!-- FMV on Event Date-->
-                            <div class="form-group col-sm-3">
-                                <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
-                                <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers valuetype="price" precision="25" />
+                            <!-- Shares withheld for taxes -->
+                            <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
+                                <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
+                                <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
                             </div>
 
-                            <!-- Ordinary Income -->
+                            <!-- Shares Withheld FMV Override -->
                             <div class="form-group col-sm-3">
-                                <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
-                                <input type="text" name="ordinaryIncome" id="ordinaryIncome" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.ordinaryIncome" format-numbers />
+                                <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
+                                <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers valuetype="price" precision="25" />
                             </div>
 
                             <!---Sale Price -->
@@ -259,6 +245,20 @@
                                        ng-model="ctrl.transactionSvc.rsEvent.sharesSold" valuetype="shares" format-numbers />
                             </div>
 
+                            <!-- FMV on Event Date-->
+                            <div class="form-group col-sm-3">
+                                <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
+                                <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers valuetype="price" precision="25" />
+                            </div>
+
+                            <!-- Ordinary Income -->
+                            <div class="form-group col-sm-3">
+                                <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
+                                <input type="text" name="ordinaryIncome" id="ordinaryIncome" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.ordinaryIncome" format-numbers />
+                            </div>
+
                             <!-- Fees and Comissions-->
                             <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
                                 <label for="feesAndCommissions" class="form-label">FEES AND COMISSIONS</label>
@@ -273,18 +273,25 @@
                                        ng-model="ctrl.transactionSvc.rsEvent.cashDistributed" format-numbers />
                             </div>
 
-                            <!-- Shares withheld for taxes -->
-                            <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
-                                <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
-                                <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
+                            <!-- Event Shares -->
+                            <div class="form-group col-sm-3">
+                                <label for="eventShares" class="form-label">EVENT SHARES</label>
+                                <input type="text" name="eventShares" id="eventShares" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.eventShares" valuetype="shares" format-numbers />
                             </div>
 
-                            <!-- Shares Withheld FMV Override -->
+                            <!-- DE Shares -->
                             <div class="form-group col-sm-3">
-                                <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
-                                <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers valuetype="price" precision="25" />
+                                <label for="DEShares" class="form-label">DE SHARES</label>
+                                <input type="text" name="DEShares" id="DEShares" class="form-control input-sm text-right" readonly
+                                       valuetype="deus" ng-model="ctrl.transactionSvc.rsEvent.dividendEquivalentShares" format-numbers />
+                            </div>
+
+                            <!-- CASH DEU DISTRIBUTIONS -->
+                            <div class="form-group col-sm-3">
+                                <label for="cashDEUDistributions" class="form-label">CASH DEU DISTRIBUTIONS</label>
+                                <input type="text" name="cashDEUDistributions" id="cashDEUDistributions" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.transactionSvc.rsEvent.cashDEUDistributions" />
                             </div>
 
                         </div>

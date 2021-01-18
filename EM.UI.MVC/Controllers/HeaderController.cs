@@ -230,7 +230,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [Transaction(Web = true)]
-        public ActionResult Netsuite()
+        public void Netsuite()
         {
             string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");
             string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
@@ -243,14 +243,8 @@ namespace EM.UI.MVC.Controllers
             {
                 throw new Exception("Failed to Open a Case");
             }
-            Uri uriResult;
-            if ( Uri.TryCreate(nsResponse, UriKind.Absolute, out uriResult) && uriResult.Scheme == Uri.UriSchemeHttps)
-            {
-                return Redirect(nsResponse);
-            }
             xml.LoadXml(nsResponse);
             IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrl);
-            return new EmptyResult();
         }
 
         [Trace]

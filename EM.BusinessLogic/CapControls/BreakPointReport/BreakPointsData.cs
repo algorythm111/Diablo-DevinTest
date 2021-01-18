@@ -7,6 +7,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Enum;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.CapControls.DataProcedures;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -20,23 +21,26 @@ namespace EM.BusinessLogic.CapControls
         {
         }
 
-		public BreakPointsData(BreakPointsParams prms, bool loadData, bool cacheAnalyticsProc = false, AllClientData clientData = null)
+		public BreakPointsData(BreakPointsParams prms, bool loadData, bool cacheAnalyticsProc = false, ICapControlsRepository repo = null)
         {
 			CacheAnalyticsProc = cacheAnalyticsProc;
             if (prms.CheckValidation())
                 if (loadData)
-	                LoadData(prms, clientData);
+	                LoadData(prms, repo);
         }
 
 		[Trace]
-		private void LoadData(BreakPointsParams prms, AllClientData clientData = null)
+		private void LoadData(BreakPointsParams prms, ICapControlsRepository repo = null)
         {
 			BP = new BreakPoints() { CacheAnalyticsProc = CacheAnalyticsProc };
 			BP.ClientID = (int)prms.ClientID;
 			BP.ScenarioID = -99;
 			BP.SkipProRata = false;
+            BP.CapControlsRepository = repo;
 
 			BP.CloseDate = (DateTime)prms.ExitDate;
+
+			AllClientData clientData = new AllClientData(BP.ClientID,repo);
 
 			BP.FindBreakPoints(clientData, prms.CapTableVersionID);
 			BuildDT();

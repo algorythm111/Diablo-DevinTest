@@ -85,7 +85,7 @@ namespace EM.Tests.APIControllerTests
         [Fact(Skip = "Ignore")]
         public void BreakpointReportTest()
         {
-            int companyId = 154526;
+            int companyId = 154315; //154313 154314 154315 154526
             DateTime exitDate = Convert.ToDateTime("12/31/2021");
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);

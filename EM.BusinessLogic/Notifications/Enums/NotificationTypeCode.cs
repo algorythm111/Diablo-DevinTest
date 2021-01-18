@@ -4,7 +4,12 @@
     {
         DocMgmtEnvelopeCompletedExternal,
         DocMgmtEnvelopeCompletedPortal,
+        DocMgmtEnvelopeDeclinedExternal,
+        DocMgmtEnvelopeDeclinedPortal,
+        DocMgmtEnvelopeVoidedExternal,
+        DocMgmtEnvelopeVoidedPortal,
         DocMgmtGrantAcceptSignerPortal,
+        DocMgmtSeedCapAcceptSignerPortal,
         DocMgmtSignerExternal,
         DocMgmtSignerPortal,
         DocMgmtViewerExternal,
@@ -19,6 +24,9 @@
         OptionsExpiring90Days,
         OptionsGranted,
         RSUsAwarded,
-        SharesDeposited
+        SharesDeposited,
+        PreclearanceSubmitted,
+        PreclearanceProcessed,
+        PreclearanceRequested
     }
 }

@@ -66,7 +66,7 @@
 		v_cc_PreferenceWithProposed,//vPreferenceWithProposed,
 		v_cc_preferred_with_proposed, //vPreferredWithProposed,
 		v_cc_RedemptionWithProposed,//vRedemptionWithProposed,
-		vSecuritySeriesCertificateInformationWithProposed,
+		v_cc_SecuritySeriesCertificateInformationWithProposed, //vSecuritySeriesCertificateInformationWithProposed,
 		v_cc_SecuritySeriesScheduleWithProposed, //vSecuritySeriesScheduleWithProposed,
 		v_cc_security_series_with_proposed, //vSecuritySeriesWithProposed,
 		v_cc_StockAppreciationRightWithProposed, //vStockAppreciationRightWithProposed
