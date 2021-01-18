@@ -64,6 +64,7 @@ namespace EM.DTO.Plans
         public bool VestingOccurs { get; set; }
         public bool VestingAccelerates { get; set; }
         public decimal? AccelerationPercent { get; set; }
+        public decimal? AssumedGrantPrice { get; set; }
 
         public List<ReserveSharesDTO> ReserveShares { get; set; }
         public List<ReserveSharesParameterDTO> ReserveSharesParameters { get; set; }
