@@ -46,6 +46,7 @@
         vestingOccurs: boolean;
         vestingAccelerates: boolean;
         accelerationPercent?: number;
+        assumedGrantPrice?: number;
 
         reserveShares: ReserveSharesDTO[];
         reserveSharesParameters: ReserveSharesParameterDTO[];
