@@ -516,6 +516,8 @@ namespace EM.Services
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
+            collection.AddScoped<IGrantDal, GrantDal>();
+            collection.AddScoped<ITransactionDal, TransactionDal>();
 
             return collection.BuildServiceProvider(true);
         }
