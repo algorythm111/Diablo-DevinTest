@@ -6,8 +6,9 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
     public class WaterfallAnalysis
     {
         public string SeriesName { get; set; }
+        public TAEVTypes Type { get; set; }
+        public byte SecType { get; set; }
         public List<SeriesData> SeriesData { get; set; }
-        public decimal Liquidation { get; set; } //data.First().LastLiq
     }
 
     public class SeriesData
