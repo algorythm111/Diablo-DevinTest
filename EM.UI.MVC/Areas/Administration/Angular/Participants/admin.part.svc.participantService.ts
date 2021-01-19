@@ -61,6 +61,9 @@
         // we only disable the statusAsOf field when the participant has not ever been terminated.
         me.neverBeTerminated = true;
 
+        // If onboarding set to on will show Account Acivation Setting
+        me.isOnboardingFeatureEnabled = false;
+
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
@@ -164,6 +167,11 @@
         me.getLookUpCategoryValues = function (categoryId) {
             var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId);
             return getLookUpCategoryValuesPromise;
+        }
+
+        me.getIsFeatureEnabled = function (featureCode) {
+            var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
+            return getPromise;
         }
 
         // data initialization
@@ -419,6 +427,13 @@
             return taxPromise;
         }
 
+        var initializeOnBoardingFeature = function () {
+            var getPromise = me.getIsFeatureEnabled("Onboarding");
+            getPromise.then(function (result) {
+                me.isOnboardingFeatureEnabled = result.flagValue;
+            });
+        }
+
         var initializeTaxItemOptions = function() {
             var taxPromise = me.getSimpleTaxItemList();
             taxPromise.then(function(result) {
@@ -528,6 +543,7 @@
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
             var taxDistributionsPromise = initializeTaxDistributions();
+            var onBoardingFeaturePromise = initializeOnBoardingFeature();
             
 
             // everything in here will run after all data loads have finished
@@ -539,7 +555,8 @@
                 compensationpromise,
                 withholdingpromise,
                 contactoptionspromise,
-                taxDistributionsPromise]).then(function() {
+                taxDistributionsPromise,
+                onBoardingFeaturePromise]).then(function () {
                 // done!
 
                 me.equityHolder.taxWithholdings = tempTaxWithholdings;
