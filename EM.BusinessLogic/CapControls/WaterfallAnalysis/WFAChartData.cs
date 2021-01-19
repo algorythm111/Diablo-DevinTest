@@ -24,7 +24,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		public const string MaxValue = "MaxValue";
 	}
 	public class WFAChartData
-    {
+	{
 		/// <summary>
 		/// Returns the required data for a Waterfall Analysis chart
 		/// </summary>
@@ -41,26 +41,17 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		{
 			try
 			{
-				bool validScenario = scenarioID > 0;//!string.IsNullOrEmpty(scenarioGUID) && Guid.Parse(scenarioGUID) != Guid.Empty;
-				
+				bool validScenario = scenarioID > 0;
+
 				int? pointPrm = points > 0 ? (int?)points : null;
-				decimal? incrPrm = /*increment > 0 ? (decimal?)increment :*/ null;
+				decimal? incrPrm =  null;
 
 				int clientId = companyId;
 				var clientData = GetWfaClientData(clientId, capControlsRep);
 
-				decimal rangeEnd = /*zoomed ? 0.5m :*/ 1m;
+				decimal rangeEnd = 1m;
 				IEnumerable<ChartSeries> data;
-				//if (plotByBreakPoint)
-				//{
-				//	var values = breakPoints.Select(bp => bp.EV).OrderBy(ev => ev).Distinct().ToArray();
-				//	data = MultiOverEV_SLGetDataByEnterpriseValues(true, values, startEV, endEV, exitDate, incCB, false, clientData).SeriesData;
-				//}
-				//else
-
 				if (validScenario)
-					//calcEngine = new CapTableAnalyticsCalcEngine(companyId, scenarioId, capControlsRep);
-					//AllClientData clientData = new AllClientData(capControlsRep);
 					data = MultiOverEV_SLGetData(clientId, 0, rangeEnd, startEV, endEV, scenarioID, incCB, newSEV, newEEV, exitDate, 0, true, pointPrm, incrPrm, false, null, clientData);
 				else
 					data = MultiOverEV_SLGetDataByDate(0, rangeEnd, startEV, endEV, exitDate, incCB, newSEV, newEEV, true, pointPrm, incrPrm, false, clientData);
@@ -78,55 +69,26 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				var categories = data.First().Data.Select(d => d.EV).ToArray();
 				//	Now I convert the series to a format the chart can use
 
-
-				List<WaterfallAnalysis> WFAData = new List<WaterfallAnalysis>();
-				WaterfallAnalysis WFASeriesData = new WaterfallAnalysis();
-				foreach(ChartSeries series in data)
+				var wfAnalysis = data.Select(series => new WaterfallAnalysis()
 				{
-					WFASeriesData.SeriesName = series.Name;
-					WFASeriesData.Liquidation = data.First().LastLiq;
-
-					List<SeriesData> SeriesData = new List<SeriesData>();
-					SeriesData s = new SeriesData();
-					foreach (ChartData cd in series.Data)
+					SeriesName = series.Name,
+					Type = series.Type,
+					SecType = series.SecType,
+					SeriesData = series.Data.Select(cd => new SeriesData()
                     {
-						s.Outcome = cd.Val;
-						s.EnterpriseValue = cd.EV;
-						s.InvCostBasis = cd.InvCostBasis;
-						s.PricePerShare = cd.PPS;
-						s.FromCon = cd.FromCon;
-						s.FromWar = cd.FromWar;
-						s.Shares = cd.Shares;
-						s.TotalShares = cd.TotalShares;
-						s.Mult = cd.Mult;
-						SeriesData.Add(s);
-                    }
-					WFASeriesData.SeriesData = SeriesData;
-					WFAData.Add(WFASeriesData);
-				}
-				return WFAData;
-				
-				//var allSeries = data.Select(series => new
-				//{
-				//	name = series.Name,
-				//	guid = series.SeriesGUID,
-				//	series.Type,
-				//	series.SecType,
-				//	data = series.Data.Select(d => new
-				//	{
-				//		y = d.Val,
-				//		cd = !string.IsNullOrEmpty(d.CalcDesc) ? calcDescDict[d.CalcDesc] : -1,
-				//		d.EV,
-				//		d.InvCostBasis,
-				//		d.FromCon,
-				//		d.FromWar,
-				//		id = !string.IsNullOrEmpty(d.IntoDesc) ? intoDescDict[d.IntoDesc] : -1,
-				//		d.PPS,
-				//		d.Shares,
-				//		d.TotalShares,
-				//		d.Mult
-				//	}).ToArray()
-				//}).ToArray();
+                        Outcome = cd.Val,
+                        EnterpriseValue = cd.EV,
+                        InvCostBasis = cd.InvCostBasis,
+                        PricePerShare = cd.PPS,
+                        FromCon = cd.FromCon,
+                        FromWar = cd.FromWar,
+                        Shares = cd.Shares,
+                        TotalShares = cd.TotalShares,
+                        Mult = cd.Mult
+                    }).ToList()
+                }).ToList();
+
+				return wfAnalysis;
 
 				////	If breakpoints are not needed, clear the array (the code that uses it will create empty arrays)
 				////if (!getBreakPoints && !plotByBreakPoint)
@@ -172,7 +134,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			Dictionary<int, SecuritySeriesInformation> TargetList = new Dictionary<int, SecuritySeriesInformation>();
 
 			bool validScenario = scenarioID > 0; // !string.IsNullOrEmpty(scenarioGUID) && scenarioGUID != Guid.Empty.ToString();
-			//	Validate parameters
+												 //	Validate parameters
 			if (!validScenario && !exitDate.HasValue)
 				throw new ArgumentException("Either a valid scenario or an exit date must be supplied");
 
@@ -371,7 +333,10 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 					maxOut.Where(i => i.Type == TAEVTypes.Investor).ToList().ForEach(i =>
 					{
-						var r = ov.Outcomes.Where(o => o.UniqueID == i.UniqueID).First();
+						//var r = ov.Outcomes.Where(o => o.UniqueID == i.UniqueID).First();
+						//TODO:  Check how to populate the uniqueID with a guid.  The line above is causing the data to be wrong.  
+						//So commenting above line and adding the line below to compare with description
+						var r = ov.Outcomes.Where(o => o.Description == i.Description).First();
 						series[loop].Data.Add(new ChartData(oed.AllEV[evLoop], r.Amount, r.CalcDesc, r.Shares.Value, r.TotalShares, r.PPS, r.Description, false, false) { InvCostBasis = r.InvCostBasis });
 						loop++;
 					});
@@ -464,26 +429,26 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 			return new object[] { bpArray, bpDescs, bpSeries };
 		}
-        //private static BreakPoint[] GetBreakPoints(DateTime exitDate, AllClientData clientData = null)
-        //{
-        //    var session = HttpContext.Current.Session;
-        //    var bpInfo = session[SessionKeys.BreakPointInfo] as Tuple<BreakPoint[], DateTime>;
-        //    var bpExitDate = bpInfo != null ? bpInfo.Item2 : DateTime.MinValue;
+		//private static BreakPoint[] GetBreakPoints(DateTime exitDate, AllClientData clientData = null)
+		//{
+		//    var session = HttpContext.Current.Session;
+		//    var bpInfo = session[SessionKeys.BreakPointInfo] as Tuple<BreakPoint[], DateTime>;
+		//    var bpExitDate = bpInfo != null ? bpInfo.Item2 : DateTime.MinValue;
 
-        //    if (clientData == null)
-        //    {
-        //        int clientId = (int)session[SessionKeys.ClientID];
-        //        clientData = GetWfaClientData(clientId,0/* CapTableVersion.DefaultVersion*/);
-        //    }
+		//    if (clientData == null)
+		//    {
+		//        int clientId = (int)session[SessionKeys.ClientID];
+		//        clientData = GetWfaClientData(clientId,0/* CapTableVersion.DefaultVersion*/);
+		//    }
 
-        //    var breakPoints = bpInfo != null && bpExitDate == exitDate && bpInfo.Item1 != null
-        //        ? bpInfo.Item1
-        //        : GetBreakPointsOnly(exitDate, true, clientData).ToArray();
-        //    bpInfo = new Tuple<BreakPoint[], DateTime>(breakPoints, exitDate);
-        //    session[SessionKeys.BreakPointInfo] = bpInfo;
-        //    return breakPoints;
-        //}
-        private static SecuritySeriesInformation GetFromSSI(int fromID, Dictionary<int, SecuritySeriesInformation> FromList, int clientID, AllClientData clientData)
+		//    var breakPoints = bpInfo != null && bpExitDate == exitDate && bpInfo.Item1 != null
+		//        ? bpInfo.Item1
+		//        : GetBreakPointsOnly(exitDate, true, clientData).ToArray();
+		//    bpInfo = new Tuple<BreakPoint[], DateTime>(breakPoints, exitDate);
+		//    session[SessionKeys.BreakPointInfo] = bpInfo;
+		//    return breakPoints;
+		//}
+		private static SecuritySeriesInformation GetFromSSI(int fromID, Dictionary<int, SecuritySeriesInformation> FromList, int clientID, AllClientData clientData)
 		{
 			SecuritySeriesInformation ssiFrom;
 
