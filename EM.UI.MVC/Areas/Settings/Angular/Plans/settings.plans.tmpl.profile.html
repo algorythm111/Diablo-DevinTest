@@ -49,8 +49,11 @@
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">ASSUMED GRANT PRICE</label>
-                                    <input type="number" class="form-control input-sm text-right" name="assumedGrantPrice" id="assumedGrantPrice" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.planService.planDetail.assumedGrantPrice" format-numbers />
+                                    <input input type="number" min="0.01" max="999999999999" 
+                                           ng-model="ctrl.planService.planDetail.assumedGrantPrice"
+                                           class="form-control input-sm text-right" 
+                                           id="assumedGrantPrice"
+                                           required element-modifier="inputValModifier" />
                                 </div>
                             </div>
                         </div>
