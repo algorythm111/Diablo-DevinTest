@@ -51,6 +51,7 @@ namespace EM.DTO.Users
         public bool CapTableAnalyticsEnabled { get; set; }
         public string ExerciseAgreementType { get; set; }
         public bool UtxEnabled { get; set; }
+        public bool OnBoardingEnabled { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
     }
