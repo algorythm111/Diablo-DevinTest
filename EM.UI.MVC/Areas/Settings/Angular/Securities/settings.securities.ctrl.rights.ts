@@ -147,6 +147,13 @@
                 && this.securitySvc.securityDetail.dividendPaymentPriceCalc === PaymentPriceCalculation.FixedValue;
         }
 
+        public get isIncludeDividendsInCapDisabled(): boolean {
+            if (!this.isParticipationCapBasisDisabled && this.securitySvc.securityDetail.dividendPaidUponConversion == false)
+                return true;
+            else
+                return this.isParticipationCapBasisDisabled;
+        }
+
         public onParticipationChange(): void {
             const security = this.securitySvc.securityDetail as ISecurity;
 
@@ -251,6 +258,14 @@
                 security.dividendPaidUponConversion = false;
                 security.dividendPaymentPriceCalc = PaymentPriceCalculation.FixedValue;
                 security.dividendRightsSchedules = this.createSchedule(SecurtiyScheduleType.Dividend);
+            }
+        }
+
+        public onPaidUponConversionChange(): void {
+            const security = this.securitySvc.securityDetail as ISecurity;
+
+            if (!security.dividendPaidUponConversion && security.participation && security.participationCap) {
+                security.participationIncludeDividendsInCap = false;
             }
         }
 
