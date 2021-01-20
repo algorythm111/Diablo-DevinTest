@@ -1365,7 +1365,7 @@ namespace EM.BusinessLogic.CapControls
 			{
 				AffiliateID = ca.AffiliateID,
 				Name = calcProcs.fnGetFullName(ca.EntityName, ca.FirstName, ca.MiddleName, ca.LastName, ca.Suffix),
-				AffiliateGUID = ca.AffiliateGUID
+				AffiliateGUID = Guid.NewGuid()
 			}).ToList();
 		}
 
