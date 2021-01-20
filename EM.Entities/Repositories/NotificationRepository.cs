@@ -1247,7 +1247,20 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId).FirstOrDefault();
 
-            if (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)) {
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "blockactivation")
+            {
+                message = "Equity holder account activation setting is set to block";
+                return false;
+            }
+
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "bypassoneshare")
+            {
+                return true;
+            }
+
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "requireoneshare" &&
+                (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)))
+            {
                 return true;
             }
 

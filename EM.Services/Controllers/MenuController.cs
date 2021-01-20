@@ -165,7 +165,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to create SAML Response");
+                _logger.Error(e, SAMLHelper.SAML_PREFIX_FOR_LOGGER + "Failed to create SAML Response");
                 return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
             }
             
