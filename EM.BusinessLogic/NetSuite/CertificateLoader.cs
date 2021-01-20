@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.NetSuite
     public static class CertificateLoader
     {
         private static ILogger _logger = Log.Logger.ForContext(typeof(CertificateLoader));
+        private const string SAML_CERT_PREFIX_FOR_LOGGER = "[SAMLSSO][CERT]";
 
         [Transaction]
         public static X509Certificate2 LoadCertificate(string thumbprint)
@@ -18,11 +19,11 @@ namespace EM.BusinessLogic.NetSuite
             {
                 store.Open(OpenFlags.OpenExistingOnly | OpenFlags.ReadOnly);
                 cert = store.Certificates.Find(X509FindType.FindByThumbprint, thumbprint.ToUpper(), false)[0];
-                _logger.Information("Certificate was found by thumbprint - {thumbprint}", thumbprint);
+                _logger.Information(SAML_CERT_PREFIX_FOR_LOGGER + "Certificate was found by thumbprint - {thumbprint}", thumbprint);
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to load certificate by thumbprint - {thumbprint}", thumbprint);
+                _logger.Error(e, SAML_CERT_PREFIX_FOR_LOGGER + "Failed to load certificate by thumbprint - {thumbprint}", thumbprint);
                 throw;
             }
             finally
