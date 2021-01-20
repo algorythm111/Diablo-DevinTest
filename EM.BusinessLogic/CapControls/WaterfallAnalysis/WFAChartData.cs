@@ -76,6 +76,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 					SecType = series.SecType,
 					SeriesData = series.Data.Select(cd => new SeriesData()
                     {
+						//CalcDecision = cd.CalcDesc, //TODO:  uncomment this once the attribute type in SeriesData is changed from int to string
                         Outcome = cd.Val,
                         EnterpriseValue = cd.EV,
                         InvCostBasis = cd.InvCostBasis,
@@ -86,7 +87,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                         TotalShares = cd.TotalShares,
                         Mult = cd.Mult
                     }).ToList()
-                }).ToList();
+                }).Where(a => a.Type == TAEVTypes.SecuritySeries).ToList();
 
 				return wfAnalysis;
 
@@ -333,10 +334,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 					maxOut.Where(i => i.Type == TAEVTypes.Investor).ToList().ForEach(i =>
 					{
-						//var r = ov.Outcomes.Where(o => o.UniqueID == i.UniqueID).First();
-						//TODO:  Check how to populate the uniqueID with a guid.  The line above is causing the data to be wrong.  
-						//So commenting above line and adding the line below to compare with description
-						var r = ov.Outcomes.Where(o => o.Description == i.Description).First();
+						var r = ov.Outcomes.Where(o => o.UniqueID == i.UniqueID).First();						
 						series[loop].Data.Add(new ChartData(oed.AllEV[evLoop], r.Amount, r.CalcDesc, r.Shares.Value, r.TotalShares, r.PPS, r.Description, false, false) { InvCostBasis = r.InvCostBasis });
 						loop++;
 					});
