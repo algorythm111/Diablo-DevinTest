@@ -280,11 +280,12 @@ namespace EM.Tests.EntityTests.Repositories
             IEquityHolderEnumTranslator equityHolderEnumTranslator = null,
             IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
-            ITransactionDal transactionDal = null)
+            ITransactionDal transactionDal = null,
+            IAwardEnumTranslator awardEnumTranslator = null)
         {
             return new DocumentManagementRepository(databaseContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal);
+                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator);
         }
     }
 }

@@ -35,7 +35,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         const int contactInfoCompanyContactId = 1;
         private readonly ITestOutputHelper _testOutputHelper;
 
-        public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper) : base(helper)
+        public DocumentManagementServiceIntegrationTests(ITestOutputHelper helper)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             _testOutputHelper = helper;
@@ -412,19 +412,142 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
         }
 
-        [Fact(Skip = "Dev Test")]
-        //[Fact]
+        //[Fact(Skip = "Dev Test")]
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPackagePerfVerify()
         {
-            var filter = new Dictionary<string, List<string>>()
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = 100;
+            var linkedAwards = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopesOld(companyId, 1000065, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopes(companyId, 1000065, pageSize, page, filters, sortDto),
+                };
+            var linkedDistributionGroups = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopesOld(companyId, 1000067, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopes(companyId, 1000067, pageSize, page, filters, sortDto),
+                };
+            var linkedEquityHolders = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedEquityHoldersEnvelopesOld(companyId, 1000066, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedEquityHoldersEnvelopes(companyId, 1000066, pageSize, page, filters, sortDto),
+                };
+            var linkedGrantPackageCodes = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopesOld(companyId, 1000068, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopes(companyId, 1000068, pageSize, page, filters, sortDto),
+                };
+            var linkedGrantPackageCodesExerciseAgreement = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopesOld(companyId, 1, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopes(companyId, 1, pageSize, page, filters, sortDto),
+                };
+            var linkedNone = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedNoneEnvelopesOld(companyId, page),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedNoneEnvelopes(companyId, page),
+                };
+            var linkedPlans = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopesOld(companyId, 1000070, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopes(companyId, 1000070, pageSize, page, filters, sortDto),
+                };
+            var linkedPlansExerciseAgreement = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopesOld(companyId, 1000069, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedPlanEnvelopes(companyId, 1000069, pageSize, page, filters, sortDto),
+                };
+            var linkedGrantPackageCodeSeedCapitalAcceptance = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(companyId, 1, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopes(companyId, 1, pageSize, page, filters, sortDto),
+                };
+            var linkedTransactions = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
+                {
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedTransactionEnvelopesOld(companyId, 1, pageSize, page, filters, sortDto),
+                    (filters, sortDto) => this.DocumentManagementService.GetLinkedTransactionEnvelopes(companyId, 1, pageSize, page, filters, sortDto),
+                };
+
+            this.DocumentManagementService.GetDocumentLibraryList(companyId, null, null, 1, 100);
+
+            var stopWatch = new Stopwatch();
+            foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedAwards)
             {
-            };
-
-            //var res = this.DocumentManagementService.GetDocumentLibraryList(1158132, filter, new SortDTO(), 1, 100);
-            var perf = this.DocumentManagementService.GetDocumentLibraryList(1158132, filter, new SortDTO(), 1, 100);
-
-            //res.Should().BeEquivalentTo(perf, c => c.IncludingNestedObjects().WithStrictOrdering());
+                stopWatch.Restart();
+                action(null, null);
+                stopWatch.Stop();
+                _testOutputHelper.WriteLine($"compile linkedAwards {linkedAwards.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+                stopWatch.Restart();
+                action(null, null);
+                stopWatch.Stop();
+                _testOutputHelper.WriteLine($"query linkedAwards {linkedAwards.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            }
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedDistributionGroups)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedDistributionGroups {linkedDistributionGroups.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedEquityHolders)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedEquityHolders {linkedEquityHolders.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedGrantPackageCodes)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedGrantPackageCodes {linkedGrantPackageCodes.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedGrantPackageCodesExerciseAgreement)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedGrantPackageCodesExerciseAgreement {linkedGrantPackageCodesExerciseAgreement.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedNone)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedNone {linkedNone.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedPlans)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedPlans {linkedPlans.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedPlansExerciseAgreement)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedPlansExerciseAgreement {linkedPlansExerciseAgreement.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedGrantPackageCodeSeedCapitalAcceptance)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedGrantPackageCodeSeedCapitalAcceptance {linkedGrantPackageCodeSeedCapitalAcceptance.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
+            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedTransactions)
+            //{
+            //    stopWatch.Restart();
+            //    action(null, null);
+            //    stopWatch.Stop();
+            //    _testOutputHelper.WriteLine($"compile linkedTransactions {linkedTransactions.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            //}
         }
 
         [Fact(Skip = "Dev Test")]

@@ -23,8 +23,35 @@ namespace EM.Entities.DataAccess
 
         public Expression<Func<EMS_RS_AWARD, AwardType>> RsAwardAwardTypeSelector()
         {
-            var awardTypeSelector = this.AwardTypeSelector();
-            return x => awardTypeSelector.Invoke(x.RESTRICTEDSTOCKTYPECODE).Value;
+            return x => x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "I" ? AwardType.ISO :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "ISO" ? AwardType.ISO :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "N" ? AwardType.NQSO :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "SSAR" ? AwardType.SSAR :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "A" ? AwardType.RSA :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSA" ? AwardType.RSA :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "P" ? AwardType.RSP :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSP" ? AwardType.RSP :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "U" ? AwardType.RSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSU" ? AwardType.RSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS" ? AwardType.PSS :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU" ? AwardType.PSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "DSU" ? AwardType.DSU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSA" ? AwardType.PSA :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "UKU" ? AwardType.UKU :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "UKA" ? AwardType.UKA :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS-B" ? AwardType.PSSB :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS-M" ? AwardType.PSSM :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU-B" ? AwardType.PSUB :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU-B" ? AwardType.CPSUB :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU-M" ? AwardType.CPSUM :
+            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PIU" ? AwardType.PIU :
+            ((AwardType?)null).Value;
         }
 
         public Expression<Func<EMS_RS_AWARD, DateTime, GrantStatus?>> RsAwardGrantStatus()
@@ -36,8 +63,35 @@ namespace EM.Entities.DataAccess
 
         public Expression<Func<BS__EMS_OPTION_GRANT, AwardType>> StockOptionAwardTypeSelector()
         {
-            var awardTypeSelector = this.AwardTypeSelector();
-            return x => awardTypeSelector.Invoke(x.OPTIONTYPECODE).Value;
+            return x => x.OPTIONTYPECODE.ToUpper() == "I" ? AwardType.ISO :
+            x.OPTIONTYPECODE.ToUpper() == "ISO" ? AwardType.ISO :
+            x.OPTIONTYPECODE.ToUpper() == "N" ? AwardType.NQSO:
+            x.OPTIONTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO:
+            x.OPTIONTYPECODE.ToUpper() == "SSAR" ? AwardType.SSAR :
+            x.OPTIONTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR:
+            x.OPTIONTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ:
+            x.OPTIONTYPECODE.ToUpper() == "A" ? AwardType.RSA:
+            x.OPTIONTYPECODE.ToUpper() == "RSA" ? AwardType.RSA:
+            x.OPTIONTYPECODE.ToUpper() == "P" ? AwardType.RSP:
+            x.OPTIONTYPECODE.ToUpper() == "RSP" ? AwardType.RSP:
+            x.OPTIONTYPECODE.ToUpper() == "U" ? AwardType.RSU:
+            x.OPTIONTYPECODE.ToUpper() == "RSU" ? AwardType.RSU :
+            x.OPTIONTYPECODE.ToUpper() == "PSS" ? AwardType.PSS:
+            x.OPTIONTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU:
+            x.OPTIONTYPECODE.ToUpper() == "PSU" ? AwardType.PSU:
+            x.OPTIONTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU:
+            x.OPTIONTYPECODE.ToUpper() == "DSU" ? AwardType.DSU :
+            x.OPTIONTYPECODE.ToUpper() == "PSA" ? AwardType.PSA :
+            x.OPTIONTYPECODE.ToUpper() == "UKU" ? AwardType.UKU:
+            x.OPTIONTYPECODE.ToUpper() == "UKA" ? AwardType.UKA:
+            x.OPTIONTYPECODE.ToUpper() == "PSS-B" ? AwardType.PSSB :
+            x.OPTIONTYPECODE.ToUpper() == "PSS-M" ? AwardType.PSSM :
+            x.OPTIONTYPECODE.ToUpper() == "PSU-B" ? AwardType.PSUB :
+            x.OPTIONTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM:
+            x.OPTIONTYPECODE.ToUpper() == "CPSU-B" ? AwardType.CPSUB :
+            x.OPTIONTYPECODE.ToUpper() == "CPSU-M" ? AwardType.CPSUM :
+            x.OPTIONTYPECODE.ToUpper() == "PIU" ? AwardType.PIU :
+            ((AwardType?)null).Value;
         }
 
         public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, GrantStatus?>> StockOptionGrantStatus()

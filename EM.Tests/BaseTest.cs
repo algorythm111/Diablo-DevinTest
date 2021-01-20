@@ -411,6 +411,14 @@ namespace EM.Tests
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
+            collection.AddScoped<IContactInfoDal, ContactInfoDal>();
+            collection.AddScoped<IGrantDal, GrantDal>();
+            collection.AddScoped<ITransactionDal, TransactionDal>();
+            collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
+            {
+                EmailDomain = "@certent.com",
+                Environment = "local",
+            });
 
             // non-db dependency injection
             collection.AddTransient<IPathProvider>(isp => new TestPathProvider(""));

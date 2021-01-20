@@ -1695,7 +1695,9 @@ namespace EM.BusinessLogic.Services
                     GrantStatus = l.GrantStatus.ToString(),
                     SequenceNumber = l.PlanSequenceNumber,
                     PlanName = l.PlanName,
-                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null
+                    EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
+                    PlanId = l.PlanId,
+                    PlanSequenceNumber = l.PlanSequenceNumber
                 }).OfType<LinkedGrantEnvelopeDTO>().ToList();
             }
 
@@ -3342,7 +3344,7 @@ namespace EM.BusinessLogic.Services
                     recipients
                     .Where(x => x.RecipientStatus != RecipientStatus.Pending)
                     .Select(x => (
-                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeVoidedPortal: NotificationTypeCode.DocMgmtEnvelopeVoidedExternal),
+                            (x.RecipientAuth == RecipientAuth.Portal ? NotificationTypeCode.DocMgmtEnvelopeVoidedPortal : NotificationTypeCode.DocMgmtEnvelopeVoidedExternal),
                             NotificationQueueType.DocumentEnvelopeRecipientId,
                             (decimal)x.Id))
                         .ToList());
