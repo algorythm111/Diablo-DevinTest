@@ -3646,7 +3646,7 @@ namespace EM.Entities.Repositories
                         pp = espp == null ? null : espp.PURCHASEPERIODNUM,
                         availableSaleDate = espp == null ? null : (espp.AVAILABLESALEDATE.HasValue 
                             && espp.ESPP_SALE_RESTRICTION_TERMINATION_ENABLED == "Y")
-                            ? OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, DateTime.Now) 
+                            ? (OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EQUITYHOLDERID, DateTime.Now) ?? espp.AVAILABLESALEDATE)
                             : espp.AVAILABLESALEDATE,
                         offeringPeriodId = espp == null ? (decimal?)null : espp.OFFERINGPERIODID
                     }
