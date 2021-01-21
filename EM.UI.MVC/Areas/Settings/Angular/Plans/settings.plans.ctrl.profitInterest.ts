@@ -1,5 +1,5 @@
 ﻿namespace settings.plans {
-    (function() {
+    (function () {
 
         angular.module("settings.plans")
             .controller("settingsPlansProfitInterestController", [
@@ -179,7 +179,7 @@
                 ];
             }
 
-            getTaxPayoutMethods(taxConfig: TaxPaymentConfigurationDTO): SelectOption[] {
+            getTaxPayoutMethods(taxConfig: ITaxPaymentConfiguration): SelectOption[] {
 
                 if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout || taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
                     return this.taxPayoutMethods.filter(payout => payout.value !== TaxPayoutMethod.WithholdToCover);
@@ -195,12 +195,12 @@
             }
 
 
-            getTaxEventDescription = (taxConfig: TaxPaymentConfigurationDTO): string => {
+            getTaxEventDescription = (taxConfig: ITaxPaymentConfiguration): string => {
                 return this.mapTaxEventProperties(taxConfig).description;
             }
 
 
-            getTaxEventDisplayOrder = (taxConfig: TaxPaymentConfigurationDTO): number => {
+            getTaxEventDisplayOrder = (taxConfig: ITaxPaymentConfiguration): number => {
                 return this.mapTaxEventProperties(taxConfig).displayOrder;
             }
 
@@ -240,7 +240,7 @@
             }
 
 
-            get piuTerminationConfigurations(): TerminationConfigurationDTO[] {
+            get piuTerminationConfigurations(): ITerminationConfiguration[] {
                 let piuTermConfig = this.planSvc.planTerminationConfigs
                     .filter(tc => tc.awardType === "PIU")
                     .map(tc => tc.terminationConfigurations);
@@ -253,7 +253,7 @@
             }
 
 
-            get piuFmvConfigurations(): FairMarketValueDefinitionDTO[] {
+            get piuFmvConfigurations(): IFairMarketValueDefinition[] {
                 let piuFmvConfigs = this.planSvc.planFMVDefinitions
                     .filter(fmv => fmv.fairMarketValueType.fairMarketValueCategory === FmvCategory.ProfitInterest);
 
@@ -279,14 +279,14 @@
 
 
             // Finds the PIU Stock Distribution rounding rule in the plan service
-            private getStockDistRoundingRule(): RoundingRuleDefinitionDTO {
+            private getStockDistRoundingRule(): IRoundingRuleDefinition {
                 let piuRoundingRule = this.planSvc.planRoundingRules.filter(rule => rule.roundingPurpose === "PIU Stock Distribution");
                 return piuRoundingRule[0];
             }
 
 
             // Uses the properties of a tax payment config to determine the PIU tax event description and display order
-            private mapTaxEventProperties(taxConfig: TaxPaymentConfigurationDTO): { description: string, displayOrder: number } {
+            private mapTaxEventProperties(taxConfig: ITaxPaymentConfiguration): { description: string, displayOrder: number } {
                 if (taxConfig.taxEvent === TaxEventType.CRSUNormalVestingWithPayout) {
                     return { description: "Time Based - Cash Payout", displayOrder: 3 };
                 } else if (taxConfig.taxEvent === TaxEventType.CPSUNormalVestingWithPayout) {

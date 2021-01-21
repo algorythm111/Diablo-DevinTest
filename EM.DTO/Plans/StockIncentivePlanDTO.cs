@@ -16,6 +16,7 @@ namespace EM.DTO.Plans
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
         public SecurityDTO Security { get; set; }
+        public VestingTemplateDTO AssumedVestingTemplate { get; set; } = new VestingTemplateDTO();
         public DateTime EffectiveDate { get; set; }
         public string PricingModel { get; set; } // enum
         public bool UseDividendsInPricing { get; set; }

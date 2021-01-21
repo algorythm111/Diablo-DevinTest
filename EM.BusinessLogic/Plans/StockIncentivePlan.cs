@@ -87,6 +87,7 @@ namespace EM.BusinessLogic.Plans
         public int TerminationAccelerationYears { get; set; }
         public int SequenceNumber { get; set; }
         public Security Security { get; set; }
+        public VestingTemplate AssumedVestingTemplate { get; set; } = new VestingTemplate();
         public TaxElectionText TaxElectionText { get; set; }
         public List<AwardType> LinkedAwardTypes { get; set; }
         public string ExercisePackage { get; set; }
