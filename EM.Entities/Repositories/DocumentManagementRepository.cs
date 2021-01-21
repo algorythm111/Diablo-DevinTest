@@ -2733,7 +2733,7 @@ namespace EM.Entities.Repositories
                              erl.RecipientLinkType == RecipientLinkType.RsAward ? rsa.AWARDNUMBER :
                              erl.RecipientLinkType == RecipientLinkType.Exercise ? OracleFunctions.F_TO_CHAR((int)ex.TRANSACTIONREFERENCEID, null) :
                              erl.RecipientLinkType == RecipientLinkType.SecurityIssue ? OracleFunctions.F_TO_CHAR((int)si.CERTIFICATENUMBER, null) :
-                             erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? OracleFunctions.F_TO_CHAR((int)sci.SEEDCAPITALID, null) :
+                             erl.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? sci.DEBTIDNUMBER :
                              erl.RecipientLinkType == RecipientLinkType.RsEvent || erl.RecipientLinkType == RecipientLinkType.PIURepurchase ? OracleFunctions.F_TO_CHAR((int)te.TRANSACTIONREFERENCEID, null) :
                              null
                             ).FirstOrDefault(),
