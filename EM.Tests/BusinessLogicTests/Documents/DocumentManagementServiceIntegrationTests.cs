@@ -424,6 +424,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 {
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopesOld(companyId, 1000065, pageSize, page, filters, sortDto),
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopes(companyId, 1000065, pageSize, page, filters, sortDto),
+                    //(filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopes1(companyId, 1000065, pageSize, page, filters, sortDto),
+                    //(filters, sortDto) => this.DocumentManagementService.GetLinkedAwardEnvelopes2(companyId, 1000065, pageSize, page, filters, sortDto),
+                    //(filters, SortDTO) => this.DocumentManagementService.GetDocumentLibraryList(companyId, filters, SortDTO, page, pageSize)
                 };
             var linkedDistributionGroups = new List<Action<Dictionary<string, List<string>>, SortDTO>>()
                 {
@@ -471,7 +474,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     (filters, sortDto) => this.DocumentManagementService.GetLinkedTransactionEnvelopes(companyId, 1, pageSize, page, filters, sortDto),
                 };
 
-            this.DocumentManagementService.GetDocumentLibraryList(companyId, null, null, 1, 100);
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
 
             var stopWatch = new Stopwatch();
             foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedAwards)
@@ -492,13 +495,13 @@ namespace EM.Tests.BusinessLogicTests.Documents
             //    stopWatch.Stop();
             //    _testOutputHelper.WriteLine($"compile linkedDistributionGroups {linkedDistributionGroups.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
             //}
-            //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedEquityHolders)
-            //{
-            //    stopWatch.Restart();
-            //    action(null, null);
-            //    stopWatch.Stop();
-            //    _testOutputHelper.WriteLine($"compile linkedEquityHolders {linkedEquityHolders.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
-            //}
+            foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedEquityHolders)
+            {
+                stopWatch.Restart();
+                action(null, null);
+                stopWatch.Stop();
+                _testOutputHelper.WriteLine($"compile linkedEquityHolders {linkedEquityHolders.IndexOf(action)} - {stopWatch.ElapsedMilliseconds}");
+            }
             //foreach (Action<Dictionary<string, List<string>>, SortDTO> action in linkedGrantPackageCodes)
             //{
             //    stopWatch.Restart();

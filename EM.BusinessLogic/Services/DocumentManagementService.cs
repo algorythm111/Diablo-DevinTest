@@ -1351,6 +1351,16 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant(companyId, packageId, pageSize, page, filters, sortDTO);
         }
 
+        public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes1(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        {
+            return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant1(companyId, packageId, pageSize, page, filters, sortDTO);
+        }
+
+        public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes2(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        {
+            return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant2(companyId, packageId, pageSize, page, filters, sortDTO);
+        }
+
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
