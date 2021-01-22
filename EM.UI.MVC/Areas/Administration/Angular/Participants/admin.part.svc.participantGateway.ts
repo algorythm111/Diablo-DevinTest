@@ -545,6 +545,13 @@
             return getLookUpCategoryValuesPromise.query().$promise;
         }
 
+        me.getIsFeatureEnabled = function (featureCode) {
+            var apiResource = gatewaySvc.createResourceWithParams(
+                '/EM/api/featureflags/isfeatureenabled', { featureCode: featureCode }, false);
+            var getPromise = apiResource.query().$promise;
+            return getPromise;
+        }
+
     };
 
 })();

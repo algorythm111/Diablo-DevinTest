@@ -35,6 +35,7 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
+using EM.Entities.Preclearance;
 
 namespace EM.Entities.Repositories
 {
@@ -202,6 +203,52 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="entities"></param>
+        /// <returns></returns>
+        [Transaction]
+        [Obsolete]
+        public IEnumerable<(decimal entityId, decimal? queueid, bool successful)> QueueNotificationNoSchedule(decimal companyId, IEnumerable<(NotificationTypeCode notificationTypeCode, NotificationQueueType notificationQueueType, decimal entityId)> entities)
+        {
+            var companyNotificationCache = new Dictionary<NotificationTypeCode, decimal?>();
+            var result = new List<(decimal entityId, decimal? queueid, bool successful)>();
+            foreach (var (notificationTypeCode, notificationQueueType, entityId) in entities)
+            {
+                try
+                {
+                    if (!companyNotificationCache.ContainsKey(notificationTypeCode))
+                    {
+                        var typeTemplateId = GetCompanyTypeTemplateIdWithoutSchedule(
+                            companyId,
+                            notificationTypeCode);
+                        companyNotificationCache.Add(notificationTypeCode, typeTemplateId);
+                    }
+
+                    var templateId = companyNotificationCache[notificationTypeCode];
+                    if (!templateId.HasValue)
+                    {
+                        result.Add((entityId, null, false));
+                        continue;
+                    }
+
+                    var queueId = QueueNewNotification(templateId.Value, notificationQueueType, entityId, NotificationQueueState.Ready, false, DateTime.Now);
+                    context.SaveChanges();
+                    result.Add((entityId, queueId, true));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Queue notification exception (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}, Queue Type: {NotificationQueueType}, Entity ID: {EntityId}).",
+                        companyId, notificationTypeCode, notificationQueueType, entityId);
+                    result.Add((entityId, null, false));
+                }
+            }
+            return result;
+        }
+
         [Trace]
         private bool TryGetCompanyTypeTemplateIdAndNextScheduledRunTime(decimal companyId, NotificationTypeCode notificationTypeCode, bool useDefaultIfAutomationNotFound, out decimal? typeTemplateId, out DateTime? nextRunTime)
         {
@@ -312,6 +359,72 @@ namespace EM.Entities.Repositories
             }
             typeTemplateId = typeTemplate.TYPETEMPLATEID;
             return true;
+        }
+
+        /// <summary>
+        /// Tech Debt. Do not use! Refactor me as part of:
+        /// https://tfs.certent.com/em/EM/_workitems/edit/57520
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="notificationTypeCode"></param>
+        /// <returns></returns>
+        [Trace]
+        [Obsolete]
+        private decimal? GetCompanyTypeTemplateIdWithoutSchedule(decimal companyId, NotificationTypeCode notificationTypeCode)
+        {
+            NOTIFICATION_TYPE_TEMPLATE typeTemplate;
+            Partner typeTemplatePartner;
+            decimal? companyDedicatedFixbroker;
+            var scheduleIds = Enumerable.Empty<decimal>();
+            var typeCode = _notificationEnumTranslator.TranslateNotificationTypeCode(notificationTypeCode);
+            var automations = _notificationDal.GetNotificationAutomations(companyId, typeCode).ToList();
+            var count = automations.Count();
+            if (count < 0 || count > 1)
+            {
+                _logger.LogError("Invalid notification automation (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                return null;
+            }
+            if (count == 0)
+            {   
+                var defaultTypeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(typeCode).ToList();
+                if (defaultTypeTemplates.Count() != 1)
+                {
+                    _logger.LogError("Invalid default notification type template (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+                typeTemplate = defaultTypeTemplates[0];
+
+                var id = _companyRepository.GetCompanyById(companyId.ToInt()).DedicatedFixBrokerId;
+                companyDedicatedFixbroker = id <= 0 ? (decimal?)null : id;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+            }
+            else
+            {
+                if (!"Y".Equals(automations[0].ENABLED, StringComparison.OrdinalIgnoreCase))
+                {
+                    _logger.LogWarning("Notification automation disabled (Company ID: {CompanyId}, Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+                typeTemplate = automations[0].NOTIFICATION_TYPE_TEMPLATE;
+                companyDedicatedFixbroker = automations[0].BS__EMS_COMPANY.COMPANYDEDICATEDFIXBROKER;
+
+                _partnerIntegrationRepository.TryGetNotificationPartnerId(typeTemplate.TYPETEMPLATEID, out typeTemplatePartner);
+            }
+
+            var featureIds = typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS == null ? Enumerable.Empty<decimal>() :
+                typeTemplate.NOTIFICATION_TYPE.NOTIFICATION_TYPE_GROUPS
+                    .Where(x => x.NOTIFICATION_GROUP.NotificationGroupType == NotificationGroupType.Feature && x.NOTIFICATION_GROUP.ENTITYID.HasValue)
+                    .Select(x => x.NOTIFICATION_GROUP.ENTITYID.Value).ToList();
+            foreach (var featureId in featureIds)
+            {
+                if (!IsFeatureEnabled(companyId, featureId, typeTemplatePartner, companyDedicatedFixbroker))
+                {
+                    _logger.LogWarning("The feature associated to the notification is disabled for the company (Company ID: {CompanyId}, Notification Type Code: {NotificationTypeCode}).", companyId, notificationTypeCode);
+                    return null;
+                }
+            }
+            return typeTemplate.TYPETEMPLATEID;
         }
 
         [Transaction]
@@ -678,7 +791,7 @@ namespace EM.Entities.Repositories
         {
             try
             {
-                var entity = _notificationDal.GetQueueData(
+                EntityData entity = _notificationDal.GetQueueData(
                         queueId,
                         EnvelopeRecipientCompanyContactToEntityData(),
                         EnvelopeRecipientEquityHolderToEntityData(),
@@ -690,8 +803,26 @@ namespace EM.Entities.Repositories
                         EnvelopeRecipientDefaultToEntityData(),
                         EquityHolderToEntityData(),
                         GrantToEntityData(),
-                        RsAwardToEntityData()
+                        RsAwardToEntityData(),
+                        GetPreclearanceData()
                     );
+
+                IEnumerable<string> recipients = Enumerable.Empty<string>();
+                if (entity.PreclearanceId.HasValue)
+                {
+                    recipients = context.BS__EMS_USERS.AsNoTracking()
+                        .Join(context.BS__EMS_COMPANY_ROLE_USERS.Where(cru => cru.COMPANYID == entity.CompanyId && cru.ROLEID == 22),
+                            beu => beu.USERID,
+                            cru => cru.USERID,
+                            (beu, cru) => beu.BS__EMS_CONTACT_INFO.EMAILADDRESS)
+                        .Where(e => e != null)
+                        .Distinct()
+                        .ToArray();
+                }
+                else
+                {
+                    recipients = new[] { entity.EmailAddress };
+                }
 
                 if (entity == null)
                 {
@@ -780,17 +911,40 @@ namespace EM.Entities.Repositories
                 #endregion
 
                 RenderedEmail renderedEmail = RenderEmailTemplate(emailTemplate, replacementDictionary);
-
                 Dictionary<string, string> certentIdentifierDictionary = GetCertentTrackingIdForOutboundEmail(queueId);
 
                 if (inSandboxMode)
                 {
                     //DEVNOTE: Adding the email details to log if sandbox mode is set to true. No reference to EM.Entites in EM.Business Logic
                     //This beats the separation of concerns but limited due to existing design.
-                    LogSandBoxEmail(entity.EmailAddress, renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
+                    LogSandBoxEmail(string.Join("; ", recipients), renderedEmail.Subject, renderedEmail.Body, config.SenderEmail, config.BccEmail);
                 }
 
-                bool result = await _sendgrid.SendEmail(entity.EmailAddress, renderedEmail, certentIdentifierDictionary, sendgridApiKey, config.SenderEmail, config.SenderName, config.BccEmail, config.Headers);
+                bool result;
+                if (recipients.Count() > 1)
+                {
+                    result = await _sendgrid.SendSingleEmailToMultipleRecipients(
+                        recipients,
+                        renderedEmail,
+                        certentIdentifierDictionary,
+                        sendgridApiKey,
+                        config.SenderEmail,
+                        config.SenderName,
+                        config.BccEmail,
+                        config.Headers).ConfigureAwait(false);
+                }
+                else
+                {
+                    result = await _sendgrid.SendEmail(
+                        recipients.FirstOrDefault(),
+                        renderedEmail,
+                        certentIdentifierDictionary,
+                        sendgridApiKey,
+                        config.SenderEmail,
+                        config.SenderName,
+                        config.BccEmail,
+                        config.Headers).ConfigureAwait(false);
+                }
 
                 if (!result)
                 {
@@ -1093,7 +1247,20 @@ namespace EM.Entities.Repositories
                 companyId,
                 equityHolderId).FirstOrDefault();
 
-            if (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)) {
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "blockactivation")
+            {
+                message = "Equity holder account activation setting is set to block";
+                return false;
+            }
+
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "bypassoneshare")
+            {
+                return true;
+            }
+
+            if (equityHolder.ACCACTIVATIONSETTING.ToLower() == "requireoneshare" &&
+                (sharesOutstanding > 0 || IsEquityHolderEsppEligible(equityHolder)))
+            {
                 return true;
             }
 
@@ -1616,7 +1783,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1642,7 +1810,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1668,7 +1837,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1694,7 +1864,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1720,7 +1891,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1746,7 +1918,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = s.ID,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1772,7 +1945,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1798,7 +1972,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = r.VENDORURL,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1824,7 +1999,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1850,7 +2026,8 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
             };
         }
 
@@ -1876,7 +2053,36 @@ namespace EM.Entities.Repositories
                 SeedCapitalSecurityIssueId = null,
                 SigningSessionLink = null,
                 Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
-                TypeTemplateId = q.TYPETEMPLATEID
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = null
+            };
+        }
+
+
+        [Trace]
+        private Expression<Func<NOTIFICATION_QUEUE, PRECLEARANCE_REQUEST, EntityData>> GetPreclearanceData()
+        {
+            return (q, pr) => new EntityData()
+            {
+                Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
+                CompanyContactId = null,
+                CompanyDedicatedFixBroker = null,
+                CompanyId = pr.EMS_EQUITYHOLDER.COMPANYID,
+                EmailAddress = null,
+                EquityHolderId = pr.EQUITYHOLDERID,
+                ExerciseId = null,
+                FirstName = pr.EMS_EQUITYHOLDER.FIRSTNAME,
+                GrantId = null,
+                LastName = pr.EMS_EQUITYHOLDER.LASTNAME,
+                Phone = null,
+                QueueStateId = q.QUEUESTATEID,
+                RsAwardid = null,
+                SecurityIssueId = null,
+                SeedCapitalSecurityIssueId = null,
+                SigningSessionLink = null,
+                Subject = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.SUBJECT,
+                TypeTemplateId = q.TYPETEMPLATEID,
+                PreclearanceId = pr.PRECLEARANCEID
             };
         }
 
@@ -1929,6 +2135,7 @@ namespace EM.Entities.Repositories
             public string SigningSessionLink { get; set; }
             public string Subject { get; set; }
             public decimal TypeTemplateId { get; set; }
+            public decimal? PreclearanceId { get; set; }
         }
 
         private class Configuration

@@ -87,9 +87,6 @@ namespace EM.Entities.Users
         [StringLength(1)]
         public string ENABLECAPTABLEANALYTICS { get; set; }
 
-        [StringLength(1)]
-        public string SAMLSSO { get; set; }
-
         [MaxLength(256)]
         public byte[] PASSWORD { get; set; }
 

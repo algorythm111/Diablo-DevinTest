@@ -144,7 +144,7 @@ namespace admin.analytics {
               },
               {
                 id: 'pdf',
-                value: 'Pdf File (PDF)',
+                value: 'PDF File (PDF)',
                 isSelected: false
               }
             ];

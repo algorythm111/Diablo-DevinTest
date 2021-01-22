@@ -1,0 +1,91 @@
+﻿<!-- bulk edit header -->
+<div class="modal-header">
+    <h3 class="modal-title">Execute Outcome Scenario</h3>
+    <div ng-repeat="alert in ctrl.uiAlertsService.alerts" role="alert" class="ng-cloak">
+        <div class="alert alert-{{alert.type}}">
+            <a href="" class="close" data-dismiss="alert" aria-label="close">&times;</a>
+            <i class="fa fa-{{ctrl.getIconClass(alert.type)}}" aria-hidden="true"></i> {{alert.message}}
+        </div>
+    </div>
+</div>
+
+<!-- bulk edit body -->
+<div class="modal-body" ng-form="launchReportForm" style="min-height: 200px;">
+    <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <div class="radio radio-primary">
+                        <input type="radio" id="rbOutcomeScenario" name="executeType" value="OutcomeScenario"
+                            required element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                        <label class="control-label" for="rbOutcomeScenario" ng-click="ctrl.executeType = 'OutcomeScenario'">
+                            Outcome Scenario
+                        </label>
+                    </div>
+                    <div class="radio radio-primary">
+                        <input type="radio" id="rbManualParameters" name="executeType" value="ManualParameters" required
+                            element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                        <label class="control-label" for="rbManualParameters" ng-click="ctrl.executeType = 'ManualParameters'">
+                            Enter Enterprise Value and Exit Date
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.outcomeScenarioBlockVisible">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO</label>
+                    <select name="outcomeScenario" ng-model="ctrl.outcomeScenario"
+                        class="form-control input-sm" id="outcomeScenario" required element-modifier="inputValModifier"
+                        ng-options="outcomeScenario as outcomeScenario.name for outcomeScenario in ctrl.options.outcomeScenarios">
+                        <option value="" selected>-- Choose --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.manualParametersBlockVisible">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
+                    <input type="text" formatted-numbers value-type="price" precision="2"
+                        ng-model="ctrl.enterpriseValue" class="form-control input-sm" id="enterpriseValue" min="0"
+                        ng-min="0" max="999999999999" ng-max="999999999999" element-modifier="inputValModifier"
+                        ng-required="ctrl.manualParametersBlockVisible" />
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label class="form-label" for="exitDate">EXIT DATE</label>
+                    <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.exitDate"
+                        is-required="ctrl.manualParametersBlockVisible">
+                    </date-picker-input>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+
+                <div class="form form-group">
+                    <label class="control-label" for="outcomeScenario">REPORT TYPE</label>
+                    <select name="reportType" ng-model="ctrl.reportType" class="form-control input-sm"
+                        id="reportType" element-modifier="inputValModifier">
+                        <option value="" disabled>-- Choose --</option>
+                        <option value="html" selected>Web Report (HTML)</option>
+                        <option value="xlsx">Excel File (XLSX)</option>
+                        <option value="pdf">PDF File (PDF)</option>
+                    </select>
+                </div>
+
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>
+
+<!-- bulk edit footer -->
+<div class="modal-footer">
+    <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
+    <button class="btn btn-primary" type="button" ng-click="ctrl.run()">
+        Run
+    </button>
+</div>

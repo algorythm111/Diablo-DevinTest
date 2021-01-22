@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.CapControls
 			BP.ClientID = (int)prms.ClientID;
 			BP.ScenarioID = -99;
 			BP.SkipProRata = false;
+            BP.CapControlsRepository = repo;
 
 			BP.CloseDate = (DateTime)prms.ExitDate;
 

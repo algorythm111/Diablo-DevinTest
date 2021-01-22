@@ -4,8 +4,10 @@
             <div class="row title-bar static-first-row">
                 <div class="col-sm-10 pull-left">
                     <h1>
-                        <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.package.id}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray">Envelopes</a>
-                        <i class="fa fa-angle-right disabled-gray"></i>
+                        <a href="/em/Administration/DocumentManagement/Index" class="disabled-gray">Document Management</a>
+                        <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.package.id"></i>
+                        <a href="/em/Administration/DocumentManagement/DocumentPackageDetails/{{ctrl.vm.package.id}}#/DocumentPackageDetail/SummaryDetail" class="disabled-gray" ng-cloak>{{ctrl.vm.package.name}}</a>
+                        <i class="fa fa-angle-right disabled-gray" ng-cloak ng-if="ctrl.vm.envelopeDetails.envelopeCode"></i>
                         <span class="ng-cloak">{{ctrl.vm.envelopeDetails.envelopeCode}}</span>
                     </h1>
                 </div>
@@ -14,7 +16,7 @@
         <div class="container container-fluid static-header-view-container">
             <div class="card card-default">
                 <div class="card-heading">
-                    Envelope
+                    Details
                 </div>
                 <div class="card-body card-body-element-pad">
                     <div class="row">
@@ -62,7 +64,7 @@
                                    ng-model="ctrl.vm.package.name" />
                         </div>
                         <div class="col-sm-2 form-group">
-                            <label class="control-label" for="linkType">Attached To - {{ctrl.vm.envelopeDetails.linkTypeDetail.description}}</label>
+                            <label class="control-label" for="linkType">Linked To - {{ctrl.linkTypeDetail}}</label>
                             <input type="text" class="form-control input-sm"
                                    id="linkType"
                                    name="linkType"
@@ -121,7 +123,7 @@
                 <div class="row-spacer"></div>
                 <uib-accordion-group class="card card-default card-section" is-open="ctrl.vm.eventHistoryIsOpen">
                     <uib-accordion-heading>
-                        <span class="card-heading no-border">Document History</span>
+                        <span class="card-heading no-border">History</span>
                         <span class="pull-right">
                             <i class="glyphicon documentManagement-chevron" ng-class="{'glyphicon-chevron-down': ctrl.vm.eventHistoryIsOpen, 'glyphicon-chevron-right': !ctrl.vm.eventHistoryIsOpen}"></i>
                         </span>

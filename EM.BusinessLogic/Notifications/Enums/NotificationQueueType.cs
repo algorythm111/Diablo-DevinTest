@@ -5,6 +5,7 @@
         EquityHolderId = 1,
         GrantId,
         RsAwardId,
-        DocumentEnvelopeRecipientId
+        DocumentEnvelopeRecipientId,
+        PreclearanceRequestId
     }
 }

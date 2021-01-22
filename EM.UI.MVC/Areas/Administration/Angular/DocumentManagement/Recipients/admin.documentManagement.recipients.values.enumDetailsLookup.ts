@@ -79,43 +79,43 @@
             },
             RecepientDynamicTypeLookup: {
                 [RecipientDynamicType.LinkedCompanyContacts]: {
-                    description: "Linked Company Contacts",
+                    description: "Company Contacts",
                     enum: RecipientDynamicType.LinkedCompanyContacts
                 },
                 [RecipientDynamicType.LinkedDistributionGroups]: {
-                    description: "Linked Distribution Groups",
+                    description: "Distribution Groups",
                     enum: RecipientDynamicType.LinkedDistributionGroups
                 },
                 [RecipientDynamicType.LinkedEquityHolders]: {
-                    description: "Linked Equity Holders",
+                    description: "Participants",
                     enum: RecipientDynamicType.LinkedEquityHolders
                 },
                 [RecipientDynamicType.LinkedGrantPackageCodes]: {
-                    description: "Linked Grant Package Codes",
+                    description: "Grant Package Codes",
                     enum: RecipientDynamicType.LinkedGrantPackageCodes
                 },
                 [RecipientDynamicType.LinkedGrants]: {
-                    description: "Linked Grants",
+                    description: "Grants",
                     enum: RecipientDynamicType.LinkedGrants
                 },
                 [RecipientDynamicType.LinkedPlans]: {
-                    description: "Linked Plans",
+                    description: "Plans",
                     enum: RecipientDynamicType.LinkedPlans
                 },
                 [RecipientDynamicType.LinkedSecurities]: {
-                    description: "Linked Securities",
+                    description: "Securities",
                     enum: RecipientDynamicType.LinkedSecurities
                 },
                 [RecipientDynamicType.LinkedSecurityIssues]: {
-                    description: "Linked Security Issues",
+                    description: "Security Transactions",
                     enum: RecipientDynamicType.LinkedSecurityIssues
                 },
                 [RecipientDynamicType.LinkedSeedCapitalIssues]: {
-                    description: "Linked SeedCapital Issues",
+                    description: "SeedCapital Issues",
                     enum: RecipientDynamicType.LinkedSeedCapitalIssues
                 },
                 [RecipientDynamicType.LinkedTransactions]: {
-                    description: "Linked Transasctions",
+                    description: "Transactions",
                     enum: RecipientDynamicType.LinkedTransactions
                 },
                 [RecipientDynamicType.LinkedNone]: {
@@ -137,7 +137,7 @@
                     enum: RecipientLinkType.EquityHolder
                 },
                 [RecipientLinkType.Exercise]: {
-                    description: "Exercise",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.Exercise
                 },
                 [RecipientLinkType.GrantPackageCode]: {
@@ -145,7 +145,7 @@
                     enum: RecipientLinkType.GrantPackageCode
                 },
                 [RecipientLinkType.PIURepurchase]: {
-                    description: "PIU Repurchase",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.PIURepurchase
                 },
                 [RecipientLinkType.Plan]: {
@@ -157,7 +157,7 @@
                     enum: RecipientLinkType.RsAward
                 },
                 [RecipientLinkType.RsEvent]: {
-                    description: "RS Event",
+                    description: "Transaction ID",
                     enum: RecipientLinkType.RsEvent
                 },
                 [RecipientLinkType.Security]: {

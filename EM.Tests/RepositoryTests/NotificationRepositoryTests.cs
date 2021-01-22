@@ -8,6 +8,7 @@ using Xunit;
 using System.Collections.Generic;
 using EM.Entities.Notifications;
 using EM.BusinessLogic.PartnerIntegration;
+using System.Threading.Tasks;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -160,6 +161,35 @@ namespace EM.Tests.RepositoryTests
                 },
                 NotificationTypeCode.SharesDeposited,
                 false);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void QueuePreclearanceNotifications()
+        {
+            var companyId = 108791;
+            var notiInfos = new[]
+            {
+                (NotificationTypeCode.PreclearanceProcessed, NotificationQueueType.EquityHolderId, 4176061m)
+            };
+
+            NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
+            NotificationRepository.ProcessNotificationQueueItems();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void ProcessPreclearanceSOANotification()
+        {
+            var companyId = 108791m;
+            var requestId = 1000108m;
+            var notiInfos = new[]
+            {
+                (NotificationTypeCode.PreclearanceRequested, NotificationQueueType.PreclearanceRequestId, requestId)
+            };
+
+            NotificationRepository.QueueNotificationNoSchedule(companyId, notiInfos);
+            NotificationRepository.ProcessNotificationQueueItems();
         }
     }
 }

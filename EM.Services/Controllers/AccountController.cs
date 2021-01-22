@@ -54,6 +54,7 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepo;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureService _featureService;
+        private readonly IFeatureRepository _featureRepository;
         private readonly ILogger<AccountController> _logger;
 
         /// <summary>
@@ -66,6 +67,7 @@ namespace EM.Services.Controllers
             ISiteRepository siteRepository,
             ISchemaPropertiesRepository schemaPropertiesRepository,
             IFeatureService featureService,
+            IFeatureRepository featureRepository,
             ILogger<AccountController> logger)
         {
             _userRepo = userRepository;
@@ -75,6 +77,7 @@ namespace EM.Services.Controllers
             _siteRepo = siteRepository;
             _schemaPropertiesRepository = schemaPropertiesRepository;
             _featureService = featureService;
+            _featureRepository = featureRepository;
             _logger = logger;
         }
 
@@ -985,6 +988,7 @@ namespace EM.Services.Controllers
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
             dto.EnabledFeatures = _featureService.GetUserProfileFeatures(SessionVars.CompanyID);
+            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", SessionVars.CompanyID).Enabled;
 
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }

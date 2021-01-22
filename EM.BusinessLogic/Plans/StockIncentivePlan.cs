@@ -105,6 +105,7 @@ namespace EM.BusinessLogic.Plans
         public bool VestingOccurs { get; set; }
         public bool VestingAccelerates { get; set; }
         public decimal? AccelerationPercent { get; set; }
+        public decimal? AssumedGrantPrice { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }

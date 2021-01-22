@@ -61,6 +61,9 @@
         // we only disable the statusAsOf field when the participant has not ever been terminated.
         me.neverBeTerminated = true;
 
+        // If onboarding set to on will show Account Acivation Setting
+        me.isOnboardingFeatureEnabled = $localStorage.userProfileLocal.onBoardingEnabled;
+
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
@@ -164,6 +167,11 @@
         me.getLookUpCategoryValues = function (categoryId) {
             var getLookUpCategoryValuesPromise = me.participantGateway.getLookUpCategoryValues(categoryId);
             return getLookUpCategoryValuesPromise;
+        }
+
+        me.getIsFeatureEnabled = function (featureCode) {
+            var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
+            return getPromise;
         }
 
         // data initialization
@@ -527,8 +535,7 @@
             var compensationpromise = initializeCompensation();
             var withholdingpromise = initializeWithholdings();
             var contactoptionspromise = initializeContactOptions();
-            var taxDistributionsPromise = initializeTaxDistributions();
-            
+            var taxDistributionsPromise = initializeTaxDistributions();            
 
             // everything in here will run after all data loads have finished
             $q.all([
@@ -539,7 +546,7 @@
                 compensationpromise,
                 withholdingpromise,
                 contactoptionspromise,
-                taxDistributionsPromise]).then(function() {
+                taxDistributionsPromise]).then(function () {
                 // done!
 
                 me.equityHolder.taxWithholdings = tempTaxWithholdings;
@@ -755,6 +762,7 @@
                 userId: '',
                 companyId: '',
                 hasLongShareLot:false,
+                accActivationSetting: 'requireOneShare',
                 taxWithholdings: [],
                 compensationHistory: [],
                 taxDistributions: [],

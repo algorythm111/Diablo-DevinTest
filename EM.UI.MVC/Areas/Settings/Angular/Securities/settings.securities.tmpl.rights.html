@@ -63,89 +63,6 @@
                     </div>
                 </div>
             </div>
-            <div class="card" ng-if="ctrl.isParticipationRightsDetailsDisplayed">
-                <div class="card-heading">
-                    Participation Rights Details
-                </div>
-                <div class="card-body" ng-form="ctrl.participationRightsForm">
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="participation">
-                                    PARTICIPATION RIGHTS
-                                </label>
-                                <select id="participation"
-                                        name="participation"
-                                        class="form-control input-sm"
-                                        ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        ng-change="ctrl.onParticipationChange()"
-                                        ng-model="ctrl.securitySvc.securityDetail.participation" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="participationCap">
-                                    PARTICIPATION CAP
-                                </label>
-                                <select id="participationCap"
-                                        name="participationCap"
-                                        class="form-control input-sm"
-                                        ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        ng-change="ctrl.onParticipationChange()"
-                                        ng-disabled="!ctrl.securitySvc.securityDetail.participation"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationCap" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="participationCapBasis">
-                                    PARTICIPATION CAP BASIS
-                                </label>
-                                <select type="number"
-                                        id="participationCapBasis"
-                                        class="form-control input-sm"
-                                        min="0"
-                                        ng-options="type.value as type.value for type in ctrl.availableParticipationCapBasisOptions"
-                                        ng-change="ctrl.onParticipationCapBasisChange()"
-                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationCapBasis" />
-                            </div>
-                        </div>
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="participationCapBasisAmount">
-                                    PARTICIPATION CAP BASIS AMOUNT
-                                </label>
-                                <input type="text"
-                                       id="participationCapBasisAmount"
-                                       class="form-control input-sm"
-                                       min="0"
-                                       element-modifier="inputValModifier"
-                                       format-numbers
-                                       ng-max="ctrl.participationCapBasisAmountMax"
-                                       ng-disabled="ctrl.isParticipationCapBasisDisabled"
-                                       ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple"
-                                       ng-required="ctrl.isParticipationCapBasisAmountRequired" />
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label" for="participationCap">
-                                    INCLUDE DIVIDENDS IN CAP
-                                </label>
-                                <select id="participationIncludeDividendsInCap"
-                                        name="participationIncludeDividendsInCap"
-                                        class="form-control input-sm"
-                                        ng-options="item.value as item.label for item in ctrl.YNValues"
-                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
-                                        ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
             <div class="card" ng-if="ctrl.isLiquidationRightsDetailsDisplayed">
                 <div class="card-heading">
                     Liquidation Rights Details
@@ -437,6 +354,7 @@
                                         name="dividendPaidUponConversion"
                                         class="form-control input-sm"
                                         ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        ng-change="ctrl.onPaidUponConversionChange()"
                                         ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                         ng-model="ctrl.securitySvc.securityDetail.dividendPaidUponConversion" />
                             </div>
@@ -497,9 +415,9 @@
                                         ng-model="ctrl.securitySvc.securityDetail.dividendsPaidIn" />
                             </div>
                         </div>
-                        <div class="col-sm-3">
+                        <div class="col-sm-3" ng-if="ctrl.isPaymentPriceCalculationDisplayed">
                             <div class="form-group">
-                                <label class="form-label" for="dividendCompounding">
+                                <label class="form-label" for="paymentPriceCalculation">
                                     PAYMENT PRICE CALCULATION
                                 </label>
                                 <select id="paymentPriceCalculation"
@@ -512,7 +430,7 @@
                         </div>
                         <div class="col-sm-3" ng-if="ctrl.isDividendFixedValuePerShareDisplayed">
                             <div class="form-group">
-                                <label class="form-label">
+                                <label class="form-label" for="fixedValuePerShare">
                                     FIXED VALUE PER SHARE
                                 </label>
                                 <input id="fixedValuePerShare"
@@ -523,6 +441,89 @@
                                        element-modifier="inputValModifier"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.dividendRights"
                                        ng-model="ctrl.securitySvc.securityDetail.dividendFixedValuePerShare" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card" ng-if="ctrl.isParticipationRightsDetailsDisplayed">
+                <div class="card-heading">
+                    Participation Rights Details
+                </div>
+                <div class="card-body" ng-form="ctrl.participationRightsForm">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participation">
+                                    PARTICIPATION RIGHTS
+                                </label>
+                                <select id="participation"
+                                        name="participation"
+                                        class="form-control input-sm"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        ng-change="ctrl.onParticipationChange()"
+                                        ng-model="ctrl.securitySvc.securityDetail.participation" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participationCap">
+                                    PARTICIPATION CAP
+                                </label>
+                                <select id="participationCap"
+                                        name="participationCap"
+                                        class="form-control input-sm"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        ng-change="ctrl.onParticipationChange()"
+                                        ng-disabled="!ctrl.securitySvc.securityDetail.participation"
+                                        ng-model="ctrl.securitySvc.securityDetail.participationCap" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participationCapBasis">
+                                    PARTICIPATION CAP BASIS
+                                </label>
+                                <select type="number"
+                                        id="participationCapBasis"
+                                        class="form-control input-sm"
+                                        min="0"
+                                        ng-options="type.value as type.value for type in ctrl.availableParticipationCapBasisOptions"
+                                        ng-change="ctrl.onParticipationCapBasisChange()"
+                                        ng-disabled="ctrl.isParticipationCapBasisDisabled"
+                                        ng-model="ctrl.securitySvc.securityDetail.participationCapBasis" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participationCapBasisAmount">
+                                    PARTICIPATION CAP BASIS AMOUNT
+                                </label>
+                                <input type="text"
+                                       id="participationCapBasisAmount"
+                                       class="form-control input-sm"
+                                       min="0"
+                                       element-modifier="inputValModifier"
+                                       format-numbers
+                                       ng-max="ctrl.participationCapBasisAmountMax"
+                                       ng-disabled="ctrl.isParticipationCapBasisDisabled"
+                                       ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple"
+                                       ng-required="ctrl.isParticipationCapBasisAmountRequired" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label" for="participationCap">
+                                    INCLUDE DIVIDENDS IN CAP
+                                </label>
+                                <select id="participationIncludeDividendsInCap"
+                                        name="participationIncludeDividendsInCap"
+                                        class="form-control input-sm"
+                                        ng-options="item.value as item.label for item in ctrl.YNValues"
+                                        ng-disabled="ctrl.isIncludeDividendsInCapDisabled"
+                                        ng-model="ctrl.securitySvc.securityDetail.participationIncludeDividendsInCap" />
                             </div>
                         </div>
                     </div>

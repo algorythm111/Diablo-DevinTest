@@ -10,6 +10,8 @@ using EM.BusinessLogic.CapControls.Enum;
 using System.Linq;
 using System.Threading;
 using EM.BusinessLogic.Analytics.CapTableAnalyticsCalc;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -240,11 +242,25 @@ namespace EM.BusinessLogic.CapControls
 		ManualResetEvent tEvent;
 		int tID;
 		public AllClientData ClientData { get; set; }
+        public ICapControlsRepository CapControlsRepository { get; set; }
+
 		public SiteExceptionDetail ExceptionDetail { get; set; }
 
 		public PersonalOutcomeData()
 		{
 		}
+
+        public PersonalOutcomeData(PersonalOutcomeParentParams prms, bool loadParent, ICapControlsRepository capControlsRepository)
+        {
+            CapControlsRepository = capControlsRepository;
+
+             if (ClientData == null)
+                  ClientData = new AllClientData(prms.ClientID.ToInt(), capControlsRepository);
+             ClientData.PullData(this.GetType());
+
+			// Build Required data tables
+			GetData(prms, loadParent);
+        }
 		public PersonalOutcomeData(int clientId, AllClientData clientData)
 		{
 			ClientData = clientData;
@@ -259,7 +275,7 @@ namespace EM.BusinessLogic.CapControls
 		}
 		public PersonalOutcomeData(PersonalOutcomeParentParams prms, bool loadParent)
 		{
-			// Build Required data tables
+            // Build Required data tables
 			GetData(prms, loadParent);
 		}
 		public void ThreadRunner()
@@ -281,42 +297,37 @@ namespace EM.BusinessLogic.CapControls
 		private void GetData(PersonalOutcomeParentParams prms, bool loadParent, CapTableAnalyticsCalcEngine calced = null)
 		{
 			// Run the wi calc
-			wiCalc = calced ?? new CapTableAnalyticsCalcEngine(prms.ClientID.Value, prms.ScenarioID.Value);
+			wiCalc = calced ?? new CapTableAnalyticsCalcEngine(prms.ClientID.Value, prms.ScenarioID.Value, CapControlsRepository);
 			if (calced == null)
-				wiCalc.RunCalc((int)prms.ScenarioID);
+				wiCalc.RunCalc((int)prms.ScenarioID, ClientData);
 
-			// Load investor list
-			if (loadParent)
-			{
-				DataTable InvestorDT = GetInvestors(prms, true);
-				InvestorName = InvestorDT.Rows[0]["InvestorName"].ToString();
+            List<Investor> investors = null;
+            Dictionary<int, List<Investor>> cp = null;
+            //PersonalOutcomeData pd = null;
+			investors = GetInvestorList(ClientData.ClientId, ClientData);
+            cp = GetControlledPartyLists(ClientData.ClientId, investors, ClientData);
 
-				ParentDict = new Dictionary<int, ParentAffData>();
-				ParentList = new List<ParentAffData>();
-				ParentAffData pad = new ParentAffData();
-				pad.AffiliateID = (int)prms.AffiliateID;
-				pad.InvestorName = InvestorName;
-				ParentDict.Add((int)prms.AffiliateID, pad);
-				ParentList.Add(pad);
-			}
+            ParentDict = new Dictionary<int, ParentAffData>();
+            ParentList = new List<ParentAffData>();
+            investors.ForEach(i =>
+            {
+                ParentAffData pad = new ParentAffData()
+                {
+                    AffiliateID = i.AffiliateID,
+                    InvestorName = i.Name
+					};
 
-			// Load controlled parties list
-			if (prms != null)
-			{
-				var cpl = GetControlledPartyLists(prms.ClientID.Value);
-				foreach (KeyValuePair<int, ParentAffData> kvp in ParentDict)
-				{
-					ParentAffData pad = kvp.Value;
-					List<Investor> cp = cpl.ContainsKey(pad.AffiliateID) ? cpl[pad.AffiliateID] : null;
-					pad.GetControlledParties((int)prms.ClientID, (int)pad.AffiliateID, (bool)prms.ShowControl, pad.InvestorName, cp);
-				}
-			}
+                pad.GetControlledParties(ClientData.ClientId, pad.AffiliateID, false, pad.InvestorName, cp[i.AffiliateID]);
+                ParentDict.Add(pad.AffiliateID, pad);
+                ParentList.Add(pad);
+                
+            });
 
 			decimal pps = 0;
 			if (wiCalc.PricePerCommonShare > 0)
 				pps = wiCalc.PricePerCommonShare;
 
-			int affiliateID = calced != null ? 0 : prms.AffiliateID.Value;
+            int affiliateID = calced != null ? 0 : prms.AffiliateID.Value;
 			bool showAll = calced != null ? true : prms.ShowAll.Value;
 			BuildPersonalOutcomes(affiliateID, pps, showAll);
 
@@ -1354,7 +1365,7 @@ namespace EM.BusinessLogic.CapControls
 			{
 				AffiliateID = ca.AffiliateID,
 				Name = calcProcs.fnGetFullName(ca.EntityName, ca.FirstName, ca.MiddleName, ca.LastName, ca.Suffix),
-				AffiliateGUID = ca.AffiliateGUID
+				AffiliateGUID = Guid.NewGuid()
 			}).ToList();
 		}
 

@@ -13,7 +13,7 @@
             <tbody>
                 <tr class="form form-group">
                     <td>Vested Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_vested_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_vested_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of vested, non-performance based stock option shares that have not been exercised.</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -26,7 +26,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of unvested, non-performance based stock option shares where early exercise is permitted</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -39,7 +39,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Options</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_unvested" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of unvested, non-performance based stock option shares where early exercise is not permitted</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -52,7 +52,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Exercise Pending</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_exercise_pending" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_exercise_pending" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Exercise that are in the Pending or Elected Status</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -65,7 +65,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Unvested Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_unvested" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_unvested" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of unvested, non-performance based restricted stock units or restricted stock awards</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -78,7 +78,7 @@
                 </tr>
                 <tr>
                     <td>Releaseable Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_releaseable" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_releaseable" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of non-performance awards, that have vested but have not been released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -91,7 +91,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Awards Deferred Vested</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_deferred_vested" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_deferred_vested" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Awards that are vested and deferred, not yet released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -104,7 +104,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Earnable Perf Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_earnable_perf" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.awards_earnable_perf" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of performance awards that have not been earned, vested, or released</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -117,7 +117,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Earnable Perf Grants</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_earnable_perf" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_earnable_perf" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of performance stock options that have not been earned or not vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -130,7 +130,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Perf Grants Exercisable</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_perf_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.options_perf_exercisable" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of performance stock options that have been earned and vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -143,7 +143,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Restricted Share Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned_rsa" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned_rsa" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Awards that are of type RSA</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -156,7 +156,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Shares Owned</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.shares_owned" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>The sum of all shares issued, may include restricted shares from RSAs that have not vested</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -169,7 +169,7 @@
                 </tr>
                 <tr class="form form-group">
                     <td>Warrants</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.warrants" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.warrants" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Warrants</td>
                     <td>
                         <div class="checkbox checkbox-primary">
@@ -203,6 +203,19 @@
                                    element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
                                    ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwSharesWithheldForTaxes" />
                             <label class="control-label" for="pcwSharesWithheldForTaxes"></label>
+                        </div>
+                    </td>
+                </tr>
+                <tr class="form form-group">
+                    <td>ESPP Shares Held</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.chart.espp_shares_held" /></td>
+                    <td>ESPP Shares Held</td>
+                    <td>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="pcwEsppSharesHeld" id="pcwEsppSharesHeld"
+                                   element-modifier="inputValModifier" ng-disabled="headerCtrl.isNewAdvisorRole()"
+                                   ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.pcwEsppSharesHeld" />
+                            <label class="control-label" for="pcwEsppSharesHeld"></label>
                         </div>
                     </td>
                 </tr>

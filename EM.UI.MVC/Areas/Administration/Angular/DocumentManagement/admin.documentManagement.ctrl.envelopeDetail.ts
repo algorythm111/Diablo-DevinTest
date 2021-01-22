@@ -135,7 +135,7 @@
                                 message: d.message,
                                 performedBy: d.performedBy,
                                 timeStamp: d.timeStamp == null ? null : new Date(d.timeStamp)
-                            } 
+                            }
                         });
 
                         var distinctEnvEvents = _.uniq(this.vm.envelopeEvents, v => _.keys(v).map(function (k) {
@@ -193,7 +193,7 @@
                             download: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                             quickView: e => documentEnvelopeService.getDocumentsContent([e.docId]).then(d => {
                                 let fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                                this.quickViewFileSvc.quickViewFile(d.data, fileName);                                                              
+                                this.quickViewFileSvc.quickViewFile(d.data, fileName);
                             }),
                         }
                     },
@@ -224,6 +224,16 @@
 
                 $q.all([envelopeDetailPromise, docPromise, recPromise, eventPromise])
                     .finally(() => { this.vm.loading = false; })
+            }
+
+            public get linkTypeDetail() {
+                switch (this.vm.envelopeDetails?.linkType) {
+                    case admin.documentManagement.recipients.RecipientLinkType.StockOption:
+                    case admin.documentManagement.recipients.RecipientLinkType.RsAward:
+                        return this.vm.envelopeDetails?.awardType;
+                    default:
+                        return this.vm.envelopeDetails?.linkTypeDetail.description;
+                }
             }
         }
 

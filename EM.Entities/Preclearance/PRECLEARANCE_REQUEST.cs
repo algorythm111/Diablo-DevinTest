@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Equityholders;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -25,5 +26,6 @@ namespace EM.Entities.Preclearance
         public DateTime? CREATEDATE { get; set; }
         public DateTime? APPROVEDENDDATE { get; set; }
         public DateTime? PRECLEARANCEENDDATE { get; set; }
+        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER {get;set;}
     }
 }

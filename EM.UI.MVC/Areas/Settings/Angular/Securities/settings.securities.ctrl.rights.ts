@@ -1,8 +1,6 @@
 ﻿namespace settings.securities {
 
     const deleteScheduleMessage = 'Delete the selected schedule?';
-    const scheduleExistsMessage = 'The schedule for this day already exists.';
-    const scheduleExpirationDateViolationMessage = 'Schedule Expiration Date cannot be earlier than Start Date.';
 
     class SettingsSecuritiesRightsController implements ng.IController {
 
@@ -140,8 +138,20 @@
             return this.isAddScheduleDisabled(SecurtiyScheduleType.Dividend);
         }
 
+        public get isPaymentPriceCalculationDisplayed(): boolean {
+            return this.securitySvc.securityDetail.dividendsPaidIn === DividendsPaidIn.Stock;
+        }
+
         public get isDividendFixedValuePerShareDisplayed(): boolean {
-            return this.securitySvc.securityDetail.dividendPaymentPriceCalc === PaymentPriceCalculation.FixedValue;
+            return this.isPaymentPriceCalculationDisplayed
+                && this.securitySvc.securityDetail.dividendPaymentPriceCalc === PaymentPriceCalculation.FixedValue;
+        }
+
+        public get isIncludeDividendsInCapDisabled(): boolean {
+            if (!this.isParticipationCapBasisDisabled && this.securitySvc.securityDetail.dividendPaidUponConversion == false)
+                return true;
+            else
+                return this.isParticipationCapBasisDisabled;
         }
 
         public onParticipationChange(): void {
@@ -251,6 +261,14 @@
             }
         }
 
+        public onPaidUponConversionChange(): void {
+            const security = this.securitySvc.securityDetail as ISecurity;
+
+            if (!security.dividendPaidUponConversion && security.participation && security.participationCap) {
+                security.participationIncludeDividendsInCap = false;
+            }
+        }
+
         public onLiquidationRightsScheduleStartDateChange(index: number) {
             this.onScheduleStartDateChange(SecurtiyScheduleType.Liquidation, index);
         }
@@ -323,6 +341,13 @@
 
         private deleteSchedule(scheduleType: SecurtiyScheduleType, index: number): void {
             const list = this.getSchedule(scheduleType);
+
+            // if the item to delete is not the first and not the last,
+            // adjust the startDate of the next item to fill the gap.
+            if (index > 0 && index < list.length - 1) {
+                list[index + 1].startDate = this.addDays(list[index - 1].expirationDate, 1);
+            }
+
             this.deleteService.spliceConfirmAndDelete(deleteScheduleMessage, 'sm', list, index, 1);
         }
 

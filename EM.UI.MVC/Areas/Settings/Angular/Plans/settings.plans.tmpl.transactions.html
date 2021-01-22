@@ -16,7 +16,7 @@
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseSettings.open, 'glyphicon-chevron-right': !ctrl.exerciseSettings.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
-                        <div class="row">
+                        <div class="row" ng-if="ctrl.isPlanExercisePackageListDisplayed">
                             <div class="col-sm-4">
                                 <div class="form form-group">
                                     <label class="control-label" for="securityList">EXERCISE PACKAGE</label>
