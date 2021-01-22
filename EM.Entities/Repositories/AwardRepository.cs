@@ -6657,10 +6657,8 @@ namespace EM.Entities.Repositories
                 ActualSharesEarned = null,
                 SharesWithheldForTaxes = x.EMS_RS_TAXABLE_EVENT.Any() ? x.EMS_RS_TAXABLE_EVENT.Sum(y => (decimal?)y.SHARESWITHHELDFORTAXES) : 0,
                 Prefix = null,
-                Suffix = null
-                ,
-                PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD
-                ,
+                Suffix = null,
+                PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
                 PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null
             });
             return entities;
@@ -8542,7 +8540,7 @@ namespace EM.Entities.Repositories
                                             join grant in context.BS__EMS_OPTION_GRANTS on banking.GRANTID equals grant.GRANTID
                                             where grant.COMPANYID == companyId && banking.DATEPROCESSED != null
                                             group banking by banking.GRANTID
-                into grp
+                                            into grp
                                             select new { GRANTID = grp.Key, CYCLEENDDATE = grp.Max(a => a.CYCLEENDDATE) };
 
             var vestingSchedSegments = from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
