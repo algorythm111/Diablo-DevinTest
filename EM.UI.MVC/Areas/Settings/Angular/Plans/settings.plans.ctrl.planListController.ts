@@ -6,7 +6,7 @@
         spinnerStatus = { active: true };
         refreshAfterDelDirFn = null;
         // selected plans
-        selectedPlans: StockIncentivePlanDTO[] = [];
+        selectedPlans: IStockIncentivePlan[] = [];
 
         // data to be passed into the list page directive
         datasource = { data: [] };
@@ -75,7 +75,7 @@
         ];
 
         get clickFn() {
-            return (entity: StockIncentivePlanDTO) => {
+            return (entity: IStockIncentivePlan) => {
                 const detailRelativeUrl = this.detailRelativeUrl + entity.id;
                 const url = entity.isProposed ? detailRelativeUrl + '?proposed=true' : detailRelativeUrl;
                 window.location.href = url
@@ -162,7 +162,7 @@
             this.uiAlertsService.addNewAlert(alert);
 
             const promises = [];
-            this.selectedPlans.forEach((plan: StockIncentivePlanDTO) => promises.push(this.planSvc.deletePlan(plan.id, plan.isProposed)));
+            this.selectedPlans.forEach((plan: IStockIncentivePlan) => promises.push(this.planSvc.deletePlan(plan.id, plan.isProposed)));
 
             this.$q.all(promises)
             .then(

@@ -1,86 +1,106 @@
 ﻿namespace settings.plans {
 
-    export interface StockIncentivePlanDTO {
-        id: number;
-        isProposed: boolean;
+    export interface IStockIncentivePlan {
+        accelerationPercent?: number;
+        amortizeExpenseAsOf: string;
+        approvedByShareholders: boolean;
+        assumedGrantPrice?: number;
+        assumedVestingTemplate?: IVestingTemplateSlice;
+        calculateVolatilityDynamically: boolean;
+        cashExercisePermitted: boolean;
         companyId: number;
-        planName: string;
-        planExpirationYears: number;
+        companyPlanId: string;
+        computeFairValueForPerformanceAwardsAsOf: string;
         currentReserveShares: number;
-        security: SecurityDTO;
+        defaultGrantActionSetup: string;
+        dividendEquivalentConfigurations: IDividendEquivalentConfiguration[];
         effectiveDate: Date;
-        pricingModel: string;
-        useDividendsInPricing: boolean;
-        preAdoptionExpenseAllocation: string;
-        postAdoptionExpenseAllocationNonPerformanceAwards: string;
-        postAdoptionExpenseAllocationPerformanceAwards: string;
+        exercisePackage: string;
+        exercisePaymentShareElections: IExercisePaymentShareElectionConfiguration[];
+        fairMarketValueDefinitions: IFairMarketValueDefinition[];
+        grantDateMarketPriceType: string;
         grantLifeModel: string;
-        straightLineExpensingMethod: string;
+        grantNamingRules: IGrantNamingRule[];
         grantNumberLevel: string;
         grantNumberPrefixLevel: string;
         grantNumberSuffixLevel: string;
-        planLevelGrantPrefix: string;
-        planLevelNextGrantNumber: number;
-        planlevelGrantSuffix: string;
-        calculateVolatilityDynamically: boolean;
-        volatilityLookbackYears?: number;
-        companyPlanId: string;
-        computeFairValueForPerformanceAwardsAsOf: string;
-        amortizeExpenseAsOf: string;
-        approvedByShareholders: boolean;
-        grantDateMarketPriceType: string;
-        defaultGrantActionSetup: string;
+        id: number;
+        isProposed: boolean;
+        linkedAwardTypes: string[];
         participateInEarnings: boolean;
-        whenToApplyDefaultRSTaxPaymentMethod: string;
-        releaseTerm: ReleaseTermDTO;
+        piuCashDistAccountingMethod: PiuDistributionAccountingMethod;
+        piuCashDistAccountingType: PiuDistributionAccountingType;
+        piuDistributionMethod: PiuDistributionMethod;
+        piuReq100PctVesting: boolean;
+        piuStockDistAccountingMethod: PiuDistributionAccountingMethod;
+        piuStockDistAccountingType: PiuDistributionAccountingType;
+        piuVestingType: PiuVestingType;
+        piuWithholdDistributionAtPayout: boolean;
+        planExpirationYears: number;
+        planLevelGrantPrefix: string;
+        planlevelGrantSuffix: string;
+        planLevelGrantSuffix: string;
+        planLevelNextGrantNumber: number;
+        planName: string;
+        planProvisions: IPlanProvision[];
+        postAdoptionExpenseAllocationNonPerformanceAwards: string;
+        postAdoptionExpenseAllocationPerformanceAwards: string;
+        preAdoptionExpenseAllocation: string;
+        pricingModel: string;
+        releaseTerm: IReleaseTerm;
+        reserveShares: IReserveShares[];
+        reserveSharesParameters: IReserveSharesParameter[];
+        roundingRuleDefinitions: IRoundingRuleDefinition[];
+        security: settings.securities.ISecurity;
+        sequenceNumber: number;
+        sharePrecision: number;
+        straightLineExpensingMethod: string;
+        taxElectionText: ITaxElectionText;
+        taxPaymentConfigurations: ITaxPaymentConfiguration[];
+        terminationAccelerationYears: number;
+        terminationConfigurations: IAwardTerminationConfiguration[];
+        terminationShouldAccelerateVesting: boolean;
+        useDividendsInPricing: boolean;
         useSalePriceToCalcTaxableCompForSellAll: boolean;
         useSalePriceToCalcTaxableCompForSellToCover: boolean;
-        terminationShouldAccelerateVesting: boolean;
-        terminationAccelerationYears: number;
-        sequenceNumber: number;
-        taxElectionText: TaxElectionTextDTO;
-        linkedAwardTypes: string[];
-        exercisePackage: string;
-        sharePrecision: number;
-        cashExercisePermitted: boolean;
-        vestingOccurs: boolean;
         vestingAccelerates: boolean;
-        accelerationPercent?: number;
-        assumedGrantPrice?: number;
-
-        reserveShares: ReserveSharesDTO[];
-        reserveSharesParameters: ReserveSharesParameterDTO[];
-        grantNamingRules: GrantNamingRuleDTO[];
-        planProvisions: PlanProvisionDTO[];
-        fairMarketValueDefinitions: FairMarketValueDefinitionDTO[];
-        roundingRuleDefinitions: RoundingRuleDefinitionDTO[];
-        taxPaymentConfigurations: TaxPaymentConfigurationDTO[];
-        dividendEquivalentConfigurations: DividendEquivalentConfigurationDTO[];
-        terminationConfigurations: AwardTerminationConfigurationDTO[];
-        exercisePaymentShareElections: ExercisePaymentShareElectionConfigurationDTO[];
+        vestingOccurs: boolean;
+        volatilityLookbackYears?: number;
+        whenToApplyDefaultRSTaxPaymentMethod: string;
     }
 
-    interface ReleaseTermDTO {
+    export interface IVestingTemplateSlice {
+        id: number;
+        scheduleName: string;
+    }
+
+    export interface IReleaseTerm {
+        // TODO
+        releaseYears: number;
+        releaseTermType: any;
+        releaseDate: Date;
+    }
+
+    export interface ITaxElectionText {
+        // TODO
+        submitTaxElectionText: string;
+        changeTaxElectionText: string;
+        initialTaxElectionText: string;
+    }
+
+    interface IReserveShares {
         // TODO
     }
 
-    interface TaxElectionTextDTO {
+    interface IReserveSharesParameter {
         // TODO
     }
 
-    interface ReserveSharesDTO {
+    interface IGrantNamingRule {
         // TODO
     }
 
-    interface ReserveSharesParameterDTO {
-        // TODO
-    }
-
-    interface GrantNamingRuleDTO {
-        // TODO
-    }
-
-    interface PlanProvisionDTO {
+    interface IPlanProvision {
         // TODO
     }
 
@@ -96,7 +116,7 @@
         RSUDSUVestWithReleaseAfterRetirementEligibilityDate = "RSU/ DSU - Vest w/Release after Retirement Eligibility Date"
     }
 
-    export interface TaxPaymentConfigurationDTO {
+    export interface ITaxPaymentConfiguration {
         //planSecurityHasBlackout: boolean;
         awardType: string;
         taxEvent: TaxEventType;
@@ -109,27 +129,27 @@
         piuVestingType: PiuVestingType;
     }
 
-    interface DividendEquivalentConfigurationDTO {
+    interface IDividendEquivalentConfiguration {
         // TODO
     }
 
-    export interface TerminationConfigurationDTO {
+    export interface ITerminationConfiguration {
         terminationType: string;
         terminationAction: string;
         terminationExercisePeriod: string;
         terminationExercisePeriodUnits: number;
     }
 
-    export interface AwardTerminationConfigurationDTO {
+    export interface IAwardTerminationConfiguration {
         awardType: string;
-        terminationConfigurations: TerminationConfigurationDTO[];
+        terminationConfigurations: ITerminationConfiguration[];
     }
 
-    interface ExercisePaymentShareElectionConfigurationDTO {
+    interface IExercisePaymentShareElectionConfiguration {
         // TODO
     }
 
-    interface StockExchangeDTO {
+    interface IStockExchange {
         exchangeId: string;
         marketOpenTime: Date;
         marketCloseTime: Date;
@@ -138,75 +158,23 @@
         Name: string
     }
 
-    export interface SecurityDTO {
-        id: number;
-        securityType: string;
-        series: string;
-        tickerSymbol: string;
-        isin: string;
-        stockExchange: StockExchangeDTO;
-        securityName: string;
-        nextCertificateNumber?: number;
-        dateCreated?: Date;
-        originalPrice?: number;
-        certificatePrefix: string;
-        currentAuthorizedShares: number;
-        treasuryShares: number;
-        totalOutstandingShares: number;
-        votingRights: boolean;
-        currentDividendRate: number;
-        currentDividendAmount: number;
-        clientSecurityId: string;
-        includeInBrokerInterface: boolean;
-        conversionPrice?: number;
-        conversionSecurityId?: number;
-        conversionShares?: number;
-        additionalConversionCostPerShare?: number;
-        parValue?: number;
-        prinicipalSum?: number;
-        interestRate?: number;
-        termMonths?: number;
-        generatedStockCertLink: boolean;
-        defaultLongShareSecurity: boolean;
-        generalBasis: string;
-        sequenceNumber: number;
-        displaySecurityName: string;
-        marketPrices: MarketPriceDTO[];
-        blackoutPeriods: BlackoutPeriodDTO[];
-        volatilityRates: VolatilityRateDTO[];
-        stockSplits: StockSplitDTO[];
-        authorizedShares: AuthorizedSharesDTO[];
-        closedDate?: Date;
-        dividendsPaidConvertible: string;
-        dividendsPaidNonConvertible: string;
-        seniority: number;
-        dividendCompounding: string;
-        participation: string;
-        dividendsAccrualFrequency: string;
-        liquidationPrefMultiple: number;
-        dividendYield: number;
-        participationCapMultiple: number
-        postMoneyValuation?: number;
-        preMoneyValuation?: number;
-    }
-
-    interface MarketPriceDTO {
+    interface IMarketPrice {
         // TODO
     }
 
-    interface BlackoutPeriodDTO {
+    interface IBlackoutPeriod {
         // TODO
     }
 
-    interface VolatilityRateDTO {
+    interface IVolatilityRate {
         // TODO
     }
 
-    interface StockSplitDTO {
+    interface IStockSplit {
         // TODO
     }
 
-    interface AuthorizedSharesDTO {
+    interface IAuthorizedShares {
         // TODO
     }
 
@@ -264,19 +232,19 @@
         NextBusinessDayAfter = "Next Business Day After"
     }
 
-    export interface FairMarketValueTypeDTO {
+    export interface IFairMarketValueType {
         valueType: string;
         fairMarketValueCategory: FmvCategory;
     }
 
-    export interface FairMarketValueDefinitionDTO {
-        fairMarketValueType: FairMarketValueTypeDTO;
+    export interface IFairMarketValueDefinition {
+        fairMarketValueType: IFairMarketValueType;
         basis: FmvBasis;
         priceDay: PriceDay;
         exchangeClosedRule: ExchangeCloseRule;
     }
 
-    export interface RoundingRuleDefinitionDTO {
+    export interface IRoundingRuleDefinition {
         roundingPurpose: string;
         roundingRule: RoundingRule;
         roundingCategory: RoundingCategory;

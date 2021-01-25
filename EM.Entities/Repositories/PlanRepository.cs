@@ -1347,6 +1347,7 @@ namespace EM.Entities.Repositories
                 var translator = new PlanEnumTranslator();
 
                 entity.SECURITYID = plan.Security.Id;
+                entity.ASSUMEDVESTINGTEMPLATEID = plan.AssumedVestingTemplate.Id;
                 entity.PROPOSEDPLANNAME = plan.PlanName;
                 entity.CLIENTOPTIONPLANID = plan.CompanyPlanId;
                 entity.EFFECTIVEDATE = plan.EffectiveDate.Date;
@@ -2710,7 +2711,9 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    AssumedGrantPrice = x.ASSUMEDGRANTPRICE
+                    AssumedGrantPrice = x.ASSUMEDGRANTPRICE,
+                    AssumedVestingTemplateId = x.ASSUMEDVESTINGTEMPLATEID,
+                    AssumedVestingTemplateName = x.BS__EMS_VESTING_TEMPLATE.VESTINGTEMPLATENAME
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2772,6 +2775,7 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.AssumedGrantPrice = entity.AssumedGrantPrice;
+                plan.AssumedVestingTemplate = new VestingTemplate { Id = entity.AssumedVestingTemplateId.ToInt(), ScheduleName = entity.AssumedVestingTemplateName };
 
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)

@@ -39,9 +39,9 @@
             return this.localStorage.showPIU;
         }
 
-        get combinedPlan(): StockIncentivePlanDTO {
+        get combinedPlan(): IStockIncentivePlan {
             const isProposed = this.isNewPlan ? this.isProposed : this.planSvc.planDetail.isProposed;
-            const combinedPlan = { ...this.planSvc.planDetail, isProposed } as StockIncentivePlanDTO;
+            const combinedPlan = { ...this.planSvc.planDetail, isProposed } as IStockIncentivePlan;
             combinedPlan.reserveShares = this.planSvc.planReserveShares;
             combinedPlan.reserveSharesParameters = this.planSvc.planReserveShareParameters;
             combinedPlan.grantNamingRules = this.planSvc.planGrantNamingRules;
@@ -99,7 +99,15 @@
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RIGHTS') > -1;
         }
 
-        static readonly $inject = ['planSvc', '$scope', 'uiAlertsService', '$localStorage', '$state', 'profileState'];
+        static readonly $inject = [
+            'planSvc',
+            '$scope',
+            'uiAlertsService',
+            '$localStorage',
+            '$state',
+            'profileState'
+        ];
+
         constructor(
             private planSvc: PlanService,
             private $scope: ng.IScope,
@@ -145,7 +153,7 @@
                 this.shouldExitAfterOperation = shouldExit;
 
                 this.uiAlertsService.addNewAlert({
-                    type:'info',
+                    type: 'info',
                     message: 'Saving...'
                 });
 
@@ -195,7 +203,7 @@
             const alert = {};
             if (isValid) {
                 this.planService.isInitialized.initialized = false;
-                
+
                 const promise = this.planSvc.updatePlan(this.combinedPlan);
                 promise.then((resp) => {
                     const saveResult = (resp as ISaveResult);
@@ -243,8 +251,6 @@
                 });
                 this.$scope.$broadcast('manualValidation', true);
             }
-
-
         }
 
         createPlan() {
