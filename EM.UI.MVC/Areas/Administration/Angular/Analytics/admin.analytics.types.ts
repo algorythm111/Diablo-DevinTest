@@ -57,6 +57,7 @@ declare namespace admin.analytics {
         reportCode: string;
         filterCodes: string[];
         isInteractive: boolean;
+        filters: ReportFilterDTO[];
     }
 
     const enum CarveOutBasis {
@@ -108,11 +109,13 @@ declare namespace admin.analytics {
         RadioList = "RadioList",
         SearchAndAdd = "SearchAndAdd"
     }
+
     export interface ReportFilterItemDTO {
         id: string;
         value: any;
         isSelected?: boolean
     }
+
     export interface ReportFilterDTO {
         id: number;
         filterType: FilterType;
