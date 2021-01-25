@@ -1384,7 +1384,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void DeleteRecipient(int id, bool removeAll, int companyId)
+        public int DeleteRecipient(int id, bool removeAll, int companyId)
         {
             IQueryable<DOCUMENT_PACKAGE_RECIPIENT> entities = null;
             if (removeAll)
@@ -1394,6 +1394,17 @@ namespace EM.Entities.Repositories
             else
             {
                 entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGERECIPIENTID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+                var query = context.DOCUMENT_PACKAGE_RECIPIENTS
+                    .Where(x => entities.Select(e => e.DOCUMENTPACKAGEID).Contains(x.DOCUMENTPACKAGEID))
+                    .Except(entities)
+                    .OrderBy(x => x.RECIPIENTINDEX);
+
+                var recipients = query.ToList();
+                for (int i = 0; i < recipients.Count; i++)
+                {
+                    recipients[i].RECIPIENTINDEX = i + 1;
+                }
             }
 
             if (entities != null)
@@ -1401,7 +1412,7 @@ namespace EM.Entities.Repositories
                 context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
             }
 
-            context.SaveChanges();
+            return context.SaveChanges();
         }
 
         [Transaction]
