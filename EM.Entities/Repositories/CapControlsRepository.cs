@@ -1386,7 +1386,7 @@ namespace EM.Entities.Repositories
         public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, int[] securityIds, int[] equityHolderIds, bool showProceeds, int numberOfNodes)
         {
             WFAChartData chartData = new WFAChartData();
-            List<WaterfallAnalysis> WFACalc = chartData.GetChartData(companyId, scenarioId, exitDate, startEV, endEV, showProceeds, 0, 0, numberOfNodes, this);
+            List<WaterfallAnalysis> WFACalc = chartData.GetChartData(companyId, scenarioId, exitDate, startEV, endEV, showProceeds, 0, 0, numberOfNodes, securityIds, equityHolderIds, this);
             return WFACalc;
         }
 
@@ -1553,9 +1553,7 @@ namespace EM.Entities.Repositories
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);
-
-            // TODO: Remove tis method call after fix GetWaterfallAnalysisReport
-            return GetWaterfalAnalysis();
+            
             return GetWaterfallAnalysisReport(
                 companyId,
                 enterpriseValueFrom,
