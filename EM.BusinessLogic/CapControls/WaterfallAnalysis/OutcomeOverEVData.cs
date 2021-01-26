@@ -232,7 +232,8 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 						pps: 0,
 						fromID: null,
 						pricePerUnit: null,
-						type: TAEVTypes.Investor
+						type: TAEVTypes.Investor,
+						investorID : investors.Where(iv => iv.AffiliateID == pl.AffiliateID).First().AffiliateID
 					)
 					{ InvCostBasis = pl.InvCostBasis }));
 				}
