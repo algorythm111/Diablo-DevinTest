@@ -91,6 +91,8 @@
 
             private getDataPager() {
                 return (pageSize, pageNum, asOfDate, filters, sort) => {
+                    filters = filters || {};
+                    filters["security.generatedStockCertLink"] = ["Y"];
                     var promise = this.directiveService.getSecurityTransactionsList(pageSize, pageNum, filters, sort);
                     return promise;
                 }
