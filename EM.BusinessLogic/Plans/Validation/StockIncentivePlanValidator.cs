@@ -1,10 +1,10 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Awards.Validation;
+﻿using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Plans.Validation
 {
@@ -29,6 +29,7 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.Security).NotNull();
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
             RuleFor(x => x.SharePrecision).GreaterThanOrEqualTo(0).LessThanOrEqualTo(8);
+            RuleFor(x => x.AssumedVestingTemplate).NotEmpty().When(x => x.IsProposed);
 
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
 
@@ -48,9 +49,7 @@ namespace EM.BusinessLogic.Plans.Validation
             var rspComparer = new ReserveShareParameterComparer();
             RuleForEach(x => x.ReserveShares).Must((model, submodel) => model.ReserveShares.Count(xsub => rsComparer.Equals(xsub, submodel)) == 1);
             RuleForEach(x => x.ReserveSharesParameters).Must((model, submodel) => model.ReserveSharesParameters.Count(xsub => rspComparer.Equals(xsub, submodel)) == 1);
-
         }
-
     }
 
     internal class ReserveShareComparer : IEqualityComparer<ReserveShares>

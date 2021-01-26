@@ -8,7 +8,9 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public string SeriesName { get; set; }
         public TAEVTypes Type { get; set; }
         public byte SecType { get; set; }
+        public int SeriesId { get; set; }
         public List<SeriesData> SeriesData { get; set; }
+
     }
 
     public class SeriesData

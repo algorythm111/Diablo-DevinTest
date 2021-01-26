@@ -32,13 +32,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public decimal? Allocation { get; set; }
         public TAEVTypes Type { get; set; }
         public decimal InvCostBasis { get; set; } // Added to show investor return for WFA Chart
+        public int? InvestorId { get; set; }
 
         public TAEVItem() : base()
         {
             Type = TAEVTypes.SecuritySeries;
         }
         public TAEVItem(int clientID, string desc, decimal amt, decimal? shares, string color, string calcDesc, Guid uniqueID,
-            int seriesID, decimal totShares, decimal pps, int? fromID, decimal? pricePerUnit = null, TAEVTypes type = TAEVTypes.SecuritySeries) : this()
+            int seriesID, decimal totShares, decimal pps, int? fromID, decimal? pricePerUnit = null, int? investorID = null, TAEVTypes type = TAEVTypes.SecuritySeries) : this()
         {
             UniqueID = uniqueID;
             ClientID = clientID;
@@ -53,6 +54,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
             FromID = fromID;
             PricePerUnit = pricePerUnit;
             Type = type;
+            InvestorId = investorID;
         }
     }
     public class SummaryOutcomeData

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Securities;
@@ -26,6 +27,8 @@ namespace EM.Entities.Plans
         public decimal PROPOSEDPLANID { get; set; }
 
         public decimal? SECURITYID { get; set; }
+
+        public decimal ASSUMEDVESTINGTEMPLATEID { get; set; }
 
         [StringLength(50)]
         public string PROPOSEDPLANNAME { get; set; }
@@ -214,6 +217,8 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }
         
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
+
+        public virtual BS__EMS_VESTING_TEMPLATE BS__EMS_VESTING_TEMPLATE { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISION { get; set; }
 

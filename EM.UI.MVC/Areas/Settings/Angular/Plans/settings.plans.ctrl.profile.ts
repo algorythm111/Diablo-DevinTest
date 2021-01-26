@@ -41,7 +41,12 @@
             return this.planSvc;
         }
 
-        public static readonly $inject = ['planSvc', '$scope', 'validationService'];
+        public static readonly $inject = [
+            'planSvc',
+            '$scope',
+            'validationService'
+        ];
+
         constructor(
             private planSvc: PlanService,
             private $scope,
@@ -72,7 +77,7 @@
 
             $scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
-                
+
         }
 
         toggleAll() {
@@ -126,123 +131,123 @@
             }
         }
 
-            deleteReserveShare(index) {
-                this.planService.planReserveShares.splice(index, 1);
+        deleteReserveShare(index) {
+            this.planService.planReserveShares.splice(index, 1);
+        }
+
+        addReserveShareParameter() {
+            const rsp = {
+                awardType: this.rspAwardType,
+                asOfDate: this.rspAsOfDate,
+                reserveFactor: this.rspReserveFactor,
+                roundingRule: this.rspRoundingChoice,
+                applyMaximumPerformanceFactor: this.rspApplyMaxPerf,
+                returnPerformanceCancellations: this.rspReturnPerfCanc
             }
 
-            addReserveShareParameter() {
-                const rsp = {
-                    awardType: this.rspAwardType,
-                    asOfDate: this.rspAsOfDate,
-                    reserveFactor: this.rspReserveFactor,
-                    roundingRule: this.rspRoundingChoice,
-                    applyMaximumPerformanceFactor: this.rspApplyMaxPerf,
-                    returnPerformanceCancellations: this.rspReturnPerfCanc
-                }
-
-                if (!this.isPerformanceAward(rsp.awardType)) {
-                    rsp.applyMaximumPerformanceFactor = false;
-                    rsp.returnPerformanceCancellations = false;
-                }
-
-                let isDupe = false;
-                this.planService.planReserveShareParameters.forEach(function (item) {
-                    if (item.awardType === rsp.awardType && item.asOfDate === rsp.asOfDate) {
-                        isDupe = true;
-                    }
-                });
-
-                if (!isDupe) {
-                    this.planService.planReserveShareParameters.push(rsp);
-                    this.rspApplyMaxPerf = false;
-                    this.rspReturnPerfCanc = false;
-                }
-
+            if (!this.isPerformanceAward(rsp.awardType)) {
+                rsp.applyMaximumPerformanceFactor = false;
+                rsp.returnPerformanceCancellations = false;
             }
 
-            isPerformanceAward(awardType) {
-                if (awardType === 'ISO') { return false; }
-                if (awardType === 'NQSO') { return false; }
-                if (awardType === 'CSAR') { return false; }
-                if (awardType === 'SSAR') { return false; }
-                if (awardType === 'RSA') { return false; }
-                if (awardType === 'RSP') { return false; }
-                if (awardType === 'RSU') { return false; }
-                if (awardType === 'CRSU') { return false; }
-                if (awardType === 'DIV') { return false; }
+            let isDupe = false;
+            this.planService.planReserveShareParameters.forEach(function (item) {
+                if (item.awardType === rsp.awardType && item.asOfDate === rsp.asOfDate) {
+                    isDupe = true;
+                }
+            });
+
+            if (!isDupe) {
+                this.planService.planReserveShareParameters.push(rsp);
+                this.rspApplyMaxPerf = false;
+                this.rspReturnPerfCanc = false;
+            }
+
+        }
+
+        isPerformanceAward(awardType) {
+            if (awardType === 'ISO') { return false; }
+            if (awardType === 'NQSO') { return false; }
+            if (awardType === 'CSAR') { return false; }
+            if (awardType === 'SSAR') { return false; }
+            if (awardType === 'RSA') { return false; }
+            if (awardType === 'RSP') { return false; }
+            if (awardType === 'RSU') { return false; }
+            if (awardType === 'CRSU') { return false; }
+            if (awardType === 'DIV') { return false; }
+            return true;
+        }
+
+        isReserveShareCommentInvalid() {
+            return !this.$scope.profileForm.reserveShareComment.$valid;
+        }
+
+        deleteReserveShareParameter(index) {
+            this.planService.planReserveShareParameters.splice(index, 1);
+        }
+
+        shouldDisablePlanNamingPrefix() {
+            if (this.planSvc.planDetail.planLevelGrantPrefix) {
+                return false;
+            }
+            const exists = this.planSvc.planGrantNamingRules.some((rule) => {
+                if (rule.prefix) {
+                    return true;
+                }
+                return false;
+            });
+            if (exists) {
+                return true;
+            }
+            return false;
+        }
+
+        shouldDisablePlanNamingNumber() {
+
+            if (this.planSvc.planDetail.planLevelNextGrantNumber) {
+                return false;
+            }
+            const exists = this.planSvc.planGrantNamingRules.some((rule) => {
+                if (rule.nextNumber) {
+                    return true;
+                }
+                return false;
+            });
+            if (exists) {
                 return true;
             }
 
-            isReserveShareCommentInvalid() {
-                return !this.$scope.profileForm.reserveShareComment.$valid;
-            }
+            return false;
+        }
 
-            deleteReserveShareParameter(index) {
-                this.planService.planReserveShareParameters.splice(index, 1);
+        shouldDisablePlanNamingSuffix() {
+            if (this.planSvc.planDetail.planLevelGrantSuffix) {
+                return false;
             }
-
-            shouldDisablePlanNamingPrefix() {
-                if (this.planSvc.planDetail.planLevelGrantPrefix) {
-                    return false;
-                }
-                const exists = this.planSvc.planGrantNamingRules.some((rule) => {
-                    if (rule.prefix) {
-                        return true;
-                    }
-                    return false;
-                });
-                if (exists) {
+            const exists = this.planSvc.planGrantNamingRules.some((rule) => {
+                if (rule.suffix) {
                     return true;
                 }
                 return false;
+            });
+            if (exists) {
+                return true;
             }
+            return false;
+        }
 
-            shouldDisablePlanNamingNumber() {
-
-                if (this.planSvc.planDetail.planLevelNextGrantNumber) {
-                    return false;
+        // don't allow multiple reserve share parameters for the same as of date
+        rsAsOfDateDuplicate(asOfDate) {
+            asOfDate.setHours(0, 0, 0, 0);
+            let isDupe = false;
+            this.planService.planReserveShares.forEach((item) => {
+                item.asOfDate.setHours(0, 0, 0, 0);
+                if (item.asOfDate.valueOf() === asOfDate.valueOf()) {
+                    isDupe = true;
                 }
-                const exists = this.planSvc.planGrantNamingRules.some((rule) => {
-                    if (rule.nextNumber) {
-                        return true;
-                    }
-                    return false;
-                });
-                if (exists) {
-                    return true;
-                }
-
-                return false;
-            }
-
-            shouldDisablePlanNamingSuffix() {
-                if (this.planSvc.planDetail.planLevelGrantSuffix) {
-                    return false;
-                }
-                const exists = this.planSvc.planGrantNamingRules.some((rule) => {
-                    if (rule.suffix) {
-                        return true;
-                    }
-                    return false;
-                });
-                if (exists) {
-                    return true;
-                }
-                return false;
-            }
-
-            // don't allow multiple reserve share parameters for the same as of date
-            rsAsOfDateDuplicate (asOfDate) {
-                asOfDate.setHours(0, 0, 0, 0);
-                let isDupe = false;
-                this.planService.planReserveShares.forEach((item) => {
-                    item.asOfDate.setHours(0, 0, 0, 0);
-                    if (item.asOfDate.valueOf() === asOfDate.valueOf()) {
-                        isDupe = true;
-                    }
-                });
-                return isDupe;
-            }
+            });
+            return isDupe;
+        }
     }
     (function () {
         angular.module('settings.plans')
