@@ -54,7 +54,6 @@ namespace admin.analytics {
             this.reportService.isInitialized.initialized = false;
             let self = this;
             this.setReportDefaults();
-            this.reportService.addFilters(this.data.filters);
             this.reportService.runStandardReport(self.data.isInteractive).then((response) => {
                 if (response.headers !== undefined &&
                     response.headers['content-type'] === 'application/octet-stream') {
@@ -71,6 +70,10 @@ namespace admin.analytics {
 
         setReportDefaults() {
             this.reportService.reportFilterObj.isSummary = false;
+
+            if (this.data && this.data.filters && this.data.filters.length) {
+                this.reportService.addFilters(this.data.filters);
+            }
         }
 
         showFilter(filter: any) {

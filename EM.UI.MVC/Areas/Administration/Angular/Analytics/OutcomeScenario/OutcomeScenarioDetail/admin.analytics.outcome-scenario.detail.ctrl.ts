@@ -315,7 +315,7 @@
                     filterCodes: ['ReportType'],
                     isInteractive: false,
                     filters: [outcomeScenariosFilter]
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
