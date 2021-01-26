@@ -54,10 +54,10 @@ namespace EM.Entities.DataAccess
             ((AwardType?)null).Value;
         }
 
-        public Expression<Func<EMS_RS_AWARD, DateTime, GrantStatus?>> RsAwardGrantStatus()
+        public Expression<Func<EMS_RS_AWARD, DateTime, string>> RsAwardGrantStatusString()
         {
             Expression<Func<EMS_RS_AWARD, DateTime, decimal>> balanceSelector = (g, asOfDate) => OracleFunctions.F_EMS_RS_SHARE_BALANCE(g.RSAWARDID, asOfDate, "N", "N");
-            Expression<Func<string, decimal, GrantStatus?>> subSelector = this.GrantStatusSelector();
+            Expression<Func<string, decimal, string>> subSelector = this.GrantStatusSelector();
             return (g, asOfDate) => subSelector.Invoke(g.STATUS, balanceSelector.Invoke(g, asOfDate));
         }
 
@@ -65,55 +65,55 @@ namespace EM.Entities.DataAccess
         {
             return x => x.OPTIONTYPECODE.ToUpper() == "I" ? AwardType.ISO :
             x.OPTIONTYPECODE.ToUpper() == "ISO" ? AwardType.ISO :
-            x.OPTIONTYPECODE.ToUpper() == "N" ? AwardType.NQSO:
-            x.OPTIONTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO:
+            x.OPTIONTYPECODE.ToUpper() == "N" ? AwardType.NQSO :
+            x.OPTIONTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO :
             x.OPTIONTYPECODE.ToUpper() == "SSAR" ? AwardType.SSAR :
-            x.OPTIONTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR:
-            x.OPTIONTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ:
-            x.OPTIONTYPECODE.ToUpper() == "A" ? AwardType.RSA:
-            x.OPTIONTYPECODE.ToUpper() == "RSA" ? AwardType.RSA:
-            x.OPTIONTYPECODE.ToUpper() == "P" ? AwardType.RSP:
-            x.OPTIONTYPECODE.ToUpper() == "RSP" ? AwardType.RSP:
-            x.OPTIONTYPECODE.ToUpper() == "U" ? AwardType.RSU:
+            x.OPTIONTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR :
+            x.OPTIONTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ :
+            x.OPTIONTYPECODE.ToUpper() == "A" ? AwardType.RSA :
+            x.OPTIONTYPECODE.ToUpper() == "RSA" ? AwardType.RSA :
+            x.OPTIONTYPECODE.ToUpper() == "P" ? AwardType.RSP :
+            x.OPTIONTYPECODE.ToUpper() == "RSP" ? AwardType.RSP :
+            x.OPTIONTYPECODE.ToUpper() == "U" ? AwardType.RSU :
             x.OPTIONTYPECODE.ToUpper() == "RSU" ? AwardType.RSU :
-            x.OPTIONTYPECODE.ToUpper() == "PSS" ? AwardType.PSS:
-            x.OPTIONTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU:
-            x.OPTIONTYPECODE.ToUpper() == "PSU" ? AwardType.PSU:
-            x.OPTIONTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU:
+            x.OPTIONTYPECODE.ToUpper() == "PSS" ? AwardType.PSS :
+            x.OPTIONTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU :
+            x.OPTIONTYPECODE.ToUpper() == "PSU" ? AwardType.PSU :
+            x.OPTIONTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU :
             x.OPTIONTYPECODE.ToUpper() == "DSU" ? AwardType.DSU :
             x.OPTIONTYPECODE.ToUpper() == "PSA" ? AwardType.PSA :
-            x.OPTIONTYPECODE.ToUpper() == "UKU" ? AwardType.UKU:
-            x.OPTIONTYPECODE.ToUpper() == "UKA" ? AwardType.UKA:
+            x.OPTIONTYPECODE.ToUpper() == "UKU" ? AwardType.UKU :
+            x.OPTIONTYPECODE.ToUpper() == "UKA" ? AwardType.UKA :
             x.OPTIONTYPECODE.ToUpper() == "PSS-B" ? AwardType.PSSB :
             x.OPTIONTYPECODE.ToUpper() == "PSS-M" ? AwardType.PSSM :
             x.OPTIONTYPECODE.ToUpper() == "PSU-B" ? AwardType.PSUB :
-            x.OPTIONTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM:
+            x.OPTIONTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM :
             x.OPTIONTYPECODE.ToUpper() == "CPSU-B" ? AwardType.CPSUB :
             x.OPTIONTYPECODE.ToUpper() == "CPSU-M" ? AwardType.CPSUM :
             x.OPTIONTYPECODE.ToUpper() == "PIU" ? AwardType.PIU :
             ((AwardType?)null).Value;
         }
 
-        public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, GrantStatus?>> StockOptionGrantStatus()
+        public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> StockOptionGrantStatusString()
         {
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, decimal>> balanceSelector = (g, asOfDate) => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(g.GRANTID, asOfDate);
-            Expression<Func<string, decimal, GrantStatus?>> subSelector = this.GrantStatusSelector();
+            Expression<Func<string, decimal, string>> subSelector = this.GrantStatusSelector();
             return (g, asOfDate) => subSelector.Invoke(g.STATUS, balanceSelector.Invoke(g, asOfDate));
         }
 
-        private Expression<Func<string, decimal, GrantStatus?>> GrantStatusSelector()
+        private Expression<Func<string, decimal, string>> GrantStatusSelector()
         {
             return (status, shareBalance) =>
-               shareBalance > 0 && status != "R" && status != "P" ? GrantStatus.Active :
-               shareBalance <= 0 && status != "R" && status != "P" ? GrantStatus.Inactive :
-               status == "V" ? GrantStatus.Replaced :
-               status == "R" ? GrantStatus.Repriced :
-               status == "P" ? GrantStatus.Pending :
-               status == "C" ? GrantStatus.Cancelled :
-               status == "A" ? GrantStatus.Active :
-               status == "X" ? GrantStatus.Terminated :
-               status == "I" ? GrantStatus.Inactive :
-               (GrantStatus?)null;
+               shareBalance > 0 && status != "R" && status != "P" ? "Active" :
+               shareBalance <= 0 && status != "R" && status != "P" ? "Inactive" :
+               status == "V" ? "Replaced" :
+               status == "R" ? "Repriced" :
+               status == "P" ? "Pending" :
+               status == "C" ? "Cancelled" :
+               status == "A" ? "Active" :
+               status == "X" ? "Terminated" :
+               status == "I" ? "Inactive " :
+               null;
         }
 
         private Expression<Func<string, AwardType?>> AwardTypeSelector()
@@ -151,6 +151,16 @@ namespace EM.Entities.DataAccess
             }
 
             return translator;
+        }
+
+        public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, GrantStatus?>> StockOptionGrantStatus()
+        {
+            throw new NotImplementedException();
+        }
+
+        public Expression<Func<EMS_RS_AWARD, DateTime, GrantStatus?>> RsAwardGrantStatus()
+        {
+            throw new NotImplementedException();
         }
     }
 }

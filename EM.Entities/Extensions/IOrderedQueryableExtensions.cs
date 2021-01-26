@@ -6,13 +6,22 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime.InteropServices.ComTypes;
 
 namespace EM.Entities.Extensions
 {
     public static class IOrderedQueryableExtensions
     {
-        public static IQueryable<TQuery> Where<TQuery, TOut>(this IQueryable<TQuery> query,
-            Expression<Func<TOut, object>> propSelector,
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, string>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, string>> valueSelector,
             Dictionary<string, List<string>> filters)
         {
@@ -27,9 +36,17 @@ namespace EM.Entities.Extensions
             return query.Where(x => valueSelector.Invoke(x).ToUpper().Contains(value));
         }
 
-        public static IQueryable<TQuery> Where<TQuery, TOut>(this IQueryable<TQuery> query,
-            Expression<Func<TOut, object>> propSelector,
-            Expression<Func<TQuery, decimal>> valueSelector,
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, decimal?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, decimal?>> valueSelector,
             Dictionary<string, List<string>> filters)
         {
             if (!(propSelector.Body is MemberExpression me))
@@ -43,12 +60,151 @@ namespace EM.Entities.Extensions
                 values.Any() &&
                 decimal.TryParse(values.FirstOrDefault(), out decimal dValue) ? dValue : (decimal?)null;
 
+            return query.Where(x => valueSelector.Invoke(x) == value);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp?>> propSelector,
+            Expression<Func<TQuery, int?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+            where TProp : struct
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, int?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, int?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            int? value = filters != null &&
+                filters.TryGetValue(propName, out List<string> values) &&
+                values.Any() &&
+                int.TryParse(values.FirstOrDefault(), out int dValue) ? dValue : (int?)null;
 
             return query.Where(x => valueSelector.Invoke(x) == value);
         }
 
-        public static IQueryable<TQuery> Where<TQuery, TOut, TEnum>(this IQueryable<TQuery> query,
-            Expression<Func<TOut, object>> propSelector,
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp?>> propSelector,
+            Expression<Func<TQuery, int?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+            where TProp : struct
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            int? value = filters != null &&
+                filters.TryGetValue(propName, out List<string> values) &&
+                values.Any() &&
+                int.TryParse(values.FirstOrDefault(), out int dValue) ? dValue : (int?)null;
+
+            return query.Where(x => valueSelector.Invoke(x) == value);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, DateTime?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, DateTime?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            List<string> filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
+            DateTime? start = null;
+            DateTime? end = null;
+            if (filterValue?.ElementAtOrDefault(0) != null && DateTime.TryParse(filterValue.ElementAtOrDefault(0), out DateTime a))
+            {
+                start = a;
+            }
+            if (filterValue?.ElementAtOrDefault(1) != null && DateTime.TryParse(filterValue.ElementAtOrDefault(1), out a))
+            {
+                end = a;
+            }
+
+            return query.Where(x => (start == null && end == null) ||
+                (valueSelector.Invoke(x).HasValue && start == null && valueSelector.Invoke(x) <= end) ||
+                (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && end == null) ||
+                (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && valueSelector.Invoke(x) <= end));
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, DateTimeOffset?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            return query.Where<TQuery, TProp, TQuery>(propSelector, valueSelector, filters);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, DateTimeOffset?>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            List<string> filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
+            DateTimeOffset? start = null;
+            DateTimeOffset? end = null;
+            if (filterValue?.ElementAtOrDefault(0) != null && DateTimeOffset.TryParse(filterValue.ElementAtOrDefault(0), out DateTimeOffset a))
+            {
+                start = a;
+            }
+            if (filterValue?.ElementAtOrDefault(1) != null && DateTimeOffset.TryParse(filterValue.ElementAtOrDefault(1), out a))
+            {
+                end = a;
+            }
+
+            return query.Where(x => (start == null && end == null) ||
+                (valueSelector.Invoke(x).HasValue && start == null && valueSelector.Invoke(x) <= end) ||
+                (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && end == null) ||
+                (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && valueSelector.Invoke(x) <= end));
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, TEnum>> valueSelector,
+            Dictionary<string, List<string>> filters,
+            Expression<Func<TEnum, TEnum, bool>> enumComparator)
+            where TEnum : struct, Enum
+        {
+            return query.Where<TQuery, TProp, TQuery, TEnum>(propSelector, valueSelector, filters, enumComparator);
+        }
+
+        public static IQueryable<TQuery> Where<TQuery, TProp, TOut, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, TEnum>> valueSelector,
             Dictionary<string, List<string>> filters,
             Expression<Func<TEnum, TEnum, bool>> enumComparator)
@@ -74,6 +230,87 @@ namespace EM.Entities.Extensions
             }
 
             return query;
+        }
+
+        public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, TEnum>> valueSelector,
+            Func<TEnum, TEnum> enumConverter,
+            Dictionary<string, List<string>> filters,
+            Expression<Func<TEnum, TEnum, bool>> enumComparator)
+            where TEnum : struct, Enum
+        {
+            return query.WhereEnum<TQuery, TQuery, TProp, TEnum, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
+        }
+
+        public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TValue, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Expression<Func<TQuery, TValue>> valueSelector,
+            Func<TEnum, TValue> enumConverter,
+            Dictionary<string, List<string>> filters,
+            Expression<Func<TValue, TValue, bool>> enumComparator)
+            where TEnum : struct, Enum
+        {
+            return query.WhereEnum<TQuery, TQuery, TProp, TValue, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
+        }
+
+        public static IQueryable<TQuery> WhereEnum<TQuery, TOut, TProp, TValue, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, TValue>> valueSelector,
+            Func<TEnum, TValue> enumConverter,
+            Dictionary<string, List<string>> filters,
+            Expression<Func<TValue, TValue, bool>> enumComparator)
+            where TEnum : struct, Enum
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+
+            Type tenum = Nullable.GetUnderlyingType(typeof(TEnum)) ?? typeof(TEnum); // Nullable check
+
+            List<TEnum> enums = filters != null && filters.TryGetValue(propName, out List<string> enumStrings) && enumStrings.Any() ?
+                enumStrings.Select(es => Enum.Parse(tenum, es)).OfType<TEnum>().ToList() : null;
+
+            foreach (TEnum e in Enum.GetValues(tenum).OfType<TEnum>())
+            {
+                bool nullCheck = enums == null; // Null check is important because we don't want the valueSelector to execute if no filter
+                bool include = enums?.Contains(e) ?? true;
+                var eConv = enumConverter(e);
+                query = query.Where(x => !nullCheck && enumComparator.Invoke(valueSelector.Invoke(x), eConv) ? include : false);
+            }
+
+            return query;
+        }
+
+        public static IQueryable<TQuery> WhereSimpleEnum<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
+            Expression<Func<TQuery, TProp>> propSelector,
+            Func<TEnum, TProp> enumConverter,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            var enumType = typeof(TEnum);
+            List<TProp> enums = filters != null && filters.TryGetValue(propName, out List<string> enumStrings) && enumStrings.Any() ?
+                enumStrings.Select(x => (TEnum)Enum.Parse(enumType, x)).Select(enumConverter).ToList() :
+                null;
+
+            if (enums == null)
+            {
+                return query;
+            }
+            else
+            {
+                return query.Where(x => enums.Contains(propSelector.Invoke(x)));
+            }
+
         }
 
         public static IOrderedQueryable<TQuery> OrderBy<TQuery, TOut>(this IOrderedQueryable<TQuery> query,

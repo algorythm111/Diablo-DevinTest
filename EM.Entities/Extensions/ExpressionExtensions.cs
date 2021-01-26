@@ -173,7 +173,16 @@ namespace EM.Entities.Extensions
 
         public static Expression<Func<T, bool>> AndEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
             Expression<Func<T, TEnum?>> selector,
-            Expression<Func<T, TEnum?, bool>> comparator,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            return exp.And(EnumFilter(selector, comparator, filters));
+        }
+
+        public static Expression<Func<T, bool>> AndEnumFilter<T, TEnum>(this Expression<Func<T, bool>> exp,
+            Expression<Func<T, object>> selector,
+            Expression<Func<T, TEnum, bool>> comparator,
             Dictionary<string, List<string>> filters)
             where TEnum : struct, Enum
         {
@@ -250,6 +259,34 @@ namespace EM.Entities.Extensions
         }
 
         private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(Expression<Func<T, TEnum>> selector,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            return EnumFilter(propName, comparator, filters);
+        }
+
+        private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(Expression<Func<T, TEnum?>> selector,
+            Expression<Func<T, TEnum, bool>> comparator,
+            Dictionary<string, List<string>> filters)
+            where TEnum : struct, Enum
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            return EnumFilter(propName, comparator, filters);
+        }
+
+        private static Expression<Func<T, bool>> EnumFilter<T, TEnum>(Expression<Func<T, object>> selector,
             Expression<Func<T, TEnum, bool>> comparator,
             Dictionary<string, List<string>> filters)
         {

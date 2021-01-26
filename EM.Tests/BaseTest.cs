@@ -170,6 +170,9 @@ namespace EM.Tests
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
         public IPhoneNumberUtil PhoneNumberUtil => _scope.ServiceProvider.GetService<IPhoneNumberUtil>();
+        public IOracleFunctions OracleFunctions => _scope.ServiceProvider.GetService<IOracleFunctions>();
+        public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
+        public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 

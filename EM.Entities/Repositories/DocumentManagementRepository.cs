@@ -1965,17 +1965,8 @@ namespace EM.Entities.Repositories
             Expression<Func<AwardType, string>> grantTypeTranslator = this.GetEnumToNameTranslation<AwardType>((x1, x2) => x1 == x2);
             Expression<Func<GrantStatus, string>> grantStatusTranslator = this.GetEnumToNameTranslation<GrantStatus>((x1, x2) => x1 == x2);
 
-            eqhDisplayName = x => "displayname";
-            envelopeCode = x => "displayname";
             stockOptionEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
             rsAwardEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
-            statusDateSelector = (x1, x2) => DateTimeOffset.Now;
-            stockOptionTypeTranslator = x => AwardType.ISO;
-            rsAwardTypeTranslator = x => AwardType.RSA;
-            grantStatusSelector = (x1, x2) => GrantStatus.Pending;
-            rsAwardStatusSelector = (x1, x2) => GrantStatus.Pending;
-            grantTypeTranslator = x => "ISO";
-            grantStatusTranslator = x => "Pending";
 
             Expression<Func<DocumentPackageRecipientLinkStockOption, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, LinkedGrantEnvelopeDTO>> grantSelector = (prl, erl, entity) => new LinkedGrantEnvelopeDTO()
             {
@@ -2130,10 +2121,14 @@ namespace EM.Entities.Repositories
             Expression<Func<AwardType, string>> grantTypeTranslator = this.GetEnumToNameTranslation<AwardType>((x1, x2) => x1 == x2);
             Expression<Func<GrantStatus, string>> grantStatusTranslator = this.GetEnumToNameTranslation<GrantStatus>((x1, x2) => x1 == x2);
 
-            grantStatusSelector = (x1, x2) => GrantStatus.Active;
-            rsAwardStatusSelector = (x1, x2) => GrantStatus.Active;
-            grantStatusTranslator = x => "Active";
-            grantTypeTranslator = x => "ISO";
+            stockOptionEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
+            rsAwardEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
+            //stockOptionTypeTranslator = x => AwardType.ISO;
+            //rsAwardTypeTranslator = x => AwardType.RSA;
+            //grantStatusSelector = (x1, x2) => GrantStatus.Active;
+            //rsAwardStatusSelector = (x1, x2) => GrantStatus.Active;
+            //grantStatusTranslator = x => "Active";
+            //grantTypeTranslator = x => "ISO";
 
             Expression<Func<DocumentPackageRecipientLinkStockOption, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_OPTION_GRANT, LinkedGrantEnvelopeDTO>> grantSelector = (prl, erl, entity) => new LinkedGrantEnvelopeDTO()
             {
@@ -2179,7 +2174,6 @@ namespace EM.Entities.Repositories
                 Status = rsAwardEnvelopeStatusSelector.Invoke(entity, prl.DocumentPackageRecipentDynamic, erl).Value,
                 StatusDate = statusDateSelector.Invoke(prl, erl)
             };
-
 
             IQueryable<DOCUMENT_PACKAGE> query1 = _documentManagementDal.GetPackages(companyId)
                .AsNoTracking()
