@@ -57,7 +57,7 @@ declare namespace admin.analytics {
         reportCode: string;
         filterCodes: string[];
         isInteractive: boolean;
-        filters: ReportFilterDTO[];
+        filters?: ReportFilterDTO[];
     }
 
     const enum CarveOutBasis {

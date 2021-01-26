@@ -136,7 +136,7 @@
                     reportCode: 'Break_Point_Analyzer',
                     filterCodes: ['ReportDateRange', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -147,7 +147,7 @@
                     reportCode: 'CAP_TAB_FUL_DTL',
                     filterCodes: ['ReportDateRange', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -158,7 +158,7 @@
                     reportCode: 'Outcome_Scenarios',
                     filterCodes: ['ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -169,7 +169,7 @@
                     reportCode: 'PIU_EXIT_TABLE_SUMMARY',
                     filterCodes: ['ReportDateRange', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -180,7 +180,7 @@
                     reportCode: 'PIU_EXIT_TABLE_DETAIL',
                     filterCodes: ['ReportDateRange', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -191,7 +191,7 @@
                     reportCode: 'SEC_TERMS_CONDTS',
                     filterCodes: ['ReportDateRange', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
@@ -202,7 +202,7 @@
                     reportCode: 'Personal_Outcome_Analysis',
                     filterCodes: ['OutcomeScenario', 'Participants', 'ShowOwnershipWithZeroProceeds', 'ReportType'],
                     isInteractive: false
-                } as IAnalyticsReportModal)
+                })
             });
         }
 
