@@ -691,7 +691,14 @@ namespace EM.BusinessLogic.Services
 
             try
             {
-                results.RecordsChanged = _documentManagementRepository.DeleteRecipient(recId, removeAll, companyId);
+                if (removeAll)
+                {
+                    results.RecordsChanged = _documentManagementRepository.DeleteAllPackageRecipients(recId, companyId);
+                }
+                else
+                {
+                    results.RecordsChanged = _documentManagementRepository.DeleteRecipient(recId, companyId);
+                }
             }
             catch (Exception ex)
             {
