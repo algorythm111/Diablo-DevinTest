@@ -364,20 +364,21 @@ namespace EM.Entities.Repositories
                                                               join l in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS on cc.EQUITYHOLDERID equals l.EQUITYHOLDERID into lGroup
                                                               from l in lGroup.DefaultIfEmpty()
                                                               join c in _oracleContext.BS__EMS_COMPANIES on eqh.COMPANYID equals c.COMPANYID
-                                                              where cc.COMPANYID == companyId &&
+                                                              where cc.COMPANYID == companyId && 
                                                               cc.EQUITYHOLDERID != null && // Safety as equityholderid gets nulled out when equity holder is deleted
+                                                              l.LOCATIONTYPECODE == "R" &&
                                                               (l.ASOFDATE == null || l.ASOFDATE == (from l2
                                                                                                     in _oracleContext.EMS_EQUITYHOLDER_LOCATIONS
-                                                                                                    where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
-                                                                                                        l.LOCATIONTYPECODE == "R" &&
-                                                                                                        l2.ASOFDATE < DateTime.Now
-                                                                                                    select l2.ASOFDATE)
+                                                                                                       where l2.EQUITYHOLDERID == l.EQUITYHOLDERID &&
+                                                                                                           l2.LOCATIONTYPECODE == "R" &&
+                                                                                                           l2.ASOFDATE < DateTime.Now
+                                                                                                       select l2.ASOFDATE)
                                                                                                     .Max()) &&
-                                                              (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2
+                                                               (lc.ASOFDATE == null || lc.ASOFDATE == (from lc2
                                                                                                       in _oracleContext.EMS_EQUITYHOLDER_LOOKUP_CATEG
-                                                                                                      where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
-                                                                                                        lc2.ASOFDATE < DateTime.Now
-                                                                                                      select lc2.ASOFDATE)
+                                                                                                         where lc2.EQUITYHOLDERID == lc.EQUITYHOLDERID &&
+                                                                                                           lc2.ASOFDATE < DateTime.Now
+                                                                                                         select lc2.ASOFDATE)
                                                                                                       .Max())
                                                               select new CompanyContactQueryEntity()
                                                               {
