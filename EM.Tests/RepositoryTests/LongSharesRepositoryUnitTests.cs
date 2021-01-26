@@ -1705,18 +1705,20 @@ namespace EM.Tests.RepositoryTests
         [Theory]
         [Trait("TestCategory", "UnitTest")]
         // basic cases
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 1, "2")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 1, null)]
         [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, "1", "1", 1, "2")]
         // multi-exercise cases
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", "1", 2, "4")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.FromAccount, "1", "1", 2, "2")]
         // multi-exercise null cases
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, "1", 2, "2")]
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, "1", null, 2, "2")]
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.CashCheck, null, null, 2, null)]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, null, "1", 2, "2")]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, "1", null, 2, "2")]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.FromAccount, null, null, 2, null)]
         [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, null)]
         // partially accepted payment method cases
-        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, "1")]
-        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.CashCheck, "1", "1", 1, "1")]
+        [InlineData(AwardPaymentMethod.FromAccount, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, "1")]
+        [InlineData(AwardPaymentMethod.CashCheck, TaxPaymentMethod.PayrollWithholding, "1", "1", 1, null)]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.FromAccount, "1", "1", 1, "1")]
+        [InlineData(AwardPaymentMethod.PayrollWithholding, TaxPaymentMethod.CashCheck, "1", "1", 1, null)]
         public void GetExerciseCostData(AwardPaymentMethod gpm, TaxPaymentMethod tpm, string grantCostStr, string taxDueStr, int numOfExercises, string expectedStr)
         {
             var gpmStr = new AwardEnumTranslator().TranslateAwardPaymentMethod(gpm);
