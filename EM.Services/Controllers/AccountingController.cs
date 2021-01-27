@@ -887,6 +887,134 @@ namespace EM.Services.Controllers
         }
         #endregion
 
+
+        #region APF Analytics Performance Factor
+
+        /// <summary>
+        /// Get list of Analytics Performance Factors
+        /// </summary>
+        /// <returns>List of Analytics Performance Factors</returns>
+        [HttpGet]
+        [Route("analyticsperformancefactors")]
+        [ResponseType(typeof(MetaData<List<APFPerformanceFactorDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetAPFPerformanceFactors()
+        {
+            var perfFactors = _accountingRepository.GetApfPerformanceFactorsList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<APFPerformanceFactorDTO>>(perfFactors);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets details of an Analytics Performance Factor
+        /// </summary>
+        /// <param name="APFPerformanceId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("analyticsperformancefactors/{id}")]
+        [ResponseType(typeof(MetaData<APFPerformanceFactorDTO>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetAPFPerformanceFactor(int APFPerformanceId)
+        {
+            var factor = _accountingRepository.GetApfPerformanceFactor(SessionVars.CompanyID, APFPerformanceId);
+            var dto = Mapper.Map<APFPerformanceFactorDTO>(factor);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Create an Analytics Performance Factor
+        /// </summary>
+        /// <param name="model">Analytics Performance Factor</param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("analyticsperformancefactors")]
+        [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CreateAPFPerformanceFactor(APFPerformanceFactorDTO model)
+        {
+            APFPerformanceFactor factor;
+            try
+            {
+                factor = Mapper.Map<APFPerformanceFactor>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map from DTO", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while trying to save vest factor");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            factor.CompanyId = SessionVars.CompanyID;
+            var result = factor.Save(_accountingRepository, _accValidationRepository); //if vest factor id (PK) is 0 then create a new vest factor.
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update an Analytics Performance Factor
+        /// </summary>
+        /// <param name="model">Analytics Performance Factor</param>
+        /// <param name="id">primary key</param>
+        /// <returns></returns>
+        [HttpPut]
+        [Route("analyticsperformancefactors/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateAPFPerformanceFactor(APFPerformanceFactorDTO model, int id)
+        {
+            APFPerformanceFactor factor;
+            try
+            {
+                factor = Mapper.Map<APFPerformanceFactor>(model);
+            }
+            catch (Exception ex)
+            {
+                log.Error("Unable to map from DTO", ex);
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while trying to save vest factor");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+            factor.CompanyId = SessionVars.CompanyID;
+            var result = factor.Save(_accountingRepository, _accValidationRepository); //if vest factor id (PK) is 0 then create a new vest factor.
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Delete an Analytics Performance Factor
+        /// </summary>
+        /// <param name="id">Primary Key of Analytics Performance Factor to be deleted</param>
+        /// <returns></returns>
+        [HttpDelete]
+        [Route("analyticsperformancefactors/{id}")]
+        [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteAPFPerformanceFactor(int id)
+        {
+            var result = _accountingRepository.DeleteAPFPerformanceFactor(id);
+
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
         #region EVF Performance Factor
 
         /// <summary>

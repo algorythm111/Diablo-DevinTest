@@ -49,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Accounting\AccountingOptionsDTO.cs" />
+    <Compile Include="Accounting\PerformanceFactors\APFPerformanceFactorDTO.cs" />
     <Compile Include="Accounting\RechargeDetails\LegalEntityDTO.cs" />
     <Compile Include="Accounting\RechargeDetails\CountryRuleDTO.cs" />
     <Compile Include="Accounting\RechargeDetails\ExerciseMarketValueDTO.cs" />

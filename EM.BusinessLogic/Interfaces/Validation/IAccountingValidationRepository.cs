@@ -6,5 +6,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
     {
         bool IsUniqueEVF(int companyId, string awardType, DateTime grantDate, DateTime asOfDate, string awardNumber, decimal evf, int planId, int grantPackageCodeId);
 
+        bool IsUniqueAPF(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId);
     }
 }

@@ -124,6 +124,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToPreAdoptionExpenseMethodEnumDTOProfile());
                 config.AddProfile(new ToTransitionMethodEnumDTOProfile());
                 config.AddProfile(new ToPricingTermExpectedLifeDTOProfile());
+                config.AddProfile(new ToAPFPerformanceFactorDTOProfile());
                 config.AddProfile(new ToEVFPerformanceFactorDTOProfile());
                 config.AddProfile(new ToExpectedPerformanceFactorDTOProfile());
                 config.AddProfile(new ToPerformanceFlagDTOProfile());
@@ -670,6 +671,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromDividendRateDTOProfile());
                 config.AddProfile(new FromAccountingSetupDTOProfile());
                 config.AddProfile(new FromPricingTermExpectedLifeDTOProfile());
+                config.AddProfile(new FromAPFPerformanceFactorDTOProfile());
                 config.AddProfile(new FromEVFPerformanceFactorDTOProfile());
                 config.AddProfile(new FromExpectedPerformanceFactorDTOProfile());
                 config.AddProfile(new FromPerformanceFlagDTOProfile());
