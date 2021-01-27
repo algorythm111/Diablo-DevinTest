@@ -695,10 +695,10 @@ namespace EM.Entities.Repositories
 
                     if (d.Carveout.Count > 0)
                     {
-                        CarveOutDTO closingtotal = new CarveOutDTO("Total", "", 0);
+                        CarveOutDTO closingtotal = new CarveOutDTO(0,"Total", "", 0);
                         foreach (var e in d.Carveout)
                         {
-                            CarveOutDTO f = new CarveOutDTO(e.Name, e.Method, e.Proceeds);
+                            CarveOutDTO f = new CarveOutDTO(e.SeriesID,e.Name, e.Method, e.Proceeds);
                             investor.CarveOutList.Add(f);
                             closingtotal.Proceeds += e.Proceeds;
                         }
