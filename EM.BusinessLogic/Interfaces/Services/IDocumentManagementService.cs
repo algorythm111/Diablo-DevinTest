@@ -76,8 +76,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         (List<LinkedEquityHolderEnvelopeDTO> pageData, int totalCount) GetLinkedEquityHoldersEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId);
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
-        (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes1(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
-        (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes2(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopesOld(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidationsOld(int companyId, int packageId, int grantId, RecipientLinkType linkType);
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyID, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
@@ -123,5 +121,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> ReleaseEnvelopeForExercise(int companyID, int userID, int roleID, int exerciseId);
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
+        List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType stockOption);
     }
 }

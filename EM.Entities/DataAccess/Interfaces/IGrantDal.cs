@@ -11,11 +11,9 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface IGrantDal
     {
-        Expression<Func<BS__EMS_OPTION_GRANT, DateTime, GrantStatus?>> StockOptionGrantStatus();
         Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> StockOptionGrantStatusString();
-        Expression<Func<EMS_RS_AWARD, DateTime, GrantStatus?>> RsAwardGrantStatus();
         Expression<Func<EMS_RS_AWARD, DateTime, string>> RsAwardGrantStatusString();
-        Expression<Func<EMS_RS_AWARD, AwardType>> RsAwardAwardTypeSelector();
-        Expression<Func<BS__EMS_OPTION_GRANT, AwardType>> StockOptionAwardTypeSelector();
+        Expression<Func<EMS_RS_AWARD, string>> RsAwardAwardTypeSelector();
+        Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionAwardTypeSelector();
     }
 }

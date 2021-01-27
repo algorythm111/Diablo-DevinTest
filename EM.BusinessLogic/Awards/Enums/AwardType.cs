@@ -2,7 +2,7 @@
 {
     public enum AwardType
     {
-        ALL,
+        ALL = 1,
         ISO,
         NQSO,
         CSAR,

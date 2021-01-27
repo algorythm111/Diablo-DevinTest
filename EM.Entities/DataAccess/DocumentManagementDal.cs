@@ -13,6 +13,7 @@ using EM.Entities.Taxes;
 using LinqKit;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -189,6 +190,70 @@ namespace EM.Entities.DataAccess
                 ((PackageType?)null).Value;
         }
 
+        public IQueryable<EnvelopeQueryData<TPRL, TIn>> QueryEnvelopeDatas<TPRL, TIn, TKey>(int packageId,
+           int companyId,
+           RecipientLinkType recipientLinkType,
+           IQueryable<TPRL> prls,
+           IQueryable<TIn> entities,
+           Expression<Func<TPRL, TKey>> prlKey,
+           Expression<Func<TIn, TKey>> entityKey,
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey)
+            where TPRL : DOCUMENT_PKG_RCPT_LINK
+        {
+            IQueryable<DOCUMENT_PACKAGE> q1 = this.GetPackages(companyId)
+               .Where(x => x.DOCUMENTPACKAGEID == packageId && x.ISDELETED != "Y");
+
+            var query2 = q1.Join(_context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>(),
+                    x => x.DOCUMENTPACKAGEID,
+                    x => x.DOCUMENTPACKAGEID,
+                    (x1, x2) => new { p = x1, pr = x2 })
+                .Join(_context.DOCUMENT_PKG_RCPT_LINKS.OfType<TPRL>(),
+                    x => x.pr.DOCUMENTPACKAGERECIPIENTID,
+                    x => x.DOCUMENTPACKAGERECIPIENTID,
+                    (x1, x2) => new { x1.p, x1.pr, prl = x2 })
+                .Join(entities, x => prlKey.Invoke(x.prl), entityKey, (x1, x2) => new
+                {
+                    x1.p,
+                    x1.pr,
+                    x1.prl,
+                    entity = x2
+                });
+            var query3 = q1.Join(_context.DOCUMENT_ENVELOPES,
+                    x => x.DOCUMENTPACKAGEID,
+                    x => x.DOCUMENTPACKAGEID,
+                    (x1, x2) => new { p = x1, e = x2 })
+                .Join(_context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(er => er.RecipientType == RecipientType.Dynamic),
+                    x => x.e.DOCUMENTENVELOPEID,
+                    x => x.DOCUMENTENVELOPEID,
+                    (x1, x2) => new { x1.p, x1.e, er = x2 })
+                .Join(_context.DOCUMENT_ENVELOPE_RCPT_LINKS.Where(erl => erl.RecipientLinkType == recipientLinkType),
+                    x => x.er.DOCUMENTENVELOPERECIPIENTID,
+                    x => x.DOCUMENTENVELOPERECIPIENTID,
+                    (x1, x2) => new { x1.p, x1.e, x1.er, erl = x2 })
+                .Join(entities, x => erlKey.Invoke(x.erl), entityKey, (x1, x2) => new
+                {
+                    x1.p,
+                    x1.e,
+                    x1.er,
+                    x1.erl,
+                    entity = x2
+                });
+
+            return query2.FullOuterJoin(query3,
+                x => new { x.entity, voided = false },
+                x => new { x.entity, voided = x.e.EnvelopeStatus == EnvelopeStatus.Voided },
+                (x1, x2) => new EnvelopeQueryData<TPRL, TIn>()
+                {
+                    DOCUMENT_ENVELOPE = x2.e,
+                    DOCUMENT_ENVELOPE_RCPT_LINK = x2.erl,
+                    DOCUMENT_ENVELOPE_RECIPIENT = x2.er,
+                    DOCUMENT_PACKAGE = x2.p ?? x1.p,
+                    DOCUMENT_PACKAGE_RECIPIENT = x1.pr,
+                    DOCUMENT_PKG_RCPT_LINK = x1.prl,
+                    Entity = x2.entity != null ? x2.entity : x1.entity
+                });
+        }
+
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> exp = x => _f_concat.Invoke(x.LASTNAME, _f_concat.Invoke(", ", x.FIRSTNAME));
@@ -264,5 +329,6 @@ namespace EM.Entities.DataAccess
 
             return translator;
         }
+
     }
 }

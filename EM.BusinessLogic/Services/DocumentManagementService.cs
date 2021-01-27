@@ -1351,16 +1351,6 @@ namespace EM.BusinessLogic.Services
             return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant(companyId, packageId, pageSize, page, filters, sortDTO);
         }
 
-        public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes1(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
-        {
-            return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant1(companyId, packageId, pageSize, page, filters, sortDTO);
-        }
-
-        public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedAwardEnvelopes2(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
-        {
-            return _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant2(companyId, packageId, pageSize, page, filters, sortDTO);
-        }
-
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
@@ -1540,8 +1530,8 @@ namespace EM.BusinessLogic.Services
                     EnvelopeSequenceNumber = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.SequenceNumber,
                     LinkType = arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType,
                     EnvelopeId = arq.PackageEnvelope == null ? null : (int?)arq.PackageEnvelope.Id,
-                    PlanId = 1,
-
+                    PlanId = arq.GrantQuery.PlanId,
+                    PlanSequenceNumber = arq.PlanQuery.SequenceNumber
                 },
                 this.GetLinkedAwardSortAndFilter(filters, sortDTO, g => envelopeStatusSelector.Invoke(g), g => envelopeStatusDateSelector.Invoke(g)),
                 page,
@@ -1566,8 +1556,8 @@ namespace EM.BusinessLogic.Services
                 GrantStatus = l.GrantStatus.ToString(),
                 EnvelopeCode = l.EnvelopeSequenceNumber.HasValue ? $"{envelopeCodePrefix}-{l.EnvelopeSequenceNumber}" : null,
                 LinkType = l.LinkType,
-                PlanId = 1,
-                PlanSequenceNumber = 1,
+                PlanId = l.PlanId,
+                PlanSequenceNumber = l.PlanSequenceNumber,
             })
                 .ToList();
 
@@ -4433,7 +4423,10 @@ namespace EM.BusinessLogic.Services
                     qF = qF.Where(filter);
                 }
 
-                return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
+                return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF)
+                    .ThenBy(x => x.GrantQuery.GrantDate)
+                    .ThenBy(x => x.PackageEnvelopeRecipientLink != null ? x.PackageEnvelopeRecipientLink.LinkType : x.PackageRecipientLink.LinkType)
+                    .ThenBy(x => x.GrantQuery.Id);
             };
         }
 
@@ -4503,7 +4496,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private Func<IQueryable<T>, IQueryable<T>> GetLinkedGrantsSort<T>(SortDTO sortDto,
+        private Func<IQueryable<T>, IOrderedQueryable<T>> GetLinkedGrantsSort<T>(SortDTO sortDto,
             Expression<Func<T, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<T, DateTimeOffset?>> envelopeStatusDateSelector)
             where T : LinkedAwardRecipientEnvelopeQuery
@@ -4540,7 +4533,7 @@ namespace EM.BusinessLogic.Services
                     q.OrderBy(a => statusSelector.Invoke(a.GrantQuery, a.PackageRecipientLink != null ? a.PackageRecipientLink.LinkType : a.PackageEnvelopeRecipientLink.LinkType));
             }
 
-            Func<IQueryable<T>, IQueryable<T>> commonSort = this.GetGeneralLinkSort<T>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
+            Func<IQueryable<T>, IOrderedQueryable<T>> commonSort = this.GetGeneralLinkSort<T>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector);
             if (commonSort != null)
             {
                 return commonSort;
@@ -5135,7 +5128,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private Func<IQueryable<T>, IQueryable<T>> GetGeneralLinkSort<T>(SortDTO sortDto,
+        private Func<IQueryable<T>, IOrderedQueryable<T>> GetGeneralLinkSort<T>(SortDTO sortDto,
             Expression<Func<T, EnvelopeStatus>> envelopeStatusSelector,
             Expression<Func<T, DateTimeOffset?>> envelopeStatusDateSelector)
             where T : LinkedPackageRecipientQuery
@@ -6091,6 +6084,7 @@ namespace EM.BusinessLogic.Services
             public string GrantType { get; set; }
             public int PlanId { get; set; }
             public string PlanName { get; set; }
+            public decimal? PlanSequenceNumber { get; set; }
         }
 
         internal class LinkedPlanDtoQuery : LinkedAwardDtoQuery
@@ -6116,7 +6110,6 @@ namespace EM.BusinessLogic.Services
             public decimal? TransactionShares { get; set; }
             public decimal? TransactionSequenceNumber { get; set; }
             public int TransactionId { get; internal set; }
-            public decimal? PlanSequenceNumber { get; set; }
         }
 
         internal class LinkedSeedCapitalIssueDtoQuery : LinkedRecipientQueryBase

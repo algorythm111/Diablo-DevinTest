@@ -31,9 +31,8 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            string value = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault() : null;
-            value = string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToUpper();
-            return query.Where(x => valueSelector.Invoke(x).ToUpper().Contains(value));
+            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            return query.Where(x => filterValue == null || valueSelector.Invoke(x) != null && valueSelector.Invoke(x).ToUpper().Contains(filterValue));
         }
 
         public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
@@ -55,12 +54,15 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            decimal? value = filters != null &&
-                filters.TryGetValue(propName, out List<string> values) &&
-                values.Any() &&
-                decimal.TryParse(values.FirstOrDefault(), out decimal dValue) ? dValue : (decimal?)null;
+            List<string> values = null;
+            bool filter = filters != null && filters.TryGetValue(propName, out values) && values.Any();
+            decimal? value = null;
+            if (filter)
+            {
+                value = decimal.TryParse(values.FirstOrDefault(), out decimal dValue) ? dValue : (decimal?)null;
+            }
 
-            return query.Where(x => valueSelector.Invoke(x) == value);
+            return query.Where(x => !filter || valueSelector.Invoke(x) == value);
         }
 
         public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
@@ -91,12 +93,9 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            int? value = filters != null &&
-                filters.TryGetValue(propName, out List<string> values) &&
-                values.Any() &&
-                int.TryParse(values.FirstOrDefault(), out int dValue) ? dValue : (int?)null;
-
-            return query.Where(x => valueSelector.Invoke(x) == value);
+            string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            bool successfulConversion = int.TryParse(filterValueString, out int filterValue);
+            return query.Where(x => filterValueString == null || (successfulConversion && valueSelector.Invoke(x) == filterValue));
         }
 
         public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
@@ -109,14 +108,11 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-
             string propName = me.Member.Name.FormatCamelCase();
-            int? value = filters != null &&
-                filters.TryGetValue(propName, out List<string> values) &&
-                values.Any() &&
-                int.TryParse(values.FirstOrDefault(), out int dValue) ? dValue : (int?)null;
+            string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            bool successfulConversion = int.TryParse(filterValueString, out int filterValue);
 
-            return query.Where(x => valueSelector.Invoke(x) == value);
+            return query.Where(x => filterValueString == null || (successfulConversion && valueSelector.Invoke(x) == filterValue));
         }
 
         public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
@@ -254,6 +250,29 @@ namespace EM.Entities.Extensions
             return query.WhereEnum<TQuery, TQuery, TProp, TValue, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
         }
 
+        public static IQueryable<TQuery> WhereSimpleEnum<TQuery, TOut, TProp>(this IQueryable<TQuery> query,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, string>> valueSelector,
+            Dictionary<string, List<string>> filters)
+        {
+
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            List<string> filterValues = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
+            Expression<Func<TQuery, bool>> predicate = PredicateBuilder.False<TQuery>();
+            bool nullCheck = filterValues == null;
+            foreach (string pred in filterValues ?? new List<string>())
+            {
+                predicate = predicate.Or(x => valueSelector.Invoke(x) == pred);
+            }
+
+            return query.Where(x => nullCheck || predicate.Invoke(x));
+        }
+
         public static IQueryable<TQuery> WhereEnum<TQuery, TOut, TProp, TValue, TEnum>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, TValue>> valueSelector,
@@ -274,15 +293,20 @@ namespace EM.Entities.Extensions
             List<TEnum> enums = filters != null && filters.TryGetValue(propName, out List<string> enumStrings) && enumStrings.Any() ?
                 enumStrings.Select(es => Enum.Parse(tenum, es)).OfType<TEnum>().ToList() : null;
 
-            foreach (TEnum e in Enum.GetValues(tenum).OfType<TEnum>())
-            {
-                bool nullCheck = enums == null; // Null check is important because we don't want the valueSelector to execute if no filter
-                bool include = enums?.Contains(e) ?? true;
-                var eConv = enumConverter(e);
-                query = query.Where(x => !nullCheck && enumComparator.Invoke(valueSelector.Invoke(x), eConv) ? include : false);
-            }
+            bool nullcheck = enums == null;
 
-            return query;
+            Expression<Func<TQuery, bool>> enumCheck = Enum.GetValues(tenum)
+                .OfType<TEnum>()
+                .Select(x =>
+                {
+                    bool contains = enums?.Contains(x) ?? false;
+                    TValue eValue = enumConverter(x);
+                    Expression<Func<TQuery, bool>> e = x1 => enumComparator.Invoke(valueSelector.Invoke(x1), eValue) ? contains : false;
+                    return e;
+                })
+                .Aggregate((e1, e2) => e1.Or(e2));
+
+            return query.Where(x => nullcheck || enumCheck.Invoke(x));
         }
 
         public static IQueryable<TQuery> WhereSimpleEnum<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
@@ -387,8 +411,27 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            return sortDTO?.SortDescending ?? false ? query.ThenByDescending(x => filterBy ? selector.Invoke(x) : default) : query.ThenBy(x => filterBy ? selector.Invoke(x) : default);
+            bool sortBy = propName == sortDTO?.SortColumn;
+            return sortDTO?.SortDescending ?? false ?
+                query.ThenByDescending(x => sortBy ? selector.Invoke(x) : default) :
+                query.ThenBy(x => sortBy ? selector.Invoke(x) : default);
+        }
+
+        public static IOrderedQueryable<T> Sort<T, TSelect, TValue>(this IOrderedQueryable<T> query, 
+            Expression<Func<T, TSelect>> propSelector,
+            Expression<Func<T, TValue>> valueSelector, 
+            SortDTO sortDTO)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            bool sortBy = propName == sortDTO?.SortColumn;
+            return sortDTO?.SortDescending ?? false ?
+                query.ThenByDescending(x => sortBy ? valueSelector.Invoke(x) : default) :
+                query.ThenBy(x => sortBy ? valueSelector.Invoke(x) : default);
         }
 
         public static IOrderedQueryable<T> Sort<T, TSelect>(this IOrderedQueryable<T> query, Expression<Func<T, TSelect>> selector, bool descending)

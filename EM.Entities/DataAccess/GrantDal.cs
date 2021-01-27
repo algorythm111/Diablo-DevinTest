@@ -14,153 +14,80 @@ namespace EM.Entities.DataAccess
 {
     public class GrantDal : IGrantDal
     {
-        private readonly IAwardEnumTranslator _awardEnumTranslator;
-
-        public GrantDal(IAwardEnumTranslator awardEnumTranslator)
-        {
-            _awardEnumTranslator = awardEnumTranslator;
-        }
-
-        public Expression<Func<EMS_RS_AWARD, AwardType>> RsAwardAwardTypeSelector()
-        {
-            return x => x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "I" ? AwardType.ISO :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "ISO" ? AwardType.ISO :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "N" ? AwardType.NQSO :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "SSAR" ? AwardType.SSAR :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "A" ? AwardType.RSA :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSA" ? AwardType.RSA :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "P" ? AwardType.RSP :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSP" ? AwardType.RSP :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "U" ? AwardType.RSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "RSU" ? AwardType.RSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS" ? AwardType.PSS :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU" ? AwardType.PSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "DSU" ? AwardType.DSU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSA" ? AwardType.PSA :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "UKU" ? AwardType.UKU :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "UKA" ? AwardType.UKA :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS-B" ? AwardType.PSSB :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSS-M" ? AwardType.PSSM :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU-B" ? AwardType.PSUB :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU-B" ? AwardType.CPSUB :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "CPSU-M" ? AwardType.CPSUM :
-            x.RESTRICTEDSTOCKTYPECODE.ToUpper() == "PIU" ? AwardType.PIU :
-            ((AwardType?)null).Value;
-        }
-
         public Expression<Func<EMS_RS_AWARD, DateTime, string>> RsAwardGrantStatusString()
         {
             Expression<Func<EMS_RS_AWARD, DateTime, decimal>> balanceSelector = (g, asOfDate) => OracleFunctions.F_EMS_RS_SHARE_BALANCE(g.RSAWARDID, asOfDate, "N", "N");
             Expression<Func<string, decimal, string>> subSelector = this.GrantStatusSelector();
-            return (g, asOfDate) => subSelector.Invoke(g.STATUS, balanceSelector.Invoke(g, asOfDate));
-        }
-
-        public Expression<Func<BS__EMS_OPTION_GRANT, AwardType>> StockOptionAwardTypeSelector()
-        {
-            return x => x.OPTIONTYPECODE.ToUpper() == "I" ? AwardType.ISO :
-            x.OPTIONTYPECODE.ToUpper() == "ISO" ? AwardType.ISO :
-            x.OPTIONTYPECODE.ToUpper() == "N" ? AwardType.NQSO :
-            x.OPTIONTYPECODE.ToUpper() == "NQSO" ? AwardType.NQSO :
-            x.OPTIONTYPECODE.ToUpper() == "SSAR" ? AwardType.SSAR :
-            x.OPTIONTYPECODE.ToUpper() == "CSAR" ? AwardType.CSAR :
-            x.OPTIONTYPECODE.ToUpper() == "PNQ" ? AwardType.PNQ :
-            x.OPTIONTYPECODE.ToUpper() == "A" ? AwardType.RSA :
-            x.OPTIONTYPECODE.ToUpper() == "RSA" ? AwardType.RSA :
-            x.OPTIONTYPECODE.ToUpper() == "P" ? AwardType.RSP :
-            x.OPTIONTYPECODE.ToUpper() == "RSP" ? AwardType.RSP :
-            x.OPTIONTYPECODE.ToUpper() == "U" ? AwardType.RSU :
-            x.OPTIONTYPECODE.ToUpper() == "RSU" ? AwardType.RSU :
-            x.OPTIONTYPECODE.ToUpper() == "PSS" ? AwardType.PSS :
-            x.OPTIONTYPECODE.ToUpper() == "CRSU" ? AwardType.CRSU :
-            x.OPTIONTYPECODE.ToUpper() == "PSU" ? AwardType.PSU :
-            x.OPTIONTYPECODE.ToUpper() == "CPSU" ? AwardType.CPSU :
-            x.OPTIONTYPECODE.ToUpper() == "DSU" ? AwardType.DSU :
-            x.OPTIONTYPECODE.ToUpper() == "PSA" ? AwardType.PSA :
-            x.OPTIONTYPECODE.ToUpper() == "UKU" ? AwardType.UKU :
-            x.OPTIONTYPECODE.ToUpper() == "UKA" ? AwardType.UKA :
-            x.OPTIONTYPECODE.ToUpper() == "PSS-B" ? AwardType.PSSB :
-            x.OPTIONTYPECODE.ToUpper() == "PSS-M" ? AwardType.PSSM :
-            x.OPTIONTYPECODE.ToUpper() == "PSU-B" ? AwardType.PSUB :
-            x.OPTIONTYPECODE.ToUpper() == "PSU-M" ? AwardType.PSUM :
-            x.OPTIONTYPECODE.ToUpper() == "CPSU-B" ? AwardType.CPSUB :
-            x.OPTIONTYPECODE.ToUpper() == "CPSU-M" ? AwardType.CPSUM :
-            x.OPTIONTYPECODE.ToUpper() == "PIU" ? AwardType.PIU :
-            ((AwardType?)null).Value;
+            return (g, asOfDate) => subSelector.Invoke(g.STATUS.ToUpper(), balanceSelector.Invoke(g, asOfDate));
         }
 
         public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> StockOptionGrantStatusString()
         {
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, decimal>> balanceSelector = (g, asOfDate) => OracleFunctions.F_BS__EMS_GRANT_SHARE_BALANCE(g.GRANTID, asOfDate);
             Expression<Func<string, decimal, string>> subSelector = this.GrantStatusSelector();
-            return (g, asOfDate) => subSelector.Invoke(g.STATUS, balanceSelector.Invoke(g, asOfDate));
+            return (g, asOfDate) => subSelector.Invoke(g.STATUS.ToUpper(), balanceSelector.Invoke(g, asOfDate));
         }
 
         private Expression<Func<string, decimal, string>> GrantStatusSelector()
         {
             return (status, shareBalance) =>
-               shareBalance > 0 && status != "R" && status != "P" ? "Active" :
-               shareBalance <= 0 && status != "R" && status != "P" ? "Inactive" :
-               status == "V" ? "Replaced" :
-               status == "R" ? "Repriced" :
-               status == "P" ? "Pending" :
-               status == "C" ? "Cancelled" :
-               status == "A" ? "Active" :
-               status == "X" ? "Terminated" :
-               status == "I" ? "Inactive " :
+               shareBalance > 0 && status != "R" && status != "P" ? nameof(GrantStatus.Active) :
+               shareBalance <= 0 && status != "R" && status != "P" ? nameof(GrantStatus.Inactive) :
+               status == "V" ? nameof(GrantStatus.Replaced) :
+               status == "R" ? nameof(GrantStatus.Repriced) :
+               status == "P" ? nameof(GrantStatus.Pending) :
+               status == "C" ? nameof(GrantStatus.Cancelled) :
+               status == "A" ? nameof(GrantStatus.Active) :
+               status == "X" ? nameof(GrantStatus.Terminated) :
+               status == "I" ? nameof(GrantStatus.Inactive) :
                null;
         }
 
-        private Expression<Func<string, AwardType?>> AwardTypeSelector()
+        public Expression<Func<EMS_RS_AWARD, string>> RsAwardAwardTypeSelector()
         {
-            return this.GetAwardTypeEnumTranslator(_awardEnumTranslator);
+            var awardTypeSelector = this.AwardTypeSelector();
+            return x => awardTypeSelector.Invoke(x.RESTRICTEDSTOCKTYPECODE.ToUpper());
         }
 
-        private Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator(IAwardEnumTranslator awardEnumTranslator)
+        public Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionAwardTypeSelector()
         {
-            return GetAwardTypeEnumTranslator<AwardType?>(awardEnumTranslator,
-                () => null,
-                x => () => x);
+            var awardTypeSelector = this.AwardTypeSelector();
+            return x => awardTypeSelector.Invoke(x.OPTIONTYPECODE.ToUpper());
         }
 
-        private Expression<Func<string, T>> GetAwardTypeEnumTranslator<T>(IAwardEnumTranslator awardEnumTranslator,
-            Expression<Func<T>> defaultVal,
-            Func<AwardType, Expression<Func<T>>> selector)
+        private Expression<Func<string, string>> AwardTypeSelector()
         {
-            Expression<Func<string, T>> translator = x => defaultVal.Invoke();
-
-            IEnumerable<AwardType> awardTypeTranslation = Enum.GetValues(typeof(AwardType))
-                .OfType<AwardType>();
-
-            foreach (AwardType awardType in awardTypeTranslation)
-            {
-                if (awardEnumTranslator.AwardTypeDbValues.TryGetValue(awardType, out List<string> dbValues))
-                {
-                    foreach (string dbValue in dbValues)
-                    {
-                        Expression<Func<T>> awardTypeString = selector(awardType);
-                        Expression<Func<string, T>> inner = x => x == dbValue ? awardTypeString.Invoke() : translator.Invoke(x);
-                        translator = inner.Expand();
-                    }
-                }
-            }
-
-            return translator;
+            return x => x == "ALL" ? nameof(AwardType.ALL) :
+                x == "I" ? nameof(AwardType.ISO) :
+                x == "ISO" ? nameof(AwardType.ISO) :
+                x == "N" ? nameof(AwardType.NQSO) :
+                x == "NQSO" ? nameof(AwardType.NQSO) :
+                x == "SSAR" ? nameof(AwardType.SSAR) :
+                x == "CSAR" ? nameof(AwardType.CSAR) :
+                x == "PNQ" ? nameof(AwardType.PNQ) :
+                x == "A" ? nameof(AwardType.RSA) :
+                x == "RSA" ? nameof(AwardType.RSA) :
+                x == "P" ? nameof(AwardType.RSP) :
+                x == "RSP" ? nameof(AwardType.RSP) :
+                x == "U" ? nameof(AwardType.RSU) :
+                x == "RSU" ? nameof(AwardType.RSU) :
+                x == "PSS" ? nameof(AwardType.PSS) :
+                x == "CRSU" ? nameof(AwardType.CRSU) :
+                x == "PSU" ? nameof(AwardType.PSU) :
+                x == "CPSU" ? nameof(AwardType.CPSU) :
+                x == "DSU" ? nameof(AwardType.DSU) :
+                x == "PSA" ? nameof(AwardType.PSA) :
+                x == "UKU" ? nameof(AwardType.UKU) :
+                x == "UKA" ? nameof(AwardType.UKA) :
+                x == "PSS-B" ? nameof(AwardType.PSSB) :
+                x == "PSS-M" ? nameof(AwardType.PSSM) :
+                x == "PSU-B" ? nameof(AwardType.PSUB) :
+                x == "PSU-M" ? nameof(AwardType.PSUM) :
+                x == "CPSU-B" ? nameof(AwardType.CPSUB) :
+                x == "CPSU-M" ? nameof(AwardType.CPSUM) :
+                x == "PIU" ? nameof(AwardType.PIU) :
+                null;
         }
 
-        public Expression<Func<BS__EMS_OPTION_GRANT, DateTime, GrantStatus?>> StockOptionGrantStatus()
-        {
-            throw new NotImplementedException();
-        }
-
-        public Expression<Func<EMS_RS_AWARD, DateTime, GrantStatus?>> RsAwardGrantStatus()
-        {
-            throw new NotImplementedException();
-        }
     }
 }

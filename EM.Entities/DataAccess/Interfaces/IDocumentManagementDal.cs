@@ -8,6 +8,7 @@ using EM.Entities.Exercises;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using System;
+using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 
@@ -18,6 +19,15 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId);
         IQueryable<DocumentPackageRecipientDocumentDatas> GetPackageRecipientLinkDocumentDatas(decimal companyId);
         IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId);
+        IQueryable<EnvelopeQueryData<TPRL, TIn>> QueryEnvelopeDatas<TPRL, TIn, TKey>(int packageId,
+           int companyId,
+           RecipientLinkType recipientLinkType,
+           IQueryable<TPRL> prls,
+           IQueryable<TIn> entities,
+           Expression<Func<TPRL, TKey>> prlKey,
+           Expression<Func<TIn, TKey>> entityKey,
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey) 
+            where TPRL: DOCUMENT_PKG_RCPT_LINK;
 
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector();
@@ -28,6 +38,7 @@ namespace EM.Entities.DataAccess.Interfaces
         Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator();
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector();
     }
+
     public class DocumentEnvelopeRecipientLinkDocumentDatas
     {
         public DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
@@ -47,5 +58,17 @@ namespace EM.Entities.DataAccess.Interfaces
     {
         public DOCUMENT_PKG_RCPT_LINK DOCUMENT_PKG_RCPT_LINK { get; set; }
         public DOCUMENT_PACKAGE_DOCUMENT DOCUMENT_PACKAGE_DOCUMENT { get; set; }
+    }
+
+    public class EnvelopeQueryData<TPRL, TEntity>
+            where TPRL : DOCUMENT_PKG_RCPT_LINK
+    {
+        public DOCUMENT_PACKAGE DOCUMENT_PACKAGE { get; set; }
+        public DocumentPackageRecipientDynamic DOCUMENT_PACKAGE_RECIPIENT { get; set; }
+        public TPRL DOCUMENT_PKG_RCPT_LINK { get; set; }
+        public DOCUMENT_ENVELOPE DOCUMENT_ENVELOPE { get; set; }
+        public DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
+        public DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
+        public TEntity Entity { get; set; }
     }
 }

@@ -17,8 +17,8 @@ namespace EM.Entities
             Expression<Func<TInner, TKey>> innerKey,
             Expression<Func<TOuter, TInner, TResult>> resultSelector)
         {
-            return outer.LeftJoin(inner, outerKey, innerKey, resultSelector)
-                .Union(inner.LeftJoin(outer, innerKey, outerKey, (i, o) => resultSelector.Invoke(o, i)));
+            return outer.GroupJoin(inner, outerKey, innerKey, (x1, x2) => resultSelector.Invoke(x1, x2.FirstOrDefault()))
+                .Union(inner.GroupJoin(outer, innerKey, outerKey, (x1, x2) => resultSelector.Invoke(x2.FirstOrDefault(), x1)));
         }
     }
 }
