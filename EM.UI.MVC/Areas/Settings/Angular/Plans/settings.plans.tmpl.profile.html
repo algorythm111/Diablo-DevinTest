@@ -1,9 +1,9 @@
 ﻿<div ng-form="profileForm">
-<div class="row">
-    <div class="bottom-buffer col-sm-1 pull-right">
-        <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+    <div class="row">
+        <div class="bottom-buffer col-sm-1 pull-right">
+            <button class="btn btn-default pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
     </div>
-</div>
     <div class="row">
         <div class="col-sm-12">
 
@@ -19,7 +19,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="planName">PLAN NAME</label>
-                                    <input type="text" class="form-control input-sm" name="planName" id="planName" element-modifier="inputValModifier" 
+                                    <input type="text" class="form-control input-sm" name="planName" id="planName" element-modifier="inputValModifier"
                                            ng-model="ctrl.planService.planDetail.planName" required maxlength="50" />
                                 </div>
                             </div>
@@ -31,7 +31,7 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <form-input model="ctrl.planService.planDetail.companyPlanId" labeltext="COMPANY PLAN ID" name="expYears" 
+                                    <form-input model="ctrl.planService.planDetail.companyPlanId" labeltext="COMPANY PLAN ID" name="expYears"
                                                 type="text" ng-maxlength="10" maxlength="10"></form-input>
                                 </div>
                             </div>
@@ -42,15 +42,35 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="securityList">SECURITY</label>
-                                    <select name="name" ng-model="ctrl.planService.planDetail.security" class="form-control input-sm" element-modifier="inputValModifier"
-                                            ng-options="item as item.displaySecurityName for item in ctrl.planService.securityList | orderBy: 'displaySecurityName' track by item.id" id="securityList"></select>
+                                    <select name="name"
+                                            ng-model="ctrl.planService.planDetail.security"
+                                            class="form-control input-sm"
+                                            element-modifier="inputValModifier"
+                                            ng-options="item as item.displaySecurityName for item in ctrl.planService.securityList | orderBy: 'displaySecurityName' track by item.id"
+                                            id="securityList" />
                                 </div>
                             </div>
                             <div ng-if="ctrl.planService.isProposed" class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="grantPrice">ASSUMED GRANT PRICE</label>
-                                    <input type="number" class="form-control input-sm text-right" name="assumedGrantPrice" id="assumedGrantPrice" required element-modifier="inputValModifier"
-                                           ng-model="ctrl.planService.planDetail.assumedGrantPrice" format-numbers />
+                                    <input type="number" min="0.01" max="999999999999"
+                                           ng-model="ctrl.planService.planDetail.assumedGrantPrice"
+                                           class="form-control input-sm text-right"
+                                           id="assumedGrantPrice"
+                                           required element-modifier="inputValModifier" />
+                                </div>
+                            </div>
+                            <div ng-if="ctrl.planService.isProposed" class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="grantPrice">ASSUMED VESTING TEMPLATE</label>
+                                    <select name="assumedVestingSchedule"
+                                            id="assumedVestingSchedule"
+                                            ng-model="ctrl.planService.planDetail.assumedVestingTemplate"
+                                            class="form-control input-sm"
+                                            element-modifier="inputValModifier"
+                                            ng-disabled="!ctrl.planService.vestingTemplateList.length"
+                                            ng-options="item as item.scheduleName for item in ctrl.planService.vestingTemplateList | orderBy: 'scheduleName' track by item.id"
+                                            required />
                                 </div>
                             </div>
                         </div>
@@ -59,7 +79,7 @@
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="effectiveOn">EFFECTIVE ON</label>
-                                    <date-picker-input input-id="effectiveOn" input-name="effectiveOn" is-required="false" 
+                                    <date-picker-input input-id="effectiveOn" input-name="effectiveOn" is-required="false"
                                                        date-model="ctrl.planService.planDetail.effectiveDate"></date-picker-input>
                                 </div>
                             </div>
@@ -112,7 +132,7 @@
                                 <div class="form form-group">
                                     <label class="control-label pull-right" for="rspReserveFactor">SHARES</label>
                                     <input type="text" class="form-control input-sm text-right" id="reserveShareShares" ng-model="ctrl.rshareShares" min="0"
-                                            element-modifier="inputValModifier" name="reserveShareShares" valuetype="shares" format-numbers/>
+                                           element-modifier="inputValModifier" name="reserveShareShares" valuetype="shares" format-numbers />
                                 </div>
                             </div>
                             <div class="col-sm-5">
@@ -125,9 +145,11 @@
                             <div class="col-sm-1">
                                 <div class="form form-group">
                                     <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton" 
+                                    <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addReserveShareButton"
                                             ng-disabled="ctrl.rsAsOfDateDuplicate(ctrl.rshareAsOfDate) || ctrl.isReserveShareCommentInvalid()"
-                                            ng-click="ctrl.addReserveShare()">ADD</button>
+                                            ng-click="ctrl.addReserveShare()">
+                                        ADD
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -141,7 +163,7 @@
                                         <label class="control-label" for="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}">
                                             AS OF DATE
                                         </label>
-                                        <date-picker-input input-id="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}" 
+                                        <date-picker-input input-id="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}"
                                                            input-name="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}" is-required="false"
                                                            date-model="ctrl.planService.planReserveShares[i].asOfDate"></date-picker-input>
                                     </div>
@@ -154,7 +176,7 @@
                                         </label>
                                         <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
                                                name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers/>
+                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                                     </div>
                                 </div>
 
@@ -171,8 +193,10 @@
                                 <div class="col-sm-1">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton{{reserveShare.asOfDate}}" 
-                                                ng-click="ctrl.deleteReserveShare($index)">DELETE</button>
+                                        <button type="button" class="form-control input-sm btn btn-primary" id="deleteRsButton{{reserveShare.asOfDate}}"
+                                                ng-click="ctrl.deleteReserveShare($index)">
+                                            DELETE
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -214,7 +238,7 @@
                                     <label class="control-label" for="rspAsOfDate">AS OF DATE</label>
                                     <date-picker-input input-id="rspAsOfDate" input-name="rspAsOfDate" is-required="false" date-model="ctrl.rspAsOfDate"></date-picker-input>
                                 </div>
-                                </div>
+                            </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="rspReserveFactor">RESERVE FACTOR</label>
@@ -251,7 +275,9 @@
                             <div class="col-sm-1 col-sm-offset-1">
                                 <div class="form form-group">
                                     <button type="button" class="form-control input-sm btn btn-primary-inverse" id="addParameterButton"
-                                            ng-click="ctrl.addReserveShareParameter()">ADD</button>
+                                            ng-click="ctrl.addReserveShareParameter()">
+                                        ADD
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -263,7 +289,7 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="rspAwardType{{reserveShareParam.awardType}}">TYPE</label>
-                                        <select ng-model="reserveShareParam.awardType" class="form-control input-sm" id="rspAwardType{{reserveShareParam.awardType}}" 
+                                        <select ng-model="reserveShareParam.awardType" class="form-control input-sm" id="rspAwardType{{reserveShareParam.awardType}}"
                                                 element-modifier="inputValModifier" required>
                                             <option value="ISO">ISO</option>
                                             <option value="NQSO">NQSO</option>
@@ -284,8 +310,8 @@
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}">AS OF DATE</label>
-                                        <date-picker-input input-id="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" 
-                                                           input-name="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" is-required="true" 
+                                        <date-picker-input input-id="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}"
+                                                           input-name="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" is-required="true"
                                                            date-model="ctrl.planService.planReserveShareParameters[i].asOfDate"></date-picker-input>
                                     </div>
                                 </div>
@@ -293,14 +319,14 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}">RESERVE FACTOR</label>
                                         <input type="number" class="form-control input-sm text-right" id="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}"
-                                               name="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}" 
-                                               ng-model="ctrl.planService.planReserveShareParameters[i].reserveFactor" min="0" element-modifier="inputValModifier" required />      
+                                               name="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}"
+                                               ng-model="ctrl.planService.planReserveShareParameters[i].reserveFactor" min="0" element-modifier="inputValModifier" required />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
                                         <label class="control-label" for="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}">ROUNDING CHOICE</label>
-                                        <select class="form-control input-sm" id="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}" 
+                                        <select class="form-control input-sm" id="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}"
                                                 ng-model="ctrl.planService.planReserveShareParameters[i].roundingRule">
                                             <option value="Down">Down</option>
                                             <option value="Standard 5/4">Standard 5/4</option>
@@ -312,7 +338,7 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="rspApplyMaxPerf{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].applyMaximumPerformanceFactor" 
+                                            <input type="checkbox" id="rspApplyMaxPerf{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].applyMaximumPerformanceFactor"
                                                    ng-disabled="!ctrl.isPerformanceAward(reserveShareParam.awardType)">
                                             <label class="control-label" for="rspApplyMaxPerf{{i}}">APPLY MAX PERF. FACTOR</label>
                                         </div>
@@ -375,15 +401,21 @@
                                 </thead>
                                 <tr class="form form-group" ng-repeat="(i, prov) in ctrl.planService.planProvisions">
                                     <td col-sm-2><label class="row_leader" for="{{prov.awardType}}Years">{{prov.awardType}} EXPIRES IN</label></td>
-                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Years" element-modifier="inputValModifier" min="0" max ="10"
-                                                        name="{{prov.awardType}}Years"
-                                                        ng-model="ctrl.planService.planProvisions[i].expirationYears" required format-numbers/></td>
-                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Months" element-modifier="inputValModifier" min="0" max="11"
-                                                        name="{{prov.awardType}}Months"
-                                                        ng-model="ctrl.planService.planProvisions[i].expirationMonths" format-numbers/></td>
-                                    <td col-sm-2><input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Days" element-modifier="inputValModifier" min="-364" max="364"
-                                                        name="{{prov.awardType}}Days"
-                                                        ng-model="ctrl.planService.planProvisions[i].expirationDays" format-numbers/></td>
+                                    <td col-sm-2>
+                                        <input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Years" element-modifier="inputValModifier" min="0" max="10"
+                                               name="{{prov.awardType}}Years"
+                                               ng-model="ctrl.planService.planProvisions[i].expirationYears" required format-numbers />
+                                    </td>
+                                    <td col-sm-2>
+                                        <input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Months" element-modifier="inputValModifier" min="0" max="11"
+                                               name="{{prov.awardType}}Months"
+                                               ng-model="ctrl.planService.planProvisions[i].expirationMonths" format-numbers />
+                                    </td>
+                                    <td col-sm-2>
+                                        <input string-to-number type="number" class="form-control input-sm" id="{{prov.awardType}}Days" element-modifier="inputValModifier" min="-364" max="364"
+                                               name="{{prov.awardType}}Days"
+                                               ng-model="ctrl.planService.planProvisions[i].expirationDays" format-numbers />
+                                    </td>
                                 </tr>
                             </table>
                         </div>
@@ -413,20 +445,20 @@
                                     <td>
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" id="planPrefix" ng-disabled="ctrl.shouldDisablePlanNamingPrefix()"
-                                                   ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5"/>
+                                                   ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5" />
                                         </div>
                                     </td>
                                     <td>
                                         <div class="form form-group">
                                             <input type="number" class="form-control input-sm" id="planNumber" ng-disabled="ctrl.shouldDisablePlanNamingNumber()"
                                                    ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber" ng-required="!ctrl.shouldDisablePlanNamingNumber()"
-                                                   element-modifier="inputValModifier" name="planNumberSetting" min="0"/>
+                                                   element-modifier="inputValModifier" name="planNumberSetting" min="0" />
                                         </div>
                                     </td>
                                     <td>
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" id="planSuffix" ng-disabled="ctrl.shouldDisablePlanNamingSuffix()"
-                                                   ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5"/>
+                                                   ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5" />
                                         </div>
                                     </td>
                                 </tr>
@@ -438,13 +470,25 @@
                                 </tr>
                                 <tr ng-if="!ctrl.planService.isProposed" ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
                                     <td><label class="row_leader" for="{{grantName.awardType}}Prefix">{{grantName.awardType}}</label></td>
-                                    <td><div class="form form-group"><input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
-                                               ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" /></div></td>
-                                    <td><div class="form form-group"><input type="number" class="form-control input-sm" id="{{grantName.awardType}}Number" element-modifier="inputValModifier" min="0"
-                                               name="{{grantName.awardType}}Number" ng-required="ctrl.planService.planDetail.planLevelNextGrantNumber == null"
-                                               ng-model="ctrl.planService.planGrantNamingRules[i].nextNumber" ng-disabled="ctrl.planService.planDetail.planLevelNextGrantNumber" /></div></td>
-                                    <td><div class="form form-group"><input type="text" class="form-control input-sm" id="{{grantName.awardType}}Suffix" max-length="5" element-modifier="inputValModifier"
-                                               ng-model="ctrl.planService.planGrantNamingRules[i].suffix" ng-disabled="ctrl.planService.planDetail.planlevelGrantSuffix" /></div></td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
+                                                   ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="number" class="form-control input-sm" id="{{grantName.awardType}}Number" element-modifier="inputValModifier" min="0"
+                                                   name="{{grantName.awardType}}Number" ng-required="ctrl.planService.planDetail.planLevelNextGrantNumber == null"
+                                                   ng-model="ctrl.planService.planGrantNamingRules[i].nextNumber" ng-disabled="ctrl.planService.planDetail.planLevelNextGrantNumber" />
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="form form-group">
+                                            <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Suffix" max-length="5" element-modifier="inputValModifier"
+                                                   ng-model="ctrl.planService.planGrantNamingRules[i].suffix" ng-disabled="ctrl.planService.planDetail.planlevelGrantSuffix" />
+                                        </div>
+                                    </td>
                                 </tr>
                             </table>
                         </div>

@@ -61,6 +61,7 @@
         me.preClearanceEnabled = false;
         me.exerciseAgreementType = "";
         me.utxEnabled = false;
+        me.onBoardingEnabled = false;
         me.enabledFeatures = [];
 
         me.clear = function () {
@@ -119,6 +120,7 @@
             me.esppTradeRestrictionsEnabled = false;
             me.exerciseAgreementType = "";
             me.utxEnabled = false;
+            me.onBoardingEnabled = false;
         }
 
         me.reload = function (forceReload) {
@@ -209,6 +211,7 @@
                     me.esppTradeRestrictionsEnabled = result.esppTradeRestrictionsEnabled;
                     me.exerciseAgreementType = result.exerciseAgreementType;
                     me.utxEnabled = result.utxEnabled;
+                    me.onBoardingEnabled = result.onBoardingEnabled;
                     me.enabledFeatures = result.enabledFeatures;
                     saveToCache();
                     me.initializing = false;
@@ -281,6 +284,7 @@
             me.esppTradeRestrictionsEnabled = me.storage["esppTradeRestrictionsEnabled"];
             me.exerciseAgreementType = me.storage["exerciseAgreementType"];
             me.utxEnabled = me.storage["utxEnabled"];
+            me.onBoardingEnabled = me.storage["onBoardingEnabled"];
             me.enabledFeatures = me.storage["enabledFeatures"];
         }
 
@@ -345,6 +349,7 @@
             me.storage["esppTradeRestrictionsEnabled"] = me.esppTradeRestrictionsEnabled;
             me.storage["exerciseAgreementType"] = me.exerciseAgreementType;
             me.storage["utxEnabled"] = me.utxEnabled;
+            me.storage["onBoardingEnabled"] = me.onBoardingEnabled;
             me.storage["enabledFeatures"] = me.enabledFeatures;
         }
 

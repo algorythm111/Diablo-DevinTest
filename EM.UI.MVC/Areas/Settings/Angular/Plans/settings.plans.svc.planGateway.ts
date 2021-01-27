@@ -2,7 +2,12 @@
 
     export class PlanGetawayService {
 
-        static readonly $inject = ["$resource", "gatewaySvc", "$q"];
+        static readonly $inject = [
+            "$resource",
+            "gatewaySvc",
+            "$q"
+        ];
+
         constructor(
             private $resource,
             private gatewaySvc: GatewayService,
@@ -17,7 +22,17 @@
                 deferredValue.resolve(result.data);
             });
             return deferredValue.promise;
-        };
+        }
+
+        getVestingTemplateListPromise() {
+            const securityListResource = this.gatewaySvc.createResource('/em/api/award/vestingtemplates');
+            const deferredValue = this.$q.defer();
+            const actualPromise = securityListResource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
 
         getPlanListPromise(includeProposed = false) {
             const planListResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan`, { includeProposed });
@@ -27,7 +42,7 @@
                 deferredValue.resolve(result.data);
             });
             return deferredValue.promise;
-        };
+        }
 
         getPlanDetailPromise(planId: number, isProposed?: boolean) {
             const planDetailResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed });
@@ -95,18 +110,18 @@
             return deferredValue.promise;
         }
 
-        updatePlan(plan: StockIncentivePlanDTO) {
+        updatePlan(plan: IStockIncentivePlan) {
             const updatePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${plan.id}`, {}, false);
             return updatePlanResource.update(plan).$promise;
         }
 
-        createPlan(plan: StockIncentivePlanDTO) {
+        createPlan(plan: IStockIncentivePlan) {
             const createPlanResource = this.gatewaySvc.createResource(`/EM/api/plan`);
             return createPlanResource.set(plan).$promise;
         }
 
-        convertProposedPlan(plan: StockIncentivePlanDTO): ng.IPromise<ISaveResult> {
-            const createPlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/:id/convertProposed`, {id: plan.id });
+        convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
+            const createPlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/:id/convertProposed`, { id: plan.id });
             return createPlanResource.update().$promise;
         }
 

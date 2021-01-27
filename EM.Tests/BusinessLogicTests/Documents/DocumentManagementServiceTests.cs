@@ -6752,12 +6752,12 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 }.AsQueryable();
                 string code = "some code";
 
-                Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>> selector = null;
+                Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, string, DocumentManagementService.EnvelopeDetailDtoQuery>> selector = null;
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 documentManagementRepository.GetEnvelopeDetails(companyId, envelopeId,
-                    Arg.Do<Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, DocumentManagementService.EnvelopeDetailDtoQuery>>>(e => selector = e))
-                    .Returns(ci => selector.Compile()(packageData, envelopeData, events, recipients, code, -1));
+                    Arg.Do<Expression<Func<DocumentPackageQuery, PackageEnvelopeQuery, IQueryable<PackageEnvelopeEventQuery>, IQueryable<PackageEnvelopeRecipientQuery>, string, int, string, DocumentManagementService.EnvelopeDetailDtoQuery>>>(e => selector = e))
+                    .Returns(ci => selector.Compile()(packageData, envelopeData, events, recipients, code, -1, ""));
 
                 // Act
                 DocumentManagementService uut = CreateUUT(documentManagementRepository);

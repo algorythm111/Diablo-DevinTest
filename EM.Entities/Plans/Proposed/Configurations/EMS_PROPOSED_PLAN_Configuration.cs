@@ -265,6 +265,9 @@ namespace EM.Entities.Plans.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
+            HasRequired(x => x.BS__EMS_VESTING_TEMPLATE)
+               .WithMany()
+               .HasForeignKey(c => c.ASSUMEDVESTINGTEMPLATEID);
 
             /*HasMany(e => e.EMS_TRANCHE_ACCELERATION)
             .WithOptional(e => e.BS__EMS_STOCK_OPTION_PLAN)

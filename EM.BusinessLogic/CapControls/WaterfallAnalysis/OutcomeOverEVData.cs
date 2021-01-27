@@ -180,9 +180,8 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 				// Setup wicalc
 				wiCalc = null;
-
-				wiCalc = new CapTableAnalyticsCalcEngine((int)prms.ClientID, (int)prms.ScenarioID);
-
+				
+				wiCalc = new CapTableAnalyticsCalcEngine((int)prms.ClientID, (int)prms.ScenarioID, ClientData.capControlsRepository);
 				if (SeriesGuids != null)
 					wiCalc.SeriesGuids = SeriesGuids;
 
@@ -233,7 +232,8 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 						pps: 0,
 						fromID: null,
 						pricePerUnit: null,
-						type: TAEVTypes.Investor
+						type: TAEVTypes.Investor,
+						investorID : investors.Where(iv => iv.AffiliateID == pl.AffiliateID).First().AffiliateID
 					)
 					{ InvCostBasis = pl.InvCostBasis }));
 				}

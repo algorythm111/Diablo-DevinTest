@@ -58,7 +58,7 @@
                     <div class="form form-group">
                         <label class="control-label" for="{{filter.filterName}}txt">{{filter.filterName | uppercase}}</label>
                         <input type="text" class="form-control input-sm" name="{{filter.filterName}}txt" id="{{filter.filterName}}txt"
-                               element-modifier="inputValModifier" ng-model="filter.selectedFilterItems"/>
+                               element-modifier="inputValModifier" ng-model="filter.selectedFilterItems" />
                     </div>
                 </div>
 
@@ -119,7 +119,8 @@
 <!-- bulk edit footer -->
 <div class="modal-footer">
     <button class="btn btn-default" type="button" ng-click="ctrl.cancel()">Cancel</button>
-    <button class="btn btn-primary" type="button" ng-click="ctrl.run()">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.run()"
+            ng-disabled="!ctrl.reportService.isInitialized.initialized">
         Run
     </button>
 </div>

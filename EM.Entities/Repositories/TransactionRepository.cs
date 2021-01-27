@@ -3440,6 +3440,12 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["security.displaySecurityName"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.BS__EMS_SECURITIES.SECURITYNAME.ToLower().Contains(searchItem));
             }
+            
+            if (filters.ContainsKey("security.generatedStockCertLink") && filters["security.generatedStockCertLink"].Count > 0)
+            {
+                var searchItem = filters["security.generatedStockCertLink"].FirstOrDefault()?.ToUpper();
+                predicate = predicate.And(x => x.BS__EMS_SECURITIES.ISDISPGENCERT.ToUpper().Equals(searchItem));
+            }
 
             if (filters.ContainsKey("issueStatus") && filters["issueStatus"].Count > 0)
             {

@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.NetSuite
 {
     public static class SAMLHelper
     {
+        public const string SAML_PREFIX_FOR_LOGGER = "[SAMLSSO]";
         private static ILogger _logger = Log.Logger.ForContext(typeof(SAMLHelper));
 
         [Transaction]
@@ -23,7 +24,7 @@ namespace EM.BusinessLogic.NetSuite
             string spNameQualifier,
             Dictionary<string, string> attributes = null)
         {
-            _logger.Information("Start creating SAML response.");
+            _logger.Information(SAML_PREFIX_FOR_LOGGER + "Start creating SAML response.");
             SAMLResponse _samlResponse = new SAMLResponse();
 
             _samlResponse.Status = new Status(SAMLIdentifiers.PrimaryStatusCodes.Success, null);
@@ -34,15 +35,15 @@ namespace EM.BusinessLogic.NetSuite
             if (signAssertion)
             {
                 AddSigningAssertion(_samlResponse);
-                _logger.Information("Added Signing Assertion.");
+                _logger.Information(SAML_PREFIX_FOR_LOGGER + "Added Signing Assertion.");
             }
 
             if (encryptAssertion)
             {
                 AddEncryptAssertion(_samlResponse);
-                _logger.Information("Added encrypt Assertion.");
+                _logger.Information(SAML_PREFIX_FOR_LOGGER + "Added encrypt Assertion.");
             }
-            _logger.Information("SAML response was created.");
+            _logger.Information(SAML_PREFIX_FOR_LOGGER + "SAML response was created.");
             return _samlResponse.ToXml();
         }
         
@@ -147,7 +148,7 @@ namespace EM.BusinessLogic.NetSuite
             if (_privateCert.NotAfter <= DateTime.Now.AddDays(30))
             {
                 string notafter = _privateCert.NotAfter.ToString("MM/dd/yy");
-                _logger.Warning("NetSuite certificate to generate SAML assertion signature will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "NetSuite certificate to generate SAML assertion signature will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
             }
             XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
             try
@@ -156,7 +157,7 @@ namespace EM.BusinessLogic.NetSuite
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to generate SAML assertion signature");
+                _logger.Error(e, SAML_PREFIX_FOR_LOGGER + "Failed to generate SAML assertion signature");
                 throw;
             }
             SAMLAssertion _signedAssertion = new SAMLAssertion(_xmlSamlAssertion);
@@ -171,7 +172,7 @@ namespace EM.BusinessLogic.NetSuite
             if (_publicCert.NotAfter <= DateTime.Now.AddDays(30))
             {
                 string notafter = _publicCert.NotAfter.ToString("MM/dd/yy");
-                _logger.Warning("NetSuite certificate to encrypt SAML assertion will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "NetSuite certificate to encrypt SAML assertion will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
             }
             SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
             try
@@ -181,7 +182,7 @@ namespace EM.BusinessLogic.NetSuite
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to encrypt SAML assertion");
+                _logger.Error(e, SAML_PREFIX_FOR_LOGGER + "Failed to encrypt SAML assertion");
                 throw;
             }
         }

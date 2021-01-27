@@ -6,6 +6,7 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
 using System;
+using System.Collections.Generic;
 using System.Net.Http;
 using Xunit;
 
@@ -21,7 +22,7 @@ namespace EM.Tests.APIControllerTests
         [Fact(Skip = "Ignore")]
         public void OutcomeScenarioReportTest()
         {
-            int companyId = 154526;
+            int companyId = 154314;
             int scenarioId = 1000024;
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
@@ -60,7 +61,7 @@ namespace EM.Tests.APIControllerTests
         [Fact(Skip = "Ignore")]
         public void PIUExitReportTest()
         {
-            int companyId = 154526;
+            int companyId = 154315;  //154315; 154314
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
@@ -69,7 +70,7 @@ namespace EM.Tests.APIControllerTests
             var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
 
             ReportRequest request = new ReportRequest();
-            request.ExitDate = "1/1/2020".ToDateTime();
+            request.ExitDate = "1/1/2021".ToDateTime();
             request.Summary = true;
             var response = controller.PIUExitReport(request);
             var result = response.Content.ReadAsAsync<MetaData<PIUExitReportDTO>>().Result;
@@ -86,7 +87,7 @@ namespace EM.Tests.APIControllerTests
         public void BreakpointReportTest()
         {
             int companyId = 154315; //154313 154314 154315 154526
-            DateTime exitDate = Convert.ToDateTime("12/31/2021");
+            DateTime exitDate = Convert.ToDateTime("12/31/2020");
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
@@ -105,14 +106,24 @@ namespace EM.Tests.APIControllerTests
         [Fact(Skip = "Ignore")]
         public void PersonalOutcomeReportTest()
         {
-            int companyId = 154526;
+            //int companyId = 154526;
+            //int scenarioId = 1000024;
+
+            int companyId = 154314;
+            int scenarioId = 1000063;
+
+            List<int> invSelect = new List<int>();
+
+            invSelect.Add(4646108);
+
+
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
             setup.Setup(suid, 22, companyId);
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new CapControlsController(CapControlsRepository, CompanyRepository, UserRepository) { ControllerContext = context };
-            var result = controller.PersonalOutcomeReport();
+            var result = controller.PersonalOutcomeReport(scenarioId,false,invSelect);
             var OSResult = result.Content.ReadAsAsync<MetaData<PersonalOutcomeReportDTO>>().Result;
 
             Assert.NotNull(OSResult.Data);

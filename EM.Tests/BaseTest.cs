@@ -186,7 +186,7 @@ namespace EM.Tests
 
             var tokenGenerator = new TokenGenerator(Database);
             SessionScaffolder = new SessionScaffolder(Database, UserRepository, CompanyRepository, LegacyRepository, PathProvider, tokenGenerator, SiteRepository, SchemaPropertiesRepository,
-                FeatureService, GetLogger<AccountController>());
+                FeatureService, FeatureRepository, GetLogger<AccountController>());
         }
 
         private ServiceProvider RegisterIOC(ITestOutputHelper logger)
