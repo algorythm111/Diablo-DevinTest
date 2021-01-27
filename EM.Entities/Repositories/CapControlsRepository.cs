@@ -695,7 +695,7 @@ namespace EM.Entities.Repositories
 
                     if (d.Carveout.Count > 0)
                     {
-                        CarveOutDTO closingtotal = new CarveOutDTO(0,"Total", "", 0);
+                        CarveOutDTO closingtotal = new CarveOutDTO(d.Carveout.First().SeriesID,"Total", "", 0);
                         foreach (var e in d.Carveout)
                         {
                             CarveOutDTO f = new CarveOutDTO(e.SeriesID,e.Name, e.Method, e.Proceeds);
@@ -710,6 +710,7 @@ namespace EM.Entities.Repositories
                     {
                         ExerciseDTO exercisetotal = new ExerciseDTO();
                         exercisetotal.Name = "Totals";
+                        exercisetotal.Id = d.ExDetail.First().SeriesID;
 
                         foreach (var e in d.ExDetail)
                         {
@@ -731,6 +732,7 @@ namespace EM.Entities.Repositories
                     {
                         ConvertibleDTO convertibleTotal = new ConvertibleDTO();
                         convertibleTotal.Name = "Totals";
+                        convertibleTotal.Id = d.ExConDetail.First().SeriesID;
 
                         foreach (var e in d.ExConDetail)
                         {
@@ -752,6 +754,7 @@ namespace EM.Entities.Repositories
                     {
                         PreferredDTO preferredTotal = new PreferredDTO();
                         preferredTotal.Name = "Totals";
+                        preferredTotal.Id = d.PrefDetail.First().SeriesID;
 
                         foreach (var e in d.PrefDetail)
                         {
@@ -770,6 +773,7 @@ namespace EM.Entities.Repositories
                     {
                         SARDTO sarTotal = new SARDTO();
                         sarTotal.Name = "Totals";
+                        sarTotal.Id = d.SarsDetail.First().SeriesID;
 
                         foreach (var e in d.SarsDetail)
                         {
