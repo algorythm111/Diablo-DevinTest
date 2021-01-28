@@ -1,7 +1,7 @@
 ﻿namespace admin.documentManagement {
     (function () {
         // usage: <document-list ... ></document-list>
-        angular.module('uic' /*'admin.documentManagement'*/).directive('documentList', [() => {
+        angular.module('admin.documentManagement').directive('documentList', [() => {
             return {
                 controller: DocumentListDirectiveController,
                 controllerAs: "ctrl",
