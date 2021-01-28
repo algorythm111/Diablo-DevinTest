@@ -97,15 +97,15 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<APFPerformanceFactor> GetApfPerformanceFactorsList(int companyId)
+        public List<AnalyticsPerformanceFactor> GetAnalyticsPerformanceFactorsList(int companyId)
         {
-            return QueryAPFPerformanceFactors(companyId, null);
+            return QueryAnalyticsPerformanceFactors(companyId, null);
         }
 
         [Transaction]
-        public APFPerformanceFactor GetApfPerformanceFactor(int companyId, int APFId)
+        public AnalyticsPerformanceFactor GetAnalyticsPerformanceFactor(int companyId, int APFId)
         {
-            return QueryAPFPerformanceFactors(companyId, APFId).FirstOrDefault();
+            return QueryAnalyticsPerformanceFactors(companyId, APFId).FirstOrDefault();
         }
 
         [Transaction]
@@ -1831,7 +1831,7 @@ namespace EM.Entities.Repositories
 
         #region Analytics Performance Factor
         [Transaction]
-        public ISaveResult SaveAPFPerformanceFactor(APFPerformanceFactor performanceFactor)
+        public ISaveResult SaveAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor)
         {
             var result = new SaveResult();
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -1914,18 +1914,18 @@ namespace EM.Entities.Repositories
 
             if (performanceFactor.Id > 0)
             {
-                result = PersistAPFPerformanceFactor(performanceFactor, false);
+                result = PersistAnalyticsPerformanceFactor(performanceFactor, false);
             }
             else
             {
-                result = PersistAPFPerformanceFactor(performanceFactor, true);
+                result = PersistAnalyticsPerformanceFactor(performanceFactor, true);
             }
 
             return result;
         }
 
         [Transaction]
-        public ISaveResult DeleteAPFPerformanceFactor(int performanceFactorId)
+        public ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId)
         {
             var result = new SaveResult();
             try
@@ -1944,7 +1944,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistAPFPerformanceFactor(APFPerformanceFactor performanceFactor, bool createNew)
+        private SaveResult PersistAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor, bool createNew)
         {
             var result = new SaveResult();
             var awardTypeTranslator = new AwardEnumTranslator();
@@ -1973,7 +1973,7 @@ namespace EM.Entities.Repositories
             entity.GRANTDATE = performanceFactor.GrantDate;
             entity.AWARDNUMBER = performanceFactor.AwardNumber;
             entity.STOCKOPTIONPLANID = performanceFactor.Plan;
-            entity.ANALYTICSPERFORMANCEFACTOR = performanceFactor.AnalyticsPerformanceFactor;
+            entity.ANALYTICSPERFORMANCEFACTOR = performanceFactor.AnalyticsPerfFactor;
             entity.AWARDID =
                 GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
                     awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
@@ -1996,14 +1996,14 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<APFPerformanceFactor> QueryAPFPerformanceFactors(int companyId, int? APFPerformanceFactorsId)
+        private List<AnalyticsPerformanceFactor> QueryAnalyticsPerformanceFactors(int companyId, int? AnalyticsPerformanceFactorsId)
         {
-            var APFPerformanceFactors = new List<APFPerformanceFactor>();
+            var AnalyticsPerformanceFactors = new List<AnalyticsPerformanceFactor>();
             var predicate = PredicateBuilder.True<EMS_ANALYTICS_PERFORMANCE_FACTOR>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
-            if (APFPerformanceFactorsId.HasValue)
+            if (AnalyticsPerformanceFactorsId.HasValue)
             {
-                predicate = predicate.And(x => x.ANALYTICSPERFORMANCEFACTORID == APFPerformanceFactorsId.Value);
+                predicate = predicate.And(x => x.ANALYTICSPERFORMANCEFACTORID == AnalyticsPerformanceFactorsId.Value);
             }
             var awardTypeTranslator = new AwardEnumTranslator();
             var entities = context.EMS_ANALYTICS_PERFORMANCE_FACTORS.AsExpandable().Where(predicate).Select(
@@ -2024,18 +2024,18 @@ namespace EM.Entities.Repositories
                     context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entity.StockIncetivePlanId.Value)
                         .Select(x => x.STOCKOPTIONPLANNAME)
                         .FirstOrDefault();
-                var APFPerformanceFactor = new APFPerformanceFactor();
-                APFPerformanceFactor.Id = entity.AnalyticsPerformanceFactorId.ToInt();
-                APFPerformanceFactor.AwardType = awardTypeTranslator.TranslateAwardType(entity.AwardType);
-                APFPerformanceFactor.GrantDate = entity.GrantDate.ToDateTime();
-                APFPerformanceFactor.AwardNumber = entity.AwardNumber;
-                APFPerformanceFactor.AnalyticsPerformanceFactor = entity.AnalyticsPerformanceFactor.ToDecimal();
-                APFPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
-                APFPerformanceFactor.PlanName = planName;
-                APFPerformanceFactors.Add(APFPerformanceFactor);
+                var AnalyticsPerformanceFactor = new AnalyticsPerformanceFactor();
+                AnalyticsPerformanceFactor.Id = entity.AnalyticsPerformanceFactorId.ToInt();
+                AnalyticsPerformanceFactor.AwardType = awardTypeTranslator.TranslateAwardType(entity.AwardType);
+                AnalyticsPerformanceFactor.GrantDate = entity.GrantDate.ToDateTime();
+                AnalyticsPerformanceFactor.AwardNumber = entity.AwardNumber;
+                AnalyticsPerformanceFactor.AnalyticsPerfFactor = entity.AnalyticsPerformanceFactor.ToDecimal();
+                AnalyticsPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
+                AnalyticsPerformanceFactor.PlanName = planName;
+                AnalyticsPerformanceFactors.Add(AnalyticsPerformanceFactor);
             }
 
-            return APFPerformanceFactors;
+            return AnalyticsPerformanceFactors;
         }
 
         #endregion

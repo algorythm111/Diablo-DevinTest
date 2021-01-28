@@ -58,7 +58,7 @@
   <ItemGroup>
     <Compile Include="AutoMapperConfiguration.cs" />
     <Compile Include="FromDTO\Accounting\FromAccountingSetupDTOProfile.cs" />
-    <Compile Include="FromDTO\Accounting\FromAPFPerformanceFactorDTOProfile.cs" />
+    <Compile Include="FromDTO\Accounting\FromAnalyticsPerformanceFactorDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromCountryRuleDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromDividendRateDTOProfile.cs" />
     <Compile Include="FromDTO\Accounting\FromEVFPerformanceFactorDTOProfile.cs" />
@@ -384,7 +384,7 @@
     <Compile Include="ToDTO\Accounting\Enums\ToVolatilityCalculationFrequencyEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToAccountingOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToAccountingSetupDTOProfile.cs" />
-    <Compile Include="ToDTO\Accounting\ToAPFPerformanceFactorDTOProfile.cs" />
+    <Compile Include="ToDTO\Accounting\ToAnalyticsPerformanceFactorDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToCountryRuleDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToDividendRateDTOProfile.cs" />
     <Compile Include="ToDTO\Accounting\ToEVFPerformanceFactorDTOProfile.cs" />

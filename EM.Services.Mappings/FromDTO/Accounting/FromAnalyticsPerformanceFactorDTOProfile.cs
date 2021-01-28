@@ -8,9 +8,9 @@ using NewRelic.Api.Agent;
 namespace EM.Services.Mappings.FromDTO.Accounting
 {
     /// <summary>
-    /// APFPerformanceFactorDTO to APFPerformanceFactor
+    /// AnalyticserformanceFactorDTO to AnalyticsPerformanceFactor
     /// </summary>
-    public class FromAPFPerformanceFactorDTOProfile : Profile
+    public class FromAnalyticsPerformanceFactorDTOProfile : Profile
     {
         /// <summary>
         /// Automapper Configuration
@@ -18,7 +18,7 @@ namespace EM.Services.Mappings.FromDTO.Accounting
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<APFPerformanceFactorDTO, APFPerformanceFactor>()
+            Mapper.CreateMap<AnalyticsPerformanceFactorDTO, AnalyticsPerformanceFactor>()
                 .ForMember(dest => dest.AwardType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapNullableAwardType(x.AwardType)))
                 .IgnoreAllNonExisting();
         }

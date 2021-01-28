@@ -53,7 +53,7 @@
                         "<date-picker-input input-id=\"grantDate\" input-name=\"grantDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-input>"
                 },
                 { field: 'awardNumber', displayName: 'Award Number', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'analyticsPerformanceFactor', displayName: 'Analytics Performance Factor', enableColumnMenu: false, enableCellEdit: true },
+                { field: 'analyticsPerfFactor', displayName: 'Analytics Performance Factor', enableColumnMenu: false, enableCellEdit: true },
                 {
                     field: 'planName', displayName: 'Plan', enableColumnMenu: false, enableCellEdit: true,
                     editableCellTemplate: "<div>" +
@@ -184,8 +184,8 @@
 
         vm.setDirtyByPlan = function () {
 
-            $scope.forms.epfForm.grantDate.$setDirty();
-            $scope.forms.epfForm.awardType.$setDirty();
+            $scope.forms.apfForm.grantDate.$setDirty();
+            $scope.forms.apfForm.awardType.$setDirty();
         }
 
     }

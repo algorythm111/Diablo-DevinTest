@@ -26,7 +26,7 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Transaction]
-        public bool IsUniqueAPF(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
+        public bool IsUniqueAnalyticsPerformanceFactor(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
         {
             var count = 0;
 

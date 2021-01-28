@@ -6,9 +6,9 @@ using NewRelic.Api.Agent;
 namespace EM.Services.Mappings.ToDTO.Accounting
 {
     /// <summary>
-    /// APFPerformanceFactor to APFPerformanceFactorDTO
+    /// AnalyticsPerformanceFactor to AnalyticsPerformanceFactorDTO
     /// </summary>
-    public class ToAPFPerformanceFactorDTOProfile : Profile
+    public class ToAnalyticsPerformanceFactorDTOProfile : Profile
     {
         /// <summary>
         /// Automapper Configuration
@@ -16,7 +16,7 @@ namespace EM.Services.Mappings.ToDTO.Accounting
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<APFPerformanceFactor, APFPerformanceFactorDTO>();
+            Mapper.CreateMap<AnalyticsPerformanceFactor, AnalyticsPerformanceFactorDTO>();
         }
     }
 }

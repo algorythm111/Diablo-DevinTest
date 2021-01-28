@@ -45,10 +45,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PeerGroupTickerPrice> GetPeerGroupTickerPrices(int peerGroupVolatilityCalculationId);
 
 
-        List<APFPerformanceFactor> GetApfPerformanceFactorsList(int companyId);
-        APFPerformanceFactor GetApfPerformanceFactor(int companyId, int APFId);
-        ISaveResult SaveAPFPerformanceFactor(APFPerformanceFactor performanceFactor);
-        ISaveResult DeleteAPFPerformanceFactor(int performanceFactorId);
+        List<AnalyticsPerformanceFactor> GetAnalyticsPerformanceFactorsList(int companyId);
+        AnalyticsPerformanceFactor GetAnalyticsPerformanceFactor(int companyId, int APFId);
+        ISaveResult SaveAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor);
+        ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId);
 
 
         List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId);

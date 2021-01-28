@@ -888,7 +888,7 @@ namespace EM.Services.Controllers
         #endregion
 
 
-        #region APF Analytics Performance Factor
+        #region Analytics Performance Factor
 
         /// <summary>
         /// Get list of Analytics Performance Factors
@@ -896,12 +896,12 @@ namespace EM.Services.Controllers
         /// <returns>List of Analytics Performance Factors</returns>
         [HttpGet]
         [Route("analyticsperformancefactors")]
-        [ResponseType(typeof(MetaData<List<APFPerformanceFactorDTO>>))]
+        [ResponseType(typeof(MetaData<List<AnalyticsPerformanceFactorDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetAPFPerformanceFactors()
+        public HttpResponseMessage GetAnalyticsPerformanceFactors()
         {
-            var perfFactors = _accountingRepository.GetApfPerformanceFactorsList(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<APFPerformanceFactorDTO>>(perfFactors);
+            var perfFactors = _accountingRepository.GetAnalyticsPerformanceFactorsList(SessionVars.CompanyID);
+            var dtos = Mapper.Map<List<AnalyticsPerformanceFactorDTO>>(perfFactors);
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -909,16 +909,16 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets details of an Analytics Performance Factor
         /// </summary>
-        /// <param name="APFPerformanceId"></param>
+        /// <param name="AnalyticsPerformanceFactorId"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("analyticsperformancefactors/{id}")]
-        [ResponseType(typeof(MetaData<APFPerformanceFactorDTO>))]
+        [ResponseType(typeof(MetaData<AnalyticsPerformanceFactorDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetAPFPerformanceFactor(int APFPerformanceId)
+        public HttpResponseMessage GetAnalyticsPerformanceFactor(int AnalyticsPerformanceFactorId)
         {
-            var factor = _accountingRepository.GetApfPerformanceFactor(SessionVars.CompanyID, APFPerformanceId);
-            var dto = Mapper.Map<APFPerformanceFactorDTO>(factor);
+            var factor = _accountingRepository.GetAnalyticsPerformanceFactor(SessionVars.CompanyID, AnalyticsPerformanceFactorId);
+            var dto = Mapper.Map<AnalyticsPerformanceFactorDTO>(factor);
             var response = Request.CreateResponse(dto);
             return response;
         }
@@ -932,12 +932,12 @@ namespace EM.Services.Controllers
         [Route("analyticsperformancefactors")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CreateAPFPerformanceFactor(APFPerformanceFactorDTO model)
+        public HttpResponseMessage CreateAnalyticsPerformanceFactor(AnalyticsPerformanceFactorDTO model)
         {
-            APFPerformanceFactor factor;
+            AnalyticsPerformanceFactor factor;
             try
             {
-                factor = Mapper.Map<APFPerformanceFactor>(model);
+                factor = Mapper.Map<AnalyticsPerformanceFactor>(model);
             }
             catch (Exception ex)
             {
@@ -967,12 +967,12 @@ namespace EM.Services.Controllers
         [Route("analyticsperformancefactors/{id}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateAPFPerformanceFactor(APFPerformanceFactorDTO model, int id)
+        public HttpResponseMessage UpdateAnalyticsPerformanceFactor(AnalyticsPerformanceFactorDTO model, int id)
         {
-            APFPerformanceFactor factor;
+            AnalyticsPerformanceFactor factor;
             try
             {
-                factor = Mapper.Map<APFPerformanceFactor>(model);
+                factor = Mapper.Map<AnalyticsPerformanceFactor>(model);
             }
             catch (Exception ex)
             {
@@ -1001,9 +1001,9 @@ namespace EM.Services.Controllers
         [Route("analyticsperformancefactors/{id}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteAPFPerformanceFactor(int id)
+        public HttpResponseMessage DeleteAnalyticsPerformanceFactor(int id)
         {
-            var result = _accountingRepository.DeleteAPFPerformanceFactor(id);
+            var result = _accountingRepository.DeleteAnalyticsPerformanceFactor(id);
 
             if (!result.Successful)
             {

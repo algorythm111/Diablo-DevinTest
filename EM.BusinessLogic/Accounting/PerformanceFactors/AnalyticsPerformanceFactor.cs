@@ -11,13 +11,13 @@ using System;
 
 namespace EM.BusinessLogic.Accounting.PerformanceFactors
 {
-    public class APFPerformanceFactor : BaseEntity, IFuncClass
+    public class AnalyticsPerformanceFactor : BaseEntity, IFuncClass
     {
         public int CompanyId { get; set; }
         public AwardType AwardType { get; set; }
         public DateTime GrantDate { get; set; }
         public string AwardNumber { get; set; }
-        public decimal AnalyticsPerformanceFactor { get; set; }
+        public decimal AnalyticsPerfFactor { get; set; }
         public int Plan { get; set; }
         public string PlanName { get; set; }
 
@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         {
             if (IsValid)
             {
-                return accountingRepository.SaveAPFPerformanceFactor(this);
+                return accountingRepository.SaveAnalyticsPerformanceFactor(this);
             }
             var result = Validate(validationRepo);
             if (result.IsValid)
@@ -41,7 +41,7 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         [Trace]
         private ValidationResult Validate(IAccountingValidationRepository validationRepo)
         {
-            var validator = new APFPerformanceFactorValidator(validationRepo);
+            var validator = new AnalyticsPerformanceFactorValidator(validationRepo);
             var result = validator.Validate(this);
             IsValid = result.IsValid;
             return result;
