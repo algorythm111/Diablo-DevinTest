@@ -19,6 +19,7 @@
             , "ui.grid.edit"
             , "angular-confirm"
             , "ui.utils.masks"
+            , "admin.documentManagement"
         ]);
         angular.element(document).ready(function () {
             angular.bootstrap(document.getElementById("admin.participants"), ["admin.participants"]);

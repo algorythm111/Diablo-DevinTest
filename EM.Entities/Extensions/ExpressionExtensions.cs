@@ -14,6 +14,11 @@ namespace EM.Entities.Extensions
 {
     internal static class ExpressionExtensions
     {
+        public static Expression<Func<T, bool>> AndFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, object>> selector, Dictionary<string, List<string>> filters)
+        {
+            return exp.And(Filter(selector, filters));
+        }
+
         public static Expression<Func<T, bool>> AndStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
         {
             return exp.And(StringFilter(selector, filters));
@@ -153,6 +158,18 @@ namespace EM.Entities.Extensions
             where TEnum : struct, Enum
         {
             return exp.Or(EnumFilter(propertyName, comparator, filters));
+        }
+
+        private static Expression<Func<T, bool>> Filter<T>(Expression<Func<T, object>> selector, Dictionary<string, List<string>> filters)
+        {
+            if (!(selector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{selector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            return x => filterValue == null || selector.Invoke(x) != null && selector.Invoke(x).Equals(filterValue);
         }
 
         private static Expression<Func<T, bool>> StringFilter<T>(Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)

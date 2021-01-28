@@ -143,6 +143,15 @@
                 currentContext.set('ADMINISTRATION.GRANTS.GRANTDETAILS.PROCESSPROFITINTEREST');
             }
         });
+
+        $stateProvider.state('Documents', {
+            url: '/Documents',
+            templateUrl: '/EM/Areas/Administration/Angular/Grants/admin.grants.tmpl.documents.html',
+            // controller: 'adminGrantsProcessPiuEventsController as ctrl',
+            onEnter: function () {
+                // currentContext.set('ADMINISTRATION.GRANTS.GRANTDETAILS.PROCESSPROFITINTEREST');
+            }
+        });
     }
 
 })();

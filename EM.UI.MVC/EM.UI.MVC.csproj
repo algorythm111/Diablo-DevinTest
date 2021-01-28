@@ -390,9 +390,11 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.tmpl.execute-outcome-scenario.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.documentList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\administation.communications.documentLibrary.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.documentList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
@@ -416,6 +418,9 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.documents.html" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.documents.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />

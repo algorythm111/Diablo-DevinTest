@@ -1144,7 +1144,8 @@ namespace EM.Entities.Repositories
                     PackageId = (int)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
-                    RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType
+                    RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType,
+                    EntityLinkId = x.DOCUMENT_ENVELOPE_RCPT_LINK.ENTITYLINKID,
                 });
 
             var query2 = _documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
@@ -1185,6 +1186,7 @@ namespace EM.Entities.Repositories
                     PackageName = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
+                    EntityLinkId = default,
                 });
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -1218,6 +1220,8 @@ namespace EM.Entities.Repositories
                 .GetDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
+                //.AndFilter(x => x.EntityLinkId, filters)
+                .AndEnumFilter(x => x.RecipientLinkType, (x, e) => x.RecipientLinkType == e, filters)
                 .Expand();
 
             var query = data

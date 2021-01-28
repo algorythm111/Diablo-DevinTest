@@ -105,6 +105,19 @@
                 window.scrollTo(0, 0);
             }
         });
+        $stateProvider.state("Transactions.EquityTransactions.Details.DocumentsTab", {
+            url: "/Documents",
+            views: {
+                "main@Transactions.EquityTransactions.Details": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.documents.html",
+                    //controller: "adminTransactionsOrderController as ctrl"
+                }
+            },
+            onEnter: function () {
+                //currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.ORDERDETAILS");
+                //window.scrollTo(0, 0);
+            }
+        });
         $stateProvider.state("Transactions.EquityTransactions.Details.RSEvent", {
             url: "/RSEvent",
             views: {

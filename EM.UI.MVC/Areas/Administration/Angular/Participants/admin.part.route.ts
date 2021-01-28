@@ -62,5 +62,14 @@
                 currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION');
             }
         });
+
+        $stateProvider.state('Documents', {
+            url: '/Documents',
+            templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.documents.html',
+            //controller: 'adminParticipantDocumentsController as ctrl',
+            onEnter: () => {
+                // currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
+            }
+        });
     }
 })();

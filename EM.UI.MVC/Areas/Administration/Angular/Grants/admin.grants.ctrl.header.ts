@@ -67,7 +67,7 @@
                         .getMarketPrice(me.grantService.grant.grantDate,
                             me.grantService.grant.planId,
                             me.grantService.grant.awardType);
-                    marketPricePromise.then(function(result) {
+                    marketPricePromise.then(function (result) {
                         me.grantService.grant.marketPriceAtAward = result.value;
                     });
                     marketPricePromise.finally(function () {
@@ -738,7 +738,7 @@
             var validData = true;
             if ([0, 5].indexOf(me.grantService.selectedEventType) >= 0) {
                 var awards = [];
-                $scope.selectedRecords.rows.forEach(function(row) {
+                $scope.selectedRecords.rows.forEach(function (row) {
                     // Doesn't add duplicate id's because it will cause issues with save process
                     var idFound = false;
                     for (var i = 0; i < awards.length; i++) {
@@ -753,7 +753,7 @@
                     }
                 });
                 me.grantService.processInterimSelectedAward.awards = awards;
-            } else if([1, 2, 3, 4].indexOf(me.grantService.selectedEventType) >= 0) {
+            } else if ([1, 2, 3, 4].indexOf(me.grantService.selectedEventType) >= 0) {
                 me.grantService.processPerformanceAward.awards = $scope.selectedRecords.rows;
                 me.grantService.processPerformanceAward.awards.forEach(function (item) {
                     if (me.grantService.processPerformanceAward.overrideAcctEffectiveDateType === 2) {
@@ -830,7 +830,7 @@
                     if (result.taxEventsProcessed) {
                         eventsProcessedNum = result.taxEventsProcessed;
                         processedType = 'Tax';
-                    } else if(result.bankingEventsProcessed) {
+                    } else if (result.bankingEventsProcessed) {
                         eventsProcessedNum = result.bankingEventsProcessed;
                         processedType = 'Banking';
                         showingExtraInfo = false;
@@ -1060,9 +1060,9 @@
                             // update grant price for 10% owner and validation message
                             var grantprices = me.grantService.propToArray(result.grantPrices);
 
-                            newGrants.forEach(function(newGrant) {
+                            newGrants.forEach(function (newGrant) {
                                 if (newGrant.equityHolder.equityHolderCompanyInfo.isOver10PercentOwner) {
-                                    grantprices.forEach(function(grantPrice) {
+                                    grantprices.forEach(function (grantPrice) {
                                         if (newGrant.equityHolder.id == grantPrice.id) {
                                             newGrant.grantPrice = grantPrice.value;
                                             newGrant.validationMessage = "ISO grant price has been adjusted for 10% owner.";
@@ -1124,7 +1124,7 @@
 
                     if (grant.sharesGranted < 0 || grant.sharesGranted >= 999999999999) {
                         alert.message = "Share Granted must be greater than or equal to 0 and less than or equal to 999999999999.";
-                    }else if (grant.grantPrice <= 0 || grant.grantPrice >= 999999) {
+                    } else if (grant.grantPrice <= 0 || grant.grantPrice >= 999999) {
 
                         alert.message = "Grant Price must be greater than 0 and less than or equal to 999999.";
                     }
@@ -1173,7 +1173,7 @@
                     if (grant.marketPriceAtAward <= 0 || grant.marketPriceAtAward >= 999999) {
                         alert.message = "Market Price must be greater than 0 and less than 999999.";
                     }
-                }                
+                }
 
                 if (alert.message.length === 0 && grant.awardComment.length > 250) {
 
@@ -1295,7 +1295,7 @@
         });
 
         $scope.$on("expandPerformanceBody",
-            function() {
+            function () {
                 me.useExpandedSize = !me.useExpandedSize;
 
                 $timeout(function () {
@@ -1312,6 +1312,22 @@
                 }
             });
 
+        $scope.$watch(() => me.currentState.current.name, (newState) => {
+            me.containerClass = getContainerClass(newState);
+        });
+
+        function getContainerClass(stateName: string) {
+            switch (stateName) {
+                case "PerformanceEarning":
+                case "Transactions":
+                case "Cancellations":
+                    return me.useExpandedSize ? "container full-width" : "container";
+                case "Documents":
+                    return "";
+                default:
+                    return "container";
+            }
+        }
     }
 
 })();

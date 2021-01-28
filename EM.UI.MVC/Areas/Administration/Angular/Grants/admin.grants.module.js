@@ -14,6 +14,7 @@
         , "jcs-autoValidate"
         , "uic"
         , "userprofile"
+        , "admin.documentManagement"
     ]);
     angular.element(document).ready(function () {
         angular.bootstrap(document.getElementById("admin.grants"), ["admin.grants"]);

@@ -46,8 +46,8 @@
 
         vm.viewRelatedGrant = function () {
             if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" || 
-                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" || 
+                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
                 vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
                     window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
@@ -119,7 +119,7 @@
             });
         };
 
-        vm.saveAsSettled = function() {
+        vm.saveAsSettled = function () {
             vm.ChangeStatus(exerciseStatusEnum.settled);
         };
 
@@ -405,7 +405,7 @@
                     action: vm.viewRelatedGrant
                 }
             ];
-        } else if (vm.currentState ===  'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
+        } else if (vm.currentState === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
             vm.transactionSvc.transactionType = "PIU Repurchase";
             vm.actionList = [
                 {
@@ -417,7 +417,7 @@
                     displayName: 'SAVE AND EXIT',
                     action: vm.savePiuRepurchaseAndExit,
                     safeForReadOnly: false
-                },{
+                }, {
                     displayName: 'EXIT WITHOUT SAVING',
                     action: vm.exit,
                     safeForReadOnly: false
@@ -488,7 +488,7 @@
             uiAlertsService.createSavingAlert();
             vm.transactionSvc.isInitialized.initialized = false;
             vm.transactionSvc.sourceEvent = null;
-            
+
             var activeForm = $scope.rsEventDetailForm.eventDetailForm;
 
             var savePromise;
@@ -603,10 +603,10 @@
 
         function isSaleExercise() {
             return vm.transactionSvc.exercise && vm.transactionSvc.exercise.transaction &&
-                    (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds']
+                (['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds']
                     .indexOf(vm.transactionSvc.exercise.transaction.grantPaymentMethod) >= 0
                     || ['Sell to Cover', 'Sell All', 'Cashless', 'From Sale Proceeds', '']
-                    .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
+                        .indexOf(vm.transactionSvc.exercise.transaction.taxPayment) >= 0);
         }
 
         function updateActionMenu() {
@@ -624,7 +624,7 @@
                             || vm.transactionSvc.exercise.transaction.sharesExercised === 0
                             || !vm.transactionSvc.exercise.transaction.releaseForSettlement
                             && (vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfSale && isSaleExercise()
-                            || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise());
+                                || vm.transactionSvc.exercise.transaction.requireSoaReleaseForSettlementOfNonSale && !isSaleExercise());
                     }
                     if (action.displayName === 'SAVE AS TRANSACTED') {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.transacted;
@@ -648,5 +648,24 @@
             if (!vm.transactionSvc.exercise.transaction.exerciseStatus) return;
             updateActionMenu();
         });
+
+        $scope.$watch(() => $state.current.name, (newStateName) => {
+            vm.containerClassName = getContainerClassName(newStateName);
+        });
+
+        function getContainerClassName(stateName: string) {
+            switch (stateName) {
+                case "Transactions.EquityTransactions.Details.DocumentsTab":
+                    return "static-header-view-container";
+                case "Transactions.EquityTransactions.Details.RSEvent":
+                case "Transactions.EquityTransactions.Details.PerformanceEvent":
+                case "Transactions.EquityTransactions.Details.PIUEvent":
+                case "Transactions.EquityTransactions.Details.PPIUEvent":
+                case "Transactions.EquityTransactions.Details.PiuRepurchaseEvent":
+                    return "container static-tabless-header-view-container";
+                default:
+                    return "container static-header-view-container";
+            }
+        }
     }
 })();
