@@ -1220,7 +1220,7 @@ namespace EM.Entities.Repositories
                 .GetDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
-                //.AndFilter(x => x.EntityLinkId, filters)
+                .AndDecimalFilter(x => x.EntityLinkId, filters)
                 .AndEnumFilter(x => x.RecipientLinkType, (x, e) => x.RecipientLinkType == e, filters)
                 .Expand();
 

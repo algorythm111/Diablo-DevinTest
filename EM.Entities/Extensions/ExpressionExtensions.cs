@@ -1,22 +1,17 @@
-﻿using EM.DTO.Common;
-using EM.Utilities.Extensions;
+﻿using EM.Utilities.Extensions;
 using LinqKit;
-using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Security.Cryptography.Xml;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Extensions
 {
     internal static class ExpressionExtensions
     {
-        public static Expression<Func<T, bool>> AndFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, object>> selector, Dictionary<string, List<string>> filters)
+        public static Expression<Func<T, bool>> AndDecimalFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, decimal>> selector, Dictionary<string, List<string>> filters)
         {
-            return exp.And(Filter(selector, filters));
+            return exp.And(DecimalFilter(selector, filters));
         }
 
         public static Expression<Func<T, bool>> AndStringFilter<T>(this Expression<Func<T, bool>> exp, Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
@@ -160,7 +155,7 @@ namespace EM.Entities.Extensions
             return exp.Or(EnumFilter(propertyName, comparator, filters));
         }
 
-        private static Expression<Func<T, bool>> Filter<T>(Expression<Func<T, object>> selector, Dictionary<string, List<string>> filters)
+        private static Expression<Func<T, bool>> DecimalFilter<T>(Expression<Func<T, decimal>> selector, Dictionary<string, List<string>> filters)
         {
             if (!(selector.Body is MemberExpression me))
             {
@@ -168,8 +163,10 @@ namespace EM.Entities.Extensions
             }
 
             string propName = me.Member.Name.FormatCamelCase();
-            string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
-            return x => filterValue == null || selector.Invoke(x) != null && selector.Invoke(x).Equals(filterValue);
+            decimal filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any()
+                ? values.First().ToDecimal()
+                : default;
+            return x => filterValue == default || selector.Invoke(x) != default && selector.Invoke(x).Equals(filterValue);
         }
 
         private static Expression<Func<T, bool>> StringFilter<T>(Expression<Func<T, string>> selector, Dictionary<string, List<string>> filters)
