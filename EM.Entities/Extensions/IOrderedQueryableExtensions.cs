@@ -29,6 +29,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (filters == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
@@ -51,6 +55,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (filters == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -91,6 +99,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (filters == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
@@ -108,6 +120,11 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (filters == null)
+            {
+                return query;
+            }
+
             string propName = me.Member.Name.FormatCamelCase();
             string filterValueString = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
             bool successfulConversion = int.TryParse(filterValueString, out int filterValue);
@@ -131,6 +148,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (filters == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -168,6 +189,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (filters == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -209,6 +234,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (filters == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -260,6 +289,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (filters == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             List<string> filterValues = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
@@ -284,6 +317,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (filters == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -319,6 +356,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (filters == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             var enumType = typeof(TEnum);
@@ -346,6 +387,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
+            if (sortDTO == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             bool sort = sortDTO?.SortColumn == propName;
@@ -360,12 +405,17 @@ namespace EM.Entities.Extensions
         }
 
         public static IOrderedQueryable<TQuery> OrderBy<TQuery, TOut>(this IOrderedQueryable<TQuery> orderQuery,
-            Expression<Func<TOut, object>> propSelector, Expression<Func<TQuery, decimal>> valueSelector,
+            Expression<Func<TOut, object>> propSelector,
+            Expression<Func<TQuery, decimal>> valueSelector,
             SortDTO sortDTO)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (sortDTO == null)
+            {
+                return orderQuery;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -380,6 +430,32 @@ namespace EM.Entities.Extensions
             }
         }
 
+        public static IOrderedQueryable<TQuery> OrderBy<TQuery, TProp, TValue, TOut>(this IOrderedQueryable<TQuery> orderQuery,
+            Expression<Func<TOut, TProp>> propSelector,
+            Expression<Func<TQuery, TValue>> valueSelector,
+            SortDTO sortDTO)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if(sortDTO == null)
+            {
+                return orderQuery;
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            bool filterBy = propName == sortDTO?.SortColumn;
+            if (sortDTO?.SortDescending == true)
+            {
+                return orderQuery.ThenByDescending(x => filterBy ? valueSelector.Invoke(x) : default);
+            }
+            else
+            {
+                return orderQuery.ThenBy(x => filterBy ? valueSelector.Invoke(x) : default);
+            }
+        }
+
         public static IOrderedQueryable<TQuery> OrderBy<TQuery, TOut, TEnum>(this IOrderedQueryable<TQuery> query,
             Expression<Func<TOut, object>> propSelector,
             Expression<Func<TQuery, TEnum>> valueSelector,
@@ -389,6 +465,10 @@ namespace EM.Entities.Extensions
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (sortDTO == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
@@ -409,6 +489,10 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{selector}' does not refer to a method");
             }
+            if (sortDTO == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
             bool sortBy = propName == sortDTO?.SortColumn;
@@ -417,14 +501,18 @@ namespace EM.Entities.Extensions
                 query.ThenBy(x => sortBy ? selector.Invoke(x) : default);
         }
 
-        public static IOrderedQueryable<T> Sort<T, TSelect, TValue>(this IOrderedQueryable<T> query, 
+        public static IOrderedQueryable<T> Sort<T, TSelect, TValue>(this IOrderedQueryable<T> query,
             Expression<Func<T, TSelect>> propSelector,
-            Expression<Func<T, TValue>> valueSelector, 
+            Expression<Func<T, TValue>> valueSelector,
             SortDTO sortDTO)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (sortDTO == null)
+            {
+                return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();

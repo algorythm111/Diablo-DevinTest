@@ -59,6 +59,7 @@ using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Security.Cryptography.X509Certificates;
+using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -1959,168 +1960,240 @@ namespace EM.Entities.Repositories
                 this.GetStaticRecipientValidations(),
                 x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
+            stockOptionEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
+            rsAwardEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
+
+            Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
+            Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
+            
+            IQueryable<DOCUMENT_ENVELOPE_RCPT_LINK> packageEnvelopeRecipientLinks = this.context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                           .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTPACKAGEID == packageId)
+                           .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                           .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            var packageRecpientLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y");
+
+            // Get Restricted Stock links
+            var rsLinks = packageRecpientLinks.OfType<DocumentPackageRecipientLinkRsAward>()
+                .FullOuterJoin(packageEnvelopeRecipientLinks,
+                    x => new { EntityId = x.RSAWARDID, LinkType = RecipientLinkType.RsAward, Voided = false },
+                    x => new { EntityId = x.ENTITYLINKID, LinkType = x.RecipientLinkType, Voided = x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
+                    (x1, x2) => new { prl = x1, perl = x2, EntityId = x1 != null ? x1.RSAWARDID : x2.ENTITYLINKID })
+                .Join(this.context.EMS_RS_AWARDS,
+                    p => p.EntityId,
+                    rs => rs.RSAWARDID,
+                    (p, rs) => new { p.prl.DocumentPackageRecipentDynamic, p.perl, rs, so = (BS__EMS_OPTION_GRANT)null });
+
+            // Get StockOption links
+            var soLinks = packageRecpientLinks.OfType<DocumentPackageRecipientLinkStockOption>()
+                .FullOuterJoin(packageEnvelopeRecipientLinks,
+                    x => new { EntityId = x.GRANTID, LinkType = RecipientLinkType.StockOption, Voided = false },
+                    x => new { EntityId = x.ENTITYLINKID, LinkType = x.RecipientLinkType, Voided = x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus == EnvelopeStatus.Voided },
+                    (x1, x2) => new { prl = x1, perl = x2, EntityId = x1 != null ? x1.GRANTID : x2.ENTITYLINKID })
+                .Join(this.context.BS__EMS_OPTION_GRANTS,
+                    p => p.EntityId,
+                    rs => rs.GRANTID,
+                    (p, so) => new { p.prl.DocumentPackageRecipentDynamic, p.perl, rs = (EMS_RS_AWARD)null, so });
+
+            var query = rsLinks.Concat(soLinks)
+                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => envelopeCode.Invoke(x.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE), filters)
+                .OrderBy(x => 0)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE, sortDTO)
+                .Select(x => new LinkedGrantEnvelopeDTO()
+                {
+                    DisplayName = eqhDisplayName.Invoke(x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER),
+                    EntityId = (int)(x.so != null ? x.so.GRANTID : x.rs.RSAWARDID),
+                    EnvelopeCode = envelopeCode.Invoke(x.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE),
+                    EnvelopeId = (int)x.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
+                    EquityHolderCode = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                    FirstName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).FIRSTNAME,
+                    GrantDate = (x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE),
+                    GrantNumber = (x.so != null ? x.so.GRANTNUMBER : x.rs.AWARDNUMBER),
+                    GrantPackageCode = this.context.BS__LOOKUP_VALUES
+                        .Where(x1 => x1.COMPANYID == companyId)
+                        .Where(x1 => x1.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                        .Where(x1 => x1.LOOKUPID == (x.so != null ? x.so.GRANTPACKAGECODEID : x.rs.GRANTPACKAGECODEID))
+                        .Max(x1 => x1.VALUE),
+                    GrantStatus = x.so != null ? grantStatusSelector.Invoke(x.so, DateTime.Now) : rsAwardStatusSelector.Invoke(x.rs, DateTime.Now),
+                    GrantType = x.so != null ? soAwardTypeTranslator.Invoke(x.so) : rsAwardTypeTranslator.Invoke(x.rs),
+                    LastName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).LASTNAME,
+                    LinkType = RecipientLinkType.StockOption,
+                    MiddleName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).MIDDLENAME,
+                    PlanId = (int)(x.so != null ? x.so.STOCKOPTIONPLANID : x.rs.STOCKOPTIONPLANID),
+                    PlanName = (x.so != null ? x.so.BS__EMS_STOCK_OPTION_PLAN : x.rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
+                    PlanSequenceNumber = (x.so != null ? x.so.BS__EMS_STOCK_OPTION_PLAN : x.rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                    Status = EnvelopeStatus.Pending,
+                    StatusDate = x.perl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_ENVELOPE_EVENTS.Max(x1 => (DateTimeOffset?)x1.TIMESTAMP),
+                });
+
+            (int totalCount, List<LinkedGrantEnvelopeDTO> data) = this.Materialize(query, page, pageSize);
+            return (data, totalCount);
+        }
+
+        public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrant1(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
+        {
+            Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayName = _equityHolderQueryFactory.DisplayNameSelector();
+            Expression<Func<DOCUMENT_ENVELOPE, string>> envelopeCode = this.EnvelopeCodeSelector();
+            Expression<Func<BS__EMS_OPTION_GRANT, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> stockOptionEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                this.GetStockOptionDynamicRecipientValidations(),
+                this.GetStaticRecipientValidations(),
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+            Expression<Func<EMS_RS_AWARD, DocumentPackageRecipientDynamic, DOCUMENT_ENVELOPE_RCPT_LINK, EnvelopeStatus?>> rsAwardEnvelopeStatusSelector = this.GetEnvelopeStatusSelector(
+                this.GetRsAwardDynamicRecipientValidations(),
+                this.GetStaticRecipientValidations(),
+                x => x.EMS_EQUITYHOLDER.EMAILADDRESS);
+            var statusDateSelector = this.GetEnvelopeStatusDateSelector();
+            stockOptionEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
+            rsAwardEnvelopeStatusSelector = (x1, x2, x3) => EnvelopeStatus.Pending;
 
             Expression<Func<EMS_RS_AWARD, string>> rsAwardTypeTranslator = _grantDal.RsAwardAwardTypeSelector();
             Expression<Func<BS__EMS_OPTION_GRANT, string>> soAwardTypeTranslator = _grantDal.StockOptionAwardTypeSelector();
             Expression<Func<BS__EMS_OPTION_GRANT, DateTime, string>> grantStatusSelector = _grantDal.StockOptionGrantStatusString();
             Expression<Func<EMS_RS_AWARD, DateTime, string>> rsAwardStatusSelector = _grantDal.RsAwardGrantStatusString();
 
-            var q1 = _documentManagementDal.QueryEnvelopeDatas(packageId, companyId, RecipientLinkType.RsAward,
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas1(packageId, companyId, RecipientLinkType.RsAward,
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkRsAward>(),
                 this.context.EMS_RS_AWARDS,
                 x => x.RSAWARDID,
                 x => x.RSAWARDID,
-                x => x.ENTITYLINKID)
-                .Select(x => new
-                {
-                    Package = x.DOCUMENT_PACKAGE,
-                    PackageRecipient = x.DOCUMENT_PACKAGE_RECIPIENT,
-                    PackageRecipientLink = x.DOCUMENT_PKG_RCPT_LINK as DOCUMENT_PKG_RCPT_LINK,
-                    Envelope = x.DOCUMENT_ENVELOPE,
-                    EnvelopeRecipient = x.DOCUMENT_ENVELOPE_RECIPIENT,
-                    EnvelopeRecipientLink = x.DOCUMENT_ENVELOPE_RCPT_LINK,
-                    EMS_RS_AWARD = x.Entity,
-                    x.Entity.EMS_EQUITYHOLDER,
-                    x.Entity.BS__EMS_STOCK_OPTION_PLAN,
-                })
-                .GroupJoin(this.context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode),
-                    x => x.EMS_RS_AWARD.GRANTPACKAGECODEID,
-                    x => x.LOOKUPID,
-                    (x1, x2) => new
-                    {
-                        x1.Package,
-                        x1.PackageRecipient,
-                        x1.PackageRecipientLink,
-                        x1.Envelope,
-                        x1.EnvelopeRecipient,
-                        x1.EnvelopeRecipientLink,
-                        x1.EMS_RS_AWARD,
-                        BS__EMS_OPTION_GRANT = (BS__EMS_OPTION_GRANT)null,
-                        x1.EMS_EQUITYHOLDER,
-                        x1.BS__EMS_STOCK_OPTION_PLAN,
-                        GrantPackageCode = x2.FirstOrDefault(),
-                        GrantType = rsAwardTypeTranslator.Invoke(x1.EMS_RS_AWARD),
-                    }
-                );
+                x => x.ENTITYLINKID,
+                //(p, pr, prl, e, er, erl, entity) => new LinkedGrantEnvelopeDTO()
+                //{
+                //    DisplayName = eqhDisplayName.Invoke(entity.EMS_EQUITYHOLDER),
+                //    EntityId = (int)entity.RSAWARDID,
+                //    EnvelopeCode = envelopeCode.Invoke(e),
+                //    EnvelopeId = (int)e.DOCUMENTENVELOPEID,
+                //    EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                //    FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
+                //    GrantDate = entity.AWARDDATE,
+                //    GrantNumber = entity.AWARDNUMBER,
+                //    GrantPackageCode = this.context.BS__LOOKUP_VALUES
+                //        .Where(x => x.COMPANYID == companyId)
+                //        .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                //        .Where(x => x.LOOKUPID == entity.GRANTPACKAGECODEID)
+                //        .Select(x => x.VALUE)
+                //        .FirstOrDefault(),
+                //    GrantStatus = rsAwardStatusSelector.Invoke(entity, DateTime.Now),
+                //    GrantType = rsAwardTypeTranslator.Invoke(entity),
+                //    LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
+                //    LinkType = RecipientLinkType.RsAward,
+                //    MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
+                //    PlanId = (int)entity.STOCKOPTIONPLANID,
+                //    PlanName = entity.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                //    PlanSequenceNumber = entity.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM,
+                //    Status = EnvelopeStatus.Pending,
+                //    StatusDate = e.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP),
+                //});
+                (p, pr, prl, e, er, erl, entity) => new { p, pr, e, er, erl, so = (BS__EMS_OPTION_GRANT)null, rs = (EMS_RS_AWARD)entity });
 
-            var q2 = _documentManagementDal.QueryEnvelopeDatas(packageId, companyId,
-                RecipientLinkType.StockOption,
+            var q2 = _documentManagementDal.QueryEnvelopeDatas1(packageId, companyId, RecipientLinkType.StockOption,
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkStockOption>(),
                 this.context.BS__EMS_OPTION_GRANTS,
                 x => x.GRANTID,
                 x => x.GRANTID,
-                x => x.ENTITYLINKID)
-                .Select(x => new
-                {
-                    Package = x.DOCUMENT_PACKAGE,
-                    PackageRecipient = x.DOCUMENT_PACKAGE_RECIPIENT,
-                    PackageRecipientLink = x.DOCUMENT_PKG_RCPT_LINK as DOCUMENT_PKG_RCPT_LINK,
-                    Envelope = x.DOCUMENT_ENVELOPE,
-                    EnvelopeRecipient = x.DOCUMENT_ENVELOPE_RECIPIENT,
-                    EnvelopeRecipientLink = x.DOCUMENT_ENVELOPE_RCPT_LINK,
-                    BS__EMS_OPTION_GRANT = x.Entity,
-                    x.Entity.EMS_EQUITYHOLDER,
-                    x.Entity.BS__EMS_STOCK_OPTION_PLAN,
-                })
-                .GroupJoin(this.context.BS__LOOKUP_VALUES.Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode),
-                    x => x.BS__EMS_OPTION_GRANT.GRANTPACKAGECODEID,
-                    x => x.LOOKUPID,
-                    (x1, x2) => new
-                    {
-                        x1.Package,
-                        x1.PackageRecipient,
-                        x1.PackageRecipientLink,
-                        x1.Envelope,
-                        x1.EnvelopeRecipient,
-                        x1.EnvelopeRecipientLink,
-                        EMS_RS_AWARD = (EMS_RS_AWARD)null,
-                        x1.BS__EMS_OPTION_GRANT,
-                        x1.EMS_EQUITYHOLDER,
-                        x1.BS__EMS_STOCK_OPTION_PLAN,
-                        GrantPackageCode = x2.FirstOrDefault(),
-                        GrantType = soAwardTypeTranslator.Invoke(x1.BS__EMS_OPTION_GRANT),
-                    }
-                );
+                x => x.ENTITYLINKID,
+                //(p, pr, prl, e, er, erl, entity) => new LinkedGrantEnvelopeDTO()
+                //{
+                //    DisplayName = eqhDisplayName.Invoke(entity.EMS_EQUITYHOLDER),
+                //    EntityId = (int)entity.GRANTID,
+                //    EnvelopeCode = envelopeCode.Invoke(e),
+                //    EnvelopeId = (int)e.DOCUMENTENVELOPEID,
+                //    EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                //    FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
+                //    GrantDate = entity.GRANTDATE,
+                //    GrantNumber = entity.GRANTNUMBER,
+                //    GrantPackageCode = this.context.BS__LOOKUP_VALUES
+                //        .Where(x => x.COMPANYID == companyId)
+                //        .Where(x => x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                //        .Where(x => x.LOOKUPID == entity.GRANTPACKAGECODEID)
+                //        .Select(x => x.VALUE)
+                //        .FirstOrDefault(),
+                //    GrantStatus = grantStatusSelector.Invoke(entity, DateTime.Now),
+                //    GrantType = soAwardTypeTranslator.Invoke(entity),
+                //    LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
+                //    LinkType = RecipientLinkType.StockOption,
+                //    MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
+                //    PlanId = (int)entity.STOCKOPTIONPLANID,
+                //    PlanName = entity.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                //    PlanSequenceNumber = entity.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM,
+                //    Status = EnvelopeStatus.Pending,
+                //    StatusDate = e.DOCUMENT_ENVELOPE_EVENTS.Max(x => (DateTimeOffset?)x.TIMESTAMP),
+                //});
+                (p, pr, prl, e, er, erl, entity) => new { p, pr, e, er, erl, so = (BS__EMS_OPTION_GRANT)entity, rs = (EMS_RS_AWARD)null });
 
-            var pred = PredicateBuilder.True<LinkedGrantEnvelopeDTO>()
-                .AndNumberExactFilter(x => x.EnvelopeId, filters)
-                .AndNumberExactFilter(x => x.EntityId, filters)
-                .AndStringFilter(x => x.EquityHolderCode, filters)
-                .AndEnumFilter(x => x.Status, (x1, x2) => x1.Status == x2, filters)
-                .AndDateFilter(x => x.StatusDate, filters)
-                .AndStringFilter(x => x.DisplayName, filters)
-                .AndStringFilter(x => x.EnvelopeCode, filters)
-                .AndDateFilter(x => x.GrantDate, filters)
-                .AndStringFilter(x => x.GrantNumber, filters)
-                .AndEnumStringFilter(x => x.GrantPackageCode, filters)
-                .AndStringFilter(x => x.PlanName, filters)
-                .AndEnumStringFilter(x => x.GrantStatus, filters)
-                .AndEnumStringFilter(x => x.GrantType, filters)
-                .Expand();
-
-            var query = q1
-                .Concat(q2)
+            var query = q1.Concat(q2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => envelopeCode.Invoke(x.e), filters)
+                .OrderBy(x => 0)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE, sortDTO)
                 .Select(x => new LinkedGrantEnvelopeDTO()
                 {
-                    DisplayName = eqhDisplayName.Invoke(x.EMS_EQUITYHOLDER),
-                    EntityId = (int)(x.EMS_RS_AWARD != null ? x.EMS_RS_AWARD.RSAWARDID : x.BS__EMS_OPTION_GRANT.GRANTID),
-                    EnvelopeCode = envelopeCode.Invoke(x.Envelope),
-                    EnvelopeId = (int)x.Envelope.DOCUMENTENVELOPEID,
-                    EquityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    GrantDate = x.EMS_RS_AWARD != null ? x.EMS_RS_AWARD.AWARDDATE : x.BS__EMS_OPTION_GRANT.GRANTDATE,
-                    GrantNumber = x.EMS_RS_AWARD != null ? x.EMS_RS_AWARD.AWARDNUMBER : x.BS__EMS_OPTION_GRANT.GRANTNUMBER,
-                    GrantPackageCode = x.GrantPackageCode.VALUE,
-                    GrantStatus = x.EMS_RS_AWARD != null ?
-                        rsAwardStatusSelector.Invoke(x.EMS_RS_AWARD, DateTime.Now) :
-                        grantStatusSelector.Invoke(x.BS__EMS_OPTION_GRANT, DateTime.Now),
-                    GrantType = x.GrantType,
-                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
-                    LinkType = x.EMS_RS_AWARD != null ? RecipientLinkType.RsAward : RecipientLinkType.StockOption,
-                    MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
-                    PlanId = (int)x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANID,
-                    PlanName = x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                    PlanSequenceNumber = x.BS__EMS_STOCK_OPTION_PLAN.SEQUENCENUM,
-                    Status = x.EMS_RS_AWARD != null ?
-                            rsAwardEnvelopeStatusSelector.Invoke(x.EMS_RS_AWARD, x.PackageRecipient, x.EnvelopeRecipientLink).Value :
-                            stockOptionEnvelopeStatusSelector.Invoke(x.BS__EMS_OPTION_GRANT, x.PackageRecipient, x.EnvelopeRecipientLink).Value,
-                    StatusDate = statusDateSelector.Invoke(x.Package, x.PackageRecipient, x.PackageRecipientLink, x.Envelope, x.EnvelopeRecipient, x.EnvelopeRecipientLink)
-                })
-                //.Where(pred)
-                .Where(x => x.EnvelopeId, x => x.EnvelopeId, filters)
-                .Where(x => x.EntityId, x => x.EntityId, filters)
-                .Where(x => x.EquityHolderCode, x => x.EquityHolderCode, filters)
-                .WhereEnum(x => x.Status, x => x.Status, x => x, filters, (x1, x2) => x1 == x2)
-                .Where(x => x.StatusDate, x => x.StatusDate, filters)
-                .Where(x => x.DisplayName, x => x.DisplayName, filters)
-                .Where(x => x.EnvelopeCode, x => x.EnvelopeCode, filters)
-                .Where(x => x.GrantDate, x => x.GrantDate, filters)
-                .Where(x => x.GrantNumber, x => x.GrantNumber, filters)
-                .WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantType, x => x.GrantType, filters)
-                .WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantPackageCode, x => x.GrantPackageCode, filters)
-                .Where(x => x.PlanName, x => x.PlanName, filters)
-                .WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantStatus, x => x.GrantStatus, filters)
-                .OrderBy(x => 0)
-                .Sort(x => x.EnvelopeId, sortDTO)
-                .Sort(x => x.EntityId, sortDTO)
-                .Sort(x => x.EquityHolderCode, sortDTO)
-                .Sort(x => x.Status, sortDTO)
-                .Sort(x => x.DisplayName, sortDTO)
-                .Sort(x => x.EnvelopeCode, x => x.EnvelopeCode.Substring(4, x.EnvelopeCode.Length), sortDTO)
-                .Sort(x => x.GrantDate, sortDTO)
-                .Sort(x => x.GrantNumber, sortDTO)
-                .Sort(x => x.GrantType, sortDTO)
-                .Sort(x => x.GrantPackageCode, sortDTO)
-                .Sort(x => x.PlanName, sortDTO)
-                .Sort(x => x.GrantStatus, sortDTO)
-                .Sort(x => x.StatusDate, sortDTO)
-                .ThenBy(x => x.GrantDate)
-                .ThenBy(x => x.LinkType)
-                .ThenBy(x => x.EntityId);
+                    DisplayName = eqhDisplayName.Invoke(x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER),
+                    EntityId = (int)(x.so != null ? x.so.GRANTID : x.rs.RSAWARDID),
+                    EnvelopeCode = envelopeCode.Invoke(x.e),
+                    EnvelopeId = (int)x.e.DOCUMENTENVELOPEID,
+                    EquityHolderCode = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE,
+                    FirstName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).FIRSTNAME,
+                    GrantDate = (x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE),
+                    GrantNumber = (x.so != null ? x.so.GRANTNUMBER : x.rs.AWARDNUMBER),
+                    GrantPackageCode = this.context.BS__LOOKUP_VALUES
+                            .Where(x1 => x1.COMPANYID == companyId)
+                            .Where(x1 => x1.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                            .Where(x1 => x1.LOOKUPID == (x.so != null ? x.so.GRANTPACKAGECODEID : x.rs.GRANTPACKAGECODEID))
+                            .Select(x1 => x1.VALUE)
+                            .FirstOrDefault(),
+                    GrantStatus = x.so != null ? grantStatusSelector.Invoke(x.so, DateTime.Now) : rsAwardStatusSelector.Invoke(x.rs, DateTime.Now),
+                    GrantType = x.so != null ? soAwardTypeTranslator.Invoke(x.so) : rsAwardTypeTranslator.Invoke(x.rs),
+                    LastName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).LASTNAME,
+                    LinkType = RecipientLinkType.StockOption,
+                    MiddleName = (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).MIDDLENAME,
+                    PlanId = (int)(x.so != null ? x.so.STOCKOPTIONPLANID : x.rs.STOCKOPTIONPLANID),
+                    PlanName = (x.so != null ? x.so.BS__EMS_STOCK_OPTION_PLAN : x.rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME,
+                    PlanSequenceNumber = (x.so != null ? x.so.BS__EMS_STOCK_OPTION_PLAN : x.rs.BS__EMS_STOCK_OPTION_PLAN).SEQUENCENUM,
+                    Status = EnvelopeStatus.Pending,
+                    StatusDate = x.e.DOCUMENT_ENVELOPE_EVENTS.Max(x1 => (DateTimeOffset?)x1.TIMESTAMP),
+                });
+            ;
+
+            //.Where(x => x.EnvelopeId, x => x.EnvelopeId, filters)
+            //.Where(x => x.EntityId, x => x.EntityId, filters)
+            //.Where(x => x.EquityHolderCode, x => x.EquityHolderCode, filters)
+            //.WhereEnum(x => x.Status, x => x.Status, x => x, filters, (x1, x2) => x1 == x2)
+            //.Where(x => x.StatusDate, x => x.StatusDate, filters)
+            //.Where(x => x.DisplayName, x => x.DisplayName, filters)
+            //.Where(x => x.EnvelopeCode, x => x.EnvelopeCode, filters)
+            //.Where(x => x.GrantDate, x => x.GrantDate, filters)
+            //.Where(x => x.GrantNumber, x => x.GrantNumber, filters)
+            //.WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantType, x => x.GrantType, filters)
+            //.WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantPackageCode, x => x.GrantPackageCode, filters)
+            //.Where(x => x.PlanName, x => x.PlanName, filters)
+            //.WhereSimpleEnum<LinkedGrantEnvelopeDTO, LinkedGrantEnvelopeDTO, string>(x => x.GrantStatus, x => x.GrantStatus, filters)
+            //.OrderBy(x => x.GrantDate)
+            //.Sort(x => x.EnvelopeId, sortDTO)
+            //.Sort(x => x.EntityId, sortDTO)
+            //.Sort(x => x.EquityHolderCode, sortDTO)
+            //.Sort(x => x.Status, sortDTO)
+            //.Sort(x => x.DisplayName, sortDTO)
+            //.Sort(x => x.EnvelopeCode, sortDTO)
+            //.Sort(x => x.GrantDate, sortDTO)
+            //.Sort(x => x.GrantNumber, sortDTO)
+            //.Sort(x => x.GrantType, sortDTO)
+            //.Sort(x => x.GrantPackageCode, sortDTO)
+            //.Sort(x => x.PlanName, sortDTO)
+            //.Sort(x => x.GrantStatus, sortDTO)
+            //.Sort(x => x.StatusDate, sortDTO)
+            //.ThenBy(x => x.GrantDate);
 
             (int totalCount, List<LinkedGrantEnvelopeDTO> data) = this.Materialize(query, page, pageSize);
             return (data, totalCount);
         }
+
+
+
 
         [Transaction]
         public (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)

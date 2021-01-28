@@ -28,6 +28,24 @@ namespace EM.Entities.DataAccess.Interfaces
            Expression<Func<TIn, TKey>> entityKey,
            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey) 
             where TPRL: DOCUMENT_PKG_RCPT_LINK;
+        IQueryable<TOut> QueryEnvelopeDatas1<TPRL, TEntity, TKey, TOut>(int packageId,
+           int companyId,
+           RecipientLinkType recipientLinkType,
+           IQueryable<TPRL> prls,
+           IQueryable<TEntity> entities,
+           Expression<Func<TPRL, TKey>> prlKey,
+           Expression<Func<TEntity, TKey>> entityKey,
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey,
+           Expression<Func<DOCUMENT_PACKAGE,
+               DocumentPackageRecipientDynamic,
+               TPRL,
+               DOCUMENT_ENVELOPE,
+               DOCUMENT_ENVELOPE_RECIPIENT,
+               DOCUMENT_ENVELOPE_RCPT_LINK,
+               TEntity,
+               TOut>> selector)
+            where TPRL : DOCUMENT_PKG_RCPT_LINK
+            where TEntity : class;
 
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector();
