@@ -97,6 +97,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public List<AnalyticsPerformanceFactor> GetAnalyticsPerformanceFactorsList(int companyId)
+        {
+            return QueryAnalyticsPerformanceFactors(companyId, null);
+        }
+
+        [Transaction]
+        public AnalyticsPerformanceFactor GetAnalyticsPerformanceFactor(int companyId, int APFId)
+        {
+            return QueryAnalyticsPerformanceFactors(companyId, APFId).FirstOrDefault();
+        }
+
+        [Transaction]
         public List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId)
         {
             return QueryEVFPerformanceFactors(companyId, null);
@@ -1813,6 +1825,217 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        #endregion
+
+        #region Analytics Performance Factor
+        [Transaction]
+        public ISaveResult SaveAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor)
+        {
+            var result = new SaveResult();
+            var awardTypeTranslator = new AwardEnumTranslator();
+            var awardType = awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, "");
+            if (!string.IsNullOrEmpty(performanceFactor.AwardNumber))
+            {
+                int awardId;
+                // get award Id
+                try
+                {
+                    awardId = GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate, awardType);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Grant does not exist" + ex);
+                    result.Errors.Add("Grant does not exist.");
+                    return result;
+                }
+
+                if (awardId == 0)
+                {
+                    result.Errors.Add("Grant does not exist.");
+                    return result;
+                }
+
+                var APFId =
+                    context.EMS_ANALYTICS_PERFORMANCE_FACTORS.Where(
+                        x =>
+                            x.COMPANYID == performanceFactor.CompanyId && x.AWARDTYPE == awardType &&
+                            x.GRANTDATE == performanceFactor.GrantDate &&
+                            x.AWARDID == awardId).Select(x => x.ANALYTICSPERFORMANCEFACTORID).FirstOrDefault().ToInt();
+
+                if ((performanceFactor.Id == 0 && APFId > 0) ||
+                    (APFId > 0 && performanceFactor.Id > 0 &&
+                     (APFId != performanceFactor.Id)))
+                {
+                    result.Errors.Add("Grant already exists");
+                    return result;
+                }
+                int perfTreatmentTypeId;
+                string perfTreatmentType;
+                if (awardType == "PNQ" || awardType == "N")
+                {
+                    perfTreatmentTypeId =
+                        context.BS__EMS_OPTION_GRANTS.Where(
+                            x =>
+                                x.COMPANYID == performanceFactor.CompanyId && x.GRANTNUMBER == performanceFactor.AwardNumber &&
+                                x.OPTIONTYPECODE == awardType)
+                            .Select(x => x.PERFTREATMENTTYPEID)
+                            .FirstOrDefault()
+                            .ToInt();
+                }
+                else
+                {
+                    perfTreatmentTypeId =
+                        context.EMS_RS_AWARDS.Where(
+                            x => x.COMPANYID == performanceFactor.CompanyId && x.AWARDNUMBER == performanceFactor.AwardNumber)
+                            .Select(x => x.PERFTREATMENTTYPEID)
+                            .FirstOrDefault().ToInt();
+                }
+
+                switch (perfTreatmentTypeId)
+                {
+                    case 1:
+                        perfTreatmentType = "P";
+                        break;
+                    case 2:
+                        perfTreatmentType = "M";
+                        break;
+                    default:
+                        perfTreatmentType = "N";
+                        break;
+                }
+
+                if (perfTreatmentType == "M")
+                {
+                    result.Errors.Add("Award Number is market-based award for which APF is not applicable.");
+                }
+            }
+
+            if (performanceFactor.Id > 0)
+            {
+                result = PersistAnalyticsPerformanceFactor(performanceFactor, false);
+            }
+            else
+            {
+                result = PersistAnalyticsPerformanceFactor(performanceFactor, true);
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var entity =
+                    context.EMS_ANALYTICS_PERFORMANCE_FACTORS.FirstOrDefault(x => x.ANALYTICSPERFORMANCEFACTORID == performanceFactorId);
+                context.EMS_ANALYTICS_PERFORMANCE_FACTORS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add("Error deleting record.");
+                Log.Error("Error deleting error" + ex);
+            }
+            return result;
+        }
+
+        [Trace]
+        private SaveResult PersistAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor, bool createNew)
+        {
+            var result = new SaveResult();
+            var awardTypeTranslator = new AwardEnumTranslator();
+            EMS_ANALYTICS_PERFORMANCE_FACTOR entity;
+            if (createNew)
+            {
+                entity = new EMS_ANALYTICS_PERFORMANCE_FACTOR();
+                var key =
+                    context.Database.SqlQuery<long>(
+                        "SELECT SEQ_EXPECTEDVESTFACTORID.nextval as AnalyticsPerformanceFactorID from dual")
+                        .FirstOrDefault();
+                entity.ANALYTICSPERFORMANCEFACTORID = key.ToInt();
+                entity.COMPANYID = performanceFactor.CompanyId;
+            }
+            else
+            {
+                entity =
+                    context.EMS_ANALYTICS_PERFORMANCE_FACTORS.FirstOrDefault(x => x.ANALYTICSPERFORMANCEFACTORID == performanceFactor.Id && x.COMPANYID == performanceFactor.CompanyId);
+                if (entity == null)
+                {
+                    result.Errors.Add("Could not find EVF Performance Factor to update.");
+                    return result;
+                }
+            }
+            entity.AWARDTYPE = awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, "");
+            entity.GRANTDATE = performanceFactor.GrantDate;
+            entity.AWARDNUMBER = performanceFactor.AwardNumber;
+            entity.STOCKOPTIONPLANID = performanceFactor.Plan;
+            entity.ANALYTICSPERFORMANCEFACTOR = performanceFactor.AnalyticsPerfFactor;
+            entity.AWARDID =
+                GetAwardId(performanceFactor.CompanyId, performanceFactor.AwardNumber, performanceFactor.GrantDate,
+                    awardTypeTranslator.TranslateAwardType(performanceFactor.AwardType, ""));
+            entity.SOURCE_FLAG = "O"; //means it's being set from UI
+            try
+            {
+                if (createNew)
+                {
+                    context.EMS_ANALYTICS_PERFORMANCE_FACTORS.Add(entity);
+                }
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add("Error saving EVF Perfromance factor.");
+                Log.Error("Error saving performance factor." + ex);
+                return result;
+            }
+            return result;
+        }
+
+        [Trace]
+        private List<AnalyticsPerformanceFactor> QueryAnalyticsPerformanceFactors(int companyId, int? AnalyticsPerformanceFactorsId)
+        {
+            var AnalyticsPerformanceFactors = new List<AnalyticsPerformanceFactor>();
+            var predicate = PredicateBuilder.True<EMS_ANALYTICS_PERFORMANCE_FACTOR>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            if (AnalyticsPerformanceFactorsId.HasValue)
+            {
+                predicate = predicate.And(x => x.ANALYTICSPERFORMANCEFACTORID == AnalyticsPerformanceFactorsId.Value);
+            }
+            var awardTypeTranslator = new AwardEnumTranslator();
+            var entities = context.EMS_ANALYTICS_PERFORMANCE_FACTORS.AsExpandable().Where(predicate).Select(
+                x => new
+                {
+                    AnalyticsPerformanceFactorId = x.ANALYTICSPERFORMANCEFACTORID,
+                    AwardType = x.AWARDTYPE ?? "",
+                    GrantDate = x.GRANTDATE,
+                    AwardNumber = x.AWARDNUMBER,
+                    AnalyticsPerformanceFactor = x.ANALYTICSPERFORMANCEFACTOR,
+                    StockIncetivePlanId = x.STOCKOPTIONPLANID
+                }
+                );
+
+            foreach (var entity in entities.ToList())
+            {
+                var planName =
+                    context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.STOCKOPTIONPLANID == entity.StockIncetivePlanId.Value)
+                        .Select(x => x.STOCKOPTIONPLANNAME)
+                        .FirstOrDefault();
+                var AnalyticsPerformanceFactor = new AnalyticsPerformanceFactor();
+                AnalyticsPerformanceFactor.Id = entity.AnalyticsPerformanceFactorId.ToInt();
+                AnalyticsPerformanceFactor.AwardType = awardTypeTranslator.TranslateAwardType(entity.AwardType);
+                AnalyticsPerformanceFactor.GrantDate = entity.GrantDate.ToDateTime();
+                AnalyticsPerformanceFactor.AwardNumber = entity.AwardNumber;
+                AnalyticsPerformanceFactor.AnalyticsPerfFactor = entity.AnalyticsPerformanceFactor.ToDecimal();
+                AnalyticsPerformanceFactor.Plan = entity.StockIncetivePlanId.ToInt();
+                AnalyticsPerformanceFactor.PlanName = planName;
+                AnalyticsPerformanceFactors.Add(AnalyticsPerformanceFactor);
+            }
+
+            return AnalyticsPerformanceFactors;
         }
 
         #endregion
