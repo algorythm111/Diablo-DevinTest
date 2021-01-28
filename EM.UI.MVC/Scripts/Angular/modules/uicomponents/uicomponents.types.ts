@@ -18,14 +18,6 @@
         sortColumn: string;
     }
 
-    /**
-     * DEPRECATED! Use uiGrid.ISortInfo
-     */
-    export interface IDefaultSort {
-        direction: string,
-        priority: number
-    }
-
     export interface IListPageViewModel<T> extends IListPageDataViewModel<T, T> {
 
     }
@@ -58,36 +50,11 @@
         columnDefs: IListPageColumnDefinition[];
     }
 
-    /** 
-     *  DEPRECATED! Use uiGrid.IColumnDef instead
-     */
-    export interface IListPageColumnDefinition {
-        field?: string;
-        name?: string,
-        displayName?: string;
-        visible?: boolean;
-        filter?: {
-            type: "select" | "date"
-        };
-        // "text" may not be valid value for ui.grid, but I am adding it here for backwards compatibility with already written code
-        type?: "string" | "boolean" | "number" | "date" | "object" | "numberStr" | "text";
-        cellFilter?: string;
-        filterCellFiltered?: boolean;
-        cellClass?: string;
-        headerCellClass?: string;
-        minWidth?: number;
-        width?: number | string;
-        sort?: {
-            direction: string;
-        };
-        enableCellEdit?: boolean;
-        enableColumnMenu?: boolean;
-        cellTemplate?: string;
+    export interface IListPageColumnDefinition extends uiGrid.IColumnDef {
+        /** When true header filter will be hidden */
         filteringDisabled?: boolean;
-        cellEditableCondition?: boolean,
-        editableCellTemplate?: string,
-        enableCellEditOnFocus?: true,
-        defaultSort?: uic.types.IDefaultSort,
+
+        /** When true clicking on this column will be caught by the onClickColFunc */
         onClick?: boolean
     }
 
@@ -114,6 +81,6 @@
     export interface IFormattedNumbersFactory {
         getParser(formattedInput: string, attrs: ng.IAttributes): IFormattedNumbersParser;
 
-        getFormatter( input: number,  attrs: ng.IAttributes): IFormattedNumbersFormatter;
+        getFormatter(input: number, attrs: ng.IAttributes): IFormattedNumbersFormatter;
     }
 }

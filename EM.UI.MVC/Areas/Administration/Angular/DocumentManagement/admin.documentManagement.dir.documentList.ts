@@ -77,7 +77,7 @@
                 $scope.onClickColFunc = this.onClickColFunc.bind(this);
             }
 
-            private get actionList() {
+            private get actionList(): uic.types.ICallbackAction[] {
                 return [
                     {
                         action: this.openNewDocumentPage.bind(this),
@@ -173,7 +173,7 @@
                         width: 120,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-spinner fa-pulse":row.entity.isDownloading}' aria-hidden='true'/>
+                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-spinner fa-pulse":row.entity.isDownloading}' aria-hidden='true' title='Download document'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -185,13 +185,13 @@
                         width: 110,
                         onClick: true,
                         cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
-                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-spinner fa-pulse":row.entity.isViewing}' aria-hidden='true'/>
+                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-spinner fa-pulse":row.entity.isViewing}' aria-hidden='true' title='Open document'/>
                             </div>
                         `,
                         filteringDisabled: true,
                         visible: true,
                     }
-                ];
+                ] as uic.types.IListPageColumnDefinition[];
             }
 
             private dataTransformer(data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] {
@@ -315,7 +315,7 @@
                 return {
                     attachedIdentifier: attachedIdentifier === undefined || attachedIdentifier === null ? undefined : [attachedIdentifier],
                     recipientLinkType: this.recipientLinkType ? [this.recipientLinkType] : recipientLinkType,
-                    attachedIdentifierSubCode: [subCode],
+                    attachedIdentifierSubCode: subCode != null ? [subCode] : undefined,
                     category: filter[nameof<IEnvelopeDocumentLibraryDtoVm>('category')],
                     documentCode: filter[nameof<IEnvelopeDocumentLibraryDtoVm>('documentCode')],
                     envelopeCode: filter[nameof<IEnvelopeDocumentLibraryDtoVm>('envelopeCode')],
@@ -371,14 +371,13 @@
             }
 
             private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
-                if (dto.recipientLinkType === recipients.RecipientLinkType.StockOption) {
-                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
-                } else if (dto.recipientLinkType === recipients.RecipientLinkType.RsAward) {
-                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
-                }
-                else {
-                    return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description
-                        + ": " + dto.attachedIdentifier;
+                switch (dto.recipientLinkType) {
+                    case recipients.RecipientLinkType.StockOption:
+                    case recipients.RecipientLinkType.RsAward:
+                        return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
+                    default:
+                        return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description
+                            + ": " + dto.attachedIdentifier;
                 }
             }
         }
