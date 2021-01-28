@@ -172,8 +172,8 @@
                         field: DocumentListDirectiveController.downloadField,
                         width: 120,
                         onClick: true,
-                        cellTemplate: `<div class='left-buffer-lg actions-column'>
-                            <i class='fa fa-lw fa-download' ng-class='{"fa-spinner fa-pulse":row.entity.isDownloading}' aria-hidden='true'/>
+                        cellTemplate: `<div class='left-buffer-lg actions-column ui-grid-cell-contents'>
+                            <i class='fa fa-lg fa-lw fa-download' ng-class='{"fa-spinner fa-pulse":row.entity.isDownloading}' aria-hidden='true'/>
                             </div>
                         `,
                         filteringDisabled: true,
@@ -184,8 +184,8 @@
                         field: DocumentListDirectiveController.viewField,
                         width: 110,
                         onClick: true,
-                        cellTemplate: `<div class='left-buffer actions-column'>
-                            <i class='fa fa-lw fa-eye' ng-class='{"fa-spinner fa-pulse":row.entity.isViewing}' aria-hidden='true'/>
+                        cellTemplate: `<div class='left-buffer actions-column ui-grid-cell-contents'>
+                            <i class='fa fa-lg fa-lw fa-eye' ng-class='{"fa-spinner fa-pulse":row.entity.isViewing}' aria-hidden='true'/>
                             </div>
                         `,
                         filteringDisabled: true,
