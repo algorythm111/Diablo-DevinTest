@@ -71,6 +71,7 @@
 
                 $scope.actionList = this.actionList;
                 $scope.columnDefs = this.columnDefs;
+
                 $scope.dataPager = this.datapager.bind(this);
                 $scope.dataTransformer = this.dataTransformer.bind(this);
                 $scope.onClickColFunc = this.onClickColFunc.bind(this);

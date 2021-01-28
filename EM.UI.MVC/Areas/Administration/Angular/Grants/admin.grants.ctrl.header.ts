@@ -338,7 +338,8 @@
             {
                 displayName: "View Grant Package",
                 action: viewGrantPackage,
-                disabled: true
+                disabled: true,
+                hide: me.accessibleMenus.indexOf("ADMINISTRATION.DOCUMENTMANAGEMENT") > -1,
             },
             {
                 displayName: "Cancel/Replace Grant",
@@ -346,7 +347,7 @@
                 disabled: true,
                 safeForReadOnly: false
             }
-        ];
+        ] as uic.types.ICallbackAction[];
 
 
         function viewGrantPackage() {
