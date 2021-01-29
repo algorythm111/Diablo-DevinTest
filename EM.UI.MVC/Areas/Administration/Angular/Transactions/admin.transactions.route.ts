@@ -110,11 +110,10 @@
             views: {
                 "main@Transactions.EquityTransactions.Details": {
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.documents.html",
-                    //controller: "adminTransactionsDocumentsController as ctrl"
                 }
             },
             onEnter: function () {
-                //currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.DOCUMENTS");
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.TRANSACTIONDETAILS.DOCUMENTS");
             }
         });
         $stateProvider.state("Transactions.EquityTransactions.Details.RSEvent", {

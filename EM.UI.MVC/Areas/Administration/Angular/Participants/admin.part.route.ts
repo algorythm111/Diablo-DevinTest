@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     angular.module('admin.participants').config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
@@ -66,9 +66,8 @@
         $stateProvider.state('Documents', {
             url: '/Documents',
             templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.documents.html',
-            //controller: 'adminParticipantDocumentsController as ctrl',
             onEnter: () => {
-                // currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
+                currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
             }
         });
     }
