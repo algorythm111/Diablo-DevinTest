@@ -64,7 +64,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public decimal? SeriesCap { get; set; }
         public bool? IncludeDivCap { get; set; }
         public CapChoice SeriesCapChoice { get; set; } //CapChoice enum
-        public string CalcChoiceText { get; }
+        public string CalcChoiceText { get { return GetCalcChoiceText(); } }
         public string Color { get; set; }
         public decimal orgCcpBasePref { get; set; }
         public decimal orgLpDividend { get; set; }
