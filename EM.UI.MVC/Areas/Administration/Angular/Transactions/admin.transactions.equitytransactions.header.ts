@@ -19,6 +19,10 @@
 
         vm.currentState = $state.current.name;
 
+        vm.isDocumentsTabActive = function () {
+            return $state.current.name === 'Transactions.EquityTransactions.Details.DocumentsTab';
+        }
+
         vm.save = function () {
             vm.prePersistExercise(false);
         };

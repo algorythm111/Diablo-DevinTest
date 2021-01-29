@@ -3,7 +3,7 @@
 
     serviceFn.$inject = ["$resource", "transactionsGatewaySvc", "gatewaySvc", "$state", "$q", "$localStorage"];
 
-    function serviceFn($resource, transactionsGatewaySvc, gatewaySvc, $state, $q, $localStorage) {
+    function serviceFn($resource, transactionsGatewaySvc, gatewaySvc, $state, $q: ng.IQService, $localStorage: LocalStorageService) {
 
         var vm = this;
         vm.isInitialized = { initialized: false };
@@ -14,6 +14,7 @@
         vm.exerciseId = 0;
         vm.transactionType = "";
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
+        vm.isDocumentManagementEnabled = $localStorage.userProfileLocal.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1;
         vm.shareMin = Number.isInteger(vm.sharePrecision) ? Math.pow(10, vm.sharePrecision * -1) : 1;
         vm.formatShareNumber = function () {
             return 'formatNumberLocale:' + vm.sharePrecision;

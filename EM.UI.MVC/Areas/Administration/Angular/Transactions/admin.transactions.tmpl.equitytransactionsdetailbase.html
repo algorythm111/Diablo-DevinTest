@@ -45,7 +45,7 @@
                     <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.ordersForm|| !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                         <a role="tab" ui-sref="Transactions.EquityTransactions.Details.OrdersTab" ui-sref-active="tab-title-active" data-target="#/Order">Order Details</a>
                     </li>
-                    <li role="presentation" ng-if="true">
+                    <li role="presentation" ng-if="headerCtrl.transactionSvc.isDocumentManagementEnabled">
                         <a role="tab" ui-sref="Transactions.EquityTransactions.Details.DocumentsTab" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
                     </li>
                 </ul>
@@ -60,7 +60,7 @@
     </div><!-- End title bar -->
 
     <div ng-class="headerCtrl.containerClassName">
-        <treasure-overlay-spinner active="!headerCtrl.transactionSvc.isInitialized.initialized">
+        <treasure-overlay-spinner active="!headerCtrl.isDocumentsTabActive() && !headerCtrl.transactionSvc.isInitialized.initialized">
             <div class="row">
                 <div class="col-sm-12">
 
