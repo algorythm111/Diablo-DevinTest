@@ -375,32 +375,32 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-		public class CommonStockDTO
-        {
-            public int Id { get; set; }
-            public string SecurityName { get; set; }
-            public DateTime? IssuedDate { get; set; }
-            public decimal SharesIssued { get; set; }
-            public decimal? IssuePrice { get; set; }
-            public decimal? PricePerShare { get; set; }
-            public decimal Proceeds { get; set; }
-            public decimal CostBasis { get; set; }
-            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+		//public class CommonStockDTO
+  //      {
+  //          public int Id { get; set; }
+  //          public string SecurityName { get; set; }
+  //          public DateTime? IssuedDate { get; set; }
+  //          public decimal SharesIssued { get; set; }
+  //          public decimal? IssuePrice { get; set; }
+  //          public decimal? PricePerShare { get; set; }
+  //          public decimal Proceeds { get; set; }
+  //          public decimal CostBasis { get; set; }
+  //          public string CalcedReturn { get; set; } //only on Total row "#.#x"
 
-            public CommonStockDTO(int id,  string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
-            {
-                Id = id;
-                SecurityName = securityName;
-                IssuedDate = issuedDate;
-                SharesIssued = sharesIssued;
-                IssuePrice = issuePrice;
-                PricePerShare = pricePerShare;
-                Proceeds = proceeds;
-                CostBasis = costBasis;
-                CalcedReturn = calcedReturn;
+  //          public CommonStockDTO(int id,  string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+  //          {
+  //              Id = id;
+  //              SecurityName = securityName;
+  //              IssuedDate = issuedDate;
+  //              SharesIssued = sharesIssued;
+  //              IssuePrice = issuePrice;
+  //              PricePerShare = pricePerShare;
+  //              Proceeds = proceeds;
+  //              CostBasis = costBasis;
+  //              CalcedReturn = calcedReturn;
 
-            }
-        }
+  //          }
+  //      }
 
         //public class WarrantDTO
         //{
