@@ -258,6 +258,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentPackages/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/SelectorDirectives/*.js
+/EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/ListDirectives/*.js
 
 
 # Grant stuff that's in TypeScript

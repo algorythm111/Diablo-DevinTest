@@ -1,28 +1,19 @@
-﻿namespace admin.documentManagement {
+﻿namespace admin.documentManagement.listDirectives {
     (function () {
         // usage: <document-list ... ></document-list>
-        angular.module('admin.documentManagement').directive('documentList', [() => {
+        angular.module('admin.documentManagement.listDirectives').directive('documentList', [() => {
             return {
                 controller: DocumentListDirectiveController,
                 controllerAs: "ctrl",
                 restrict: "E",
                 scope: {
-                    /** Name of the list page that appears in the upper left. 
-                     * @example name="Document Library" 
-                     */
-                    name: "@",
-
-                    /** Optional. Entity id filter.
-                     * @example entity-link-id="headerCtrl.id"
-                     */
-                    entityLinkId: '=',
-
-                    /** Optional. Link type filter. 
-                     * @example recipient-link-type="'EquityHolder'"
-                     */
-                    recipientLinkType: '='
+                    name: "@", // Name of the list page that appears in the upper left. Example: name="Document Library" 
+                    entityLinkId: '=', // Optional. Entity id filter. Example entity-link-id="headerCtrl.id"
+                    recipientLinkType: '=', // Optional. Link type filter. Example recipient-link-type="'EquityHolder'"
+                    hideActionButtons: '@?', // Optional. When true the action drop down will hide. Example: hide-action-buttons="true"
+                    preventRowSelection: '@?', // Optional. When true hides the selection boxes. Example: prevent-row-selection="true"
                 },
-                templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.dir.documentList.html",
+                templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/ListDirectives/admin.documentManagement.dir.documentList.html",
             } as ng.IDirective;
         }]);
 
@@ -38,6 +29,7 @@
 
             /** Injection notation needed for proper minification */
             public static readonly $inject = [
+                "$q",
                 "$scope",
                 "$window",
                 "admin.documentmanagement.contactinfo.enumDetailLookup",
@@ -50,6 +42,7 @@
             ];
 
             constructor(
+                private $q: ng.IQService,
                 private $scope: any,
                 private $window: ng.IWindowService,
                 private contactInfoDetailLookup: recipients.IEnumDetailsProvider,
@@ -63,9 +56,7 @@
                 this.entityLinkId = Number(this.$scope.entityLinkId);
                 this.recipientLinkType = this.$scope.recipientLinkType;
 
-                if (this.entityLinkId || this.recipientLinkType) {
-                    this.$scope.hideActionButtons = true;
-                    this.$scope.preventRowSelection = true;
+                if (this.entityLinkId && this.recipientLinkType) {
                     this.isLinkedToColumnVisible = false;
                 }
 
@@ -75,6 +66,7 @@
                 $scope.dataPager = this.datapager.bind(this);
                 $scope.dataTransformer = this.dataTransformer.bind(this);
                 $scope.onClickColFunc = this.onClickColFunc.bind(this);
+                $scope.serverfilterpromise = this.getServerFilterPromise();
             }
 
             private get actionList(): uic.types.ICallbackAction[] {
@@ -92,7 +84,7 @@
                 ];
             }
 
-            private get columnDefs() {
+            private get columnDefs(): uic.types.IListPageColumnDefinition[] {
                 return [
                     {
                         displayName: "DOCUMENT CODE",
@@ -119,7 +111,7 @@
                     },
                     {
                         displayName: "LINKED TO",
-                        field: nameof<IEnvelopeDocumentLibraryDtoVm>("documentFriendlyName"),
+                        field: nameof<IEnvelopeDocumentLibraryDtoVm>("attachedTo"),
                         type: "string",
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                         onClick: true,
@@ -191,92 +183,7 @@
                         filteringDisabled: true,
                         visible: true,
                     }
-                ] as uic.types.IListPageColumnDefinition[];
-            }
-
-            private dataTransformer(data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] {
-                const transformedData = data.map(d => {
-                    let vm = {
-                        attachedTo: this.getAttachmentId(d),
-                        category: d.category,
-                        documentCode: d.documentCode,
-                        documentFriendlyName: d.documentFriendlyName,
-                        envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
-                        envelopeId: d.envelopeId,
-                        envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
-                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format('MM/DD/YYYY') : null,
-                        id: d.id,
-                        packageId: d.packageId,
-                        packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
-                        packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
-                        packageTypeEnum: d.packageType,
-                    } as IEnvelopeDocumentLibraryDtoVm;
-
-                    return vm;
-                });
-
-                return transformedData;
-            }
-
-            private onClickColFunc(row: IEnvelopeDocumentLibraryDtoVm, column: string): void {
-                switch (column) {
-                    case DocumentListDirectiveController.downloadField:
-                        this.downloadDocument(row);
-                        break;
-                    case DocumentListDirectiveController.viewField:
-                        if (!this.isViewing) {
-                            this.viewDocument(row);
-                        }
-                        break;
-                    default:
-                        this.openDocumentPackageDetailsPage(row);
-                }
-            }
-
-            private downloadDocument(row: IEnvelopeDocumentLibraryDtoVm) {
-                row.isDownloading = true;
-                this.downloadContent([row.id])
-                    .finally(() => row.isDownloading = false);
-            }
-
-            private downloadContent(ids: number[]) {
-                return this.documentEnvelopeService.getDocumentsContent(ids)
-                    .then(d => {
-                        const fileName = d.headers["content-disposition"].split("=").splice(-1)[0];
-                        const contentType = d.headers["content-type"];
-                        this.downloadFileSvc.downloadFile(d.data, fileName, contentType);
-                    })
-            }
-
-            private viewDocument(row: IEnvelopeDocumentLibraryDtoVm) {
-                this.isViewing = row.isViewing = true;
-                this.documentEnvelopeService.getDocumentsContent([row.id])
-                    .then(d => {
-                        const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
-                        this.quickViewFileSvc.quickViewFile(d.data, fileName);
-                    })
-                    .finally(() => this.isViewing = row.isViewing = false);
-            }
-
-            private openDocumentPackageDetailsPage(row: IEnvelopeDocumentLibraryDtoVm): void {
-                // Not using ui.router because this page is under a ui view 
-                let newLocation = "/em/Administration/DocumentManagement/DocumentPackageDetails/";
-
-                if (row.packageTypeEnum === documentPackages.PackageType.StandAlone) {
-                    newLocation += row.packageId + "#/DocumentPackageDetail/SummaryDetail";
-                }
-                else {
-                    newLocation += row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
-                }
-
-                this.$window.location.href = newLocation;
-            }
-
-            private openNewDocumentPage(): void {
-                // Not using ui.router because this page is under a ui view 
-                this.$window.location.href =
-                    "/em/Administration/DocumentManagement/DocumentPackageDetails/#/DocumentPackageDetail/TemplateDetail?packageType="
-                    + documentPackages.PackageType.StandAlone;
+                ];
             }
 
             private datapager(pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: uic.types.ISort) {
@@ -360,14 +267,28 @@
                 }
             }
 
-            private downloadSelected() {
-                var selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
-                var ids = selectedRows.map(x => x.id);
+            private dataTransformer(data: documentPackages.IEnvelopeDocumentLibraryDto[]): IEnvelopeDocumentLibraryDtoVm[] {
+                const transformedData = data.map(d => {
+                    let vm = {
+                        attachedTo: this.getAttachmentId(d),
+                        category: d.category,
+                        documentCode: d.documentCode,
+                        documentFriendlyName: d.documentFriendlyName,
+                        envelopeCode: d.packageType === documentPackages.PackageType.StandAlone ? null : d.envelopeCode,
+                        envelopeId: d.envelopeId,
+                        envelopeStatus: this.envelopeEnumDetailLookup.envelopeStatus[d.envelopeStatus].description,
+                        envelopeStatusDate: d.envelopeStatusDate ? moment(d.envelopeStatusDate).format('MM/DD/YYYY') : null,
+                        id: d.id,
+                        packageId: d.packageId,
+                        packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
+                        packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
+                        packageTypeEnum: d.packageType,
+                    } as IEnvelopeDocumentLibraryDtoVm;
 
-                selectedRows.forEach(x => x.isDownloading = true);
-                this.downloadContent(ids).finally(() => {
-                    selectedRows.forEach(x => x.isDownloading = false);
+                    return vm;
                 });
+
+                return transformedData;
             }
 
             private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
@@ -379,6 +300,92 @@
                         return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description
                             + ": " + dto.attachedIdentifier;
                 }
+            }
+
+            private getServerFilterPromise() {
+                const deferred = this.$q.defer<uic.types.IListPageServerFilter[]>();
+                deferred.resolve([
+                    {
+                        id: nameof<IEnvelopeDocumentLibraryDtoVm>('packageType'),
+                        value: _.values(this.packageEnumDetailLookup.PackageTypeLookup).map(pt => pt.description)
+                    },
+                    {
+                        id: nameof<IEnvelopeDocumentLibraryDtoVm>('envelopeStatus'),
+                        value: _.values(this.envelopeEnumDetailLookup.envelopeStatus).map(es => es.description)
+                    }
+                ]);
+                return deferred.promise;
+            }
+
+            private onClickColFunc(row: IEnvelopeDocumentLibraryDtoVm, column: string): void {
+                switch (column) {
+                    case DocumentListDirectiveController.downloadField:
+                        this.downloadDocument(row);
+                        break;
+                    case DocumentListDirectiveController.viewField:
+                        if (!this.isViewing) {
+                            this.viewDocument(row);
+                        }
+                        break;
+                    default:
+                        this.openDocumentPackageDetailsPage(row);
+                }
+            }
+
+            private downloadDocument(row: IEnvelopeDocumentLibraryDtoVm) {
+                row.isDownloading = true;
+                this.downloadContent([row.id])
+                    .finally(() => row.isDownloading = false);
+            }
+
+            private downloadSelected() {
+                var selectedRows: IEnvelopeDocumentLibraryDtoVm[] = this.$scope.selectedRows;
+                var ids = selectedRows.map(x => x.id);
+
+                selectedRows.forEach(x => x.isDownloading = true);
+                this.downloadContent(ids).finally(() => {
+                    selectedRows.forEach(x => x.isDownloading = false);
+                });
+            }
+
+            private downloadContent(ids: number[]) {
+                return this.documentEnvelopeService.getDocumentsContent(ids)
+                    .then(d => {
+                        const fileName = d.headers["content-disposition"].split("=").splice(-1)[0];
+                        const contentType = d.headers["content-type"];
+                        this.downloadFileSvc.downloadFile(d.data, fileName, contentType);
+                    })
+            }
+
+            private viewDocument(row: IEnvelopeDocumentLibraryDtoVm) {
+                this.isViewing = row.isViewing = true;
+                this.documentEnvelopeService.getDocumentsContent([row.id])
+                    .then(d => {
+                        const fileName = d.headers["content-disposition"].split("=").splice(-1)[0].replace(/['"]+/g, "");
+                        this.quickViewFileSvc.quickViewFile(d.data, fileName);
+                    })
+                    .finally(() => this.isViewing = row.isViewing = false);
+            }
+
+            private openDocumentPackageDetailsPage(row: IEnvelopeDocumentLibraryDtoVm): void {
+                // Not using ui.router because this page is under a ui view 
+                let newLocation = "/em/Administration/DocumentManagement/DocumentPackageDetails/";
+
+                if (row.packageTypeEnum === documentPackages.PackageType.StandAlone) {
+                    newLocation += row.packageId + "#/DocumentPackageDetail/SummaryDetail";
+                }
+                else {
+                    newLocation += row.packageId + "#/EnvelopeDetail?envelopeId=" + row.envelopeId;
+                }
+
+                this.$window.location.href = newLocation;
+            }
+
+            private openNewDocumentPage(): void {
+                // Not using ui.router because this page is under a ui view 
+                this.$window.location.href =
+                    "/em/Administration/DocumentManagement/DocumentPackageDetails/#/DocumentPackageDetail/TemplateDetail?packageType="
+                    + documentPackages.PackageType.StandAlone;
             }
         }
     })();
