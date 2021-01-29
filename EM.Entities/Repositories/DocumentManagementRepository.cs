@@ -1186,7 +1186,21 @@ namespace EM.Entities.Repositories
                     PackageName = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
-                    EntityLinkId = default,
+                    EntityLinkId =
+                          x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkDistributionGroup ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkEquityHolder ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkExercise ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).EXERCISEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkGrantPackageCode ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPlan ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsAward ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).RSAWARDID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsEvent ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurity ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurity).SECURITYID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurityIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
+                        : default,
                 });
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -3748,7 +3762,13 @@ namespace EM.Entities.Repositories
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
         {
             int skipCount = (page - 1) * pageSize;
-            return (q.AsExpandable().Count(), q.AsExpandable().Skip(() => skipCount).Take(() => pageSize).ToList());
+            var expandableQ = q.AsExpandable();
+            int totalCount = expandableQ.Count();
+            var qu = expandableQ
+                .Skip(() => skipCount)
+                .Take(() => pageSize);
+            var data = qu.ToList();
+            return (totalCount, data);
         }
 
         [Trace]
