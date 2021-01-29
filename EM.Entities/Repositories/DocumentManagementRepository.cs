@@ -1993,54 +1993,6 @@ namespace EM.Entities.Repositories
             bool shortCircuit2 = true;
             var q3 = q1.Concat(q2)
                 .AsNoTracking()
-                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => x.erl != null ? x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : (decimal?)null, filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.EntityId, x => x.so != null ? x.so.GRANTID : x.rs.RSAWARDID, filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.EquityHolderCode, x => (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE, filters, shortCircuit1, shortCircuit2)
-                .WhereEnum(
-                    (LinkedGrantEnvelopeDTO x) => x.Status,
-                    x => x.so != null ? stockOptionEnvelopeStatusSelector.Invoke(x.so, x.pr, x.erl).Value : rsAwardEnvelopeStatusSelector.Invoke(x.rs, x.pr, x.erl).Value,
-                    (EnvelopeStatus x) => x,
-                    filters,
-                    (EnvelopeStatus x1, EnvelopeStatus x2) => x1 == x2,
-                    shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.StatusDate, x => statusDateSelector.Invoke(x.pr != null ? x.pr.DOCUMENT_PACKAGE : x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
-                    x.pr, x.prl, x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE, x.erl.DOCUMENT_ENVELOPE_RECIPIENT, x.erl), filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.DisplayName, x => eqhDisplayName.Invoke(x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER), filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeCode, x => envelopeCode.Invoke(x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE), filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => (x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE), filters, shortCircuit1, shortCircuit2)
-                .Where((LinkedGrantEnvelopeDTO x) => x.GrantNumber, x => (x.so != null ? x.so.GRANTNUMBER : x.rs.AWARDNUMBER), filters, shortCircuit1, shortCircuit2)
-                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantPackageCode, x => this.context.BS__LOOKUP_VALUES
-                        .Where(x1 => x1.COMPANYID == companyId)
-                        .Where(x1 => x1.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
-                        .Where(x1 => x1.LOOKUPID == (x.so != null ? x.so.GRANTPACKAGECODEID : x.rs.GRANTPACKAGECODEID))
-                        .Max(x1 => x1.VALUE), filters)
-                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantStatus, x => x.so != null ? grantStatusSelector.Invoke(x.so, DateTime.Now) : rsAwardStatusSelector.Invoke(x.rs, DateTime.Now), filters)
-                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantType, x => x.so != null ? soAwardTypeTranslator.Invoke(x.so) : rsAwardTypeTranslator.Invoke(x.rs), filters)
-                .Where((LinkedGrantEnvelopeDTO x) => x.PlanName, x => (x.so != null ? x.so.BS__EMS_STOCK_OPTION_PLAN : x.rs.BS__EMS_STOCK_OPTION_PLAN).STOCKOPTIONPLANNAME, filters, shortCircuit1, shortCircuit2);
-            var q4 = q3
-                .OrderBy(x => 0)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => x.erl != null ? x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID : (decimal?)null, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EntityId, x => x.so != null ? x.so.GRANTID : x.rs.RSAWARDID, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EquityHolderCode, x => (x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER).EQUITYHOLDERCODE, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.Status, x => x.so != null ? stockOptionEnvelopeStatusSelector.Invoke(x.so, x.pr, x.erl) : rsAwardEnvelopeStatusSelector.Invoke(x.rs, x.pr, x.erl), sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.StatusDate, x => statusDateSelector.Invoke(x.pr != null ? x.pr.DOCUMENT_PACKAGE : x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE,
-                    x.pr, x.prl, x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE, x.erl.DOCUMENT_ENVELOPE_RECIPIENT, x.erl), sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.DisplayName, x => eqhDisplayName.Invoke(x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER), sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EnvelopeCode, x => x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantNumber, x => x.so != null ? x.so.GRANTNUMBER : x.rs.AWARDNUMBER, sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantPackageCode, x => this.context.BS__LOOKUP_VALUES
-                        .Where(x1 => x1.COMPANYID == companyId)
-                        .Where(x1 => x1.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
-                        .Where(x1 => x1.LOOKUPID == (x.so != null ? x.so.GRANTPACKAGECODEID : x.rs.GRANTPACKAGECODEID))
-                        .Max(x1 => x1.VALUE), sortDTO,
-                        shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantStatus, x => x.so != null ? grantStatusSelector.Invoke(x.so, DateTime.Now) : rsAwardStatusSelector.Invoke(x.rs, DateTime.Now), sortDTO, shortCircuit1, shortCircuit2)
-                .OrderBy((LinkedGrantEnvelopeDTO x) => x.PlanName, x => x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE, sortDTO, shortCircuit1, shortCircuit2)
-                .ThenBy(x => x.so != null ? x.so.GRANTDATE : x.rs.AWARDDATE)
-                .ThenBy(x => x.linkType)
-                .ThenBy(x => x.so != null ? x.so.GRANTID : x.rs.RSAWARDID);
-            var query = q4
                 .Select(x => new LinkedGrantEnvelopeDTO()
                 {
                     DisplayName = eqhDisplayName.Invoke(x.so != null ? x.so.EMS_EQUITYHOLDER : x.rs.EMS_EQUITYHOLDER),
@@ -2067,6 +2019,43 @@ namespace EM.Entities.Repositories
                     Status = x.so != null ? stockOptionEnvelopeStatusSelector.Invoke(x.so, x.pr, x.erl).Value : rsAwardEnvelopeStatusSelector.Invoke(x.rs, x.pr, x.erl).Value,
                     StatusDate = statusDateSelector.Invoke(x.pr != null ? x.pr.DOCUMENT_PACKAGE : x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE, x.pr, x.prl, x.erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE, x.erl.DOCUMENT_ENVELOPE_RECIPIENT, x.erl),
                 });
+            var q4 = q3
+                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => x.EnvelopeId, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.EntityId, x => x.EntityId, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.EquityHolderCode, x => x.EquityHolderCode, filters, shortCircuit1, shortCircuit2)
+                .WhereEnum(
+                    (LinkedGrantEnvelopeDTO x) => x.Status,
+                    x => x.Status,
+                    (EnvelopeStatus x) => x,
+                    filters,
+                    (EnvelopeStatus x1, EnvelopeStatus x2) => x1 == x2,
+                    shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.StatusDate, x => x.StatusDate, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.DisplayName, x => x.DisplayName, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.EnvelopeCode, x => x.EnvelopeCode, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => x.GrantDate, filters, shortCircuit1, shortCircuit2)
+                .Where((LinkedGrantEnvelopeDTO x) => x.GrantNumber, x => x.GrantNumber, filters, shortCircuit1, shortCircuit2)
+                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantPackageCode, x => x.GrantPackageCode, filters)
+                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantStatus, x => x.GrantStatus, filters)
+                .WhereSimpleEnum((LinkedGrantEnvelopeDTO x) => x.GrantType, x => x.GrantType, filters)
+                .Where((LinkedGrantEnvelopeDTO x) => x.PlanName, x => x.PlanName, filters, shortCircuit1, shortCircuit2);
+            var query = q4
+                .OrderBy(x => 0)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EnvelopeId, x => x.EnvelopeId, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EntityId, x => x.EntityId, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EquityHolderCode, x => x.EquityHolderCode, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.Status, x => x.Status, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.StatusDate, x => x.StatusDate, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.DisplayName, x => x.DisplayName, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.EnvelopeCode, x => x.EnvelopeCode, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantDate, x => x.GrantDate, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantNumber, x => x.GrantNumber, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantPackageCode, x => x.GrantPackageCode, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.GrantStatus, x => x.GrantStatus, sortDTO, shortCircuit1, shortCircuit2)
+                .OrderBy((LinkedGrantEnvelopeDTO x) => x.PlanName, x => x.PlanName, sortDTO, shortCircuit1, shortCircuit2)
+                .ThenBy(x => x.GrantDate)
+                .ThenBy(x => x.LinkType)
+                .ThenBy(x => x.EntityId);
 
             (int totalCount, List<LinkedGrantEnvelopeDTO> data) = this.Materialize(query, page, pageSize);
             return (data, totalCount);
