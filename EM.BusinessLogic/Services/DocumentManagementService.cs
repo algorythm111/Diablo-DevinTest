@@ -4430,9 +4430,9 @@ namespace EM.BusinessLogic.Services
                 }
 
                 return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF)
-                    //.ThenBy(x => x.GrantQuery.GrantDate)
-                    //.ThenBy(x => x.PackageEnvelopeRecipientLink != null ? x.PackageEnvelopeRecipientLink.LinkType : x.PackageRecipientLink.LinkType)
-                    //.ThenBy(x => x.GrantQuery.Id)
+                    .ThenBy(x => x.GrantQuery.GrantDate)
+                    .ThenBy(arq => arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType)
+                    .ThenBy(x => x.GrantQuery.Id)
                     ;
             };
         }

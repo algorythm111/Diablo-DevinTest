@@ -23,19 +23,26 @@ namespace EM.Entities.Extensions
         public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, string>> valueSelector,
-            Dictionary<string, List<string>> filters)
+            Dictionary<string, List<string>> filters,
+            bool shortCircuitNullFilter = true,
+            bool shortCircuitNullFilterValue = true)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if (filters == null)
+            if (filters == null && shortCircuitNullFilter)
             {
                 return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
             string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values.FirstOrDefault()?.ToUpper().Trim() : null;
+            if (string.IsNullOrEmpty(filterValue) && shortCircuitNullFilterValue)
+            {
+                return query;
+            }
+
             return query.Where(x => filterValue == null || valueSelector.Invoke(x) != null && valueSelector.Invoke(x).ToUpper().Contains(filterValue));
         }
 
@@ -50,27 +57,32 @@ namespace EM.Entities.Extensions
         public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, decimal?>> valueSelector,
-            Dictionary<string, List<string>> filters)
+            Dictionary<string, List<string>> filters,
+            bool shortCircuitNullFilter = true,
+            bool shortCircuitNullFilterValue = true)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if (filters == null)
+
+            if (filters == null && shortCircuitNullFilter)
             {
                 return query;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
+
             List<string> values = null;
             bool filter = filters != null && filters.TryGetValue(propName, out values) && values.Any();
             decimal? value = null;
-            if (filter)
+            if (!filter && shortCircuitNullFilterValue)
             {
-                value = decimal.TryParse(values.FirstOrDefault(), out decimal dValue) ? dValue : (decimal?)null;
+                return query;
             }
 
-            return query.Where(x => !filter || valueSelector.Invoke(x) == value);
+            value = decimal.TryParse(values?.FirstOrDefault(), out decimal dValue) ? dValue : (decimal?)null;
+            return query.Where(x => !filter || (value != null && valueSelector.Invoke(x) == value));
         }
 
         public static IQueryable<TQuery> Where<TQuery, TProp>(this IQueryable<TQuery> query,
@@ -143,13 +155,15 @@ namespace EM.Entities.Extensions
         public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, DateTime?>> valueSelector,
-            Dictionary<string, List<string>> filters)
+            Dictionary<string, List<string>> filters,
+            bool shortCircuitNullFilter = true,
+            bool shortCircuitNullFilterValue = true)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if (filters == null)
+            if (filters == null && shortCircuitNullFilter)
             {
                 return query;
             }
@@ -166,10 +180,14 @@ namespace EM.Entities.Extensions
             {
                 end = a;
             }
+            if (start == null && end == null && shortCircuitNullFilterValue)
+            {
+                return query;
+            }
 
             return query.Where(x => (start == null && end == null) ||
-                (valueSelector.Invoke(x).HasValue && start == null && valueSelector.Invoke(x) <= end) ||
-                (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && end == null) ||
+                (valueSelector.Invoke(x).HasValue && start == null && valueSelector.Invoke(x) <= end && end != null) ||
+                (valueSelector.Invoke(x).HasValue && start != null && start <= valueSelector.Invoke(x) && end == null) ||
                 (valueSelector.Invoke(x).HasValue && start <= valueSelector.Invoke(x) && valueSelector.Invoke(x) <= end));
         }
 
@@ -184,13 +202,15 @@ namespace EM.Entities.Extensions
         public static IQueryable<TQuery> Where<TQuery, TProp, TOut>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, DateTimeOffset?>> valueSelector,
-            Dictionary<string, List<string>> filters)
+            Dictionary<string, List<string>> filters,
+            bool shortCircuitNullFilter = true,
+            bool shortCircuitNullFilterValue = true)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if (filters == null)
+            if (filters == null && shortCircuitNullFilter)
             {
                 return query;
             }
@@ -199,6 +219,7 @@ namespace EM.Entities.Extensions
             List<string> filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() ? values : null;
             DateTimeOffset? start = null;
             DateTimeOffset? end = null;
+
             if (filterValue?.ElementAtOrDefault(0) != null && DateTimeOffset.TryParse(filterValue.ElementAtOrDefault(0), out DateTimeOffset a))
             {
                 start = a;
@@ -206,6 +227,10 @@ namespace EM.Entities.Extensions
             if (filterValue?.ElementAtOrDefault(1) != null && DateTimeOffset.TryParse(filterValue.ElementAtOrDefault(1), out a))
             {
                 end = a;
+            }
+            if (start == null && end == null && shortCircuitNullFilterValue)
+            {
+                return query;
             }
 
             return query.Where(x => (start == null && end == null) ||
@@ -257,27 +282,27 @@ namespace EM.Entities.Extensions
             return query;
         }
 
-        public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
-            Expression<Func<TQuery, TProp>> propSelector,
-            Expression<Func<TQuery, TEnum>> valueSelector,
-            Func<TEnum, TEnum> enumConverter,
-            Dictionary<string, List<string>> filters,
-            Expression<Func<TEnum, TEnum, bool>> enumComparator)
-            where TEnum : struct, Enum
-        {
-            return query.WhereEnum<TQuery, TQuery, TProp, TEnum, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
-        }
+        //public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TEnum>(this IQueryable<TQuery> query,
+        //    Expression<Func<TQuery, TProp>> propSelector,
+        //    Expression<Func<TQuery, TEnum>> valueSelector,
+        //    Func<TEnum, TEnum> enumConverter,
+        //    Dictionary<string, List<string>> filters,
+        //    Expression<Func<TEnum, TEnum, bool>> enumComparator)
+        //    where TEnum : struct, Enum
+        //{
+        //    return query.WhereEnum<TQuery, TQuery, TProp, TEnum, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
+        //}
 
-        public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TValue, TEnum>(this IQueryable<TQuery> query,
-            Expression<Func<TQuery, TProp>> propSelector,
-            Expression<Func<TQuery, TValue>> valueSelector,
-            Func<TEnum, TValue> enumConverter,
-            Dictionary<string, List<string>> filters,
-            Expression<Func<TValue, TValue, bool>> enumComparator)
-            where TEnum : struct, Enum
-        {
-            return query.WhereEnum<TQuery, TQuery, TProp, TValue, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
-        }
+        //public static IQueryable<TQuery> WhereEnum<TQuery, TProp, TValue, TEnum>(this IQueryable<TQuery> query,
+        //    Expression<Func<TQuery, TProp>> propSelector,
+        //    Expression<Func<TQuery, TValue>> valueSelector,
+        //    Func<TEnum, TValue> enumConverter,
+        //    Dictionary<string, List<string>> filters,
+        //    Expression<Func<TValue, TValue, bool>> enumComparator)
+        //    where TEnum : struct, Enum
+        //{
+        //    return query.WhereEnum<TQuery, TQuery, TProp, TValue, TEnum>(propSelector, valueSelector, enumConverter, filters, enumComparator);
+        //}
 
         public static IQueryable<TQuery> WhereSimpleEnum<TQuery, TOut, TProp>(this IQueryable<TQuery> query,
             Expression<Func<TOut, TProp>> propSelector,
@@ -311,14 +336,16 @@ namespace EM.Entities.Extensions
             Expression<Func<TQuery, TValue>> valueSelector,
             Func<TEnum, TValue> enumConverter,
             Dictionary<string, List<string>> filters,
-            Expression<Func<TValue, TValue, bool>> enumComparator)
+            Expression<Func<TValue, TValue, bool>> enumComparator,
+            bool shortCircuitNullFilter = true,
+            bool shortCircuitNullFilterValue = true)
             where TEnum : struct, Enum
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if (filters == null)
+            if (filters == null && shortCircuitNullFilter)
             {
                 return query;
             }
@@ -331,6 +358,10 @@ namespace EM.Entities.Extensions
                 enumStrings.Select(es => Enum.Parse(tenum, es)).OfType<TEnum>().ToList() : null;
 
             bool nullcheck = enums == null;
+            if (nullcheck && shortCircuitNullFilterValue)
+            {
+                return query;
+            }
 
             Expression<Func<TQuery, bool>> enumCheck = Enum.GetValues(tenum)
                 .OfType<TEnum>()
@@ -404,48 +435,29 @@ namespace EM.Entities.Extensions
             }
         }
 
-        public static IOrderedQueryable<TQuery> OrderBy<TQuery, TOut>(this IOrderedQueryable<TQuery> orderQuery,
-            Expression<Func<TOut, object>> propSelector,
-            Expression<Func<TQuery, decimal>> valueSelector,
-            SortDTO sortDTO)
-        {
-            if (!(propSelector.Body is MemberExpression me))
-            {
-                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
-            }
-            if (sortDTO == null)
-            {
-                return orderQuery;
-            }
-
-            string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            if (sortDTO?.SortDescending == true)
-            {
-                return orderQuery.ThenByDescending(x => filterBy ? valueSelector.Invoke(x) : 0);
-            }
-            else
-            {
-                return orderQuery.ThenBy(x => filterBy ? valueSelector.Invoke(x) : 0);
-            }
-        }
-
         public static IOrderedQueryable<TQuery> OrderBy<TQuery, TProp, TValue, TOut>(this IOrderedQueryable<TQuery> orderQuery,
             Expression<Func<TOut, TProp>> propSelector,
             Expression<Func<TQuery, TValue>> valueSelector,
-            SortDTO sortDTO)
+            SortDTO sortDTO,
+            bool shortCircuitNullSort = true,
+            bool shortCircuitSortColumn = true)
         {
             if (!(propSelector.Body is MemberExpression me))
             {
                 throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
             }
-            if(sortDTO == null)
+            if (sortDTO == null && shortCircuitNullSort)
             {
                 return orderQuery;
             }
 
             string propName = me.Member.Name.FormatCamelCase();
             bool filterBy = propName == sortDTO?.SortColumn;
+            if (!filterBy && shortCircuitSortColumn)
+            {
+                return orderQuery;
+            }
+
             if (sortDTO?.SortDescending == true)
             {
                 return orderQuery.ThenByDescending(x => filterBy ? valueSelector.Invoke(x) : default);

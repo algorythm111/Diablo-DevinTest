@@ -36,11 +36,7 @@ namespace EM.Entities.DataAccess.Interfaces
            Expression<Func<TPRL, TKey>> prlKey,
            Expression<Func<TEntity, TKey>> entityKey,
            Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey,
-           Expression<Func<DOCUMENT_PACKAGE,
-               DocumentPackageRecipientDynamic,
-               TPRL,
-               DOCUMENT_ENVELOPE,
-               DOCUMENT_ENVELOPE_RECIPIENT,
+           Expression<Func<TPRL,
                DOCUMENT_ENVELOPE_RCPT_LINK,
                TEntity,
                TOut>> selector)
