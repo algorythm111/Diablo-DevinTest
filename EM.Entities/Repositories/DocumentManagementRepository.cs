@@ -3762,13 +3762,7 @@ namespace EM.Entities.Repositories
         private (int totalCount, List<T> data) Materialize<T>(IQueryable<T> q, int page, int pageSize)
         {
             int skipCount = (page - 1) * pageSize;
-            var expandableQ = q.AsExpandable();
-            int totalCount = expandableQ.Count();
-            var qu = expandableQ
-                .Skip(() => skipCount)
-                .Take(() => pageSize);
-            var data = qu.ToList();
-            return (totalCount, data);
+            return (q.AsExpandable().Count(), q.AsExpandable().Skip(() => skipCount).Take(() => pageSize).ToList());
         }
 
         [Trace]
