@@ -8,8 +8,8 @@
                 restrict: "E",
                 scope: {
                     name: "@", // Name of the list page that appears in the upper left. Example: name="Document Library" 
-                    entityLinkId: '=', // Optional. Entity id filter. Example entity-link-id="headerCtrl.id"
-                    recipientLinkType: '=', // Optional. Link type filter. Example recipient-link-type="'EquityHolder'"
+                    entityLinkId: '=', // Optional. Entity id filter. Example: entity-link-id="headerCtrl.id"
+                    recipientLinkType: '=', // Optional. Link type filter. Example: recipient-link-type="'EquityHolder'"
                     hideActionButtons: '@?', // Optional. When true the action drop down will hide. Example: hide-action-buttons="true"
                     preventRowSelection: '@?', // Optional. When true hides the selection boxes. Example: prevent-row-selection="true"
                 },
@@ -24,7 +24,6 @@
 
             private entityLinkId: number;
             private isViewing: boolean;
-            private isLinkedToColumnVisible: boolean = true;
             private recipientLinkType: documentManagement.recipients.RecipientLinkType;
 
             /** Injection notation needed for proper minification */
@@ -55,10 +54,6 @@
             ) {
                 this.entityLinkId = Number(this.$scope.entityLinkId);
                 this.recipientLinkType = this.$scope.recipientLinkType;
-
-                if (this.entityLinkId && this.recipientLinkType) {
-                    this.isLinkedToColumnVisible = false;
-                }
 
                 $scope.actionList = this.actionList;
                 $scope.columnDefs = this.columnDefs;
@@ -115,7 +110,7 @@
                         type: "string",
                         cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
                         onClick: true,
-                        visible: this.isLinkedToColumnVisible,
+                        visible: !this.entityLinkId && !this.recipientLinkType,
                     },
                     {
                         displayName: "PACKAGE TYPE",
