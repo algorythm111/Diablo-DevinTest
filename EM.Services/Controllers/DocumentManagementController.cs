@@ -161,7 +161,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetLinkedEquityHolderEnvelopes(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
         {
-            (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopes(this.SessionVars.CompanyID,
+            (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopesOld(this.SessionVars.CompanyID,
                 id,
                 pageSize,
                 page,

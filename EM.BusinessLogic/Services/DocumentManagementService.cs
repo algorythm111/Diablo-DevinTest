@@ -2575,7 +2575,18 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
-            return _documentManagementRepository.GetLinkedEquityHolderEnvelopeValidation(companyId, packageId, equityHolderId);
+            LinkedEquityHolderRecipientEnvelopeQuery linkedRecipient = _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopesOld(companyId, packageId,
+                   e => e,
+                   q => q.Where(e => e.EquityHolder.Id == equityHolderId).OrderBy(e => e),
+                   1,
+                   1)
+               .envelopes
+               .Single();
+
+            return this.GetLinkedEnvelopeValidations(companyId, packageId, linkedRecipient,
+                $"{linkedRecipient.EquityHolder.LastName}, {linkedRecipient.EquityHolder.FirstName}",
+                linkedRecipient.EquityHolder.Email,
+                new List<Validator<LinkedPackageRecipientQuery>>());
         }
 
         [Transaction]

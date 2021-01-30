@@ -1,4 +1,5 @@
-﻿using EM.Entities.CompanyContacts;
+﻿using EM.BusinessLogic.Equityholders.Enums;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using System;
