@@ -1353,7 +1353,7 @@ namespace EM.BusinessLogic.Services
 
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedPlanEnvelopes(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            PackageDTO package = _documentManagementRepository.GetPackage(companyId, packageId);
             if (package.PackageType == PackageType.ExerciseAgreement)
             {
                 if (!filters.TryGetValue(nameof(LinkedTransactionEnvelopeDTO.EnvelopeCode), out List<string> envelopeCode) || !envelopeCode.Select(x => x.Trim()).Where(x => !string.IsNullOrEmpty(x)).Any())
@@ -1377,7 +1377,7 @@ namespace EM.BusinessLogic.Services
 
         public (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantPackageCodeEnvelopes(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO)
         {
-            PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+            PackageDTO package = _documentManagementRepository.GetPackage(companyId, packageId);
             if (package.PackageType == PackageType.ExerciseAgreement)
             {
                 if (!filters.TryGetValue(nameof(LinkedTransactionEnvelopeDTO.EnvelopeCode), out List<string> envelopeCode) || !envelopeCode.Select(x => x.Trim()).Where(x => !string.IsNullOrEmpty(x)).Any())
