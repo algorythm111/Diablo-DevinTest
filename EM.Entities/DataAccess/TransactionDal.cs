@@ -3,6 +3,7 @@ using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Exercises;
 using EM.Entities.Taxes;
+using LinqKit;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,24 +15,68 @@ namespace EM.Entities.DataAccess
 {
     public class TransactionDal : ITransactionDal
     {
-        public Expression<Func<EMS_STOCK_REPURCHASE, TransactionType>> PiuRepurchaseTransactionTypeSelector()
+        public Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseTransactionTypeSelector()
         {
-            throw new NotImplementedException();
+            var translator = this.TransactionTypeTranslator();
+            return x => translator.Invoke("PIU Repurchase");
         }
 
-        public Expression<Func<EMS_RS_TAXABLE_EVENT, TransactionType>> RsEventTransactionTypeSelector()
+        public Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsEventTransactionTypeSelector()
         {
-            throw new NotImplementedException();
+            var translator = this.TransactionTypeTranslator();
+            return x => translator.Invoke(x.RSTAXEVENTTYPECODE);
         }
 
-        public Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, ExerciseStatus>> StockOptionExerciseStatusSelector()
+        public Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseStatusSelector()
         {
-            throw new NotImplementedException();
+            var transactionStatusTranslator = this.TransactionStatusTranslator();
+            return x => transactionStatusTranslator.Invoke(x.STATUS.ToUpper());
         }
 
-        public Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, TransactionType>> StockOptionTransactionTypeSelector()
+        public Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionTransactionTypeSelector()
         {
-            throw new NotImplementedException();
+            var translator = this.TransactionTypeTranslator();
+            return x => translator.Invoke(x.TRANSACTIONTYPECODE);
+        }
+
+        private Expression<Func<string, string>> TransactionStatusTranslator()
+        {
+            return x =>
+               x == "E" ? nameof(ExerciseStatus.Elected) :
+               x == "M" ? nameof(ExerciseStatus.Modeled) :
+               x == "T" ? nameof(ExerciseStatus.Transacted) :
+               x == "TRANSACTED" ? nameof(ExerciseStatus.Transacted) :
+               x == "S" ? nameof(ExerciseStatus.Settled) :
+               x == "SETTLED" ? nameof(ExerciseStatus.Settled) :
+               x == "F" ? nameof(ExerciseStatus.Final) :
+               x == "C" ? nameof(ExerciseStatus.Cancelled) :
+               x == "P" ? nameof(ExerciseStatus.Pending) :
+               null;
+        }
+
+        private Expression<Func<string, string>> TransactionTypeTranslator()
+        {
+            return x =>
+                x == "OptionExercise" ? nameof(TransactionType.OptionExercise) :
+                x == "OptionGrant" ? nameof(TransactionType.OptionGrant) :
+                x == "FullRSTax" ? nameof(TransactionType.FullRSTax) :
+                x == "RSTaxAtDeferral" ? nameof(TransactionType.RSTaxAtDeferral) :
+                x == "RSTaxAtRelease" ? nameof(TransactionType.RSTaxAtRelease) :
+                x == "OptionExerciseSDS" ? nameof(TransactionType.OptionExerciseSDS) :
+                x == "PerfPayment" ? nameof(TransactionType.PerfPayment) :
+                x == "ISOExerciseNQSO" ? nameof(TransactionType.ISOExerciseNQSO) :
+                x == "ISOExerciseSDS" ? nameof(TransactionType.ISOExerciseSDS) :
+                x == "83bElection" ? nameof(TransactionType._83bElection) :
+                x == "CRSUPayout" ? nameof(TransactionType.CRSUPayout) :
+                x == "CPSUPayout" ? nameof(TransactionType.CPSUPayout) :
+                x == "DividendTaxedAsDividend" ? nameof(TransactionType.DividendTaxedAsDividend) :
+                x == "DividendTaxedAsOI" ? nameof(TransactionType.DividendTaxedAsOI) :
+                x == "RSUREDate" ? nameof(TransactionType.RSUREDate) :
+                x == "RSUREVestWRel" ? nameof(TransactionType.RSUREVestWRel) :
+                x == "RSUREVestWDef" ? nameof(TransactionType.RSUREVestWDef) :
+                x == "LongSharesSale" ? nameof(TransactionType.LongSharesSale) :
+                x == "PIU Repurchase" ? nameof(TransactionType.PIURepurchase) :
+                null;
         }
     }
 }

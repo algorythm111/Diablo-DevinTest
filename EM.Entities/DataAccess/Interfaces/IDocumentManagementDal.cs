@@ -26,8 +26,8 @@ namespace EM.Entities.DataAccess.Interfaces
            IQueryable<TIn> entities,
            Expression<Func<TPRL, TKey>> prlKey,
            Expression<Func<TIn, TKey>> entityKey,
-           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey) 
-            where TPRL: DOCUMENT_PKG_RCPT_LINK;
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey)
+            where TPRL : DOCUMENT_PKG_RCPT_LINK;
         IQueryable<TOut> QueryEnvelopeDatas1<TPRL, TEntity, TKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType recipientLinkType,
@@ -42,6 +42,20 @@ namespace EM.Entities.DataAccess.Interfaces
                TOut>> selector)
             where TPRL : DOCUMENT_PKG_RCPT_LINK
             where TEntity : class;
+        IQueryable<TOut> QueryEnvelopeDatas2<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int packageId,
+           int companyId,
+           RecipientLinkType[] recipientLinkType,
+           IQueryable<TPRL> prls,
+           IQueryable<TEntity> entities,
+           Expression<Func<TPRL, TPRLKey>> prlKey,
+           Expression<Func<TEntity, TPRLKey>> entityPrlKey,
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TErlKey>> erlKey,
+           Expression<Func<TEntity, TErlKey>> entityErlKey,
+           Expression<Func<TPRL,
+               DOCUMENT_ENVELOPE_RCPT_LINK,
+               TEntity,
+               TOut>> selector)
+            where TPRL : DOCUMENT_PKG_RCPT_LINK;
 
         Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector();
         Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector();

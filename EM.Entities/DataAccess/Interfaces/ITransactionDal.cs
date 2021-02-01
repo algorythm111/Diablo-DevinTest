@@ -13,9 +13,9 @@ namespace EM.Entities.DataAccess.Interfaces
 {
     public interface ITransactionDal
     {
-        Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, ExerciseStatus>> StockOptionExerciseStatusSelector();
-        Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, TransactionType>> StockOptionTransactionTypeSelector();
-        Expression<Func<EMS_RS_TAXABLE_EVENT, TransactionType>> RsEventTransactionTypeSelector();
-        Expression<Func<EMS_STOCK_REPURCHASE, TransactionType>> PiuRepurchaseTransactionTypeSelector();
+        Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseStatusSelector();
+        Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionTransactionTypeSelector();
+        Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsEventTransactionTypeSelector();
+        Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseTransactionTypeSelector();
     }
 }
