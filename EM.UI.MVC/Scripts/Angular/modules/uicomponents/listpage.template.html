@@ -9,7 +9,7 @@
                     </div>
 
                     <!-- record count for all / filtered -->
-                    <div class="pull-left col-sm-3">
+                    <div class="pull-left col-sm-3" ng-if="!vm.disableFilterPicker">
                         <select class="form-control input-sm filter-picker" ng-model="vm.filterPicker" ng-change="updateFilters()" ng-class="{filtered: vm.filterStatus.filtered}">
                             <option ng-if="!vm.filteredFromSessionFilters" value="all">All ({{vm.totalUnfilteredRecords}})</option>
                             <option ng-if="vm.gridOptions.enableFiltering && !vm.filteredFromSessionFilters" value="filtered">Filtered ({{vm.filteredRows}})</option>
