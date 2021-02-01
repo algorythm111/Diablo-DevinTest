@@ -82,5 +82,6 @@ namespace EM.DTO.ESPP
         public string ApplyMidcycleChangeTo { get; set; }
         public bool? RestrictToSingleOfferingPeriod { get; set; }
         public bool AllowFractionalPenny { get; set; }
+        public bool Allow25KforNotApprovedPlan { get; set; }
     }
 }
