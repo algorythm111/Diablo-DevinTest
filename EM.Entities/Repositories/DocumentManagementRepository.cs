@@ -1235,7 +1235,6 @@ namespace EM.Entities.Repositories
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
                 .AndDecimalFilter(x => x.EntityLinkId, filters)
-                .AndEnumFilter(x => x.RecipientLinkType, (x, e) => x.RecipientLinkType == e, filters)
                 .Expand();
 
             var query = data
