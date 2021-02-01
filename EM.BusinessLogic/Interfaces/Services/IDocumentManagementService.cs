@@ -122,5 +122,12 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult VoidEnvelopes(int packageId, List<int> envelopeIds, string userMessage, int companyId, int userID);
         (int count, List<EnvelopeDocumentLibraryDTO> data) GetDocumentLibraryList(int companyId, Dictionary<string, List<string>> filters, SortDTO sortDTO, int page, int pageSize);
         List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType stockOption);
+        List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsOld(int companyId, int packageId, int equityHolderId);
+        List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int v1, int v2);
+        List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int v, int entityId, RecipientLinkType recipientLinkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int v1, int v2);
+        List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int v);
     }
 }

@@ -569,7 +569,7 @@ namespace EM.Services.Controllers
         [Route("packages/{packageId:int}/linkedNone/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetLinkedEnvelopeEnvelopeValidations(int packageId)
+        public HttpResponseMessage GetLinkedNoneEnvelopeEnvelopeValidations(int packageId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidationsOld(SessionVars.CompanyID, packageId);
             return Request.CreateResponseMessage(validationDTOs);

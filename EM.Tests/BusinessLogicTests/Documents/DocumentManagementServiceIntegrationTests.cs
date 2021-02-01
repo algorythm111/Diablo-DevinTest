@@ -439,7 +439,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_EquityHolderLinked()
+        public void GetPackageEnvelopes_EquityHolderLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -528,7 +528,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_GrantLinked()
+        public void GetPackageEnvelopes_GrantLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -609,7 +609,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_PlanLinked()
+        public void GetPackageEnvelopes_PlanLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -698,7 +698,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_GPCLinked()
+        public void GetPackageEnvelopes_GPCLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -787,7 +787,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_DGLinked()
+        public void GetPackageEnvelopes_DGLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -876,7 +876,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_TransactionLinked()
+        public void GetPackageEnvelopes_TransactionLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -965,7 +965,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_SeedCapitalLinked()
+        public void GetPackageEnvelopes_SeedCapitalLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -1054,7 +1054,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_ExercisePackage_PlanLinked()
+        public void GetPackageEnvelopes_ExercisePackage_PlanLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -1143,7 +1143,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_ExercisePackage_GPCLinked()
+        public void GetPackageEnvelopes_ExercisePackage_GPCLinked()
         {
             throw new NotImplementedException();
             int companyId = 1158736;
@@ -1233,7 +1233,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
         //[Fact(Skip = "Dev Test")]
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetPackagePerfVerify_NoneLinked()
+        public void GetPackageEnvelopes_NoneLinked()
         {
             int companyId = 1158736;
             int page = 1;
@@ -1367,6 +1367,221 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 x1Res.pageData.Should().NotBeEmpty();
                 x2Res.pageData.Should().NotBeEmpty();
                 return x2;
+            });
+        }
+
+
+        //[Fact(Skip = "Dev Test")]
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_EquityholderLinked()
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedEquityHolderEnvelopeValidationsOld(companyId, 1000066, 5684626),
+                    () => this.DocumentManagementService.GetLinkedEquityHolderEnvelopeValidations(companyId, 1000066, 5684626),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations,
+                x => x.Should().HaveCountGreaterOrEqualTo(3)
+                );
+        }
+
+        [Theory]
+        [InlineData(9708962, RecipientLinkType.StockOption)]
+        [InlineData(8172948, RecipientLinkType.RsAward)]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_GrantLinked(int entityId, RecipientLinkType recipientLinkType)
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedAwards = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
+                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedAwards);
+        }
+
+        [Theory]
+        [InlineData(9708962, RecipientLinkType.StockOption)]
+        [InlineData(8172948, RecipientLinkType.RsAward)]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_GrantLinked_GrantAcceptance(int entityId, RecipientLinkType recipientLinkType)
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedAwards = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
+                    () => this.DocumentManagementService.GetLinkedAwardEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedAwards);
+        }
+
+        [Theory]
+        [InlineData(9708962, RecipientLinkType.StockOption)]
+        [InlineData(8172948, RecipientLinkType.RsAward)]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_PlanLinked(int entityId, RecipientLinkType recipientLinkType)
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedPlanEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
+                    () => this.DocumentManagementService.GetLinkedPlanEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+        [Theory]
+        [InlineData(9708962, RecipientLinkType.StockOption)]
+        [InlineData(8172948, RecipientLinkType.RsAward)]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_GPCLinked(int entityId, RecipientLinkType recipientLinkType)
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
+                    () => this.DocumentManagementService.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_DGLinked()
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopeValidationsOld(companyId, 1000066, 1),
+                    () => this.DocumentManagementService.GetLinkedDistributionGroupEnvelopeValidations(companyId, 1000066, 1),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+        [Theory]
+        [InlineData(9708962, RecipientLinkType.Exercise)]
+        [InlineData(8172948, RecipientLinkType.RsEvent)]
+        [InlineData(8172948, RecipientLinkType.PIURepurchase)]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_TransactionLinked(int entityId, RecipientLinkType recipientLinkType)
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedTransactionEnvelopeValidationsOld(companyId, 1000065, entityId, recipientLinkType),
+                    () => this.DocumentManagementService.GetLinkedTransactionEnvelopeValidations(companyId, 1000065, entityId, recipientLinkType),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_SeedCapitalAcceptance_GPCLinked()
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidationsOld(companyId, 1000066, 1),
+                    () => this.DocumentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(companyId, 1000066, 1),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetPackageEnvelopeValidation_None()
+        {
+            int companyId = 1158736;
+            int page = 1;
+            int pageSize = int.MaxValue;
+            var linkedValidations = new List<Func<List<LinkedEnvelopeValidationDTO>>>()
+                {
+                    () => this.DocumentManagementService.GetLinkedNoneEnvelopeValidationsOld(companyId, 1000066),
+                    () => this.DocumentManagementService.GetLinkedNoneEnvelopeValidations(companyId, 1000066),
+                };
+
+            this.DocumentManagementService.GetPackages(companyId, pageSize, page, null, null);
+
+            this.ValidateValidations(linkedValidations);
+        }
+
+
+        private void ValidateValidations(List<Func<List<LinkedEnvelopeValidationDTO>>> actions,
+            params Action<List<LinkedEnvelopeValidationDTO>>[] additionalValidations)
+        {
+            foreach (var act in actions)
+            {
+                Stopwatch stopwatch = new Stopwatch();
+
+                stopwatch.Restart();
+                var allData = act();
+                stopwatch.Stop();
+                _testOutputHelper.WriteLine($"Action {actions.IndexOf(act) + 1} Compile {stopwatch.ElapsedMilliseconds}");
+
+                stopwatch.Restart();
+                allData = act();
+                stopwatch.Stop();
+                _testOutputHelper.WriteLine($"Action {actions.IndexOf(act) + 1} Query {stopwatch.ElapsedMilliseconds}");
+            }
+
+            actions.Aggregate((x1, x2) =>
+            {
+                var x1Res = x1();
+                var x2Res = x2();
+                x1Res.ForEach(x => x2Res.Should().ContainEquivalentOf(x));
+                x2Res.Should().BeEquivalentTo(x1Res);
+                return x2;
+            });
+
+            actions.ForEach(x =>
+            {
+                var res = x();
+                foreach (var av in additionalValidations)
+                {
+                    av(res);
+                }
             });
         }
 
