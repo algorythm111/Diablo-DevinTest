@@ -112,9 +112,9 @@ namespace EM.Tests.APIControllerTests
             int companyId = 154314;
             int scenarioId = 1000063;
 
-            List<int> invSelect = new List<int>();
+            List<string> invSelect = new List<string>();
 
-            invSelect.Add(4646108);
+            invSelect.Add("4646108");
 
 
             var setup = SessionScaffolder;
