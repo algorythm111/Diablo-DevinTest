@@ -204,6 +204,7 @@ namespace EM.Entities.Repositories
                         ShowFMVEstimatedValueColumnHeader = string.Equals(raw.PPT_CHART_SHOW_FMV ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowFMVModeler = string.Equals(raw.PPT_DASH_CHART_MODELER ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         ShowNewsAndUpdatesWidget = string.Equals(raw.PPT_DASH_SHOW_NEWS ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
+                        DisplayBlackoutPeriodBanner = string.Equals(raw.PPT_DASH_SHOW_BLACKOUT_PERIOD ?? string.Empty, "Y", StringComparison.InvariantCultureIgnoreCase),
                         SplashScreenMessage = raw.SPLASHSCREENMESSAGE
                     },
                     DisplayLine1 = raw.DISPLAYLINE1,
@@ -2242,6 +2243,7 @@ namespace EM.Entities.Repositories
             entity.SPLASHSCREENMESSAGE = npo.SplashScreenMessage;
             entity.PPT_DASH_SHOW_ACTIONS = npo.ShowActionsWidget ? "Y" : "N";
             entity.PPT_DASH_SHOW_NEWS = npo.ShowNewsAndUpdatesWidget ? "Y" : "N";
+            entity.PPT_DASH_SHOW_BLACKOUT_PERIOD = npo.DisplayBlackoutPeriodBanner ? "Y" : "N";
             entity.PPT_ACTIVITYSTARTDATE = npo.ActivityStartDate;
             entity.PPT_DASH_SHOW_ACTIVITY = npo.ShowActivityWidget ? "Y" : "N";
             entity.PPT_DASH_SHOW_CHART = npo.ShowChartWidget ? "Y" : "N";
@@ -2574,6 +2576,7 @@ namespace EM.Entities.Repositories
                 SplashScreenMessage = entity.EMS_COMPANY_EXTENDED.SPLASHSCREENMESSAGE,
                 ShowActionsWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_ACTIONS, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowNewsAndUpdatesWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_NEWS, "Y", StringComparison.InvariantCultureIgnoreCase),
+                DisplayBlackoutPeriodBanner = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_BLACKOUT_PERIOD, "Y", StringComparison.InvariantCultureIgnoreCase),                
                 ActivityStartDate = (DateTime?)entity.DS_ActivityStartDate ?? new DateTime(0),
                 ShowActivityWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_ACTIVITY, "Y", StringComparison.InvariantCultureIgnoreCase),
                 ShowChartWidget = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_DASH_SHOW_CHART, "Y", StringComparison.InvariantCultureIgnoreCase),
