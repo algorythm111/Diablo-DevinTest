@@ -201,6 +201,7 @@
             me.esppPlanDetail.midcycleChanges = "No Changes Allowed";
             me.esppPlanDetail.participantWdContribSuspendOption = "Withdraw";
             me.esppPlanDetail.enrollmentsRollForward = "N";
+            me.esppPlanDetail.allow25KforNotApprovedPlan = "N";
 
             me.planFMVDefinitions = [
                { fmvType: "Grant Date FMV", fmvBasis: "Close", fmvDayRule: "Transaction Day", fmvClosedMarketRule: "First Business Day Prior" },

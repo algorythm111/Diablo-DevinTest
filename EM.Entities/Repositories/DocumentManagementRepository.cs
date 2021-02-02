@@ -1476,25 +1476,46 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
+        /// <summary>
+        /// Delete the document package recipient.
+        /// </summary>
+        /// <param name="documentPackageRecipientId"></param>
+        /// <param name="companyId"></param>
+        /// <returns>The number of affected rows.</returns>
         [Transaction]
-        public void DeleteRecipient(int id, bool removeAll, int companyId)
+        public int DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
-            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> entities = null;
-            if (removeAll)
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+            context.DOCUMENT_PACKAGE_RECIPIENTS.Remove(entity);
+
+            // update recipient index
+            var query = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Where(x => x.DOCUMENTPACKAGEID == entity.DOCUMENTPACKAGEID && x.DOCUMENTPACKAGERECIPIENTID != documentPackageRecipientId)
+                .OrderBy(x => x.RECIPIENTINDEX);
+            var recipients = query.ToList();
+            for (int i = 0; i < recipients.Count; i++)
             {
-                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGEID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
-            }
-            else
-            {
-                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGERECIPIENTID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+                recipients[i].RECIPIENTINDEX = i + 1;
             }
 
-            if (entities != null)
-            {
-                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
-            }
+            return context.SaveChanges();
+        }
 
-            context.SaveChanges();
+        /// <summary>
+        /// Delete all recipients from the document package.
+        /// </summary>
+        /// <param name="documentPackageId"></param>
+        /// <param name="companyId"></param>
+        /// <returns>The number of affected rows.</returns>
+        [Transaction]
+        public int DeleteAllPackageRecipients(int documentPackageId, int companyId)
+        {
+            var entities = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Where(x => x.DOCUMENTPACKAGEID == documentPackageId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
+            return context.SaveChanges();
         }
 
         [Transaction]

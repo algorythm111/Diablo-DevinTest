@@ -694,13 +694,19 @@ namespace EM.BusinessLogic.Services
                 CreatedIds = new List<int>(),
                 Errors = new List<string>(),
                 Messages = new List<string>(),
-                RecordsChanged = 1,
                 Warnings = new List<string>()
             };
 
             try
             {
-                _documentManagementRepository.DeleteRecipient(recId, removeAll, companyId);
+                if (removeAll)
+                {
+                    results.RecordsChanged = _documentManagementRepository.DeleteAllPackageRecipients(recId, companyId);
+                }
+                else
+                {
+                    results.RecordsChanged = _documentManagementRepository.DeleteRecipient(recId, companyId);
+                }
             }
             catch (Exception ex)
             {
