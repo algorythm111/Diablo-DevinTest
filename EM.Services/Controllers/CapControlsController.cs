@@ -329,7 +329,7 @@ namespace EM.Services.Controllers
         [Route("personalOutcomeReport")]
         [ResponseType(typeof(PersonalOutcomeReportDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage PersonalOutcomeReport(int scenarioId,bool showAll=true, List<int> investors=null)
+        public HttpResponseMessage PersonalOutcomeReport(int scenarioId,bool showAll=true, List<string> investors=null)
         {
             try
             {
