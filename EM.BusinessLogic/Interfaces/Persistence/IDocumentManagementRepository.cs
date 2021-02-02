@@ -235,5 +235,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId);
         List<LinkedEnvelopeValidationDTO> GetLinkedNoneEnvelopeValidations(int companyId, int packageId);
         bool AnyEnvelopeNotificationsOfType(decimal companyid, decimal envelopeId, NotificationTypeCode externalNotificationType, NotificationTypeCode portalNotificationType);
+        List<LinkedTransactionEnvelopeDTO> GetEnvelopeForExerciseRelease(int companyId, int exerciseId);
     }
 }

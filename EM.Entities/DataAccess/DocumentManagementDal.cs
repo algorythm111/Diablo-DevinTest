@@ -194,57 +194,7 @@ namespace EM.Entities.DataAccess
                 ((PackageType?)null).Value;
         }
 
-        public IQueryable<EnvelopeQueryData<TPRL, TIn>> QueryEnvelopeDatas<TPRL, TIn, TKey>(int packageId,
-           int companyId,
-           RecipientLinkType recipientLinkType,
-           IQueryable<TPRL> prls,
-           IQueryable<TIn> entities,
-           Expression<Func<TPRL, TKey>> prlKey,
-           Expression<Func<TIn, TKey>> entityKey,
-           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TKey>> erlKey)
-            where TPRL : DOCUMENT_PKG_RCPT_LINK
-        {
-            var packages = this.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId && x.ISDELETED != "Y").AsExpandable();
-            var q1 = packages.Join(_context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>(),
-              x => x.DOCUMENTPACKAGEID,
-              x => x.DOCUMENTPACKAGEID,
-              (x1, x2) => new { p = x1, pr = x2 })
-            .Join(_context.DOCUMENT_PKG_RCPT_LINKS.OfType<TPRL>()
-                .Join(entities, prlKey, entityKey, (x1, x2) => new { prl = x1, entity = x2 }),
-                x => x.pr.DOCUMENTPACKAGERECIPIENTID,
-                x => x.prl.DOCUMENTPACKAGERECIPIENTID,
-                (x1, x2) => new { x1.p, x1.pr, x2.prl, x2.entity });
-
-            var q2 = packages.Join(_context.DOCUMENT_ENVELOPES,
-                 x => x.DOCUMENTPACKAGEID,
-                 x => x.DOCUMENTPACKAGEID,
-                 (x1, x2) => new { p = x1, e = x2 })
-             .Join(_context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => x.RecipientType == RecipientType.Dynamic),
-                x => x.e.DOCUMENTENVELOPEID,
-                x => x.DOCUMENTENVELOPEID,
-                (x1, x2) => new { x1.p, x1.e, er = x2 })
-             .Join(_context.DOCUMENT_ENVELOPE_RCPT_LINKS.Where(erl => erl.RecipientLinkType == recipientLinkType)
-                 .Join(entities, erlKey, entityKey, (x1, x2) => new { erl = x1, entity = x2 }),
-                 x => x.er.DOCUMENTENVELOPERECIPIENTID,
-                 x => x.erl.DOCUMENTENVELOPERECIPIENTID,
-                 (x1, x2) => new { x1.p, x1.e, x1.er, x2.erl, x2.entity });
-
-            return q1.FullOuterJoin(q2,
-                x => new { x.entity, voided = false },
-                x => new { x.entity, voided = x.e.EnvelopeStatus == EnvelopeStatus.Voided },
-                (x1, x2) => new EnvelopeQueryData<TPRL, TIn>()
-                {
-                    DOCUMENT_ENVELOPE = x2.e,
-                    DOCUMENT_ENVELOPE_RCPT_LINK = x2.erl,
-                    DOCUMENT_ENVELOPE_RECIPIENT = x2.er,
-                    DOCUMENT_PACKAGE = x2.p ?? x1.p,
-                    DOCUMENT_PACKAGE_RECIPIENT = x1.pr,
-                    DOCUMENT_PKG_RCPT_LINK = x1.prl,
-                    Entity = x2.entity != null ? x2.entity : x1.entity
-                });
-        }
-
-        public IQueryable<TOut> QueryEnvelopeDatas1<TPRL, TEntity, TKey, TOut>(int packageId,
+        public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType recipientLinkType,
            IQueryable<TPRL> prls,
@@ -281,7 +231,51 @@ namespace EM.Entities.DataAccess
             ;
         }
 
-        public IQueryable<TOut> QueryEnvelopeDatas2<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int packageId,
+        public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int companyId,
+           RecipientLinkType[] recipientLinkTypes,
+           IQueryable<TPRL> prls,
+           IQueryable<TEntity> entities,
+           Expression<Func<TPRL, TPRLKey>> prlKey,
+           Expression<Func<TEntity, TPRLKey>> entityPrlKey,
+           Expression<Func<DOCUMENT_ENVELOPE_RCPT_LINK, TErlKey>> erlKey,
+           Expression<Func<TEntity, TErlKey>> entityErlKey,
+           Expression<Func<TPRL,
+               DOCUMENT_ENVELOPE_RCPT_LINK,
+               TEntity,
+               TOut>> selector)
+            where TPRL : DOCUMENT_PKG_RCPT_LINK
+        {
+            Expression<Func<RecipientLinkType, bool>> rcptLinkMatch = x => false;
+            foreach (var rlt in recipientLinkTypes)
+            {
+                Expression<Func<RecipientLinkType, bool>> inner = x => x == rlt || rcptLinkMatch.Invoke(x);
+                rcptLinkMatch = inner.Expand();
+            }
+
+            var q1 = _context.DOCUMENT_PKG_RCPT_LINKS.OfType<TPRL>()
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                ;
+
+            var q2 = _context.DOCUMENT_ENVELOPE_RCPT_LINKS
+                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
+                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                 .Where(erl => rcptLinkMatch.Invoke(erl.RecipientLinkType))
+                 ;
+
+            var prlEntities = entities.Join(q1, entityPrlKey, prlKey, (x1, x2) => new { x1, x2 })
+                 .LeftJoin(q2.Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),
+                     x => entityErlKey.Invoke(x.x1),
+                     erlKey,
+                     (x1, x2) => new { entity = x1.x1, prl = x1.x2, erl = x2 });
+            var erlEntities = entities.Join(q2, entityErlKey, erlKey, (x1, x2) => new { x1, x2 })
+                     .LeftJoin(q1, x => entityPrlKey.Invoke(x.x1), prlKey, (x1, x2) => new { entity = x1.x1, prl = x2, erl = x1.x2 });
+
+            return prlEntities.Union(erlEntities).Select(x => selector.Invoke(x.prl, x.erl, x.entity));
+        }
+
+        public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType[] recipientLinkTypes,
            IQueryable<TPRL> prls,
