@@ -1188,15 +1188,11 @@ namespace EM.Entities.Repositories
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                     EntityLinkId =
                           x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkDistributionGroup ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkEquityHolder ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkExercise ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).EXERCISEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkGrantPackageCode ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPlan ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsAward ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).RSAWARDID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsEvent ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurity ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurity).SECURITYID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurityIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
