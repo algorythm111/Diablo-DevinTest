@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
         public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null)
         {
             List<int> investorList = new List<int>();
-            if (investor != null && investor[0] == "all")
+            if (investor != null && investor[0].ToLower() == "all")
             {
                 var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == clientID).Select(x => new { participantId = x.EQUITYHOLDERID });
                 foreach (var participant in participantEntities)
@@ -651,7 +651,7 @@ namespace EM.Entities.Repositories
                     investorList.Add(participant.participantId.ToInt());
                 }
             }
-            else if (investor != null && investor[0] != "none")
+            else if (investor != null && investor[0].ToLower() != "none")
             {
                 investorList = investor.Select(x => Int32.Parse(x)).ToList();
             }
@@ -920,7 +920,7 @@ namespace EM.Entities.Repositories
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
-                filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].IsSelected,
+                bool.Parse(filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value),
                 filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList());
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
