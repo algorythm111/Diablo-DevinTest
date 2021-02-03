@@ -98,4 +98,5 @@ interface TransactionService {
     getLongSharesTransactions: (id: number) => Promise<any>;
     getParticipant: (equityHolderId: number, asOfDate?: Date) => Promise<any>;
     getparticipantList: (searchTerm: string) => Promise<any>;
+    getSeedCapOptions: () => any;
 }

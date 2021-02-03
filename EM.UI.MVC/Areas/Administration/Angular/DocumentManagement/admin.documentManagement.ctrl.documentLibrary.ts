@@ -17,22 +17,6 @@
             ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup) =>
                 new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup)]);
 
-        interface IEnvelopeDocumentLibraryDtoVm {
-            id: number;
-            packageId: number;
-            envelopeId: number;
-            packageType: string;
-            documentCode: string;
-            category: string;
-            documentFriendlyName: string;
-            attachedTo: string;
-            packageName: string;
-            envelopeCode: string;
-            envelopeStatus: string;
-            envelopeStatusDate: string;
-            packageTypeEnum: documentPackages.PackageType;
-        }
-
         class DocumentLibraryController implements ng.IController {
             vm: {
                 listVm: Pick<uic.types.IListPageDataViewModel<documentPackages.IEnvelopeDocumentLibraryDto, IEnvelopeDocumentLibraryDtoVm>,

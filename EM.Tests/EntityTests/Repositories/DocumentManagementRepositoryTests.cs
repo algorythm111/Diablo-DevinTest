@@ -61,7 +61,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
                     .Returns(new List<DocumentPackageRecipientDocumentDatas>().AsQueryable());
 
-                oracleFunctions.F_TO_CHAR.Returns((v, f) => v.ToString(f));
+                oracleFunctions.F_TO_CHAR.Returns((v, f) => v.ToString(string.IsNullOrEmpty(f) ? f : f.Replace("FM", "")));
                 oracleFunctions.F_CONCAT.Returns((s1, s2) => s1 + s2);
 
                 // Act
@@ -97,7 +97,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
                     .Returns(new List<DocumentPackageRecipientDocumentDatas>() { packageData }.AsQueryable());
 
-                oracleFunctions.F_TO_CHAR.Returns((v, f) => v.ToString(f));
+                oracleFunctions.F_TO_CHAR.Returns((v, f) => v.ToString(f.Replace("FM", "")));
                 oracleFunctions.F_CONCAT.Returns((s1, s2) => s1 + s2);
 
                 // Act
