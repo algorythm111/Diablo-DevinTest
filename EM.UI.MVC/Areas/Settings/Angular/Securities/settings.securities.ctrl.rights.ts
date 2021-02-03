@@ -122,6 +122,10 @@
                 && this.securitySvc.securityDetail.liquidationPreference;
         }
 
+        public get isPreferenceFixedPricePerShare(): boolean {
+            return this.securitySvc.securityDetail.liquidationRightsPreference === LiquidationRightsPreference.FixedPricePerShare;
+        }
+
         public get isAddNewLiquidationRightsScheduleDisplayed(): boolean {
             return this.securitySvc.securityDetail.liquidationRightsPreference === LiquidationRightsPreference.PreferenceVariesOverTime;
         }
@@ -206,7 +210,8 @@
             const security = this.securitySvc.securityDetail as ISecurity;
 
             if (security.liquidationRightsPreference === LiquidationRightsPreference.FixedPricePerShare) {
-                security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 0);
+                security.liquidationRightsSchedules = security.liquidationRightsSchedules.slice(0, 1);
+                security.liquidationRightsSchedules[0].value = 100;
             } else {
                 security.liquidationPrefPricePerShare = undefined;
                 if (!security.liquidationRightsSchedules || !security.liquidationRightsSchedules.length) {
