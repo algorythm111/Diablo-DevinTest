@@ -48,7 +48,8 @@ namespace EM.BusinessLogic.CapControls
 
 		public class InvestorInformation
 		{
-			public string Name { get; set; }
+            public int Id { get; set; }
+            public string Name { get; set; }
 			public string AddressLine1 { get; set; }
 			public string AddressList2 { get; set; }
 			public string AddressList3 { get; set; }
@@ -92,7 +93,8 @@ namespace EM.BusinessLogic.CapControls
 
 		public class SummaryDTO
 		{
-			public string IssuanceName { get; set; }
+            public int Id { get; set; }
+            public string IssuanceName { get; set; }
 			public decimal? Shares { get; set; }
 			public decimal Proceeds { get; set; }
 			public decimal CostBasis { get; set; }
@@ -111,12 +113,14 @@ namespace EM.BusinessLogic.CapControls
 
 		public class CarveOutDTO
 		{
-			public string CarveOutName { get; set; }
+            public int Id { get; set; }
+            public string CarveOutName { get; set; }
 			public string Method { get; set; }
 			public decimal Proceeds { get; set; }
 
-			public CarveOutDTO (string carveOutName, string method, decimal proceeds)
+			public CarveOutDTO (int id, string carveOutName, string method, decimal proceeds)
             {
+                Id = id;
 				CarveOutName = carveOutName;
 				Method = method;
 				Proceeds = proceeds;
@@ -125,6 +129,7 @@ namespace EM.BusinessLogic.CapControls
 
         public class ExerciseDTO
         {
+            public int Id { get; set; }
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
@@ -163,6 +168,7 @@ namespace EM.BusinessLogic.CapControls
 
             public ExerciseDTO(ExerciseDetail rec)
             {
+                Id = rec.SeriesID;
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.Issued;
@@ -179,6 +185,7 @@ namespace EM.BusinessLogic.CapControls
 
 		public class SARDTO
         {
+            public int Id { get; set; }
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal SharesGranted { get; set; }
@@ -201,6 +208,7 @@ namespace EM.BusinessLogic.CapControls
 
             public SARDTO(SarsDetail rec)
             {
+                Id = rec.SeriesID;
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 SharesGranted = rec.Issued;
@@ -229,6 +237,7 @@ namespace EM.BusinessLogic.CapControls
 
         public class ConvertibleDTO
         {
+            public int Id { get; set; }
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
@@ -254,6 +263,7 @@ namespace EM.BusinessLogic.CapControls
 
             public ConvertibleDTO(ExerciseConDetail rec)
             {
+                Id = rec.SeriesID;
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.Issued;
@@ -286,6 +296,7 @@ namespace EM.BusinessLogic.CapControls
 
         public class PreferredDTO
         {
+            public int Id { get; set; }
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
@@ -311,6 +322,7 @@ namespace EM.BusinessLogic.CapControls
 
             public PreferredDTO(PrefDetailData rec)
             {
+                Id = rec.SeriesID;
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.OptCommonShares;
@@ -339,6 +351,7 @@ namespace EM.BusinessLogic.CapControls
 
         public class SAFEDTO
         {
+            public int Id { get; set; }
             public string SAFEName { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Principal { get; set; }
@@ -348,8 +361,9 @@ namespace EM.BusinessLogic.CapControls
             public decimal Proceeds { get; set; }
             public string CalcedReturn { get; set; } //"#.#x
 
-            public SAFEDTO(string safeName, DateTime? issuedDate, decimal principal, decimal? conversionPrice, string optimalDecision, decimal asConverteShares, decimal proceeds, string calcedReturn)
+            public SAFEDTO(int id, string safeName, DateTime? issuedDate, decimal principal, decimal? conversionPrice, string optimalDecision, decimal asConverteShares, decimal proceeds, string calcedReturn)
             {
+                Id = id;
                 SAFEName = safeName;
                 IssuedDate = issuedDate;
                 Principal = principal;
@@ -361,30 +375,32 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-		public class CommonStockDTO
-        {
-            public string SecurityName { get; set; }
-            public DateTime? IssuedDate { get; set; }
-            public decimal SharesIssued { get; set; }
-            public decimal? IssuePrice { get; set; }
-            public decimal? PricePerShare { get; set; }
-            public decimal Proceeds { get; set; }
-            public decimal CostBasis { get; set; }
-            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+		//public class CommonStockDTO
+  //      {
+  //          public int Id { get; set; }
+  //          public string SecurityName { get; set; }
+  //          public DateTime? IssuedDate { get; set; }
+  //          public decimal SharesIssued { get; set; }
+  //          public decimal? IssuePrice { get; set; }
+  //          public decimal? PricePerShare { get; set; }
+  //          public decimal Proceeds { get; set; }
+  //          public decimal CostBasis { get; set; }
+  //          public string CalcedReturn { get; set; } //only on Total row "#.#x"
 
-            public CommonStockDTO(string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
-            {
-                SecurityName = securityName;
-                IssuedDate = issuedDate;
-                SharesIssued = sharesIssued;
-                IssuePrice = issuePrice;
-                PricePerShare = pricePerShare;
-                Proceeds = proceeds;
-                CostBasis = costBasis;
-                CalcedReturn = calcedReturn;
+  //          public CommonStockDTO(int id,  string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+  //          {
+  //              Id = id;
+  //              SecurityName = securityName;
+  //              IssuedDate = issuedDate;
+  //              SharesIssued = sharesIssued;
+  //              IssuePrice = issuePrice;
+  //              PricePerShare = pricePerShare;
+  //              Proceeds = proceeds;
+  //              CostBasis = costBasis;
+  //              CalcedReturn = calcedReturn;
 
-            }
-        }
+  //          }
+  //      }
 
         //public class WarrantDTO
         //{

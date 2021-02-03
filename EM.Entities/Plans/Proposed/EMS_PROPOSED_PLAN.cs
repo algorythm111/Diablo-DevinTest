@@ -28,7 +28,7 @@ namespace EM.Entities.Plans
 
         public decimal? SECURITYID { get; set; }
 
-        public decimal ASSUMEDVESTINGTEMPLATEID { get; set; }
+        public decimal? ASSUMEDVESTINGTEMPLATEID { get; set; }
 
         [StringLength(50)]
         public string PROPOSEDPLANNAME { get; set; }

@@ -12,37 +12,42 @@
             <tbody>
                 <tr class="form form-group">
                     <td>Stock Options</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.stock_option" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.stock_option" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Grant Types: NQSO, ISO, SAR, or CSAR</td>
                 </tr>
                 <tr class="form form-group">
                     <td>Restricted Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.restricted_award" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.restricted_award" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Award Types: RSU, RSA, CRSU, DSU, RSP</td>
                 </tr>
                 <tr class="form form-group">
                     <td>Performance Options</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_option" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_option" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Grant Types: PNQ</td>
                 </tr>
                 <tr class="form form-group">
                     <td>Performance Restricted Awards</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_award" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.perf_award" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Award Types: PSU, CPSU</td>
                 </tr>
                 <tr class="form form-group">
                     <td>Convertible Debt</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.convertible_debt" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.convertible_debt" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Issuance Types of Convertible Debt</td>
                 </tr>
                 <tr class="form form-group">
                     <td>SAFE Agreement</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.safe_agreement" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.safe_agreement" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to Issuance Types of SAFE</td>
+                </tr>
+                <tr class="form form-group">
+                    <td>Profit Interests</td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.profit_interest" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
+                    <td>Applies to Grant Types: PIU</td>
                 </tr>
                 <tr class="form form-group" ng-if="headerCtrl.EnableLongShares === true">
                     <td>Long Shares</td>
-                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.longshares" ng-disabled="headerCtrl.isNewAdvisorRole()"/></td>
+                    <td class="input-cell"><input type="text" class="no-border-input" ng-model="ctrl.companySvc.company.participantPortalConfiguration.participantPortalLabels.portfolio.longshares" ng-disabled="headerCtrl.isNewAdvisorRole()" /></td>
                     <td>Applies to all long shares sources</td>
                 </tr>
             </tbody>

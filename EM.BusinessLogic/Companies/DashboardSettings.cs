@@ -10,6 +10,7 @@ namespace EM.BusinessLogic.Companies
         // ACTIONS
         public bool ShowActionsWidget { get; set; }
         public bool ShowNewsAndUpdatesWidget { get; set; }
+        public bool DisplayBlackoutPeriodBanner { get; set; }
         // ACTIVITY 
         public DateTime ActivityStartDate { get; set; }
         public bool ShowActivityWidget { get; set; }
@@ -43,7 +44,7 @@ namespace EM.BusinessLogic.Companies
         public DashboardSettings()
         { }
 
-        public DashboardSettings(string splashScreenMessage, bool showActionsWidget, bool showNewsAndUpdatesWidget, DateTime activityStartDate, 
+        public DashboardSettings(string splashScreenMessage, bool showActionsWidget, bool showNewsAndUpdatesWidget, bool displayBlackoutPeriodBanner, DateTime activityStartDate, 
                                  bool showActivityWidget, bool showChartWidget, bool showEstimatedValueColumn,
                                  EstimatedValueMethod methodForEstimatedValueColumn, bool showFMVEstimatedValueColumnHeader, 
                                  bool showFMVModeler, bool PCWVestedExercisable, bool PCWUnvestedExercisable,
@@ -53,7 +54,7 @@ namespace EM.BusinessLogic.Companies
         {
             SplashScreenMessage = splashScreenMessage;
             ShowActionsWidget = showActionsWidget;
-            ShowNewsAndUpdatesWidget = showNewsAndUpdatesWidget;
+            DisplayBlackoutPeriodBanner = displayBlackoutPeriodBanner;
             ActivityStartDate = activityStartDate;
             ShowActivityWidget = showActivityWidget;
             ShowChartWidget = showChartWidget;

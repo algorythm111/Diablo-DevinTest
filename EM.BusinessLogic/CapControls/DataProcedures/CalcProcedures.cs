@@ -2060,7 +2060,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							if (s.d.StockPaymentTypeID == 0)
 								spay = -1m;
 							else if (s.d.StockPaymentTypeID == 1)
-								spay = (decimal)s.d.FixedValuePaymentPrice;
+								spay = (decimal?)s.d.FixedValuePaymentPrice;
 							else if (s.d.StockPaymentTypeID == 2)
 								spay = (decimal)s.p.PricePerUnit;
 						}
@@ -2527,7 +2527,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							if (s.d.StockPaymentTypeID == 0)
 								spay = -1m;
 							else if (s.d.StockPaymentTypeID == 1)
-								spay = (decimal)s.d.FixedValuePaymentPrice;
+								spay = (decimal?)s.d.FixedValuePaymentPrice;
 							else if (s.d.StockPaymentTypeID == 2)
 								spay = (decimal)s.p.PricePerUnit;
 						}

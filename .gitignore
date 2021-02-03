@@ -247,6 +247,9 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsPerfSettings.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 
 # Document Management stuff that's in TypeScript

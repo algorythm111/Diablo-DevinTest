@@ -1614,6 +1614,7 @@
                 datatransformer: '&?datatransformer', // once grid resolves the data promise, this can optionally transform the data
                 preventRowClick: '@?preventrowclick', // prevents the onclick on the entire row
                 preventRowSelection: '@preventrowselection', // hides the selection boxes
+                disableFilterPicker: '=?disablefilterpicker', // Optional. When true, hides the Filter Picker dropdown
                 disableColumnChooser: '@disablecolumnchooser', // object containing things that should be local to the ui-grid scope
                 appscopeprovider: '=?appscopeprovider', // optional link to an external scope
                 enabledatepicker: '=?enabledatepicker', // optional date picker enabled

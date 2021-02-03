@@ -8,6 +8,105 @@
 
         <uib-accordion close-others="false">
             <!-- Basic information -->
+            <!-- Analytics Performance Factor" -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.apfSection.open" ng-if="ctrl.capTableAnalyticsEnabled">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Analytics Performance Factor (APF)</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.apfSection.open, 'glyphicon-chevron-right': !ctrl.apfSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-controller="settingsAcctAnalyticsPerformanceFactorController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+
+                        <div ng-form="forms.apfForm">
+                            <div class="row" ng-if="ctrl.safeForReadOnly">
+                                <div class="col-sm-1 no-padding-right">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="awardType">AWARD TYPE</label>
+                                        <select class="form-control input input-sm" ng-model="ctrl.apf.awardType" id="awardType" name="awardType" element-modifier="inputValModifier"
+                                                ng-options="type.id as type.value for type in ctrl.awardTypes"
+                                                ng-required="ctrl.apf.awardNumber || ctrl.apf.plan || ctrl.apf.grantDate">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2 no-padding-right">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="grantDate">GRANT DATE</label>
+                                        <date-picker-input input-id="grantDate" input-name="grantDate" is-required="true" date-model="ctrl.apf.grantDate"
+                                                           date-change="forms.apfForm.awardType.$setDirty()"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-1 no-padding-right">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="awardNumber">AWARD NUMBER</label>
+                                        <input ng-model="ctrl.apf.awardNumber" class="form-control input-sm" id="awardNumber" name="awardNumber" type="text" ng-change="forms.apfForm.awardType.$setDirty()" />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2 no-padding-right">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="apf">ANALYTICS PERFORMANCE FACTOR (%)</label>
+                                        <input ng-model="ctrl.apf.analyticsPerfFactor" class="form-control input-sm" id="apf" name="apf" type="text" element-modifier="inputValModifier" required />
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2 no-padding-right">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="plan">PLAN</label>
+                                        <select ng-model="ctrl.apf.plan" class="form-control input-sm" id="plan" name="plan"
+                                                ng-options="plan.id as plan.value for plan in ctrl.planList track by plan.id" ng-change="ctrl.setDirtyByPlan()">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                        <div class="row" ng-if="ctrl.safeForReadOnly">
+                            <div class="col-sm-2 col-sm-offset-8">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createAnalyticsPerformanceFactor()">ADD NEW</button>
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                            ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
+                                            ng-click="ctrl.deleteSelected()">
+                                        DELETE SELECTED
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-offset-10 col-sm-2">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <button type="button" class="form-control input-sm btn btn-primary"
+                                            ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
+                                            ng-click="ctrl.exportSelected()">
+                                        EXPORT SELECTED
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-12">
+                                <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedAnalyticsPerformanceFactor" dirfunctionexporter="ctrl.dirFunctionExporter"></accounting-list>
+                            </div>
+                        </div>
+
+                    </treasure-overlay-spinner>
+                </div>
+            </uib-accordion-group>
+
+            <!-- Basic information -->
             <!-- Expense Performance Factor -->
             <uib-accordion-group class="card card-default" is-open="ctrl.evfSection.open">
                 <uib-accordion-heading>
@@ -16,7 +115,7 @@
                 </uib-accordion-heading>
                 <div class="card-body" ng-controller="settingsAcctExpectedVestFactorController as ctrl">
                     <treasure-overlay-spinner active="!ctrl.isInitialized">
-                        
+
                         <div ng-form="forms.evfForm">
                             <div class="row" ng-if="ctrl.safeForReadOnly">
                                 <div class="col-sm-1 no-padding-right">
@@ -34,7 +133,7 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="grantDate">GRANT DATE</label>
                                         <!--<input ng-model="ctrl.evf.grantDate" class="form-control input-sm" id="grantDate" name="grantDate" type="date"
-                           element-modifier="inputValModifier" required ng-change="forms.evfForm.awardType.$setDirty()"/>-->
+                                element-modifier="inputValModifier" required ng-change="forms.evfForm.awardType.$setDirty()"/>-->
                                         <date-picker-input input-id="grantDate" input-name="grantDate" is-required="true" date-model="ctrl.evf.grantDate"
                                                            date-change="forms.evfForm.awardType.$setDirty()"></date-picker-input>
                                     </div>
@@ -122,7 +221,7 @@
                                 <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedExpectedVestFactors" dirfunctionexporter="ctrl.dirFunctionExporter"></accounting-list>
                             </div>
                         </div>
-                        
+
                     </treasure-overlay-spinner>
                 </div>
             </uib-accordion-group>
@@ -154,7 +253,7 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="grantDate">GRANT DATE</label>
                                             <!--<input ng-model="ctrl.epf.grantDate" class="form-control input-sm" id="grantDate" name="grantDate" type="date"
-                               element-modifier="inputValModifier" required ng-change="forms.epfForm.awardType.$setDirty()"/>-->
+                                    element-modifier="inputValModifier" required ng-change="forms.epfForm.awardType.$setDirty()"/>-->
                                             <date-picker-input input-id="grantDate" input-name="grantDate" is-required="true" date-model="ctrl.epf.grantDate"
                                                                date-change="forms.epfForm.awardType.$setDirty()"></date-picker-input>
                                         </div>
@@ -278,7 +377,7 @@
                                             <div class="form form-group">
                                                 <label class="control-label" for="awardNumber">AWARD NUMBER</label>
                                                 <input class="form-control input-sm" name="awardNumber" id="awardNumber" type="text"
-                                                       ng-model="ctrl.performanceFlag.awardNumber" ng-required="ctrl.performanceFlag.awardType" ng-change="forms.performanceFlagsForm.awardType.$setDirty()" element-modifier="inputValModifier"/>
+                                                       ng-model="ctrl.performanceFlag.awardNumber" ng-required="ctrl.performanceFlag.awardType" ng-change="forms.performanceFlagsForm.awardType.$setDirty()" element-modifier="inputValModifier" />
                                             </div>
                                         </div>
 

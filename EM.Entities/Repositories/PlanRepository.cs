@@ -60,7 +60,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<StockIncentivePlan> GetPlans(int companyId, bool includeProposed= false)
+        public List<StockIncentivePlan> GetPlans(int companyId, bool includeProposed = false)
         {
             var plans = QueryPlans(companyId, null) ?? new List<StockIncentivePlan>();
             if (includeProposed)
@@ -122,13 +122,13 @@ namespace EM.Entities.Repositories
                 namingRules.Add(rule);
             }
 
-            
+
             var namingEntities = GetPlanProvisionsQuery(companyId, planId).Select(x => new
-                        {
-                            OptionCode = x.OPTIONTYPECODE,
-                            Prefix = x.GRANTNBRPREFIX,
-                            Suffix = x.GRANTNBRSUFFIX
-                        }).ToList();
+            {
+                OptionCode = x.OPTIONTYPECODE,
+                Prefix = x.GRANTNBRPREFIX,
+                Suffix = x.GRANTNBRSUFFIX
+            }).ToList();
             // get prefix and suffix for options only, plan level stored elsewhere
             foreach (var entity in namingEntities)
             {
@@ -259,14 +259,14 @@ namespace EM.Entities.Repositories
                 query = query.Where(o => o.STOCKOPTIONPLANID == planId);
 
             var entities = query.Select(x => new
-                        {
-                            RuleCode = x.RULE,
-                            StockOptionPlanId = x.STOCKOPTIONPLANID,
-                            RoundingPurposeCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSECODE,
-                            RoundingPurpose = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSE,
-                            CategoryCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGCATEGORY,
-                            ResidualTreatmentCode = x.SHPAYRESCODE
-                        });
+            {
+                RuleCode = x.RULE,
+                StockOptionPlanId = x.STOCKOPTIONPLANID,
+                RoundingPurposeCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSECODE,
+                RoundingPurpose = x.EMS_ROUNDING_PURPOSE.ROUNDINGPURPOSE,
+                CategoryCode = x.EMS_ROUNDING_PURPOSE.ROUNDINGCATEGORY,
+                ResidualTreatmentCode = x.SHPAYRESCODE
+            });
 
             var translator = new PlanEnumTranslator();
             var defs = new List<RoundingRuleDefinition>();
@@ -670,7 +670,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ExercisePaymentShareElectionConfiguration> GetPlanExercisePaymentShareElectionConfigurations(int planId, int companyId, bool isProposed)
         {
-            var entities = isProposed 
+            var entities = isProposed
                 ? context.EMS_PROP_PLAN_PAYMENT_METHODS.Where(x => x.PROPOSEDPLANID == planId
                       && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
                     ).Select(x => new
@@ -801,15 +801,15 @@ namespace EM.Entities.Repositories
                 ? context.EMS_PROP_PLAN_RESERVE_FACTORS.Where(x => x.PROPOSEDPLANID == planId
                     && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
-                    {
-                        Id = x.PLANRESERVEFACTORID,
-                        AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
-                        AsOfDate = x.ASOFDATE,
-                        ReserveFactor = x.RESERVEFACTOR,
-                        RoundRuleCode = x.ROUNDINGCHOICE,
-                        ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
-                        ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
-                    })
+                {
+                    Id = x.PLANRESERVEFACTORID,
+                    AwardCode = x.EMS_AWARD_TYPE.EMSAWARDTYPECODE ?? x.EMS_AWARD_TYPE.SECONDARYCODE,
+                    AsOfDate = x.ASOFDATE,
+                    ReserveFactor = x.RESERVEFACTOR,
+                    RoundRuleCode = x.ROUNDINGCHOICE,
+                    ApplyMaxPerf = x.APPLYMAXPERFORMANCEFACTOR == "Y",
+                    ReturnPerfCalc = x.RETURNPERFCANCELLEDSHARES == "Y"
+                })
                 : context.EMS_PLAN_RESERVE_FACTORS.Where(x => x.STOCKOPTIONPLANID == planId
                    && x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Select(x => new
@@ -846,7 +846,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed)
         {
-            var entities = isProposed 
+            var entities = isProposed
                 ? context.EMS_PROP_PLAN_RESERVE_SHARES.Where(x => x.PROPOSEDPLANID == planId
                     && x.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId)
                     .Select(x => new
@@ -1104,7 +1104,7 @@ namespace EM.Entities.Repositories
                     if (plan.SequenceNumber > 0)
                     {
                         entity.SEQUENCENUM = plan.SequenceNumber;
-                    } 
+                    }
                     else
                     {
                         var max = GetMaxSeqNumber(companyId);
@@ -2713,7 +2713,6 @@ namespace EM.Entities.Repositories
                     AccelerationPercent = x.ACCELERATIONPERCENT,
                     AssumedGrantPrice = x.ASSUMEDGRANTPRICE,
                     AssumedVestingTemplateId = x.ASSUMEDVESTINGTEMPLATEID,
-                    AssumedVestingTemplateName = x.BS__EMS_VESTING_TEMPLATE.VESTINGTEMPLATENAME
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2775,7 +2774,9 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.AssumedGrantPrice = entity.AssumedGrantPrice;
-                plan.AssumedVestingTemplate = new VestingTemplate { Id = entity.AssumedVestingTemplateId.ToInt(), ScheduleName = entity.AssumedVestingTemplateName };
+                plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue 
+                    ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() } 
+                    : default;
 
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)

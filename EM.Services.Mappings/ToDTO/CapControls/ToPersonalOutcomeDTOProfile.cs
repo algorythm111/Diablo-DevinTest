@@ -26,6 +26,14 @@ namespace EM.Services.Mappings.ToDTO.CapControls
                 .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.CarveOutDTO, PersonalOutcomeReportDTO.CarveOutDTO>()
                 .IgnoreAllNonExisting();
+            Mapper.CreateMap<PersonalOutcome.ExerciseDTO, PersonalOutcomeReportDTO.ExerciseDTO>()
+                .IgnoreAllNonExisting();
+            Mapper.CreateMap<PersonalOutcome.ConvertibleDTO, PersonalOutcomeReportDTO.ConvertibleDTO>()
+                .IgnoreAllNonExisting();
+            Mapper.CreateMap<PersonalOutcome.PreferredDTO, PersonalOutcomeReportDTO.PreferredDTO>()
+                .IgnoreAllNonExisting();
+            Mapper.CreateMap<PersonalOutcome.SAFEDTO, PersonalOutcomeReportDTO.SAFEDTO>()
+                .IgnoreAllNonExisting();
             //Mapper.CreateMap<PersonalOutcome.CommonStockDTO, PersonalOutcomeReportDTO.CommonStockDTO>()
             //    .IgnoreAllNonExisting();
             //Mapper.CreateMap<PersonalOutcome.WarrantDTO, PersonalOutcomeReportDTO.WarrantDTO>()
