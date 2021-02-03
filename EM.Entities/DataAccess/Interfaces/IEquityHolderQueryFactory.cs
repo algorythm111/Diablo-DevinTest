@@ -35,5 +35,7 @@ namespace EM.Entities.DataAccess.Interfaces
         Expression<Func<EMS_EQUITYHOLDER, string>> StatusTranslator();
         Expression<Func<EMS_EQUITYHOLDER, string>> RelationshipTranslator();
         Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> GetEquityHolderLocationSelector();
+        Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE();
+        Expression<Func<EMS_EQUITYHOLDER, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG();
     }
 }

@@ -12,7 +12,10 @@ using Xunit.Abstractions;
 
 namespace EM.Tests.Helpers
 {
-    internal class FilterData<T> : IXunitSerializable
+    // DEV NOTE: Uncomment IXunitSerializable to generate an entry per data in Test Explorer. This is commented out
+    // because enum filters cause large number of test cases and will slow down test explorer
+    internal class FilterData<T> 
+        //: IXunitSerializable
     {
         public string TestName { get; set; }
         public Dictionary<string, List<string>> Filter { get; set; }
@@ -75,6 +78,38 @@ namespace EM.Tests.Helpers
             return SimpleFilter_Number($"Filter {propName} 1", propName.FormatCamelCase(), propSetter);
         }
 
+        public static FilterData<T> SimpleFilter_Number(Expression<Func<T, int?>> propSelector, Func<int, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return SimpleFilter_Number($"Filter {propName} 1", propName.FormatCamelCase(), propSetter);
+        }
+        public static FilterData<T> SimpleFilter_Number(Expression<Func<T, decimal?>> propSelector, Func<decimal, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return SimpleFilter_Number($"Filter {propName} 1", propName.FormatCamelCase(), propSetter);
+        }
+
+        public static FilterData<T> SimpleFilter_Number(Expression<Func<T, decimal>> propSelector, Func<decimal, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return SimpleFilter_Number($"Filter {propName} 1", propName.FormatCamelCase(), propSetter);
+        }
+
         public static FilterData<T> SimpleFilter_Number(string testName, string propertyName, Func<int, T> propSetter)
         {
             var match = propSetter(145);
@@ -104,14 +139,42 @@ namespace EM.Tests.Helpers
         public static FilterData<T> StringEnumFilter(string testName, string propertyName, Func<string, T> propSetter)
         {
             var match = propSetter("the Abc thing");
-            var noMatch = propSetter("noMatch");
+            var noMatch1 = propSetter("noMatch");
+            var noMatch2 = propSetter("the abc thing");
             return new FilterData<T>()
             {
                 TestName = testName,
                 Filter = new Dictionary<string, List<string>>() { { propertyName.FormatCamelCase(), new List<string>() { "the Abc thing" } } },
-                Data = new List<T>() { match, noMatch },
+                Data = new List<T>() { match, noMatch1, noMatch2 },
                 Expected = new List<T>() { match }
             };
+        }
+
+        public static IEnumerable<FilterData<T>> SimpleFilter_StringEnum<TEnum>(Expression<Func<T, string>> propSelector, Func<string, T> propSetter)
+            where TEnum : Enum
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+
+            return Enum.GetValues(typeof(TEnum)).Cast<TEnum>()
+                .Select(x => EnumFilters<TEnum>(propName, x1 => propSetter(x1.ToString()), x, Enum.GetValues(typeof(TEnum)).Cast<TEnum>().ToList()))
+                .Aggregate((x1, x2) => x1.Concat(x2));
+        }
+
+        public static FilterData<T> SimpleFilter_StringEnum(Expression<Func<T, string>> propSelector, Func<string, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+
+            return StringEnumFilter(propName, propName, propSetter);
         }
 
         public static IEnumerable<FilterData<T>> SimpleFilter_Enum<TEnum>(Expression<Func<T, TEnum?>> propSelector, Func<TEnum, T> propSetter)
@@ -159,6 +222,16 @@ namespace EM.Tests.Helpers
         }
 
         public static IEnumerable<FilterData<T>> SimleFilter_Date(Expression<Func<T, DateTime>> propSelector, Func<DateTime, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return DateFilter(propName, propSetter);
+        }
+        public static IEnumerable<FilterData<T>> SimleFilter_Date(Expression<Func<T, DateTime?>> propSelector, Func<DateTime?, T> propSetter)
         {
             if (!(propSelector.Body is MemberExpression me))
             {

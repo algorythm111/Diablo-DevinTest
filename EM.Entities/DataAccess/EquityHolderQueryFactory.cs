@@ -167,5 +167,14 @@ namespace EM.Entities.DataAccess
                  .Expand();
         }
 
+        public Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE()
+        {
+            return (x1, x2) => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x1.EQUITYHOLDERID, x2);
+        }
+
+        public Expression<Func<EMS_EQUITYHOLDER, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG()
+        {
+            return (x1, x2, x3) => OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x1.EQUITYHOLDERID, x2, x3);
+        }
     }
 }

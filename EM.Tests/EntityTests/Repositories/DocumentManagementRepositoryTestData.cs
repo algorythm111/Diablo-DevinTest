@@ -1,10 +1,23 @@
-﻿using EM.DTO.Common;
+﻿using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Equityholders.Enums;
+using EM.BusinessLogic.Plans.Enums;
+using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
+using EM.Entities.Awards;
+using EM.Entities.Companies;
+using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
+using EM.Entities.Exercises;
+using EM.Entities.Lookups;
+using EM.Entities.Plans;
+using EM.Entities.Securities;
+using EM.Entities.Taxes;
+using EM.Entities.Users;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
 using Newtonsoft.Json;
@@ -14,6 +27,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using System.Transactions;
 
 namespace EM.Tests.EntityTests.Repositories
 {
@@ -1079,6 +1093,2829 @@ namespace EM.Tests.EntityTests.Repositories
                     TotalErrors = package.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus == EnvelopeStatus.Error),
                     TotalReleased = package.DOCUMENT_ENVELOPES.Count(e => e.EnvelopeStatus != EnvelopeStatus.Voided)
                 });
+            }
+        }
+
+        public static class GetEquityHolderEnvelopesByEquityHolder
+        {
+            public static IEnumerable<object[]> Should_SelectData()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkEquityHolder prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EquityHolderDataContainer entity, LinkedEquityHolderEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkEquityHolder()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    }, null,
+                    new EquityHolderDataContainer()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        }
+                    },
+                    new LinkedEquityHolderEnvelopeDTO()
+                    {
+                        Department = null,
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        EquityHolderStatus = "eqh status",
+                        ExperienceGroup = null,
+                        FirstName = "EQH First",
+                        HireDate = null,
+                        JobTitle = null,
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.EquityHolder,
+                        MiddleName = "EQH Middle",
+                        RelationshipToCompany = "eqh relationship",
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        Subsidiary = null,
+                        TerminationDate = null
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EquityHolderDataContainer()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        Department = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh dep" } },
+                        ExperienceGroup = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh eg" } },
+                        JobTitle = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh jt" } },
+                        SubsidiaryCode = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh sub" } },
+                    },
+                    new LinkedEquityHolderEnvelopeDTO()
+                    {
+                        Department = "eqh dep",
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        EquityHolderStatus = "eqh status",
+                        ExperienceGroup = "eqh eg",
+                        FirstName = "EQH First",
+                        HireDate = DateTime.Now.Date.AddDays(-100),
+                        JobTitle = "eqh jt",
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.EquityHolder,
+                        MiddleName = "EQH Middle",
+                        RelationshipToCompany = "eqh relationship",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Subsidiary = "eqh sub",
+                        TerminationDate = DateTime.Now.Date.AddDays(-20)
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkEquityHolder()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EquityHolderDataContainer()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        Department = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh dep" } },
+                        ExperienceGroup = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh eg" } },
+                        JobTitle = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh jt" } },
+                        SubsidiaryCode = new EMS_EQUITYHOLDER_LOOKUP_CATEG() { BS__LOOKUP_VALUE = new Entities.Lookups.BS__LOOKUP_VALUE() { VALUE = "eqh sub" } },
+                    },
+                    new LinkedEquityHolderEnvelopeDTO()
+                    {
+                        Department = "eqh dep",
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        EquityHolderStatus = "eqh status",
+                        ExperienceGroup = "eqh eg",
+                        FirstName = "EQH First",
+                        HireDate = DateTime.Now.Date.AddDays(-100),
+                        JobTitle = "eqh jt",
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.EquityHolder,
+                        MiddleName = "EQH Middle",
+                        RelationshipToCompany = "eqh relationship",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Subsidiary = "eqh sub",
+                        TerminationDate = DateTime.Now.Date.AddDays(-20)
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedGrantsEnvelopesByGrant
+        {
+            public static IEnumerable<object[]> Should_SelectData_StockOption()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkStockOption prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, BS__EMS_OPTION_GRANT entity, LinkedGrantEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkStockOption()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    }, null,
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkStockOption()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+            public static IEnumerable<object[]> Should_SelectData_RsAward()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkStockOption prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_RS_AWARD entity, LinkedGrantEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkStockOption()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    }, null,
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkStockOption()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedGrantsEnvelopesByPlan
+        {
+            public static IEnumerable<object[]> Should_SelectData_StockOption()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkPlan prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, BS__EMS_OPTION_GRANT entity, LinkedPlanEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkPlan()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    }, null,
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkPlan()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+            public static IEnumerable<object[]> Should_SelectData_RsAward()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkPlan prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_RS_AWARD entity, LinkedPlanEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkPlan()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    }, null,
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56,
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkPlan()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedPlanEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        SequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedGrantsEnvelopesByGrantPackageCode
+        {
+            public static IEnumerable<object[]> Should_SelectData_StockOption()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkGrantPackageCode prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, BS__EMS_OPTION_GRANT entity, LinkedGrantPackageCodeEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    }, null,
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_OPTION_GRANT()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTID = 5,
+                        GRANTNUMBER = "15",
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        }
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.StockOption,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+            public static IEnumerable<object[]> Should_SelectData_RsAward()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkGrantPackageCode prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_RS_AWARD entity, LinkedGrantPackageCodeEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    }, null,
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56,
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_AWARD()
+                    {
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 5,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last"
+                        },
+                        AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                        GRANTPACKAGECODEID = 111,
+                        BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                        {
+                            STOCKOPTIONPLANID = 89,
+                            STOCKOPTIONPLANNAME = "The Plan",
+                            SEQUENCENUM = 56
+                        },
+                        RSAWARDID = 5,
+                        AWARDNUMBER = "15"
+                    },
+                    new LinkedGrantPackageCodeEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsAward,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedCompanyContactsEnvelopesByDistributionGroup
+        {
+            public static IEnumerable<object[]> Should_SelectData()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkDistributionGroup prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, COMPANY_CONTACT entity, LinkedDistributionGroupEnvelopeDTO expected)> data()
+                {
+                    // Equity Holder
+                    yield return (new DocumentPackageRecipientLinkDistributionGroup()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    null,
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        EquityHolder = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                            BS__EMS_COMPANY = new BS__EMS_COMPANY()
+                            {
+                                COMPANYNAME = "eqh company"
+                            }
+                        }
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = "eqh company",
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "EQH Middle",
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        Title = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        EquityHolder = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                            BS__EMS_COMPANY = new BS__EMS_COMPANY()
+                            {
+                                COMPANYNAME = "eqh company"
+                            }
+                        }
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = "eqh company",
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "EQH Middle",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Title = "eqh title"
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkDistributionGroup()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        EquityHolder = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                            BS__EMS_COMPANY = new BS__EMS_COMPANY()
+                            {
+                                COMPANYNAME = "eqh company"
+                            }
+                        }
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = "eqh company",
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "EQH Middle",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Title = null,
+                    });
+
+                    // Contact Info 
+                    yield return (new DocumentPackageRecipientLinkDistributionGroup()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    null,
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        ContactInfo = new BS__EMS_CONTACT_INFO()
+                        {
+                            FIRSTNAME = "CI First",
+                            MIDDLEINITIAL = "CI Middle",
+                            LASTNAME = "CI Last",
+                        },
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = null,
+                        DisplayName = "CI Last, CI First CI Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = null,
+                        FirstName = "CI First",
+                        LastName = "CI Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "CI Middle",
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        Title = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        ContactInfo = new BS__EMS_CONTACT_INFO()
+                        {
+                            FIRSTNAME = "CI First",
+                            MIDDLEINITIAL = "CI Middle",
+                            LASTNAME = "CI Last",
+                        },
+                        COMPANYNAME = "ci company",
+                        JobTitleLookupValue = new BS__LOOKUP_VALUE()
+                        {
+                            VALUE = "ci title"
+                        }
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = "ci company",
+                        DisplayName = "CI Last, CI First CI Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = null,
+                        FirstName = "CI First",
+                        LastName = "CI Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "CI Middle",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Title = "ci title",
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkDistributionGroup()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new COMPANY_CONTACT()
+                    {
+                        ID = 5,
+                        ContactInfo = new BS__EMS_CONTACT_INFO()
+                        {
+                            FIRSTNAME = "CI First",
+                            MIDDLEINITIAL = "CI Middle",
+                            LASTNAME = "CI Last",
+                        },
+                        COMPANYNAME = "ci company",
+                        JobTitleLookupValue = new BS__LOOKUP_VALUE()
+                        {
+                            VALUE = "ci title"
+                        }
+                    },
+                    new LinkedDistributionGroupEnvelopeDTO()
+                    {
+                        CompanyName = "ci company",
+                        DisplayName = "CI Last, CI First CI Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = null,
+                        FirstName = "CI First",
+                        LastName = "CI Last",
+                        LinkType = RecipientLinkType.CompanyContact,
+                        MiddleName = "CI Middle",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        Title = "ci title",
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedTransactionEnvelopesByTransaction
+        {
+            public static IEnumerable<object[]> Should_SelectData_StockOptionExercise()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkExercise prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, BS__EMS_STOCK_OPTION_EXERCISE entity, LinkedTransactionEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkExercise()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENTPACKAGEID = 81,
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    null,
+                    new BS__EMS_STOCK_OPTION_EXERCISE()
+                    {
+                        EXERCISEID = 5,
+                        BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            GRANTID = 7,
+                            GRANTNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EXERCISEDATE = DateTime.Now.Date.AddDays(-105),
+                        EXERCISESEQUENCENO = 80,
+                        SHARESEXERCISED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.Exercise,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = 80,
+                        TransactionShares = 100,
+                        TransactionStatus = TransactionStatus.Committed.ToString(),
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_STOCK_OPTION_EXERCISE()
+                    {
+                        EXERCISEID = 5,
+                        BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            GRANTID = 7,
+                            GRANTNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EXERCISEDATE = DateTime.Now.Date.AddDays(-105),
+                        EXERCISESEQUENCENO = 80,
+                        SHARESEXERCISED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.Exercise,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = 80,
+                        TransactionShares = 100,
+                        TransactionStatus = TransactionStatus.Committed.ToString(),
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkExercise()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                                DOCUMENTPACKAGEID = 81
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new BS__EMS_STOCK_OPTION_EXERCISE()
+                    {
+                        EXERCISEID = 5,
+                        BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            GRANTDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            GRANTID = 7,
+                            GRANTNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EXERCISEDATE = DateTime.Now.Date.AddDays(-105),
+                        EXERCISESEQUENCENO = 80,
+                        SHARESEXERCISED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.Exercise,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = 80,
+                        TransactionShares = 100,
+                        TransactionStatus = TransactionStatus.Committed.ToString(),
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+                }
+            }
+            public static IEnumerable<object[]> Should_SelectData_RsEvent()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkRsEvent prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_RS_TAXABLE_EVENT entity, LinkedTransactionEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkRsEvent()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENTPACKAGEID = 81,
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    null,
+                    new EMS_RS_TAXABLE_EVENT()
+                    {
+                        RSTAXABLEEVENTID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EVENTDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESTAXED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.RSA.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsEvent,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_TAXABLE_EVENT()
+                    {
+                        RSTAXABLEEVENTID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EVENTDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESTAXED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsEvent,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkRsEvent()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                                DOCUMENTPACKAGEID = 81
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new EMS_RS_TAXABLE_EVENT()
+                    {
+                        RSTAXABLEEVENTID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        EVENTDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESTAXED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.RsEvent,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+                }
+            }
+            public static IEnumerable<object[]> Should_SelectData_PIU()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkPIURepurchase prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_STOCK_REPURCHASE entity, LinkedTransactionEnvelopeDTO expected)> data()
+                {
+                    yield return (new DocumentPackageRecipientLinkPIURepurchase()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENTPACKAGEID = 81,
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+
+                        }
+                    },
+                    null,
+                    new EMS_STOCK_REPURCHASE()
+                    {
+                        ID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        REPURCHASEDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESREPURCHASED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.RSA.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.PIURepurchase,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new EMS_STOCK_REPURCHASE()
+                    {
+                        ID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        REPURCHASEDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESREPURCHASED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Active.ToString(),
+                        GrantType = AwardType.ISO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.PIURepurchase,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkPIURepurchase()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                                DOCUMENTPACKAGEID = 81
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                },
+                                DOCUMENT_PACKAGE = new DocumentPackageSignature()
+                                {
+                                    DOCUMENTPACKAGEID = 81
+                                }
+                            }
+                        }
+                    },
+                    new EMS_STOCK_REPURCHASE()
+                    {
+                        ID = 5,
+                        EMS_RS_AWARD = new EMS_RS_AWARD()
+                        {
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                FIRSTNAME = "EQH First",
+                                MIDDLENAME = "EQH Middle",
+                                LASTNAME = "EQH Last",
+                                EQUITYHOLDERCODE = "eqh code",
+                            },
+                            AWARDDATE = DateTime.Now.Date.AddDays(-100),
+                            BS__EMS_STOCK_OPTION_PLAN = new BS__EMS_STOCK_OPTION_PLAN()
+                            {
+                                STOCKOPTIONPLANID = 89,
+                                STOCKOPTIONPLANNAME = "The Plan",
+                                SEQUENCENUM = 56,
+                            },
+                            RSAWARDID = 7,
+                            AWARDNUMBER = "15",
+                            GRANTPACKAGECODEID = 1008
+                        },
+                        REPURCHASEDATE = DateTime.Now.Date.AddDays(-105),
+                        SHARESREPURCHASED = 100,
+                    },
+                    new LinkedTransactionEnvelopeDTO()
+                    {
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantDate = DateTime.Now.Date.AddDays(-100),
+                        GrantNumber = "15",
+                        GrantPackageCode = "gpc1",
+                        GrantStatus = GrantStatus.Cancelled.ToString(),
+                        GrantType = AwardType.NQSO.ToString(),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.PIURepurchase,
+                        MiddleName = "EQH Middle",
+                        PlanId = 89,
+                        PlanName = "The Plan",
+                        PlanSequenceNumber = 56,
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                        GrantId = 7,
+                        PackageId = 81,
+                        TransactionDate = DateTime.Now.Date.AddDays(-105),
+                        TransactionId = 5,
+                        TransactionSequenceNumber = null,
+                        TransactionShares = 100,
+                        TransactionStatus = null,
+                        TransactionType = TransactionType.OptionExercise.ToString(),
+                    });
+                }
+            }
+        }
+
+        public static class GetLinkedSeedCapitalIssueEnvelopesByGrantPackageCodeForSeedCapitalAcceptance
+        {
+            public static IEnumerable<object[]> Should_SelectData()
+            {
+                return data().Select(x => new object[] { x.prl, x.erl, x.entity, x.expected });
+
+                IEnumerable<(DocumentPackageRecipientLinkGrantPackageCode prl, DOCUMENT_ENVELOPE_RCPT_LINK erl, EMS_SEEDCAPITAL_SECURITY_ISSUE entity, LinkedSeedCapitalIssuanceEnvelopeDTO expected)> data()
+                {
+                    // Equity Holder
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSeedCapitalAcceptance()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    null,
+                    new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                    {
+                        ID = 5,
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                        },
+                        BS__EMS_SECURITIES = new BS__EMS_SECURITIES()
+                        {
+                            SECURITYNAME = "conv sec name"
+                        },
+                        DEBTIDNUMBER = "debt id number",
+                        DEBTISSUED = 852,
+                        GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                        GRANTPKGCODE = 10008,
+                        ISSUEDATE = DateTime.Now.Date.AddDays(-103),
+                        EmsSeedCapital = new EmsSeedCapital()
+                        {
+                            SecurityName = "seed cap security name"
+                        }
+                    },
+                    new LinkedSeedCapitalIssuanceEnvelopeDTO()
+                    {
+                        ConversionSecurityName = "conv sec name",
+                        DebtIdNumber = "debt id number",
+                        DebtIssued = 852,
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = null,
+                        EnvelopeId = null,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantActionSetup = GrantActionSetup.None.ToString(),
+                        GrantPackageCode = "gpc code",
+                        IssueDate = DateTime.Now.Date.AddDays(-103),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.SeedCapitalIssue,
+                        MiddleName = "EQH Middle",
+                        SecurityName = "seed cap security name",
+                        Status = EnvelopeStatus.Pending,
+                        StatusDate = null,
+                    });
+
+                    yield return (null, new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                    {
+                        ID = 5,
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                        },
+                        BS__EMS_SECURITIES = new BS__EMS_SECURITIES()
+                        {
+                            SECURITYNAME = "conv sec name"
+                        },
+                        DEBTIDNUMBER = "debt id number",
+                        DEBTISSUED = 852,
+                        GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                        ISSUEDATE = DateTime.Now.Date.AddDays(-103),
+                        EmsSeedCapital = new EmsSeedCapital()
+                        {
+                            SecurityName = "seed cap security name"
+                        }
+                    },
+                    new LinkedSeedCapitalIssuanceEnvelopeDTO()
+                    {
+                        ConversionSecurityName = "conv sec name",
+                        DebtIdNumber = "debt id number",
+                        DebtIssued = 852,
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantActionSetup = GrantActionSetup.None.ToString(),
+                        GrantPackageCode = null,
+                        IssueDate = DateTime.Now.Date.AddDays(-103),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.SeedCapitalIssue,
+                        MiddleName = "EQH Middle",
+                        SecurityName = "seed cap security name",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+
+                    yield return (new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                        {
+                            DOCUMENT_PACKAGE = new DocumentPackageSeedCapitalAcceptance()
+                            {
+                                DOCUMENT_PACKAGE_DOCUMENTS = new List<DOCUMENT_PACKAGE_DOCUMENT>()
+                            },
+                            RecipientAuth = RecipientAuth.Portal,
+                        }
+                    },
+                    new DOCUMENT_ENVELOPE_RCPT_LINK()
+                    {
+                        DOCUMENT_ENVELOPE_RECIPIENT = new DOCUMENT_ENVELOPE_RECIPIENT()
+                        {
+                            DOCUMENT_ENVELOPE = new DOCUMENT_ENVELOPE()
+                            {
+                                DOCUMENTENVELOPEID = 20,
+                                DOCUMENT_PACKAGE_RELEASE = new DOCUMENT_PACKAGE_RELEASE()
+                                {
+                                    COUNTER = 80
+                                }
+                            }
+                        }
+                    },
+                    new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                    {
+                        ID = 5,
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                        {
+                            EQUITYHOLDERID = 115,
+                            EQUITYHOLDERCODE = "eqh code",
+                            FIRSTNAME = "EQH First",
+                            MIDDLENAME = "EQH Middle",
+                            LASTNAME = "EQH Last",
+                        },
+                        BS__EMS_SECURITIES = new BS__EMS_SECURITIES()
+                        {
+                            SECURITYNAME = "conv sec name"
+                        },
+                        DEBTIDNUMBER = "debt id number",
+                        DEBTISSUED = 852,
+                        GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                        ISSUEDATE = DateTime.Now.Date.AddDays(-103),
+                        EmsSeedCapital = new EmsSeedCapital()
+                        {
+                            SecurityName = "seed cap security name"
+                        }
+                    },
+                    new LinkedSeedCapitalIssuanceEnvelopeDTO()
+                    {
+                        ConversionSecurityName = "conv sec name",
+                        DebtIdNumber = "debt id number",
+                        DebtIssued = 852,
+                        DisplayName = "EQH Last, EQH First EQH Middle",
+                        EntityId = 5,
+                        EnvelopeCode = "ENV-80",
+                        EnvelopeId = 20,
+                        EquityHolderCode = "eqh code",
+                        FirstName = "EQH First",
+                        GrantActionSetup = GrantActionSetup.None.ToString(),
+                        GrantPackageCode = null,
+                        IssueDate = DateTime.Now.Date.AddDays(-103),
+                        LastName = "EQH Last",
+                        LinkType = RecipientLinkType.SeedCapitalIssue,
+                        MiddleName = "EQH Middle",
+                        SecurityName = "seed cap security name",
+                        Status = EnvelopeStatus.Released,
+                        StatusDate = DateTime.Now.AddDays(-5),
+                    });
+                }
+            }
+        }
+
+        public static class LinkedRecipientEnvelopeDTOData<T> where T : LinkedRecipientEnvelopeDTO, new()
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<T>> data()
+                {
+                    return new List<FilterData<T>>()
+                    {
+                        FilterData<T>.SimpleFilter_Number(x => x.EnvelopeId, x => new T { EnvelopeId = x }),
+                        FilterData<T>.SimpleFilter_Number(x => x.EntityId, x => new T { EntityId = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.EnvelopeCode, x => new T { EnvelopeCode = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.EquityHolderCode, x => new T { EquityHolderCode = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.DisplayName, x => new T { DisplayName = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.FirstName, x => new T { FirstName = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.MiddleName, x => new T { MiddleName = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.LastName, x => new T { LastName = x }),
+                    }
+                    .Concat(FilterData<T>.SimpleFilter_Enum<EnvelopeStatus>(x => x.Status, x => new T { Status = x }))
+                    .Concat(FilterData<T>.SimleFilter_Date(x => x.StatusDate, x => new T { StatusDate = x }))
+                    .Concat(FilterData<T>.SimpleFilter_Enum<RecipientLinkType>(x => x.LinkType, x => new T { LinkType = x }))
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<T>> data()
+                {
+                    return SortData<T>.NumberSort(x => x.EnvelopeId, x => new T() { EnvelopeId = x })
+                        .Concat(SortData<T>.NumberSort(x => x.EntityId, x => new T() { EntityId = x }))
+                        .Concat(SortData<T>.StringSort(x => x.EnvelopeCode, x => new T() { EnvelopeCode = x }))
+                        .Concat(SortData<T>.StringSort(x => x.EquityHolderCode, x => new T() { EquityHolderCode = x }))
+                        .Concat(SortData<T>.StringSort(x => x.DisplayName, x => new T() { DisplayName = x }))
+                        .Concat(SortData<T>.StringSort(x => x.FirstName, x => new T() { FirstName = x }))
+                        .Concat(SortData<T>.StringSort(x => x.MiddleName, x => new T() { MiddleName = x }))
+                        .Concat(SortData<T>.StringSort(x => x.LastName, x => new T() { LastName = x }))
+                        .Concat(SortData<T>.EnumSort(x => x.Status, x => new T() { Status = x }))
+                        .Concat(SortData<T>.DateSort(x => x.StatusDate, x => new T() { StatusDate = x }))
+                        .Concat(SortData<T>.EnumSort(x => x.LinkType, x => new T() { LinkType = x }))
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedEquityHolderEnvelopeDTOData
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<LinkedEquityHolderEnvelopeDTO>> data()
+                {
+                    return new List<FilterData<LinkedEquityHolderEnvelopeDTO>>()
+                    {
+                        FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum(x => x.Department, x => new LinkedEquityHolderEnvelopeDTO { Department = x }),
+                        FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum(x => x.ExperienceGroup, x => new LinkedEquityHolderEnvelopeDTO { ExperienceGroup = x }),
+                        FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum(x => x.JobTitle, x => new LinkedEquityHolderEnvelopeDTO { JobTitle = x }),
+                        FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum(x => x.Subsidiary, x => new LinkedEquityHolderEnvelopeDTO { Subsidiary = x }),
+                    }
+                    .Concat(FilterData<LinkedEquityHolderEnvelopeDTO>.SimleFilter_Date(x => x.HireDate, x => new LinkedEquityHolderEnvelopeDTO { HireDate = x }))
+                    .Concat(FilterData<LinkedEquityHolderEnvelopeDTO>.SimleFilter_Date(x => x.TerminationDate, x => new LinkedEquityHolderEnvelopeDTO { TerminationDate = x }))
+                    .Concat(FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum<EquityHolderRelationship>(x => x.RelationshipToCompany, x => new LinkedEquityHolderEnvelopeDTO { RelationshipToCompany = x }))
+                    .Concat(FilterData<LinkedEquityHolderEnvelopeDTO>.SimpleFilter_StringEnum<EquityHolderStatus>(x => x.EquityHolderStatus, x => new LinkedEquityHolderEnvelopeDTO { EquityHolderStatus = x }))
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<LinkedEquityHolderEnvelopeDTO>> data()
+                {
+                    return SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.Department, x => new LinkedEquityHolderEnvelopeDTO() { Department = x })
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.ExperienceGroup, x => new LinkedEquityHolderEnvelopeDTO() { Department = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.JobTitle, x => new LinkedEquityHolderEnvelopeDTO() { Department = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.Subsidiary, x => new LinkedEquityHolderEnvelopeDTO() { Department = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.DateSort(x => x.HireDate, x => new LinkedEquityHolderEnvelopeDTO { HireDate = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.DateSort(x => x.TerminationDate, x => new LinkedEquityHolderEnvelopeDTO { TerminationDate = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.RelationshipToCompany, x => new LinkedEquityHolderEnvelopeDTO { RelationshipToCompany = x }))
+                        .Concat(SortData<LinkedEquityHolderEnvelopeDTO>.StringSort(x => x.EquityHolderStatus, x => new LinkedEquityHolderEnvelopeDTO { EquityHolderStatus = x }))
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedGrantEnvelopeDTOData<T> where T : LinkedGrantEnvelopeDTO, new()
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<T>> data()
+                {
+                    return new List<FilterData<T>>()
+                    {
+                        FilterData<T>.SimpleFilter_StringEnum(x => x.GrantPackageCode, x => new T { GrantPackageCode = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.GrantNumber, x => new T { GrantNumber = x }),
+                        FilterData<T>.SimpleFilter_String(x => x.PlanName, x => new T { PlanName = x }),
+                        FilterData<T>.SimpleFilter_Number(x => x.PlanId, x => new T { PlanId = x }),
+                        FilterData<T>.SimpleFilter_Number(x => x.PlanSequenceNumber, x => new T { PlanSequenceNumber = x }),
+                    }
+                    .Concat(FilterData<T>.SimleFilter_Date(x => x.GrantDate, x => new T { GrantDate = x }))
+                    .Concat(FilterData<T>.SimpleFilter_StringEnum<GrantStatus>(x => x.GrantStatus, x => new T { GrantStatus = x }))
+                    .Concat(FilterData<T>.SimpleFilter_StringEnum<AwardType>(x => x.GrantType, x => new T { GrantType = x }))
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<T>> data()
+                {
+                    return SortData<T>.DateSort(x => x.GrantDate, x => new T() { GrantDate = x })
+                        .Concat(SortData<T>.StringSort(x => x.GrantNumber, x => new T() { GrantNumber = x }))
+                        .Concat(SortData<T>.StringSort(x => x.GrantPackageCode, x => new T() { GrantPackageCode = x }))
+                        .Concat(SortData<T>.StringSort(x => x.GrantStatus, x => new T() { GrantStatus = x }))
+                        .Concat(SortData<T>.StringSort(x => x.GrantType, x => new T() { GrantType = x }))
+                        .Concat(SortData<T>.StringSort(x => x.PlanName, x => new T() { PlanName = x }))
+                        .Concat(SortData<T>.StringSort(x => x.PlanName, x => new T() { PlanName = x }))
+                        .Concat(SortData<T>.NumberSort(x => x.PlanId, x => new T { PlanId = x }))
+                        .Concat(SortData<T>.NumberSort(x => x.PlanSequenceNumber, x => new T { PlanSequenceNumber = x }))
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedPlanEnvelopeDTOData
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<LinkedPlanEnvelopeDTO>> data()
+                {
+                    return new List<FilterData<LinkedPlanEnvelopeDTO>>()
+                    {
+                        FilterData<LinkedPlanEnvelopeDTO>.SimpleFilter_Number(x => x.SequenceNumber, x => new LinkedPlanEnvelopeDTO { SequenceNumber = x }),
+                    }
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<LinkedPlanEnvelopeDTO>> data()
+                {
+                    return SortData<LinkedPlanEnvelopeDTO>.NumberSort(x => x.SequenceNumber, x => new LinkedPlanEnvelopeDTO() { SequenceNumber = x })
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedDistributionGroupEnvelopeDTOData
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<LinkedDistributionGroupEnvelopeDTO>> data()
+                {
+                    return new List<FilterData<LinkedDistributionGroupEnvelopeDTO>>()
+                    {
+                        FilterData<LinkedDistributionGroupEnvelopeDTO>.SimpleFilter_String(x => x.CompanyName, x => new LinkedDistributionGroupEnvelopeDTO { CompanyName = x }),
+                        FilterData<LinkedDistributionGroupEnvelopeDTO>.SimpleFilter_String(x => x.Title, x => new LinkedDistributionGroupEnvelopeDTO { Title = x }),
+                    }
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<LinkedDistributionGroupEnvelopeDTO>> data()
+                {
+                    return SortData<LinkedDistributionGroupEnvelopeDTO>.StringSort(x => x.CompanyName, x => new LinkedDistributionGroupEnvelopeDTO() { CompanyName = x })
+                        .Concat(SortData<LinkedDistributionGroupEnvelopeDTO>.StringSort(x => x.Title, x => new LinkedDistributionGroupEnvelopeDTO() { Title = x }))
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedTransactionEnvelopeDTOData
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<LinkedTransactionEnvelopeDTO>> data()
+                {
+                    return new List<FilterData<LinkedTransactionEnvelopeDTO>>()
+                    {
+                        FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_Number(x => x.PackageId, x => new LinkedTransactionEnvelopeDTO { PackageId = x }),
+                        FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_Number(x => x.GrantId, x => new LinkedTransactionEnvelopeDTO { GrantId = x }),
+                        FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_Number(x => x.TransactionSequenceNumber, x => new LinkedTransactionEnvelopeDTO { TransactionSequenceNumber = x }),
+                        FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_Number(x => x.TransactionShares, x => new LinkedTransactionEnvelopeDTO { TransactionShares = x }),
+                        FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_Number(x => x.TransactionId, x => new LinkedTransactionEnvelopeDTO { TransactionId = x }),
+                    }
+                    .Concat(FilterData<LinkedTransactionEnvelopeDTO>.SimleFilter_Date(x => x.TransactionDate, x => new LinkedTransactionEnvelopeDTO { TransactionDate = x }))
+                    .Concat(FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_StringEnum<TransactionStatus>(x => x.TransactionStatus, x => new LinkedTransactionEnvelopeDTO { TransactionStatus = x }))
+                    .Concat(FilterData<LinkedTransactionEnvelopeDTO>.SimpleFilter_StringEnum<TransactionType>(x => x.TransactionType, x => new LinkedTransactionEnvelopeDTO { TransactionType = x }))
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<LinkedTransactionEnvelopeDTO>> data()
+                {
+                    return SortData<LinkedTransactionEnvelopeDTO>.NumberSort(x => x.GrantId, x => new LinkedTransactionEnvelopeDTO() { GrantId = x })
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.NumberSort(x => x.PackageId, x => new LinkedTransactionEnvelopeDTO() { PackageId = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.DateSort(x => x.TransactionDate, x => new LinkedTransactionEnvelopeDTO() { TransactionDate = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.NumberSort(x => x.TransactionSequenceNumber, x => new LinkedTransactionEnvelopeDTO() { TransactionSequenceNumber = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.NumberSort(x => x.TransactionShares, x => new LinkedTransactionEnvelopeDTO() { TransactionShares = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.StringSort(x => x.TransactionStatus, x => new LinkedTransactionEnvelopeDTO() { TransactionStatus = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.StringSort(x => x.TransactionType, x => new LinkedTransactionEnvelopeDTO() { TransactionType = x }))
+                    .Concat(SortData<LinkedTransactionEnvelopeDTO>.NumberSort(x => x.TransactionId, x => new LinkedTransactionEnvelopeDTO() { TransactionId = x }))
+                    ;
+                }
+            }
+        }
+
+        public static class LinkedSeedCapitalIssuanceEnvelopeDTOData
+        {
+            public static IEnumerable<object[]> Should_Filter()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>> data()
+                {
+                    return new List<FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>>()
+                    {
+                        FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_String(x => x.ConversionSecurityName, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { ConversionSecurityName = x }),
+                        FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_String(x => x.DebtIdNumber, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { DebtIdNumber = x }),
+                        FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_Number(x => x.DebtIssued, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { DebtIssued = x }),
+                        FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_String(x => x.SecurityName, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { SecurityName = x }),
+                        FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_StringEnum(x => x.GrantPackageCode, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { GrantPackageCode = x }),
+                    }
+                    .Concat(FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimpleFilter_StringEnum<GrantActionSetup>(x => x.GrantActionSetup, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { GrantActionSetup = x }))
+                    .Concat(FilterData<LinkedSeedCapitalIssuanceEnvelopeDTO>.SimleFilter_Date(x => x.IssueDate, x => new LinkedSeedCapitalIssuanceEnvelopeDTO { IssueDate = x }))
+                    ;
+                }
+            }
+            public static IEnumerable<object[]> Should_Sort()
+            {
+                return data().Select(x => new object[] { x });
+                IEnumerable<SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>> data()
+                {
+                    return SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.StringSort(x => x.ConversionSecurityName, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { ConversionSecurityName = x })
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.StringSort(x => x.DebtIdNumber, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { DebtIdNumber = x }))
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.NumberSort(x => x.DebtIssued, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { DebtIssued = x }))
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.StringSort(x => x.GrantActionSetup, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { GrantActionSetup = x }))
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.StringSort(x => x.GrantPackageCode, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { GrantPackageCode = x }))
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.DateSort(x => x.IssueDate, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { IssueDate = x }))
+                        .Concat(SortData<LinkedSeedCapitalIssuanceEnvelopeDTO>.StringSort(x => x.SecurityName, x => new LinkedSeedCapitalIssuanceEnvelopeDTO() { SecurityName = x }))
+                    ;
+                }
             }
         }
 

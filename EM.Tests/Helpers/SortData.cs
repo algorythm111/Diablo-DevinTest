@@ -42,7 +42,55 @@ namespace EM.Tests.Helpers
             return NumberSort(propName, propSelector.Compile(), propSetter);
         }
 
+        public static IEnumerable<SortData<T>> NumberSort(Expression<Func<T, int?>> propSelector, Func<int, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return NumberSort(propName, propSelector.Compile(), propSetter);
+        }
+
+        public static IEnumerable<SortData<T>> NumberSort(Expression<Func<T, decimal?>> propSelector, Func<decimal, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return NumberSort(propName, propSelector.Compile(), propSetter);
+        }
+      
+        public static IEnumerable<SortData<T>> NumberSort(Expression<Func<T, decimal>> propSelector, Func<decimal, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return NumberSort(propName, propSelector.Compile(), propSetter);
+        }
+
+        public static IEnumerable<SortData<T>> NumberSort(string column, Func<T, decimal?> expectedSort, Func<decimal, T> generator)
+        {
+            return Sort(column, expectedSort, new decimal[] { 2, 1, 3 }.Select(generator).ToList());
+        }
+        
+        public static IEnumerable<SortData<T>> NumberSort(string column, Func<T, decimal> expectedSort, Func<decimal, T> generator)
+        {
+            return Sort(column, expectedSort, new decimal[] { 2, 1, 3 }.Select(generator).ToList());
+        }
+
         public static IEnumerable<SortData<T>> NumberSort(string column, Func<T, int> expectedSort, Func<int, T> generator)
+        {
+            return Sort(column, expectedSort, new int[] { 2, 1, 3 }.Select(generator).ToList());
+        }
+
+        public static IEnumerable<SortData<T>> NumberSort(string column, Func<T, int?> expectedSort, Func<int, T> generator)
         {
             return Sort(column, expectedSort, new int[] { 2, 1, 3 }.Select(generator).ToList());
         }
@@ -94,6 +142,17 @@ namespace EM.Tests.Helpers
             return DateSort(propName, DateTime.Now, x => propSelector.Compile()(x), x => propSetter(x));
         }
 
+        public static IEnumerable<SortData<T>> DateSort(Expression<Func<T, DateTime?>> propSelector, Func<DateTime, T> propSetter)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+
+            string propName = me.Member.Name;
+            return DateSort(propName, DateTime.Now, x => propSelector.Compile()(x), x => propSetter(x));
+        }
+
         public static IEnumerable<SortData<T>> DateSort(Expression<Func<T, DateTimeOffset?>> propSelector, Func<DateTimeOffset?, T> propSetter)
         {
             if (!(propSelector.Body is MemberExpression me))
@@ -105,7 +164,7 @@ namespace EM.Tests.Helpers
             return DateSort(propName, DateTimeOffset.Now, x => propSelector.Compile()(x), x => propSetter(x));
         }
 
-        public static IEnumerable<SortData<T>> DateSort(string column, DateTime reference, Func<T, DateTime> expectedSort, Func<DateTime, T> generator)
+        public static IEnumerable<SortData<T>> DateSort(string column, DateTime reference, Func<T, DateTime?> expectedSort, Func<DateTime, T> generator)
         {
             return Sort(column, expectedSort, new DateTime[] { reference.AddDays(-1), reference.AddDays(1), reference }.Select(generator).ToList());
         }
