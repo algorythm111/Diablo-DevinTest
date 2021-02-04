@@ -311,7 +311,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IPhoneNumberUtil phoneNumberUtil = null,
                IEmConfiguration emConfiguration = null,
                ICompanyContactService companyContactService = null,
-            ISeedCapitalTransactionRepository seedCapitalTransactionRepository = null)
+               ISeedCapitalTransactionRepository seedCapitalTransactionRepository = null,
+               IEquityHolderRepository equityHolderRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -345,7 +346,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 phoneNumberUtil,
                 emConfiguration,
                 companyContactService,
-                seedCapitalTransactionRepository);
+                seedCapitalTransactionRepository,
+                equityHolderRepository);
         }
     }
 }

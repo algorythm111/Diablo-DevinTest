@@ -51,6 +51,7 @@ using Document = EM.BusinessLogic.Documents.Document;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
+[assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")] // for unit tests
 namespace EM.BusinessLogic.Services
 {
     public class DocumentManagementService : IDocumentManagementService
@@ -102,6 +103,7 @@ namespace EM.BusinessLogic.Services
         private readonly IEmConfiguration _emConfiguration;
         private readonly ICompanyContactService _companyContactService;
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
+        private readonly IEquityHolderRepository _equityHolderRepository;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -141,7 +143,8 @@ namespace EM.BusinessLogic.Services
             IPhoneNumberUtil phoneNumberUtil,
             IEmConfiguration emConfiguration,
             ICompanyContactService companyContactService,
-            ISeedCapitalTransactionRepository  seedCapitalTransactionRepository)
+            ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
+            IEquityHolderRepository equityHolderRepository)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -175,6 +178,7 @@ namespace EM.BusinessLogic.Services
             _emConfiguration = emConfiguration;
             _companyContactService = companyContactService;
             _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
+            _equityHolderRepository = equityHolderRepository;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -2191,29 +2195,36 @@ namespace EM.BusinessLogic.Services
                 },
                 eqhLink => eqhLink.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
-                eqhLink => _documentManagementRepository.GetPackageLinkedEquityHolderEnvelopesOld(companyId, packageId, x => new EnvelopeRecipient()
+                eqhLink =>
                 {
-                    Email = x.EquityHolder.Email,
-                    EntityId = x.EquityHolder.Id,
-                    EnvelopeId = 0,
-                    ExternalId = null,
-                    FirstName = x.EquityHolder.FirstName,
-                    Id = 0,
-                    LastName = x.EquityHolder.LastName,
-                    PackageRecipientId = x.PackageRecipient.PackageRecipientId,
-                    RecipientAuth = x.PackageRecipient.AuthType,
-                    RecipientIndex = x.PackageRecipient.RecipientIndex,
-                    RecipientLinkType = RecipientLinkType.EquityHolder,
-                    RecipientRole = x.PackageRecipient.RecipientRole,
-                    RecipientStatus = RecipientStatus.Pending,
-                    RecipientType = x.PackageRecipient.RecipientType,
-                    SignOrder = x.PackageRecipient.SignOrder,
-                    SmsPhone = x.EquityHolder.HomeCellPhone,
-                    VendorUrl = null
-                },
-                    q => q.Where(x => x.EquityHolder.Id == eqhLink.EntityId && x.PackageRecipient != null).OrderBy(x => x.PackageEnvelope.Id), 1, 1)
-                    .envelopes
-                    .FirstOrDefault());
+                    var rec = _documentManagementRepository.GetPackageRecipients(companyId, packageId, 1, int.MaxValue,
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                        x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
+                    .First();
+                    EquityHolder equityHolder = _equityHolderRepository.FindById(eqhLink.EntityId, companyId, DateTime.Now);
+                    return new EnvelopeRecipient()
+                    {
+                        Email = equityHolder.EmailAddress,
+                        EntityId = eqhLink.EntityId,
+                        EnvelopeId = 0,
+                        ExternalId = null,
+                        FirstName = equityHolder.FirstName,
+                        RecipientAuth = rec.AuthType,
+                        Id = 0,
+                        LastName = eqhLink.LastName,
+                        PackageRecipientId = rec.PackageRecipientId,
+                        RecipientIndex = rec.RecipientIndex,
+                        RecipientLinkType = eqhLink.LinkType,
+                        RecipientRole = rec.RecipientRole,
+                        RecipientStatus = RecipientStatus.Pending,
+                        RecipientType = rec.RecipientType,
+                        SignOrder = rec.SignOrder,
+                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                    };
+                });
         }
 
         [Transaction]
@@ -2416,7 +2427,7 @@ namespace EM.BusinessLogic.Services
                 saveResult.Errors.Add("Multiple packages reference this exercise. Cannot release envelope");
                 return Task.FromResult(saveResult as ISaveResult);
             }
-            else if (links.Skip(1).Any(l => l.Status != EnvelopeStatus.Voided))
+            else if (links.Any(l => l.Status != EnvelopeStatus.Voided && l.Status != EnvelopeStatus.Pending))
             {
                 _logger.LogError("Exercise contains existing envelope and cannot be re-released (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released");
@@ -3583,7 +3594,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
+        internal virtual Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
             Func<T1, RecipientLinkType?> linkTypeSelector,
             Func<T1, int> entityIdSelector,
@@ -3599,7 +3610,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private async Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
+        internal virtual async Task<ISaveResult> ReleaseEnvelopes<T1, T2>(int companyId, int userId, int roleId, int packageId,
             List<T1> selectedEnvelopes,
             Func<T1, RecipientLinkType?> linkTypeSelector,
             Func<T1, int> entityIdSelector,
