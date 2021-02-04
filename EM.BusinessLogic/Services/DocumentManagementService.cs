@@ -2125,8 +2125,8 @@ namespace EM.BusinessLogic.Services
                 {
                     var x = _documentManagementRepository.GetLinkedGrantsEnvelopesByGrant(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ award.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ award.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
                     }, null);
 
                     return x.pageData.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
@@ -2237,8 +2237,8 @@ namespace EM.BusinessLogic.Services
                 {
                     var envelopes = _documentManagementRepository.GetLinkedGrantsEnvelopesByPlan(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ sel.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ sel.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ sel.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ sel.EntityId.ToString()} },
                     }, null).pageData;
 
                     return envelopes.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
@@ -2296,10 +2296,10 @@ namespace EM.BusinessLogic.Services
                 x => x.EntityId,
                 (package, award) =>
                 {
-                    var envelopes = _documentManagementRepository.GetLinkedGrantsEnvelopesByPlan(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
+                    var envelopes = _documentManagementRepository.GetLinkedGrantsEnvelopesByGrantPackageCode(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ award.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ award.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ award.EntityId.ToString()} },
                     }, null).pageData;
 
                     return envelopes.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
@@ -2359,8 +2359,8 @@ namespace EM.BusinessLogic.Services
                 {
                     var envelopes = _documentManagementRepository.GetLinkedCompanyContactsEnvelopesByDistributionGroup(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ contact.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ contact.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ contact.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ contact.EntityId.ToString()} },
                     }, null).pageData;
 
                     return envelopes.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
@@ -2483,8 +2483,8 @@ namespace EM.BusinessLogic.Services
                 {
                     var envelopes = _documentManagementRepository.GetLinkedTransactionEnvelopesByTransaction(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ dto.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ dto.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
                     }, null).pageData;
 
                     return envelopes.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
@@ -2545,8 +2545,8 @@ namespace EM.BusinessLogic.Services
                 {
                     var envelopes = _documentManagementRepository.GetLinkedSeedCapitalIssueEnvelopesByGrantPackageCodeForSeedCapitalAcceptance(companyId, packageId, int.MaxValue, 1, new Dictionary<string, List<string>>()
                     {
-                        {nameof(LinkedGrantEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ dto.LinkType.ToString()} },
-                        {nameof(LinkedGrantEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.LinkType).FormatCamelCase(), new List<string>(){ dto.LinkType.ToString()} },
+                        {nameof(LinkedRecipientEnvelopeDTO.EntityId).FormatCamelCase(), new List<string>(){ dto.EntityId.ToString()} },
                     }, null).pageData;
 
                     return envelopes.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
