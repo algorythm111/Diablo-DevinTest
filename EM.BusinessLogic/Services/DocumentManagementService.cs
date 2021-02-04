@@ -2130,7 +2130,7 @@ namespace EM.BusinessLogic.Services
                     }, null);
 
                     return x.pageData.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Pending) ??
-                        x.pageData.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
+                        x.pageData.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Invalid) ??
                         x.pageData.FirstOrDefault();
                 },
                 al => al.Status,
