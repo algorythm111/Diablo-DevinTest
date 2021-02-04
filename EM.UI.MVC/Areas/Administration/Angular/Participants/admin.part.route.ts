@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     angular.module('admin.participants').config(routeConfig);
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
@@ -60,6 +60,14 @@
             controller: 'admin.part.ctrl.piuTaxDistribution as ctrl',
             onEnter: () => {
                 currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.PIUTAXDISTRIBUTION');
+            }
+        });
+
+        $stateProvider.state('Documents', {
+            url: '/Documents',
+            templateUrl: '/EM/Areas/Administration/Angular/Participants/admin.part.tmpl.documents.html',
+            onEnter: () => {
+                currentContext.set('ADMINISTRATION.PARTICIPANTS.PARTICIPANTDETAIL.DOCUMENTS');
             }
         });
     }

@@ -42,7 +42,7 @@
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.GRANTS.GRANTDETAILS.VESTINGSCHEDULES') > -1">
                             <a href="#" role="tab" ui-sref="VestingSchedules" ui-sref-active="tab-title-active">Vesting Schedule</a>
                         </li>
-                        
+
                         <li ng-if="headerCtrl.isPerformanceType" role="presentation" ng-class="headerCtrl.valService.validationContext.performanceForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="PerformanceEarning" ui-sref-active="tab-title-active">Performance</a>
                         </li>
@@ -63,14 +63,18 @@
                             <a href="#" role="tab" ui-sref="Cancellations" ui-sref-active="tab-title-active">Cancellations</a>
                         </li>
 
+                        <li role="presentation"
+                            ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1">
+                            <a href="" role="tab" ui-sref="Documents" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
+                        </li>
                     </ul>
 
                 </div>
             </div>
         </div><!-- End title bar -->
 
-        <div class="container static-header-view-container" ng-class="(headerCtrl.useExpandedSize && headerCtrl.currentState.current.name === 'PerformanceEarning') || headerCtrl.currentState.current.name === 'Transactions'  || headerCtrl.currentState.current.name === 'Cancellations'? 'full-width' : ''">
-            
+        <div class="static-header-view-container" ng-class="headerCtrl.containerClass">
+
             <treasure-overlay-spinner active="!headerCtrl.grantService.isInitialized.initialized">
                 <div class="row">
                     <div class="col-sm-12">

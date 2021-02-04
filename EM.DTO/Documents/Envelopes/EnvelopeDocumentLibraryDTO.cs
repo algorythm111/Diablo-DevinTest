@@ -24,5 +24,6 @@ namespace EM.DTO.Documents.Envelopes
         public int? EnvelopeId { get; set; }
         public int PackageId { get; set; }
         public string AttachedIdentifierSubCode { get; set; }
+        public decimal EntityLinkId { get; set; }
     }
 }

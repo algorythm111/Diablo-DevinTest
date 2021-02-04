@@ -62,6 +62,10 @@
                             ng-hide="headerCtrl.isNewParticipant">
                             <a href="" role="tab" ui-sref="PiuTaxDistribution" ui-sref-active="tab-title-active" data-target="#/PiuTaxDistribution">PIU Tax Distribution</a>
                         </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.DOCUMENTMANAGEMENT') > -1"
+                            ng-hide="headerCtrl.isNewParticipant">
+                            <a href="" role="tab" ui-sref="Documents" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
+                        </li>
                     </ul>
 
                 </div>
@@ -69,7 +73,7 @@
         </div><!-- End title bar -->
 
         <div class="row-spacer"></div>
-        <div class="container static-header-view-container">
+        <div class="static-header-view-container" ng-class="headerCtrl.currentState.current.name == 'Documents' ? '' : 'container'">
             <treasure-overlay-spinner active="!headerCtrl.participantService.isInitialized.initialized">
                 <div class="row">
                     <div class="col-sm-12">

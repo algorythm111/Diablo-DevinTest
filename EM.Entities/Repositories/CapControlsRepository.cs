@@ -640,8 +640,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<int> investor = null)
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null)
         {
+            List<int> investorList = new List<int>();
+            if (investor != null && investor[0].ToLower() == "all")
+            {
+                var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == clientID).Select(x => new { participantId = x.EQUITYHOLDERID });
+                foreach (var participant in participantEntities)
+                {
+                    investorList.Add(participant.participantId.ToInt());
+                }
+            }
+            else if (investor != null && investor[0].ToLower() != "none")
+            {
+                investorList = investor.Select(x => Int32.Parse(x)).ToList();
+            }
+
             PersonalOutcomeParentParams ppo = new PersonalOutcomeParentParams();
 
             ppo.ClientID = clientID;
@@ -653,7 +667,7 @@ namespace EM.Entities.Repositories
 
             PersonalOutcomeData data = new PersonalOutcomeData(ppo,false,this);
 
-            var po = MapRawToBusinessObject(data, showAll, investor);
+            var po = MapRawToBusinessObject(data, showAll, investorList);
 
             return po;
         }
@@ -904,7 +918,10 @@ namespace EM.Entities.Repositories
             reportExecutors["PIU_EXIT_TABLE_SUMMARY"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), true);
             reportExecutors["PIU_EXIT_TABLE_DETAIL"] = (companyId, filters) => GetPIUExitReport(companyId, DateTime.Parse(filters.First(x => x.FilterCode == "ReportDateRange").ReportFilterItems.Last().Value), false);
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
-            reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(1,1,false);
+            reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
+                Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
+                bool.Parse(filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value),
+                filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList());
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }

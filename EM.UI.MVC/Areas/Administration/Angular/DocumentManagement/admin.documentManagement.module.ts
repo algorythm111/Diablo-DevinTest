@@ -22,7 +22,8 @@
             "admin.documentManagement.documentEnvelopes",
             "treasure-overlay-spinner",
             "admin.transactions.services",
-            "admin.grants.services"
+            "admin.grants.services",
+            "admin.documentManagement.listDirectives"
         ]);
 
     angular.element(document).ready(function () {

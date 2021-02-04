@@ -12,18 +12,29 @@
         id?: number
     }
 
-    interface IFile {
-        size: number,
-        name: string,
-        lastModified: number,
-        type: string
-    }
-
     interface IAddSignerResult {
         source: recipients.SignerSource,
         participantSigners: admin.participants.IEquityHolder[],
         contactSigners: settings.company.contacts.ICompanyContactVM[],
         distributionGroup: settings.utilities.lookups.services.ILookupValueDto,
         newContact: settings.company.contacts.IContact;
+    }
+
+    interface IEnvelopeDocumentLibraryDtoVm {
+        id: number;
+        packageId: number;
+        envelopeId: number;
+        packageType: string;
+        documentCode: string;
+        category: string;
+        documentFriendlyName: string;
+        attachedTo: string;
+        packageName: string;
+        envelopeCode: string;
+        envelopeStatus: string;
+        envelopeStatusDate: string;
+        packageTypeEnum: documentPackages.PackageType;
+        isDownloading?: boolean;
+        isViewing?: boolean;
     }
 }

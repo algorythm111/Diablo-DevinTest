@@ -19,15 +19,14 @@
         </div>
 
         <div class="row"
-             ng-class=
-             "{'static-third-row-tall': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' 
+             ng-class="{'static-third-row-tall': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent'
              && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' 
+             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent'
              && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
              && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent',
-             'static-second-row-tall': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent' 
+             'static-second-row-tall': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'
              || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent'
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' 
+             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PIUEvent'
              || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent'
              || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent'}">
             <!-- alerts -->
@@ -46,29 +45,22 @@
                     <li role="presentation" ng-class="headerCtrl.transactionSvc.validationContext.ordersForm|| !headerCtrl.transactionSvc.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                         <a role="tab" ui-sref="Transactions.EquityTransactions.Details.OrdersTab" ui-sref-active="tab-title-active" data-target="#/Order">Order Details</a>
                     </li>
+                    <li role="presentation" ng-if="headerCtrl.transactionSvc.isDocumentManagementEnabled">
+                        <a role="tab" ui-sref="Transactions.EquityTransactions.Details.DocumentsTab" ui-sref-active="tab-title-active" data-target="#/Documents">Documents</a>
+                    </li>
                 </ul>
 
             </div>
         </div>
 
         <div class="row" ng-if="headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'">
-            
+
         </div>
 
     </div><!-- End title bar -->
 
-    <div class="container"
-         ng-class="{'static-header-view-container': headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.RSEvent'
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' 
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' 
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
-             && headerCtrl.currentState !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent',
-             'static-tabless-header-view-container': headerCtrl.currentState === 'Transactions.EquityTransactions.Details.RSEvent'
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' 
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' 
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent'
-             || headerCtrl.currentState === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent'}">
-        <treasure-overlay-spinner active="!headerCtrl.transactionSvc.isInitialized.initialized">
+    <div ng-class="headerCtrl.containerClassName">
+        <treasure-overlay-spinner active="!headerCtrl.isDocumentsTabActive() && !headerCtrl.transactionSvc.isInitialized.initialized">
             <div class="row">
                 <div class="col-sm-12">
 

@@ -138,7 +138,7 @@
                                                    date-model="schedule.expirationDate" />
                             </div>
                         </div>
-                        <div class="col-sm-2">
+                        <div class="col-sm-2"  ng-if="!ctrl.isPreferenceFixedPricePerShare">
                             <div class="form-group">
                                 <label ng-if="$index === 0">% OF BASIS</label>
                                 <input class="form-control input-sm"
