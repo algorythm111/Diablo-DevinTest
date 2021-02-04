@@ -2926,7 +2926,9 @@ namespace EM.Entities.Repositories
                 x => null);
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
-            var q1 = _documentManagementDal.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId && x.ISDELETED != "Y");
+            var f = false;
+            var q1 = _documentManagementDal.GetPackages(companyId)
+                .Where(x => x.DOCUMENTPACKAGEID == packageId && x.ISDELETED != "Y");
             var q2 = q1.Select(x => new { package = x, envelope = (DOCUMENT_ENVELOPE)null });
             var q3 = q1.SelectMany(x => x.DOCUMENT_ENVELOPES.Select(x1 => new { package = x, envelope = x1 }));
             var query = q2.FullOuterJoin(q3,
@@ -2943,8 +2945,16 @@ namespace EM.Entities.Repositories
                     LastName = null,
                     LinkType = null,
                     MiddleName = null,
-                    Status = x2 != null ? x2.envelope.EnvelopeStatus : envelopeStatusSelector.Invoke(null, null, null).Value,
-                    StatusDate = statusDateSelector.Invoke(x1.package, null, x2.envelope, null, null, 0)
+                    Status = x2 != null ? x2.envelope.EnvelopeStatus : 
+                        envelopeStatusSelector.Invoke("", 
+                            this.context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => f),
+                            this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault(x => f)).Value,
+                    StatusDate = statusDateSelector.Invoke(x1.package,
+                        this.context.DOCUMENT_PACKAGE_RECIPIENTS.FirstOrDefault(x => f),
+                        x2.envelope,
+                        this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x => f),
+                        this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault(x => f), 
+                        0)
                 });
 
             (int totalCount, List<LinkedRecipientEnvelopeDTO> data) = this.Materialize(query.OrderBy(x => x.EnvelopeId), 1, int.MaxValue);
