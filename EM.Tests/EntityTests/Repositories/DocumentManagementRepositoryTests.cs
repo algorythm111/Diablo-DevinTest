@@ -6,9 +6,11 @@ using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.Entities;
 using EM.Entities.Awards;
+using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Documents;
+using EM.Entities.Documents.Configurations;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using EM.Entities.Exercises;
@@ -25,6 +27,7 @@ using LinqKit;
 using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using NSubstitute;
+using OracleInternal.SqlAndPlsqlParser.LocalParsing;
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -344,7 +347,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal);
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
@@ -450,7 +453,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -519,7 +522,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -622,7 +625,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -693,7 +696,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -798,7 +801,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -869,7 +872,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal);
 
@@ -963,7 +966,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal);
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
@@ -1098,7 +1101,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal,
                     grantDal: grantDal,
                     transactionDal: transactionDal);
@@ -1262,7 +1265,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 DocumentManagementRepository uut = CreateUUTForParts(equityHolderQueryFactory: equityHolderQueryFactory,
                     oracleFunctions: oracleFunctions,
-                    databaseContext: oracleContext,
+                    oracleContext: oracleContext,
                     documentManagementDal: documentManagementDal);
                 // DEV NOTE: Actual envelope status selector is tested in different methods. Because we are mocking the expected methods
                 // that return validators, we can assert that this method is called with the returned data and be confident that
@@ -1532,7 +1535,756 @@ namespace EM.Tests.EntityTests.Repositories
             }
         }
 
-        private static DocumentManagementRepository CreateUUT(IOracleContext databaseContext = null,
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedEquityHolderEnvelopeValidationsByEquityHolder
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedEquityHolderEnvelopeValidationsByEquityHolder.Should_Validate), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedEquityHolderEnvelopeValidationsByEquityHolder))]
+            public void Should_Validate(DocumentPackageRecipientLinkEquityHolder entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageSignature()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.EMS_EQUITYHOLDERS, new List<EMS_EQUITYHOLDER>() { entity.EMS_EQUITYHOLDER })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedEquityHolderEnvelopeValidationsByEquityHolder(companyId, packageId, (int)entity.EQUITYHOLDERID);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedGrantEnvelopeValidationsByGrant
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_Option), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_Option(DocumentPackageRecipientLinkStockOption entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>() { entity.BS__EMS_OPTION_GRANT })
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByGrant(companyId, packageId, (int)entity.BS__EMS_OPTION_GRANT.GRANTID, RecipientLinkType.StockOption);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_RsAward), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_RsAward(DocumentPackageRecipientLinkRsAward entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>())
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByGrant(companyId, packageId, (int)entity.EMS_RS_AWARD.RSAWARDID, RecipientLinkType.RsAward);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedGrantEnvelopeValidationsByPlan
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByPlan.Should_Validate_Option), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_Option(DocumentPackageRecipientLinkStockOption entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                {
+                    new DocumentPackageRecipientLinkPlan()
+                    {
+                        STOCKOPTIONPLANID = entity.BS__EMS_OPTION_GRANT.STOCKOPTIONPLANID.Value,
+                        DocumentPackageRecipentDynamic = entity.DocumentPackageRecipentDynamic,
+                    }
+                };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>() { entity.BS__EMS_OPTION_GRANT })
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByPlan(companyId, packageId, (int)entity.BS__EMS_OPTION_GRANT.GRANTID, RecipientLinkType.StockOption);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByPlan.Should_Validate_RsAward), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_RsAward(DocumentPackageRecipientLinkRsAward entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                {
+                    new DocumentPackageRecipientLinkPlan()
+                    {
+                        STOCKOPTIONPLANID = entity.EMS_RS_AWARD.STOCKOPTIONPLANID,
+                        DocumentPackageRecipentDynamic = entity.DocumentPackageRecipentDynamic,
+                    }
+                };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>())
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByPlan(companyId, packageId, (int)entity.EMS_RS_AWARD.RSAWARDID, RecipientLinkType.RsAward);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedGrantEnvelopeValidationsByGrantPackageCode
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrantPackageCode.Should_Validate_Option), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_Option(DocumentPackageRecipientLinkStockOption entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                {
+                    new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        GRANTPACKAGECODEID = entity.BS__EMS_OPTION_GRANT.GRANTPACKAGECODEID.Value,
+                        DocumentPackageRecipentDynamic = entity.DocumentPackageRecipentDynamic,
+                    }
+                };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>() { entity.BS__EMS_OPTION_GRANT })
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByGrantPackageCode(companyId, packageId, (int)entity.BS__EMS_OPTION_GRANT.GRANTID, RecipientLinkType.StockOption);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrantPackageCode.Should_Validate_RsAward), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedGrantEnvelopeValidationsByGrant))]
+            public void Should_Validate_RsAward(DocumentPackageRecipientLinkRsAward entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                {
+                    new DocumentPackageRecipientLinkGrantPackageCode()
+                    {
+                        GRANTPACKAGECODEID = entity.EMS_RS_AWARD.GRANTPACKAGECODEID.Value,
+                        DocumentPackageRecipentDynamic = entity.DocumentPackageRecipentDynamic,
+                    }
+                };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>())
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedGrantEnvelopeValidationsByGrantPackageCode(companyId, packageId, (int)entity.EMS_RS_AWARD.RSAWARDID, RecipientLinkType.RsAward);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedDistributionGroupEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedDistributionGroupEnvelopeValidations.Should_Validate_Eqh), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedDistributionGroupEnvelopeValidations))]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedDistributionGroupEnvelopeValidations.Should_Validate_CI), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedDistributionGroupEnvelopeValidations))]
+            public void Should_Validate(DocumentPackageRecipientLinkCompanyContact entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                entity.COMPANY_CONTACT.COMPANYID = companyId;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>()
+                {
+                    new DocumentPackageRecipientLinkDistributionGroup()
+                    {
+                        DISTRIBUTIONGROUPLOOKUPID = entity.COMPANY_CONTACT.DistributionGroups.First().DISTGROUPLOOKUPVALUEID,
+                        DocumentPackageRecipentDynamic = entity.DocumentPackageRecipentDynamic,
+                    }
+                };
+                var package = new DocumentPackageSignature()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.COMPANY_CONTACT_DISTGROUP, new List<COMPANY_CONTACT_DISTGROUP>() {
+                    new COMPANY_CONTACT_DISTGROUP()
+                    {
+                        DISTGROUPLOOKUPVALUEID = entity.COMPANY_CONTACT.DistributionGroups.First().DISTGROUPLOOKUPVALUEID,
+                        CompanyContact = entity.COMPANY_CONTACT
+                    }})
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((x1, x2, x3) => null);
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedDistributionGroupEnvelopeValidations(companyId, packageId, (int)entity.COMPANYCONTACTID);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedTransactionEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations.Should_Validate_OptionExercise), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations))]
+            public void Should_Validate_OptionExercise(DocumentPackageRecipientLinkExercise entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageExerciseAgreement()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext
+                    .WithMockData(x => x.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>() { entity.BS__EMS_STOCK_OPTION_EXERCISE })
+                    .WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>() { entity.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT })
+                    .WithMockData(x => x.EMS_RS_TAXABLE_EVENTS, new List<EMS_RS_TAXABLE_EVENT>())
+                    .WithMockData(x => x.EMS_STOCK_REPURCHASES, new List<EMS_STOCK_REPURCHASE>())
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedTransactionEnvelopeValidations(companyId, packageId, (int)entity.BS__EMS_STOCK_OPTION_EXERCISE.EXERCISEID, RecipientLinkType.Exercise);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations.Should_Validate_RsEvent), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations))]
+            public void Should_Validate_RsEvent(DocumentPackageRecipientLinkRsEvent entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext
+                    .WithMockData(x => x.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>())
+                    .WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>())
+                    .WithMockData(x => x.EMS_RS_TAXABLE_EVENTS, new List<EMS_RS_TAXABLE_EVENT>() { entity.EMS_RS_TAXABLE_EVENT })
+                    .WithMockData(x => x.EMS_STOCK_REPURCHASES, new List<EMS_STOCK_REPURCHASE>())
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedTransactionEnvelopeValidations(companyId, packageId, (int)entity.EMS_RS_TAXABLE_EVENT.RSTAXABLEEVENTID, RecipientLinkType.RsEvent);
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations.Should_Validate_PIU), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedTransactionEnvelopeValidations))]
+            public void Should_Validate_PIU(DocumentPackageRecipientLinkPIURepurchase entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { entity };
+                var package = new DocumentPackageGrantAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext
+                    .WithMockData(x => x.BS__EMS_STOCK_OPTION_EXERCISES, new List<BS__EMS_STOCK_OPTION_EXERCISE>())
+                    .WithMockData(x => x.BS__EMS_OPTION_GRANTS, new List<BS__EMS_OPTION_GRANT>())
+                    .WithMockData(x => x.EMS_RS_TAXABLE_EVENTS, new List<EMS_RS_TAXABLE_EVENT>())
+                    .WithMockData(x => x.EMS_STOCK_REPURCHASES, new List<EMS_STOCK_REPURCHASE>() { entity.EMS_STOCK_REPURCHASE })
+                    .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_STOCK_REPURCHASE.EMS_RS_AWARD })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector()
+                    .Returns((x1, x2, x3) => entity.EMS_STOCK_REPURCHASE.EMS_RS_AWARD.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault());
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedTransactionEnvelopeValidations(companyId, packageId, (int)entity.EMS_STOCK_REPURCHASE.ID, RecipientLinkType.PIURepurchase);
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        public class GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations
+        {
+            [Theory]
+            [MemberData(nameof(DocumentManagementRepositoryTestData.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations.Should_Validate), MemberType = typeof(DocumentManagementRepositoryTestData.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations))]
+            public void Should_Validate(DocumentPackageRecipientLinkSeedCapitalIssue entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)
+            {
+                // Arrange
+                int companyId = 1;
+                int packageId = 2;
+                var dynRecipient = entity.DocumentPackageRecipentDynamic;
+                dynRecipient.DOCUMENT_PKG_RCPT_LINKS = new List<DOCUMENT_PKG_RCPT_LINK>() { new DocumentPackageRecipientLinkGrantPackageCode(){
+                    GRANTPACKAGECODEID = entity.EMS_SEEDCAPITAL_SECURITY_ISSUE.GRANTPKGCODE.Value,
+                    DocumentPackageRecipentDynamic = dynRecipient,
+                }};
+                var package = new DocumentPackageSeedCapitalAcceptance()
+                {
+                    DOCUMENTPACKAGEID = packageId,
+                    COMPANYID = companyId,
+                    BS__EMS_COMPANY = new BS__EMS_COMPANY() { EMS_COMPANY_EXTENDED = new EMS_COMPANY_EXTENDED() { PPT_GRANT_ACCEPTANCE = "Y" } },
+                    DOCUMENT_PACKAGE_DOCUMENTS = packageDocuments,
+                    DOCUMENT_PACKAGE_RECIPIENTS = equityholderRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>()
+                            .Concat(companyContactRecipients.OfType<DOCUMENT_PACKAGE_RECIPIENT>())
+                            .Concat(new List<DOCUMENT_PACKAGE_RECIPIENT>() { dynRecipient })
+                            .ToList()
+                };
+                dynRecipient.DOCUMENT_PACKAGE = package;
+                entity.EMS_SEEDCAPITAL_SECURITY_ISSUE.COMPANYID = companyId;
+
+                IOracleContext oracleContext = Substitute.For<IOracleContext>();
+                IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
+                IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
+                IEquityHolderQueryFactory equityHolderQueryFactory = Substitute.For<IEquityHolderQueryFactory>();
+
+                oracleContext.WithMockData(x => x.EMS_SEEDCAPITAL_SEC_ISSUE, new List<EMS_SEEDCAPITAL_SECURITY_ISSUE>() { entity.EMS_SEEDCAPITAL_SECURITY_ISSUE })
+                    ;
+
+                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+
+                oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
+                oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
+
+                equityHolderQueryFactory.GetEquityHolderLocationSelector().Returns((x1, x2, x3) => null);
+
+                // Act
+                DocumentManagementRepository uut = CreateUUT(oracleContext: oracleContext,
+                    documentManagementDal: documentManagementDal,
+                    oracleFunctions: oracleFunctions,
+                    equityHolderQueryFactory: equityHolderQueryFactory
+                    );
+                List<LinkedEnvelopeValidationDTO> results = uut.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(companyId, packageId, (int)entity.SEEDCAPITALISSUANCEID);
+
+                // Assert
+                results.Should()
+                    .BeEquivalentTo(expected);
+            }
+        }
+
+        private static DocumentManagementRepository CreateUUT(IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -1547,12 +2299,12 @@ namespace EM.Tests.EntityTests.Repositories
             ITransactionDal transactionDal = null,
             IAwardEnumTranslator awardEnumTranslator = null)
         {
-            return new DocumentManagementRepository(databaseContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
+            return new DocumentManagementRepository(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
                 equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator);
         }
 
-        private static DocumentManagementRepository CreateUUTForParts(IOracleContext databaseContext = null,
+        private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
             LookUpCategoryTranslator lookUpCategoryTranslator = null,
             ICommunicationRepository communicationRepository = null,
             IEquityHolderQueryFactory equityHolderQueryFactory = null,
@@ -1567,7 +2319,7 @@ namespace EM.Tests.EntityTests.Repositories
             ITransactionDal transactionDal = null,
             IAwardEnumTranslator awardEnumTranslator = null)
         {
-            return Substitute.ForPartsOf<DocumentManagementRepository>(databaseContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
+            return Substitute.ForPartsOf<DocumentManagementRepository>(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
                 equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator);
         }

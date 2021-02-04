@@ -218,7 +218,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int page,
             Dictionary<string, List<string>> filter,
             SortDTO sortDto);
-        List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId);
+        List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidationsByEquityHolder(int companyId, int packageId, int equityHolderId);
         (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrant(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedPlanEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedGrantPackageCodeEnvelopeDTO> pageData, int totalCount) GetLinkedGrantsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
@@ -228,9 +228,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         (List<LinkedRecipientEnvelopeDTO> pageData, int totalCount) GetLinkedNoneEnvelopes(int companyId, int packageId);
         (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByGrantPackageCode(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
         (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) GetLinkedTransactionsEnvelopesByPlan(int companyId, int packageId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDTO);
-        List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
-        List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
-        List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByGrant(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByPlan(int companyId, int packageId, int grantId, RecipientLinkType linkType);
+        List<LinkedEnvelopeValidationDTO> GetLinkedGrantEnvelopeValidationsByGrantPackageCode(int companyId, int packageId, int grantId, RecipientLinkType linkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedDistributionGroupEnvelopeValidations(int companyId, int packageId, int companyContactId);
         List<LinkedEnvelopeValidationDTO> GetLinkedTransactionEnvelopeValidations(int companyId, int packageId, int transactionId, RecipientLinkType linkType);
         List<LinkedEnvelopeValidationDTO> GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int securityIssuanceId);

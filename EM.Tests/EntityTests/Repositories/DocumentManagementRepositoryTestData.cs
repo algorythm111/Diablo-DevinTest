@@ -3919,6 +3919,3352 @@ namespace EM.Tests.EntityTests.Repositories
             }
         }
 
+        public static class GetLinkedEquityHolderEnvelopeValidationsByEquityHolder
+        {
+            public static IEnumerable<object[]> Should_Validate()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkEquityHolder entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "invalid",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "valid@valid.com",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "valid@valid.com",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "valid@valid.com",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "valid@valid.com",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkEquityHolder()
+                        {
+                            EQUITYHOLDERID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                            {
+                                EQUITYHOLDERID = 7,
+                                EMAILADDRESS = "valid@valid.com",
+                                FIRSTNAME = "eqh first",
+                                LASTNAME = "eqh last",
+                                MIDDLENAME = "eqh middle",
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+        }
+
+        public static class GetLinkedGrantEnvelopeValidationsByGrant
+        {
+            public static IEnumerable<object[]> Should_Validate_Option()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkStockOption entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = @"Grant Action Setup is ""None""."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkStockOption()
+                        {
+                            GRANTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                            {
+                                GRANTID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+            public static IEnumerable<object[]> Should_Validate_RsAward()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkRsAward entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>() { });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = @"Grant Action Setup is ""None""."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsAward()
+                        {
+                            RSAWARDID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_AWARD = new EMS_RS_AWARD()
+                            {
+                                RSAWARDID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                STOCKOPTIONPLANID = 89,
+                                GRANTPACKAGECODEID = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+        }
+
+        public static class GetLinkedGrantEnvelopeValidationsByPlan
+        {
+            public static IEnumerable<object[]> Should_Validate_Option() => GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_Option();
+            public static IEnumerable<object[]> Should_Validate_RsAward() => GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_RsAward();
+        }
+
+        public static class GetLinkedGrantEnvelopeValidationsByGrantPackageCode
+        {
+            public static IEnumerable<object[]> Should_Validate_Option() => GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_Option();
+            public static IEnumerable<object[]> Should_Validate_RsAward() => GetLinkedGrantEnvelopeValidationsByGrant.Should_Validate_RsAward();
+        }
+
+        public static class GetLinkedDistributionGroupEnvelopeValidations
+        {
+            public static IEnumerable<object[]> Should_Validate_Eqh()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkCompanyContact entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                    EMS_EQUITYHOLDER_LOCATION = new List<EMS_EQUITYHOLDER_LOCATION>()
+                                    {
+                                        new EMS_EQUITYHOLDER_LOCATION(){CELLPHONE = "invalid"}
+                                    }
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                EquityHolder = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    },
+                                    DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                                },
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+            public static IEnumerable<object[]> Should_Validate_CI()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkCompanyContact entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last, ci first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                    CELLPHONE = "invalid"
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last, ci first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.SmsTwoFactor}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last, ci first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last, ci first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkCompanyContact()
+                        {
+                            COMPANYCONTACTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            COMPANY_CONTACT = new COMPANY_CONTACT()
+                            {
+                                ID = 7,
+                                ContactInfo = new BS__EMS_CONTACT_INFO()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "ci first",
+                                    LASTNAME = "ci last",
+                                    MIDDLEINITIAL = "ci middle",
+                                },
+                                DistributionGroups = new List<COMPANY_CONTACT_DISTGROUP>() { new COMPANY_CONTACT_DISTGROUP() { ID = 20 } },
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last, ci first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+        }
+
+        public static class GetLinkedTransactionEnvelopeValidations
+        {
+            public static IEnumerable<object[]> Should_Validate_OptionExercise()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkExercise entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "invalid",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkExercise()
+                        {
+                            EXERCISEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            BS__EMS_STOCK_OPTION_EXERCISE = new BS__EMS_STOCK_OPTION_EXERCISE()
+                            {
+                                EXERCISEID = 7,
+                                BS__EMS_OPTION_GRANT = new BS__EMS_OPTION_GRANT()
+                                {
+                                    GRANTID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+            public static IEnumerable<object[]> Should_Validate_RsEvent()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkRsEvent entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>() { });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "invalid",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkRsEvent()
+                        {
+                            RSTAXABLEEVENTID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_RS_TAXABLE_EVENT = new EMS_RS_TAXABLE_EVENT()
+                            {
+                                RSTAXABLEEVENTID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+            public static IEnumerable<object[]> Should_Validate_PIU()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkPIURepurchase entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>() { });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "invalid",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkPIURepurchase()
+                        {
+                            STOCKREPURCHASEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_STOCK_REPURCHASE = new EMS_STOCK_REPURCHASE()
+                            {
+                                ID = 7,
+                                EMS_RS_AWARD = new EMS_RS_AWARD()
+                                {
+                                    RSAWARDID = 7,
+                                    EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                    {
+                                        EQUITYHOLDERID = 7,
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first",
+                                        LASTNAME = "eqh last",
+                                        MIDDLENAME = "eqh middle",
+                                    },
+                                    GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                    STOCKOPTIONPLANID = 89,
+                                    GRANTPACKAGECODEID = 189,
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+        }
+
+        public static class GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopeValidations
+        {
+            public static IEnumerable<object[]> Should_Validate()
+            {
+                return data().Select(x => new object[] { x.entity, x.equityholderRecipients, x.companyContactRecipients, x.packageDocuments, x.expected });
+                IEnumerable<(DocumentPackageRecipientLinkSeedCapitalIssue entity,
+                List<DocumentPackageRecipientEquityHolder> equityholderRecipients,
+                List<DocumentPackageRecipientCompanyContact> companyContactRecipients,
+                List<DOCUMENT_PACKAGE_DOCUMENT> packageDocuments,
+                List<LinkedEnvelopeValidationDTO> expected)> data()
+                {
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.None,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = @"Grant Action Setup is ""None""."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "invalid",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid email. Valid email required for {RecipientAuth.Portal}."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>(),
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = null,
+                                RecipientIndex = 0,
+                                RecipientRole = 0,
+                                SignOrder = 0,
+                                ValidationMessage = $"Package requires at least one document."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.SmsTwoFactor
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Invalid authentication type. Participant Portal must be used for this recipient."
+                            }
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>()
+                        {
+                            new DocumentPackageRecipientEquityHolder()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first static",
+                                    LASTNAME = "eqh last static"
+                                }
+                            }
+                        },
+                        new List<DocumentPackageRecipientCompanyContact>(),
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.Portal,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    EquityHolder = new EMS_EQUITYHOLDER()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "eqh first static",
+                                        LASTNAME = "eqh last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last static, eqh first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                    yield return (
+                        new DocumentPackageRecipientLinkSeedCapitalIssue()
+                        {
+                            SEEDCAPITALISSUANCEID = 7,
+                            DocumentPackageRecipentDynamic = new DocumentPackageRecipientDynamic()
+                            {
+                                RECIPIENTINDEX = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SIGNORDER = 1,
+                                RecipientAuth = RecipientAuth.Portal
+                            },
+                            EMS_SEEDCAPITAL_SECURITY_ISSUE = new EMS_SEEDCAPITAL_SECURITY_ISSUE()
+                            {
+                                ID = 7,
+                                EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER()
+                                {
+                                    EQUITYHOLDERID = 7,
+                                    EMAILADDRESS = "valid@valid.com",
+                                    FIRSTNAME = "eqh first",
+                                    LASTNAME = "eqh last",
+                                    MIDDLENAME = "eqh middle",
+                                },
+                                GRANTACTIONSETUPCODE = (int)GrantActionSetup.AcceptanceRequested,
+                                GRANTPKGCODE = 189,
+                            }
+                        },
+                        new List<DocumentPackageRecipientEquityHolder>(),
+                        new List<DocumentPackageRecipientCompanyContact>()
+                        {
+                            new DocumentPackageRecipientCompanyContact()
+                            {
+                                RECIPIENTINDEX = 7,
+                                SIGNORDER = 2,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                RecipientAuth = RecipientAuth.EmailTwoFactor,
+                                COMPANY_CONTACT = new COMPANY_CONTACT()
+                                {
+                                    ContactInfo = new BS__EMS_CONTACT_INFO()
+                                    {
+                                        EMAILADDRESS = "valid@valid.com",
+                                        FIRSTNAME = "ci first static",
+                                        LASTNAME = "ci last static"
+                                    }
+                                }
+                            }
+                        },
+                        new List<DOCUMENT_PACKAGE_DOCUMENT>() { new DOCUMENT_PACKAGE_DOCUMENT() },
+                        new List<LinkedEnvelopeValidationDTO>()
+                        {
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "eqh last, eqh first",
+                                RecipientIndex = 8,
+                                RecipientRole = RecipientRole.Signer,
+                                SignOrder = 1,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                            new LinkedEnvelopeValidationDTO()
+                            {
+                                DisplayName = "ci last static, ci first static",
+                                RecipientIndex =7,
+                                RecipientRole = RecipientRole.CarbonCopy,
+                                SignOrder = 2,
+                                ValidationMessage = $"Duplicate email. Email address may not be a duplicate of another recipient."
+                            },
+                        });
+                }
+            }
+        }
+
+
         private static string SerializeDateTime(DateTimeOffset dateTime)
         {
             return JsonConvert.DeserializeObject<string>(JsonConvert.SerializeObject(dateTime));

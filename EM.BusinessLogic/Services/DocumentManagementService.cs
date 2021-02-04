@@ -2613,25 +2613,25 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedEquityHolderEnvelopeValidations(int companyId, int packageId, int equityHolderId)
         {
-            return _documentManagementRepository.GetLinkedEquityHolderEnvelopeValidations(companyId, packageId, equityHolderId);
+            return _documentManagementRepository.GetLinkedEquityHolderEnvelopeValidationsByEquityHolder(companyId, packageId, equityHolderId);
         }
 
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedAwardEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            return _documentManagementRepository.GetLinkedAwardEnvelopeValidations(companyId, packageId, grantId, linkType);
+            return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByGrant(companyId, packageId, grantId, linkType);
         }
 
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedPlanEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            return _documentManagementRepository.GetLinkedPlanEnvelopeValidations(companyId, packageId, grantId, linkType);
+            return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByPlan(companyId, packageId, grantId, linkType);
         }
 
         [Transaction]
         public List<LinkedEnvelopeValidationDTO> GetLinkedGrantPackageCodeEnvelopeValidations(int companyId, int packageId, int grantId, RecipientLinkType linkType)
         {
-            return _documentManagementRepository.GetLinkedGrantPackageCodeEnvelopeValidations(companyId, packageId, grantId, linkType);
+            return _documentManagementRepository.GetLinkedGrantEnvelopeValidationsByGrantPackageCode(companyId, packageId, grantId, linkType);
         }
 
         [Transaction]
@@ -4471,11 +4471,7 @@ namespace EM.BusinessLogic.Services
                     qF = qF.Where(filter);
                 }
 
-                return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF)
-                    .ThenBy(x => x.GrantQuery.GrantDate)
-                    .ThenBy(arq => arq.PackageRecipientLink != null ? arq.PackageRecipientLink.LinkType : arq.PackageEnvelopeRecipientLink.LinkType)
-                    .ThenBy(x => x.GrantQuery.Id)
-                    ;
+                return this.GetLinkedGrantsSort<LinkedAwardRecipientEnvelopeQuery>(sortDto, envelopeStatusSelector, envelopeStatusDateSelector)(qF);
             };
         }
 

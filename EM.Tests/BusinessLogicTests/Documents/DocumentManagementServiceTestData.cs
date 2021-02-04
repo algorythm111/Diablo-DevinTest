@@ -1032,6 +1032,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeSequenceNumber = 15,
                         EnvelopeId = 98,
                         LinkType = RecipientLinkType.StockOption,
+                        PlanId = 0,
                     }, at);
                 }
 
@@ -1055,6 +1056,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeSequenceNumber = 15,
                         EnvelopeId = 98,
                         LinkType = RecipientLinkType.RsAward,
+                        PlanId = 0,
                     }, AwardType.ISO);
                 }
 
@@ -1076,6 +1078,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     EnvelopeSequenceNumber = null,
                     EnvelopeId = 98,
                     LinkType = RecipientLinkType.StockOption,
+                    PlanId = 0,
                 }, AwardType.ISO);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedAwardDtoQuery linkedAwardDtoQuery, AwardType awardType)
@@ -1102,7 +1105,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantStatus = linkedAwardDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =linkedAwardDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{linkedAwardDtoQuery.EnvelopeSequenceNumber}" : null,
                                 EnvelopeId = linkedAwardDtoQuery.EnvelopeId,
-                                LinkType  =linkedAwardDtoQuery.LinkType
+                                LinkType  =linkedAwardDtoQuery.LinkType,
+                                PlanId = linkedAwardDtoQuery.PlanId,
                             }
                         }
                     };
@@ -1711,7 +1715,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 SequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber,
                                 EnvelopeId = LinkedPlanDtoQuery.EnvelopeId,
                                 GrantPackageCode = LinkedPlanDtoQuery.GrantPackageCode,
-                                LinkType = LinkedPlanDtoQuery.LinkType
+                                LinkType = LinkedPlanDtoQuery.LinkType,
+                                PlanId = LinkedPlanDtoQuery.PlanId,
+                                PlanSequenceNumber = LinkedPlanDtoQuery.PlanSequenceNumber,
                             }
                         }
                     };
@@ -2019,6 +2025,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeSequenceNumber = 15,
                         EnvelopeId = 98,
                         LinkType = RecipientLinkType.StockOption,
+                        PlanId = 0,
                     }, at);
                 }
 
@@ -2042,6 +2049,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         EnvelopeSequenceNumber = 15,
                         EnvelopeId = 98,
                         LinkType = RecipientLinkType.RsAward,
+                        PlanId = 0,
                     }, AwardType.ISO);
                 }
 
@@ -2063,6 +2071,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     EnvelopeSequenceNumber = null,
                     EnvelopeId = 98,
                     LinkType = RecipientLinkType.StockOption,
+                    PlanId = 0,
                 }, AwardType.ISO);
 
                 object[] MapQueryToDTODataInternal(DocumentManagementService.LinkedGrantPackageCodeDtoQuery LinkedGrantPackageCodeDtoQuery, AwardType awardType)
@@ -2089,7 +2098,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                                 GrantStatus = LinkedGrantPackageCodeDtoQuery.GrantStatus.ToString(),
                                 EnvelopeCode =LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber.HasValue ? $"ENV-{LinkedGrantPackageCodeDtoQuery.EnvelopeSequenceNumber}" : null,
                                 EnvelopeId = LinkedGrantPackageCodeDtoQuery.EnvelopeId,
-                                LinkType  =LinkedGrantPackageCodeDtoQuery.LinkType
+                                LinkType  =LinkedGrantPackageCodeDtoQuery.LinkType,
+                                PlanId = 0
                             }
                         }
                     };
