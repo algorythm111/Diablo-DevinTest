@@ -18,6 +18,8 @@ namespace EM.DTO.CapControls
             public InvestorInformation investorInfo { get; set; }
             public ClosingInformation closingInfo { get; set; }
             public List<SummaryDTO> SummaryList;
+            public List<CommonDTO> CommonList;
+            public List<RestrictDTO> RestrictList;
             public List<CarveOutDTO> CarveOutList;
             public List<ExerciseDTO> ExerciseList;
             //public List<WarrantDTO> WarrantList;
@@ -67,6 +69,30 @@ namespace EM.DTO.CapControls
             public decimal Proceeds { get; set; }
 		}
 
+        public class CommonDTO
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public DateTime? IssuedDate { get; set; }
+            public decimal SharesIssued { get; set; }
+            public decimal? PricePerShare { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+        }
+
+        public class RestrictDTO
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public DateTime? IssuedDate { get; set; }
+            public decimal SharesIssued { get; set; }
+            public decimal? PricePerShare { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+        }
+
         public class ExerciseDTO
         {
             public int Id { get; set; }
@@ -83,29 +109,7 @@ namespace EM.DTO.CapControls
             public string CalcedReturn { get; set; } //only on Total row "#.#x"
         }
 
-  //      public class CommonStockDTO
-		//{
-		//	public string SecurityName { get; set; }
-		//	public DateTime? IssuedDate { get; set; }
-		//	public decimal SharesIssued { get; set; }
-		//	public decimal? IssuePrice { get; set; }
-		//	public decimal? PricePerShare { get; set; }
-		//	public decimal Proceeds { get; set; }
-		//	public decimal CostBasis { get; set; }
-		//	public string CalcedReturn { get; set; } //only on Total row "#.#x"
-		//}
 
-		//public class WarrantDTO
-		//{
-		//	public string WarrantName { get; set; }
-		//	public DateTime? IssuedDate { get; set; }
-		//	public decimal Shares { get; set; }
-		//	public decimal? SharePrice { get; set; }
-		//	public decimal? PricePerShare { get; set; }
-		//	public decimal CostBasis { get; set; }
-		//	public decimal Proceeds { get; set; }
-		//	public string CalcedReturn { get; set; } //"#.#x
-		//}
 
         public class ConvertibleDTO
         {

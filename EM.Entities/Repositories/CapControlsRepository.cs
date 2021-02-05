@@ -676,7 +676,7 @@ namespace EM.Entities.Repositories
         {
             PersonalOutcome report = new PersonalOutcome();
 
-            report.CompanyName = raw.wiCalc.ClientData.v_cc_clientData.First().Name;
+            report.CompanyName = raw.wiCalc.ClientData.v_cc_clientData?.First().Name;
             report.ScenarioName = raw.wiCalc.ScenarioName;
 
             raw.ParentList.ForEach(i =>
@@ -694,7 +694,7 @@ namespace EM.Entities.Repositories
 
                 foreach (var c in i.ControlSummary)
                 {
-                    SummaryDTO summary = new SummaryDTO(c.AffiliateName, c.Shares, c.Proceeds, c.CostBasis);
+                    SummaryDTO summary = new SummaryDTO(c.SeriesName, c.Shares, c.Proceeds, c.CostBasis);
                     investor.SummaryList.Add(summary);
                 }
 
@@ -718,6 +718,34 @@ namespace EM.Entities.Repositories
                         }
 
                         investor.CarveOutList.Add(closingtotal);
+                    }
+
+                    if (d.CommonDetail.Count > 0)
+                    {
+                        CommonDTO commonTotal = new CommonDTO();
+                        commonTotal.Name = "Totals";
+                        commonTotal.Id = d.CommonDetail.First().SeriesID;
+
+                        foreach (var e in d.CommonDetail)
+                        {
+                            CommonDTO f = new CommonDTO(e);
+                            investor.CommonList.Add(f);
+                        }
+                        investor.CommonList.Add(commonTotal);
+                    }
+
+                    if (d.RestrictDetail.Count > 0)
+                    {
+                        RestrictDTO restrictTotal = new RestrictDTO();
+                        restrictTotal.Name = "Totals";
+                        restrictTotal.Id = d.RestrictDetail.First().SeriesID;
+
+                        foreach (var e in d.RestrictDetail)
+                        {
+                            RestrictDTO f = new RestrictDTO(e);
+                            investor.RestrictList.Add(f);
+                        }
+                        investor.RestrictList.Add(restrictTotal);
                     }
 
                     if (d.ExDetail.Count > 0)
@@ -804,25 +832,19 @@ namespace EM.Entities.Repositories
                         investor.SARList.Add(sarTotal);
                     }
 
-                    //foreach (var e in d.CommonDetail)
-                    //{
-                    //    CommonStockDTO f = new CommonStockDTO(e.SeriesDisplayName,e.IssueDate,e.Common,e.BasePrefPrice,e.PricePerUnit,e.CcpCommonShares,e.CostBasis,"Y");
-                    //    investorList.CommonStockList.Add(f);
-                    //}
+                        //foreach (var e in d.RestrictDetail)
+                        //{
+                        //    OptionPlanDTO f = new OptionPlanDTO(e.SeriesDisplayName, e.IssueDate, e.Common, e.BasePrefPrice, e.PricePerUnit, e.CcpCommonShares, e.CostBasis, "Y");
+                        //    investorList.OptionPlanList.Add(f);
+                        //}
 
-                    //foreach (var e in d.RestrictDetail)
-                    //{
-                    //    OptionPlanDTO f = new OptionPlanDTO(e.SeriesDisplayName, e.IssueDate, e.Common, e.BasePrefPrice, e.PricePerUnit, e.CcpCommonShares, e.CostBasis, "Y");
-                    //    investorList.OptionPlanList.Add(f);
-                    //}
+                        //foreach (var e in d.ExConDetail)
+                        //{
+                        //    SAFEDTO f = new SAFEDTO(e.SeriesDisplayName, e.IssueDate, e.Common, e.BasePrefPrice, e.PricePerUnit, e.CcpCommonShares, e.CostBasis, "Y");
+                        //    investorList.SAFEList.Add(f);
+                        //}
 
-                    //foreach (var e in d.ExConDetail)
-                    //{
-                    //    SAFEDTO f = new SAFEDTO(e.SeriesDisplayName, e.IssueDate, e.Common, e.BasePrefPrice, e.PricePerUnit, e.CcpCommonShares, e.CostBasis, "Y");
-                    //    investorList.SAFEList.Add(f);
-                    //}
-
-                }
+                    }
 
                 report.InvestorList.Add(investor);
             }
@@ -920,7 +942,7 @@ namespace EM.Entities.Repositories
             reportExecutors["Break_Point_Analyzer"] = (companyId, filters) => GetBreakpointReport(companyId, System.DateTime.Now);
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
-                bool.Parse(filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value),
+                filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value=="true",
                 filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList());
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
