@@ -184,6 +184,12 @@
             },
             {
                 type: "Transaction",
+                templateName: "Performance Award Metrics",
+                fileName: "perfawardmetrics.txt",
+                abstract: "Used to adjust the cycle begin date and cycle end date of an existing performance award with banking model (CPSU, PSU, PSS)."
+            },
+            {
+                type: "Transaction",
                 templateName: "RS Taxes",
                 fileName: "rstax.txt",
                 abstract:
