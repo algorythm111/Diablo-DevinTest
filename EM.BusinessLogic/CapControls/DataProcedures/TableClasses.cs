@@ -1341,32 +1341,33 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public decimal? FixedCap { get; set; }  // 14
 		public decimal? PercentCap { get; set; }    // 15
 		public bool? IncludeDivCap { get; set; }    // 16
-		//public bool? TrackMoneyOverTime { get; set; }   // 17
-		public static PreferredTable FromDataRow(DataRow row)
-		{
-			return new PreferredTable()
-			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
-				ParValue = DataAccess.IfDbNull<decimal>(row["parValue"]),
-				PricePerUnit = DataAccess.IfDbNull<decimal>(row["pricePerUnit"]),
-				//UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
-				//AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
-				HasVotingRights = DataAccess.IfDbNull<bool>(row["hasVotingRights"]),
-				//IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
-				VotingMultiple = DataAccess.IfDbNull<decimal>(row["votingMultiple"]),
-				IsParticipating = DataAccess.IfDbNull<bool>(row["isParticipating"]),
-				MoneyRaised = DataAccess.IfDbNull<decimal>(row["moneyRaised"]),
-				PreMoneyValuation = DataAccess.IfDbNull<decimal>(row["preMoneyValuation"]),
-				PostMoneyValuation = DataAccess.IfDbNull<decimal>(row["postMoneyValuation"]),
-				Seniority = DataAccess.IfDbNull<byte>(row["seniority"]),
-				FixedCap = DataAccess.IfDbNull<decimal>(row["fixedCap"]),
-				PercentCap = DataAccess.IfDbNull<decimal>(row["percentCap"]),
-				IncludeDivCap = DataAccess.IfDbNull<bool>(row["includeDivCap"]),
-				//TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
-			};
-		}
-		public PreferredTable Clone()
+                                                    //public bool? TrackMoneyOverTime { get; set; }   // 17
+        public static PreferredTable FromDataRow(DataRow row)
+        {
+            return new PreferredTable()
+            {
+                SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+                ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
+                ParValue = DataAccess.IfDbNull<decimal?>(row["parValue"]),
+                PricePerUnit = DataAccess.IfDbNull<decimal?>(row["pricePerUnit"]),
+                //UnitsOriginallyIssued = DataAccess.IfDbNull<decimal?>(row["unitsOriginallyIssued"]),
+                //AntidilutionProtectionTypeID = DataAccess.IfDbNull<byte>(row["antidilutionProtectionTypeID"]),
+                HasVotingRights = DataAccess.IfDbNull<bool>(row["hasVotingRights"]),
+                //IsDownRound = DataAccess.IfDbNull<bool>(row["isDownRound"]),
+                VotingMultiple = DataAccess.IfDbNull<decimal?>(row["votingMultiple"]),
+                IsParticipating = DataAccess.IfDbNull<bool>(row["isParticipating"]),
+                MoneyRaised = DataAccess.IfDbNull<decimal?>(row["moneyRaised"]),
+                PreMoneyValuation = DataAccess.IfDbNull<decimal?>(row["preMoneyValuation"]),
+                PostMoneyValuation = DataAccess.IfDbNull<decimal?>(row["postMoneyValuation"]),
+                Seniority = DataAccess.IfDbNull<byte>(row["seniority"]),
+                FixedCap = DataAccess.IfDbNull<decimal?>(row["fixedCap"]),
+                PercentCap = DataAccess.IfDbNull<decimal?>(row["percentCap"]),
+                IncludeDivCap = DataAccess.IfDbNull<bool?>(row["includeDivCap"]),
+                //TrackMoneyOverTime = DataAccess.IfDbNull<bool?>(row["trackMoneyOverTime"])
+            };
+        }
+       
+        public PreferredTable Clone()
 		{
 			return new PreferredTable()
 			{
@@ -1726,7 +1727,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
 				Name = DataAccess.IfDbNull<string>(row["name"]),
 				//Created = DataAccess.IfDbNull<DateTime>(row["created"]),
-				UnitsAuthorized = DataAccess.IfDbNull<decimal>(row["unitsAuthorized"]),
+				UnitsAuthorized = DataAccess.IfDbNull<decimal?>(row["unitsAuthorized"]),
 				SecurityIssueTypeID = DataAccess.IfDbNull<byte>(row["SecurityIssueTypeID"]),
 				IsCommon = DataAccess.IfDbNull<bool>(row["isCommon"]),
                 //Ordinal = DataAccess.IfDbNull<short?>(row["ordinal"]),
@@ -1735,17 +1736,17 @@ namespace EM.BusinessLogic.CapControls.ClientData
                 Proposed = DataAccess.IfDbNull<bool>(row["proposed"]),
                 Override = DataAccess.IfDbNull<bool>(row["override"]),
                 Existing = DataAccess.IfDbNull<bool>(row["existing"]),
-                PoUnitsIssued = DataAccess.IfDbNull<decimal>(row["poUnitsIssued"]),
+                PoUnitsIssued = DataAccess.IfDbNull<decimal?>(row["poUnitsIssued"]),
                 PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
-                PoExercisePrice = DataAccess.IfDbNull<decimal>(row["poExercisePrice"]),
-                PoOWScheduleID = DataAccess.IfDbNull<int>(row["poOWScheduleID"]),
-                PoDebtIssued = DataAccess.IfDbNull<decimal>(row["poDebtIssued"]),
-                PoDebtConverted = DataAccess.IfDbNull<decimal>(row["poDebtConverted"]),
+                PoExercisePrice = DataAccess.IfDbNull<decimal?>(row["poExercisePrice"]),
+                PoOWScheduleID = DataAccess.IfDbNull<int?>(row["poOWScheduleID"]),
+                PoDebtIssued = DataAccess.IfDbNull<decimal?>(row["poDebtIssued"]),
+                PoDebtConverted = DataAccess.IfDbNull<decimal?>(row["poDebtConverted"]),
                 VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
-                VestAccelerationPercent = DataAccess.IfDbNull<decimal>(row["vestAccelerationPercent"]),
+                VestAccelerationPercent = DataAccess.IfDbNull<decimal?>(row["vestAccelerationPercent"]),
                 //SecuritySeriesGUID = DataAccess.IfDbNull<Guid>(row["securitySeriesGUID"]),
-                SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal>(row["seriesSummaryOriginalUnits"]),
-                SeriesSummaryUnits = DataAccess.IfDbNull<decimal>(row["seriesSummaryUnits"]),
+                SeriesSummaryOriginalUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryOriginalUnits"]),
+                SeriesSummaryUnits = DataAccess.IfDbNull<decimal?>(row["seriesSummaryUnits"]),
                 ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
             };
 		}
@@ -2536,9 +2537,9 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			{
 				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
 				CarveOutID = DataAccess.IfDbNull<int>(row["carveOutID"]),
-				FixedAmount = DataAccess.IfDbNull<decimal>(row["fixedAmount"]),
-				PercentEV = DataAccess.IfDbNull<decimal>(row["percentEV"]),
-				PercentCustom = DataAccess.IfDbNull<decimal>(row["percentCustom"]),
+				FixedAmount = DataAccess.IfDbNull<decimal?>(row["fixedAmount"]),
+				PercentEV = DataAccess.IfDbNull<decimal?>(row["percentEV"]),
+				PercentCustom = DataAccess.IfDbNull<decimal?>(row["percentCustom"]),
 				DescCustom = DataAccess.IfDbNull<string>(row["descCustom"]),
 				COType = DataAccess.IfDbNull<byte>(row["COType"]),
 				VariesType = DataAccess.IfDbNull<byte>(row["VariesType"])

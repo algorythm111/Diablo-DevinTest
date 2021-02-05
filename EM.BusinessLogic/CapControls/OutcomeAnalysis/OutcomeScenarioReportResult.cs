@@ -172,6 +172,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 GetProceedsFromWarrantsTable();//Proceeds from exercisable (Warrants)
                 GetProceedsFromPreferredWarrantsTable(false); //Proceeds from exercisable (PreferredWarrants)
                 GetProceedsFromSARTable();//Proceeds from exercisable (SAR)
+                ProceedsFromDebt = new List<ProceedConvertibleDebt>();
                 GetProceedsFromDebtTable(false, false); //"Common Convertible Debt" Proceeds
                 GetProceedsFromDebtTable(true, false); //"Preferred Convertible Debt" Proceeds
                 GetCSATotalCommonAfterConversionsTable();
@@ -187,6 +188,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 }
                 if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
                 {
+                    ProceedsFromDebt = new List<ProceedConvertibleDebt>();
                     GetProceedsFromDebtTable(true, true);
                 }
                 //If Liquidation, the below text is shown in CC
@@ -641,8 +643,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 decimal outTotal = 0;
                 decimal totalPay = 0;
                 decimal conPrefProceedIn = 0;
-                string key;
-                ProceedsFromDebt = new List<ProceedConvertibleDebt>();
+                string key;                
                 if (isPreference)
                 {
                     foreach (KeyValuePair<string, Exercise> v in calcEngine.ExercisesObj.DebtPrefAggList)
