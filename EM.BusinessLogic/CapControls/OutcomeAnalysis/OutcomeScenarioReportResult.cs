@@ -36,6 +36,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public decimal PricePerCommonShare;
 
         private decimal conShares = 0;
+        private decimal conSharesIn = 0;
         private decimal sarPay = 0;
 
         public class CarveOutAdjustment
@@ -59,6 +60,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal CcpDividends { get; set; }
             public decimal CcpBasePreference { get; set; }
             public decimal CcpTotal { get; set; }
+            public decimal? CappedTotal { get; set; }
         }
 
         public class PreferredStockDecisionResults
@@ -295,7 +297,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 Outcome o = v.Value;
 
                 if (o.IsPrefered)
-                {
+                {                   
                     psaItem.SeriesDisplayName = o.SeriesDisplayName;
                     psaItem.RedemptionDividend = o.RedemptionDividend;
                     psaItem.RedemptionBasePreference = o.RedemptionBasePreference;
@@ -307,6 +309,10 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     psaItem.CcpDividends = o.CcpDividends;
                     psaItem.CcpBasePreference = o.CcpBasePreference;
                     psaItem.CcpTotal = o.CcpTotal;
+                    if (calcEngine.OutcomesObj.HasCap)
+                    {
+                        psaItem.CappedTotal = o.SeriesCap;
+                    }
                     PreferredStockAnalysisTable.Add(psaItem);
                 }
             }
@@ -459,7 +465,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
-                    optionProceeds.ProceedsName = "$" + o.Price.ToString() + " Options";
+                    optionProceeds.ProceedsName = o.Price.ToString() + " Options";
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -636,8 +642,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 return;
 
             if ((hasDebtPref && isPreference) || (hasCon && !isPreference))
-            {
-
+            {                
                 decimal conProceed = 0;
                 decimal conConvert = 0;
                 decimal outTotal = 0;
@@ -752,6 +757,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
                             debt.ConversionProceeds = calcEngine.Exercises[o.Price].ConProceeds;
                             conPrefProceedIn += calcEngine.Exercises[o.Price].ConProceeds;
+                            conSharesIn += calcEngine.Exercises[o.Price].ConShares;
 
                             debt.RemainingDebt = o.TotalConDebtToPay;
                             totalPay += o.TotalConDebtToPay;
@@ -842,10 +848,10 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             {
                 TotalCommonAfterConversion totalDebt = new TotalCommonAfterConversion();
                 totalDebt.Description = "Proceeds from Converted Debt";
-                totalDebt.Shares = conShares;
-                totalDebt.Amount = calcEngine.PricePerCommonShare * conShares;
-                totShares += conShares;
-                totAmount += calcEngine.PricePerCommonShare * conShares;
+                totalDebt.Shares = conSharesIn;
+                totalDebt.Amount = calcEngine.PricePerCommonShare * conSharesIn;
+                totShares += conSharesIn;
+                totAmount += calcEngine.PricePerCommonShare * conSharesIn;
                 CSATotalCommonAfterConversions.Add(totalDebt);
             }
 
