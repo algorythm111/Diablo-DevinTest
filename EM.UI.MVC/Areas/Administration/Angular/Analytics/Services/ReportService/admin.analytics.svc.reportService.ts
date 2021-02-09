@@ -197,6 +197,19 @@ namespace admin.analytics {
             filters.forEach(x => this.addFilter(x));
         }
 
+        public getCSHID(reportCode: string) {
+            if (!String.prototype.startsWith) {
+                String.prototype.startsWith = function (searchString, position) {
+                    position = position || 0;
+                    return this.indexOf(searchString, position) === position;
+                };
+            }
+            if (reportCode.toLowerCase().startsWith("user")) {
+                return "USER";
+            }
+            return reportCode;
+        };
+
         private getFilters(reportCode) {
             const getFiltersPromise = this.gateway.getFilters(reportCode);
             getFiltersPromise.then((response) => {

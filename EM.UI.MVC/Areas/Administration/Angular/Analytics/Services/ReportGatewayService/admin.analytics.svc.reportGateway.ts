@@ -16,7 +16,12 @@ namespace admin.analytics {
     getAllAvailableReports() {
       var getAllAvailableReportsResource = this.gatewaySvc.createResource('/EM/api/reports');
       return getAllAvailableReportsResource.query().$promise;
-    };
+      };
+
+      getAllAvailableReportsForCapAnalytics() {
+          var getAllAvailableReportsForCapAnalyticsResource = this.gatewaySvc.createResource('/EM/api/reports/capanalyticsrelative');
+          return getAllAvailableReportsForCapAnalyticsResource.query().$promise;
+      };
 
     getReport(reportCode) {
       var getReportResource = this.gatewaySvc

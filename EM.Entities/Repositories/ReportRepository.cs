@@ -2139,6 +2139,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public List<Report> GetAllAvailableReportsForCapAnalytics(int companyId, int roleId, int userId)
+        {
+            var reports = QueryReports(companyId, roleId, userId, false, false, "", true);
+            var capAnalyticsReport = reports.Where(x => x.CapAnalyticsRelativeFlag).ToList();
+            capAnalyticsReport.Add(reports.Where(x => x.ReportCode == "CAP_TAB_FUL_DTL").FirstOrDefault());
+            capAnalyticsReport.Remove(reports.Where(x => x.ReportCode == "Waterfall_Analysis").FirstOrDefault());
+            return capAnalyticsReport;
+        }
+
+        [Transaction]
         public List<Report> GetFavoriteReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, true);
@@ -2888,7 +2898,8 @@ namespace EM.Entities.Repositories
                 IsHideFormulasInExcel = x.HIDEFORMULASINEXCEL,
                 IsInteractive = x.INTERACTIVEDATA != null,
                 HasReportURL = x.REPORTURL !=null,
-                Customizable = x.CUSTOMIZABLE
+                Customizable = x.CUSTOMIZABLE,
+                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG
             });
 
             var reports = new List<Report>();
@@ -2927,6 +2938,7 @@ namespace EM.Entities.Repositories
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
+                report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag == "Y";
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');

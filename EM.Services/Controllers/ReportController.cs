@@ -76,6 +76,25 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Gets a list of all available reports for cap analytics.
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("capanalyticsrelative")]
+        [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetAllAvailableReportsForCapAnalytics()
+        {
+            var reports = _reportRepository.GetAllAvailableReportsForCapAnalytics(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID);
+            var dtos = Mapper.Map<List<ReportDTO>>(reports);
+            var response = Request.CreateResponseMessage(dtos);
+            return response;
+        }
+
+        /// <summary>
         /// Gets the quicklook URL in the help system
         /// </summary>
         /// <returns></returns>
