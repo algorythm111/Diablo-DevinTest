@@ -49,8 +49,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         // Standard && Interactive Reports
         Report GetReport(int companyId, int roleId, int userId, string reportCode);
-        List<Report> GetAllAvailableReports(int companyId, int roleId, int userId);
-        List<Report> GetAllAvailableReportsForCapAnalytics(int companyId, int roleId, int userId);
+        List<Report> GetAllAvailableReports(int companyId, int roleId, int userId, bool capAnalyticsOnly = false);
         List<Report> GetFavoriteReports(int companyId, int roleId, int userId);
         List<Report> GetRecentReports(int companyId, int roleId, int userId);
         ReportFilterGraph GetFilters(int companyId, string reportCode, int roleId, int userId);

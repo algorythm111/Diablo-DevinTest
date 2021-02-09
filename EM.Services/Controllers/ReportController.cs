@@ -82,13 +82,13 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("capanalyticsrelative")]
+        [Route("analytics")]
         [ResponseType(typeof(MetaData<List<ReportDTO>>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetAllAvailableReportsForCapAnalytics()
         {
-            var reports = _reportRepository.GetAllAvailableReportsForCapAnalytics(SessionVars.CompanyID, SessionVars.RoleID,
-                SessionVars.UserID);
+            var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID, true);
             var dtos = Mapper.Map<List<ReportDTO>>(reports);
             var response = Request.CreateResponseMessage(dtos);
             return response;

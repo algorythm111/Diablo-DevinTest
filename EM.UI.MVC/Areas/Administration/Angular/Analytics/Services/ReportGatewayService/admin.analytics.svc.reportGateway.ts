@@ -19,7 +19,7 @@ namespace admin.analytics {
       };
 
       getAllAvailableReportsForCapAnalytics() {
-          var getAllAvailableReportsForCapAnalyticsResource = this.gatewaySvc.createResource('/EM/api/reports/capanalyticsrelative');
+          var getAllAvailableReportsForCapAnalyticsResource = this.gatewaySvc.createResource('/EM/api/reports/analytics');
           return getAllAvailableReportsForCapAnalyticsResource.query().$promise;
       };
 
