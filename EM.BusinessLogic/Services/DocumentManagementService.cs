@@ -2133,7 +2133,7 @@ namespace EM.BusinessLogic.Services
                         x.pageData.FirstOrDefault(x1 => x1.Status == EnvelopeStatus.Invalid) ??
                         x.pageData.FirstOrDefault();
                 },
-                al => al.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 al => al.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2193,7 +2193,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 eqhLink =>
                 {
@@ -2245,7 +2245,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2306,7 +2306,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2367,7 +2367,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2438,7 +2438,7 @@ namespace EM.BusinessLogic.Services
                 x => RecipientLinkType.Exercise,
                 x => exerciseId,
                 (p, i) => links.First(),
-                l => l.Status,
+                l => l.EnvelopeId == null ? null : l.Status,
                 l => true, // Hard coded as we are not sending notification for these envelopes, so do not block releasing
                 (al, envelope) =>
                 {
@@ -2491,7 +2491,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2553,7 +2553,7 @@ namespace EM.BusinessLogic.Services
                         envelopes.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ??
                         envelopes.FirstOrDefault();
                 },
-                eqhLink => eqhLink.Status,
+                x => x?.EnvelopeId == null ? null : x.Status,
                 eqhLink => eqhLink.Status == EnvelopeStatus.Pending,
                 al =>
                 {
@@ -2598,7 +2598,7 @@ namespace EM.BusinessLogic.Services
                 x => null,
                 x => packageId,
                 (package, _) => pageData.FirstOrDefault(x => x.Status == EnvelopeStatus.Pending) ?? pageData.FirstOrDefault(x => x.Status == EnvelopeStatus.Invalid) ?? pageData.FirstOrDefault(),
-                x => x?.Status,
+                x => x?.EnvelopeId == null ? null : x?.Status,
                 x => x?.Status == EnvelopeStatus.Pending,
                 x => null,
                 includeLinkedRecipient: false);
