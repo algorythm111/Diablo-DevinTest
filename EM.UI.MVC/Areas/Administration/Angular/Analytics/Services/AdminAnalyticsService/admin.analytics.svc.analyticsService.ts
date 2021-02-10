@@ -152,6 +152,9 @@ namespace admin.analytics {
                     break;
             }
         }
+        navigateToReportsPage() {
+            window.location.href = '/em/Administration/Analytics/OutcomeScenario#/Reports';
+        }
         // #endregion
 
         // #region Management Carve-Out

@@ -27,38 +27,8 @@
                 safeForReadOnly: false
             },
             {
-                displayName: 'Execute Outcome Scenario',
-                action: () => this.modalOutcomeScenarios(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'Break Point Analyzer',
-                action: () => this.breakPointAnalyzer(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'Fully Diluted Cap Table',
-                action: () => this.modalFullyDiluted(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'Terms & Conditions',
-                action: () => this.modalTermsConditions(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'PIU Exit Table-Summary',
-                action: () => this.modalPIUExitTableSummary(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'PIU Exit Table-Detail',
-                action: () => this.modalPIUExitTableDetail(),
-                safeForReadOnly: false
-            },
-            {
-                displayName: 'Personal Outcome Analysis',
-                action: () => this.modalPersonalOutcomeAnalysis(),
+                displayName: 'Reports',
+                action: () => this.reports(),
                 safeForReadOnly: false
             },
             {
@@ -129,81 +99,8 @@
             }
         }
 
-        public breakPointAnalyzer() {
-            var uibModalInstance = this.openReportModal({
-                data: () => ({
-                    title: 'Break Point Analyzer',
-                    reportCode: 'Break_Point_Analyzer',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalFullyDiluted() {
-            var uibModalInstance = this.openReportModal({
-                data: () => ({
-                    title: 'Fully Diluted Capitalization Table - Detail',
-                    reportCode: 'CAP_TAB_FUL_DTL',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalOutcomeScenarios() {
-            this.openExecuteOutcomeScenarioModal({
-                data: () => ({
-                    title: 'Execute Outcome Scenario',
-                    reportCode: 'Outcome_Scenarios',
-                    filterCodes: ['ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalPIUExitTableSummary() {
-            this.openReportModal({
-                data: () => ({
-                    title: 'PIU Exit Table-Summary',
-                    reportCode: 'PIU_EXIT_TABLE_SUMMARY',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalPIUExitTableDetail() {
-            this.openReportModal({
-                data: () => ({
-                    title: 'PIU Exit Table-Detail',
-                    reportCode: 'PIU_EXIT_TABLE_DETAIL',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalTermsConditions() {
-            var uibModalInstance = this.openReportModal({
-                data: () => ({
-                    title: 'Terms & Conditions',
-                    reportCode: 'SEC_TERMS_CONDTS',
-                    filterCodes: ['ReportDateRange', 'ReportType'],
-                    isInteractive: false
-                })
-            });
-        }
-
-        public modalPersonalOutcomeAnalysis() {
-            var uibModalInstance = this.openReportModal({
-                data: () => ({
-                    title: 'Personal Outcome Analysis',
-                    reportCode: 'Personal_Outcome_Analysis',
-                    filterCodes: ['OutcomeScenario', 'Participants', 'ShowOwnershipWithZeroProceeds', 'ReportType'],
-                    isInteractive: false
-                })
-            });
+        public reports() {
+            this.analyticsSvc.navigateToReportsPage();
         }
 
         public deleteSelected() {
@@ -235,30 +132,6 @@
                         this.spinnerStatus.active = false;
                     });
                 });
-        }
-
-        private openReportModal(resolve: any) {
-            return this.$uibModal.open({
-                templateUrl: '/em/Areas/Administration/Angular/Analytics/Reports/admin.analytics.report.modal.tmpl.html',
-                controller: 'AdminAnalyticsReportModalController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                keyboard: false,
-                size: 'sm',
-                resolve: { ...resolve }
-            })
-        }
-
-        private openExecuteOutcomeScenarioModal(resolve: any) {
-            return this.$uibModal.open({
-                templateUrl: '/em/Areas/Administration/Angular/Analytics/OutcomeScenario/ExecuteOutcomeScenario/admin.analytics.tmpl.execute-outcome-scenario.html',
-                controller: 'AdminAnalyticsExecuteOutcomeScenarioModalController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                keyboard: false,
-                size: 'sm',
-                resolve: { ...resolve }
-            })
         }
 
         private modifyScenario(scenario: OutcomeScenario) {
