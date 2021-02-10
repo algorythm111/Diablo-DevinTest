@@ -2945,15 +2945,15 @@ namespace EM.Entities.Repositories
                     LastName = null,
                     LinkType = null,
                     MiddleName = null,
-                    Status = x2 != null ? x2.envelope.EnvelopeStatus : 
-                        envelopeStatusSelector.Invoke("", 
+                    Status = x2 != null ? x2.envelope.EnvelopeStatus :
+                        envelopeStatusSelector.Invoke("",
                             this.context.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().FirstOrDefault(x => f),
                             this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault(x => f)).Value,
                     StatusDate = statusDateSelector.Invoke(x1.package,
                         this.context.DOCUMENT_PACKAGE_RECIPIENTS.FirstOrDefault(x => f),
                         x2.envelope,
                         this.context.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x => f),
-                        this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault(x => f), 
+                        this.context.DOCUMENT_ENVELOPE_RCPT_LINKS.FirstOrDefault(x => f),
                         0)
                 });
 
@@ -6090,6 +6090,7 @@ namespace EM.Entities.Repositories
             Expression<Func<TEntity, string>> entityEmailSelector)
             where TPrl : DOCUMENT_PKG_RCPT_LINK
         {
+            Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
             IQueryable<DOCUMENT_PACKAGE> package = _documentManagementDal.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
             IQueryable<DocumentPackageRecipientDynamic> dynamicRecipient = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>());
             var prls = dynamicRecipient.SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS.OfType<TPrl>())
@@ -6111,6 +6112,7 @@ namespace EM.Entities.Repositories
                 }
 
                 yield return prls
+                    .Where(x => !stringIsNullOrWhitespace.Invoke(entityEmailSelector.Invoke(x.entity)))
                     .Where(x => x.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS.Any(x1 => staticEmailSelector.Invoke(x1) == entityEmailSelector.Invoke(x.entity)))
                     .Select(x => new LinkedEnvelopeValidationDTO()
                     {
@@ -6126,6 +6128,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<LinkedEnvelopeValidationDTO> GetStaticRecipientValidations(int companyId, int packageId, IQueryable<string> dynamicRecipientEmails)
         {
+            Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
             var package = _documentManagementDal.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
@@ -6144,7 +6147,8 @@ namespace EM.Entities.Repositories
                     yield return recipients.Where(x => !isValid.Invoke(x)).Select(x => selector.Invoke(x));
                 }
 
-                yield return recipients.Where(x => dynamicRecipientEmails.Contains(staticEmailSelector.Invoke(x)))
+                yield return recipients.Where(x => dynamicRecipientEmails.Where(x1 => !stringIsNullOrWhitespace.Invoke(x1))
+                    .Contains(staticEmailSelector.Invoke(x)))
                     .Select(x => new LinkedEnvelopeValidationDTO()
                     {
                         DisplayName = x is DocumentPackageRecipientEquityHolder ? eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER) :
@@ -6171,6 +6175,9 @@ namespace EM.Entities.Repositories
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             return x => F_CONCAT.Invoke(x.LASTNAME, F_CONCAT.Invoke(", ", x.FIRSTNAME));
         }
+
+        [Trace]
+        private Expression<Func<string, bool>> StringIsNullOrWhitespace() => x => x == null || x.Trim() == string.Empty;
 
         #endregion
 
