@@ -146,11 +146,7 @@ namespace EM.DTO.CapControls
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
-            public decimal Principal { get; set; }
-            public decimal? ConversionPrice { get; set; }
-            public decimal AccruedInterest { get; set; }
             public string OptimalDecision { get; set; }
-            public decimal AsConvertedShares { get; set; }
             public decimal Proceeds { get; set; }
             public decimal CostBasis { get; set; }
             public string CalcedReturn { get; set; } //"#.#x

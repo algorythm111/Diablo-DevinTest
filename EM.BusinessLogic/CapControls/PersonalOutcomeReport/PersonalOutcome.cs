@@ -406,11 +406,7 @@ namespace EM.BusinessLogic.CapControls
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
-            public decimal Principal { get; set; }
-            public decimal? ConversionPrice { get; set; }
-            public decimal AccruedInterest { get; set; }
             public string OptimalDecision { get; set; }
-            public decimal AsConvertedShares { get; set; }
             public decimal Proceeds { get; set; }
             public decimal CostBasis { get; set; }
             public string CalcedReturn { get; set; } //"#.#x
@@ -418,10 +414,6 @@ namespace EM.BusinessLogic.CapControls
             public PreferredDTO()
             {
                 Issued = 0;
-                Principal = 0;
-                ConversionPrice = 0;
-                AccruedInterest = 0;
-                AsConvertedShares = 0;
                 Proceeds = 0;
                 CostBasis = 0;
             }
@@ -444,11 +436,7 @@ namespace EM.BusinessLogic.CapControls
                 Name = preferredName;
                 IssuedDate = issuedDate;
                 Issued = sharesIssued;
-                Principal = principal;
-                ConversionPrice = conversionPrice;
-                AccruedInterest = accruedInterest;
                 OptimalDecision = optimalDecision;
-                AsConvertedShares = asConvertedShares;
                 Proceeds = proceeds;
                 CostBasis = costBasis;
                 CalcedReturn = calcedReturn;
