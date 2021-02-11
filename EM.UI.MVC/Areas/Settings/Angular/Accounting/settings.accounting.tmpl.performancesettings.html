@@ -61,31 +61,26 @@
                                         </select>
                                     </div>
                                 </div>
-
-                            </div>
-                        </div>
-                        <div class="row" ng-if="ctrl.safeForReadOnly">
-                            <div class="col-sm-2 col-sm-offset-8">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createAnalyticsPerformanceFactor()">ADD NEW</button>
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.safeForReadOnly">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary btn-analytics-perf-factor" ng-click="ctrl.createAnalyticsPerformanceFactor()">ADD NEW</button>
+                                    </div>
+                                </div>
+                                <div class="col-sm-2 no-padding-right" ng-if="ctrl.safeForReadOnly">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <button type="button" class="form-control input-sm btn btn-primary btn-analytics-perf-factor"
+                                                ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
+                                                ng-click="ctrl.deleteSelected()">
+                                            DELETE SELECTED
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <button type="button" class="form-control input-sm btn btn-primary"
-                                            ng-disabled="ctrl.selectedAnalyticsPerformanceFactor.length === 0"
-                                            ng-click="ctrl.deleteSelected()">
-                                        DELETE SELECTED
-                                    </button>
-                                </div>
-                            </div>
-
                         </div>
-
                         <div class="row">
-                            <div class="col-sm-offset-10 col-sm-2">
+                            <div class="col-sm-offset-10 col-sm-2 no-padding-right">
                                 <div class="form form-group">
                                     <label></label>
                                     <button type="button" class="form-control input-sm btn btn-primary"

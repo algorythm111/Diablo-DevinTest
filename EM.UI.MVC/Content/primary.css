@@ -22567,6 +22567,10 @@ label.dbl_height_label {
 .form-group button {
   margin-top: 5px; }
 
+    .form-group button.form-control.input-sm.btn.btn-primary.btn-analytics-perf-factor {
+        margin-top: 9px;
+    }
+
 .checkbox label::after, .checkbox label::before, .radio label::after, .radio label::before {
   margin-top: -3px; }
 
