@@ -36,7 +36,9 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public decimal PricePerCommonShare;
 
         private decimal conShares = 0;
+        private decimal conSharesIn = 0;
         private decimal sarPay = 0;
+        private decimal TotalConvDebtToPay = 0M;
 
         public class CarveOutAdjustment
         {
@@ -59,6 +61,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             public decimal CcpDividends { get; set; }
             public decimal CcpBasePreference { get; set; }
             public decimal CcpTotal { get; set; }
+            public decimal? CappedTotal { get; set; }
         }
 
         public class PreferredStockDecisionResults
@@ -159,8 +162,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PositiveAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Positive && x.Description != "Cap Table Debt").ToList();
             NegativeAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Negative && x.Description != "Cap Table Debt").ToList();
             TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositiveAdjustments;
-            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;
-            GetDistributableEquityTable(); //Distributable Equity $
+            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;           
             //GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
 
@@ -172,6 +174,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 GetProceedsFromWarrantsTable();//Proceeds from exercisable (Warrants)
                 GetProceedsFromPreferredWarrantsTable(false); //Proceeds from exercisable (PreferredWarrants)
                 GetProceedsFromSARTable();//Proceeds from exercisable (SAR)
+                ProceedsFromDebt = new List<ProceedConvertibleDebt>();                
                 GetProceedsFromDebtTable(false, false); //"Common Convertible Debt" Proceeds
                 GetProceedsFromDebtTable(true, false); //"Preferred Convertible Debt" Proceeds
                 GetCSATotalCommonAfterConversionsTable();
@@ -187,12 +190,14 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 }
                 if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
                 {
+                    ProceedsFromDebt = new List<ProceedConvertibleDebt>();
                     GetProceedsFromDebtTable(true, true);
                 }
                 //If Liquidation, the below text is shown in CC
                 // "Since liquidation preferences were greater than or equal to the enterprise value, 
                 //any options and common warrants are out of the money, and common stock is worthless.";
             }
+            GetDistributableEquityTable(); //Distributable Equity $
         }
 
         private void GetDistributableEquityTable()
@@ -220,7 +225,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 distributableEquityItems.Add("Less Projected Balance of Non-Convertible Debt", calcEngine.AdjustmentsObj.GetNonConDebtAmount() * -1);
 
             if (calcEngine.AdjustmentsObj.TotalConDebtBySeries > 0)
-                distributableEquityItems.Add("Less Projected Balance of Convertible Debt", calcEngine.ExercisesObj.TotalConDebtToPay * -1);
+                distributableEquityItems.Add("Less Projected Balance of Convertible Debt", TotalConvDebtToPay * -1);
 
             if (calcEngine.Scenario.CarveOuts.Count > 0)
                 distributableEquityItems.Add("Less Management Carve-Out Adjustments", calcEngine.AdjustmentsObj.TotalCarveOut * -1);
@@ -293,7 +298,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 Outcome o = v.Value;
 
                 if (o.IsPrefered)
-                {
+                {                   
                     psaItem.SeriesDisplayName = o.SeriesDisplayName;
                     psaItem.RedemptionDividend = o.RedemptionDividend;
                     psaItem.RedemptionBasePreference = o.RedemptionBasePreference;
@@ -305,6 +310,10 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                     psaItem.CcpDividends = o.CcpDividends;
                     psaItem.CcpBasePreference = o.CcpBasePreference;
                     psaItem.CcpTotal = o.CcpTotal;
+                    if (calcEngine.OutcomesObj.HasCap)
+                    {
+                        psaItem.CappedTotal = o.SeriesCap;
+                    }
                     PreferredStockAnalysisTable.Add(psaItem);
                 }
             }
@@ -457,7 +466,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities optionProceeds = new ProceedSecurities();
-                    optionProceeds.ProceedsName = "$" + o.Price.ToString() + " Options";
+                    optionProceeds.ProceedsName = o.Price.ToString() + " Options";
                     optionProceeds.Exercisable = o.Shares;
                     optionProceeds.ExerciseAmount = o.Amount;
                     optExTotal += o.Shares;
@@ -634,15 +643,13 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 return;
 
             if ((hasDebtPref && isPreference) || (hasCon && !isPreference))
-            {
-
+            {                
                 decimal conProceed = 0;
                 decimal conConvert = 0;
                 decimal outTotal = 0;
                 decimal totalPay = 0;
                 decimal conPrefProceedIn = 0;
-                string key;
-                ProceedsFromDebt = new List<ProceedConvertibleDebt>();
+                string key;                
                 if (isPreference)
                 {
                     foreach (KeyValuePair<string, Exercise> v in calcEngine.ExercisesObj.DebtPrefAggList)
@@ -721,6 +728,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         debtTotal.ConversionProceeds = conPrefProceedIn;
                         debtTotal.RemainingDebt = totalPay;
                         ProceedsFromDebt.Add(debtTotal);
+                        TotalConvDebtToPay += totalPay;
                     }
                 }
                 else
@@ -751,6 +759,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
 
                             debt.ConversionProceeds = calcEngine.Exercises[o.Price].ConProceeds;
                             conPrefProceedIn += calcEngine.Exercises[o.Price].ConProceeds;
+                            conSharesIn += calcEngine.Exercises[o.Price].ConShares;
 
                             debt.RemainingDebt = o.TotalConDebtToPay;
                             totalPay += o.TotalConDebtToPay;
@@ -774,6 +783,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         debtTotal.ConversionProceeds = conPrefProceedIn;
                         debtTotal.RemainingDebt = totalPay;
                         ProceedsFromDebt.Add(debtTotal);
+                        TotalConvDebtToPay += totalPay;
                     }
                 }
             }
@@ -841,10 +851,10 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             {
                 TotalCommonAfterConversion totalDebt = new TotalCommonAfterConversion();
                 totalDebt.Description = "Proceeds from Converted Debt";
-                totalDebt.Shares = conShares;
-                totalDebt.Amount = calcEngine.PricePerCommonShare * conShares;
-                totShares += conShares;
-                totAmount += calcEngine.PricePerCommonShare * conShares;
+                totalDebt.Shares = conSharesIn;
+                totalDebt.Amount = calcEngine.PricePerCommonShare * conSharesIn;
+                totShares += conSharesIn;
+                totAmount += calcEngine.PricePerCommonShare * conSharesIn;
                 CSATotalCommonAfterConversions.Add(totalDebt);
             }
 

@@ -53,6 +53,7 @@ namespace EM.BusinessLogic.Reports
         public bool IncludeColumnTitles { get; set; }
         public bool RequiresExclusion { get; set; }
         public List<string> ExcludedColumns { get; set; }
+        public bool CapAnalyticsRelativeFlag { get; set; }
 
         public bool RequiresExpenseCaching // column COMPUTEFVEXPFLAG = FE
         {

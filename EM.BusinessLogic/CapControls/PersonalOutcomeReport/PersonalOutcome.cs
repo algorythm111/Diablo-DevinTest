@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.BusinessLogic.CapControls.Common;
 
 namespace EM.BusinessLogic.CapControls
 {
@@ -12,6 +13,14 @@ namespace EM.BusinessLogic.CapControls
 		public string ScenarioName { get; set; }
 
 		public List<InvestorDTO> InvestorList { get; set; }
+
+        static string CalcReturn(decimal costBasis, decimal proceeds)
+        {
+            if (costBasis == 0)
+                return "nm";
+            else
+                return (proceeds / costBasis).ToString("#.#") + "x";
+        }
 
         public PersonalOutcome()
         {
@@ -24,7 +33,9 @@ namespace EM.BusinessLogic.CapControls
 			public ClosingInformation closingInfo { get; set; }
 			public List<SummaryDTO> SummaryList;
 			public List<CarveOutDTO> CarveOutList;
-			public List<ExerciseDTO> ExerciseList;
+            public List<CommonDTO> CommonList;
+            public List<RestrictDTO> RestrictList;
+            public List<ExerciseDTO> ExerciseList;
 			//public List<WarrantDTO> WarrantList;
 			public List<ConvertibleDTO> ConvertableList;
 			//public List<OptionPlanDTO> OptionPlanList;
@@ -36,7 +47,8 @@ namespace EM.BusinessLogic.CapControls
             {
 				SummaryList = new List<SummaryDTO>();
 				CarveOutList = new List<CarveOutDTO>();
-				ExerciseList = new List<ExerciseDTO>();
+                CommonList = new List<CommonDTO>();
+                ExerciseList = new List<ExerciseDTO>();
 				//WarrantList = new List<WarrantDTO>();
 				ConvertableList = new List<ConvertibleDTO>();
 				//OptionPlanList = new List<OptionPlanDTO>();
@@ -106,7 +118,7 @@ namespace EM.BusinessLogic.CapControls
 				Shares = shares;
 				Proceeds = proceeds;
 				CostBasis = costBasis;
-				CalcedReturn = (costBasis != 0? proceeds / costBasis : 0).ToString(); ;
+				CalcedReturn = CalcReturn(costBasis, proceeds);
 			}
 
 		}
@@ -126,6 +138,100 @@ namespace EM.BusinessLogic.CapControls
 				Proceeds = proceeds;
 			}
 		}
+
+        public class CommonDTO
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public DateTime? IssuedDate { get; set; }
+            public decimal SharesIssued { get; set; }
+            //public decimal? IssuePrice { get; set; }
+            public decimal? PricePerShare { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+
+            public CommonDTO()
+            {
+                SharesIssued = 0;
+                // IssuePrice = 0;
+                PricePerShare = 0;
+                Proceeds = 0;
+                CostBasis = 0;
+            }
+
+            public CommonDTO(Outcome rec)
+            {
+                Id = rec.SeriesID;
+                Name = rec.SeriesName;
+                IssuedDate = rec.IssueDate;
+                SharesIssued = rec.Common;
+                PricePerShare = rec.PriceCommonShare;
+                Proceeds = rec.ConverteCommonAmount;
+                CostBasis = rec.CostBasis;
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
+            }
+
+            public CommonDTO(int id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+            {
+                Id = id;
+                Name = securityName;
+                IssuedDate = issuedDate;
+                SharesIssued = sharesIssued;
+                //  IssuePrice = issuePrice;
+                PricePerShare = pricePerShare;
+                Proceeds = proceeds;
+                CostBasis = costBasis;
+                CalcedReturn = calcedReturn;
+            }
+        }
+
+        public class RestrictDTO
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public DateTime? IssuedDate { get; set; }
+            public decimal SharesIssued { get; set; }
+            //public decimal? IssuePrice { get; set; }
+            public decimal? PricePerShare { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //only on Total row "#.#x"
+
+            public RestrictDTO()
+            {
+                SharesIssued = 0;
+                // IssuePrice = 0;
+                PricePerShare = 0;
+                Proceeds = 0;
+                CostBasis = 0;
+            }
+
+            public RestrictDTO(Outcome rec)
+            {
+                Id = rec.SeriesID;
+                Name = rec.SeriesName;
+                IssuedDate = rec.IssueDate;
+                SharesIssued = rec.Common;
+                PricePerShare = rec.PriceCommonShare;
+                Proceeds = rec.ConverteCommonAmount;
+                CostBasis = rec.CostBasis;
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
+            }
+
+            public RestrictDTO(int id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+            {
+                Id = id;
+                Name = securityName;
+                IssuedDate = issuedDate;
+                SharesIssued = sharesIssued;
+                //  IssuePrice = issuePrice;
+                PricePerShare = pricePerShare;
+                Proceeds = proceeds;
+                CostBasis = costBasis;
+                CalcedReturn = calcedReturn;
+            }
+        }
 
         public class ExerciseDTO
         {
@@ -178,7 +284,7 @@ namespace EM.BusinessLogic.CapControls
                 CostBasis = rec.CostBasis;
                 ExercisedPreviously = rec.ExPrevious;
                 Vested = rec.Available;
-                CalcedReturn = (rec.CostBasis != 0 ? rec.Proceeds / rec.CostBasis : 0).ToString() + "x";
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.Proceeds);
             }
 
         }
@@ -217,7 +323,7 @@ namespace EM.BusinessLogic.CapControls
                 Exercisable = rec.Available;
                 CostBasis = rec.CostBasis;
                 Proceeds = rec.Proceeds;
-                CalcedReturn = (rec.CostBasis != 0 ? rec.Proceeds / rec.CostBasis : 0).ToString() + "x";
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.Proceeds);
             }
 
             public SARDTO(string sarName, DateTime? issuedDate, decimal sharesGranted, decimal? grantPrice, decimal vested, decimal exercisable, decimal costBasis, decimal proceeds
@@ -274,7 +380,7 @@ namespace EM.BusinessLogic.CapControls
                 AsConvertedShares = rec.AsConvert;
                 Proceeds = rec.Proceeds;
                 CostBasis = rec.CostBasis;
-                CalcedReturn = (rec.CostBasis!=0 ? rec.Proceeds/rec.CostBasis : 0).ToString() + "x";
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.Proceeds);
             }
 
 			public ConvertibleDTO(string exerciseName, DateTime? issuedDate, decimal sharesIssued, decimal principal, decimal? conversionPrice, decimal accruedInterest, string optimalDecision, decimal asConvertedShares
@@ -329,7 +435,7 @@ namespace EM.BusinessLogic.CapControls
                 OptimalDecision = rec.CalcChoiceText;
                 Proceeds = rec.OptTotal;
                 CostBasis = rec.CostBasis;
-                CalcedReturn = (rec.CostBasis != 0 ? rec.OptTotal / rec.CostBasis : 0).ToString() + "x"; 
+                CalcedReturn = CalcReturn(rec.CostBasis, rec.OptTotal); 
             }
 
             public PreferredDTO(string preferredName, DateTime? issuedDate, decimal sharesIssued, decimal principal, decimal? conversionPrice, decimal accruedInterest, string optimalDecision, decimal asConvertedShares
@@ -375,32 +481,7 @@ namespace EM.BusinessLogic.CapControls
             }
         }
 
-		//public class CommonStockDTO
-  //      {
-  //          public int Id { get; set; }
-  //          public string SecurityName { get; set; }
-  //          public DateTime? IssuedDate { get; set; }
-  //          public decimal SharesIssued { get; set; }
-  //          public decimal? IssuePrice { get; set; }
-  //          public decimal? PricePerShare { get; set; }
-  //          public decimal Proceeds { get; set; }
-  //          public decimal CostBasis { get; set; }
-  //          public string CalcedReturn { get; set; } //only on Total row "#.#x"
 
-  //          public CommonStockDTO(int id,  string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
-  //          {
-  //              Id = id;
-  //              SecurityName = securityName;
-  //              IssuedDate = issuedDate;
-  //              SharesIssued = sharesIssued;
-  //              IssuePrice = issuePrice;
-  //              PricePerShare = pricePerShare;
-  //              Proceeds = proceeds;
-  //              CostBasis = costBasis;
-  //              CalcedReturn = calcedReturn;
-
-  //          }
-  //      }
 
         //public class WarrantDTO
         //{

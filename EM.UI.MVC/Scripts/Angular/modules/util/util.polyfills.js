@@ -62,6 +62,13 @@
             };
         }
 
+        if (!String.prototype.startsWith) {
+            String.prototype.startsWith = function (searchString, position) {
+                position = position || 0;
+                return this.indexOf(searchString, position) === position;
+            };
+        }
+
         //.find() polyfill from https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find#Polyfill
         if (!Array.prototype.find) {
             Object.defineProperty(Array.prototype, 'find', {
