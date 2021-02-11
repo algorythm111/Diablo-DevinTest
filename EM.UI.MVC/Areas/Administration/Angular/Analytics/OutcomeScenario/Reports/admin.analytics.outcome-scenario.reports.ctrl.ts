@@ -236,7 +236,8 @@
                     field: "reportCode",
                     displayName: "REPORT CODE",
                     visible: true,
-                    minWidth: 50,
+                    minWidth: 200,
+                    maxWidth: 350,
                     cellTemplate:
                         "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportCode}}</div>"
                 }
