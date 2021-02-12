@@ -194,6 +194,7 @@ namespace EM.Entities.ESPP
         public string RESTRICTTOSINGLEOFFERINGPERIOD { get; set; }
         [StringLength(1)]
         public string ALLOW_FRACTIONAL_PENNY_TRANS { get; set; }
+        public string ALLOW25KFORNOTAPPROVEDPLAN { get; set; }
 
         [StringLength(10)]
         public string STRAIGHTLINEMETHOD { get; set; }

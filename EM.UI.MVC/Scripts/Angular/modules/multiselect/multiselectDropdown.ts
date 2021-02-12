@@ -156,7 +156,7 @@
                             local[parserResult.itemName] = model[i];
                             let value = parserResult.modelMapper(local);
                             let isChecked = isArray
-                                ? (modelCtrl.$modelValue.indexOf(value.toString()) !== -1 ||
+                                ? ((value != null && modelCtrl.$modelValue.indexOf(value.toString()) !== -1) ||
                                     modelCtrl.$modelValue.indexOf(value) !== -1)
                                 : (!isEmpty(modelCtrl.$modelValue) && modelCtrl.$modelValue == value);
 

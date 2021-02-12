@@ -70,6 +70,15 @@
                     currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
                 }
             });
+
+            this.$stateProvider.state('Reports', {
+                url: '/Reports',
+                templateUrl: '/EM/Areas/Administration/Angular/Analytics/OutcomeScenario/Reports/admin.analytics.outcome-scenario.reports.tmpl.html',
+                controller: 'adminAnalyticsOutcomeScenarioReportsController as ctrl',
+                onEnter: function () {
+                    currentContext.set('ADMINISTRATION.ANALYTICS.OUTCOMESCENARIOS');
+                }
+            });
         }
 
         private setManagementCarveOutRoutes() {

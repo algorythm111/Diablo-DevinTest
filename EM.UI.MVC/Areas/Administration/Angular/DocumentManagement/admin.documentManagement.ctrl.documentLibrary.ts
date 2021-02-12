@@ -17,22 +17,6 @@
             ($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup) =>
                 new DocumentLibraryController($q, documentPackageService, packageEnumDetailLookup, envelopeEnumDetailLookup, contactInfoDetailLookup, documentEnvelopeService, downloadFileSvc, quickViewFileSvc, $window, $scope, grantEnumDetailLookup)]);
 
-        interface IEnvelopeDocumentLibraryDtoVm {
-            id: number;
-            packageId: number;
-            envelopeId: number;
-            packageType: string;
-            documentCode: string;
-            category: string;
-            documentFriendlyName: string;
-            attachedTo: string;
-            packageName: string;
-            envelopeCode: string;
-            envelopeStatus: string;
-            envelopeStatusDate: string;
-            packageTypeEnum: documentPackages.PackageType;
-        }
-
         class DocumentLibraryController implements ng.IController {
             vm: {
                 listVm: Pick<uic.types.IListPageDataViewModel<documentPackages.IEnvelopeDocumentLibraryDto, IEnvelopeDocumentLibraryDtoVm>,
@@ -80,27 +64,30 @@
                             },
                         ],
                         columndefs: [
-                            { displayName: "DOCUMENT CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name, type: "string", onClick: true },
+                            { displayName: "DOCUMENT CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentCode').name, type: "string", onClick: true, visible: true },
                             {
                                 displayName: "CATEGORY",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('category').name,
                                 type: "string",
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
-                                onClick: true
+                                onClick: true,
+                                visible: true
                             },
                             {
                                 displayName: "DOCUMENT NAME",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('documentFriendlyName').name,
                                 type: "string",
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
-                                onClick: true
+                                onClick: true,
+                                visible: true
                             },
                             {
                                 displayName: "LINKED TO",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('attachedTo').name,
                                 type: "string",
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
-                                onClick: true
+                                onClick: true,
+                                visible: true
                             },
                             {
                                 displayName: "PACKAGE TYPE",
@@ -108,25 +95,28 @@
                                 type: "string",
                                 filter: { type: "select" },
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
-                                onClick: true
+                                onClick: true,
+                                visible: true
                             },
                             {
                                 displayName: "PACKAGE NAME",
                                 field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('packageName').name,
                                 type: "string",
                                 cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD CUSTOM_FILTERS}}</div>',
-                                onClick: true
+                                onClick: true,
+                                visible: true
                             },
-                            { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true },
-                            { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatus').name, type: "string", filter: { type: "select" }, onClick: true },
-                            { displayName: "STATUS DATE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', onClick: true },
+                            { displayName: "ENVELOPE CODE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeCode').name, type: "string", onClick: true, visible: true },
+                            { displayName: "ENVELOPE STATUS", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatus').name, type: "string", filter: { type: "select" }, onClick: true, visible: true },
+                            { displayName: "STATUS DATE", field: nameOfChain(this.vm).prop('listVm').prop('selectedrows').prop(0).prop('envelopeStatusDate').name, type: "date", cellFilter: "date: 'MM/dd/yyyy'", cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', onClick: true, visible: true },
                             {
                                 field: "download", displayName: "DOWNLOAD", width: 120,
                                 onClick: true,
                                 cellTemplate: "<div class='left-buffer-lg actions-column'>" +
                                     "<i class='fa fa-download fa-2x' aria-hidden='true''></i>" +
                                     "</div>",
-                                filteringDisabled: true
+                                filteringDisabled: true,
+                                visible: true
                             },
                             {
                                 field: "view", displayName: "VIEW", width: 110,
@@ -134,7 +124,8 @@
                                 cellTemplate: "<div class='left-buffer actions-column'>" +
                                     "<i class='fa fa-eye fa-2x' aria-hidden='true'></i>" +
                                     "</div>",
-                                filteringDisabled: true
+                                filteringDisabled: true,
+                                visible: true
                             }
                         ],
                         datapager: this.datapager.bind(this),

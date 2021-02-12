@@ -2132,10 +2132,20 @@ namespace EM.Entities.Repositories
 
         //
         [Transaction]
-        public List<Report> GetAllAvailableReports(int companyId, int roleId, int userId)
+        public List<Report> GetAllAvailableReports(int companyId, int roleId, int userId, bool capAnalyticsOnly = false)
         {
-            var reports = QueryReports(companyId, roleId, userId);
-            return reports;
+            var reports = QueryReports(companyId, roleId, userId, false, false, "", capAnalyticsOnly);
+            if (!capAnalyticsOnly)
+            {
+                return reports;
+            }
+            else
+            {
+                var capAnalyticsReport = reports.Where(x => x.CapAnalyticsRelativeFlag).ToList();
+                capAnalyticsReport.Add(reports.Where(x => x.ReportCode == "CAP_TAB_FUL_DTL").FirstOrDefault());
+                capAnalyticsReport.Remove(reports.Where(x => x.ReportCode == "Waterfall_Analysis").FirstOrDefault());
+                return capAnalyticsReport;
+            }
         }
 
         [Transaction]
@@ -2888,7 +2898,8 @@ namespace EM.Entities.Repositories
                 IsHideFormulasInExcel = x.HIDEFORMULASINEXCEL,
                 IsInteractive = x.INTERACTIVEDATA != null,
                 HasReportURL = x.REPORTURL !=null,
-                Customizable = x.CUSTOMIZABLE
+                Customizable = x.CUSTOMIZABLE,
+                CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG
             });
 
             var reports = new List<Report>();
@@ -2927,6 +2938,7 @@ namespace EM.Entities.Repositories
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
+                report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');

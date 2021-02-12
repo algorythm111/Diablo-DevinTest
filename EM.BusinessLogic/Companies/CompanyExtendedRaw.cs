@@ -176,5 +176,6 @@ namespace EM.BusinessLogic.Companies
         public string PPT_DECIMALIZATION { get; set; }
         public string PPT_RPT_GRANTSTATUSSTATEMENT { get; set; }
         public string EXERCISEAGREEMENTTYPE { get; set; }
+        public string PPT_DASH_SHOW_BLACKOUT_PERIOD { get; set; }
     }
 }

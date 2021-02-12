@@ -91,6 +91,7 @@ namespace EM.BusinessLogic.ESPP
         public string RollForwardOn { get; set; }
         public string ApplyMidcycleChangeTo { get; set; }
         public bool AllowFractionalPenny { get; set; }
+        public bool Allow25KforNotApprovedPlan { get; set; }
         public ESPPPlan()
         {
             PlanFMVDefinitions = new List<ESPPPlanFMVDefinition>();

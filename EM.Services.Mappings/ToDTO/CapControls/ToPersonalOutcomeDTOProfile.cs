@@ -26,15 +26,15 @@ namespace EM.Services.Mappings.ToDTO.CapControls
                 .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.CarveOutDTO, PersonalOutcomeReportDTO.CarveOutDTO>()
                 .IgnoreAllNonExisting();
-            Mapper.CreateMap<PersonalOutcome.CommonStockDTO, PersonalOutcomeReportDTO.CommonStockDTO>()
+            Mapper.CreateMap<PersonalOutcome.CommonDTO, PersonalOutcomeReportDTO.CommonDTO>()
                 .IgnoreAllNonExisting();
-            Mapper.CreateMap<PersonalOutcome.WarrantDTO, PersonalOutcomeReportDTO.WarrantDTO>()
+            Mapper.CreateMap<PersonalOutcome.RestrictDTO, PersonalOutcomeReportDTO.RestrictDTO>()
                 .IgnoreAllNonExisting();
-            Mapper.CreateMap<PersonalOutcome.ConvertibleDebtDTO, PersonalOutcomeReportDTO.ConvertibleDebtDTO>()
+            Mapper.CreateMap<PersonalOutcome.ExerciseDTO, PersonalOutcomeReportDTO.ExerciseDTO>()
                 .IgnoreAllNonExisting();
-            Mapper.CreateMap<PersonalOutcome.OptionPlanDTO, PersonalOutcomeReportDTO.OptionPlanDTO>()
+            Mapper.CreateMap<PersonalOutcome.ConvertibleDTO, PersonalOutcomeReportDTO.ConvertibleDTO>()
                 .IgnoreAllNonExisting();
-            Mapper.CreateMap<PersonalOutcome.PreferredStockDTO, PersonalOutcomeReportDTO.PreferredStockDTO>()
+            Mapper.CreateMap<PersonalOutcome.PreferredDTO, PersonalOutcomeReportDTO.PreferredDTO>()
                 .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.SAFEDTO, PersonalOutcomeReportDTO.SAFEDTO>()
                 .IgnoreAllNonExisting();

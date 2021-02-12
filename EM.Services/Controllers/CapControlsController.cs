@@ -329,15 +329,16 @@ namespace EM.Services.Controllers
         [Route("personalOutcomeReport")]
         [ResponseType(typeof(PersonalOutcomeReportDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage PersonalOutcomeReport()
+        public HttpResponseMessage PersonalOutcomeReport(int scenarioId,bool showAll=true, List<string> investors=null)
         {
             try
             {
-                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(SessionVars.CompanyID);
 
-                var dto = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
+                var personalOutcome = _capControlsRepository.GetPersonalOutcomeReport(SessionVars.CompanyID,scenarioId,showAll,investors);
 
-                var response = Request.CreateResponseMessage(dto);
+                //var dto = Mapper.Map<PersonalOutcomeReportDTO>(personalOutcome);
+
+                var response = Request.CreateResponseMessage(personalOutcome);
                 return response;
             }
             catch (Exception ex)

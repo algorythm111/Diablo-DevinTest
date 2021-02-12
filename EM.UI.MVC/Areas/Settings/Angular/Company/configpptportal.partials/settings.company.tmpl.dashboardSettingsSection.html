@@ -24,6 +24,15 @@
                 <div class="col-sm-12">
                     <div class="form form-group">
                         <div class="checkbox checkbox-primary">
+                            <input type="checkbox" name="displayBlackoutPeriodBanner" id="displayBlackoutPeriodBanner" element-modifier="inputValModifier"
+                                   ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.displayBlackoutPeriodBanner" />
+                            <label class="control-label" for="displayBlackoutPeriodBanner"> Display Blackout Period Banner </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="form form-group">
+                        <div class="checkbox checkbox-primary">
                             <input type="checkbox" name="showActivityWidget" id="showActivityWidget" element-modifier="inputValModifier"
                                    ng-disabled="headerCtrl.isNewAdvisorRole()" ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showActivityWidget" />
                             <label class="control-label" for="showActivityWidget"> Show Activity Widget </label>

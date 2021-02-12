@@ -337,7 +337,12 @@
                             </div>
                         </div>
                         <div class="col-sm-3">
-                            <div class="form form-group">
+                            <div class="form form-group"  ng-if="ctrl.esppPlanService.esppPlanDetail.qualified423Plan == 'N'">
+                                <label></label>
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="allow25KforNotApprovedPlan" ng-model="ctrl.esppPlanService.esppPlanDetail.allow25KforNotApprovedPlan">
+                                    <label class="control-label" for="allow25KforNotApprovedPlan">Apply Section 423 25K Limit</label>
+                                </div>
                             </div>
                         </div>
                

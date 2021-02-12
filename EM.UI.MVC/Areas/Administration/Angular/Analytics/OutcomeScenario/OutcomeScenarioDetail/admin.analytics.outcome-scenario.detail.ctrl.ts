@@ -1,35 +1,32 @@
 ﻿namespace admin.analytics {
 
-  //#region Constants
-  const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
-    { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
-    { adjustmentName: 'Debt Repayment (Unlisted)', adjustmentAmount: 0 },
-    { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
-    { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
-    { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
-    { adjustmentName: 'Escrow Agent Fees', adjustmentAmount: 0 },
-    { adjustmentName: 'Payment Agent Fees', adjustmentAmount: 0 },
-    { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
-  ];
-
-    //#endregion
+    const DefaultAdjustmentToTotalConsideration: ScenarioAdjustment[] = [
+        { adjustmentName: 'Cash on the Balance Sheet', adjustmentAmount: 0 },
+        { adjustmentName: 'Debt Repayment (Unlisted)', adjustmentAmount: 0 },
+        { adjustmentName: 'Broker Fees', adjustmentAmount: 0 },
+        { adjustmentName: 'Legal Fees', adjustmentAmount: 0 },
+        { adjustmentName: 'Accounting Fees', adjustmentAmount: 0 },
+        { adjustmentName: 'Escrow Agent Fees', adjustmentAmount: 0 },
+        { adjustmentName: 'Payment Agent Fees', adjustmentAmount: 0 },
+        { adjustmentName: 'Net WC Adjustment', adjustmentAmount: 0 },
+    ];
 
     class AdminAnalyticsOutcomeScenarioDetailController implements ng.IController {
 
         //#region Fields: Public
-        readonly MaxAllowedValue = 999999999999;
-        scenarioId: number;
-        outcomeScenario: OutcomeScenario;
-        scenarioAdjustment: ScenarioAdjustment = {};
-        selectedScenarioAdjustments: ScenarioAdjustment[] = [];
-        spinnerStatus = { active: false };
-        outcomeScenarioForm: IFormController;
-        scenarioAdjustmentsForm: IFormController;
+        public readonly MaxAllowedValue = 999999999999;
+        public scenarioId: number;
+        public outcomeScenario: OutcomeScenario;
+        public scenarioAdjustment: ScenarioAdjustment = {};
+        public selectedScenarioAdjustments: ScenarioAdjustment[] = [];
+        public spinnerStatus = { active: false };
+        public outcomeScenarioForm: IFormController;
+        public scenarioAdjustmentsForm: IFormController;
 
         public proposedSeries: ProposedSeries[];
         public selectedProposedSeries: ProposedSeries[];
 
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
+        public actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
                 action: () => this.save(),
@@ -47,12 +44,14 @@
                 action: () => this.saveAndExecute(),
                 safeForReadOnly: false,
                 disabled: false,
+                hide: () => !this.scenarioId,
             },
             {
                 displayName: 'Execute Outcome Scenario',
-                action: () => this.modalOutcomeScenarios(),
+                action: () => this.openExecuteOutcomeScenarioModal(),
                 safeForReadOnly: false,
-                disabled: false
+                disabled: false,
+                hide: () => !this.scenarioId
             },
             {
                 displayName: "Exit without Saving",
@@ -62,95 +61,126 @@
             },
         ];
 
-    scenarioAdjustmentsGridOptions = {
-      showColumnFooter: true,
-      columnDefs: [
-        {
-          field: 'adjustmentName',
-          displayName: 'Adjustment to Total Consideration',
-          enableColumnMenu: false,
-          cellTemplate: `
-            <div class="ui-grid-cell-contents ui-grid-cell-editable" ng-if="row.entity.adjustmentId !== -1">
-              <b class="ui-grid-cell-contents ui-grid-cell-editable" title="TOOLTIP"
-                ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
-                {{row.entity.adjustmentName}}
-              </b>
-            </div>
-          `,
-         footerCellTemplate: `
-            <div>Total Adjustments<div>
-          `
-        },
-        {
-          field: 'adjustmentAmount',
-          displayName: 'Adjustment Amount (+/-)',
-          enableColumnMenu: false,
-          cellFilter: 'customCurrency',
-          footerCellFilter: 'number : 2',
-          aggregationType: this.uiGridConstants.aggregationTypes.sum,
-          aggregationHideLabel: true,
-          type: 'number',
-          headerCellClass: 'grid-align-left',
-          editableCellTemplate: `
-            <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
-                      type="text"
-                      ng-model="MODEL_COL_FIELD"
-                      class="form-control input-sm text-right"
-                      min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
-                      max="${this.MaxAllowedValue}" ng-max="${this.MaxAllowedValue}" />
-          `,
-          cellTemplate: `
-            <div class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable">
-              <b class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable" title="TOOLTIP"
-                ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
-                  {{row.entity.adjustmentAmount | number:2}}
-              </b>
-            </div>
-          `,
-          footerCellTemplate: `
-            <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
-              <span>{{ col.getAggregationValue() | number:2 }}</span>
-            </div>
-          `,
-          validators: {
-            maxAllowedValue: this.MaxAllowedValue,
-            minAllowedValue: -this.MaxAllowedValue,
-          }
+        public scenarioAdjustmentsGridOptions = {
+            showColumnFooter: true,
+            columnDefs: [
+                {
+                    field: 'adjustmentName',
+                    displayName: 'Adjustment to Total Consideration',
+                    enableColumnMenu: false,
+                    cellTemplate: `
+                        <div class="ui-grid-cell-contents ui-grid-cell-editable" ng-if="row.entity.adjustmentId !== -1">
+                          <b class="ui-grid-cell-contents ui-grid-cell-editable" title="TOOLTIP"
+                            ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
+                            {{row.entity.adjustmentName}}
+                          </b>
+                        </div>
+                      `,
+                    footerCellTemplate: `<div>Total Adjustments<div>`
+                },
+                {
+                    field: 'adjustmentAmount',
+                    displayName: 'Adjustment Amount (+/-)',
+                    enableColumnMenu: false,
+                    cellFilter: 'customCurrency',
+                    footerCellFilter: 'number : 2',
+                    aggregationType: this.uiGridConstants.aggregationTypes.sum,
+                    aggregationHideLabel: true,
+                    type: 'number',
+                    headerCellClass: 'grid-align-left',
+                    editableCellTemplate: `
+                        <input id="{{'grid-adjustment-amount-'+col.uid}}" ui-grid-editor
+                                  type="text"
+                                  ng-model="MODEL_COL_FIELD"
+                                  class="form-control input-sm text-right"
+                                  min="${-this.MaxAllowedValue}" ng-min="${-this.MaxAllowedValue}"
+                                  max="${this.MaxAllowedValue}" ng-max="${this.MaxAllowedValue}" />
+                      `,
+                    cellTemplate: `
+                        <div class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable">
+                          <b class="ui-grid-cell-contents ui-grid-cellNav ui-grid-cell-editable" title="TOOLTIP"
+                            ng-class="{ 'capcontrols-red': row.entity.adjustmentAmount < 0 }">
+                              {{row.entity.adjustmentAmount | number:2}}
+                          </b>
+                        </div>
+                      `,
+                    footerCellTemplate: `
+                        <div class="ui-grid-cell-contents" ng-class="{ 'capcontrols-red': col.getAggregationValue() < 0 }">
+                          <span>{{ col.getAggregationValue() | number:2 }}</span>
+                        </div>
+                      `,
+                    validators: {
+                        maxAllowedValue: this.MaxAllowedValue,
+                        minAllowedValue: -this.MaxAllowedValue,
+                    }
+                }
+            ],
+            data: [] as ScenarioAdjustment[],
+        };
+
+        public isNew = false;
+        public scenarioType = OutcomeScenarioType.Standard;
+
+        public static $inject: string[] = [
+            'analyticsSvc',
+            '$scope',
+            '$state',
+            '$uibModal',
+            '$localStorage',
+            'uiAlertsService',
+            'uiGridConstants',
+            'uiGridValidateService',
+            'validationService',
+            '$q',
+            'reportSvc',
+        ];
+
+        constructor(
+            public analyticsSvc: AdminAnalyticsService,
+            private $scope: ng.IScope,
+            private $state: ng.ui.IStateService,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $localStorage: LocalStorageService,
+            private uiAlertsService: IUiAlertsService,
+            private uiGridConstants: uiGrid.IUiGridConstants,
+            private uiGridValidateService,
+            private validationService: ValidationService,
+            private $q: IQService,
+            private reportService: ReportService,
+        ) {
+            this.scenarioId = Number($state.params.id);
+            if (this.$state.current.resolve) {
+                this.scenarioType = this.$state.current.resolve.type && this.$state.current.resolve.type();
+            }
+
+            uiAlertsService.clearAlerts();
+            this.initOutcomeScenario();
+            this.initOutcomeScenarioOptions();
+            this.setUIGridValidators();
         }
-      ],
-      data: [] as ScenarioAdjustment[],
-    };
-    isNew = false;
-    scenarioType = OutcomeScenarioType.Standard;
-    //#endregion
 
-        //#region Fields: Private
-        //#endregion
-
-        //#region Properties: Public
-        get addScenarioAdjustmentBtnDisabled() {
+        public get addScenarioAdjustmentBtnDisabled() {
             return !this.scenarioAdjustment
                 || !this.scenarioAdjustment.adjustmentName
         }
 
-        get saveChanges() {
+        public get saveChanges() {
             return (rowEntity, oldValue, colDef) => this.save();
         }
 
-        get safeForReadOnly(): boolean {
+        public get safeForReadOnly(): boolean {
             return this.$localStorage.userProfileLocal.securityLevel >= 2;
         }
 
-        get isPIU() {
+        public get isPIU() {
             return this.scenarioType === OutcomeScenarioType.PIU;
         }
 
-        getValidationFailedHandler() {
-            return (oldValue, newValue, rowEntity, colDef) => this.onValidationFailed(oldValue, newValue, rowEntity, colDef)
+        public getValidationFailedHandler() {
+            return (oldValue, newValue, rowEntity, colDef) =>
+                this.onValidationFailed(oldValue, newValue, rowEntity, colDef)
         }
-        //#endregion 
 
-        //#region Properties: Private
         private get totalAdjustments(): number {
             let total = 0;
             const data = this.scenarioAdjustmentsGridOptions.data;
@@ -167,61 +197,21 @@
             return this.scenarioAdjustmentsGridOptions.data as any[];
         }
 
-    private get outcomeScenarioDto(): OutcomeScenario {
-      const scenarioAdjustmentList = this.scenarioAdjustmentList.map(scenarioAdjustment => ({
-        ...scenarioAdjustment,
-        adjustmentAmount: Number(parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
-      }));
-      const dto = {
-        ...this.outcomeScenario,
-        enterpriseValue: Number(parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
-        investorBuyInValue: Number(parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
-        scenarioAdjustmentList
-      } as OutcomeScenario;
-      return dto;
-    }
-    //#endregion
-
-        //#region Constructor
-        public static $inject: string[] = [
-            'analyticsSvc',
-            '$scope',
-            '$state',
-            '$uibModal',
-            '$localStorage',
-            'uiAlertsService',
-            'uiGridConstants',
-            'uiGridValidateService',
-            'validationService',
-            '$q'
-        ];
-
-        constructor(
-            public analyticsSvc: AdminAnalyticsService,
-            private $scope: ng.IScope,
-            private $state: ng.ui.IStateService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
-            private $localStorage: LocalStorageService,
-            private uiAlertsService: IUiAlertsService,
-            private uiGridConstants: uiGrid.IUiGridConstants,
-            private uiGridValidateService,
-            private validationService: ValidationService,
-            private $q: IQService
-        ) {
-            this.scenarioId = Number($state.params.id);
-            if (this.$state.current.resolve) {
-                this.scenarioType = this.$state.current.resolve.type && this.$state.current.resolve.type();
-            }
-
-            uiAlertsService.clearAlerts();
-            this.initOutcomeScenario();
-            this.initOutcomeScenarioOptions();
-            this.setUIGridValidators();
+        private get outcomeScenarioDto(): OutcomeScenario {
+            const scenarioAdjustmentList = this.scenarioAdjustmentList.map(scenarioAdjustment => ({
+                ...scenarioAdjustment,
+                adjustmentAmount: Number(parseFloat(scenarioAdjustment.adjustmentAmount as any).toFixed(2))
+            }));
+            const dto = {
+                ...this.outcomeScenario,
+                enterpriseValue: Number(parseFloat(this.outcomeScenario.enterpriseValue as any).toFixed(2)),
+                investorBuyInValue: Number(parseFloat(this.outcomeScenario.investorBuyInValue as any).toFixed(6)),
+                scenarioAdjustmentList
+            } as OutcomeScenario;
+            return dto;
         }
-        //#endregion
 
-        // #region Actions
-        save() {
+        private save() {
             this.saveScenario()
                 .then(res => {
                     if (res.successful && this.isNew && this.scenarioId) {
@@ -233,7 +223,7 @@
                 });
         }
 
-        saveAndExit() {
+        private saveAndExit() {
             this.saveScenario()
                 .then(result => {
                     if (result.successful) {
@@ -242,11 +232,11 @@
                 });
         }
 
-        saveAndExecute() {
+        private saveAndExecute() {
             this.saveScenario()
                 .then(result => {
                     if (result.successful) {
-                        this.modalOutcomeScenarios();
+                        this.openExecuteOutcomeScenarioModal();
                     }
                 });
         }
@@ -254,11 +244,8 @@
         exit() {
             this.analyticsSvc.navigateToOutcomeScenarioList();
         }
-        //#endregion
 
-        //#region Methods: Public
-
-        setScenarioAdjustment() {
+        public setScenarioAdjustment() {
             const val = this.scenarioAdjustment;
             this.uiAlertsService.clearAlerts();
             let valid = true;
@@ -292,7 +279,7 @@
 
         }
 
-        deleteScenarioAdjustment() {
+        public deleteScenarioAdjustment() {
             this.selectedScenarioAdjustments.forEach(i => {
                 const idx = this.scenarioAdjustmentList.indexOf(i);
                 if (idx > -1) {
@@ -301,37 +288,51 @@
             });
         }
 
-        formatAdjustmentAmount() {
+        public formatAdjustmentAmount() {
             if (angular.isNumber(this.scenarioAdjustment.adjustmentAmount)) {
                 this.scenarioAdjustment.adjustmentAmount = this.formatDecimal(this.scenarioAdjustment.adjustmentAmount, 3);
             }
         }
 
-        formatEnterpriseValue() {
+        public formatEnterpriseValue() {
             if (angular.isNumber(this.outcomeScenario.enterpriseValue)) {
                 this.outcomeScenario.enterpriseValue = this.formatDecimal(this.outcomeScenario.enterpriseValue, 2);
             }
         }
 
-        formatDecimal(number: number, fractionalDigits: number): number {
+        public formatDecimal(number: number, fractionalDigits: number): number {
             const val = number.toFixed(fractionalDigits);
             return +val;
         }
 
-        modalOutcomeScenarios() {
+        public openExecuteOutcomeScenarioModal() {
+            var outcomeScenariosFilter = this.createOutcomeScenariosFilter(this.scenarioId);
+
             var uibModalInstance = this.openReportModal({
                 data: () => ({
                     title: 'Execute Outcome Scenarios',
                     reportCode: 'Outcome_Scenarios',
                     filterCodes: ['ReportType'],
-                    isInteractive: false
-                } as IAnalyticsReportModal)
+                    isInteractive: false,
+                    filters: [outcomeScenariosFilter]
+                })
             });
         }
 
-        //#endregion
-
-        //#region Methods: Private
+        private createOutcomeScenariosFilter(scenarioId: number): ReportFilterDTO {
+            return {
+                id: 0,
+                filterType: FilterType.DropDown,
+                filterCode: 'OutcomeScenarios',
+                filterName: 'outcomeScenarios',
+                isRange: true,
+                reportFilterItems: [{
+                    id: 'scenarioId',
+                    isSelected: true,
+                    value: scenarioId
+                }],
+            };
+        }
 
         private saveScenario(): IPromise<ISaveResult> {
             const valid = this.validateScenario();
@@ -391,7 +392,6 @@
             dataPromise.finally(() => {
                 this.spinnerStatus.active = false;
             });
-
         }
 
         private initOutcomeScenarioOptions() {
@@ -520,9 +520,6 @@
                 resolve: { ...resolve }
             })
         }
-
-        //#endregion
-
     }
 
     (function () {

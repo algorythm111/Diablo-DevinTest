@@ -4932,13 +4932,11 @@ namespace EM.Entities.Repositories
 
             string[] qualifiedGrantPaymentMethods = new string[]
             {
-                _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.CashCheck),
                 _awardEnumTranslator.TranslateAwardPaymentMethod(AwardPaymentMethod.FromAccount)
             };
 
             string[] qualifiedTaxPaymentMethods = new string[]
             {
-                _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.CashCheck),
                 _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.FromAccount)
             };
 
@@ -4948,7 +4946,7 @@ namespace EM.Entities.Repositories
                     // TotalExerciseCost is computed as TotalGrantPrice + TotalTaxesDue (See EM.BusinessLogic\Transactions\OptionExercise.cs)
                     // TotalGrantPrice is the same as the ExerciseCost
                     // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
-                    // Exercise Cost and Taxes are only applicable if corresponding payment methods are Cash/check or FromAccount
+                    // Exercise Cost and Taxes are only applicable if corresponding payment methods are FromAccount
                     decimal? totalCost = null;
                     if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {

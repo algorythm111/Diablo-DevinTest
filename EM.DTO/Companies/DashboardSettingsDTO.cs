@@ -7,6 +7,7 @@ namespace EM.DTO.Companies
         public string SplashScreenMessage { get; set; }
         public bool ShowActionsWidget { get; set; }
         public bool ShowNewsAndUpdatesWidget { get; set; }
+        public bool DisplayBlackoutPeriodBanner { get; set; }
         // ACTIVITY 
         public DateTime ActivityStartDate { get; set; }
         public bool ShowActivityWidget { get; set; }

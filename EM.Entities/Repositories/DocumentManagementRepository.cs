@@ -1134,7 +1134,7 @@ namespace EM.Entities.Repositories
                     AttachedIdentifierSubCode = subCodeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType, x.COMPANY_CONTACT, x.EMS_EQUITYHOLDER, x.BS__EMS_STOCK_OPTION_EXERCISE,
                         x.EMS_RS_AWARD, x.BS__EMS_SECURITY_ISSUE, x.EMS_SEEDCAPITAL_SECURITY_ISSUE, x.BS__EMS_OPTION_GRANT, x.EMS_RS_TAXABLE_EVENT, x.EMS_STOCK_REPURCHASE),
                     Category = x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER, "00000000")),
+                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCNUMBER, "FM00000000")),
                     DocumentFriendlyName = x.DOCUMENT_ENVELOPE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_Signed.DOCTITLE,
                     EnvelopeCode = F_CONCAT.Invoke("ENV-", F_TO_CHAR.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE_RELEASE.COUNTER, null)),
                     EnvelopeId = (int?)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENTENVELOPEID,
@@ -1144,7 +1144,8 @@ namespace EM.Entities.Repositories
                     PackageId = (int)x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
                     PackageName = x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_ENVELOPE_RCPT_LINK.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE),
-                    RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType
+                    RecipientLinkType = x.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType,
+                    EntityLinkId = x.DOCUMENT_ENVELOPE_RCPT_LINK.ENTITYLINKID,
                 });
 
             var query2 = _documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
@@ -1174,7 +1175,7 @@ namespace EM.Entities.Repositories
                         x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).EMS_STOCK_REPURCHASE : null
                         ),
                     Category = x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke((int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "00000000")),
+                    DocumentCode = F_CONCAT.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke((int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "FM00000000")),
                     DocumentFriendlyName = x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
                     EnvelopeCode = (string)null,
                     EnvelopeId = (int?)null,
@@ -1185,6 +1186,17 @@ namespace EM.Entities.Repositories
                     PackageName = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
+                    EntityLinkId =
+                          x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkEquityHolder ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkExercise ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).EXERCISEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsAward ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).RSAWARDID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsEvent ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurityIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID
+                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
+                        : default,
                 });
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
@@ -1218,6 +1230,7 @@ namespace EM.Entities.Repositories
                 .GetDateFilter(x => x.EnvelopeStatusDate, filters)
                 .AndStringFilter(x => x.PackageName, filters)
                 .AndEnumFilter(x => x.PackageType, (x, e) => x.PackageType == e, filters)
+                .AndDecimalFilter(x => x.EntityLinkId, filters)
                 .Expand();
 
             var query = data
@@ -1383,25 +1396,46 @@ namespace EM.Entities.Repositories
             return recipient.Id.Value;
         }
 
+        /// <summary>
+        /// Delete the document package recipient.
+        /// </summary>
+        /// <param name="documentPackageRecipientId"></param>
+        /// <param name="companyId"></param>
+        /// <returns>The number of affected rows.</returns>
         [Transaction]
-        public void DeleteRecipient(int id, bool removeAll, int companyId)
+        public int DeleteRecipient(int documentPackageRecipientId, int companyId)
         {
-            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> entities = null;
-            if (removeAll)
+            var entity = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Single(x => x.DOCUMENTPACKAGERECIPIENTID == documentPackageRecipientId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+
+            context.DOCUMENT_PACKAGE_RECIPIENTS.Remove(entity);
+
+            // update recipient index
+            var query = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Where(x => x.DOCUMENTPACKAGEID == entity.DOCUMENTPACKAGEID && x.DOCUMENTPACKAGERECIPIENTID != documentPackageRecipientId)
+                .OrderBy(x => x.RECIPIENTINDEX);
+            var recipients = query.ToList();
+            for (int i = 0; i < recipients.Count; i++)
             {
-                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGEID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
-            }
-            else
-            {
-                entities = context.DOCUMENT_PACKAGE_RECIPIENTS.Where(x => x.DOCUMENTPACKAGERECIPIENTID == id && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+                recipients[i].RECIPIENTINDEX = i + 1;
             }
 
-            if (entities != null)
-            {
-                context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
-            }
+            return context.SaveChanges();
+        }
 
-            context.SaveChanges();
+        /// <summary>
+        /// Delete all recipients from the document package.
+        /// </summary>
+        /// <param name="documentPackageId"></param>
+        /// <param name="companyId"></param>
+        /// <returns>The number of affected rows.</returns>
+        [Transaction]
+        public int DeleteAllPackageRecipients(int documentPackageId, int companyId)
+        {
+            var entities = context.DOCUMENT_PACKAGE_RECIPIENTS
+                .Where(x => x.DOCUMENTPACKAGEID == documentPackageId && x.DOCUMENT_PACKAGE.COMPANYID == companyId);
+            context.DOCUMENT_PACKAGE_RECIPIENTS.RemoveRange(entities);
+            return context.SaveChanges();
         }
 
         [Transaction]

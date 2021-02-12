@@ -387,13 +387,19 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\admin.comms.ctrl.docDetails.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.tmpl.execute-outcome-scenario.html" />
+    <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.dir.documentList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\administation.communications.documentLibrary.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.dir.documentList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addTransactionDocumentLink.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.listDirectives.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.ts" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationConfirmation\admin.analytics.tmpl.allocation-confirmation.html" />
     <Content Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationDetails\admin.analytics.tmpl.allocation-details.html" />
@@ -407,6 +413,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.apf.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.settingsPerfSettings.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\rights\settings.plans.ctrl.rights.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.ts" />
@@ -416,6 +425,9 @@
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
+    <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.documents.html" />
+    <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.documents.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
     <Content Include="Areas\Settings\Angular\Securities\settings.securities.tmpl.rights.html" />
@@ -523,7 +535,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.route.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtGateway.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.svc.docMgmtService.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.dir.participantList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.modal.addSigners.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.tmpl.documentLibrary.html" />
@@ -1779,7 +1790,6 @@
     <Content Include="Areas\Reports\Content\reports.min.css">
       <DependentUpon>reports.css</DependentUpon>
     </Content>
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.settingsPerfSettings.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.settingsValAssumpController.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.statisticalvolatilitycalculation.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.forfeitrates.html" />
@@ -1959,7 +1969,6 @@
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.dividendrates.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.expectedlife.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.route.js" />
-    <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingGateway.js" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Accounting\settings.accounting.svc.accountingService.ts" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.header.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.ctrl.forfeitrates.js" />

@@ -43,9 +43,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult SavePeerGroupCalculation(PeerGroupVolatility peerGroupVolatility, int userId, int sessionId);
         ISaveResult DeletePeerGroupCalculation(int peerGroupVolCalcId, int companyId);
         List<PeerGroupTickerPrice> GetPeerGroupTickerPrices(int peerGroupVolatilityCalculationId);
-            
-            
-            
+
+
+        List<AnalyticsPerformanceFactor> GetAnalyticsPerformanceFactorsList(int companyId);
+        AnalyticsPerformanceFactor GetAnalyticsPerformanceFactor(int companyId, int APFId);
+        ISaveResult SaveAnalyticsPerformanceFactor(AnalyticsPerformanceFactor performanceFactor);
+        ISaveResult DeleteAnalyticsPerformanceFactor(int performanceFactorId);
+
+
         List<EVFPerformanceFactor> GetEvfPerformanceFactorsList(int companyId);
         EVFPerformanceFactor GetEvfPerformanceFactor(int companyId, int EVFId);
         ISaveResult SaveEVFPerformanceFactor(EVFPerformanceFactor performanceFactor);

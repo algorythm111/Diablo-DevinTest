@@ -95,5 +95,6 @@
         envelopeCode: string[];
         envelopeStatus: documentManagement.documentEnvelopes.EnvelopeStatus[];
         envelopeStatusDate: (string | Date)[];
+        entityLinkId?: number[];
     }
 }

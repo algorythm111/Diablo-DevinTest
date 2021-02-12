@@ -24,5 +24,15 @@ namespace EM.Entities.Repositories.Validation
 
             return count == 0;
         }
+
+        [Transaction]
+        public bool IsUniqueAnalyticsPerformanceFactor(int companyId, string awardType, DateTime grantDate, string awardNumber, decimal apf, int planId)
+        {
+            var count = 0;
+
+            count = context.Database.SqlQuery<int>("select count(*) from EMS_ANALYTICS_PERFORMANCE_FACTOR where companyid = :company and ANALYTICSPERFORMANCEFACTOR = :apf and awardtype = :awardType and grantdate = :grantdate and ((:awardnumber is null and (awardnumber is null or awardnumber = 0)) or awardnumber = :awardnumber) and ((:stockplanid is null and (stockoptionplanid=0 or stockoptionplanid is null)) or stockoptionplanid = :stockplanid)", companyId, apf, awardType, grantDate, awardNumber, awardNumber, planId, planId).FirstOrDefault();
+
+            return count == 0;
+        }
     }
 }

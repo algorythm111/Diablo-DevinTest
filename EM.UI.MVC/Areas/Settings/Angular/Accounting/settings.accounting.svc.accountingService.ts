@@ -330,6 +330,27 @@
             return deleteExpectedTermPromise;
         }
 
+        // Analytics Performance Factor
+        me.getAnalyticsPerformanceFactorsPromise = function () {
+            var getAnalyticsPerformanceFactorsPromise = accountingGatewaySvc.getAnalyticsPerformanceFactorsListPromise();
+            return getAnalyticsPerformanceFactorsPromise;
+        }
+
+        me.createAnalyticsPerformanceFactorPromise = function (analyticsPerformanceFactor) {
+            var createAnalyticsPerformanceFactorPromise = accountingGatewaySvc.createAnalyticsPerformanceFactorPromise(analyticsPerformanceFactor);
+            return createAnalyticsPerformanceFactorPromise;
+        }
+
+        me.updateAnalyticsPerformanceFactorPromise = function (analyticsPerformanceFactor) {
+            var updateAnalyticsPerformanceFactorPromise = accountingGatewaySvc.updateAnalyticsPerformanceFactorPromise(analyticsPerformanceFactor);
+            return updateAnalyticsPerformanceFactorPromise;
+        }
+
+        me.deleteAnalyticsPerformanceFactorPromise = function (analyticsPerformanceFactorId) {
+            var deleteAnalyticsPerformanceFactorPromise = accountingGatewaySvc.deleteAnalyticsPerformanceFactorPromise(analyticsPerformanceFactorId);
+            return deleteAnalyticsPerformanceFactorPromise;
+        }
+
         // Expected Vest Factor
         me.getExpectedVestFactorsPromise = function() {
             var getExpectedVestFactorsPromise = accountingGatewaySvc.getExpectedVestFactorsListPromise();
