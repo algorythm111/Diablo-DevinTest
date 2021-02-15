@@ -188,7 +188,7 @@ namespace EM.Entities.DataAccess
                     null;
             }
         }
-        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => "TBD"; // OracleFunctions.F_TO_CHAR((int)x.EXERCISESEQUENCENO, null);
+        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.TRANSACTIONREFERENCEID, null);
         private Expression<Func<EMS_RS_AWARD, string>> RsAwardAttachmentIdSelector() => x => x.AWARDNUMBER;
         private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector()
         {
