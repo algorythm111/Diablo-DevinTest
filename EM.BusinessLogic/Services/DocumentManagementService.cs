@@ -104,6 +104,8 @@ namespace EM.BusinessLogic.Services
         public const string TAG_SIGNDATE = "SIGNATURE_DATE";
         public const string TAG_SIGNATUREINITIAL = "SIGNATURE_INITIAL";
         public const string TAG_SIGNERNAME = "SIGNATURE_NAME";
+        public const string TAG_APPROVE = "APPROVE";
+        public const string TAG_DECLINE = "DECLINE";
 
         public DocumentManagementService(
             IDocumentManagementRepository documentManagementRepository,
@@ -3842,6 +3844,8 @@ namespace EM.BusinessLogic.Services
                 fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
                 fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitials);
                 fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
+                fieldDictionary.Add(TAG_APPROVE + "_" + tag.RecipientIndex, tag.TagSignerName);
+                fieldDictionary.Add(TAG_DECLINE + "_" + tag.RecipientIndex, tag.TagSignerName);
 
                 //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
                 if (tag.RecipientIndex == 1)
@@ -3850,6 +3854,8 @@ namespace EM.BusinessLogic.Services
                     fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
                     fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag.TagSignerInitials);
                     fieldDictionary.Add(TAG_SIGNERNAME, tag.TagSignerName);
+                    fieldDictionary.Add(TAG_APPROVE, tag.TagSignerName);
+                    fieldDictionary.Add(TAG_DECLINE, tag.TagSignerName);
                 }
             }
 
