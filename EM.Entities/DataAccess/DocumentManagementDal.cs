@@ -45,7 +45,7 @@ namespace EM.Entities.DataAccess
 
         public IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId)
         {
-            return (from erl in this.GetCompanyDocuments(companyId).SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS)))
+            return (from erl in this.GetPackages((int)companyId, false).SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS)))
                     join eqh in this._context.EMS_EQUITYHOLDERS on new { LinkType = erl.RecipientLinkType, EntityId = erl.ENTITYLINKID }
                        equals new { LinkType = RecipientLinkType.EquityHolder, EntityId = eqh.EQUITYHOLDERID } into eqhGroup
                     from eqh in eqhGroup.DefaultIfEmpty()
@@ -94,7 +94,7 @@ namespace EM.Entities.DataAccess
 
         public IQueryable<DocumentPackageRecipientDocumentDatas> GetPackageRecipientLinkDocumentDatas(decimal companyId)
         {
-            return this.GetCompanyDocuments(companyId)
+            return this.GetPackages((int)companyId, false)
                 .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>())
                 .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS)
                 .SelectMany(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS
@@ -105,9 +105,11 @@ namespace EM.Entities.DataAccess
                     }));
         }
 
-        public IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId)
+        public IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId, bool includeDeleted)
         {
-            return _context.DOCUMENT_PACKAGES.Where(x => x.COMPANYID == companyId);
+            return _context.DOCUMENT_PACKAGES
+                .Where(x => x.COMPANYID == companyId)
+                .Where(x => includeDeleted || x.ISDELETED != "Y");
         }
 
         public Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector() =>
@@ -354,12 +356,6 @@ namespace EM.Entities.DataAccess
         private Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionGrantAttachmentIdSelector() => x => x.GRANTNUMBER;
         private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.RSTAXABLEEVENTID, null);
         private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.ID, null);
-        private IQueryable<DOCUMENT_PACKAGE> GetCompanyDocuments(decimal companyId)
-        {
-            return this._context.DOCUMENT_PACKAGES
-                    .Where(p => p.COMPANYID == companyId)
-                    .Where(p => p.ISDELETED != "Y");
-        }
         private Expression<Func<string, string>> GetAwardTypeEnumStringTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
             return GetAwardTypeEnumTranslator<string>(awardEnumTranslator,

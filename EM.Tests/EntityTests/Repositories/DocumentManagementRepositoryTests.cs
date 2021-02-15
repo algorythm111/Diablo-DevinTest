@@ -189,7 +189,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
                 documentManagementDal.GetPackageTypeSelector().Returns(x => x.PackageType);
 
                 // Act
@@ -216,7 +216,7 @@ namespace EM.Tests.EntityTests.Repositories
 
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { new DocumentPackageStandAlone(){
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { new DocumentPackageStandAlone(){
                     COMPANYID = companyId,
                     DESCRIPTION = "desc",
                     DOCUMENTPACKAGEID = 22,
@@ -286,7 +286,7 @@ namespace EM.Tests.EntityTests.Repositories
                 int companyId = 18;
 
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
                 documentManagementDal.GetPackageTypeSelector().Returns(x => x.PackageType);
 
                 // Act
@@ -1340,7 +1340,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1411,7 +1411,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1481,7 +1481,7 @@ namespace EM.Tests.EntityTests.Repositories
                 IDocumentManagementDal documentManagementDal = Substitute.For<IDocumentManagementDal>();
                 IOracleFunctions oracleFunctions = Substitute.For<IOracleFunctions>();
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_TO_CHAR.Returns((x1, x2) => x1.ToString(x2));
@@ -1571,7 +1571,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleContext.WithMockData(x => x.EMS_EQUITYHOLDERS, new List<EMS_EQUITYHOLDER>() { entity.EMS_EQUITYHOLDER })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1631,7 +1631,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1687,7 +1687,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1754,7 +1754,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1817,7 +1817,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1884,7 +1884,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -1947,7 +1947,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_AWARD })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -2019,7 +2019,7 @@ namespace EM.Tests.EntityTests.Repositories
                     }})
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -2082,7 +2082,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>())
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -2142,7 +2142,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -2201,7 +2201,7 @@ namespace EM.Tests.EntityTests.Repositories
                     .WithMockData(x => x.EMS_RS_AWARDS, new List<EMS_RS_AWARD>() { entity.EMS_STOCK_REPURCHASE.EMS_RS_AWARD })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);
@@ -2263,7 +2263,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleContext.WithMockData(x => x.EMS_SEEDCAPITAL_SEC_ISSUE, new List<EMS_SEEDCAPITAL_SECURITY_ISSUE>() { entity.EMS_SEEDCAPITAL_SECURITY_ISSUE })
                     ;
 
-                documentManagementDal.GetPackages(companyId).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
+                documentManagementDal.GetPackages(companyId, Arg.Any<bool>()).Returns(new List<DOCUMENT_PACKAGE>() { package }.AsQueryable());
 
                 oracleFunctions.F_CONCAT.Returns((x1, x2) => x1 + x2);
                 oracleFunctions.F_REGEXP_INSTR.Returns((x1, x2) => Regex.IsMatch(x1, x2) ? 1 : 0);

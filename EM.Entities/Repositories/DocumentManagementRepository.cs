@@ -937,7 +937,7 @@ namespace EM.Entities.Repositories
 
         private IQueryable<PackageDTO> GetPackagesQuery(int companyId)
         {
-            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId);
+            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, true);
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
             IQueryable<PackageDTO> query1 = packages
                 .Select(x => new PackageDTO()
@@ -2927,8 +2927,8 @@ namespace EM.Entities.Repositories
             var statusDateSelector = this.GetEnvelopeStatusDateSelector();
 
             var f = false;
-            var q1 = _documentManagementDal.GetPackages(companyId)
-                .Where(x => x.DOCUMENTPACKAGEID == packageId && x.ISDELETED != "Y");
+            var q1 = _documentManagementDal.GetPackages(companyId, false)
+                .Where(x => x.DOCUMENTPACKAGEID == packageId);
             var q2 = q1.Select(x => new { package = x, envelope = (DOCUMENT_ENVELOPE)null });
             var q3 = q1.SelectMany(x => x.DOCUMENT_ENVELOPES.Select(x1 => new { package = x, envelope = x1 }));
             var query = q2.FullOuterJoin(q3,
@@ -5629,7 +5629,7 @@ namespace EM.Entities.Repositories
                 packageRecipientsValidator = temp.Expand();
             }
 
-            var staticValid = _documentManagementDal.GetPackages(companyId)
+            var staticValid = _documentManagementDal.GetPackages(companyId, true)
                 .Where(x => x.DOCUMENTPACKAGEID == packageId)
                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS)
                 .All(packageRecipientsValidator);
@@ -5863,7 +5863,7 @@ namespace EM.Entities.Repositories
             Expression<Func<string, string, string>> F_CONCAT = _oracleFunctions.F_CONCAT;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> staticEmailSelector = this.GetStaticRecipientEmailSelector();
 
-            var packageRecipientEmails = _documentManagementDal.GetPackages(companyId)
+            var packageRecipientEmails = _documentManagementDal.GetPackages(companyId, true)
                  .AsNoTracking()
                  .AsExpandable()
                  .Where(x => x.DOCUMENTPACKAGEID == packageId)
@@ -6091,7 +6091,7 @@ namespace EM.Entities.Repositories
             where TPrl : DOCUMENT_PKG_RCPT_LINK
         {
             Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
-            IQueryable<DOCUMENT_PACKAGE> package = _documentManagementDal.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
+            IQueryable<DOCUMENT_PACKAGE> package = _documentManagementDal.GetPackages(companyId, true).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
             IQueryable<DocumentPackageRecipientDynamic> dynamicRecipient = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>());
             var prls = dynamicRecipient.SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS.OfType<TPrl>())
                 .Join(entities.Where(entitySelector), prlKeySelector, entityKeySelector, (x1, x2) => new { prl = x1, entity = x2 });
@@ -6131,7 +6131,7 @@ namespace EM.Entities.Repositories
             Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
-            var package = _documentManagementDal.GetPackages(companyId).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
+            var package = _documentManagementDal.GetPackages(companyId, true).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
             var recipients = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
             var staticEmailSelector = this.GetStaticRecipientEmailSelector();
 

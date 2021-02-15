@@ -18,7 +18,7 @@ namespace EM.Entities.DataAccess.Interfaces
     {
         IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId);
         IQueryable<DocumentPackageRecipientDocumentDatas> GetPackageRecipientLinkDocumentDatas(decimal companyId);
-        IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId);
+        IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId, bool includeDeleted);
         IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType recipientLinkType,
