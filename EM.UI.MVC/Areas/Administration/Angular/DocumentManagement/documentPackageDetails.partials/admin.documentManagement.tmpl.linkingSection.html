@@ -24,7 +24,8 @@
                                     ng-options="value.enum as value.description for (key, value) in ctrl.vm.packageLinkTypes[ctrl.vm.package.packageType]"
                                     element-modifier="inputValModifier"
                                     ng-disabled="ctrl.actions.linkToDisabled()"
-                                    ng-change="ctrl.actions.changeLinkType(ctrl.vm.attachmentType)"></select>
+                                    ng-change="ctrl.actions.changeLinkType(ctrl.vm.attachmentType)"
+                                    required></select>
                         </div>
                         <div class="card-body-element-pad documentManagement-display-inline-block">
                             <button class="btn btn-primary btn-sm" ng-disabled="ctrl.existingPackage.packageType === 'StandAlone'" name="documentLinkModal" id="documentLinkModal" ng-click="ctrl.actions.addLinks();">ADD</button>

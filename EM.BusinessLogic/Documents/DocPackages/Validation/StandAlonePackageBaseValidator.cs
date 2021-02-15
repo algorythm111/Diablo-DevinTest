@@ -25,10 +25,10 @@ namespace EM.BusinessLogic.Documents.DocPackages.Validation
         {
             RuleFor(p => p.Documents).NotEmpty()
                 .WithMessage("At least one document must be attached");
-            RuleFor(p => p.Recipients).Must(p => p.Count == 1 &&
-                p.OfType<DynamicRecipient>().Count() == 1 &&
-                p.OfType<DynamicRecipient>().SelectMany(dr => dr.Links).Count() == 1)
-                .WithMessage("Must link to one recipient");
+            RuleFor(p => p.Recipients).Must(p => p.Count <= 1 &&
+                p.OfType<DynamicRecipient>().Count() <= 1 &&
+                p.OfType<DynamicRecipient>().SelectMany(dr => dr.Links).Count() <= 1)
+                .WithMessage("Must link to no more than one recipient");
             RuleFor(p => p.Recipients)
                 .Must(p => p.OfType<DynamicRecipient>().SelectMany(dr => dr.Links).All(l => _allowedLinkTypes.Contains(l.RecipientLinkType)))
                 .WithMessage("Invalid Link Type");

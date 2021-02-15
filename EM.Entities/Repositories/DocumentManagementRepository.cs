@@ -1198,7 +1198,35 @@ namespace EM.Entities.Repositories
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
                         : default,
                 });
-            IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
+
+            // StandAlone documents with no links
+            var query3 = this._documentManagementDal.GetCompanyDocuments(companyId)
+                .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().All(r => r.RecipientDynamicType == RecipientDynamicType.LinkedNone))
+                .Select(x => new
+                {
+                    packageId = (int)x.DOCUMENTPACKAGEID,
+                    document = x.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault().EMS_PARTICIPANT_DOCUMENT
+                })
+                .Select(x => new EnvelopeDocumentLibraryDTO()
+                {
+                    AttachedIdentifier = default,
+                    AttachedIdentifierSubCode = default,
+                    Category = x.document.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                    DocumentCode = F_CONCAT.Invoke(x.document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.document.DOCNUMBER, "FM00000000")),
+                    DocumentFriendlyName = x.document.DOCTITLE,
+                    EnvelopeCode = default,
+                    EnvelopeId = default,
+                    EnvelopeStatus = default,
+                    EnvelopeStatusDate = default,
+                    Id = (int)x.document.DOCID,
+                    PackageId = x.packageId,
+                    PackageName = default,
+                    PackageType = PackageType.StandAlone,
+                    RecipientLinkType = default,
+                    EntityLinkId = default,
+                });
+
+            IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2).Concat(query3), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
 
             Expression<Func<string>> translateAwardType(AwardType awardType)

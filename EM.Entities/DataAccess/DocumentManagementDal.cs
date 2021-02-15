@@ -199,7 +199,7 @@ namespace EM.Entities.DataAccess
         private Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionGrantAttachmentIdSelector() => x => x.GRANTNUMBER;
         private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.RSTAXABLEEVENTID, null);
         private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => "TBD"; //OracleFunctions.F_TO_CHAR((int)x.ID, null);
-        private IQueryable<DOCUMENT_PACKAGE> GetCompanyDocuments(decimal companyId)
+        public IQueryable<DOCUMENT_PACKAGE> GetCompanyDocuments(decimal companyId)
         {
             return this._context.DOCUMENT_PACKAGES
                     .Where(p => p.COMPANYID == companyId)

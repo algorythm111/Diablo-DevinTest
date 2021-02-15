@@ -147,7 +147,7 @@
                                 id: d.id,
                                 packageId: d.packageId,
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
-                                packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
+                                packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType]?.description,
                                 packageTypeEnum: d.packageType,
 
                             };
@@ -264,7 +264,11 @@
                     return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                 }
                 else {
-                    return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description + ": " + dto.attachedIdentifier;
+                    const recipientLinkType = this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType];
+                    if (recipientLinkType && dto.attachedIdentifier) {
+                        return recipientLinkType.description + ": " + dto.attachedIdentifier;
+                    }
+                    return null;
                 }
             }
         }
