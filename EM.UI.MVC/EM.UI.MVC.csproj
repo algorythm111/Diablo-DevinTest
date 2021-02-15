@@ -410,6 +410,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.documents.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\Services\admin.transactions.services.types.ts" />
@@ -427,6 +428,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.module.ts" />
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.documents.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.documents.html" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.rsDocuments.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.rsDocuments.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.route.ts" />
