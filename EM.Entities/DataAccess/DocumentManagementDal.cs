@@ -188,7 +188,7 @@ namespace EM.Entities.DataAccess
                     null;
             }
         }
-        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.TRANSACTIONREFERENCEID, null);
+        private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.TRANSACTIONREFERENCEID, null);
         private Expression<Func<EMS_RS_AWARD, string>> RsAwardAttachmentIdSelector() => x => x.AWARDNUMBER;
         private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector()
         {
@@ -197,8 +197,8 @@ namespace EM.Entities.DataAccess
         }
         private Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>> SeedCapitalIssueAttachmentIdSelector() => x => x.DEBTIDNUMBER;
         private Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionGrantAttachmentIdSelector() => x => x.GRANTNUMBER;
-        private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.TRANSACTIONREFERENCEID, null);
-        private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => OracleFunctions.F_TO_CHAR((int)x.ID, null);
+        private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.TRANSACTIONREFERENCEID, null);
+        private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.ID, null);
         private IQueryable<DOCUMENT_PACKAGE> GetCompanyDocuments(decimal companyId)
         {
             return this._context.DOCUMENT_PACKAGES
