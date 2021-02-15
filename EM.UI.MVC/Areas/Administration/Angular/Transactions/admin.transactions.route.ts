@@ -110,6 +110,7 @@
             views: {
                 "main@Transactions.EquityTransactions.Details": {
                     templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.documents.html",
+                    controller: "adminTransactionsDocumentsController as ctrl"
                 }
             },
             onEnter: function () {
@@ -126,6 +127,18 @@
             },
             onEnter: function () {
                 currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS");
+            }
+        });
+        $stateProvider.state("Transactions.EquityTransactions.Details.RSDocuments", {
+            url: "/RSDocuments",
+            views: {
+                "main@Transactions.EquityTransactions.Details": {
+                    templateUrl: "/EM/Areas/Administration/Angular/Transactions/admin.transactions.tmpl.rsDocuments.html",
+                    controller: "adminTransactionsRSDocumentsController as ctrl"
+                }
+            },
+            onEnter: function () {
+                currentContext.set("ADMINISTRATION.TRANSACTIONS.RSEVENTDETAILS.RSDOCUMENTS");
             }
         });
         $stateProvider.state("Transactions.EquityTransactions.Details.PerformanceEvent", {
