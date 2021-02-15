@@ -147,7 +147,7 @@
                                 id: d.id,
                                 packageId: d.packageId,
                                 packageName: d.packageType === documentPackages.PackageType.StandAlone ? null : d.packageName,
-                                packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType]?.description,
+                                packageType: this.packageEnumDetailLookup.PackageTypeLookup[d.packageType].description,
                                 packageTypeEnum: d.packageType,
 
                             };

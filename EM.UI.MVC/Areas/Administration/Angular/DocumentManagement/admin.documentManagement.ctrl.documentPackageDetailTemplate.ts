@@ -471,13 +471,18 @@
             }
 
             public get allowMultipleFiles() {
-                return this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation;
+                return this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation;
             }
 
             public get isDocumentUploadButtonDisabled() {
                 return this.vm.isPackageReleased
-                    || (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
-                    || this.existingPackage?.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone;
+                    || (this.vm.package.packageType === documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            public get isLinkTypeRequired() {
+                return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
 
             private initiateExistingPackage() {
@@ -1770,7 +1775,7 @@
 
             private linkToDisabled(): boolean {
                 return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
-                    this.existingPackage.packageType === documentPackages.PackageType.StandAlone ||
+                    this.existingPackage?.packageType === documentPackages.PackageType.StandAlone ||
                     (this.vm.package.packageType !== documentPackages.PackageType.Signature &&
                         this.vm.package.packageType !== documentPackages.PackageType.Distribution &&
                         this.vm.package.packageType !== documentPackages.PackageType.StandAlone &&
