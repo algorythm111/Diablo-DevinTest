@@ -3753,7 +3753,7 @@ namespace EM.BusinessLogic.Services
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false",
-                // SignatureAgreementText  = signatureAgreementText,
+                SignatureAgreementText  = signatureAgreementText,
             };
         }
 
