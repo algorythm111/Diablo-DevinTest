@@ -83,14 +83,14 @@ namespace EM.Tests.EntityTests.DataAccess
                     RecipientLinkType.Exercise,
                     new COMPANY_CONTACT() { },
                     new EMS_EQUITYHOLDER() { },
-                    new BS__EMS_STOCK_OPTION_EXERCISE() { EXERCISESEQUENCENO = 8 },
+                    new BS__EMS_STOCK_OPTION_EXERCISE() { EXERCISESEQUENCENO = 8, TRANSACTIONREFERENCEID = 3 },
                     new EMS_RS_AWARD() { },
                     new BS__EMS_SECURITY_ISSUE() { },
                     new EMS_SEEDCAPITAL_SECURITY_ISSUE() { },
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
                     new EMS_STOCK_REPURCHASE() { },
-                    "TBD", null);
+                    "3", null);
                 yield return (
                     RecipientLinkType.RsAward,
                     new COMPANY_CONTACT() { },
@@ -460,9 +460,9 @@ namespace EM.Tests.EntityTests.DataAccess
                     new BS__EMS_SECURITY_ISSUE() { },
                     new EMS_SEEDCAPITAL_SECURITY_ISSUE() { },
                     new BS__EMS_OPTION_GRANT() { },
-                    new EMS_RS_TAXABLE_EVENT() { },
+                    new EMS_RS_TAXABLE_EVENT() { TRANSACTIONREFERENCEID = 7 },
                     new EMS_STOCK_REPURCHASE() { },
-                    "TBD", null);
+                    "7", null);
                 yield return (
                     RecipientLinkType.PIURepurchase,
                     new COMPANY_CONTACT() { },
@@ -473,8 +473,8 @@ namespace EM.Tests.EntityTests.DataAccess
                     new EMS_SEEDCAPITAL_SECURITY_ISSUE() { },
                     new BS__EMS_OPTION_GRANT() { },
                     new EMS_RS_TAXABLE_EVENT() { },
-                    new EMS_STOCK_REPURCHASE() { },
-                    "TBD", null);
+                    new EMS_STOCK_REPURCHASE() { ID = 8 },
+                    "8", null);
             }
         }
 
