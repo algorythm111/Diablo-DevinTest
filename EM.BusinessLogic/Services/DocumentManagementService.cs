@@ -3496,10 +3496,10 @@ namespace EM.BusinessLogic.Services
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
 
-            if (package.PackageType == PackageType.ExerciseAgreement)
+            if (package != null && package.PackageType == PackageType.ExerciseAgreement)
             {
                 var company = _companyRepository.GetCompanyExtendedById(companyId);
-                signatureAgreementText = company.ParticipantPortalConfiguration.OtherSettings.SignatureAgreementTextForPrivateCompany;
+                signatureAgreementText = company?.ParticipantPortalConfiguration?.OtherSettings?.SignatureAgreementTextForPrivateCompany;
             }
 
             List<ReleasePackageRecipientQuery> packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
