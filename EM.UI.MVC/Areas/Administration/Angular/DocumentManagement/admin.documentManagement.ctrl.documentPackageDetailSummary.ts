@@ -286,7 +286,8 @@
                                 subsidiary: undefined,
                                 terminationDate: undefined,
                                 entityId: undefined,
-                                envelopeId: [e.envelopeId]
+                                envelopeId: [e.envelopeId],
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -337,7 +338,8 @@
                     terminationDate: filters['terminationDate'],
                     envelopeCode: filters['envelopeCode'],
                     entityId: undefined,
-                    envelopeId: undefined
+                    envelopeId: undefined,
+                    linkType: undefined,
                 };
             }
 
@@ -491,7 +493,8 @@
                                 grantNumber: undefined,
                                 grantPackageCode: undefined,
                                 grantStatus: undefined,
-                                grantType: [e.grantType],
+                                grantType: undefined,
+                                linkType: [e.linkTypeEnumDetail.enum],
                                 planId: undefined,
                                 planName: undefined,
                                 status: undefined,
@@ -541,7 +544,8 @@
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantSummaryDto>('grantPackageCode')],
                     entityId: undefined,
-                    envelopeId: undefined
+                    envelopeId: undefined,
+                    linkType: undefined,
                 };
             }
 
@@ -715,7 +719,8 @@
                                 statusDate: undefined,
                                 sequenceNumber: undefined,
                                 entityId: undefined,
-                                envelopeId: [e.envelopeId]
+                                envelopeId: [e.envelopeId],
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -775,7 +780,8 @@
                     envelopeCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('envelopeCode')],
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedPlanSummaryDto>('grantPackageCode')],
                     entityId: undefined,
-                    envelopeId: undefined
+                    envelopeId: undefined,
+                    linkType: undefined,
                 };
             }
 
@@ -950,7 +956,8 @@
                                 status: undefined,
                                 statusDate: undefined,
                                 entityId: undefined,
-                                envelopeId: [e.envelopeId]
+                                envelopeId: [e.envelopeId],
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -996,6 +1003,7 @@
                     grantPackageCode: filters[nameof<documentEnvelopes.ILinkedGrantPackageCodeSummaryDto>('grantPackageCode')],
                     entityId: undefined,
                     envelopeId: undefined,
+                    linkType: undefined,
                 };
             }
 
@@ -1105,7 +1113,8 @@
                                 companyName: undefined,
                                 title: undefined,
                                 entityId: undefined,
-                                envelopeId: [e.envelopeId]
+                                envelopeId: [e.envelopeId],
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -1143,7 +1152,8 @@
                     entityId: undefined,
                     equityHolderCode: undefined,
                     title: filters[nameof<documentEnvelopes.ILinkedDistributionGroupSummaryDto>('title')],
-                    envelopeId: undefined
+                    envelopeId: undefined,
+                    linkType: undefined,
                 };
             }
 
@@ -1303,7 +1313,8 @@
                                 transactionSequenceNumber: undefined,
                                 transactionShares: undefined,
                                 transactionStatus: undefined,
-                                transactionType: undefined
+                                transactionType: undefined,
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -1351,6 +1362,7 @@
                     grantType: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("grantType").name],
                     planId: undefined,
                     planName: filters[nameOfChain(this.vm).prop('linkedTransactions').prop('selectedrows').prop(0).prop("planName").name],
+                    linkType: undefined,
                 };
             }
 
@@ -1490,7 +1502,8 @@
                                 debtIssued: undefined,
                                 grantActionSetup: undefined,
                                 issueDate: undefined,
-                                securityName: undefined
+                                securityName: undefined,
+                                linkType: [e.linkTypeEnumDetail.enum],
                             }, null))
                 };
 
@@ -1532,6 +1545,7 @@
                     securityName: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("securityName").name],
                     debtIdNumber: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("debtIdNumber").name],
                     grantPackageCode: filters[nameOfChain(this.vm).prop('linkedSeedCapitalAcceptanceGrantPackageCodes').prop('selectedrows').prop(0).prop("grantPackageCode").name],
+                    linkType: undefined,
                 };
             }
 

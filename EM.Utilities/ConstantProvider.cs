@@ -10,6 +10,10 @@
         /// This pattern must support both c# regexes and persistence layer regexes.
         /// </remarks>
         public static string SimplePhoneRegexPattern = @"^\d{10,14}$";
+        /// <remarks>
+        /// This pattern must support both c# regexes and persistence layer regexes.
+        /// </remarks>
+        public static string SimpleE164PhoneRegexPattern = @"^\+\d+$";
         /// <summary>
         /// This is the name for the "system" user
         /// </summary>

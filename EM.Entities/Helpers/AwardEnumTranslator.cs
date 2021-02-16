@@ -4,6 +4,8 @@ using EM.BusinessLogic.Transactions.Enums;
 using System;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
+using EM.NCalc;
+using System.Linq.Expressions;
 
 namespace EM.Entities.Helpers
 {
@@ -35,6 +37,41 @@ namespace EM.Entities.Helpers
             {AwardType.CPSUM, new List<string>(){ "CPSU-M" } },
             {AwardType.PIU, new List<string>(){ "PIU" } },
         };
+
+        [Transaction]
+        public Expression<Func<string, AwardType?>> GetAwardTypeTranslator()
+        {
+            return code => code.ToUpper().Trim() == "ALL" ? AwardType.ALL :
+                code.ToUpper().Trim() == "I" ? AwardType.ISO :
+                code.ToUpper().Trim() == "ISO" ? AwardType.ISO :
+                code.ToUpper().Trim() == "N" ? AwardType.NQSO :
+                code.ToUpper().Trim() == "NQSO" ? AwardType.NQSO :
+                code.ToUpper().Trim() == "SSAR" ? AwardType.SSAR :
+                code.ToUpper().Trim() == "CSAR" ? AwardType.CSAR :
+                code.ToUpper().Trim() == "PNQ" ? AwardType.PNQ :
+                code.ToUpper().Trim() == "A" ? AwardType.RSA :
+                code.ToUpper().Trim() == "RSA" ? AwardType.RSA :
+                code.ToUpper().Trim() == "P" ? AwardType.RSP :
+                code.ToUpper().Trim() == "RSP" ? AwardType.RSP :
+                code.ToUpper().Trim() == "U" ? AwardType.RSU :
+                code.ToUpper().Trim() == "RSU" ? AwardType.RSU :
+                code.ToUpper().Trim() == "PSS" ? AwardType.PSS :
+                code.ToUpper().Trim() == "CRSU" ? AwardType.CRSU :
+                code.ToUpper().Trim() == "PSU" ? AwardType.PSU :
+                code.ToUpper().Trim() == "CPSU" ? AwardType.CPSU :
+                code.ToUpper().Trim() == "DSU" ? AwardType.DSU :
+                code.ToUpper().Trim() == "PSA" ? AwardType.PSA :
+                code.ToUpper().Trim() == "UKU" ? AwardType.UKU :
+                code.ToUpper().Trim() == "UKA" ? AwardType.UKA :
+                code.ToUpper().Trim() == "PSS-B" ? AwardType.PSSB :
+                code.ToUpper().Trim() == "PSS-M" ? AwardType.PSSM :
+                code.ToUpper().Trim() == "PSU-B" ? AwardType.PSUB :
+                code.ToUpper().Trim() == "PSU-M" ? AwardType.PSUM :
+                code.ToUpper().Trim() == "CPSU-B" ? AwardType.CPSUB :
+                code.ToUpper().Trim() == "CPSU-M" ? AwardType.CPSUM :
+                code.ToUpper().Trim() == "PIU" ? AwardType.PIU :
+                (AwardType?)null;
+        }
 
         [Transaction]
         public AwardType TranslateAwardType(string code)
