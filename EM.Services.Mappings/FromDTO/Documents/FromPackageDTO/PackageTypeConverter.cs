@@ -17,12 +17,7 @@ namespace EM.Services.Mappings.FromDTO.Documents.FromPackageDTO
             {
                 throw new ArgumentNullException(nameof(source));
             }
-            if (string.IsNullOrWhiteSpace(source.PackageType))
-            {
-                throw new InvalidOperationException($"Property \"{nameof(source.PackageType)}\" must not be null or whitespace.");
-            }
-            var packageType = source.PackageType.EnumParse<PackageType>();
-            switch (packageType)
+            switch (source.PackageType)
             {
                 case PackageType.Distribution:
                     return Mapper.Map<DistributionPackage>(source);

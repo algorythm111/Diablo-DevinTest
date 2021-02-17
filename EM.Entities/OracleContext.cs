@@ -80,7 +80,11 @@ using EM.Entities.Analytics.Configurations;
 using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using NewRelic.Api.Agent;
+using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("EM.Tests")]
+[assembly: InternalsVisibleTo("Newtonsoft.Json")]
+[assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")] // for unit tests
 namespace EM.Entities
 {
 
