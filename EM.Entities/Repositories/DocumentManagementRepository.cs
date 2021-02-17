@@ -922,22 +922,22 @@ namespace EM.Entities.Repositories
         [Transaction]
         public PackageDTO GetPackage(int companyId, int packageId)
         {
-            return this.GetPackagesQuery(companyId).AsExpandable().FirstOrDefault(x => x.Id == packageId);
+            return this.GetPackagesQuery(companyId, false).AsExpandable().FirstOrDefault(x => x.Id == packageId);
         }
 
         [Transaction]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
-            IQueryable<PackageDTO> query1 = this.GetPackagesQuery(companyId).Where(x => x.PackageType != PackageType.StandAlone);
+            IQueryable<PackageDTO> query1 = this.GetPackagesQuery(companyId, false).Where(x => x.PackageType != PackageType.StandAlone);
             IQueryable<PackageDTO> query2 = this.FilterAndSort(query1, filters, sortDto);
 
             (int totalCount, List<PackageDTO> data) = this.Materialize(query2, page, pageSize);
             return (data, totalCount);
         }
 
-        private IQueryable<PackageDTO> GetPackagesQuery(int companyId)
+        private IQueryable<PackageDTO> GetPackagesQuery(int companyId, bool includeDeleted)
         {
-            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, true);
+            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, includeDeleted);
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
             IQueryable<PackageDTO> query1 = packages
                 .Select(x => new PackageDTO()
