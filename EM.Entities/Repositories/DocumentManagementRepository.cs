@@ -1294,10 +1294,12 @@ namespace EM.Entities.Repositories
             // StandAlone documents with no links
             var query3 = this._documentManagementDal.GetPackages(companyId, false)
                 .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().All(r => r.RecipientDynamicType == RecipientDynamicType.LinkedNone))
+                .OfType<DocumentPackageStandAlone>()
                 .Select(x => new
                 {
                     packageId = (int)x.DOCUMENTPACKAGEID,
                     packageName = x.NAME,
+                    packageEffectiveDate = x.EFFECTIVEDATE ?? default,
                     document = x.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault().EMS_PARTICIPANT_DOCUMENT
                 })
                 .Select(x => new EnvelopeDocumentLibraryDTO()
@@ -1309,8 +1311,8 @@ namespace EM.Entities.Repositories
                     DocumentFriendlyName = x.document.DOCTITLE,
                     EnvelopeCode = default,
                     EnvelopeId = default,
-                    EnvelopeStatus = default,
-                    EnvelopeStatusDate = default,
+                    EnvelopeStatus = EnvelopeStatus.Uploaded,
+                    EnvelopeStatusDate = x.packageEffectiveDate,
                     Id = (int)x.document.DOCID,
                     PackageId = x.packageId,
                     PackageName = x.packageName,
