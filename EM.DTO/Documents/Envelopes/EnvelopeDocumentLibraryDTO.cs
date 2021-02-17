@@ -19,8 +19,8 @@ namespace EM.DTO.Documents.Envelopes
         public string PackageName { get; set; }
         public string EnvelopeCode { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
-        public EnvelopeStatus EnvelopeStatus { get; set; }
-        public DateTimeOffset EnvelopeStatusDate { get; set; }
+        public EnvelopeStatus? EnvelopeStatus { get; set; }
+        public DateTimeOffset? EnvelopeStatusDate { get; set; }
         public int? EnvelopeId { get; set; }
         public int PackageId { get; set; }
         public string AttachedIdentifierSubCode { get; set; }
