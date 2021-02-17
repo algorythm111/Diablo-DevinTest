@@ -217,8 +217,8 @@ namespace EM.Tests.EntityTests.Repositories
                     yield return Filter(x => x.DocumentCode, x => new EnvelopeDocumentLibraryDTO() { DocumentCode = x });
                     yield return Filter(x => x.DocumentFriendlyName, x => new EnvelopeDocumentLibraryDTO() { DocumentFriendlyName = x });
                     yield return Filter(x => x.EnvelopeCode, x => new EnvelopeDocumentLibraryDTO() { EnvelopeCode = x });
-                    foreach (var f in Filter(x => x.EnvelopeStatus, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatus = x })) yield return f;
-                    foreach (var f in Filter(x => x.EnvelopeStatusDate, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatusDate = x })) yield return f;
+                    foreach (var f in Filter(x => x.EnvelopeStatus.Value, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatus = x })) yield return f;
+                    foreach (var f in Filter(x => x.EnvelopeStatusDate.Value, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatusDate = x })) yield return f;
                     yield return Filter(x => x.PackageName, x => new EnvelopeDocumentLibraryDTO() { PackageName = x });
                     foreach (var f in Filter(x => x.PackageType, x => new EnvelopeDocumentLibraryDTO() { PackageType = x })) yield return f;
                 }
@@ -334,8 +334,8 @@ namespace EM.Tests.EntityTests.Repositories
                     foreach (var f in Sort(x => x.DocumentCode, x => new EnvelopeDocumentLibraryDTO() { DocumentCode = x })) yield return f;
                     foreach (var f in Sort(x => x.DocumentFriendlyName, x => new EnvelopeDocumentLibraryDTO() { DocumentFriendlyName = x })) yield return f;
                     foreach (var f in Sort(x => x.EnvelopeCode, x => new EnvelopeDocumentLibraryDTO() { EnvelopeCode = x })) yield return f;
-                    foreach (var f in Sort(x => x.EnvelopeStatus, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatus = x })) yield return f;
-                    foreach (var f in Sort(x => x.EnvelopeStatusDate, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatusDate = x })) yield return f;
+                    foreach (var f in Sort(x => x.EnvelopeStatus.Value, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatus = x })) yield return f;
+                    foreach (var f in Sort(x => x.EnvelopeStatusDate.Value, x => new EnvelopeDocumentLibraryDTO() { EnvelopeStatusDate = x })) yield return f;
                     foreach (var f in Sort(x => x.PackageName, x => new EnvelopeDocumentLibraryDTO() { PackageName = x })) yield return f;
                     foreach (var f in Sort(x => x.PackageType, x => new EnvelopeDocumentLibraryDTO() { PackageType = x })) yield return f;
                 }
