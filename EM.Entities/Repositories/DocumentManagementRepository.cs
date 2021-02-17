@@ -1294,28 +1294,21 @@ namespace EM.Entities.Repositories
             // StandAlone documents with no links
             var query3 = this._documentManagementDal.GetPackages(companyId, false)
                 .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().All(r => r.RecipientDynamicType == RecipientDynamicType.LinkedNone))
-                .OfType<DocumentPackageStandAlone>()
-                .Select(x => new
-                {
-                    packageId = (int)x.DOCUMENTPACKAGEID,
-                    packageName = x.NAME,
-                    packageEffectiveDate = x.EFFECTIVEDATE ?? default,
-                    document = x.DOCUMENT_PACKAGE_DOCUMENTS.FirstOrDefault().EMS_PARTICIPANT_DOCUMENT
-                })
+                .SelectMany(x => x.DOCUMENT_PACKAGE_DOCUMENTS)
                 .Select(x => new EnvelopeDocumentLibraryDTO()
                 {
                     AttachedIdentifier = default,
                     AttachedIdentifierSubCode = default,
-                    Category = x.document.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = F_CONCAT.Invoke(x.document.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.document.DOCNUMBER, "FM00000000")),
-                    DocumentFriendlyName = x.document.DOCTITLE,
+                    Category = x.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
+                    DocumentCode = F_CONCAT.Invoke(x.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "FM00000000")),
+                    DocumentFriendlyName = x.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
                     EnvelopeCode = default,
                     EnvelopeId = default,
                     EnvelopeStatus = EnvelopeStatus.Uploaded,
-                    EnvelopeStatusDate = x.packageEffectiveDate,
-                    Id = (int)x.document.DOCID,
-                    PackageId = x.packageId,
-                    PackageName = x.packageName,
+                    EnvelopeStatusDate = (x.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE ?? default,
+                    Id = (int)x.EMS_PARTICIPANT_DOCUMENT.DOCID,
+                    PackageId = (int)x.DOCUMENTPACKAGEID,
+                    PackageName = x.DOCUMENT_PACKAGE.NAME,
                     PackageType = PackageType.StandAlone,
                     RecipientLinkType = default,
                     EntityLinkId = default,
