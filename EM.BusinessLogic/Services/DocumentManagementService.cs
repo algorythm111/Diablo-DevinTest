@@ -3620,6 +3620,7 @@ namespace EM.BusinessLogic.Services
             Func<T2, Envelope, EnvelopeRecipient> envelopeRecipientSelector,
             bool includeLinkedRecipient = true)
         {
+            _logger.LogInformation("Releasing envelopes for package {packageId}.", packageId);
             var result = new DocumentManagementSaveResult()
             {
                 CreatedIds = new List<int>(),
@@ -3654,18 +3655,21 @@ namespace EM.BusinessLogic.Services
 
                 if (includeLinkedRecipient && t2 == null)
                 {
+                    _logger.LogInformation("Could not release envelope for entity because entity was not found");
                     ++failedRelease;
                     continue;
                 }
 
                 if (includeLinkedRecipient && (statusSelector(t2) != null && statusSelector(t2) != EnvelopeStatus.Pending))
                 {
+                    _logger.LogInformation("Could not release envelope for entity because envelope was already released");
                     ++alreadyReleasedCount;
                     continue;
                 }
 
                 if (includeLinkedRecipient && !validSelector(t2))
                 {
+                    _logger.LogInformation("Could not release envelope for entity because envelope was invalid");
                     ++failedRelease;
                     continue;
                 }
@@ -3688,7 +3692,6 @@ namespace EM.BusinessLogic.Services
 
                 ISaveResult envResult = await _documentManagementRepository.SaveTransaction(async () =>
                 {
-
                     Documents.Envelopes.Envelope envelope = _documentManagementRepository.CreateEnvelope(packageId, new Documents.Envelopes.Envelope()
                     {
                         ExternalId = null,
@@ -3700,6 +3703,7 @@ namespace EM.BusinessLogic.Services
                     }, userId);
 
                     EnvelopeRecipient linkRecipient = includeLinkedRecipient ? envelopeRecipientSelector(t2, envelope) : null;
+                    _logger.LogInformation("Created envelope {envelopeId} for linked recipient {entityId}, {recipientLinkType}", envelope.Id, linkRecipient?.EntityId, linkRecipient?.RecipientLinkType);
 
                     this.CreateEnvelopeEvent(envelope.Id, new EnvelopeEvent()
                     {
@@ -3732,7 +3736,7 @@ namespace EM.BusinessLogic.Services
                         DocId = (int)mergedDoc.DocId.Value,
                     }, mergedDoc)).ToList();
 
-                    // This collection must materialize so that database entries are created.
+                    // This collection must materializef so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
                     .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
                     {
@@ -3764,6 +3768,7 @@ namespace EM.BusinessLogic.Services
                     }
 
                     var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
+                    _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
                     envelope.VendorUrl = vendorEnvelopeResult.VendorUrl;
@@ -3797,7 +3802,9 @@ namespace EM.BusinessLogic.Services
                         TimeStamp = DateTimeOffset.Now
                     }, companyId, userId, roleId);
 
-                    ReleaseEnvlopeRecipients(companyId, envelope.Id, package.PackageType, recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList(), userId, roleId);
+                    var firstRecipients = recipients.Where(r => r.SignOrder == recipients.Min(r1 => r1.SignOrder)).ToList();
+                    _logger.LogInformation("Releasing first set of recipients: {recipients}", firstRecipients.Select(x => new { x.EntityId, x.RecipientLinkType }));
+                    ReleaseEnvlopeRecipients(companyId, envelope.Id, package.PackageType, firstRecipients, userId, roleId);
 
                     if (recipients.All(x => x.RecipientRole == RecipientRole.CarbonCopy))
                     {
@@ -3824,10 +3831,12 @@ namespace EM.BusinessLogic.Services
 
                 if (envResult.Successful)
                 {
+                    _logger.LogInformation("Successfully released envelope {envelopeId}", envResult.CreatedIds.FirstOrDefault());
                     ++released;
                 }
                 else
                 {
+                    _logger.LogInformation("Failed to release envelope");
                     ++failedRelease;
                 }
 

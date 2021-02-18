@@ -2186,7 +2186,7 @@ namespace EM.Entities.Repositories
                 linkType = RecipientLinkType.RsAward
             });
 
-            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.RsAward },
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.RsAward, RecipientLinkType.StockOption },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>(),
                 grants.Concat(rsAwards),
                 x => x.STOCKOPTIONPLANID,
@@ -2208,6 +2208,9 @@ namespace EM.Entities.Repositories
                 ;
             return this.SortGrantEnvelope(this.SortCommon(filtered.OrderBy(x => 0), sortDTO), sortDTO)
                 .Sort(x => x.SequenceNumber, x => x.SequenceNumber, sortDTO)
+                .ThenBy(x => x.GrantDate)
+                .ThenBy(x => x.LinkType)
+                .ThenBy(x => x.EntityId)
                 ;
         }
 
@@ -2644,7 +2647,7 @@ namespace EM.Entities.Repositories
                     linkType = RecipientLinkType.PIURepurchase,
                 });
 
-            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.Exercise },
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.Exercise, RecipientLinkType.RsEvent, RecipientLinkType.PIURepurchase },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>(),
                 exercies.Concat(rstaxes).Concat(pius),
                 x => x.GRANTPACKAGECODEID,
