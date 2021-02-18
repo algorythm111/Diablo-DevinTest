@@ -4853,7 +4853,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
 
                 IDocumentManagementRepository documentManagementRepository = Substitute.For<IDocumentManagementRepository>();
                 IPersistenceHelper persistenceHelper = Substitute.For<IPersistenceHelper>();
-
+                ILogger<DocumentManagementService> logger = new TestLogger<DocumentManagementService>();
                 persistenceHelper.CreateRegexSelector(Arg.Any<string>()).Returns(ci => x => Regex.IsMatch(x, ci.ArgAt<string>(0)));
 
                 documentManagementRepository.GetPackageRecipients(companyId, packageId, int.MaxValue, 1,
@@ -4865,7 +4865,9 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     .Returns(new List<DocumentManagementService.ReleasePackageRecipientQuery>());
 
                 // Act
-                var uut = CreateUUT(documentManagementRepository: documentManagementRepository, persistenceHelper: persistenceHelper);
+                var uut = CreateUUT(documentManagementRepository: documentManagementRepository,
+                    persistenceHelper: persistenceHelper,
+                    logger: logger);
                 var result = await uut.ReleaseEnvelopes(companyId, userId, roleId, packageId, envelopes,
                         x => RecipientLinkType.EquityHolder,
                         x => 1,
@@ -4910,6 +4912,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                 IEnvironmentService environmentService = Substitute.For<IEnvironmentService>();
                 INotificationRepository notificationRepository = Substitute.For<INotificationRepository>();
                 ISaveResult saveResult = Substitute.For<ISaveResult>();
+                ILogger<DocumentManagementService> logger = new TestLogger<DocumentManagementService>();
 
                 persistenceHelper.CreateRegexSelector(Arg.Any<string>()).Returns(ci => x => Regex.IsMatch(x, ci.ArgAt<string>(0)));
 
@@ -4986,7 +4989,8 @@ namespace EM.Tests.BusinessLogicTests.Documents
                     persistenceHelper: persistenceHelper,
                     docMgmtEnvelopeService: envelopeService,
                     environmentService: environmentService,
-                    notificationRepository: notificationRepository);
+                    notificationRepository: notificationRepository,
+                    logger: logger);
                 var result = await uut.ReleaseEnvelopes(companyId, userId, roleId, packageId, envelopes,
                         x => RecipientLinkType.EquityHolder,
                         x => 1,
