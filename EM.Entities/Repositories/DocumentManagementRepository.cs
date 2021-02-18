@@ -2727,7 +2727,7 @@ namespace EM.Entities.Repositories
 
             if (exerciseAgreementType == "Plan")
             {
-                var plans = this.context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                var plans = this.context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).AsExpandable();
                 var exercises = plans
                       .Join(this.context.BS__EMS_OPTION_GRANTS, x => x.STOCKOPTIONPLANID, x => x.STOCKOPTIONPLANID, (x1, x2) => new { x1, x2 })
                       .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES, x => x.x2.GRANTID, x => x.GRANTID, (x1, x2) => new
@@ -2746,11 +2746,12 @@ namespace EM.Entities.Repositories
                     x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                     x => new { x.entityId, x.linkType },
                     (prl, erl, entity) => selector.Invoke(prl, erl, entity.exercise))
+                    .AsExpandable()
                     .ToList();
             }
             else if (exerciseAgreementType == "Grant Package Code")
             {
-                var gpcs = this.context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode);
+                var gpcs = this.context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode).AsExpandable();
                 var exercises = gpcs
                     .Join(this.context.BS__EMS_OPTION_GRANTS, x => x.LOOKUPID, x => x.GRANTPACKAGECODEID, (x1, x2) => new { x1, x2 })
                     .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES, x => x.x2.GRANTID, x => x.GRANTID, (x1, x2) => new
@@ -2770,6 +2771,7 @@ namespace EM.Entities.Repositories
                      x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                      x => new { x.entityId, x.linkType },
                      (prl, erl, entity) => selector.Invoke(prl, erl, entity.exercise))
+                    .AsExpandable()
                      .ToList();
             }
             else
