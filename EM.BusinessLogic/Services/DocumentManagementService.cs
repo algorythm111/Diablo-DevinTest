@@ -3736,7 +3736,7 @@ namespace EM.BusinessLogic.Services
                         DocId = (int)mergedDoc.DocId.Value,
                     }, mergedDoc)).ToList();
 
-                    // This collection must materializef so that database entries are created.
+                    // This collection must materialize so that database entries are created.
                     List<EnvelopeRecipient> recipients = packageRecipients.Where(pr => pr.RecipientType != RecipientType.Dynamic)
                     .Select(recipient => _documentManagementRepository.CreateEnvelopeRecipient(envelope.Id, new EnvelopeRecipient()
                     {
