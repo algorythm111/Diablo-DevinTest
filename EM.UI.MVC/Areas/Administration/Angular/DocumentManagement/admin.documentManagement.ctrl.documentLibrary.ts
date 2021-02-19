@@ -264,7 +264,9 @@
                     return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                 }
                 else {
-                    const recipientLinkType = this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType];
+                    const recipientLinkType = this.contactInfoDetailLookup.RecipientLinkType
+                        ? this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType]
+                        : null;
                     if (recipientLinkType && dto.attachedIdentifier) {
                         return recipientLinkType.description + ": " + dto.attachedIdentifier;
                     }
