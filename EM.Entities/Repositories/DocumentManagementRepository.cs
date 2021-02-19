@@ -1241,7 +1241,7 @@ namespace EM.Entities.Repositories
                 });
 
             var query2 = _documentManagementDal.GetPackageRecipientLinkDocumentDatas(companyId)
-                .Where(x => x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageStandAlone)
+                .Where(x => x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE is DocumentPackageStandAlone)
                 .Select(x => new EnvelopeDocumentLibraryDTO()
                 {
                     AttachedIdentifier = attachedAttributeSelector.Invoke(packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
@@ -1272,11 +1272,11 @@ namespace EM.Entities.Repositories
                     EnvelopeCode = (string)null,
                     EnvelopeId = (int?)null,
                     EnvelopeStatus = EnvelopeStatus.Uploaded,
-                    EnvelopeStatusDate = (x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE.Value,
+                    EnvelopeStatusDate = (x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE.Value,
                     Id = (int)x.DOCUMENT_PACKAGE_DOCUMENT.EMS_PARTICIPANT_DOCUMENT.DOCID,
-                    PackageId = (int)x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
-                    PackageName = x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.NAME,
-                    PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE),
+                    PackageId = (int)x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID,
+                    PackageName = x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.NAME,
+                    PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                     EntityLinkId =
                           x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID
@@ -1289,29 +1289,6 @@ namespace EM.Entities.Repositories
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID
                         : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
                         : default,
-                });
-
-            // StandAlone documents with no links
-            var query3 = this._documentManagementDal.GetPackages(companyId, false)
-                .Where(x => x.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>().All(r => r.RecipientDynamicType == RecipientDynamicType.LinkedNone))
-                .SelectMany(x => x.DOCUMENT_PACKAGE_DOCUMENTS)
-                .Select(x => new EnvelopeDocumentLibraryDTO()
-                {
-                    AttachedIdentifier = default,
-                    AttachedIdentifierSubCode = default,
-                    Category = x.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.CATEGORY,
-                    DocumentCode = F_CONCAT.Invoke(x.EMS_PARTICIPANT_DOCUMENT.EMS_PARTICIPANT_DOCUMENT_CAT.PREFIX, F_TO_CHAR.Invoke(x.EMS_PARTICIPANT_DOCUMENT.DOCNUMBER, "FM00000000")),
-                    DocumentFriendlyName = x.EMS_PARTICIPANT_DOCUMENT.DOCTITLE,
-                    EnvelopeCode = default,
-                    EnvelopeId = default,
-                    EnvelopeStatus = EnvelopeStatus.Uploaded,
-                    EnvelopeStatusDate = (x.DOCUMENT_PACKAGE as DocumentPackageStandAlone).EFFECTIVEDATE ?? default,
-                    Id = (int)x.EMS_PARTICIPANT_DOCUMENT.DOCID,
-                    PackageId = (int)x.DOCUMENTPACKAGEID,
-                    PackageName = x.DOCUMENT_PACKAGE.NAME,
-                    PackageType = PackageType.StandAlone,
-                    RecipientLinkType = default,
-                    EntityLinkId = default,
                 });
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2).Concat(query3), filters, sortDTO);
