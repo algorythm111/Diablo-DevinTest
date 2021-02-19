@@ -77,6 +77,8 @@ namespace EM.BusinessLogic.Awards
 
         BrokerData BrokerData { get; set; }
         List<GeneralCodes> GrantCodes { get; set; }
+        bool HasLongSharesLots { get; set; }
+
         void Forfeit();
         void Transfer();
         ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
