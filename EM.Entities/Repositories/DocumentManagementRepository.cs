@@ -922,22 +922,22 @@ namespace EM.Entities.Repositories
         [Transaction]
         public PackageDTO GetPackage(int companyId, int packageId)
         {
-            return this.GetPackagesQuery(companyId).AsExpandable().FirstOrDefault(x => x.Id == packageId);
+            return this.GetPackagesQuery(companyId, false).AsExpandable().FirstOrDefault(x => x.Id == packageId);
         }
 
         [Transaction]
         public (List<PackageDTO> pageData, int filterCount) GetPackages(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sortDto)
         {
-            IQueryable<PackageDTO> query1 = this.GetPackagesQuery(companyId).Where(x => x.PackageType != PackageType.StandAlone);
+            IQueryable<PackageDTO> query1 = this.GetPackagesQuery(companyId, false).Where(x => x.PackageType != PackageType.StandAlone);
             IQueryable<PackageDTO> query2 = this.FilterAndSort(query1, filters, sortDto);
 
             (int totalCount, List<PackageDTO> data) = this.Materialize(query2, page, pageSize);
             return (data, totalCount);
         }
 
-        private IQueryable<PackageDTO> GetPackagesQuery(int companyId)
+        private IQueryable<PackageDTO> GetPackagesQuery(int companyId, bool includeDeleted)
         {
-            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, true);
+            IQueryable<DOCUMENT_PACKAGE> packages = _documentManagementDal.GetPackages(companyId, includeDeleted);
             Expression<Func<DOCUMENT_PACKAGE, PackageType>> packageTypeSelector = _documentManagementDal.GetPackageTypeSelector();
             IQueryable<PackageDTO> query1 = packages
                 .Select(x => new PackageDTO()
@@ -2210,7 +2210,7 @@ namespace EM.Entities.Repositories
                 linkType = RecipientLinkType.RsAward
             });
 
-            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.RsAward },
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.RsAward, RecipientLinkType.StockOption },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>(),
                 grants.Concat(rsAwards),
                 x => x.STOCKOPTIONPLANID,
@@ -2232,6 +2232,9 @@ namespace EM.Entities.Repositories
                 ;
             return this.SortGrantEnvelope(this.SortCommon(filtered.OrderBy(x => 0), sortDTO), sortDTO)
                 .Sort(x => x.SequenceNumber, x => x.SequenceNumber, sortDTO)
+                .ThenBy(x => x.GrantDate)
+                .ThenBy(x => x.LinkType)
+                .ThenBy(x => x.EntityId)
                 ;
         }
 
@@ -2668,7 +2671,7 @@ namespace EM.Entities.Repositories
                     linkType = RecipientLinkType.PIURepurchase,
                 });
 
-            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.Exercise },
+            var q1 = this._documentManagementDal.QueryEnvelopeDatas(packageId, companyId, new[] { RecipientLinkType.Exercise, RecipientLinkType.RsEvent, RecipientLinkType.PIURepurchase },
                 this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>(),
                 exercies.Concat(rstaxes).Concat(pius),
                 x => x.GRANTPACKAGECODEID,
@@ -2748,7 +2751,7 @@ namespace EM.Entities.Repositories
 
             if (exerciseAgreementType == "Plan")
             {
-                var plans = this.context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
+                var plans = this.context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).AsExpandable();
                 var exercises = plans
                       .Join(this.context.BS__EMS_OPTION_GRANTS, x => x.STOCKOPTIONPLANID, x => x.STOCKOPTIONPLANID, (x1, x2) => new { x1, x2 })
                       .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES, x => x.x2.GRANTID, x => x.GRANTID, (x1, x2) => new
@@ -2767,11 +2770,12 @@ namespace EM.Entities.Repositories
                     x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                     x => new { x.entityId, x.linkType },
                     (prl, erl, entity) => selector.Invoke(prl, erl, entity.exercise))
+                    .AsExpandable()
                     .ToList();
             }
             else if (exerciseAgreementType == "Grant Package Code")
             {
-                var gpcs = this.context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode);
+                var gpcs = this.context.BS__LOOKUP_VALUES.Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode).AsExpandable();
                 var exercises = gpcs
                     .Join(this.context.BS__EMS_OPTION_GRANTS, x => x.LOOKUPID, x => x.GRANTPACKAGECODEID, (x1, x2) => new { x1, x2 })
                     .Join(this.context.BS__EMS_STOCK_OPTION_EXERCISES, x => x.x2.GRANTID, x => x.GRANTID, (x1, x2) => new
@@ -2791,6 +2795,7 @@ namespace EM.Entities.Repositories
                      x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                      x => new { x.entityId, x.linkType },
                      (prl, erl, entity) => selector.Invoke(prl, erl, entity.exercise))
+                    .AsExpandable()
                      .ToList();
             }
             else
