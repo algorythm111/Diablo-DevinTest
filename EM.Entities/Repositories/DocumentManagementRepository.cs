@@ -1291,7 +1291,7 @@ namespace EM.Entities.Repositories
                         : default,
                 });
 
-            IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2).Concat(query3), filters, sortDTO);
+            IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);
             return this.Materialize(query, page, pageSize);
 
             Expression<Func<string>> translateAwardType(AwardType awardType)
