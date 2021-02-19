@@ -215,6 +215,7 @@
         equityHolderCode: string[];
         envelopeCode: string[];
         envelopeId: number[];
+        linkType: recipients.RecipientLinkType[];
     }
 
     export interface ILinkedEquityHolderSummaryDto extends ILinkedRecipientSummaryDto {

@@ -1,8 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using EM.DTO.Documents.Enums;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 
 namespace EM.DTO.Documents
 {
@@ -12,11 +11,13 @@ namespace EM.DTO.Documents
         public decimal? CompanyId { get; set; }
         public string Description { get; set; }
         public string Name { get; set; }
-        public string PackageType { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public PackageType PackageType { get; set; }
         public DateTime LastModDateTime { get; set; }
-        public int LastModUserId { get; set; }
+        public int? LastModUserId { get; set; }
         public DateTimeOffset? EffectiveDate { get; set; }
-        public string Status { get; set; }
+        [JsonConverter(typeof(StringEnumConverter))]
+        public PackageStatus Status { get; set; }
         public bool? PublicToParticipantPortal { get; set; }
     }
 }

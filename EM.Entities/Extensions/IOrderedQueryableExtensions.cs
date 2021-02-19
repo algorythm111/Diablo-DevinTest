@@ -1,9 +1,13 @@
-﻿using EM.DTO.Common;
+﻿using EM.BusinessLogic.Transactions.Queries;
+using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using LinqKit;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Runtime;
+using System.Runtime.InteropServices.ComTypes;
 
 namespace EM.Entities.Extensions
 {
@@ -15,10 +19,37 @@ namespace EM.Entities.Extensions
             {
                 throw new ArgumentException($"Expression '{selector}' does not refer to a method");
             }
+            if (sortDTO == null)
+            {
+                return query;
+            }
 
             string propName = me.Member.Name.FormatCamelCase();
-            bool filterBy = propName == sortDTO?.SortColumn;
-            return sortDTO?.SortDescending ?? false ? query.ThenByDescending(x => filterBy ? selector.Invoke(x) : default) : query.ThenBy(x => filterBy ? selector.Invoke(x) : default);
+            bool sortBy = propName == sortDTO?.SortColumn;
+            return sortDTO?.SortDescending ?? false ?
+                query.ThenByDescending(x => sortBy ? selector.Invoke(x) : default) :
+                query.ThenBy(x => sortBy ? selector.Invoke(x) : default);
+        }
+
+        public static IOrderedQueryable<T> Sort<T, TSelect, TValue>(this IOrderedQueryable<T> query,
+            Expression<Func<T, TSelect>> propSelector,
+            Expression<Func<T, TValue>> valueSelector,
+            SortDTO sortDTO)
+        {
+            if (!(propSelector.Body is MemberExpression me))
+            {
+                throw new ArgumentException($"Expression '{propSelector}' does not refer to a method");
+            }
+            if (sortDTO == null)
+            {
+                return query;
+            }
+
+            string propName = me.Member.Name.FormatCamelCase();
+            bool sortBy = propName == sortDTO?.SortColumn;
+            return sortDTO?.SortDescending ?? false ?
+                query.ThenByDescending(x => sortBy ? valueSelector.Invoke(x) : default) :
+                query.ThenBy(x => sortBy ? valueSelector.Invoke(x) : default);
         }
 
         public static IOrderedQueryable<T> Sort<T, TSelect>(this IOrderedQueryable<T> query, Expression<Func<T, TSelect>> selector, bool descending)

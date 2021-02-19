@@ -568,7 +568,7 @@ namespace EM.Services.Controllers
         [Route("packages/{packageId:int}/linkedNone/validation")]
         [ResponseType(typeof(MetaData<List<LinkedEnvelopeValidationDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetLinkedEnvelopeEnvelopeValidations(int packageId)
+        public HttpResponseMessage GetLinkedNoneEnvelopeEnvelopeValidations(int packageId)
         {
             List<LinkedEnvelopeValidationDTO> validationDTOs = _documentManagementService.GetLinkedNoneEnvelopeValidations(SessionVars.CompanyID, packageId);
             return Request.CreateResponseMessage(validationDTOs);
@@ -1032,5 +1032,213 @@ namespace EM.Services.Controllers
 
             return Request.CreateResponseMessage(data, count);
         }
+
+        // DEV NOTE: Remove these end points
+
+        // Package Links
+
+
+
+        // Linked Equity Holder Envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by equity holder id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedEquityHoldersOld")]
+        [ResponseType(typeof(MetaData<List<LinkedEquityHolderEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedEquityHolderEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedEquityHolderEnvelopeDTO> data, int totalCount) = _documentManagementService.GetLinkedEquityHoldersEnvelopesOld(this.SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(data, totalRecords: totalCount);
+        }
+
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks)
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedAwardsOld")]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedAwardEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedAwardEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes for grants linked to package by plan ids (stock options and restricted stocks) or for
+        /// exercise acceptance packages, list of envelopes to package by exercises
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedPlansOld")]
+        [ResponseType(typeof(MetaData<List<LinkedPlanEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedPlanEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedPlanEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        // Linked grants envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by grant ids (stock options and restricted stocks) or
+        /// list of envelopes linked to exercise agreement package by exercise id
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedGrantPackageCodesOld")]
+        [ResponseType(typeof(MetaData<List<LinkedGrantPackageCodeEnvelopeDTO>>))]
+        [ResponseType(typeof(MetaData<List<LinkedGrantEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedGrantPackageCodeEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedGrantEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedGrantPackageCodeEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        // Distribution Group envelopes
+        /// <summary>
+        /// Get list of envelopes linked to package by distribution group
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedDistributionGroupsOld")]
+        [ResponseType(typeof(MetaData<List<LinkedDistributionGroupEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedDistributionGroupEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedDistributionGroupEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedDistributionGroupEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Get list of envelopes linked to package by exercise, rs taxable event, or piu repurchase
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedTransactionsOld")]
+        [ResponseType(typeof(MetaData<List<LinkedTransactionEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedTransactionEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedTransactionEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedTransactionEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Get list of seed capital issuance envelopes linked to package by grant package code
+        /// </summary>
+        /// <param name="id"></param>
+        /// <param name="pageSize"></param>
+        /// <param name="page"></param>
+        /// <param name="filters"></param>
+        /// <param name="sort"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{id:int}/linkedSeedCapitalAcceptanceGrantPackageCodeOld")]
+        [ResponseType(typeof(MetaData<List<LinkedSeedCapitalIssuanceEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(int id, int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "")
+        {
+            (List<LinkedSeedCapitalIssuanceEnvelopeDTO> pageData, int totalCount) = _documentManagementService.GetLinkedSeedCapitalAcceptanceGrantPackageCodeEnvelopesOld(SessionVars.CompanyID,
+                id,
+                pageSize,
+                page,
+                JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters),
+                JsonConvert.DeserializeObject<SortDTO>(sort));
+
+            return Request.CreateResponseMessage(pageData, totalRecords: totalCount);
+        }
+
+        /// <summary>
+        /// Get the envelope for static set of recipients
+        /// </summary>
+        /// <param name="packageId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("packages/{packageId:int}/linkedNoneOld")]
+        [ResponseType(typeof(MetaData<List<LinkedRecipientEnvelopeDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPackageLinkedNoneEnvelopeOld(int packageId)
+        {
+            (List<LinkedRecipientEnvelopeDTO> PagedDataSource, int totalCount) = _documentManagementService.GetLinkedNoneEnvelopesOld(SessionVars.CompanyID, packageId);
+            return Request.CreateResponseMessage(PagedDataSource, totalRecords: totalCount);
+        }
+
+
+
     }
 }

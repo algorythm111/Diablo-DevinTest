@@ -309,7 +309,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IExerciseEnumTranslator exerciseEnumTranslator = null,
                ITransactionEnumTranslator transactionEnumTranslator = null,
                IPhoneNumberUtil phoneNumberUtil = null,
-               IEmConfiguration emConfiguration = null)
+               IEmConfiguration emConfiguration = null,
+               ICompanyContactService companyContactService = null,
+               ISeedCapitalTransactionRepository seedCapitalTransactionRepository = null,
+               IEquityHolderRepository equityHolderRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -341,7 +344,10 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 exerciseEnumTranslator,
                 transactionEnumTranslator,
                 phoneNumberUtil,
-                emConfiguration);
+                emConfiguration,
+                companyContactService,
+                seedCapitalTransactionRepository,
+                equityHolderRepository);
         }
     }
 }

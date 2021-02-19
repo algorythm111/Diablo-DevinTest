@@ -99,4 +99,6 @@ interface TransactionService {
     getParticipant: (equityHolderId: number, asOfDate?: Date) => Promise<any>;
     getparticipantList: (searchTerm: string) => Promise<any>;
     getSeedCapOptions: () => any;
+    initializeExercise: () => void;
+    initializeRSEventDetail: () => void;
 }

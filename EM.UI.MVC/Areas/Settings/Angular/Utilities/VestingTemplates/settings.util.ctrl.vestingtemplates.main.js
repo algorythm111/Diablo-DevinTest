@@ -84,8 +84,16 @@
                 vm,
                 vm.templateSvc.utilitiesMainService.isInitialized.intialized,
                 uiAlertsService,
-                vm.templateSvc.deleteTemplate);
+                deleteTemplate);
         };
+
+        function deleteTemplate(templateId) {
+            return vm.templateSvc.deleteTemplate(templateId).catch(function (e) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(e);
+                throw e;
+            });
+        }
 
         vm.reloadData = function () {
             vm.templateSvc.utilitiesMainService.isInitialized.intialized = false;

@@ -1,9 +1,11 @@
-﻿using EM.Entities.CompanyContacts;
+﻿using EM.BusinessLogic.Equityholders.Enums;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Enums;
 using EM.Entities.Equityholders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -28,5 +30,12 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<EMS_EQUITYHOLDER_LOOKUP_CATEG> GetEquityHolderLookupCategoryQuery(int companyId, LookupCategory lookupCategory);
         IQueryable<EMS_EQUITYHOLDER_LOCATION> GetEquityHolderLocations(int companyId, string locationType);
         IQueryable<EMS_EQUITYHOLDER_DATA> GetEquityHolderData(int companyId);
+        Expression<Func<EMS_EQUITYHOLDER, LookupCategory, DateTime, string>> LookupCategoryValueSelector();
+        Expression<Func<EMS_EQUITYHOLDER, string>> DisplayNameSelector();
+        Expression<Func<EMS_EQUITYHOLDER, string>> StatusTranslator();
+        Expression<Func<EMS_EQUITYHOLDER, string>> RelationshipTranslator();
+        Expression<Func<EMS_EQUITYHOLDER, string, DateTime, EMS_EQUITYHOLDER_LOCATION>> GetEquityHolderLocationSelector();
+        Expression<Func<EMS_EQUITYHOLDER, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE();
+        Expression<Func<EMS_EQUITYHOLDER, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG();
     }
 }
