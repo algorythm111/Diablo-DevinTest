@@ -65,6 +65,19 @@
 
         //delete grant 
         me.deleteGrant = function () {
+            const selectedGrants = $scope.selectedGrants;
+            const grantsWithLongSharesLots = selectedGrants.filter((grant: any) =>
+                grant.hasOwnProperty("hasLongSharesLots") && !!grant.hasLongSharesLots
+            );
+            
+            if (grantsWithLongSharesLots.length > 0) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    message: "Some selected grant(s) are associated with queued, pending, or active long share lots. The lots must be deleted first to complete this action.",
+                    type: "warning"
+                });
+                return;
+            }
 
             $confirm({ text: 'Selected grant(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
                 uiAlertsService.clearAlerts();
