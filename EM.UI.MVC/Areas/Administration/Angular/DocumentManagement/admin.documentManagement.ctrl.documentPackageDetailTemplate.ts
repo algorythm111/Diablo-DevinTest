@@ -471,13 +471,18 @@
             }
 
             public get allowMultipleFiles() {
-                return this.vm.package.packageType !== admin.documentManagement.documentPackages.PackageType.CertificateRepresentation;
+                return this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation;
             }
 
             public get isDocumentUploadButtonDisabled() {
                 return this.vm.isPackageReleased
-                    || (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
-                    || this.existingPackage?.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone;
+                    || (this.vm.package.packageType === documentPackages.PackageType.CertificateRepresentation && this.vm.package.documents.length > 0)
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            public get isLinkTypeRequired() {
+                return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
+                    || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
 
             private initiateExistingPackage() {
@@ -1606,9 +1611,12 @@
                         savePromise.then((result) => {
                             if (result.successful) {
                                 this.uiAlertsService.clearAlerts();
+                                let message = this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone
+                                    ? "Stand-alone document created successfully."
+                                    : "Package created successfully.";
                                 this.uiAlertsService.addNewAlert({
                                     type: "success",
-                                    message: "Package created successfully."
+                                    message: message,
                                 });
                             } else {
                                 this.uiAlertsService.clearAlerts();
@@ -1642,7 +1650,7 @@
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.addNewAlert({
                             type: "success",
-                            message: "Package deleted successfully."
+                            message: "Stand-alone document deleted successfully."
                         });
                     })
                     .catch(err => {
@@ -1767,10 +1775,11 @@
 
             private linkToDisabled(): boolean {
                 return this.vm?.newPlaceHolderSigner?.links?.length > 0 ||
-                    (this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Signature &&
-                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.Distribution &&
-                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.StandAlone &&
-                        this.vm.package.packageType !== documentManagement.documentPackages.PackageType.CertificateRepresentation) ||
+                    this.existingPackage?.packageType === documentPackages.PackageType.StandAlone ||
+                    (this.vm.package.packageType !== documentPackages.PackageType.Signature &&
+                        this.vm.package.packageType !== documentPackages.PackageType.Distribution &&
+                        this.vm.package.packageType !== documentPackages.PackageType.StandAlone &&
+                        this.vm.package.packageType !== documentPackages.PackageType.CertificateRepresentation) ||
                     this.vm.isPackageReleased;
             }
 

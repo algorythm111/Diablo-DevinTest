@@ -264,7 +264,13 @@
                     return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
                 }
                 else {
-                    return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description + ": " + dto.attachedIdentifier;
+                    const recipientLinkType = this.contactInfoDetailLookup.RecipientLinkType
+                        ? this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType]
+                        : null;
+                    if (recipientLinkType && dto.attachedIdentifier) {
+                        return recipientLinkType.description + ": " + dto.attachedIdentifier;
+                    }
+                    return null;
                 }
             }
         }
