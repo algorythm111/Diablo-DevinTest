@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.CapControls
 {
     public class PersonalOutcome
     {
-		public string CompanyName { get; set; }
+        public string CompanyName { get; set; }
 		public string ScenarioName { get; set; }
 
 		public List<InvestorDTO> InvestorList { get; set; }
@@ -295,6 +295,7 @@ namespace EM.BusinessLogic.CapControls
 
         }
 
+        // SARs are treated differently in CC vs EM.  Need to see if the SARs are displayed and where in EM currently
 		public class SARDTO
         {
             public int Id { get; set; }
