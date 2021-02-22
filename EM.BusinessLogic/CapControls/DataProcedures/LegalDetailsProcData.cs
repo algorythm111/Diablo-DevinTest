@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public LedgerDetailsProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
 
 		[Transaction]
-		public List<LedgerDetails> spGetLedgerDetails(SecurityMacTypes macType, bool isActive = false, int? affiliateID = null, int? issueID = null, DateTime? calcDate = null, DateTime? terminationDate = null, int? daysAfterTermination = null, Guid? issueGUID = null, bool hideInclusion = false, int? scenarioID = null)
+		public List<LedgerDetails> spGetLedgerDetails(SecurityMacTypes macType, bool isActive = false, int? affiliateID = null, string issueID = null, DateTime? calcDate = null, DateTime? terminationDate = null, int? daysAfterTermination = null, Guid? issueGUID = null, bool hideInclusion = false, int? scenarioID = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetLedgerDetails);
 			DateTime theCalcDate = (calcDate ?? DateTime.Now).Date;
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			//	This technique creates an empty List<a> for an anonymous type
 			var gIssue = new int[0].Select(i => new
 			{
-				IssueID = 0,
+				IssueID = "",
 				ExpirationDate = (DateTime?)null,
 				ExercisePrice = (decimal?)null,
 				TerminationDate = (DateTime?)null,
@@ -148,7 +148,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			}
 
 			string commonStockDesc = null;
-			int? commonStockSecId = null;
+			string commonStockSecId = null;
 			Guid? commonStockSecGUID = null;
 
 			var ssInfo = ClientData.v_cc_securityseriesData
@@ -167,7 +167,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			//	Great Series Specific Table
 			var specData = new int[0].Select(i => new
 			{
-				SecuritySeriesID = 0,
+				SecuritySeriesID = "",
 				AllowExercisePostExpiration = false,
 				ExerciseExpiration = (short?)null,
 				DaysAfterTermination = (short?)null,
@@ -178,7 +178,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				ExpireType = (ExpireTypes?)null,
 				ExpireTime = (short?)null,
 				ExercisePrice = (decimal?)null,
-				ConvertsIntoSeriesID = (int?)null,
+				ConvertsIntoSeriesID = (string)null,
 				ConvertsIntoSeriesGUID = (Guid?)null,
 				ConvertsintoSeriesName = (string)null,
 				PricePerUnit = (decimal?)null,
@@ -208,7 +208,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ExpireType = (ExpireTypes?)null,
 						ExpireTime = (short?)null,
 						ExercisePrice = (decimal?)null,
-						ConvertsIntoSeriesID = (int?)commonStockSecId,
+						ConvertsIntoSeriesID = commonStockSecId,
 						ConvertsIntoSeriesGUID = (Guid?)commonStockSecGUID,
 						ConvertsintoSeriesName = commonStockDesc,
 						PricePerUnit = u.PricePerUnit,
@@ -231,7 +231,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ExpireType = (ExpireTypes?)null,
 						ExpireTime = (short?)null,
 						ExercisePrice = (decimal?)null,
-						ConvertsIntoSeriesID = (int?)commonStockSecId,
+						ConvertsIntoSeriesID = commonStockSecId,
 						ConvertsIntoSeriesGUID = (Guid?)commonStockSecGUID,
 						ConvertsintoSeriesName = commonStockDesc,
 						PricePerUnit = (decimal?)null,
@@ -259,7 +259,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 								ExpireType = (ExpireTypes?)null,
 								ExpireTime = (short?)null,
 								ExercisePrice = (decimal?)w.ExercisePrice,
-								ConvertsIntoSeriesID = (int?)w.ConvertsIntoSeriesID,
+								ConvertsIntoSeriesID = w.ConvertsIntoSeriesID,
 								ConvertsIntoSeriesGUID = (Guid?)null,
 								ConvertsintoSeriesName = s.Name,
 								PricePerUnit = (decimal?)null,
@@ -282,7 +282,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						ExpireType = (ExpireTypes?)sarwp.ExpireType,
 						ExpireTime = (short?)sarwp.ExpireTime,
 						ExercisePrice = (decimal?)null,
-						ConvertsIntoSeriesID = (int?)commonStockSecId,
+						ConvertsIntoSeriesID = commonStockSecId,
 						ConvertsIntoSeriesGUID = (Guid?)commonStockSecGUID,
 						ConvertsintoSeriesName = commonStockDesc,
 						PricePerUnit = (decimal?)null,
@@ -372,7 +372,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					(j, siss) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, siss })
 				.LeftJoin(
 					ClientData.v_cc_ScheduleData,
-					j => j.siss != null ? (int?)j.siss.ScheduleID : null,
+					j => j.siss != null ? j.siss.ScheduleID : null,
 					s => s.ScheduleID,
 					(j, s) => new { j.si, j.gi, j.siid, j.vu, j.ca, j.etl, j.ce, j.ss, j.spec, j.sis, j.sit, j.siss, s })
 				.LeftJoin(
@@ -540,7 +540,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						VestStartDate = j.si.VestStartDate,
 						ExerciseExpired = ee,
 						NewGrantExpirationDefault = nged,
-						ScheduleID = j.siss != null ? (int?)j.siss.ScheduleID : null,
+						ScheduleID = j.siss != null ? j.siss.ScheduleID : null,
 						ScheduleDesc = j.s != null ? j.s.ScheduleDesc : null,
 						IsPublic = j.s != null ? (bool?)j.s.IsPublic : null,
 						TerminationDate = termDate,
@@ -583,9 +583,9 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	}
 	public class LedgerDetails
 	{
-		public int? IssueID { get; set; }   // 0
+		public string IssueID { get; set; }   // 0
 		public Guid? IssueGUID { get; set; }    // 1
-		public int? SecuritySeriesID { get; set; }  // 2
+		public string SecuritySeriesID { get; set; }  // 2
 		public int? AffiliateID { get; set; }   // 3
 		public Guid? AffiliateGUID { get; set; }    // 4
 		public byte? SecurityIssueMacroTypeID { get; set; } // 5
@@ -610,7 +610,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public DateTime? VestStartDate { get; set; }    // 24
 		public byte? ExerciseExpired { get; set; }  // 25
 		public DateTime? NewGrantExpirationDefault { get; set; }    // 26
-		public int? ScheduleID { get; set; }    // 27
+		public string ScheduleID { get; set; }    // 27
 		public string ScheduleDesc { get; set; }    // 28
 		public bool? IsPublic { get; set; } // 29
 		public DateTime? TerminationDate { get; set; }  // 30
@@ -622,7 +622,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public ExerciseConvertTypes? GrantExerciseType { get; set; }    // 36
 		public string ClientProvidedID { get; set; }    // 37
 		public string ConvertsIntoSeriesName { get; set; }  // 38
-		public int? ConvertsIntoSeriesID { get; set; }  // 39
+		public string ConvertsIntoSeriesID { get; set; }  // 39
 		public Guid? ConvertsIntoSeriesGUID { get; set; }   // 40
 		public bool? VestAccelerationVaries { get; set; }   // 41
 		public decimal? VestAccelerationPercent { get; set; }   // 42
@@ -665,7 +665,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 	public class tempExerciseTransferLedger
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public decimal UnitsExercised { get; set; }
 	}
 

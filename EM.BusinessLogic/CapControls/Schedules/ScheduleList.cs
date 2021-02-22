@@ -93,6 +93,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
             }
         }
 
+        /*
         [Transaction]
         public void Save(SecuritySeriesInformation curSeries, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges, int capTableVersionId)
         {
@@ -108,6 +109,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
                     schedules[i].Save(curSeries.ClientID, curSeries.SecuritySeriesID, isOverrideCreate, isSaveAsNew, scheduleIDChanges, capTableVersionId);
             }
         }
+        */
         
         [Transaction]
         public void ClearAssign()
@@ -126,7 +128,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
         }
 
         [Transaction]
-        public void Load(int curClientID, int? curSecID, int capTableVersionId, AllClientData clientData = null)
+        public void Load(int curClientID, string curSecID, int capTableVersionId, AllClientData clientData = null)
         {
             if (clientData == null)
                 clientData = new AllClientData(curClientID, capTableVersionId);
@@ -171,7 +173,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
         }
 
         [Transaction]
-        public Schedule FindScheduleByScheduleID(int scheduleID)
+        public Schedule FindScheduleByScheduleID(string scheduleID)
         {
             Schedule s = null;
 
