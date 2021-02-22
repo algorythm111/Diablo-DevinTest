@@ -724,7 +724,7 @@ namespace EM.Entities.Repositories
                     {
                         CommonDTO commonTotal = new CommonDTO();
                         commonTotal.Name = "Totals";
-                        commonTotal.Id = d.CommonDetail.First().SeriesID;
+                        commonTotal.Id = PersonalOutcome.GetNumbers(d.CommonDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.CommonDetail)
                         {
@@ -738,7 +738,7 @@ namespace EM.Entities.Repositories
                     {
                         RestrictDTO restrictTotal = new RestrictDTO();
                         restrictTotal.Name = "Totals";
-                        restrictTotal.Id = d.RestrictDetail.First().SeriesID;
+                        restrictTotal.Id = PersonalOutcome.GetNumbers(d.RestrictDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.RestrictDetail)
                         {
@@ -752,7 +752,7 @@ namespace EM.Entities.Repositories
                     {
                         ExerciseDTO exercisetotal = new ExerciseDTO();
                         exercisetotal.Name = "Totals";
-                        exercisetotal.Id = d.ExDetail.First().SeriesID;
+                        exercisetotal.Id = PersonalOutcome.GetNumbers(d.ExDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.ExDetail)
                         {
@@ -774,7 +774,7 @@ namespace EM.Entities.Repositories
                     {
                         ConvertibleDTO convertibleTotal = new ConvertibleDTO();
                         convertibleTotal.Name = "Totals";
-                        convertibleTotal.Id = d.ExConDetail.First().SeriesID;
+                        convertibleTotal.Id = PersonalOutcome.GetNumbers(d.ExConDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.ExConDetail)
                         {
@@ -796,7 +796,7 @@ namespace EM.Entities.Repositories
                     {
                         PreferredDTO preferredTotal = new PreferredDTO();
                         preferredTotal.Name = "Totals";
-                        preferredTotal.Id = d.PrefDetail.First().SeriesID;
+                        preferredTotal.Id = PersonalOutcome.GetNumbers(d.PrefDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.PrefDetail)
                         {
@@ -815,7 +815,7 @@ namespace EM.Entities.Repositories
                     {
                         SARDTO sarTotal = new SARDTO();
                         sarTotal.Name = "Totals";
-                        sarTotal.Id = d.SarsDetail.First().SeriesID;
+                        sarTotal.Id = PersonalOutcome.GetNumbers(d.SarsDetail.First().SeriesID).ToInt();
 
                         foreach (var e in d.SarsDetail)
                         {
@@ -1356,7 +1356,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, int[] securityIds, int[] equityHolderIds, bool showProceeds, int numberOfNodes)
+        public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, string[] securityIds, string[] equityHolderIds, bool showProceeds, int numberOfNodes)
         {
             WFAChartData chartData = new WFAChartData();
             List<WaterfallAnalysis> WFACalc = chartData.GetChartData(companyId, scenarioId, exitDate, startEV, endEV, showProceeds, 0, 0, numberOfNodes, securityIds, equityHolderIds, this);
@@ -1520,9 +1520,9 @@ namespace EM.Entities.Repositories
 
             var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => int.Parse(x.Id)); 
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id); 
 
-            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => int.Parse(x.Id));
+            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);

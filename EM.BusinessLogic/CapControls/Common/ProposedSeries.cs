@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public string SecurityTypeName { get; set; }
 		public SecurityIssueTypes SecurityType { get; set; } //SecurityIssueTypes enum
 		public int SecurityTypeID { get { return (int)SecurityType; } }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public Guid SecuritySeriesGUID { get; set; }
 		public bool MarkedRemoved { get; set; }
 		public bool IsExisting { get; set; }
@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public ProposedSeries()
 		{
 		}
-		public ProposedSeries(string _seriesName, string _securityTypeName, int _securitySeriesID, SecurityIssueTypes _securityType, bool _isExisting, Guid _securitySeriesGUID)
+		public ProposedSeries(string _seriesName, string _securityTypeName, string _securitySeriesID, SecurityIssueTypes _securityType, bool _isExisting, Guid _securitySeriesGUID)
 		{
 			SeriesName = _seriesName;
 			SecurityTypeName = _securityTypeName;

@@ -442,7 +442,7 @@ namespace EM.BusinessLogic.CapControls.Common
         {
             try
             {
-                AuditLog log = new AuditLog(clientID, userId, AuditLogTypes.ModifyClientServices, AuditLogParentTypes.Client) { ParentObjectId = clientID, ParentObjectDescription = clientName };
+                AuditLog log = new AuditLog(clientID, userId, AuditLogTypes.ModifyClientServices, AuditLogParentTypes.Client) { ParentObjectId = clientID.ToString(), ParentObjectDescription = clientName };
 
                 if (lstClientServicesRemoved != null && lstClientServicesRemoved.Count > 0)
                 {
@@ -582,7 +582,7 @@ namespace EM.BusinessLogic.CapControls.Common
             paramList.Add("@dtCapTableLastUpdate", lastUpdateDate);
             (new DataAccess()).ExecuteQuery("spUpdateCapTableLastUpdate", paramList, false);
 
-            AuditLog log = new AuditLog(clientId, userId, AuditLogTypes.ModifyClient, AuditLogParentTypes.Client) { ParentObjectId = clientId, ParentObjectDescription = ci.ClientName };
+            AuditLog log = new AuditLog(clientId, userId, AuditLogTypes.ModifyClient, AuditLogParentTypes.Client) { ParentObjectId = clientId.ToString(), ParentObjectDescription = ci.ClientName };
 
             AuditLogDetail detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.CapTableLastUpdate };
             detail.SetValues(ci.CapTableLastUpdate, lastUpdateDate);
@@ -636,7 +636,7 @@ namespace EM.BusinessLogic.CapControls.Common
             {
                 int clientId = newClient.ClientID;
 
-                log = new AuditLog(clientId, userId, (forCreate ? AuditLogTypes.NewClient : AuditLogTypes.ModifyClient), AuditLogParentTypes.Client) { ParentObjectId = clientId, ParentObjectDescription = newClient.ClientName };
+                log = new AuditLog(clientId, userId, (forCreate ? AuditLogTypes.NewClient : AuditLogTypes.ModifyClient), AuditLogParentTypes.Client) { ParentObjectId = clientId.ToString(), ParentObjectDescription = newClient.ClientName };
 
                 AuditLogDetail detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.ClientName };
                 detail.SetValues((oldClient == null ? string.Empty : oldClient.ClientName), newClient.ClientName);

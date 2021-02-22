@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.CapControls
 	}
 	public class CarveOutDetail
 	{
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		public string SeriesName { get; set; }
 		public string Name { get; set; }
 		public string Method { get; set; }
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.CapControls
 		public decimal Issued { get; set; }
 		public decimal Available { get; set; }
 		public string SeriesName { get; set; }
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		public decimal Price { get; set; }
 		public decimal Proceeds { get; set; }
 		public decimal ExCurrently { get; set; }
@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.CapControls
 	}
 	public class NonConDetail
 	{
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		public string SeriesName { get; set; }
 		public decimal Principal { get; set; }
 		public decimal Interest { get; set; }
@@ -62,7 +62,7 @@ namespace EM.BusinessLogic.CapControls
 		public decimal Issued { get; set; }
 		public decimal Available { get; set; }
 		public string SeriesName { get; set; }
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		public decimal Price { get; set; }
 		public decimal Proceeds { get; set; }
 		public decimal ExCurrently { get; set; }
@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.CapControls
 		public decimal Issued { get; set; }
 		public decimal Principal { get; set; }
 		public decimal Interest { get; set; }
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		public string SeriesName { get; set; }
 		public decimal Price { get; set; }
 		public decimal AsConvert { get; set; }
@@ -108,13 +108,13 @@ namespace EM.BusinessLogic.CapControls
 		public decimal OptTotal { get; set; }
 		public decimal CostBasis { get; set; }
 		public string SeriesName { get; set; }
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 	}
 	public class AffiliateData
 	{
 		public string InvestorName { get; set; }
 		public List<CarveOutDetail> Carveout { get; set; }
-		public Dictionary<int, SeriesSummaryData> SeriesSummaryDict { get; set; }
+		public Dictionary<string, SeriesSummaryData> SeriesSummaryDict { get; set; }
 		public List<SeriesSummaryData> SeriesSummary { get; set; }
 		public List<NonConDetail> ExNonConDetail { get; set; }
 		public List<PrefDetailData> PrefDetail { get; set; }
@@ -132,7 +132,7 @@ namespace EM.BusinessLogic.CapControls
 		public AffiliateData()
 		{
 			Carveout = new List<CarveOutDetail>();
-			SeriesSummaryDict = new Dictionary<int, SeriesSummaryData>();
+			SeriesSummaryDict = new Dictionary<string, SeriesSummaryData>();
 			ExNonConDetail = new List<NonConDetail>();
 			PrefDetail = new List<PrefDetailData>();
 			SarsDetail = new List<SarsDetail>();
@@ -145,7 +145,7 @@ namespace EM.BusinessLogic.CapControls
 		{
 			// Calculate totals and convert to list
 			SeriesSummary = new List<SeriesSummaryData>();
-			foreach (KeyValuePair<int, SeriesSummaryData> kv in SeriesSummaryDict)
+			foreach (KeyValuePair<string, SeriesSummaryData> kv in SeriesSummaryDict)
 			{
 				SeriesSummary.Add(kv.Value);
 			}
@@ -340,7 +340,7 @@ namespace EM.BusinessLogic.CapControls
 		}
 		public void GetSeniorityPercentages(int seniority)
 		{
-			foreach (KeyValuePair<int, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
+			foreach (KeyValuePair<string, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
 			{
 				Outcome o = v.Value;
 				if (o.Seniority == seniority)
@@ -360,7 +360,7 @@ namespace EM.BusinessLogic.CapControls
 
 			for (int i = 1; i < maxSeniority + 1; i++)
 			{
-				foreach (KeyValuePair<int, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
+				foreach (KeyValuePair<string, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
 				{
 				}
 			}
@@ -436,9 +436,9 @@ namespace EM.BusinessLogic.CapControls
 										ad.Carveout.Add(cod);
 
 										// Build series summary dataset
-										if (ad.SeriesSummaryDict.ContainsKey((int)cod.SeriesID))
+										if (ad.SeriesSummaryDict.ContainsKey(cod.SeriesID))
 										{
-											SeriesSummaryData sd = ad.SeriesSummaryDict[(int)cod.SeriesID];
+											SeriesSummaryData sd = ad.SeriesSummaryDict[cod.SeriesID];
 											sd.Proceeds += cod.Proceeds;
 											ad.InvProceeds += cod.Proceeds;
 										}
@@ -451,7 +451,7 @@ namespace EM.BusinessLogic.CapControls
 											sd.Proceeds = cod.Proceeds;
 											sd.SeriesName = cod.SeriesName;
 											ad.InvProceeds += cod.Proceeds;
-											ad.SeriesSummaryDict.Add((int)cod.SeriesID, sd);
+											ad.SeriesSummaryDict.Add(cod.SeriesID, sd);
 											sd.Ordinal = ad.Ordinal;
 											kvpar.Value.ControlSummary.Add(sd);
 										}
@@ -467,7 +467,7 @@ namespace EM.BusinessLogic.CapControls
 		public void BuildNonConDebt()
 		{
 			// Build non-con debt
-			foreach (KeyValuePair<int, DebtDetail> kv in wiCalc.AdjustmentsObj.DebtDetail)
+			foreach (KeyValuePair<string, DebtDetail> kv in wiCalc.AdjustmentsObj.DebtDetail)
 			{
 				DebtDetail dd = kv.Value;
 
@@ -505,9 +505,9 @@ namespace EM.BusinessLogic.CapControls
 								ad.ExNonConDetail.Add(ncd);
 
 								// Build series summary dataset
-								if (ad.SeriesSummaryDict.ContainsKey((int)ncd.SeriesID))
+								if (ad.SeriesSummaryDict.ContainsKey(ncd.SeriesID))
 								{
-									SeriesSummaryData sd = ad.SeriesSummaryDict[(int)ncd.SeriesID];
+									SeriesSummaryData sd = ad.SeriesSummaryDict[ncd.SeriesID];
 									sd.Proceeds += ncd.Proceeds;
 									sd.CostBasis += ncd.Principal;
 									ad.InvProceeds += ncd.Proceeds;
@@ -524,7 +524,7 @@ namespace EM.BusinessLogic.CapControls
 									sd.SeriesName = ncd.SeriesName;
 									ad.InvProceeds += ncd.Proceeds;
 									ad.InvCostBasis += ncd.Principal;
-									ad.SeriesSummaryDict.Add((int)ncd.SeriesID, sd);
+									ad.SeriesSummaryDict.Add(ncd.SeriesID, sd);
 									sd.Ordinal = ad.Ordinal;
 									kvpar.Value.ControlSummary.Add(sd);
 								}
@@ -547,7 +547,7 @@ namespace EM.BusinessLogic.CapControls
 						if (kv.Value.InvestorID == kvp.Key && kv.Value.FromID != null)
 						{
 							//                    string key = wiCalc.OutcomesObj.BuildNewSeriesKey((int)kv.Value.FromID);
-							string key = wiCalc.OutcomesObj.BuildNewSeriesKey((int)kv.Value.SeriesID, "W" + kv.Value.FromPrice.ToString());
+							string key = wiCalc.OutcomesObj.BuildNewSeriesKey(kv.Value.SeriesID, "W" + kv.Value.FromPrice.ToString());
 
 
 							if (wiCalc.OutcomesObj.SeriesOutcomeList.ContainsKey(key))
@@ -599,9 +599,9 @@ namespace EM.BusinessLogic.CapControls
 									ad.PrefDetail.Add(pd);
 
 								// Build series summary dataset
-								if (ad.SeriesSummaryDict.ContainsKey((int)kv.Value.FromID))
+								if (ad.SeriesSummaryDict.ContainsKey(kv.Value.FromID))
 								{
-									SeriesSummaryData sd = ad.SeriesSummaryDict[(int)kv.Value.FromID];
+									SeriesSummaryData sd = ad.SeriesSummaryDict[kv.Value.FromID];
 									sd.CostBasis += pd.CostBasis;
 									sd.Shares += pd.OptCommonShares;
 									sd.Proceeds += pd.OptTotal;
@@ -622,7 +622,7 @@ namespace EM.BusinessLogic.CapControls
 									ad.InvShares += pd.OptCommonShares;
 									ad.InvCostBasis += pd.CostBasis;
 									ad.InvProceeds += pd.OptTotal;
-									ad.SeriesSummaryDict.Add((int)kv.Value.FromID, sd);
+									ad.SeriesSummaryDict.Add(kv.Value.FromID, sd);
 									sd.Ordinal = ad.Ordinal;
 									kvpar.Value.ControlSummary.Add(sd);
 								}
@@ -645,7 +645,7 @@ namespace EM.BusinessLogic.CapControls
 						if (kv.Value.InvestorID == kvp.Key && kv.Value.FromID != null)
 						{
 							//                    string key = wiCalc.OutcomesObj.BuildNewSeriesKey((int)kv.Value.FromID);
-							string key = wiCalc.OutcomesObj.BuildNewSeriesKey((int)kv.Value.SeriesID, "C" + kv.Value.FromPrice.ToString());
+							string key = wiCalc.OutcomesObj.BuildNewSeriesKey(kv.Value.SeriesID, "C" + kv.Value.FromPrice.ToString());
 
 							if (wiCalc.OutcomesObj.SeriesOutcomeList.ContainsKey(key))
 							{
@@ -695,9 +695,9 @@ namespace EM.BusinessLogic.CapControls
 										ad.PrefDetail.Add(pd);
 
 									// Build series summary dataset
-									if (ad.SeriesSummaryDict.ContainsKey((int)kv.Value.FromID))
+									if (ad.SeriesSummaryDict.ContainsKey(kv.Value.FromID))
 									{
-										SeriesSummaryData sd = ad.SeriesSummaryDict[(int)kv.Value.FromID];
+										SeriesSummaryData sd = ad.SeriesSummaryDict[kv.Value.FromID];
 
 										sd.CostBasis += pd.CostBasis;
 										sd.Shares += pd.OptCommonShares;
@@ -719,7 +719,7 @@ namespace EM.BusinessLogic.CapControls
 										ad.InvShares += pd.OptCommonShares;
 										ad.InvProceeds += pd.OptTotal;
 										ad.InvCostBasis += pd.CostBasis;
-										ad.SeriesSummaryDict.Add((int)kv.Value.FromID, sd);
+										ad.SeriesSummaryDict.Add(kv.Value.FromID, sd);
 										sd.Ordinal = ad.Ordinal;
 										kvpar.Value.ControlSummary.Add(sd);
 									}
@@ -738,7 +738,7 @@ namespace EM.BusinessLogic.CapControls
 			}
 
 		}
-		public void HandleConRemainder(Exercise e, int issueID, AffiliateData ad, int affID, KeyValuePair<int, ParentAffData> kvpar, bool com)
+		public void HandleConRemainder(Exercise e, string issueID, AffiliateData ad, int affID, KeyValuePair<int, ParentAffData> kvpar, bool com)
 		{
 			DebtDetail dt = null;
 
@@ -766,9 +766,9 @@ namespace EM.BusinessLogic.CapControls
 			ad.ExConDetail.Add(ed);
 
 			// Build series summary dataset
-			if (ad.SeriesSummaryDict.ContainsKey((int)ed.SeriesID))
+			if (ad.SeriesSummaryDict.ContainsKey(ed.SeriesID))
 			{
-				SeriesSummaryData sd = ad.SeriesSummaryDict[(int)ed.SeriesID];
+				SeriesSummaryData sd = ad.SeriesSummaryDict[ed.SeriesID];
 				sd.Proceeds += ed.Proceeds;
 				sd.CostBasis += ed.CostBasis;
 				sd.Shares += ed.AsConvert;
@@ -790,7 +790,7 @@ namespace EM.BusinessLogic.CapControls
 				ad.InvProceeds += ed.Proceeds;
 				ad.InvCostBasis += ed.CostBasis;
 
-				ad.SeriesSummaryDict.Add((int)ed.SeriesID, sd);
+				ad.SeriesSummaryDict.Add(ed.SeriesID, sd);
 				sd.Ordinal = ad.Ordinal;
 				kvpar.Value.ControlSummary.Add(sd);
 			}
@@ -798,7 +798,7 @@ namespace EM.BusinessLogic.CapControls
 		}
 		public void BuildExercise(decimal pps, bool showAll)
 		{
-			foreach (KeyValuePair<int, Exercise> v in wiCalc.ExercisesObj.BaseList)
+			foreach (KeyValuePair<string, Exercise> v in wiCalc.ExercisesObj.BaseList)
 			{
 				Exercise e = v.Value;
 				e.CalculateTotals(pps);
@@ -828,9 +828,9 @@ namespace EM.BusinessLogic.CapControls
 									ed.CostBasis = e.Rights * e.Price;
 
 									// Build series summary dataset
-									if (ad.SeriesSummaryDict.ContainsKey((int)ed.SeriesID))
+									if (ad.SeriesSummaryDict.ContainsKey(ed.SeriesID))
 									{
-										SeriesSummaryData sd = ad.SeriesSummaryDict[(int)ed.SeriesID];
+										SeriesSummaryData sd = ad.SeriesSummaryDict[ed.SeriesID];
 										sd.Proceeds += ed.Proceeds;
 										sd.CostBasis += ed.CostBasis;
 										sd.Shares += ed.Available;
@@ -852,7 +852,7 @@ namespace EM.BusinessLogic.CapControls
 										ad.InvCostBasis += ed.CostBasis;
 										ad.InvProceeds += ed.Proceeds;
 
-										ad.SeriesSummaryDict.Add((int)ed.SeriesID, sd);
+										ad.SeriesSummaryDict.Add(ed.SeriesID, sd);
 										sd.Ordinal = ad.Ordinal;
 										kvpar.Value.ControlSummary.Add(sd);
 									}
@@ -911,9 +911,9 @@ namespace EM.BusinessLogic.CapControls
 									if (incSum || showAll)
 									{
 										// Build series summary dataset
-										if (ad.SeriesSummaryDict.ContainsKey((int)ed.SeriesID))
+										if (ad.SeriesSummaryDict.ContainsKey(ed.SeriesID))
 										{
-											SeriesSummaryData sd = ad.SeriesSummaryDict[(int)ed.SeriesID];
+											SeriesSummaryData sd = ad.SeriesSummaryDict[ed.SeriesID];
 											sd.Proceeds += ed.Proceeds;
 											sd.CostBasis += ed.CostBasis;
 											sd.Shares += ed.Available;
@@ -935,7 +935,7 @@ namespace EM.BusinessLogic.CapControls
 											ad.InvCostBasis += ed.CostBasis;
 											ad.InvShares += ed.Available;
 
-											ad.SeriesSummaryDict.Add((int)ed.SeriesID, sd);
+											ad.SeriesSummaryDict.Add(ed.SeriesID, sd);
 											sd.Ordinal = ad.Ordinal;
 											kvpar.Value.ControlSummary.Add(sd);
 										}
@@ -1014,9 +1014,9 @@ namespace EM.BusinessLogic.CapControls
 											ad.ExConDetail.Add(ed);
 
 											// Build series summary dataset
-											if (ad.SeriesSummaryDict.ContainsKey((int)ed.SeriesID))
+											if (ad.SeriesSummaryDict.ContainsKey(ed.SeriesID))
 											{
-												SeriesSummaryData sd = ad.SeriesSummaryDict[(int)ed.SeriesID];
+												SeriesSummaryData sd = ad.SeriesSummaryDict[ed.SeriesID];
 												sd.Proceeds += ed.Proceeds;
 												sd.CostBasis += ed.CostBasis;
 												sd.Shares += ed.AsConvert;
@@ -1038,7 +1038,7 @@ namespace EM.BusinessLogic.CapControls
 												ad.InvProceeds += ed.Proceeds;
 												ad.InvCostBasis += ed.CostBasis;
 
-												ad.SeriesSummaryDict.Add((int)ed.SeriesID, sd);
+												ad.SeriesSummaryDict.Add(ed.SeriesID, sd);
 												sd.Ordinal = ad.Ordinal;
 												kvpar.Value.ControlSummary.Add(sd);
 											}
@@ -1083,15 +1083,15 @@ namespace EM.BusinessLogic.CapControls
 		}
 		public void BuildComRest(decimal pps, bool showAll)
 		{
-			int commID = 0;
+			string commID = "";
 			string commName = "";
 			// Loop through all outcomes and look for affiliate
 
-			foreach (KeyValuePair<int, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
+			foreach (KeyValuePair<string, Outcome> v in wiCalc.OutcomesObj.OutcomeList)
 			{
 				Outcome o = v.Value;
 
-				if ((o.IssueType == SecurityIssueTypes.Common || o.IssueType == SecurityIssueTypes.CommonUnits) && commID == 0)
+				if ((o.IssueType == SecurityIssueTypes.Common || o.IssueType == SecurityIssueTypes.CommonUnits) && string.IsNullOrEmpty(commID))
 				{
 					commID = o.SeriesID;
 					commName = o.SeriesName;

@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public ScheduleProcData(int clientId, AllClientData clientData, int capTableVersionId) : base(clientId, clientData, capTableVersionId) { }
 
 		[Transaction]
-		public List<ScheduleInfo> spGetSchedule(int? securitySeriesId = null)
+		public List<ScheduleInfo> spGetSchedule(string securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSchedule);
 
@@ -48,7 +48,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		}
 
 		[Transaction]
-		public List<ScheduleDetail> spGetScheduleDetail(int? scheduleId = null, Guid? scheduleGuid = null)
+		public List<ScheduleDetail> spGetScheduleDetail(string scheduleId = null, Guid? scheduleGuid = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetScheduleDetail);
 
@@ -82,7 +82,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 	public class ScheduleDetail
 	{
-		public int ScheduleID { get; set; } // 0
+		public string ScheduleID { get; set; } // 0
 		public Guid ScheduleGUID { get; set; }  // 1
 		public byte ScheduleTypeID { get; set; }    // 2
 		public string ScheduleDesc { get; set; }    // 3
@@ -103,7 +103,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 	public class ScheduleInfo
 	{
-		public int ScheduleID { get; set; } // 0
+		public string ScheduleID { get; set; } // 0
 		public byte ScheduleTypeID { get; set; }    // 1
 		public string ScheduleDesc { get; set; }    // 2
 		public bool IsPublic { get; set; }  // 3

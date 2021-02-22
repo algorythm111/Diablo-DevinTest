@@ -119,7 +119,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			ClientData.PullData(this.GetType());
 
 			bool fromEV = enterpriseValues != null && enterpriseValues.Length > 0;
-			Dictionary<int, decimal> PerTotal = null;
+			Dictionary<string, decimal> PerTotal = null;
 
 			// Calculate number of iterations
 			int loops;
@@ -156,7 +156,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 			// Run the wi calc
 			short j = 0;
-			Dictionary<int, Guid> SeriesGuids = null;
+			Dictionary<string, Guid> SeriesGuids = null;
 			Dictionary<int, Guid> COGuids = new Dictionary<int, Guid>();
 
 			//	For personal outcome, get investors and controlled party list once
@@ -207,7 +207,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				}
 
 				// Agg by series
-				Dictionary<int, decimal> SeriesCash = new Dictionary<int, decimal>();
+				Dictionary<string, decimal> SeriesCash = new Dictionary<string, decimal>();
 				wiCalc.ExercisesObj.AggregateBySeriesEV(wiCalc.SeriesGuids, (wiCalc.Liquidation) ? 0 : wiCalc.PricePerCommonShare, wiCalc.OutcomesObj, wiCalc.AdjustmentsObj, wiCalc.Liquidation, SeriesCash);
 
 				SeriesGuids = wiCalc.SeriesGuids;
@@ -227,7 +227,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 						color: ReportHelper.NextColor(j, out j),
 						calcDesc: null,
 						uniqueID: investors.Where(iv => iv.AffiliateID == pl.AffiliateID).First().AffiliateGUID,
-						seriesID: 0,
+						seriesID: "",
 						totShares: 0,
 						pps: 0,
 						fromID: null,
@@ -252,14 +252,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 							{
 								DebtDetail dt = null;
 
-								if (wiCalc.AdjustmentsObj.DebtAggBySeries.ContainsKey((int)o.FromID))
+								if (wiCalc.AdjustmentsObj.DebtAggBySeries.ContainsKey(o.FromID))
 								{
-									dt = wiCalc.AdjustmentsObj.DebtAggBySeries[(int)o.FromID];
+									dt = wiCalc.AdjustmentsObj.DebtAggBySeries[o.FromID];
 									o.CostBasis = dt.Principal;
 								}
-								else if (wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey((int)o.FromID))
+								else if (wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey(o.FromID))
 								{
-									dt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[(int)o.FromID];
+									dt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[o.FromID];
 									o.CostBasis = dt.Principal;
 								}
 							}
@@ -283,12 +283,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 							if (o.FromID != null)
 							{
-								if (SeriesCash.ContainsKey((int)o.FromID))
+								if (SeriesCash.ContainsKey(o.FromID))
 								{
-									total += SeriesCash[(int)o.FromID];
+									total += SeriesCash[o.FromID];
 								}
 							}
-							Outcomes.Add(new TAEVItem((int)prms.ClientID, o.SeriesName, total, (redemption) ? o.RedemptionTotal : o.LpTotal, ReportHelper.NextColor(j, out j), desc, o.UniqueID, ((o.FromID == null) ? o.SeriesID : (int)o.FromID), 0, wiCalc.PricePerCommonShare, o.FromID));
+							Outcomes.Add(new TAEVItem((int)prms.ClientID, o.SeriesName, total, (redemption) ? o.RedemptionTotal : o.LpTotal, ReportHelper.NextColor(j, out j), desc, o.UniqueID, (o.FromID == null ? o.SeriesID : o.FromID), 0, wiCalc.PricePerCommonShare, o.FromID));
 						}
 						else if (o.IssueType == SecurityIssueTypes.RestrictedStock || o.IssueType == SecurityIssueTypes.RestrictedUnits)
 						{
@@ -313,14 +313,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 							{
 								DebtDetail dt = null;
 
-								if (wiCalc.AdjustmentsObj.DebtAggBySeries.ContainsKey((int)o.FromID))
+								if (wiCalc.AdjustmentsObj.DebtAggBySeries.ContainsKey(o.FromID))
 								{
-									dt = wiCalc.AdjustmentsObj.DebtAggBySeries[(int)o.FromID];
+									dt = wiCalc.AdjustmentsObj.DebtAggBySeries[o.FromID];
 									o.CostBasis = dt.Principal;
 								}
-								else if (wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey((int)o.FromID))
+								else if (wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey(o.FromID))
 								{
-									dt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[(int)o.FromID];
+									dt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[o.FromID];
 									o.CostBasis = dt.Principal;
 								}
 							}
@@ -333,12 +333,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 							}
 							if (o.FromID != null)
 							{
-								if (SeriesCash.ContainsKey((int)o.FromID))
+								if (SeriesCash.ContainsKey(o.FromID))
 								{
-									total += SeriesCash[(int)o.FromID];
+									total += SeriesCash[o.FromID];
 								}
 							}
-							Outcomes.Add(new TAEVItem((int)prms.ClientID, o.SeriesName, total, o.OptCommonShares, ReportHelper.NextColor(j, out j), o.CalcChoiceText, o.UniqueID, ((o.FromID == null) ? o.SeriesID : (int)o.FromID), 0, wiCalc.PricePerCommonShare, o.FromID));
+							Outcomes.Add(new TAEVItem((int)prms.ClientID, o.SeriesName, total, o.OptCommonShares, ReportHelper.NextColor(j, out j), o.CalcChoiceText, o.UniqueID, ((o.FromID == null) ? o.SeriesID : o.FromID), 0, wiCalc.PricePerCommonShare, o.FromID));
 						}
 						else if (o.IssueType == SecurityIssueTypes.RestrictedStock || o.IssueType == SecurityIssueTypes.RestrictedUnits)
 						{
@@ -353,7 +353,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				}
 
 				// Add all options to common
-				foreach (KeyValuePair<int, Exercise> kvp in wiCalc.ExercisesObj.OptionAggListSeries)
+				foreach (KeyValuePair<string, Exercise> kvp in wiCalc.ExercisesObj.OptionAggListSeries)
 				{
 					Exercise e = kvp.Value;
 					decimal total = (e.Shares * ((wiCalc.Liquidation) ? 0 : wiCalc.PricePerCommonShare));
@@ -365,7 +365,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 					Outcomes.Add(new TAEVItem((int)prms.ClientID, e.SeriesName, total, e.Shares, ReportHelper.NextColor(j, out j), (total > 0) ? "Exercised" : "Out of the money", e.UniqueID, e.SeriesID, wiCalc.ExercisesObj.OptionAggListSeriesTotal[kvp.Key], wiCalc.PricePerCommonShare, null));
 				}
 				// Add all warrants to common
-				foreach (KeyValuePair<int, Exercise> kvp in wiCalc.ExercisesObj.WarAggListSeries)
+				foreach (KeyValuePair<string, Exercise> kvp in wiCalc.ExercisesObj.WarAggListSeries)
 				{
 					Exercise e = kvp.Value;
 					decimal total = (e.Shares * ((wiCalc.Liquidation) ? 0 : wiCalc.PricePerCommonShare));
@@ -380,14 +380,14 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 				}
 
 				// Add all Sars
-				foreach (KeyValuePair<int, Exercise> kvp in wiCalc.ExercisesObj.SarAggListSeries)
+				foreach (KeyValuePair<string, Exercise> kvp in wiCalc.ExercisesObj.SarAggListSeries)
 				{
 					Exercise e = kvp.Value;
 					Outcomes.Add(new TAEVItem((int)prms.ClientID, e.SeriesName, e.SARTotalCash, e.Rights, ReportHelper.NextColor(j, out j), (e.SARTotalCash > 0) ? "Exercised" : "Out of the money", e.UniqueID, e.SeriesID, wiCalc.ExercisesObj.OptionAggListSeriesTotal[kvp.Key], wiCalc.PricePerCommonShare, null));
 				}
 
 				// Add all Con debt to common
-				foreach (KeyValuePair<int, Exercise> kvp in wiCalc.ExercisesObj.ConAggListSeries)
+				foreach (KeyValuePair<string, Exercise> kvp in wiCalc.ExercisesObj.ConAggListSeries)
 				{
 					Exercise e = kvp.Value;
 
