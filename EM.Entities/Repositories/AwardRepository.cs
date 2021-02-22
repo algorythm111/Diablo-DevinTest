@@ -40,9 +40,7 @@ namespace EM.Entities.Repositories
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
 
-        public AwardRepository(IOracleContext databaseContext,
-            IEquityHolderRepository equityHolderRepository,
-            AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardEnumTranslator = awardEnumTranslator;
@@ -6297,9 +6295,6 @@ namespace EM.Entities.Repositories
                     awardEntities = awards.OrderBy(GetSortExpression(sortColumn)).Skip(awardsLoaded).Take(pageSize).ToList();
                 }
             }
-
-            // iterate over materialized award entities checking for associated long share lots
-            //CheckForAssociatedLongShareLots(awardEntities, awardsPredicate, companyId);
 
             var combinedEntities = new List<AwardAndOption>();
             combinedEntities.AddRange(optionEntities);
