@@ -2,8 +2,8 @@
     angular.module('admin.grants').controller('adminGrantListController', ctrlFn);
 
 
-    ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage"];
-    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage) {
+    ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage", "uiMessageProvider"];
+    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage, uiMessageProvider: util.interfaces.IUiMessageProvider) {
         var me = this;
         currentContext.set("ADMINISTRATION.GRANTS");
 
@@ -73,7 +73,7 @@
             if (grantsWithLongSharesLots.length > 0) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.addNewAlert({
-                    message: "Some selected grant(s) are associated with queued, pending, or active long share lots. The lots must be deleted first to complete this action.",
+                    message: uiMessageProvider.AwardsWithActiveLotsWarning,
                     type: "warning"
                 });
                 return;
