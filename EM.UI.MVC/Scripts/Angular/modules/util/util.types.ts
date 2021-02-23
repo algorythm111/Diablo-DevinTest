@@ -31,6 +31,7 @@
 
 	export interface IUiMessageProvider {
 		ActiveLotsWarning: string;
+        AwardsWithActiveLotsWarning: string;
 	}
 
 	export interface IDownloadService {
