@@ -52,11 +52,11 @@
     <Reference Include="Certent.EM.AppMonitoring, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.AppMonitoring.21.4.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.8.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.8.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.8.0.6, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.8.0.6\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.8.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.8.0.1\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.8.0.6, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.8.0.6\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>

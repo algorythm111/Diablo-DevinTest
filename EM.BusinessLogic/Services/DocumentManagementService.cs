@@ -4002,8 +4002,8 @@ namespace EM.BusinessLogic.Services
                 fieldDictionary.Add(TAG_SIGNDATE + "_" + tag.RecipientIndex, tag.TagDateSigned);
                 fieldDictionary.Add(TAG_SIGNATUREINITIAL + "_" + tag.RecipientIndex, tag.TagSignerInitials);
                 fieldDictionary.Add(TAG_SIGNERNAME + "_" + tag.RecipientIndex, tag.TagSignerName);
-                //fieldDictionary.Add(TAG_APPROVE + "_" + tag.RecipientIndex, tag.TagAccept);
-                //fieldDictionary.Add(TAG_DECLINE + "_" + tag.RecipientIndex, tag.TagDecline);
+                fieldDictionary.Add(TAG_APPROVE + "_" + tag.RecipientIndex, tag.TagAccept);
+                fieldDictionary.Add(TAG_DECLINE + "_" + tag.RecipientIndex, tag.TagDecline);
 
                 //This is for backward compatibility for tags that have [[SIGNATURE]], [[SIGNATURE_DATE]]
                 if (tag.RecipientIndex == 1)
@@ -4012,8 +4012,8 @@ namespace EM.BusinessLogic.Services
                     fieldDictionary.Add(TAG_SIGNDATE, tag.TagDateSigned);
                     fieldDictionary.Add(TAG_SIGNATUREINITIAL, tag.TagSignerInitials);
                     fieldDictionary.Add(TAG_SIGNERNAME, tag.TagSignerName);
-                    //fieldDictionary.Add(TAG_APPROVE, tag.TagAccept);
-                    //fieldDictionary.Add(TAG_DECLINE, tag.TagDecline);
+                    fieldDictionary.Add(TAG_APPROVE, tag.TagAccept);
+                    fieldDictionary.Add(TAG_DECLINE, tag.TagDecline);
                 }
             }
 
