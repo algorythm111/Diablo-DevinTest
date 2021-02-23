@@ -9,11 +9,17 @@ using System.Linq;
 using System.Net;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
+using System.Net.Http.Headers;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
+        public bool Authorize(HttpRequestHeaders headers, string payload)
+        {
+            throw new NotImplementedException();
+        }
+
         [Transaction]
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
