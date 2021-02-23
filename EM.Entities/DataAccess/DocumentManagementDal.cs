@@ -96,12 +96,12 @@ namespace EM.Entities.DataAccess
         {
             return this.GetPackages((int)companyId, false)
                 .SelectMany(p => p.DOCUMENT_PACKAGE_RECIPIENTS.OfType<DocumentPackageRecipientDynamic>())
-                .SelectMany(r => r.DOCUMENT_PKG_RCPT_LINKS)
-                .SelectMany(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS
+                .LeftJoin(_context.DOCUMENT_PKG_RCPT_LINKS, x => x.DOCUMENTPACKAGERECIPIENTID, x => x.DOCUMENTPACKAGERECIPIENTID, (x1, x2) => new { x1, x2 })
+                .SelectMany(x => x.x1.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_DOCUMENTS
                     .Select(doc => new DocumentPackageRecipientDocumentDatas()
                     {
                         DOCUMENT_PACKAGE_DOCUMENT = doc,
-                        DOCUMENT_PKG_RCPT_LINK = prl
+                        DOCUMENT_PKG_RCPT_LINK = x.x2
                     }));
         }
 

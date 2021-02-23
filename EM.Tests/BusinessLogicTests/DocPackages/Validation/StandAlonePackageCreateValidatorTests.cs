@@ -1339,6 +1339,90 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                      {
                      }
                  );
+                yield return (
+                     new StandAlonePackage()
+                     {
+                         CompanyId = 1,
+                         Description = "the desc",
+                         Documents = new List<Document>()
+                         {
+                             new Document()
+                             {
+                                 CategoryId = 14,
+                                 ContentLength = 10,
+                                 ContentType = "t",
+                                 Data = new byte[] { 123, 124 },
+                                 Description = "desc",
+                                 DocId = 15,
+                                 DocumentIndex = 16,
+                                 FileName = "file name",
+                                 Id = 17,
+                                 Name = "friendly name",
+                                 UseMergeTags = true,
+                             }
+                         },
+                         EffectiveDate = DateTimeOffset.Now,
+                         Name = "the name",
+                         Recipients = new List<IRecipient>()
+                         {
+                            new DynamicRecipient()
+                            {
+                                Links = new List<ILink>(),
+                                DynamicType = RecipientDynamicType.LinkedNone,
+                            },
+                         },
+                     },
+                     true,
+                     new List<string>()
+                     {
+                     }
+                 );
+                yield return (
+                     new StandAlonePackage()
+                     {
+                         CompanyId = 1,
+                         Description = "the desc",
+                         Documents = new List<Document>()
+                         {
+                             new Document()
+                             {
+                                 CategoryId = 14,
+                                 ContentLength = 10,
+                                 ContentType = "t",
+                                 Data = new byte[] { 123, 124 },
+                                 Description = "desc",
+                                 DocId = 15,
+                                 DocumentIndex = 16,
+                                 FileName = "file name",
+                                 Id = 17,
+                                 Name = "friendly name",
+                                 UseMergeTags = true,
+                             }
+                         },
+                         EffectiveDate = DateTimeOffset.Now,
+                         Name = "the name",
+                         Recipients = new List<IRecipient>()
+                         {
+                            new DynamicRecipient()
+                            {
+                                Links = new List<ILink>()
+                                {
+                                    new PIURepurchaseLink()
+                                    {
+                                        StockRepurchaseId = 18,
+                                        Id = 19,
+                                    },
+                                },
+                                DynamicType = RecipientDynamicType.LinkedNone,
+                            },
+                         },
+                     },
+                     false,
+                     new List<string>()
+                     {
+                         "Must not link to any recipients"
+                     }
+                 );
             }
         }
 
