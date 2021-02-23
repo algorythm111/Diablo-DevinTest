@@ -6478,11 +6478,14 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
+
+
             var badExerCodes = new[] { "M", "P", "C" };
             var entities =
                 context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new AwardAndOption()
                 {
                     Id = (int)x.GRANTID,
+                    #region ...
                     AwardType = x.OPTIONTYPECODE,
                     GrantStatus = x.STATUS,
                     AwardNumber = x.GRANTNUMBER,
@@ -6566,7 +6569,13 @@ namespace EM.Entities.Repositories
                     SharesWithheldForTaxes = 0,
                     Prefix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX) ?? "",
                     Suffix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX) ?? "",
-                    OriginalSharesGranted = x.ORIGINALSHARESGRANTED
+                    OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                    #endregion
+                    HasLongSharesLots = (
+                        from soe in x.BS__EMS_STOCK_OPTION_EXERCISE
+                        join lot in context.EMS_LONG_SHARES_LOTS on soe.EXERCISEID equals lot.EXERCISEID
+                        select lot.LOTID
+                    ).Any()
                 });
             return entities;
         }
