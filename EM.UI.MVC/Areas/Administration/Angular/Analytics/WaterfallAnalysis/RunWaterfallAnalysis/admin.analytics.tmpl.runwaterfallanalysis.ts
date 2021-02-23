@@ -168,11 +168,9 @@
 
         initializeSecuritiesAndParticipants() {
             this.waterfallAnalysisOptions.securities.unshift({ id: "-1", value: "-- All --" });
-            this.waterfallAnalysisOptions.securities[0].isSelected = true;
-            this.waterfallAnalysisOptions.participants.unshift({ id: "-2", value: "-- All --" });
+            this.waterfallAnalysisOptions.securities[0].isSelected = true;            
             this.waterfallAnalysisOptions.participants.unshift({ id: "-1", value: "-- None --" });
-            this.waterfallAnalysisOptions.participants[0].isSelected = true;
-            this.waterfallAnalysisOptions.participants[1].isSelected = true;
+            this.waterfallAnalysisOptions.participants[0].isSelected = true;            
         }
 
         showgrossProceedsClick() {

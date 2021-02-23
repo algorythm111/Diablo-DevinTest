@@ -73,9 +73,20 @@
                     || this.securitySvc.seedCapital.securityName;
             }
 
-            if (this.isSeedCapitalTypeSelected()) {
-                return this.isProposed ? this.titleNewProposedSeedCapital : this.titleNewSeedCapital;
+            if (this.getCurrentSecurityType() === SecurityType.PreferredStockNonConvertible ||
+                this.getCurrentSecurityType() === SecurityType.PreferredStockConvertible) {
+                return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
             }
+            if (this.getCurrentSecurityType() === SecurityType.ConvertibleDebt) {
+                return this.isProposed ? "New Proposed Convertible Debt" : "New Convertible Debt";
+            }
+            if (this.getCurrentSecurityType() === SecurityType.Safe) {
+                return this.isProposed ? "New Proposed SAFE" : "New SAFE";
+            }
+
+            //if (this.isSeedCapitalTypeSelected()) {
+            //    return this.isProposed ? this.titleNewProposedSeedCapital : this.titleNewSeedCapital;
+            //}
 
             return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
         }
