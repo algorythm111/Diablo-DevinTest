@@ -1353,13 +1353,28 @@ namespace EM.Entities.Repositories
                 var attachPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndStringFilter(x => x.AttachedIdentifier, filters);
                 var rltPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndEnumFilter(x => x.RecipientLinkType, (x, s) => x.RecipientLinkType == s, filters);
                 var subCodePred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndStringFilter(x => x.AttachedIdentifierSubCode, filters);
+                var nonePred = GetLinkedToNonePred();
 
                 Expression<Func<EnvelopeDocumentLibraryDTO, bool>> orPred = x => (attachmentIdFilterNull && attachPred.Invoke(x)) ||
                     (recipientLinkTypeNull && rltPred.Invoke(x)) ||
                     (subCodeNull && subCodePred.Invoke(x)) ||
+                    (attachmentIdFilterNull && nonePred.Invoke(x)) ||
                     (!attachmentIdFilterNull && !subCodeNull && !recipientLinkTypeNull);
 
                 return orPred.Expand();
+            }
+
+            Expression<Func<EnvelopeDocumentLibraryDTO, bool>> GetLinkedToNonePred()
+            {
+                string propName = nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase();
+                string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() 
+                    ? values.FirstOrDefault()?.ToUpper().Trim()
+                    : null;
+                return x => filterValue == null ||
+                    x.PackageType == PackageType.StandAlone
+                    && x.RecipientLinkType == default
+                    && x.EntityLinkId == default
+                    && "NONE".Contains(filterValue);
             }
         }
 
