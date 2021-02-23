@@ -2860,7 +2860,7 @@ namespace EM.Entities.Repositories
         {
             var entity =
                 context.BS__EMS_OPTION_GRANTS.Where(x => x.GRANTID == awardId)
-                    .Select(x => OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(awardId, asOfDate))
+                    .Select(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(awardId, asOfDate, "N"))
                     .FirstOrDefault();
             return entity ?? 0;
         }
@@ -3103,7 +3103,7 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
                 var searchItem = filters["exercisableShares"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate) == searchItem);
+                predicate = predicate.And(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N") == searchItem);
             }
             if (filters.ContainsKey("employeeAwardAccountingMethod") && filters["employeeAwardAccountingMethod"].Count > 0)
             {
@@ -3500,7 +3500,7 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("exercisableShares") && filters["exercisableShares"].Count > 0)
             {
                 var searchItem = filters["exercisableShares"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.RSAWARDID, asOfDate) == searchItem);
+                predicate = predicate.And(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.RSAWARDID, asOfDate, "N") == searchItem);
             }
             if (filters.ContainsKey("employeeAwardAccountingMethod") && filters["employeeAwardAccountingMethod"].Count > 0)
             {
@@ -4856,7 +4856,7 @@ namespace EM.Entities.Repositories
                     HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_EQUITYHOLDER.EQUITYHOLDERID, "A", asOfDate)
                 },
                 //ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
-                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate),
+                ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
                 ExercisedShares =
                 (decimal?)
                 x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER")
@@ -6536,7 +6536,7 @@ namespace EM.Entities.Repositories
                     ExercisedShares = (decimal?)
                         x.BS__EMS_STOCK_OPTION_EXERCISE.Where(y => !badExerCodes.Contains(y.STATUS) && y.TRANSCODE == "EXER" && y.EXERCISEDATE <= asOfDate).Sum(y => y.SHARESEXERCISED),
                     SharesReleased = null,
-                    ExercisableShares = OracleFunctions.F_WRAP_MAX_SHARES_FOR_EXERCISE(x.GRANTID, asOfDate),
+                    ExercisableShares = OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(x.GRANTID, asOfDate, "N"),
                     OptionExpirationDate = x.EXPIRATIONDATE,
                     ExerciseExpirationDate = x.SHARESEXPIREDDATE,
                     FmvAtGrant = null,
