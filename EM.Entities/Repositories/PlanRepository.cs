@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
 {
     public class PlanRepository : SessionInfoRepository, IPlanRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
 
         public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)
@@ -305,7 +305,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]", ex);
+                    Log.Warning($"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]", ex);
                 }
                 defs.Add(vestingDef);
             }
@@ -403,7 +403,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
                 }
 
                 defs.Add(def);
@@ -2163,7 +2163,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2796,7 +2796,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2996,7 +2996,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
                 }
 
                 defs.Add(def);

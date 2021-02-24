@@ -70,7 +70,6 @@ using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
 using EM.Services.Mappings.ToDTO.Workflow;
 using EM.Services.Mappings.ToDTO.Workflow.Enums;
-using log4net;
 using System.Reflection;
 using NewRelic.Api.Agent;
 
@@ -81,7 +80,7 @@ namespace EM.Services.Mappings
     /// </summary>
     public static class AutoMapperConfiguration
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext(typeof(AutoMapperConfiguration));
 
         /// <summary>
         /// Call this on app start

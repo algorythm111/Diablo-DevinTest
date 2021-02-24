@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Reflection;
 using System.Web.Http.Filters;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Security
@@ -11,7 +10,7 @@ namespace EM.Services.Security
     /// </summary>
     public class SecurityResponseHeadersFilter : ActionFilterAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<SecurityResponseHeadersFilter>();
 
         /// <summary>
         /// Tacks on a response header to all outgoing HTTP responses

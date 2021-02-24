@@ -23,7 +23,7 @@ namespace EM.Entities.Repositories
     public class DocumentRepository : SessionInfoRepository, IDocumentRepository
     {
         public static string SVC_TYPE_BOXUPLOAD = "BOXUPLOAD";
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DocumentRepository>();
 
         public DocumentRepository(IOracleContext databaseContext) : base (databaseContext) { }
 

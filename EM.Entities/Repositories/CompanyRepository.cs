@@ -67,7 +67,7 @@ namespace EM.Entities.Repositories
 {
     public class CompanyRepository : SessionInfoRepository, ICompanyRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyRepository>();
         private readonly IBrokerRepository _brokerRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly IFeatureRepository _featureRepository;
@@ -170,8 +170,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).FirstOrDefault();
             var companyExtended = companyRaw == null ? new CompanyExtendedShallow() : MapRawToBusinessObject(companyRaw);
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: 1",
-            System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: 1");
             return companyExtended;
         }
 

@@ -7,7 +7,6 @@ using System.Reflection;
 using EM.BusinessLogic.Interfaces;
 using EM.Entities;
 using EM.Utilities.Extensions;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Helpers
@@ -17,7 +16,7 @@ namespace EM.Services.Helpers
     /// </summary>
     public class FileSynchronizer
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileSynchronizer>();
 
         /// <summary>
         /// Physical path on the web server to the company's files
@@ -65,7 +64,7 @@ namespace EM.Services.Helpers
                     }
                     catch (Exception ex)
                     {
-                         log.Warn("Failed to delete " + file,ex);   
+                         log.Warning("Failed to delete " + file,ex);   
                     }
                 }
             }
