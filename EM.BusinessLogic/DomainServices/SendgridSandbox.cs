@@ -10,6 +10,7 @@ using System.Net;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
 using System.Net.Http.Headers;
+using SendGrid.Helpers.EventWebhook;
 
 namespace EM.BusinessLogic.DomainServices
 {
@@ -17,7 +18,13 @@ namespace EM.BusinessLogic.DomainServices
     {
         public bool Authorize(HttpRequestHeaders headers, string payload)
         {
-            throw new NotImplementedException();
+            if (!headers.TryGetValues(RequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
+            if (!headers.TryGetValues(RequestValidator.TIMESTAMP_HEADER, out var timestampHeaders)) return false;
+            if (signatureHeaders == null) return false;
+            if (timestampHeaders == null) return false;
+            RequestValidator validator = new RequestValidator();
+            var publicKey = validator.ConvertPublicKeyToECDSA("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5+1KR9wT12hsLp7+XOl37SMhFOqhpdMddteBo0WzWYzmSUfwmMV53XlXgYmScKCDgnkYO074hC7Gs2DXt6oJUQ==");
+            return validator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
         }
 
         [Transaction]
