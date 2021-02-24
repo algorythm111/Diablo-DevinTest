@@ -9,7 +9,6 @@ using System.Net.Http;
 using NSubstitute;
 using System.Collections.Concurrent;
 using EM.BusinessLogic.LongShares;
-using EM.BusinessLogic.Logging;
 using Microsoft.Extensions.Logging;
 
 namespace EM.Tests.DomainServiceTests

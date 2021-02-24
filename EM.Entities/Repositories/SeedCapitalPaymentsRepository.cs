@@ -12,7 +12,6 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities.Extensions;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -37,7 +36,7 @@ namespace EM.Entities.Repositories
         /// </summary>
         static SeedCapitalPaymentsRepository()
         {
-            Logger = LogManager.GetLogger(typeof(SeedCapitalPaymentsRepository));
+            Logger = Serilog.Log.ForContext<SeedCapitalPaymentsRepository>();
         }
 
         /// <summary>

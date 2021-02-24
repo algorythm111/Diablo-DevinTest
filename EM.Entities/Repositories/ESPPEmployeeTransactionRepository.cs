@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPEmployeeTransactionRepository : SessionInfoRepository, IESPPEmployeeTransactionRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEmployeeTransactionRepository>();
 
         public ESPPEmployeeTransactionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
@@ -85,8 +85,7 @@ namespace EM.Entities.Repositories
                 }
                 employeeTransactions.Add(employeeTransaction);
             }
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, employeeTransactions.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {employeeTransactions.Count}");
             return employeeTransactions;
         }
 

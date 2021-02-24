@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPRepository : SessionInfoRepository, IESPPRepository
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ESPPRepository>();
 
         public ESPPRepository(IOracleContext databaseContext) : base(databaseContext)
         {
@@ -31,7 +31,9 @@ namespace EM.Entities.Repositories
             if (parameters.IncludeCompanyExtended)
             {
                 data.CompanyExtended = parameters.CompanyRepository.GetCompanyExtendedById(parameters.CompanyId);
-                if (log.IsDebugEnabled) recordCount += 1;
+#if DEBUG
+                recordCount += 1;
+#endif
             }
             if (parameters.ById)
             {
@@ -46,84 +48,108 @@ namespace EM.Entities.Repositories
                     if (parameters.IncludeDispositions)
                     {
                         data.Dispositions = parameters.EsppDispositionsRepository.GetEsppDispositionsByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.Dispositions.Count;
+#if DEBUG
+                        recordCount += data.Dispositions.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEligibilities)
                     {
                         data.Eligibilities = parameters.EsppEligibilityRepository.GetESPPEligibilitiesByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.Eligibilities.Count;
+#if DEBUG
+                        recordCount += data.Eligibilities.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEmployeeEnrollments)
                     {
                         data.EmployeeEnrollments = parameters.EsppEnrollmentRepository.GetESPPEnrollments(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.EmployeeEnrollments.Count;
+#if DEBUG
+                        recordCount += data.EmployeeEnrollments.Count;                  
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEmployeeTransactions)
                     {
                         data.EmployeeTransactions = parameters.EsppEmployeeTransactionRepository.GetESPPEmployeeTransactions(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.EmployeeTransactions.Count;
+#if DEBUG
+                        recordCount += data.EmployeeTransactions.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEnrollmentPeriods)
                     {
                         data.EnrollmentPeriods = parameters.EsppEnrollmentPeriodRepository.GetESPPEnrollmentPeriodsByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.EnrollmentPeriods.Count;
+#if DEBUG
+                        recordCount += data.EnrollmentPeriods.Count;
+#endif 
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEquityHolderData)
                     {
                         data.EquityHolderData = parameters.EquityHolderRepository.GetEquityHolderData(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.EquityHolderData.Count;
+#if DEBUG
+                        recordCount += data.EquityHolderData.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEquityHolderPayrollData)
                     {
                         data.EquityHolderPayrollData = parameters.EsppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.EquityHolderPayrollData.Count;
+#if DEBUG
+                        recordCount += data.EquityHolderPayrollData.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeOfferingPeriods)
                     {
                         data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.OfferingPeriods.Count;
+#if DEBUG
+                        recordCount += data.OfferingPeriods.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePayrollElections)
                     {
                         data.PayrollElections = parameters.EsppPayrollElectionRepository.GetESPPPayrollElectionHistory(parameters.CompanyId, equityHolder.Id, parameters.IncludeDeletedPayrollElections);
-                        if (log.IsDebugEnabled) recordCount += data.PayrollElections.Count;
+#if DEBUG
+                        recordCount += data.PayrollElections.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePlans)
                     {
                         data.Plans = parameters.EsppPlansRepository.GetEsppPlansByEquityHolderIdShallow(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.Plans.Count;
+#if DEBUG
+                        recordCount += data.Plans.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePurchasePeriods)
                     {
                         data.PurchasePeriods = parameters.EsppPurchasePeriodRepository.GetESPPPurchasePeriodsByEquityHolderId(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.PurchasePeriods.Count;
+#if DEBUG
+                        recordCount += data.PurchasePeriods.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePurchases)
                     {
                         data.Purchases = parameters.EsppPurchaseRepository.GetESPPPurchases(parameters.CompanyId, equityHolder.Id);
-                        if (log.IsDebugEnabled) recordCount += data.Purchases.Count;
+#if DEBUG
+                        recordCount += data.Purchases.Count;
+#endif
                     }
                     //});
                 }
@@ -137,7 +163,9 @@ namespace EM.Entities.Repositories
                 if (parameters.IncludeEligibilities)
                 {
                     data.Eligibilities = parameters.EsppEligibilityRepository.GetESPPEligibilitiesByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
-                    if (log.IsDebugEnabled) recordCount += data.Eligibilities.Count;
+#if DEBUG
+                    recordCount += data.Eligibilities.Count;
+#endif
                     var eligibility = data.Eligibilities.FirstOrDefault(x => x.EquityHolderId.HasValue && x.EquityHolderId.Value > 0);
                     if (eligibility != null)
                     {
@@ -149,28 +177,36 @@ namespace EM.Entities.Repositories
                 if (parameters.IncludeEnrollmentPeriods)
                 {
                     data.EnrollmentPeriods = parameters.EsppEnrollmentPeriodRepository.GetESPPEnrollmentPeriodsByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
-                    if (log.IsDebugEnabled) recordCount += data.EnrollmentPeriods.Count;
+#if DEBUG
+                    recordCount += data.EnrollmentPeriods.Count;
+#endif
                 }
                 //}, () =>
                 //{
                 if (parameters.IncludeOfferingPeriods)
                 {
                     data.OfferingPeriods = parameters.EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
-                    if (log.IsDebugEnabled) recordCount += data.OfferingPeriods.Count;
+#if DEBUG
+                    recordCount += data.OfferingPeriods.Count;
+#endif
                 }
                 //}, () =>
                 //{
                 if (parameters.IncludePlans)
                 {
                     data.Plans = parameters.EsppPlansRepository.GetEsppPlansByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
-                    if (log.IsDebugEnabled) recordCount += data.Plans.Count;
+#if DEBUG
+                    recordCount += data.Plans.Count;
+#endif
                 }
                 //}, () =>
                 //{
                 if (parameters.IncludePurchasePeriods)
                 {
                     data.PurchasePeriods = parameters.EsppPurchasePeriodRepository.GetESPPPurchasePeriodsByEquityHolderCode(parameters.CompanyId, parameters.EquityHolderCode);
-                    if (log.IsDebugEnabled) recordCount += data.PurchasePeriods.Count;
+#if DEBUG
+                    recordCount += data.PurchasePeriods.Count;
+#endif
                 }
                 //});
                 if (data.EquityHolderId.HasValue == false)
@@ -188,56 +224,69 @@ namespace EM.Entities.Repositories
                     if (parameters.IncludeDispositions)
                     {
                         data.Dispositions = parameters.EsppDispositionsRepository.GetEsppDispositionsByEquityHolderIdShallow(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.Dispositions.Count;
+#if DEBUG
+                        recordCount += data.Dispositions.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEmployeeEnrollments)
                     {
                         data.EmployeeEnrollments = parameters.EsppEnrollmentRepository.GetESPPEnrollments(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.EmployeeEnrollments.Count;
+#if DEBUG
+                        recordCount += data.EmployeeEnrollments.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEmployeeTransactions)
                     {
                         data.EmployeeTransactions = parameters.EsppEmployeeTransactionRepository.GetESPPEmployeeTransactions(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.EmployeeTransactions.Count;
+#if DEBUG
+                        recordCount += data.EmployeeTransactions.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEquityHolderData)
                     {
                         data.EquityHolderData = parameters.EquityHolderRepository.GetEquityHolderData(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.EquityHolderData.Count;
+#if DEBUG
+                        recordCount += data.EquityHolderData.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludeEquityHolderPayrollData)
                     {
                         data.EquityHolderPayrollData = parameters.EsppEquityholderPayrollDataRepository.GetEsppEquityholderPayrollData(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.EquityHolderPayrollData.Count;
+#if DEBUG
+                        recordCount += data.EquityHolderPayrollData.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePayrollElections)
                     {
                         data.PayrollElections = parameters.EsppPayrollElectionRepository.GetESPPPayrollElectionHistory(parameters.CompanyId, data.EquityHolderId.Value, parameters.IncludeDeletedPayrollElections);
-                        if (log.IsDebugEnabled) recordCount += data.PayrollElections.Count;
+#if DEBUG
+                        recordCount += data.PayrollElections.Count;
+#endif
                     }
                     //}, () =>
                     //{
                     if (parameters.IncludePurchases)
                     {
                         data.Purchases = parameters.EsppPurchaseRepository.GetESPPPurchases(parameters.CompanyId, data.EquityHolderId.Value);
-                        if (log.IsDebugEnabled) recordCount += data.Purchases.Count;
+#if DEBUG
+                        recordCount += data.Purchases.Count;
+#endif
                     }
                     //});
                 }
                 #endregion
             }
-            if (log.IsDebugEnabled) log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, recordCount);
+            log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: { recordCount}");
             return data;
         }
 

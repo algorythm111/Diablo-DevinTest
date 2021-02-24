@@ -27,8 +27,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("capcontrols")]
     public class CapControlsController : BaseController
     {
-        private static readonly log4net.ILog Log =
-            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CapControlsController>();
 
         private readonly ICapControlsRepository _capControlsRepository;
         private readonly ICompanyRepository _companyRepository;

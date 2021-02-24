@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
 {
     public class CapControlsRepository : SessionInfoRepository, ICapControlsRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CapControlsRepository>();
         private int _commandTimeout;
 
         private Dictionary<string, Func<int, IList<ReportFilter>, object>> reportExecutors = new Dictionary<string, Func<int, IList<ReportFilter>, object>>();

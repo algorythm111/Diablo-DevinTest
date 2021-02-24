@@ -5,7 +5,6 @@ using EM.BusinessLogic.Users;
 using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Services.Helpers;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
@@ -16,7 +15,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ExceptionLoggingFilter : ExceptionFilterAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ExceptionLoggingFilter>();
 
         /// <summary>
         /// Automatic exception logging
