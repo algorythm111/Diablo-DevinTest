@@ -104,7 +104,6 @@ namespace EM.BusinessLogic.Services
         private readonly ICompanyContactService _companyContactService;
         private readonly ISeedCapitalTransactionRepository _seedCapitalTransactionRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
-        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         const string envelopeCodePrefix = "ENV";
 
         public const string TAG_SIGNATURE = "SIGNATURE";
@@ -147,8 +146,7 @@ namespace EM.BusinessLogic.Services
             IEmConfiguration emConfiguration,
             ICompanyContactService companyContactService,
             ISeedCapitalTransactionRepository seedCapitalTransactionRepository,
-            IEquityHolderRepository equityHolderRepository,
-            ISchemaPropertiesRepository schemaPropertiesRepository)
+            IEquityHolderRepository equityHolderRepository)
         {
             _documentManagementRepository = documentManagementRepository;
             _distributionCreateValidator = distributionCreateValidator;
@@ -183,7 +181,6 @@ namespace EM.BusinessLogic.Services
             _companyContactService = companyContactService;
             _seedCapitalTransactionRepository = seedCapitalTransactionRepository;
             _equityHolderRepository = equityHolderRepository;
-            _schemaPropertiesRepository = schemaPropertiesRepository;
 
             _getPackageQueryContainer = new PackageQueryContainer<PackageDtoQuery>()
             {
@@ -3777,7 +3774,6 @@ namespace EM.BusinessLogic.Services
                     {
                         var company = _companyRepository.GetCompanyExtendedById(companyId);
                         venderEnvelopeRequest.ConfirmationInstruction = company?.ParticipantPortalConfiguration?.OtherSettings?.SignatureAgreementTextForPrivateCompany;
-                        venderEnvelopeRequest.ConfirmationInstructionId = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ESIGN_CONFIRMATION_INSTRUCTION_TEMPLATE_ID").ToInt();
                     }
 
                     _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
