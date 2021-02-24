@@ -313,8 +313,7 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                ICompanyContactService companyContactService = null,
                ISeedCapitalTransactionRepository seedCapitalTransactionRepository = null,
                IEquityHolderRepository equityHolderRepository = null,
-               ISchemaPropertiesRepository schemaPropertiesRepository = null
-               )
+               ISchemaPropertiesRepository schemaPropertiesRepository = null)
         {
             return new DocumentManagementService(
                 documentManagementRepository,
