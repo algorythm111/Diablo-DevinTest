@@ -3636,8 +3636,16 @@ namespace EM.BusinessLogic.Services
             int alreadyReleasedCount = 0;
             int released = 0;
             int failedRelease = 0;
+            string signatureAgreementText = null;
 
             PackageDtoQuery package = _documentManagementRepository.GetPackage(companyId, packageId, _getPackageQueryContainer);
+
+            if (package != null && package.PackageType == PackageType.ExerciseAgreement)
+            {
+                var company = _companyRepository.GetCompanyExtendedById(companyId);
+                signatureAgreementText = company?.ParticipantPortalConfiguration?.OtherSettings?.SignatureAgreementTextForPrivateCompany;
+            }
+
             List<ReleasePackageRecipientQuery> packageRecipients = this.GetPackageStaticReleaseRecipients(companyId, packageId);
 
             if (packageRecipients.Any(pr => pr.RecipientType != RecipientType.Dynamic && !pr.IsValid))
@@ -3768,14 +3776,7 @@ namespace EM.BusinessLogic.Services
                         recipients.Add(linkRecipient);
                     }
 
-                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients);
-
-                    if (package != null && package.PackageType == PackageType.ExerciseAgreement)
-                    {
-                        var company = _companyRepository.GetCompanyExtendedById(companyId);
-                        venderEnvelopeRequest.ConfirmationInstruction = company?.ParticipantPortalConfiguration?.OtherSettings?.SignatureAgreementTextForPrivateCompany;
-                    }
-
+                    var venderEnvelopeRequest = this.CreateVendorEnvelope(release.Counter, toSendDocs, recipients, signatureAgreementText);
                     _logger.LogInformation("Sending envelope {envelopeId} to vendor.", envelope.Id);
                     DocLib.ISendEnvelopeResult vendorEnvelopeResult = await _envelopeSerivce.SendEnvelopeAsync(venderEnvelopeRequest).ConfigureAwait(false);
                     envelope.ExternalId = vendorEnvelopeResult.ExternalId;
@@ -3863,7 +3864,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Trace]
-        private DocLib.IEnvelope CreateVendorEnvelope(int releaseNumber, List<Document> documents, List<EnvelopeRecipient> recipients)
+        private DocLib.IEnvelope CreateVendorEnvelope(int releaseNumber, List<Document> documents, List<EnvelopeRecipient> recipients, string signatureAgreementText)
         {
             var baseUrl = _environmentService.GetEnvironmentUrl();
             return new DocLib.Models.Envelope()
@@ -3904,6 +3905,7 @@ namespace EM.BusinessLogic.Services
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false",
+                ConfirmationInstruction = signatureAgreementText,
             };
         }
 
