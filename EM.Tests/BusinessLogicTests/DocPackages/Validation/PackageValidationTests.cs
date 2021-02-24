@@ -312,7 +312,9 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                IEmConfiguration emConfiguration = null,
                ICompanyContactService companyContactService = null,
                ISeedCapitalTransactionRepository seedCapitalTransactionRepository = null,
-               IEquityHolderRepository equityHolderRepository = null)
+               IEquityHolderRepository equityHolderRepository = null,
+               ISchemaPropertiesRepository schemaPropertiesRepository = null
+               )
         {
             return new DocumentManagementService(
                 documentManagementRepository,
@@ -347,7 +349,8 @@ namespace EM.Tests.BusinessLogicTests.DocPackages.Validation
                 emConfiguration,
                 companyContactService,
                 seedCapitalTransactionRepository,
-                equityHolderRepository);
+                equityHolderRepository,
+                schemaPropertiesRepository);
         }
     }
 }
