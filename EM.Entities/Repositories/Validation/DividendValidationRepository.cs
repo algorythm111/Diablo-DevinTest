@@ -8,7 +8,7 @@ namespace EM.Entities.Repositories.Validation
 {
     public class DividendValidationRepository : BaseRepository, IDividendValidationRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendValidationRepository>();
         private readonly IDividendRepository _dividendRepository;
 
         public DividendValidationRepository(IOracleContext dbContext, IDividendRepository dividendRepository) : base(dbContext)

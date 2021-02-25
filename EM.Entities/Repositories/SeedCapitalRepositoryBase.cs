@@ -7,7 +7,6 @@ using EM.BusinessLogic.Transactions.SeedCapital;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
@@ -50,7 +49,7 @@ namespace EM.Entities.Repositories
         /// <value>A <see cref="ILog"/> implementation used to write messages to the configured log store.</value>
         /// <remarks>You must set this properties value in an inherited class' static constructor before this
         /// can be used without throwing a <see cref="NullReferenceException"/>.</remarks>
-        protected static ILog Logger { get; set; }
+        protected static Serilog.ILogger Logger { get; set; }
 
         protected static SecurityEnumTranslator SecurityTranslator { get; }
 

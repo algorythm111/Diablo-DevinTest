@@ -108,6 +108,24 @@
     resize: none;
 }
 
+.collapse-toggle {
+    user-select: none;
+}
+
+    .collapse-toggle:hover {
+        cursor: pointer;
+    }
+
+    .collapse-toggle:not(.collapsed) > .glyphicon {
+        transform: rotate(90deg);
+        transition: transform 0.25s ease;
+    }
+
+    .collapse-toggle.collapsed > .glyphicon {
+        transform: rotate(0deg);
+        transition: transform 0.25s ease;
+    }
+
 @media only screen and (max-width: 700px) and (min-width: 500px) {
     .documentManagement-myHandle {
         padding-top: 0px;

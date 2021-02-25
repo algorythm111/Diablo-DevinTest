@@ -40,7 +40,7 @@ namespace EM.Services.Controllers
     public class AccountingController : BaseController
     {
         private readonly IAccountingRepository _accountingRepository;
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<AccountingController>();
         private readonly IAccountingValidationRepository _accValidationRepository;
 
         /// <summary>

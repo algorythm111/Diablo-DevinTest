@@ -12,7 +12,7 @@ namespace EM.DTO.Documents.Envelopes
         public string DocumentCode { get; set; }
         public string DocumentFriendlyName { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
-        public RecipientLinkType RecipientLinkType { get; set; }
+        public RecipientLinkType? RecipientLinkType { get; set; }
         public string AttachedIdentifier { get; set; }
         [JsonConverter(typeof(StringEnumConverter))]
         public PackageType PackageType { get; set; }

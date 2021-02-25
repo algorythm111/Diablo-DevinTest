@@ -32,7 +32,7 @@ namespace EM.Services.Controllers
     {
         private readonly IAnalyticsRepository analyticsRepository;
         private readonly IAnalyticsValidationRepository validationRepo;
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<AnalyticsController>();
 
 
         private int CompanyId

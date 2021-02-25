@@ -3,7 +3,6 @@ using System.Linq;
 using System.Reflection;
 using System.Web.Http.Controllers;
 using System.Web.Http.Filters;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
@@ -14,7 +13,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ModelErrorLoggingFilter : ActionFilterAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ModelErrorLoggingFilter>();
 
         /// <summary>
         /// The event gets called after building the DTO objects but before passing them to the controller action.

@@ -212,7 +212,21 @@ namespace EM.Tests.EntityTests.Repositories
                         {
                             new EnvelopeDocumentLibraryDTO(){AttachedIdentifierSubCode = "ISO" },
                         });
-
+                    yield return (
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){PackageType = PackageType.StandAlone},
+                            new EnvelopeDocumentLibraryDTO(){PackageType = PackageType.ExerciseAgreement},
+                            new EnvelopeDocumentLibraryDTO(){PackageType = PackageType.Distribution},
+                        },
+                        new Dictionary<string, List<string>>()
+                        {
+                            {nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase(), new List<string>(){ "Non"} },
+                        },
+                        new List<EnvelopeDocumentLibraryDTO>()
+                        {
+                            new EnvelopeDocumentLibraryDTO(){PackageType = PackageType.StandAlone},
+                        });
                     yield return Filter(x => x.Category, x => new EnvelopeDocumentLibraryDTO() { Category = x });
                     yield return Filter(x => x.DocumentCode, x => new EnvelopeDocumentLibraryDTO() { DocumentCode = x });
                     yield return Filter(x => x.DocumentFriendlyName, x => new EnvelopeDocumentLibraryDTO() { DocumentFriendlyName = x });

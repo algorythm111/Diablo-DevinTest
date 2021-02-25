@@ -258,13 +258,21 @@
             }
 
             private getAttachmentId(dto: documentPackages.IEnvelopeDocumentLibraryDto): string {
-                if (dto.recipientLinkType === recipients.RecipientLinkType.StockOption) {
-                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
-                } else if (dto.recipientLinkType === recipients.RecipientLinkType.RsAward) {
-                    return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
-                }
-                else {
-                    return this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType].description + ": " + dto.attachedIdentifier;
+                switch (dto.recipientLinkType) {
+                    case null:
+                    case void 0:
+                        return "None";
+                    case recipients.RecipientLinkType.StockOption:
+                    case recipients.RecipientLinkType.RsAward:
+                        return dto.attachedIdentifierSubCode + ": " + dto.attachedIdentifier;
+                    default:
+                        const recipientLinkType = this.contactInfoDetailLookup.RecipientLinkType
+                            ? this.contactInfoDetailLookup.RecipientLinkType[dto.recipientLinkType]
+                            : null;
+                        if (recipientLinkType && dto.attachedIdentifier) {
+                            return recipientLinkType.description + ": " + dto.attachedIdentifier;
+                        }
+                        return null;
                 }
             }
         }
