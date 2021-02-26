@@ -26,6 +26,8 @@ declare namespace settings.securities {
         participationIncludeDividendsInCap: boolean;
         dividendsPaidConvertible: string;
         dividendsPaidNonConvertible: string | boolean;
+        conversionPrice: number;
+        minConversionPrice: number;
         currentAuthorizedShares: number;
 
         currentDividendRate: any;

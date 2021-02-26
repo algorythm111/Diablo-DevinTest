@@ -140,8 +140,9 @@
                                     CONVERSION PRICE
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
-                                       min="0"
-                                       ng-model="ctrl.securitySvc.securityDetail.conversionPrice"
+                                       min={{ctrl.securitySvc.securityDetail.minConversionPrice}}
+                                       ng-model="ctrl.securitySvc.securityDetail.conversionPrice" element-modifier="inputValModifier"
+                                       name="conversionPrice"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
                                        valuetype="price"

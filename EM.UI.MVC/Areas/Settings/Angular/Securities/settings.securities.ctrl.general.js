@@ -15,7 +15,8 @@
         vm.securitySvc = securitySvc;
         vm.securitySvc.validationContext.activeForm = "General";
         vm.valSvc = validationService;
-
+        
+        vm.securitySvc.securityDetail.minConversionPrice = vm.securitySvc.securityDetail.dividendPaymentPriceCalc !== "Conversion Price" ? 0 : 0.000001;
         vm.printstuff = function(stuff) {
             console.log(stuff);
         };
@@ -42,6 +43,7 @@
                 shares = Math.round(shares);
                 vm.securitySvc.securityDetail.conversionShares = shares / 1000000;
             }
+            vm.securitySvc.securityDetail.minConversionPrice = vm.securitySvc.securityDetail.dividendPaymentPriceCalc !== "Conversion Price" ? 0 : 0.000001;
         };
 
         vm.dividendPaidUponChanged = function (selection) {
@@ -145,6 +147,8 @@
         $scope.$watch('generalForm.$valid', function (value) {
             if (angular.isDefined(value)) {
                 vm.securitySvc.validationContext.generalForm = value;
+
+                $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.minConversionPrice < vm.securitySvc.securityDetail.conversionPrice);
 
                 //Force the field validation
                 if (vm.securitySvc.validationContext.persistTabErrors) {
