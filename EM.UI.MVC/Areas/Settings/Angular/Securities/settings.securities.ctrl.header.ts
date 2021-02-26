@@ -11,6 +11,7 @@
         private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
         private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0'."
+        private readonly conversionPriceDescription  = "Conversion Price";
 
         public disabledBtnClass = "";
 
@@ -175,7 +176,7 @@
             // clear errors
             this.uiAlertsService.clearAlerts();
 
-            this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== "Conversion Price" ? 0 : 0.000001;
+            this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== this.conversionPriceDescription ? 0 : 0.000001;
             if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice) {
                 this.securitySvc.validationContext.generalForm = false;
             }
