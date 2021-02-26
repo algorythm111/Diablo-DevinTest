@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPDispositionsRepository : SessionInfoRepository, IESPPDispositionsRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPDispositionsRepository>();
         public ESPPDispositionsRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
@@ -121,8 +121,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
             var dispositions = MapRawToBusinessObject(dispositionsRaw);
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, dispositions.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {dispositions.Count}");
             return dispositions;
         }
 

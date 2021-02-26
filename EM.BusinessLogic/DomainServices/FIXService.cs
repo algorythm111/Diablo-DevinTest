@@ -5,12 +5,13 @@ using System;
 using System.ServiceModel;
 using System.ServiceModel.Channels;
 using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class FIXService: IFIXService
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FIXService>();
         private const string FIXOrderWebservicePath = "sys/EASIFIX/Orders.asmx";
 
         public FIXService()

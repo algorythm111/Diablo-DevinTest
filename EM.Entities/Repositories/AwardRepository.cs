@@ -34,8 +34,7 @@ namespace EM.Entities.Repositories
 {
     public class AwardRepository : SessionInfoRepository, IAwardRepository
     {
-        private static readonly log4net.ILog Log =
-            log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
 
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
@@ -1205,7 +1204,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -1249,7 +1248,7 @@ namespace EM.Entities.Repositories
 
             if (basicCancellation.CancellationDate > basicCancellation.EffectiveDate)
             {
-                Log.Warn($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
+                Log.Warning($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 result.Errors.Add($"Effective date - {basicCancellation.EffectiveDate.ToShortDateString()} should be greater than or equal to Cancellation date - {basicCancellation.CancellationDate.ToShortDateString()}.");
                 return result;
             }
@@ -6321,6 +6320,8 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
             var awardOptionFactory = new AwardOptionFactory();
+            var longSharesEnabled = IsLongSharesEnabled(companyId);
+
             foreach (var entity in combinedEntities)
             {
                 var perfAwardType = awardTranslator.TranslatePerformanceAwardType(entity.PerfAwardTypeCode.ToInt());
@@ -6364,6 +6365,7 @@ namespace EM.Entities.Repositories
                 award.SharesVested = entity.SharesVested;
                 award.Prefix = entity.Prefix;
                 award.Suffix = entity.Suffix;
+                award.HasLongSharesLots = longSharesEnabled && entity.HasLongSharesLots;
                 var stockOption = award as IStockOption;
                 var restrictedAward = award as IRestrictedAward;
                 var perfOption = award as IPerformanceStockOption;
@@ -6475,6 +6477,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<AwardAndOption> GetStockOptionEntities(Expression<Func<BS__EMS_OPTION_GRANT, bool>> predicate, DateTime asOfDate)
         {
+
+
             var badExerCodes = new[] { "M", "P", "C" };
             var entities =
                 context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new AwardAndOption()
@@ -6563,7 +6567,12 @@ namespace EM.Entities.Repositories
                     SharesWithheldForTaxes = 0,
                     Prefix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRPREFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRPREFIX) ?? "",
                     Suffix = x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIXLOCATION.Equals("P") ? x.BS__EMS_STOCK_OPTION_PLAN.GRANTNBRSUFFIX ?? "" : context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Where(a => a.STOCKOPTIONPLANID == x.STOCKOPTIONPLANID && a.OPTIONTYPECODE == x.OPTIONTYPECODE).Max(a => a.GRANTNBRSUFFIX) ?? "",
-                    OriginalSharesGranted = x.ORIGINALSHARESGRANTED
+                    OriginalSharesGranted = x.ORIGINALSHARESGRANTED,
+                    HasLongSharesLots = (
+                        from soe in x.BS__EMS_STOCK_OPTION_EXERCISE
+                        join lot in context.EMS_LONG_SHARES_LOTS on soe.EXERCISEID equals lot.EXERCISEID
+                        select lot.LOTID
+                    ).Any()
                 });
             return entities;
         }
@@ -6659,7 +6668,13 @@ namespace EM.Entities.Repositories
                 Prefix = null,
                 Suffix = null,
                 PiuDistributionMethod = x.PIUDISTRIBUTIONMETHOD,
-                PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null
+                PiuSharesRespurchased = x.RESTRICTEDSTOCKTYPECODE == "PIU" ? OracleFunctions.F_EMS_PIU_SHARES_REPURCHASED(x.RSAWARDID, asOfDate) : (decimal?)null,
+                HasLongSharesLots = (
+                    from award in context.EMS_RS_AWARDS.AsExpandable().Where(predicate)
+                    join taxableEvent in context.EMS_RS_TAXABLE_EVENTS on award.RSAWARDID equals taxableEvent.RSAWARDID
+                    join lot in context.EMS_LONG_SHARES_LOTS on taxableEvent.RSTAXABLEEVENTID equals lot.RSTAXABLEEVENTID
+                    select award.RSAWARDID
+                ).Any(id => id == x.RSAWARDID)
             });
             return entities;
         }
@@ -9137,7 +9152,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    Log.Warn($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
+                    Log.Warning($"Did not find the cancellation record to delete with award id - {id} and cancellationd id - {cancellationId}");
                     result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                 }
             }
@@ -9179,7 +9194,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.Warn($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
+                        Log.Warning($"Did not find the cancellation record to delete with grant id - {id} and cancellationd id - {cancellationId}");
                         result.Warnings.Add("Did not find the cancellation record to delete. Please refresh the page and try again.");
                     }
                 }
@@ -9194,6 +9209,31 @@ namespace EM.Entities.Repositories
         }
 
         #endregion
+
+        private bool IsLongSharesEnabled(int companyId)
+        {
+            var features = context.EMS_FEATURES
+                .AsNoTracking()
+                .SelectMany(f => f.EMS_FEATURE_PARTNER)
+                .SelectMany(fp => fp.EMS_FEATURE_PARTNER_ISSUER)
+                .Where(fpi => fpi.COMPANYID == companyId)
+                .Join(
+                    context.EMS_COMPANY_EXTENDED.Where(ce => ce.COMPANYID == companyId),
+                    fpi => fpi.COMPANYID,
+                    ce => ce.COMPANYID,
+                    (fpi, ce) => new
+                    {
+                        fpi.EMS_FEATURE_PARTNER.EMS_FEATURE.FEATURECODE,
+                        PartnerEnabled = fpi.EMS_FEATURE_PARTNER.ENABLED,
+                        IssuerEnabled = fpi.ENABLED,
+                        ce.PPT_PRT_SHOWLONGSHARES
+                    })
+                .ToList();
+
+            return features.Any(f => "Y".Equals(f.PartnerEnabled, StringComparison.OrdinalIgnoreCase) &&
+                                     "Y".Equals(f.IssuerEnabled, StringComparison.OrdinalIgnoreCase) &&
+                                     "Y".Equals(f.PPT_PRT_SHOWLONGSHARES, StringComparison.OrdinalIgnoreCase) &&
+                                     f.FEATURECODE.Equals("longshares", StringComparison.OrdinalIgnoreCase));
+        }
     }
 }
-

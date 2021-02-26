@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPVolatilityRateRepository : SessionInfoRepository, IESPPVolatilityRateRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPVolatilityRateRepository>();
         public ESPPVolatilityRateRepository(IOracleContext dbContext) : base(dbContext)
         {
         }

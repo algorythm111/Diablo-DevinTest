@@ -1354,13 +1354,28 @@ namespace EM.Entities.Repositories
                 var attachPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndStringFilter(x => x.AttachedIdentifier, filters);
                 var rltPred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndEnumFilter(x => x.RecipientLinkType, (x, s) => x.RecipientLinkType == s, filters);
                 var subCodePred = PredicateBuilder.True<EnvelopeDocumentLibraryDTO>().AndStringFilter(x => x.AttachedIdentifierSubCode, filters);
+                var nonePred = GetLinkedToNonePred();
 
                 Expression<Func<EnvelopeDocumentLibraryDTO, bool>> orPred = x => (attachmentIdFilterNull && attachPred.Invoke(x)) ||
                     (recipientLinkTypeNull && rltPred.Invoke(x)) ||
                     (subCodeNull && subCodePred.Invoke(x)) ||
+                    (attachmentIdFilterNull && nonePred.Invoke(x)) ||
                     (!attachmentIdFilterNull && !subCodeNull && !recipientLinkTypeNull);
 
                 return orPred.Expand();
+            }
+
+            Expression<Func<EnvelopeDocumentLibraryDTO, bool>> GetLinkedToNonePred()
+            {
+                string propName = nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase();
+                string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() 
+                    ? values.FirstOrDefault()?.ToUpper().Trim()
+                    : null;
+                return x => filterValue == null ||
+                    x.PackageType == PackageType.StandAlone
+                    && x.RecipientLinkType == default
+                    && x.EntityLinkId == default
+                    && "NONE".Contains(filterValue);
             }
         }
 
@@ -5622,6 +5637,7 @@ namespace EM.Entities.Repositories
         {
             Expression<Func<T, DocumentPackageRecipientDynamic, EnvelopeStatus>> recipientStatusValidator = (x, dpr) => EnvelopeStatus.Pending;
             Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, bool>> packageRecipientsValidator = x => true;
+            Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> recipientEmailSelector = this.GetStaticRecipientEmailSelector();
 
             foreach (Expression<Func<T, DocumentPackageRecipientDynamic, bool>> validation in dynamicValidations.Select(x => x.IsValid))
             {
@@ -5635,14 +5651,30 @@ namespace EM.Entities.Repositories
                 packageRecipientsValidator = temp.Expand();
             }
 
-            var staticValid = _documentManagementDal.GetPackages(companyId, true)
+            var validAndEmails = _documentManagementDal.GetPackages(companyId, true)
+                .AsExpandable()
                 .Where(x => x.DOCUMENTPACKAGEID == packageId)
                 .SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS)
-                .All(packageRecipientsValidator);
+                .Where(x => !(x is DocumentPackageRecipientDynamic))
+                .Select(x => new
+                {
+                    valid = packageRecipientsValidator.Invoke(x),
+                    email = recipientEmailSelector.Invoke(x)
+                })
+                .ToList();
+            bool staticValid = validAndEmails.All(x => x.valid);
+            var dupes = validAndEmails.Select(x => x.email).GroupBy(x => x).Any(x => x.Count() > 1);
+            Expression<Func<T, bool>> dupeCheck = x => dupes;
+            foreach (string email in validAndEmails.Select(x => x.email))
+            {
+                Expression<Func<T, bool>> inner = x => emailSelector.Invoke(x) == email || dupeCheck.Invoke(x);
+                dupeCheck = inner.Expand();
+            }
 
             return (x, dpr, erl) =>
                 erl != null ? erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus :
                 !staticValid ? EnvelopeStatus.Invalid :
+                dupeCheck.Invoke(x) ? EnvelopeStatus.Invalid :
                 recipientStatusValidator.Invoke(x, dpr);
         }
 
@@ -5878,12 +5910,11 @@ namespace EM.Entities.Repositories
                  .Select(staticEmailSelector)
                  .ToList();
 
-            bool dupeEmails = packageRecipientEmails.GroupBy(x => x).Any(x => x.Count() > 1);
-            Expression<Func<T, bool>> emailValidSelector = x => !dupeEmails;
-            foreach (var email in packageRecipientEmails)
+            Expression<Func<T, bool>> dupeEmailValidator = x => true;
+            foreach (string email in packageRecipientEmails.Where(x => !string.IsNullOrWhiteSpace(x)))
             {
-                Expression<Func<T, bool>> inner = x => email.ToUpper() != emailSelector.Invoke(x).ToUpper() && emailValidSelector.Invoke(x);
-                emailValidSelector = inner.Expand();
+                Expression<Func<T, bool>> inner = x => email.ToUpper() != emailSelector.Invoke(x).ToUpper() && dupeEmailValidator.Invoke(x);
+                dupeEmailValidator = inner.Expand();
             }
 
             return new List<DynamicValidationContainer<T>>()
@@ -5897,7 +5928,19 @@ namespace EM.Entities.Repositories
                         RecipientIndex = (int)dpr.RECIPIENTINDEX,
                         RecipientRole = dpr.RecipientRole,
                         SignOrder = (int)dpr.SIGNORDER,
-                        ValidationMessage = F_CONCAT.Invoke( "Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(dpr.RecipientAuth), "."))
+                        ValidationMessage = F_CONCAT.Invoke("Invalid email. Valid email required for ", F_CONCAT.Invoke(authTypeTranslator.Invoke(dpr.RecipientAuth), "."))
+                    }
+                },
+                new DynamicValidationContainer<T>()
+                {
+                    IsValid=  (x, dpr) => emailSelector.Invoke(x) != null ? dupeEmailValidator.Invoke(x) : true,
+                    Select = (x,dpr) =>  new LinkedEnvelopeValidationDTO()
+                    {
+                        DisplayName = displayNameSelector.Invoke(x),
+                        RecipientIndex = (int)dpr.RECIPIENTINDEX,
+                        RecipientRole = dpr.RecipientRole,
+                        SignOrder = (int)dpr.SIGNORDER,
+                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
                     }
                 },
                 new DynamicValidationContainer<T>()
@@ -5909,7 +5952,7 @@ namespace EM.Entities.Repositories
                         RecipientIndex = 0,
                         RecipientRole = 0,
                         SignOrder = 0,
-                        ValidationMessage =  "Package requires at least one document."
+                        ValidationMessage = "Package requires at least one document."
                     }
                 },
             };
@@ -6116,18 +6159,6 @@ namespace EM.Entities.Repositories
                     yield return prls.Where(x => !isValid.Invoke(x.entity, x.prl.DocumentPackageRecipentDynamic))
                         .Select(x => selector.Invoke(x.entity, x.prl.DocumentPackageRecipentDynamic));
                 }
-
-                yield return prls
-                    .Where(x => !stringIsNullOrWhitespace.Invoke(entityEmailSelector.Invoke(x.entity)))
-                    .Where(x => x.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENT_PACKAGE_RECIPIENTS.Any(x1 => staticEmailSelector.Invoke(x1) == entityEmailSelector.Invoke(x.entity)))
-                    .Select(x => new LinkedEnvelopeValidationDTO()
-                    {
-                        DisplayName = displayNameSelector.Invoke(x.entity),
-                        RecipientIndex = (int)x.prl.DocumentPackageRecipentDynamic.RECIPIENTINDEX,
-                        RecipientRole = x.prl.DocumentPackageRecipentDynamic.RecipientRole,
-                        SignOrder = (int)x.prl.DocumentPackageRecipentDynamic.SIGNORDER,
-                        ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-                    });
             }
         }
 
@@ -6137,9 +6168,9 @@ namespace EM.Entities.Repositories
             Expression<Func<string, bool>> stringIsNullOrWhitespace = this.StringIsNullOrWhitespace();
             Expression<Func<EMS_EQUITYHOLDER, string>> eqhDisplayNameSelector = this.GetEquityHolderValidationDisplayNameSelector();
             Expression<Func<BS__EMS_CONTACT_INFO, string>> ciDisplayNameSelector = this.GetContactInfoValidationDisplayNameSelector();
-            var package = _documentManagementDal.GetPackages(companyId, true).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
-            var recipients = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
-            var staticEmailSelector = this.GetStaticRecipientEmailSelector();
+            IQueryable<DOCUMENT_PACKAGE> package = _documentManagementDal.GetPackages(companyId, true).Where(x => x.DOCUMENTPACKAGEID == packageId).AsNoTracking().AsExpandable();
+            IQueryable<DOCUMENT_PACKAGE_RECIPIENT> recipients = package.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS);
+            Expression<Func<DOCUMENT_PACKAGE_RECIPIENT, string>> staticEmailSelector = this.GetStaticRecipientEmailSelector();
 
             return validations().Aggregate((x1, x2) => x1.Concat(x2));
 
@@ -6153,18 +6184,22 @@ namespace EM.Entities.Repositories
                     yield return recipients.Where(x => !isValid.Invoke(x)).Select(x => selector.Invoke(x));
                 }
 
-                yield return recipients.Where(x => dynamicRecipientEmails.Where(x1 => !stringIsNullOrWhitespace.Invoke(x1))
-                    .Contains(staticEmailSelector.Invoke(x)))
-                    .Select(x => new LinkedEnvelopeValidationDTO()
+                // Consider dynamic emails for duplicates, but do not return a validation for the dynamic recipient
+                yield return recipients.OfType<DocumentPackageRecipientDynamic>()
+                    .Join(dynamicRecipientEmails.Where(x1 => !stringIsNullOrWhitespace.Invoke(x1)), x => true, x => true, (x1, x2) => new { recipient = x1 as DOCUMENT_PACKAGE_RECIPIENT, email = x2 })
+                    .Concat(recipients.Where(x => !(x is DocumentPackageRecipientDynamic)).Select(x => new { recipient = x, email = staticEmailSelector.Invoke(x) }))
+                    .GroupBy(x => x.email)
+                    .Where(x => x.Count() > 1)
+                    .SelectMany(x => x.Where(x1 => !(x1.recipient is DocumentPackageRecipientDynamic)).Select(x1 => new LinkedEnvelopeValidationDTO
                     {
-                        DisplayName = x is DocumentPackageRecipientEquityHolder ? eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER) :
-                            (x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ? eqhDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder) :
-                            ciDisplayNameSelector.Invoke((x as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
-                        RecipientIndex = (int)x.RECIPIENTINDEX,
-                        RecipientRole = x.RecipientRole,
-                        SignOrder = (int)x.SIGNORDER,
+                        DisplayName = x1.recipient is DocumentPackageRecipientEquityHolder ? eqhDisplayNameSelector.Invoke((x1.recipient as DocumentPackageRecipientEquityHolder).EMS_EQUITYHOLDER) :
+                            (x1.recipient as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder != null ? eqhDisplayNameSelector.Invoke((x1.recipient as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.EquityHolder) :
+                            ciDisplayNameSelector.Invoke((x1.recipient as DocumentPackageRecipientCompanyContact).COMPANY_CONTACT.ContactInfo),
+                        RecipientIndex = (int)x1.recipient.RECIPIENTINDEX,
+                        RecipientRole = x1.recipient.RecipientRole,
+                        SignOrder = (int)x1.recipient.SIGNORDER,
                         ValidationMessage = "Duplicate email. Email address may not be a duplicate of another recipient."
-                    });
+                    }));
             }
         }
 

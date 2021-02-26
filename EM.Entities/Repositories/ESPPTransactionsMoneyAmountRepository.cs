@@ -17,7 +17,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPTransactionsMoneyAmountRepository : SessionInfoRepository, IESPPTransactionsMoneyAmountRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPTransactionsMoneyAmountRepository>();
 
         public ESPPTransactionsMoneyAmountRepository(IOracleContext dbContext) : base(dbContext)
         {

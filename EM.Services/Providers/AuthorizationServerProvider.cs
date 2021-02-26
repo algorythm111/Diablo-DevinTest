@@ -19,7 +19,6 @@ using EM.Services.Enums;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
-using log4net;
 using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
@@ -32,7 +31,7 @@ namespace EM.Services.Providers
     /// </summary>
     public class AuthorizationServerProvider : OAuthAuthorizationServerProvider
     {
-        private static readonly ILog Log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AuthorizationServerProvider>();
         private readonly string _publicClientId;
 
         /// <summary>
@@ -365,7 +364,7 @@ namespace EM.Services.Providers
                                     }
                                     catch (Exception ex)
                                     {
-                                        Log.Warn("Vanity URL company file sync failed", ex);
+                                        Log.Warning("Vanity URL company file sync failed", ex);
                                     }
 
                                 }

@@ -22,7 +22,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
@@ -48,8 +47,6 @@ using EM.Utilities.Interfaces;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
-using log4net;
-using log4net.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -74,6 +71,7 @@ using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
+using Serilog.Core;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -511,8 +509,7 @@ namespace EM.Services
             collection.AddSingleton(config);
 
             //register logger with container
-            collection.AddSingleton(isp => LogManager.GetLogger(typeof(object)).Logger);
-            collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
+            collection.AddSingleton(isp => Serilog.Log.Logger);
 
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
@@ -583,17 +580,6 @@ namespace EM.Services
         {
             _scope.Dispose();
         }
-    }
-
-    /// <summary>
-    /// Override for integrating logging with hangfire
-    /// </summary>
-    public sealed class Log4NetAdapter<T> : LogImpl, ILog<T>
-    {
-        /// <summary>
-        /// Override for integrating logging with hangfire
-        /// </summary>
-        public Log4NetAdapter() : base(LogManager.GetLogger(typeof(T)).Logger) { }
     }
 
     internal class DependencyResolver : System.Web.Http.Dependencies.IDependencyResolver
