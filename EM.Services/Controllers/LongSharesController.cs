@@ -23,7 +23,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("longshares")]
     public class LongSharesController : BaseController
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LongSharesController>();
         private readonly ILongSharesRepository _longSharesRepository;
         private readonly IUserRepository _userRepository;
 

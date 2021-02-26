@@ -22,7 +22,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("tax")]
     public class TaxController : BaseController
     {
-        private static readonly log4net.ILog log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
         private readonly ITaxRepository _taxRepository;
         private readonly ITaxValidationRepository _taxValidationRepository;
 
