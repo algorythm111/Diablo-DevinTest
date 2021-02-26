@@ -2427,7 +2427,7 @@ namespace EM.BusinessLogic.Services
                 saveResult.Errors.Add("Multiple packages reference this exercise. Cannot release envelope");
                 return Task.FromResult(saveResult as ISaveResult);
             }
-            else if (links.Any(l => l.Status != EnvelopeStatus.Voided && l.Status != EnvelopeStatus.Pending))
+            else if (links.Any(l => l.Status != EnvelopeStatus.Voided && l.Status != EnvelopeStatus.Pending && l.Status != EnvelopeStatus.Invalid))
             {
                 _logger.LogError("Exercise contains existing envelope and cannot be re-released (Exercise ID: {exerciseId}).", exerciseId);
                 saveResult.Errors.Add("Exercise contains existing envelope and cannot be re-released");
@@ -2443,17 +2443,17 @@ namespace EM.BusinessLogic.Services
                 (al, envelope) =>
                 {
                     var equityHolder = _awardRepository.GetStockOption(companyId, al.GrantId).EquityHolder;
-                    var rec = _documentManagementRepository.GetPackageRecipients(companyId, al.PackageId, 1, int.MaxValue,
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
-                        x => new { x.PackageRecipientId, x.RecipientIndex, x.RecipientRole, x.SignOrder, x.RecipientType, x.AuthType },
+                    var rec = _documentManagementRepository.GetPackageRecipients(companyId, al.PackageId, int.MaxValue, 1,
+                        x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
+                        x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
+                        x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
+                        x => new ReleasePackageRecipientQuery() { PackageRecipientId = x.PackageRecipientId, RecipientIndex = x.RecipientIndex, RecipientRole = x.RecipientRole, SignOrder = x.SignOrder, RecipientType = x.RecipientType, AuthType = x.AuthType, Cell = null, Email = null, EntityId = null, FistName = null, IsValid = true, LastName = null, RecipientLinkType = null },
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress ?? $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
+                        Email = !string.IsNullOrWhiteSpace(equityHolder.EmailAddress) ? equityHolder.EmailAddress : $"ENV{envelope.Id}.{_emConfiguration.Environment}.no-reply@{_emConfiguration.EmailDomain}",
                         EntityId = al.TransactionId,
                         EnvelopeId = 0,
                         ExternalId = null,
@@ -3903,7 +3903,7 @@ namespace EM.BusinessLogic.Services
                 UrlError = baseUrl + "/em/DocumentResult/DocumentError?parent=false",
                 UrlLater = baseUrl + "/em/DocumentResult/DocumentLater?parent=false",
                 UrlSuccess = baseUrl + "/em/DocumentResult/DocumentSuccess?parent=false",
-                SignatureAgreementText  = signatureAgreementText,
+                SignatureAgreementText = signatureAgreementText,
             };
         }
 
