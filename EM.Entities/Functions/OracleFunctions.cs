@@ -296,7 +296,7 @@ namespace EM.Entities.Functions
         /// </summary>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_EXERCISABLE_SHARES")]
-        public static decimal? F_EMS_GET_EXERCISABLE_SHARES(decimal InGrantId, DateTime InAsOfDate)
+        public static decimal? F_EMS_GET_EXERCISABLE_SHARES(decimal InGrantId, DateTime InAsOfDate, string InAsOfDateSensitive)
         {
             throw new NotSupportedException();
         }
