@@ -235,7 +235,7 @@ namespace EM.Entities.DataAccess
 
         public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int companyId,
            RecipientLinkType[] recipientLinkTypes,
-           IQueryable<TPRL> prls,
+           IQueryable<DOCUMENT_PACKAGE> packages,
            IQueryable<TEntity> entities,
            Expression<Func<TPRL, TPRLKey>> prlKey,
            Expression<Func<TEntity, TPRLKey>> entityPrlKey,
@@ -254,17 +254,18 @@ namespace EM.Entities.DataAccess
                 rcptLinkMatch = inner.Expand();
             }
 
-            var q1 = _context.DOCUMENT_PKG_RCPT_LINKS.OfType<TPRL>()
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Where(prl => prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y")
-                ;
+            var q1 = packages.SelectMany(x => x.DOCUMENT_PACKAGE_RECIPIENTS)
+                .OfType<DocumentPackageRecipientDynamic>()
+                .SelectMany(x => x.DOCUMENT_PKG_RCPT_LINKS)
+                .OfType<TPRL>();
 
-            var q2 = _context.DOCUMENT_ENVELOPE_RCPT_LINKS
-                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
-                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                 .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
-                 .Where(erl => rcptLinkMatch.Invoke(erl.RecipientLinkType))
-                 ;
+            var q2 = packages.SelectMany(x => x.DOCUMENT_ENVELOPES)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RECIPIENTS)
+                .SelectMany(x => x.DOCUMENT_ENVELOPE_RCPT_LINKS)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.RecipientType == RecipientType.Dynamic)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(erl => erl.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.DOCUMENT_PACKAGE.ISDELETED != "Y")
+                .Where(erl => rcptLinkMatch.Invoke(erl.RecipientLinkType));
 
             var prlEntities = entities.Join(q1, entityPrlKey, prlKey, (x1, x2) => new { x1, x2 })
                  .LeftJoin(q2.Where(x => x.DOCUMENT_ENVELOPE_RECIPIENT.DOCUMENT_ENVELOPE.EnvelopeStatus != EnvelopeStatus.Voided),

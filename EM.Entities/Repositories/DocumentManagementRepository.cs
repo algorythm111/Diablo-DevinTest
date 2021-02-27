@@ -1368,7 +1368,7 @@ namespace EM.Entities.Repositories
             Expression<Func<EnvelopeDocumentLibraryDTO, bool>> GetLinkedToNonePred()
             {
                 string propName = nameof(EnvelopeDocumentLibraryDTO.AttachedIdentifier).FormatCamelCase();
-                string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any() 
+                string filterValue = filters != null && filters.TryGetValue(propName, out List<string> values) && values.Any()
                     ? values.FirstOrDefault()?.ToUpper().Trim()
                     : null;
                 return x => filterValue == null ||
@@ -2740,6 +2740,7 @@ namespace EM.Entities.Repositories
         {
             string exerciseAgreementType = this.context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Max(c => c.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE);
             Expression<Func<DOCUMENT_PKG_RCPT_LINK, DOCUMENT_ENVELOPE_RCPT_LINK, BS__EMS_STOCK_OPTION_EXERCISE, LinkedTransactionEnvelopeDTO>> selector = this.GetEnvelopeForExerciseReleaseSelector(companyId);
+            var packages = _documentManagementDal.GetPackages(companyId, false).OfType<DocumentPackageExerciseAgreement>();
 
             if (exerciseAgreementType == "Plan")
             {
@@ -2755,9 +2756,9 @@ namespace EM.Entities.Repositories
                       });
 
                 return _documentManagementDal.QueryEnvelopeDatas(companyId, new[] { RecipientLinkType.Exercise },
-                    this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>(),
+                    packages,
                     exercises.Where(x => x.exercise.EXERCISEID == exerciseId),
-                    x => x.STOCKOPTIONPLANID,
+                    (DocumentPackageRecipientLinkPlan x) => x.STOCKOPTIONPLANID,
                     x => x.plan.STOCKOPTIONPLANID,
                     x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                     x => new { x.entityId, x.linkType },
@@ -2780,9 +2781,9 @@ namespace EM.Entities.Repositories
 
                 return _documentManagementDal.QueryEnvelopeDatas(companyId,
                      new[] { RecipientLinkType.Exercise },
-                     this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>(),
+                     packages,
                      exercises.Where(x => x.exercise.EXERCISEID == exerciseId),
-                     x => x.GRANTPACKAGECODEID,
+                     (DocumentPackageRecipientLinkGrantPackageCode x) => x.GRANTPACKAGECODEID,
                      x => x.grantpackagecode.LOOKUPID,
                      x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },
                      x => new { x.entityId, x.linkType },
