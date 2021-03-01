@@ -450,15 +450,15 @@
                         const today = new Date();
                         today.setHours(0, 0, 0, 0);
                         vm.grant.exerciseExpirationDate.setHours(0, 0, 0, 0);
-                        if (today.getTime() === vm.grant.exerciseExpirationDate.getTime()) {
+                        if (today.getTime() > vm.grant.exerciseExpirationDate.getTime()) {
 
-                            const hireDateFormatted = (vm.grant.exerciseExpirationDate.getMonth() + 1) + '/' + vm.grant.exerciseExpirationDate.getDate() + '/' + vm.grant.exerciseExpirationDate.getFullYear();
+                            const expiredDate = (vm.grant.exerciseExpirationDate.getMonth() + 1) + '/' + vm.grant.exerciseExpirationDate.getDate() + '/' + vm.grant.exerciseExpirationDate.getFullYear();
 
                             uiAlertsService.clearAlerts();
 
                             const alert = {
                                 type: "danger",
-                                message: "Cannot create a new option exercise later than the exercise expiration date " + hireDateFormatted + "."
+                                message: `Cannot create a new option exercise later than the exercise expiration date ${expiredDate}.`
                             };
 
                             uiAlertsService.addNewAlert(alert);

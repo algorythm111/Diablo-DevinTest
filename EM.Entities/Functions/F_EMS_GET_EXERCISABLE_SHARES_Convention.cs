@@ -18,6 +18,11 @@ namespace EM.Entities.Functions
                 model.GetStorePrimitiveType(PrimitiveTypeKind.DateTime),
                 ParameterMode.In);
 
+            var parameter3 = FunctionParameter.Create(
+                "InAsOfDateSensitive",
+                model.GetStorePrimitiveType(PrimitiveTypeKind.String),
+                ParameterMode.In);
+
             var returnValue = FunctionParameter.Create(
                 "result",
                 model.GetStorePrimitiveType(PrimitiveTypeKind.Decimal),
@@ -25,7 +30,7 @@ namespace EM.Entities.Functions
 
             item.CreateAndAddFunction(
                 "F_EMS_GET_EXERCISABLE_SHARES",
-                new[] { parameter1, parameter2 },
+                new[] { parameter1, parameter2, parameter3 },
                 new[] { returnValue });
         }
     }

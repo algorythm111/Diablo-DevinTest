@@ -49,7 +49,7 @@ namespace EM.Entities.DataAccess.Interfaces
             where TPRL : DOCUMENT_PKG_RCPT_LINK;
         IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int companyId,
            RecipientLinkType[] recipientLinkType,
-           IQueryable<TPRL> prls,
+           IQueryable<DOCUMENT_PACKAGE> packages,
            IQueryable<TEntity> entities,
            Expression<Func<TPRL, TPRLKey>> prlKey,
            Expression<Func<TEntity, TPRLKey>> entityPrlKey,
