@@ -150,7 +150,9 @@
             if (angular.isDefined(value)) {
                 vm.securitySvc.validationContext.generalForm = value;
 
-                $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.minConversionPrice <= vm.securitySvc.securityDetail.conversionPrice);
+                if (vm.securitySvc.securityDetail.conversionPrice) {
+                    $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.minConversionPrice <= vm.securitySvc.securityDetail.conversionPrice);
+                }
 
                 //Force the field validation
                 if (vm.securitySvc.validationContext.persistTabErrors) {
