@@ -364,3 +364,5 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.securityList.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.header.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.rsDocuments.js
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
