@@ -3642,7 +3642,7 @@ namespace EM.BusinessLogic.Services
 
             if (package != null && package.PackageType == PackageType.ExerciseAgreement)
             {
-                var company = _companyRepository.GetCompanyExtendedById(companyId);
+                var company = _companyRepository.GetCompanyById(companyId);
                 signatureAgreementText = company?.ParticipantPortalConfiguration?.OtherSettings?.SignatureAgreementTextForPrivateCompany;
             }
 
