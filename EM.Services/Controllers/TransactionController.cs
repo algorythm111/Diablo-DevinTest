@@ -1524,7 +1524,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateSharesDepositRequest([FromBody] List<decimal> lotIds)
         {
-            var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds);
+            var result = _longsharesRepository.CreateSharesDepositRequest(SessionVars.CompanyID, lotIds, false);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

@@ -19,6 +19,7 @@ namespace EM.DTO.Transactions
         public string granttype { get; set; }
         public string grantpricepaymentmethod { get; set; }
         public string taxpaymentmethod { get; set; }
+        public bool isInBatch { get; set; }
 
 
     }
