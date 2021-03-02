@@ -9,20 +9,20 @@ using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
 using NewRelic.Api.Agent;
-using SendGrid.Helpers.EventWebhook;
+//using SendGrid.Helpers.EventWebhook;
 using System.Net.Http.Headers;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
-        public bool Authorize(HttpRequestHeaders headers,string payload)
+        public bool Authorize(HttpRequestHeaders headers, string payload)
         {
-            if (!headers.TryGetValues(RequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
-            if (!headers.TryGetValues(RequestValidator.TIMESTAMP_HEADER, out var timestampHeaders)) return false;
+            if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
+            if (!headers.TryGetValues(SendgridRequestValidator.TIMESTAMP_HEADER, out var timestampHeaders)) return false;
             if (signatureHeaders == null) return false;
             if (timestampHeaders == null) return false;
-            RequestValidator validator = new RequestValidator();
+            SendgridRequestValidator validator = new SendgridRequestValidator();
             var publicKey = validator.ConvertPublicKeyToECDSA("MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5+1KR9wT12hsLp7+XOl37SMhFOqhpdMddteBo0WzWYzmSUfwmMV53XlXgYmScKCDgnkYO074hC7Gs2DXt6oJUQ==");
             return validator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
         }

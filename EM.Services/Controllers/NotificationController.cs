@@ -264,7 +264,7 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         [Route("webhook/email")]
         [Transaction(Web = true)]
-        public HttpResponseMessage EmailStatusWebhook(SendgridEvent[] sendgridEvent)
+        public HttpResponseMessage EmailStatusWebhook()
         {
             var body = Request.Content.ReadAsStringAsync().Result;
 
