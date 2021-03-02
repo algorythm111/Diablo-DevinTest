@@ -422,6 +422,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.planListController.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.profile.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.svc.planGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.general.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.rights.ts" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addSecurityIssueLinks.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.html" />
