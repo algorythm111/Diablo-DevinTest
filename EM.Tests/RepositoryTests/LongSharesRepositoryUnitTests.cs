@@ -3331,6 +3331,7 @@ namespace EM.Tests.RepositoryTests
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
             IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ISchemaPropertiesRepository schemaPropertiesRepository = null,
             ILogger<LongSharesRepository> logger = null)
         {
             var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
@@ -3338,7 +3339,7 @@ namespace EM.Tests.RepositoryTests
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(),  new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
+                longSharesLotRepository, companyRepository, securitiesRepository, schemaPropertiesRepository, subLogger);
             return uut;
         }
 
@@ -3355,6 +3356,7 @@ namespace EM.Tests.RepositoryTests
             ICompanyRepository companyRepository = null,
             ISecuritiesRepository securitiesRepository = null,
             IPartnerIntegrationRepository partnerIntegrationRepository = null,
+            ISchemaPropertiesRepository schemaPropertiesRepository = null,
             ILogger<LongSharesRepository> logger = null)
         {
             var subLogger = logger ?? Substitute.For<ILogger<LongSharesRepository>>();
@@ -3362,7 +3364,7 @@ namespace EM.Tests.RepositoryTests
                 dbCtx, brokerRepository, partnerIntegrationRepository, featureRepo, null, new LongSharesEnumTranslator(),
                 new PreclearanceEnumTranslator(), new AwardEnumTranslator(), new ExerciseEnumTranslator(), null, new TaxEnumTranslator(), new TransactionEnumTranslator(), orderRepository, lsUpdFac,
                 esppDispRepsitory, awardRepository, new ESPPEnumTranslator(), null, partnerAPIClientFactory, new BlackoutPeriodElectionTranslator(),
-                longSharesLotRepository, companyRepository, securitiesRepository, subLogger);
+                longSharesLotRepository, companyRepository, securitiesRepository, schemaPropertiesRepository, subLogger);
             return uut;
         }
 
