@@ -63,6 +63,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly ILogger<LongSharesRepository> _logger;
         public const string EMS_ORDER_TRX_LONGSHARES = "LongSharesSale";
         public const string LOT_SALE_SERVER_ERR = "LotSaleServerError";
@@ -93,6 +94,7 @@ namespace EM.Entities.Repositories
             ILongSharesLotRepository longSharesLotRepository,
             ICompanyRepository companyRepository,
             ISecuritiesRepository securitiesRepository,
+            ISchemaPropertiesRepository schemaPropertiesRepository,
             ILogger<LongSharesRepository> logger) : base(databaseContext)
         {
             _awardEnumTranslator = awardEnumTranslator;
@@ -117,6 +119,7 @@ namespace EM.Entities.Repositories
             _longSharesLotRepository = longSharesLotRepository;
             _companyRepository = companyRepository;
             _securitiesRepository = securitiesRepository;
+            _schemaPropertiesRepository = schemaPropertiesRepository;
             _logger = logger;
         }
 
@@ -1378,7 +1381,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds)
+        public ISaveResult CreateSharesDepositRequest(int companyId, List<decimal> lotIds, bool IsBackgroundJob)
         {
             var result = new SaveResult();
             var sellToCover = _taxEnumTranslator.TranslateTaxPaymentMethod(TaxPaymentMethod.SellToCover);
@@ -1396,6 +1399,32 @@ namespace EM.Entities.Repositories
                 .Where(l => lotIds.Contains(l.LOTID))
                 .ToArray();
 
+            bool isMarketClosed = false; 
+
+            if (!IsBackgroundJob)
+            {
+                var offsetHoursInString = _schemaPropertiesRepository.GetSchemaPropertyValueByName("TDA_DEFAULT_RS_BATCH_CLOSE_TIME_OFFSET", "1");
+                int offsetInHours = 1;
+                try
+                {
+                    var success = Int32.TryParse(offsetHoursInString, out offsetInHours);
+                    if (!success) offsetInHours = 1;
+                }
+                catch (Exception)
+                {
+                    offsetInHours = 1;
+                }
+                var marketClose = GetMarketCloseInUtc(-1 * offsetInHours);
+                var today = DateTime.Now;
+                var todaysClose = today.ToUniversalTime();
+
+                var isExchangeHoliday = context.EMS_EXCHANGE_HOLIDAY.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals("NYSE"));
+
+                isMarketClosed = todaysClose > marketClose
+                    || new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)
+                    || isExchangeHoliday;
+            }
+
             foreach (var lot in lots)
             {
                 try
@@ -1405,12 +1434,29 @@ namespace EM.Entities.Repositories
                         ((lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION != sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == sellToCover) ||
                          (lot.EMS_RS_TAXABLE_EVENT.SHAREELECTION == sellAll && lot.EMS_RS_TAXABLE_EVENT.TAXPAYMENTMETHOD == fromSaleProceeds));
 
-                    QueueLongSharesLots(lot, depositEventType);
-                    lot.STATUS = queuedLotStatus;
-
                     if (isRsStcLotSource)
                     {
-                        QueueLongSharesLots(lot, rsSaleEventType);
+                        if (isMarketClosed)
+                        {
+                            var batch = new EMS_LONG_SHARES_RS_SALE_INT_BATCH
+                            {
+                                COMPANYID = companyId,
+                                LOTID = lot.LOTID,
+                                CREATEDATE = DateTime.Now
+                            };
+                            context.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.Add(batch);
+                        }
+                        else
+                        {
+                            QueueLongSharesLots(lot, depositEventType);
+                            lot.STATUS = queuedLotStatus;
+                            QueueLongSharesLots(lot, rsSaleEventType);
+                        }
+                    }
+                    else
+                    {
+                        QueueLongSharesLots(lot, depositEventType);
+                        lot.STATUS = queuedLotStatus;
                     }
 
                     result.RecordsChanged++;
@@ -3270,7 +3316,8 @@ namespace EM.Entities.Repositories
                     transferOutPartner = 0,
                     sharesBlocked = 0,
                     sourceid = null,
-                    disqualifyingDispositionBeforeDate = null
+                    disqualifyingDispositionBeforeDate = null,
+                    isInBatch = x.IsInBatch
                 })
                 .OrderByDescending(x => x.lotdate)
                 .ToList();
@@ -3612,6 +3659,9 @@ namespace EM.Entities.Repositories
                 .Select(s => _lsEnumTranslator.TranslateLotStatus(s).ToUpper())
                 .ToList();
 
+            var batchLotQry = context.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.AsNoTracking()
+                .Where(b => b.COMPANYID == companyId);
+
             var transactionProjector = GetTrxProjector();
             var lotWithMeta = this.context.EMS_LONG_SHARES_LOTS.AsNoTracking()
                 .AsExpandable()
@@ -3671,6 +3721,26 @@ namespace EM.Entities.Repositories
                     }
                 )
                 .LeftJoin(
+                    batchLotQry,
+                    x => x.lot.LOTID,
+                    b => b.LOTID,
+                    (x, b) => new
+                    {
+                        x.lot,
+                        x.EQUITYHOLDERCODE,
+                        x.SECURITYNAME,
+                        x.exercise,
+                        x.grant,
+                        x.op,
+                        x.pp,
+                        x.availableSaleDate,
+                        x.offeringPeriodId,
+                        x.sharesApproved,
+                        x.approvedEndDate,
+                        IsInBatch = b == null ? false : true
+                    }
+                )
+                .LeftJoin(
                     rsEventsAndAwards,
                     x => x.lot.RSTAXABLEEVENTID,
                     r => r.RSTAXABLEEVENTID,
@@ -3701,6 +3771,7 @@ namespace EM.Entities.Repositories
                         ShareElectionMethod = x.grant == null ? null : x.exercise.SHAREELECTION ?? null,
                         SharesApproved = x.sharesApproved,
                         ApprovedEndDate = x.approvedEndDate,
+                        IsInBatch = x.IsInBatch,
                         Transactions = x.lot.EMS_LONG_SHARES_TRANSACTION
                             .Select(t => transactionProjector.Invoke(t))
                     }
@@ -5326,6 +5397,27 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        private DateTime GetMarketCloseInUtc(int offsetInHours)
+        {
+            var exchange = context.EMS_STOCK_EXCHANGES
+                .Where(e => e.EXCHANGEID.Equals("NYSE"))
+                .Select(e => new 
+                { 
+                    MarketCloseTimeInEst = e.MARKETCLOSETIME, 
+                }).First();
+
+            var ticks = exchange.MarketCloseTimeInEst.AddHours(offsetInHours).TimeOfDay.Ticks;
+            var close = DateTime.Now.Date.AddTicks(ticks);
+            var offset = close.IsDaylightSavingTime() ? -4 : -5;
+            var closeOffset = new DateTimeOffset(
+                    new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
+                    TimeSpan.FromHours(offset)
+                );
+            var marketCloseUtc = closeOffset.UtcDateTime;
+            return marketCloseUtc;
+        }
+
         #endregion
 
         private class UpdateLotDetails : UpdateLotTdaDto
@@ -5361,6 +5453,7 @@ namespace EM.Entities.Repositories
             public DateTime? AvailableSaleDate { get; set; }
             public DateTime? ApprovedEndDate { get; set; }
             public decimal? SharesApproved { get; set; }
+            public bool IsInBatch { get; set; }
             public IEnumerable<LotTransaction> Transactions { get; set; }
         }
 

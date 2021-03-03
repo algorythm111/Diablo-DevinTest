@@ -509,6 +509,7 @@ namespace EM.Services.Controllers
         /// Converts an existing proposed plan to regular plan.
         /// </summary>
         /// <param name="proposedPlanId"></param>
+        /// <param name="planWithRoundingRulesDTO">Plan with rounding rules</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Errors updating the plan. See validation results.</response>
@@ -517,14 +518,15 @@ namespace EM.Services.Controllers
         [Route("{proposedPlanId:int}/convertProposed")]
         [ResponseType(typeof(ISaveResult[]))]
         [Transaction(Web = true)]
-        public HttpResponseMessage ConvertProposed(int proposedPlanId)
+        public HttpResponseMessage ConvertProposed(int proposedPlanId, StockIncentivePlanDTO planWithRoundingRulesDTO)
         {
             if (!CapTablesAnalyticsEnabled)
             {
                 return Request.CreateResponse(HttpStatusCode.Forbidden);
             }
 
-            var result = _planRepository.ConvertProposed(proposedPlanId, CompanyId, UserId);
+            var planWithRoundingRules = Mapper.Map<StockIncentivePlan>(planWithRoundingRulesDTO);
+            var result = _planRepository.ConvertProposed(planWithRoundingRules, CompanyId, UserId);
 
             if (!result.Successful)
             {
