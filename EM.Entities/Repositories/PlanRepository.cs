@@ -1051,9 +1051,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ConvertProposed(int proposedPlanId, int companyId, int userId)
+        public ISaveResult ConvertProposed(StockIncentivePlan planWithRoundingRules, int companyId, int userId)
         {
-            var plan = GetPlan(proposedPlanId, companyId, true);
+            var plan = GetPlan(planWithRoundingRules.Id, companyId, true);
             if (plan == null)
             {
                 return new SaveResult() { Errors = new[] { "Proposed plan not found." } };
@@ -1063,6 +1063,8 @@ namespace EM.Entities.Repositories
             plan.CompanyId = companyId;
             plan.IsProposed = false;
 
+            plan.RoundingRuleDefinitions = planWithRoundingRules.RoundingRuleDefinitions;
+
             var saveResult = PersistPlan(plan, companyId, true);
 
             if (!saveResult.Successful)
@@ -1070,7 +1072,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeleteProposedPlan(proposedPlanId, companyId, userId);
+            var deleteResult = DeleteProposedPlan(planWithRoundingRules.Id, companyId, userId);
 
             if (!deleteResult.Successful)
             {
