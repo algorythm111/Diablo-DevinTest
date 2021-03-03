@@ -33,9 +33,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
         public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
-        public decimal PricePerCommonShare;
-
-        private decimal conShares = 0;
+        public decimal PricePerCommonShare;        
         private decimal conSharesIn = 0;
         private decimal sarPay = 0;
         private decimal TotalConvDebtToPay = 0M;
@@ -270,7 +268,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 CarveOutAdjustment coAdj = new CarveOutAdjustment();
                 coAdj.carveOutName = co.SeriesName;
                 coAdj.carveOutDescription = co.CODesc;
-                coAdj.carveOutAmount = (calcEngine.Liquidation) ? co.AllocationAmount : co.TotalAdjustment;
+                coAdj.carveOutAmount =  co.TotalAdjustment;
+                coAdj.carveOutAllocation = (calcEngine.Liquidation) ? co.AllocationAmount : co.TotalAdjustment;
                 totalCO += co.TotalAdjustment;
                 totalAlloc += co.AllocationAmount;
                 CarveOutAdjustmentsToEVTable.Add(coAdj);
@@ -281,7 +280,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             {
                 CarveOutAdjustment coAdjTotal = new CarveOutAdjustment();
                 coAdjTotal.carveOutName = "Total";
-                coAdjTotal.carveOutAmount = (calcEngine.Liquidation) ? totalAlloc : totalCO;
+                coAdjTotal.carveOutAmount = totalCO;
+                coAdjTotal.carveOutAllocation = (calcEngine.Liquidation) ? totalAlloc : totalCO;
                 CarveOutAdjustmentsToEVTable.Add(coAdjTotal);
             }
         }
@@ -648,6 +648,8 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 decimal conConvert = 0;
                 decimal outTotal = 0;
                 decimal totalPay = 0;
+                decimal conPrefShares = 0;
+                decimal conCommonShares = 0;                
                 decimal conPrefProceedIn = 0;
                 string key;                
                 if (isPreference)
@@ -693,7 +695,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         if (include)
                         {
                             debt.SharesToConvert = o.ConShares;
-                            conShares += o.ConShares;
+                            conPrefShares += o.ConShares;
 
                             if (fromLiquidation)
                             {
@@ -724,7 +726,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         debtTotal.OutstandingConvDebt = outTotal;
                         debtTotal.DebtAvailabletoConvert = conConvert;
                         debtTotal.AsIfConverted = conProceed;
-                        debtTotal.SharesToConvert = conShares;
+                        debtTotal.SharesToConvert = conPrefShares;
                         debtTotal.ConversionProceeds = conPrefProceedIn;
                         debtTotal.RemainingDebt = totalPay;
                         ProceedsFromDebt.Add(debtTotal);
@@ -755,7 +757,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         if (include)
                         {
                             debt.SharesToConvert = o.ConShares;
-                            conShares += o.ConShares;
+                            conCommonShares += o.ConShares;
 
                             debt.ConversionProceeds = calcEngine.Exercises[o.Price].ConProceeds;
                             conPrefProceedIn += calcEngine.Exercises[o.Price].ConProceeds;
@@ -772,14 +774,14 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         ProceedsFromDebt.Add(debt);
                     }
 
-                    if (calcEngine.ExercisesDebt.Count > 0)
+                    if (calcEngine.ExercisesObj.DebtPrefAggList.Count > 0)
                     {
                         ProceedConvertibleDebt debtTotal = new ProceedConvertibleDebt();
                         debtTotal.ProceedsName = "TOTAL PAYOUTS";
                         debtTotal.OutstandingConvDebt = outTotal;
                         debtTotal.DebtAvailabletoConvert = conConvert;
                         debtTotal.AsIfConverted = conProceed;
-                        debtTotal.SharesToConvert = conShares;
+                        debtTotal.SharesToConvert = conCommonShares;
                         debtTotal.ConversionProceeds = conPrefProceedIn;
                         debtTotal.RemainingDebt = totalPay;
                         ProceedsFromDebt.Add(debtTotal);
