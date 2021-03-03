@@ -122,7 +122,7 @@
 
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
             const createPlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/:id/convertProposed`, { id: plan.id });
-            return createPlanResource.update().$promise;
+            return createPlanResource.update(plan).$promise;
         }
 
         deletePlan(planId: number, isProposed?: boolean) {

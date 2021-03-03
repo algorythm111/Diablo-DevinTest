@@ -191,7 +191,7 @@
         vm.datasourcePromise.then(function (result) {
             result.data.forEach(function (item) {
                 item.id = item.lotid;
-                if (item.status !== "Created" || item.sourceevent === "OptionExercise") {
+                if (item.status !== "Created" || item.sourceevent === "OptionExercise" || item.isInBatch === true) {
                     item.isCheckboxRemoved = true;
                 }
                 else {

@@ -35,6 +35,7 @@ namespace EM.Entities.BackgroundJobs
         private readonly ILongSharesLotRepository longSharesLotRepository;
         private readonly IBrokerRepository brokerRepository;
         private readonly ICompanyRepository companyRepository;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private readonly BlackoutPeriodElectionTranslator blackoutElectionTranslator;
         private readonly LongSharesEnumTranslator longSharesEnumTranslator;
         private readonly FeatureCodeEnumTranslator featureCodeEnumTranslator;
@@ -51,6 +52,7 @@ namespace EM.Entities.BackgroundJobs
             BlackoutPeriodElectionTranslator blackoutElectionTranslator,
             LongSharesEnumTranslator longSharesEnumTranslator,
             FeatureCodeEnumTranslator featureCodeEnumTranslator,
+            ISchemaPropertiesRepository schemaPropertiesRepository,
             ILogger<LongSharesBackgroundJobs> logger)
         {
             this.dbContext = dbContext;
@@ -64,6 +66,7 @@ namespace EM.Entities.BackgroundJobs
             this.longSharesLotRepository = longSharesLotRepository;
             this.brokerRepository = brokerRepository;
             this.companyRepository = companyRepository;
+            this._schemaPropertiesRepository = schemaPropertiesRepository;
             this.logger = logger;
         }
 
@@ -128,6 +131,93 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         public void ProcessQueuedLotTransactions()
         {
+            const string exchangeId = "NYSE";
+            var today = DateTime.Now;
+
+            var isExchangeHoliday = dbContext.EMS_EXCHANGE_HOLIDAY.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals(exchangeId));
+            var isMarketClosed = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek) || isExchangeHoliday;
+            bool doesBatchHasRecords = false;
+            if (!isMarketClosed) doesBatchHasRecords = dbContext.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.Any();
+
+            if(doesBatchHasRecords)
+            {
+                var runtimeString = _schemaPropertiesRepository.GetSchemaPropertyValueByName("TDA_DEFAULT_RS_BATCH_RUN_TIME", "6,0,0");
+                var runtimeBuffer = runtimeString.Split(new[]{",", " "}, StringSplitOptions.RemoveEmptyEntries);
+                int hours = 6;
+                int minutes = 0;
+                int seconds = 0;
+
+                if (runtimeBuffer.Length > 0)
+                {
+                    try
+                    {
+                        var success = Int32.TryParse(runtimeBuffer[0], out hours);
+                        if (!success) hours = 6;
+                        if (hours < 0 || hours > 23) hours = 6;
+                    }
+                    catch (Exception)
+                    {
+                        hours = 6;
+                    }
+
+                    if (runtimeBuffer.Length >= 2)
+                    {
+                        try
+                        {
+                            var success = Int32.TryParse(runtimeBuffer[1], out minutes);
+                            if (!success) minutes = 0;
+                            if (minutes < 0 || minutes > 59) minutes = 0;
+                        }
+                        catch (Exception)
+                        {
+                            minutes = 0;
+                        }
+                    }
+
+                    if (runtimeBuffer.Length >= 3)
+                    {
+                        try
+                        {
+                            var success = Int32.TryParse(runtimeBuffer[2], out seconds);
+                            if (!success) seconds = 0;
+                            if (seconds < 0 || seconds > 59) seconds = 0;
+                        }
+                        catch (Exception)
+                        {
+                            seconds = 0;
+                        }
+                    }
+
+                }
+
+                var jobRunTime = today.Date.Add(new TimeSpan(hours, minutes, seconds)).ToUniversalTime();
+                var now = today.ToUniversalTime();
+                var marketOpenTime = GetMarketOpenInUtc(-5);
+                if (jobRunTime <= now && now <= marketOpenTime)
+                {
+                    var rsSales = dbContext.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.Select(s => new 
+                    { 
+                        CompanyId = (int)s.COMPANYID, 
+                        LotId = s.LOTID
+                    }).GroupBy(s => s.CompanyId)
+                    .Select(s => new
+                    {
+                        CompanyId = s.Key,
+                        LotIds = s.Select(l => l.LotId).ToList()
+                    }).ToList();
+
+                    rsSales.ForEach(s => {
+                        var result = longSharesRepository.CreateSharesDepositRequest(s.CompanyId, s.LotIds, true);
+                        if (result.Successful)
+                        {
+                            var batches = dbContext.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.Where(b => s.LotIds.Contains(b.LOTID));
+                            dbContext.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.RemoveRange(batches);
+                            dbContext.SaveChanges();
+                        }
+                    });
+                }
+            }
+
             string featureCode = featureCodeEnumTranslator.TranslateFeatureCode(FeatureCode.LongShares).ToUpper();
             string lotDepositEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.Deposit);
             string lotRsSaleEventType = longSharesEnumTranslator.TranslateLotEventType(LotEventType.RSSale);
@@ -882,6 +972,26 @@ namespace EM.Entities.BackgroundJobs
                 dbContext.SaveChanges();
             }
             return successfulLotSaleRequests;
+        }
+
+        private DateTime GetMarketOpenInUtc(int offsetInMinutes)
+        {
+            var exchange = dbContext.EMS_STOCK_EXCHANGES
+                .Where(e => e.EXCHANGEID.Equals("NYSE"))
+                .Select(e => new 
+                { 
+                    MarketOpenTimeInEst = e.MARKETOPENTIME, 
+                }).First();
+
+            var ticks = exchange.MarketOpenTimeInEst.TimeOfDay.Ticks;
+            var open = DateTime.Now.Date.AddTicks(ticks);
+            var offset = open.IsDaylightSavingTime() ? -4 : -5;
+            var openOffset = new DateTimeOffset(
+                    new DateTime(open.Year, open.Month, open.Day, open.Hour, open.Minute, open.Second, open.Millisecond),
+                    TimeSpan.FromHours(offset)
+                );
+            var marketOpenUtc = openOffset.UtcDateTime.AddMinutes(offsetInMinutes);
+            return marketOpenUtc;
         }
     }
 }

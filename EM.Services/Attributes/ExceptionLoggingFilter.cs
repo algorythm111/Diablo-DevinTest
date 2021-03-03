@@ -28,7 +28,7 @@ namespace EM.Services.Attributes
             if (actionExecutedContext.Exception.Message != "The operation was canceled.")
             {
                 string action = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
-                log.Error("Unhandled exception detected in WebAPI action: " + action, actionExecutedContext.Exception);
+                log.Error(actionExecutedContext.Exception, "Unhandled exception detected in WebAPI action: {action}", action);
                 // write to the Oracle workflow table for email generation
                 try
                 {
@@ -40,7 +40,7 @@ namespace EM.Services.Attributes
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Cannot write exception to Workflow table", ex);
+                    log.Error(ex, "Cannot write exception to Workflow table");
                 }
 
                 base.OnException(actionExecutedContext);

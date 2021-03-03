@@ -672,7 +672,8 @@ namespace EM.Tests.BackgroundJobsTests
             IPartnerAPIClientFactory partnerApiFactory = null,
             ILongSharesLotRepository lsLotRepo = null,
             IBrokerRepository brokerRepo = null,
-            ICompanyRepository companyRepo = null)
+            ICompanyRepository companyRepo = null,
+            ISchemaPropertiesRepository schemaPropertiesRepository = null)
         {
             ILogger<LongSharesBackgroundJobs> logger = Substitute.For<ILogger<LongSharesBackgroundJobs>>();
             return Substitute.ForPartsOf<LongSharesBackgroundJobs>(
@@ -687,6 +688,7 @@ namespace EM.Tests.BackgroundJobsTests
                 new BlackoutPeriodElectionTranslator(),
                 new LongSharesEnumTranslator(),
                 new FeatureCodeEnumTranslator(),
+                schemaPropertiesRepository,
                 logger);
         }
     }
