@@ -27,7 +27,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		[JsonIgnore]
 		public List<OutcomeScenarioCarveOut> CarveOuts { get; set; }
 		[JsonIgnore]
-		public Dictionary<int, ProposedSeries> ProposedSeriesList { get; set; } // The key is SecuritySeriesID
+		public Dictionary<string, ProposedSeries> ProposedSeriesList { get; set; } // The key is SecuritySeriesID
 		//[JsonIgnore]
 		//public Dictionary<int, SecuritySeriesOverride> SecuritySeriesOverrideList { get; set; }  // The key is SecuritySeriesID
 		//[JsonIgnore]
@@ -87,7 +87,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		private void Initialize(bool WizardMode)
 		{
 			CarveOuts = new List<OutcomeScenarioCarveOut>();
-			ProposedSeriesList = new Dictionary<int, ProposedSeries>();
+			ProposedSeriesList = new Dictionary<string, ProposedSeries>();
 			//SecuritySeriesOverrideList = new Dictionary<int, SecuritySeriesOverride>();
 			//SecuritySeriesOverrideCreatedList = new Dictionary<int, bool>();
 
@@ -229,7 +229,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				log.AuditTypeMnemonic = AuditLogTypes.ModifyOutcomeScenario;
 			}
 			AuditLogDetail detail = null;
-			log.ParentObjectId = ScenarioID.Value;
+			log.ParentObjectId = ScenarioID.HasValue?ScenarioID.ToString():"";
 
 			detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.OutcomeScenarioEnterpriseVal };
 			detail.SetValues(createScenario ? new decimal?() : osOLD.EnterpriseValue, this.EnterpriseValue);
@@ -361,7 +361,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public OutcomeScenarioCarveOut GetCarveOutBySecuritySeriesID(int securitySeriesID)
+		public OutcomeScenarioCarveOut GetCarveOutBySecuritySeriesID(string securitySeriesID)
 		{
 			OutcomeScenarioCarveOut ret = null;
 
@@ -490,7 +490,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
                 foreach (DataRow row in dt.Rows)
                 {
-                    ProposedSeries ps = new ProposedSeries(row["name"].ToString(), row["securityIssueTypeName"].ToString(), Convert.ToInt32(row["securitySeriesID"]), (SecurityIssueTypes)System.Enum.Parse(typeof(SecurityIssueTypes), row["securityIssueTypeID"].ToString()), Convert.ToBoolean(row["isExisting"]), new Guid(row["securitySeriesGUID"].ToString()));
+                    ProposedSeries ps = new ProposedSeries(row["name"].ToString(), row["securityIssueTypeName"].ToString(), row["securitySeriesID"].ToString(), (SecurityIssueTypes)System.Enum.Parse(typeof(SecurityIssueTypes), row["securityIssueTypeID"].ToString()), Convert.ToBoolean(row["isExisting"]), new Guid(row["securitySeriesGUID"].ToString()));
                     seriesFromDB.Add(ps);
                 }
             }

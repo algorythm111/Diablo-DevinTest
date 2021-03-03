@@ -24,10 +24,10 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public string Color { get; set; }
         public string CalcDesc { get; set; }
         public Guid UniqueID { get; set; }
-        public int SeriesID { get; set; }
+        public string SeriesID { get; set; }
         public decimal TotalShares { get; set; }
         public decimal PPS { get; set; }
-        public int? FromID { get; set; }
+        public string FromID { get; set; }
         public decimal? PricePerUnit { get; set; }
         public decimal? Allocation { get; set; }
         public TAEVTypes Type { get; set; }
@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
             Type = TAEVTypes.SecuritySeries;
         }
         public TAEVItem(int clientID, string desc, decimal amt, decimal? shares, string color, string calcDesc, Guid uniqueID,
-            int seriesID, decimal totShares, decimal pps, int? fromID, decimal? pricePerUnit = null, int? investorID = null, TAEVTypes type = TAEVTypes.SecuritySeries) : this()
+            string seriesID, decimal totShares, decimal pps, string fromID, decimal? pricePerUnit = null, int? investorID = null, TAEVTypes type = TAEVTypes.SecuritySeries) : this()
         {
             UniqueID = uniqueID;
             ClientID = clientID;
@@ -64,7 +64,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
         public List<TAEVItem> TAEVDetail { get; set; }
         public List<TAEVItem> TOTDetail { get; set; }
         public List<TAEVItem> DebtDetail { get; set; }
-        private Dictionary<int, decimal> Outstanding { get; set; }
+        private Dictionary<string, decimal> Outstanding { get; set; }
         public bool hasPrefered { get; set; }
         public bool hasOption { get; set; }
         public bool hasWarrant { get; set; }
@@ -122,11 +122,11 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
                         decimal shares = 0;
 
-                        int seriesID = val.Value.SeriesID;
+                        string seriesID = val.Value.SeriesID;
 
                         if (val.Value.FromID != null)
                             if (val.Value.FromID != val.Value.SeriesID)
-                                seriesID = (int)val.Value.FromID;
+                                seriesID = val.Value.FromID;
 
                         if (Outstanding.ContainsKey(seriesID))
                         {
@@ -146,12 +146,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                             // Per Danny remove exercise price from FMV and total paid
                             if (val.Value.FromPrice != null)
                             {
-                                bool debt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey((int)val.Value.FromID);
+                                bool debt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey(val.Value.FromID);
 
                                 DebtDetail dd = null;
 
                                 if (debt)
-                                    dd = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[(int)val.Value.FromID];
+                                    dd = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[val.Value.FromID];
 
                                 if (debt)
                                     amt = val.Value.OptTotal - dd.Unconverted;
@@ -186,20 +186,20 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
             // Build TAEV List
             TAEVDetail = new List<TAEVItem>();
-            TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Enterprise Value", wiCalc.EnterpriseValue, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+            TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Enterprise Value", wiCalc.EnterpriseValue, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
             if (wiCalc.AdjustmentsObj.TotalPositiveAdjustments != 0)
-                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Positive Adjustments", wiCalc.AdjustmentsObj.TotalPositiveAdjustments, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Positive Adjustments", wiCalc.AdjustmentsObj.TotalPositiveAdjustments, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
 
             if (wiCalc.AdjustmentsObj.TotalNegativeAdjustmentsNoDebt != 0)
-                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Negative Adjustments", wiCalc.AdjustmentsObj.TotalNegativeAdjustmentsNoDebt * -1, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Negative Adjustments", wiCalc.AdjustmentsObj.TotalNegativeAdjustmentsNoDebt * -1, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
 
             if (hasNonDebt)
-                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Non-Convertible Debt", wiCalc.AdjustmentsObj.GetNonConDebtAmount() * -1, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Non-Convertible Debt", wiCalc.AdjustmentsObj.GetNonConDebtAmount() * -1, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
             if (hasCon)
-                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt", wiCalc.ExercisesObj.TotalConDebtToPay * -1, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt", wiCalc.ExercisesObj.TotalConDebtToPay * -1, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
 
             if (hasCO)
-                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Carve-Out Adjustments", wiCalc.Scenario.GetCarveoutTotalAmount() * -1, 0, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TAEVDetail.Add(new TAEVItem((int)prms.ClientID, "Carve-Out Adjustments", wiCalc.Scenario.GetCarveoutTotalAmount() * -1, 0, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
 
             // Build total dollars
             TOTDetail = new List<TAEVItem>();
@@ -208,37 +208,37 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
             if (!wiCalc.Liquidation)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Common (Before any conversions)", wiCalc.PricePerCommonShare * wiCalc.CommonShares, wiCalc.CommonShares, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Common (Before any conversions)", wiCalc.PricePerCommonShare * wiCalc.CommonShares, wiCalc.CommonShares, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += wiCalc.PricePerCommonShare * wiCalc.CommonShares;
 
                 if (hasRestricted)
                 {
-                    TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Restricted Common", wiCalc.PricePerCommonShare * wiCalc.RestrictedCommon, wiCalc.RestrictedCommon, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                    TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Restricted Common", wiCalc.PricePerCommonShare * wiCalc.RestrictedCommon, wiCalc.RestrictedCommon, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                     totDollars += wiCalc.PricePerCommonShare * wiCalc.RestrictedCommon;
                 }
             }
 
             if (hasOption)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Options", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromOpt) - wiCalc.ExercisesObj.TotalProceedsFromOptInclude, wiCalc.ExercisesObj.TotalSharesFromOpt, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Options", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromOpt) - wiCalc.ExercisesObj.TotalProceedsFromOptInclude, wiCalc.ExercisesObj.TotalSharesFromOpt, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromOpt) - wiCalc.ExercisesObj.TotalProceedsFromOptInclude;
             }
 
             if (hasWarrant)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Warrants exercised into Common", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromWar) - wiCalc.ExercisesObj.TotalProceedsFromWarInclude, wiCalc.ExercisesObj.TotalSharesFromWar, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Warrants exercised into Common", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromWar) - wiCalc.ExercisesObj.TotalProceedsFromWarInclude, wiCalc.ExercisesObj.TotalSharesFromWar, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromWar) - wiCalc.ExercisesObj.TotalProceedsFromWarInclude;
             }
 
             if (hasCon)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt (Converted into Common)", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromCon), wiCalc.ExercisesObj.TotalSharesFromCon, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt (Converted into Common)", (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromCon), wiCalc.ExercisesObj.TotalSharesFromCon, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += (wiCalc.PricePerCommonShare * wiCalc.ExercisesObj.TotalSharesFromCon);
             }
 
             if (hasSAR)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Appreciation Rights", wiCalc.ExercisesObj.TotalSarsPayoutInclude, (decimal?)null, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Appreciation Rights", wiCalc.ExercisesObj.TotalSarsPayoutInclude, (decimal?)null, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += wiCalc.ExercisesObj.TotalSarsPayoutInclude;
             }
 
@@ -249,7 +249,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
             //			{
             if (Outcomes.Count > 0)
             {
-                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Proceeds from Preferred", totalPref, totalPrefShares, "", "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                TOTDetail.Add(new TAEVItem((int)prms.ClientID, "Proceeds from Preferred", totalPref, totalPrefShares, "", "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += totalPref;
             }
             //			}
@@ -264,12 +264,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
             // Debt Detail
             if (hasNonDebt)
             {
-                DebtDetail.Add(new TAEVItem((int)prms.ClientID, "Non-Convertible Debt", wiCalc.AdjustmentsObj.GetNonConDebtAmount(), 0, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                DebtDetail.Add(new TAEVItem((int)prms.ClientID, "Non-Convertible Debt", wiCalc.AdjustmentsObj.GetNonConDebtAmount(), 0, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += wiCalc.AdjustmentsObj.GetNonConDebtAmount();
             }
             if (hasCon)
             {
-                DebtDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt (To be Paid in Cash)", wiCalc.ExercisesObj.TotalConDebtToPay, 0, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), 0, 0, wiCalc.PricePerCommonShare, null));
+                DebtDetail.Add(new TAEVItem((int)prms.ClientID, "Convertible Debt (To be Paid in Cash)", wiCalc.ExercisesObj.TotalConDebtToPay, 0, ReportHelper.NextColor(i, out i), "", Guid.NewGuid(), "", 0, wiCalc.PricePerCommonShare, null));
                 totDollars += wiCalc.ExercisesObj.TotalConDebtToPay;
             }
 
@@ -299,15 +299,15 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
             //paramList.Add("@capTableVersionId", CapTableVersion.DefaultVersion);
             DataTable dt = da.ReturnRecordset("spGetSeriesOutstanding", paramList);
 
-            Outstanding = new Dictionary<int, decimal>();
+            Outstanding = new Dictionary<string, decimal>();
 
             foreach (DataRow row in dt.Rows)
             {
-                Outstanding.Add(Convert.ToInt32(row["securitySeriesID"]), Convert.ToDecimal(row["outstanding"]));
+                Outstanding.Add(row["securitySeriesID"].ToString(), Convert.ToDecimal(row["outstanding"]));
             }
 
             // add convertible debt
-            foreach (KeyValuePair<int, DebtDetail> kvp in wiCalc.AdjustmentsObj.DebtAggPrefBySeries)
+            foreach (KeyValuePair<string, DebtDetail> kvp in wiCalc.AdjustmentsObj.DebtAggPrefBySeries)
             {
                 Outstanding.Add(kvp.Key, kvp.Value.RemainShares);
             }
@@ -363,11 +363,11 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
                         decimal shares = 0;
 
-                        int seriesID = o.SeriesID;
+                        string seriesID = o.SeriesID;
 
                         if (o.FromID != null)
                             if (o.FromID != o.SeriesID)
-                                seriesID = (int)o.FromID;
+                                seriesID = o.FromID;
 
                         if (Outstanding.ContainsKey(seriesID))
                         {
@@ -384,12 +384,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                             if (o.FromPrice != null)
                             {
 
-                                bool debt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey((int)o.FromID);
+                                bool debt = wiCalc.AdjustmentsObj.DebtAggPrefBySeries.ContainsKey(o.FromID);
 
                                 DebtDetail dd = null;
 
                                 if (debt)
-                                    dd = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[(int)o.FromID];
+                                    dd = wiCalc.AdjustmentsObj.DebtAggPrefBySeries[o.FromID];
 
                                 if (debt)
                                     amt = o.PoTotal - dd.Unconverted;

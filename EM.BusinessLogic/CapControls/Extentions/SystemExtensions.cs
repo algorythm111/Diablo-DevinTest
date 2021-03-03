@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Xml.Linq;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 
 namespace System
@@ -39,6 +40,19 @@ namespace System
         public static Guid? ToTestGuid(this Guid value, int? issueId)
         {
             return (issueId.HasValue && issueId.Value >= 2000000000) ? null : (Guid?)value;
+        }
+
+        /// <summary>
+        /// Returns null Guid if IssueId >= 2000000000
+        /// </summary>
+        /// <param name="value">Guid</param>
+        /// <param name="issueId">Issue ID</param>
+        [Transaction]
+        public static Guid? ToTestGuid(this Guid value, string issueId)
+        {
+            var numbersOnly = new string(issueId.Where(c => char.IsDigit(c)).ToArray());
+
+            return (!string.IsNullOrEmpty(numbersOnly) && numbersOnly.ToInt() >= 2000000000) ? null : (Guid?)value;
         }
 
         /// <summary>

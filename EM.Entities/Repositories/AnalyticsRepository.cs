@@ -694,7 +694,7 @@ namespace EM.Entities.Repositories
         public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
         {
             var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
-            var securities = new List<KeyValuePair<int, string>>();
+            var securities = new List<KeyValuePair<string, string>>();
 
             var securityEntities = context.Database.SqlQuery<SecuritySeriesTable>($"select * from v_cc_securityseries where clientid = :companyId", companyId).Select(x => new
             {
@@ -703,7 +703,7 @@ namespace EM.Entities.Repositories
             });
             foreach (var security in securityEntities)
             {
-                securities.Add(new KeyValuePair<int, string>(security.securityID.ToInt(), security.name));
+                securities.Add(new KeyValuePair<string, string>(security.securityID, security.name));
             }
             waterfallAnalysisOptions.Securities = securities;
 

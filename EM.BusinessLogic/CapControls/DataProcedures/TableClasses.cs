@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 {
 	public class SeriesIssueInclusionDatesTable
 	{
-		public int IssueID { get; set; }
+        public string IssueID { get; set; }
 		public DateTime? StartDate { get; set; }
 		public DateTime? EndDate { get; set; }
 		public SeriesIssueStatus SeriesIssueStatusID { get; set; }
@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class CallProvisionTable
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public bool IsMandatoryCall { get; set; }   // 1
 		public decimal CallPrice { get; set; }  // 2
 
@@ -48,7 +48,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new CallProvisionTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				IsMandatoryCall = DataAccess.IfDbNull<bool>(row["isMandatoryCall"]),
 				CallPrice = DataAccess.IfDbNull<decimal>(row["callPrice"])
 			};
@@ -75,7 +75,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<CallProvisionTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("isMandatoryCall", typeof(bool));
 			table.Columns.Add("callPrice", typeof(decimal));
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.IsMandatoryCall, l.CallPrice));
@@ -102,7 +102,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class CarveOutAllocationTable
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public int AllocationID { get; set; }   // 1
 		public int AffiliateID { get; set; }    // 2
 		public decimal Allocation { get; set; } // 3
@@ -112,7 +112,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new CarveOutAllocationTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				AllocationID = DataAccess.IfDbNull<int>(row["allocationID"]),
 				AffiliateID = DataAccess.IfDbNull<int>(row["affiliateID"]),
 				Allocation = DataAccess.IfDbNull<decimal>(row["allocation"])
@@ -141,7 +141,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<CarveOutAllocationTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("allocationID", typeof(int));
 			table.Columns.Add("affiliateID", typeof(int));
 			table.Columns.Add("allocation", typeof(decimal));
@@ -170,7 +170,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class CarveoutRangesTable
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		//public short Ordinal { get; set; }  // 1
 		public decimal StartV { get; set; } // 2
 		public decimal COValue { get; set; }    // 3
@@ -181,7 +181,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new CarveoutRangesTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				//Ordinal = DataAccess.IfDbNull<short>(row["ordinal"]),
 				StartV = DataAccess.IfDbNull<decimal>(row["StartV"]),
 				COValue = DataAccess.IfDbNull<decimal>(row["COValue"]),
@@ -212,7 +212,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<CarveoutRangesTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			//table.Columns.Add("ordinal", typeof(short));
 			table.Columns.Add("StartV", typeof(decimal));
 			table.Columns.Add("COValue", typeof(decimal));
@@ -241,7 +241,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class CertificateIssueTable
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public string TaxID { get; set; }
 		public string LegalName { get; set; }
 		public decimal? CostBasis { get; set; }
@@ -267,7 +267,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new CertificateIssueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				TaxID = DataAccess.IfDbNull<string>(row["taxID"]),
 				LegalName = DataAccess.IfDbNull<string>(row["legalName"]),
 				CostBasis = DataAccess.IfDbNull<decimal?>(row["costBasis"]),
@@ -286,7 +286,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<CertificateIssueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
 			table.Columns.Add("taxID", typeof(string));
 			table.Columns.Add("legalName", typeof(string));
 			table.Columns.Add("costBasis", typeof(decimal));
@@ -740,15 +740,15 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class ClientOutcomeScenarioOverrideTable
 	{
 		public int ScenarioID { get; set; }
-		public int OrgSecuritySeriesID { get; set; }
-		public int OvrSecuritySeriesID { get; set; }
+		public string OrgSecuritySeriesID { get; set; }
+		public string OvrSecuritySeriesID { get; set; }
 		public static ClientOutcomeScenarioOverrideTable FromDataRow(DataRow row)
 		{
 			return new ClientOutcomeScenarioOverrideTable()
 			{
 				ScenarioID = DataAccess.IfDbNull<int>(row["scenarioID"]),
-				OrgSecuritySeriesID = DataAccess.IfDbNull<int>(row["orgSecuritySeriesID"]),
-				OvrSecuritySeriesID = DataAccess.IfDbNull<int>(row["ovrSecuritySeriesID"])
+				OrgSecuritySeriesID = DataAccess.IfDbNull<string>(row["orgSecuritySeriesID"]),
+				OvrSecuritySeriesID = DataAccess.IfDbNull<string>(row["ovrSecuritySeriesID"])
 			};
 		}
 		public static List<ClientOutcomeScenarioOverrideTable> FromDataTable(DataTable table)
@@ -768,20 +768,20 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class ClientOutcomeScenarioScheduleTable
 	{
 		public int ScenarioID { get; set; }
-		public int OvrSecuritySeriesID { get; set; }
-		public int OvrScheduleID { get; set; }
-		public int OrgSecuritySeriesID { get; set; }
-		public int OrgScheduleID { get; set; }
+		public string OvrSecuritySeriesID { get; set; }
+		public string OvrScheduleID { get; set; }
+		public string OrgSecuritySeriesID { get; set; }
+		public string OrgScheduleID { get; set; }
 		public bool Ignore { get; set; }
 		public static ClientOutcomeScenarioScheduleTable FromDataRow(DataRow row)
 		{
 			return new ClientOutcomeScenarioScheduleTable()
 			{
 				ScenarioID = DataAccess.IfDbNull<int>(row["scenarioID"]),
-				OvrSecuritySeriesID = DataAccess.IfDbNull<int>(row["ovrSecuritySeriesID"]),
-				OvrScheduleID = DataAccess.IfDbNull<int>(row["ovrScheduleID"]),
-				OrgSecuritySeriesID = DataAccess.IfDbNull<int>(row["orgSecuritySeriesID"]),
-				OrgScheduleID = DataAccess.IfDbNull<int>(row["orgScheduleID"]),
+				OvrSecuritySeriesID = DataAccess.IfDbNull<string>(row["ovrSecuritySeriesID"]),
+				OvrScheduleID = DataAccess.IfDbNull<string>(row["ovrScheduleID"]),
+				OrgSecuritySeriesID = DataAccess.IfDbNull<string>(row["orgSecuritySeriesID"]),
+				OrgScheduleID = DataAccess.IfDbNull<string>(row["orgScheduleID"]),
 				Ignore = DataAccess.IfDbNull<bool>(row["ignore"])
 			};
 		}
@@ -805,13 +805,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class ClientOutcomeScenarioSeriesTable
 	{
 		public int ScenarioID { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public static ClientOutcomeScenarioSeriesTable FromDataRow(DataRow row)
 		{
 			return new ClientOutcomeScenarioSeriesTable()
 			{
 				ScenarioID = DataAccess.IfDbNull<int>(row["scenarioID"]),
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"])
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"])
 			};
 		}
 		public static List<ClientOutcomeScenarioSeriesTable> FromDataTable(DataTable table)
@@ -822,7 +822,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			var table = new DataTable();
 			table.Columns.Add("scenarioID", typeof(int));
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			list.ForEach(l => table.Rows.Add(l.ScenarioID, l.SecuritySeriesID));
 			return table;
 		}
@@ -946,13 +946,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class DebtTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public byte PaymentTypeID { get; set; }
 		public byte CalcTypeID { get; set; }
 		public decimal Principal { get; set; }
 		public byte? FrequencyID { get; set; }
 		public bool IsAmortized { get; set; }
-		public int? ConvertSeriesID { get; set; }
+		public string ConvertSeriesID { get; set; }
 		public decimal? ConvertPPS { get; set; }
 		public decimal? ConvertDiscount { get; set; }
 		public bool? ConvertInterestCT { get; set; }
@@ -980,13 +980,13 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new DebtTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				PaymentTypeID = DataAccess.IfDbNull<byte>(row["paymentTypeID"]),
 				CalcTypeID = DataAccess.IfDbNull<byte>(row["calcTypeID"]),
 				Principal = DataAccess.IfDbNull<decimal>(row["principal"]),
 				FrequencyID = DataAccess.IfDbNull<byte?>(row["frequencyID"]),
 				IsAmortized = DataAccess.IfDbNull<bool>(row["isAmortized"]),
-				ConvertSeriesID = DataAccess.IfDbNull<int?>(row["ConvertSeriesID"]),
+				ConvertSeriesID = DataAccess.IfDbNull<string>(row["ConvertSeriesID"]),
 				ConvertPPS = DataAccess.IfDbNull<decimal?>(row["ConvertPPS"]),
 				ConvertDiscount = DataAccess.IfDbNull<decimal?>(row["ConvertDiscount"]),
 				ConvertInterestCT = DataAccess.IfDbNull<bool?>(row["ConvertInterestCT"]),
@@ -1001,7 +1001,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<DebtTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("paymentTypeID", typeof(byte));
 			table.Columns.Add("calcTypeID", typeof(byte));
 			table.Columns.Add("principal", typeof(decimal));
@@ -1029,7 +1029,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class DebtIssueTable
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public decimal? DebtIssued { get; set; }
 		public string LegalName { get; set; }
 		public DebtIssueTable Clone()
@@ -1045,7 +1045,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new DebtIssueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				DebtIssued = DataAccess.IfDbNull<decimal?>(row["debtIssued"]),
 				LegalName = DataAccess.IfDbNull<string>(row["legalName"])
 			};
@@ -1057,7 +1057,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<DebtIssueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
 			table.Columns.Add("debtIssued", typeof(decimal));
 			table.Columns.Add("legalName", typeof(string));
 			list.ForEach(l => table.Rows.Add(l.IssueID, l.DebtIssued, l.LegalName));
@@ -1115,18 +1115,18 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class ExerciseTransferLedgerTable
 	{
-		public int OldIssueID { get; set; }
-		public int TransactionID { get; set; }
-		public int NewIssueID { get; set; }
+		public string OldIssueID { get; set; }
+		public string TransactionID { get; set; }
+		public string NewIssueID { get; set; }
 		public decimal UnitsExercised { get; set; }
 		public string ExternalKey { get; set; }
 		public static ExerciseTransferLedgerTable FromDataRow(DataRow row)
 		{
 			return new ExerciseTransferLedgerTable()
 			{
-				OldIssueID = DataAccess.IfDbNull<int>(row["oldIssueID"]),
-				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
-				NewIssueID = DataAccess.IfDbNull<int>(row["newIssueID"]),
+				OldIssueID = DataAccess.IfDbNull<string>(row["oldIssueID"]),
+				TransactionID = DataAccess.IfDbNull<string>(row["transactionID"]),
+				NewIssueID = DataAccess.IfDbNull<string>(row["newIssueID"]),
 				UnitsExercised = DataAccess.IfDbNull<decimal>(row["unitsExercised"]),
 				ExternalKey = DataAccess.IfDbNull<string>(row["externalKey"])
 			};
@@ -1138,8 +1138,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<ExerciseTransferLedgerTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("oldIssueID", typeof(int));
-			table.Columns.Add("transactionID", typeof(int));
+			table.Columns.Add("oldIssueID", typeof(string));
+			table.Columns.Add("transactionID", typeof(string));
 			table.Columns.Add("newIssueID", typeof(int));
 			table.Columns.Add("unitsExercised", typeof(decimal));
 			table.Columns.Add("externalKey", typeof(string));
@@ -1149,7 +1149,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class GrantIssueTable
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public DateTime? ExpirationDate { get; set; }
 		public DateTime? TerminationDate { get; set; }
 		public decimal? ExercisePrice { get; set; }
@@ -1169,7 +1169,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new GrantIssueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				ExpirationDate = DataAccess.IfDbNull<DateTime?>(row["expirationDate"]),
 				ExercisePrice = DataAccess.IfDbNull<decimal?>(row["exercisePrice"]),
 				TerminationDate = DataAccess.IfDbNull<DateTime?>(row["terminationDate"]),
@@ -1183,7 +1183,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<GrantIssueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
 			table.Columns.Add("expirationDate", typeof(DateTime));
 			table.Columns.Add("exercisePrice", typeof(decimal));
 			table.Columns.Add("terminationDate", typeof(DateTime));
@@ -1257,8 +1257,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class OptionPlanTable
 	{
-		public int SecuritySeriesID { get; set; }
-		public int ConvertsIntoSeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
+		public string ConvertsIntoSeriesID { get; set; }
 		public short ExerciseExpiration { get; set; }
 		public bool IsISO { get; set; }
 		public bool IsNQSO { get; set; }
@@ -1277,8 +1277,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new OptionPlanTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				ConvertsIntoSeriesID = DataAccess.IfDbNull<int>(row["ConvertsIntoSeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				ConvertsIntoSeriesID = DataAccess.IfDbNull<string>(row["ConvertsIntoSeriesID"]),
 				ExerciseExpiration = DataAccess.IfDbNull<short>(row["exerciseExpiration"]),
 				IsISO = DataAccess.IfDbNull<bool>(row["isISO"]),
 				IsNQSO = DataAccess.IfDbNull<bool>(row["isNQSO"]),
@@ -1302,7 +1302,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<OptionPlanTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("ConvertsIntoSeriesID", typeof(int));
 			table.Columns.Add("exerciseExpiration", typeof(short));
 			table.Columns.Add("isISO", typeof(bool));
@@ -1324,7 +1324,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class PreferredTable
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public DateTime ClosedDate { get; set; }    // 1
 		public decimal? ParValue { get; set; }  // 2
 		public decimal? PricePerUnit { get; set; }  // 3
@@ -1346,7 +1346,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
         {
             return new PreferredTable()
             {
-                SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+                SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
                 ClosedDate = DataAccess.IfDbNull<DateTime>(row["closedDate"]),
                 ParValue = DataAccess.IfDbNull<decimal?>(row["parValue"]),
                 PricePerUnit = DataAccess.IfDbNull<decimal?>(row["pricePerUnit"]),
@@ -1398,7 +1398,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<PreferredTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("closedDate", typeof(DateTime));
 			table.Columns.Add("parValue", typeof(decimal));
 			table.Columns.Add("pricePerUnit", typeof(decimal));
@@ -1440,7 +1440,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class ProposedStockAppreciationRightTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public decimal MaxRightsIssuable { get; set; }
 		public DateTime InceptionDate { get; set; }
 		public DateTime TerminationDate { get; set; }
@@ -1452,7 +1452,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new ProposedStockAppreciationRightTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				MaxRightsIssuable = DataAccess.IfDbNull<decimal>(row["maxRightsIssuable"]),
 				InceptionDate = DataAccess.IfDbNull<DateTime>(row["inceptionDate"]),
 				TerminationDate = DataAccess.IfDbNull<DateTime>(row["terminationDate"]),
@@ -1469,7 +1469,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<ProposedStockAppreciationRightTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("maxRightsIssuable", typeof(decimal));
 			table.Columns.Add("inceptionDate", typeof(DateTime));
 			table.Columns.Add("terminationDate", typeof(DateTime));
@@ -1483,7 +1483,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SARIssueTable
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public DateTime? ExpirationDate { get; set; }
 		public decimal? ExercisePrice { get; set; }
 		public byte? ExercisedType { get; set; }
@@ -1501,7 +1501,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SARIssueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				ExpirationDate = DataAccess.IfDbNull<DateTime?>(row["expirationDate"]),
 				ExercisePrice = DataAccess.IfDbNull<decimal?>(row["exercisePrice"]),
 				ExercisedType = DataAccess.IfDbNull<byte?>(row["exercisedType"])
@@ -1514,7 +1514,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SARIssueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
 			table.Columns.Add("expirationDate", typeof(DateTime));
 			table.Columns.Add("exercisePrice", typeof(decimal));
 			table.Columns.Add("exercisedType", typeof(byte));
@@ -1530,7 +1530,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class ScheduleTable
 	{
-		public int ScheduleID { get; set; }
+		public string ScheduleID { get; set; }
 		public byte ScheduleTypeID { get; set; }//TODO: Change to ScheduleTypes
 		public string ScheduleDesc { get; set; }
 		public bool IsPublic { get; set; }
@@ -1541,7 +1541,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new ScheduleTable()
 			{
-				ScheduleID = DataAccess.IfDbNull<int>(row["scheduleID"]),
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"]),
 				ScheduleTypeID = DataAccess.IfDbNull<byte>(row["scheduleTypeID"]),
 				ScheduleDesc = DataAccess.IfDbNull<string>(row["scheduleDesc"]),
 				IsPublic = DataAccess.IfDbNull<bool>(row["isPublic"]),
@@ -1569,7 +1569,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class ScheduleDefinitionTable
 	{
-		public int ScheduleID { get; set; }
+		public string ScheduleID { get; set; }
 		public short Ordinal { get; set; }
 		public short? StartMonth { get; set; }
 		public DateTime? StartDate { get; set; }
@@ -1587,7 +1587,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new ScheduleDefinitionTable()
 			{
-				ScheduleID = DataAccess.IfDbNull<int>(row["scheduleID"]),
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"]),
 				Ordinal = DataAccess.IfDbNull<short>(row["ordinal"]),
 				StartMonth = DataAccess.IfDbNull<short?>(row["startMonth"]),
 				StartDate = DataAccess.IfDbNull<DateTime?>(row["startDate"]),
@@ -1630,7 +1630,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SecuritySeriesCertificateInformationTable
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public bool ShowJurisdiction { get; set; }  // 1
 		public bool ShowParValue { get; set; }  // 2
 		public string FrontLegend { get; set; } // 3
@@ -1640,7 +1640,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SecuritySeriesCertificateInformationTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				ShowJurisdiction = DataAccess.IfDbNull<bool>(row["showJurisdiction"]),
 				ShowParValue = DataAccess.IfDbNull<bool>(row["showParValue"]),
 				FrontLegend = DataAccess.IfDbNull<string>(row["frontLegend"]),
@@ -1667,7 +1667,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SecuritySeriesCertificateInformationTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("showJurisdiction", typeof(bool));
 			table.Columns.Add("showParValue", typeof(bool));
 			table.Columns.Add("frontLegend", typeof(string));
@@ -1686,7 +1686,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SecuritySeriesMinimalTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public string Name { get; set; }
 		public override string ToString()
 		{
@@ -1696,7 +1696,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SecuritySeriesTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public string Name { get; set; }
 		//public DateTime Created { get; set; }
 		public decimal? UnitsAuthorized { get; set; }
@@ -1711,7 +1711,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
         public decimal? PoUnitsIssued { get; set; }
         public DateTime? PoExerciseStartDate { get; set; }
         public decimal? PoExercisePrice { get; set; }
-        public int? PoOWScheduleID { get; set; }
+        public string PoOWScheduleID { get; set; }
         public decimal? PoDebtIssued { get; set; }
         public decimal? PoDebtConverted { get; set; }
         public bool VestAccelerationVaries { get; set; }
@@ -1724,7 +1724,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SecuritySeriesTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				Name = DataAccess.IfDbNull<string>(row["name"]),
 				//Created = DataAccess.IfDbNull<DateTime>(row["created"]),
 				UnitsAuthorized = DataAccess.IfDbNull<decimal?>(row["unitsAuthorized"]),
@@ -1739,7 +1739,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
                 PoUnitsIssued = DataAccess.IfDbNull<decimal?>(row["poUnitsIssued"]),
                 PoExerciseStartDate = DataAccess.IfDbNull<DateTime?>(row["poExerciseStartDate"]),
                 PoExercisePrice = DataAccess.IfDbNull<decimal?>(row["poExercisePrice"]),
-                PoOWScheduleID = DataAccess.IfDbNull<int?>(row["poOWScheduleID"]),
+                PoOWScheduleID = DataAccess.IfDbNull<string>(row["poOWScheduleID"]),
                 PoDebtIssued = DataAccess.IfDbNull<decimal?>(row["poDebtIssued"]),
                 PoDebtConverted = DataAccess.IfDbNull<decimal?>(row["poDebtConverted"]),
                 VestAccelerationVaries = DataAccess.IfDbNull<bool>(row["vestAccelerationVaries"]),
@@ -1757,7 +1757,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SecuritySeriesTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("name", typeof(string));
 			//table.Columns.Add("created", typeof(DateTime));
 			table.Columns.Add("unitsAuthorized", typeof(decimal));
@@ -1787,8 +1787,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SeriesIssueTable
 	{
-		public int IssueID { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string IssueID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public int AffiliateID { get; set; }
 		public decimal UnitsIssued { get; set; }
 		public string ClientProvidedID { get; set; }
@@ -1829,8 +1829,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SeriesIssueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				AffiliateID = DataAccess.IfDbNull<int>(row["affiliateID"]),
 				UnitsIssued = DataAccess.IfDbNull<decimal>(row["unitsIssued"]),
 				ClientProvidedID = DataAccess.IfDbNull<string>(row["clientProvidedID"]),
@@ -1854,8 +1854,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SeriesIssueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("affiliateID", typeof(int));
 			table.Columns.Add("unitsIssued", typeof(decimal));
 			table.Columns.Add("clientProvidedID", typeof(string));
@@ -1886,8 +1886,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SeriesIssueLedgerTable
 	{
-		public int IssueID { get; set; }
-		public int TransactionID { get; set; }
+		public string IssueID { get; set; }
+		public string TransactionID { get; set; }
 		public int? UnitQuantity { get; set; }
 		public decimal? CostBasis { get; set; }
 		public decimal? Total { get; set; }
@@ -1895,8 +1895,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SeriesIssueLedgerTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
-				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
+				TransactionID = DataAccess.IfDbNull<string>(row["transactionID"]),
 				UnitQuantity = DataAccess.IfDbNull<int?>(row["unitQuantity"]),
 				CostBasis = DataAccess.IfDbNull<decimal?>(row["costBasis"]),
 				Total = DataAccess.IfDbNull<decimal?>(row["total"])
@@ -1909,8 +1909,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SeriesIssueLedgerTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
-			table.Columns.Add("transactionID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
+			table.Columns.Add("transactionID", typeof(string));
 			table.Columns.Add("unitQuantity", typeof(int));
 			table.Columns.Add("costBasis", typeof(decimal));
 			table.Columns.Add("total", typeof(decimal));
@@ -1920,8 +1920,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SeriesIssueScheduleTable
 	{
-		public int IssueID { get; set; }
-		public int ScheduleID { get; set; }
+		public string IssueID { get; set; }
+		public string ScheduleID { get; set; }
 		public SeriesIssueScheduleTable Clone()
 		{
 			return new SeriesIssueScheduleTable()
@@ -1934,8 +1934,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SeriesIssueScheduleTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
-				ScheduleID = DataAccess.IfDbNull<int>(row["scheduleID"])
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"])
 			};
 		}
 		public static List<SeriesIssueScheduleTable> FromDataTable(DataTable table)
@@ -1945,8 +1945,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SeriesIssueScheduleTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
-			table.Columns.Add("scheduleID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
+			table.Columns.Add("scheduleID", typeof(string));
 			list.ForEach(l => table.Rows.Add(l.IssueID, l.ScheduleID));
 			return table;
 		}
@@ -1958,7 +1958,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SeriesIssueTransactionTable
 	{
-		public int TransactionID { get; set; }
+		public string TransactionID { get; set; }
 		public DateTime Date { get; set; }
 		public byte TransactionTypeID { get; set; }
 		public string TransactionInformation { get; set; }
@@ -1967,7 +1967,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SeriesIssueTransactionTable()
 			{
-				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
+				TransactionID = DataAccess.IfDbNull<string>(row["transactionID"]),
 				Date = DataAccess.IfDbNull<DateTime>(row["transactionDate"]),
 				TransactionTypeID = DataAccess.IfDbNull<byte>(row["transactionTypeID"]),
 				TransactionInformation = DataAccess.IfDbNull<string>(row["transactionInformation"]),
@@ -1981,7 +1981,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SeriesIssueTransactionTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("transactionID", typeof(int));
+			table.Columns.Add("transactionID", typeof(string));
 			table.Columns.Add("date", typeof(DateTime));
 			table.Columns.Add("transactionTypeID", typeof(byte));
 			table.Columns.Add("transactionInformation", typeof(string));
@@ -1992,7 +1992,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class StockAppreciationRightTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public decimal MaxRightsIssuable { get; set; }
 		public DateTime InceptionDate { get; set; }
 		public DateTime TerminationDate { get; set; }
@@ -2004,7 +2004,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new StockAppreciationRightTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				MaxRightsIssuable = DataAccess.IfDbNull<decimal>(row["maxRightsIssuable"]),
 				InceptionDate = DataAccess.IfDbNull<DateTime>(row["inceptionDate"]),
 				TerminationDate = DataAccess.IfDbNull<DateTime>(row["terminationDate"]),
@@ -2021,7 +2021,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<StockAppreciationRightTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("maxRightsIssuable", typeof(decimal));
 			table.Columns.Add("inceptionDate", typeof(DateTime));
 			table.Columns.Add("terminationDate", typeof(DateTime));
@@ -2036,7 +2036,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class VestedUnitsIssueLevelTable
 	{
 		public int? AffiliateID { get; set; }
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public decimal VestedUnits { get; set; }
 		public override string ToString()
 		{
@@ -2048,14 +2048,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	public class ClientOutcomeScenarioSeniorityTable
 	{
 		public int ScenarioID { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public byte Seniority { get; set; }
 		public static ClientOutcomeScenarioSeniorityTable FromDataRow(DataRow row)
 		{
 			return new ClientOutcomeScenarioSeniorityTable()
 			{
 				ScenarioID = DataAccess.IfDbNull<int>(row["scenarioID"]),
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				Seniority = DataAccess.IfDbNull<byte>(row["seniority"])
 			};
 		}
@@ -2067,7 +2067,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			var table = new DataTable();
 			table.Columns.Add("scenarioID", typeof(int));
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("seniority", typeof(byte));
 			list.ForEach(l => table.Rows.Add(l.ScenarioID, l.SecuritySeriesID, l.Seniority));
 			return table;
@@ -2075,8 +2075,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class ConvertibleTable
 	{
-		public int SecuritySeriesID { get; set; }
-		public int TargetSeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
+		public string TargetSeriesID { get; set; }
 		public decimal ConversionFactor { get; set; }
 		public decimal? ConversionPrice { get; set; }
 		public decimal? ConversionIssuePrice { get; set; }
@@ -2084,8 +2084,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new ConvertibleTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				TargetSeriesID = DataAccess.IfDbNull<int>(row["targetSeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				TargetSeriesID = DataAccess.IfDbNull<string>(row["targetSeriesID"]),
 				ConversionFactor = DataAccess.IfDbNull<decimal>(row["conversionFactor"]),
 				ConversionPrice = DataAccess.IfDbNull<decimal?>(row["conversionPrice"]),
 				ConversionIssuePrice = DataAccess.IfDbNull<decimal?>(row["conversionIssuePrice"])
@@ -2098,8 +2098,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<ConvertibleTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
-			table.Columns.Add("targetSeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
+			table.Columns.Add("targetSeriesID", typeof(string));
 			table.Columns.Add("conversionFactor", typeof(decimal));
 			table.Columns.Add("conversionPrice", typeof(decimal));
 			table.Columns.Add("conversionIssuePrice", typeof(decimal));
@@ -2109,7 +2109,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class DividendTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public byte DivCalcTypeID { get; set; }//TODO: Convert to DebtCalcType maybe?
 		public byte DivPaymentTypeID { get; set; }
 		public byte DivFrequencyID { get; set; }
@@ -2124,7 +2124,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new DividendTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				DivCalcTypeID = DataAccess.IfDbNull<byte>(row["DivCalcTypeID"]),
 				DivPaymentTypeID = DataAccess.IfDbNull<byte>(row["DivPaymentTypeID"]),
 				DivFrequencyID = DataAccess.IfDbNull<byte>(row["divFrequencyID"]),
@@ -2144,7 +2144,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<DividendTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("DivCalcTypeID", typeof(byte));
 			table.Columns.Add("DivPaymentTypeID", typeof(byte));
 			table.Columns.Add("divFrequencyID", typeof(byte));
@@ -2161,14 +2161,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class PreferenceTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public decimal? PreferenceLimit { get; set; }
 		public decimal? PreferencePrice { get; set; }
 		public static PreferenceTable FromDataRow(DataRow row)
 		{
 			return new PreferenceTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				PreferenceLimit = DataAccess.IfDbNull<decimal?>(row["preferenceLimit"]),
 				PreferencePrice = DataAccess.IfDbNull<decimal?>(row["preferencePrice"])
 			};
@@ -2180,7 +2180,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<PreferenceTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("preferenceLimit", typeof(decimal));
 			table.Columns.Add("preferencePrice", typeof(decimal));
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.PreferenceLimit, l.PreferencePrice));
@@ -2189,14 +2189,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class RedemptionTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public bool IsMandatoryRedemption { get; set; }
 		public decimal RedemptionPercentage { get; set; }
 		public static RedemptionTable FromDataRow(DataRow row)
 		{
 			return new RedemptionTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				IsMandatoryRedemption = DataAccess.IfDbNull<bool>(row["isMandatoryRedemption"]),
 				RedemptionPercentage = DataAccess.IfDbNull<decimal>(row["redemptionPercentage"])
 			};
@@ -2208,7 +2208,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<RedemptionTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("isMandatoryRedemption", typeof(bool));
 			table.Columns.Add("redemptionPercentage", typeof(decimal));
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.IsMandatoryRedemption, l.RedemptionPercentage));
@@ -2217,14 +2217,14 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SecuritySeriesScheduleTable
 	{
-		public int SecuritySeriesID { get; set; }
-		public int ScheduleID { get; set; }
+		public string SecuritySeriesID { get; set; }
+		public string ScheduleID { get; set; }
 		public static SecuritySeriesScheduleTable FromDataRow(DataRow row)
 		{
 			return new SecuritySeriesScheduleTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				ScheduleID = DataAccess.IfDbNull<int>(row["scheduleID"])
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				ScheduleID = DataAccess.IfDbNull<string>(row["scheduleID"])
 			};
 		}
 		public static List<SecuritySeriesScheduleTable> FromDataTable(DataTable table)
@@ -2234,16 +2234,16 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SecuritySeriesScheduleTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
-			table.Columns.Add("scheduleID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
+			table.Columns.Add("scheduleID", typeof(string));
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.ScheduleID));
 			return table;
 		}
 	}
 	public class WarrantTable
 	{
-		public int SecuritySeriesID { get; set; }
-		public int ConvertsIntoSeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
+		public string ConvertsIntoSeriesID { get; set; }
 		public short? ExerciseExpiration { get; set; }
 		public decimal ExercisePrice { get; set; }
 		public WarrantTable Clone()
@@ -2260,8 +2260,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new WarrantTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				ConvertsIntoSeriesID = DataAccess.IfDbNull<int>(row["ConvertsIntoSeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				ConvertsIntoSeriesID = DataAccess.IfDbNull<string>(row["ConvertsIntoSeriesID"]),
 				ExerciseExpiration = DataAccess.IfDbNull<short?>(row["exerciseExpiration"]),
 				ExercisePrice = DataAccess.IfDbNull<decimal>(row["exercisePrice"])
 			};
@@ -2273,8 +2273,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<WarrantTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
-			table.Columns.Add("ConvertsIntoSeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
+			table.Columns.Add("ConvertsIntoSeriesID", typeof(string));
 			table.Columns.Add("exerciseExpiration", typeof(short));
 			table.Columns.Add("exercisePrice", typeof(decimal));
 			list.ForEach(l => table.Rows.Add(l.SecuritySeriesID, l.ConvertsIntoSeriesID, l.ExerciseExpiration, l.ExercisePrice));
@@ -2289,7 +2289,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class SAR_FairMarketValueTable
 	{
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public int TransactionID { get; set; }
 		public decimal FMV { get; set; }
 		public decimal RightsExercised { get; set; }
@@ -2297,7 +2297,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new SAR_FairMarketValueTable()
 			{
-				IssueID = DataAccess.IfDbNull<int>(row["issueID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				TransactionID = DataAccess.IfDbNull<int>(row["transactionID"]),
 				FMV = DataAccess.IfDbNull<decimal>(row["FMV"]),
 				RightsExercised = DataAccess.IfDbNull<decimal>(row["rightsExercised"])
@@ -2310,8 +2310,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<SAR_FairMarketValueTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("issueID", typeof(int));
-			table.Columns.Add("transactionID", typeof(int));
+			table.Columns.Add("issueID", typeof(string));
+			table.Columns.Add("transactionID", typeof(string));
 			table.Columns.Add("FMV", typeof(decimal));
 			table.Columns.Add("rightsExercised", typeof(decimal));
 			list.ForEach(l => table.Rows.Add(l.IssueID, l.TransactionID, l.FMV, l.RightsExercised));
@@ -2523,7 +2523,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 	}
 	public class CarveOutTable
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public int CarveOutID { get; set; }
 		public decimal? FixedAmount { get; set; }
 		public decimal? PercentEV { get; set; }
@@ -2535,7 +2535,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		{
 			return new CarveOutTable()
 			{
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
 				CarveOutID = DataAccess.IfDbNull<int>(row["carveOutID"]),
 				FixedAmount = DataAccess.IfDbNull<decimal?>(row["fixedAmount"]),
 				PercentEV = DataAccess.IfDbNull<decimal?>(row["percentEV"]),
@@ -2566,7 +2566,7 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public static DataTable ToTable(List<CarveOutTable> list)
 		{
 			var table = new DataTable();
-			table.Columns.Add("securitySeriesID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
 			table.Columns.Add("carveOutID", typeof(int));
 			table.Columns.Add("fixedAmount", typeof(decimal));
 			table.Columns.Add("percentEV", typeof(decimal));
@@ -2591,8 +2591,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 		public int AffiliateID { get; set; }
 		public int ScheduleID { get; set; }
 		public byte ProposalStatusID { get; set; }
-		public int SecuritySeriesID { get; set; }
-		public int? IssueID { get; set; }
+		public string SecuritySeriesID { get; set; }
+		public string IssueID { get; set; }
 		public string Notes { get; set; }
 		public Guid? AttachmentGroupID { get; set; }
 		public static OptionProposalGrantTable FromDataRow(DataRow row)
@@ -2610,8 +2610,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 				AffiliateID = DataAccess.IfDbNull<int>(row["affiliateID"]),
 				ScheduleID = DataAccess.IfDbNull<int>(row["scheduleID"]),
 				ProposalStatusID = DataAccess.IfDbNull<byte>(row["proposalStatusID"]),
-				SecuritySeriesID = DataAccess.IfDbNull<int>(row["securitySeriesID"]),
-				IssueID = DataAccess.IfDbNull<int?>(row["issueID"]),
+				SecuritySeriesID = DataAccess.IfDbNull<string>(row["securitySeriesID"]),
+				IssueID = DataAccess.IfDbNull<string>(row["issueID"]),
 				Notes = DataAccess.IfDbNull<string>(row["Notes"]),
 				AttachmentGroupID = DataAccess.IfDbNull<Guid?>(row["AttachmentGroupID"])
 			};
@@ -2655,8 +2655,8 @@ namespace EM.BusinessLogic.CapControls.ClientData
 			table.Columns.Add("affiliateID", typeof(int));
 			table.Columns.Add("scheduleID", typeof(int));
 			table.Columns.Add("proposalStatusID", typeof(byte));
-			table.Columns.Add("securitySeriesID", typeof(int));
-			table.Columns.Add("issueID", typeof(int));
+			table.Columns.Add("securitySeriesID", typeof(string));
+			table.Columns.Add("issueID", typeof(string));
 			table.Columns.Add("Notes", typeof(string));
 			table.Columns.Add("AttachmentGroupID", typeof(Guid));
 			list.ForEach(l => table.Rows.Add(l.ProposalID, l.ProposalGrantID, l.UnitsGranted, l.ExercisePrice, l.GrantID, l.IssueDate, l.VestingStartDate, l.ExpirationDate, l.AffiliateID, l.ScheduleID, l.ProposalStatusID, l.SecuritySeriesID, l.IssueID, l.Notes, l.AttachmentGroupID));

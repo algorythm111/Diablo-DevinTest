@@ -142,6 +142,12 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		private ProcedureDependency _mapping;
 		private Dictionary<TableNames, bool> _pulledData;
 		const string ProcedureDependencyMap = "ProcedureDependencyMap";
+
+        private static string GetNumbers(string input)
+        {
+            return new string(input.Where(c => char.IsDigit(c)).ToArray());
+        }
+
 		public AllClientData(ICapControlsRepository capControlsRep)
 		{
 			capControlsRepository = capControlsRep;
@@ -748,8 +754,11 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
             #endregion "Overrides code commented"
 
+            var ids = new Dictionary<int, int>();
+            var idss = new Dictionary<string, string>();
+
             //	Get Overrides with aggregates
-            var ids = _seriesIssueChanged.Join(
+             idss = _seriesIssueChanged.Join(
 				v_cc_ProposedSecuritySeriesData.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue) && ss.Override),
 				si => si.SecuritySeriesID,
 				ss => ss.SecuritySeriesID,
@@ -758,31 +767,31 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToDictionary(k => k); 
 
 			//	Remove original certificate issues for overrides with aggregates
-			_certificateIssueChanged = _certificateIssueChanged.Where(ci => !ids.ContainsKey(ci.IssueID)).ToList();
+			_certificateIssueChanged = _certificateIssueChanged.Where(ci => !idss.ContainsKey(ci.IssueID)).ToList();
 
 			//	Remove original grant issues for overrides with aggregates
-			_grantIssueChanged = _grantIssueChanged.Where(gi => !ids.ContainsKey(gi.IssueID)).ToList();
+			_grantIssueChanged = _grantIssueChanged.Where(gi => !idss.ContainsKey(gi.IssueID)).ToList();
 
 			//	Remove original SAR issues for overrides with aggregates
-			_sarIssueChanged = _sarIssueChanged.Where(si => !ids.ContainsKey(si.IssueID)).ToList();
+			_sarIssueChanged = _sarIssueChanged.Where(si => !idss.ContainsKey(si.IssueID)).ToList();
 
 			//	Remove original debt issues for overrides with aggregates
-			ids = _seriesIssueChanged.Join(
+			idss = _seriesIssueChanged.Join(
 				v_cc_ProposedSecuritySeriesData.Where(ss => ((ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue) && (SecurityIssueTypes)ss.SecurityIssueTypeID == SecurityIssueTypes.ConDebt) && ss.Override),
 				si => si.SecuritySeriesID,
 				ss => ss.SecuritySeriesID,
 				(si, ss) => si.IssueID)
 				.Distinct()
 				.ToDictionary(k => k);
-			_debtIssueChanged = _debtIssueChanged.Where(di => !ids.ContainsKey(di.IssueID)).ToList();
+			_debtIssueChanged = _debtIssueChanged.Where(di => !idss.ContainsKey(di.IssueID)).ToList();
 
 			//	Remove original series issues for overrides with aggregates
-			ids = v_cc_ProposedSecuritySeriesData
+			idss = v_cc_ProposedSecuritySeriesData
 				.Where(ss => (ss.PoExerciseStartDate.HasValue || ss.PoUnitsIssued.HasValue || ss.PoDebtIssued.HasValue) && ss.Override)
 				.Select(ss => ss.SecuritySeriesID)
 				.Distinct()
 				.ToDictionary(k => k);
-			_seriesIssueChanged = _seriesIssueChanged.Where(si => !ids.ContainsKey(si.SecuritySeriesID)).ToList();
+			_seriesIssueChanged = _seriesIssueChanged.Where(si => !idss.ContainsKey(si.SecuritySeriesID)).ToList();
 			if (timer != null) timer.AddStep("Handle Removals");
 
 			DateTime minDate = new DateTime(1900, 1, 1);
@@ -829,7 +838,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			};
 			#endregion
 
-			var maxIssueId = _seriesIssueChanged.Count == 0 ? 0 : _seriesIssueChanged.Max(si => si.IssueID);
+			var maxIssueId = _seriesIssueChanged.Count == 0 ? 0 : _seriesIssueChanged.Max(si => Convert.ToInt32(GetNumbers(si.IssueID)));
 			maxIssueId = 2000000000 - 1;    // TODO: Remove the 2,000,000,000 once testing is complete
 
             //TODO:  Commenting for now since this is joining with csoData which is related to overrides
@@ -942,7 +951,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 						SariExercisePrice = securityIssueTypeID == SecurityIssueTypes.StockAppreciationRight ? j.ss.PoExercisePrice : null,
 						SariType = securityIssueTypeID == SecurityIssueTypes.StockAppreciationRight ? (byte?)j.sar.ExerciseType : null,
 						DiDebtIssued = j.ss.PoDebtIssued,
-						IssueID = ++maxIssueId,
+						IssueID = "X" + ++maxIssueId,
 						IssueGUID = Guid.NewGuid()
 					};
 				})
@@ -1014,11 +1023,11 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 					(
 						ni.SecurityIssueMacroTypeID.In(SecurityMacTypes.Option, SecurityMacTypes.Warrant, SecurityMacTypes.StockAppreciationRight) ||
 						ni.SecurityIssueTypeID.In(SecurityIssueTypes.Common, SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.CommonUnits, SecurityIssueTypes.RestrictedUnits)
-					) && ni.PoOWScheduleID.HasValue)
+					) && !string.IsNullOrEmpty(ni.PoOWScheduleID))
 				.Select(ni => new SeriesIssueScheduleTable()
 				{
 					IssueID = ni.IssueID,
-					ScheduleID = ni.PoOWScheduleID.Value
+					ScheduleID = ni.PoOWScheduleID
 				}));
 
 			if (timer != null) timer.AddStep("Inserts");
@@ -1026,7 +1035,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			var csosData = v_cc_ClientOutcomeScenarioScheduleData.Where(cso => cso.ScenarioID == scenarioId).ToList();
 
 			//	Get SeriesIssueSchedule.IssueID's that are marked ignore
-			ids = _seriesIssueScheduleChanged.Join(
+			idss = _seriesIssueScheduleChanged.Join(
 				_seriesIssueChanged,
 				sis => sis.IssueID,
 				si => si.IssueID,
@@ -1040,7 +1049,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				.ToDictionary(k => k);
 
 			//	Keep only those NOT marked ignore
-			_seriesIssueScheduleChanged = _seriesIssueScheduleChanged.Where(sis => !ids.ContainsKey(sis.IssueID)).ToList();
+			_seriesIssueScheduleChanged = _seriesIssueScheduleChanged.Where(sis => !idss.ContainsKey(sis.IssueID)).ToList();
 
 			//	Materialize SeriesIssueSchedule joined to SeriesIssue for re-use
 			var sissi = _seriesIssueScheduleChanged.Join(
@@ -1050,19 +1059,19 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 				(sis, si) => new { sis, si }).ToList();
 
 			//	Get "new issue" Id's NOT to update
-			ids = sissi
+			idss = sissi
 				.Join(newIssues.Where(ni =>
 					(ni.SecurityIssueMacroTypeID.In(SecurityMacTypes.Option, SecurityMacTypes.Warrant, SecurityMacTypes.StockAppreciationRight) ||
 					ni.SecurityIssueTypeID.In(SecurityIssueTypes.Common, SecurityIssueTypes.RestrictedStock, SecurityIssueTypes.CommonUnits, SecurityIssueTypes.RestrictedUnits)) &&
-					ni.PoOWScheduleID.HasValue),
+					!string.IsNullOrEmpty(ni.PoOWScheduleID)),
 					j1 => j1.sis.IssueID,
 					ni => ni.IssueID,
-					(j1, ni) => ni.PoOWScheduleID.Value)
+					(j1, ni) => ni.PoOWScheduleID)
 				.Distinct()
 				.ToDictionary(k => k);
 
 			//	Update the ScheduleID to the Override value
-			sissi.Where(j1 => !ids.ContainsKey(j1.sis.ScheduleID))
+			sissi.Where(j1 => !idss.ContainsKey(j1.sis.ScheduleID))
 				.Join(
 					csosData,
 					j1 => new { j1.si.SecuritySeriesID, j1.sis.ScheduleID },
@@ -1072,7 +1081,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			if (timer != null) timer.AddStep("Update SeriesIssueSchedule Id's");
 
 			//	Get Issue Id's NOT to insert
-			ids = newIssues.Join(
+			idss = newIssues.Join(
 				_seriesIssueInclusionDatesChanged,
 				ni => ni.IssueID,
 				siid => siid.IssueID,
@@ -1083,7 +1092,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			//	Insert inclusion dates
 			var maxDate = new DateTime(9999, 12, 31);
 			_seriesIssueInclusionDatesChanged
-				.AddRange(newIssues.Where(siid => !ids.ContainsKey(siid.IssueID))
+				.AddRange(newIssues.Where(siid => !idss.ContainsKey(siid.IssueID))
 				.Select(ni => new SeriesIssueInclusionDatesTable()
 				{
 					IssueID = ni.IssueID,

@@ -19,12 +19,12 @@ namespace EM.BusinessLogic.CapControls.Common
 		public int ScenarioID { get; set; }
 		private List<Adjustment> displayList;
 		public List<Adjustment> AdjustmentList { get; set; }
-		public Dictionary<int, DebtDetail> DebtDetail { get; set; }
-		public Dictionary<int, DebtDetail> DebtDetailPref { get; set; }
+		public Dictionary<string, DebtDetail> DebtDetail { get; set; }
+		public Dictionary<string, DebtDetail> DebtDetailPref { get; set; }
 		public Dictionary<decimal, DebtDetail> DebtAgg { get; set; }
 		public Dictionary<decimal, DebtDetail> DebtAggPref { get; set; }
-		public Dictionary<int, DebtDetail> DebtAggBySeries { get; set; }
-		public Dictionary<int, DebtDetail> DebtAggPrefBySeries { get; set; }
+		public Dictionary<string, DebtDetail> DebtAggBySeries { get; set; }
+		public Dictionary<string, DebtDetail> DebtAggPrefBySeries { get; set; }
 		public Dictionary<string, DebtDetail> DebtAggByInvestor { get; set; }
 		public Dictionary<string, DebtDetail> DebtAggPrefByInvestor { get; set; }
 		public decimal TotalPositiveAdjustments { get; set; }
@@ -100,8 +100,8 @@ namespace EM.BusinessLogic.CapControls.Common
 				//                DebtAgg.Clear();
 
 				// Build the aggregate
-				Dictionary<int, DebtDetail> debtDetail = new Dictionary<int, DebtDetail>();
-				Dictionary<int, DebtDetail> debtDetailPref = new Dictionary<int, DebtDetail>();
+				Dictionary<string, DebtDetail> debtDetail = new Dictionary<string, DebtDetail>();
+				Dictionary<string, DebtDetail> debtDetailPref = new Dictionary<string, DebtDetail>();
 
 				int totalConDebt = 0;
 				int totalNonConDebt = 0;
@@ -278,14 +278,14 @@ namespace EM.BusinessLogic.CapControls.Common
 			decimal val = 0;
 
 
-			foreach (KeyValuePair<int, DebtDetail> v in DebtDetail)
+			foreach (KeyValuePair<string, DebtDetail> v in DebtDetail)
 			{
 				DebtDetail dd = v.Value;
 
 				if (dd.SecIssueType != SecurityIssueTypes.ConDebt)
 					val += dd.OustandingDebtValue;
 			}
-			foreach (KeyValuePair<int, DebtDetail> v in DebtDetailPref)
+			foreach (KeyValuePair<string, DebtDetail> v in DebtDetailPref)
 			{
 				DebtDetail dd = v.Value;
 
@@ -303,14 +303,14 @@ namespace EM.BusinessLogic.CapControls.Common
 			decimal val = 0;
 
 			//            foreach (KeyValuePair <decimal, DebtDetail> v in DebtAgg)
-			foreach (KeyValuePair<int, DebtDetail> v in DebtDetail)
+			foreach (KeyValuePair<string, DebtDetail> v in DebtDetail)
 			{
 				DebtDetail dd = v.Value;
 				if (dd.SecIssueType == SecurityIssueTypes.ConDebt)
 					val += dd.OustandingDebtValue;
 			}
 			//            foreach (KeyValuePair<decimal, DebtDetail> v in DebtAggPref)
-			foreach (KeyValuePair<int, DebtDetail> v in DebtDetailPref)
+			foreach (KeyValuePair<string, DebtDetail> v in DebtDetailPref)
 			{
 				DebtDetail dd = v.Value;
 				if (dd.SecIssueType == SecurityIssueTypes.ConDebt)

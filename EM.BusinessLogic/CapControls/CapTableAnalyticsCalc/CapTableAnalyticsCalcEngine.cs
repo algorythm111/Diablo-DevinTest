@@ -96,7 +96,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         public bool LiquidationCommon { get; set; }
         public Dictionary<int, decimal> GrpTotal { get; set; }
         public Dictionary<int, decimal> GrpPayout { get; set; }
-        public Dictionary<int, Guid> SeriesGuids = new Dictionary<int, Guid>();
+        public Dictionary<string, Guid> SeriesGuids = new Dictionary<string, Guid>();
         public Outcomes OutcomesObj { get { return outcomes; } }
         public AllClientData ClientData { get; set; }
 
@@ -575,7 +575,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             if (kv.Value.IncludeInLiq)
                             {
                                 maxKey++;
-                                string key = OutcomesObj.BuildNewSeriesKey((int)kv.Value.SeriesID, "W" + kv.Value.FromPrice.ToString());
+                                string key = OutcomesObj.BuildNewSeriesKey(kv.Value.SeriesID, "W" + kv.Value.FromPrice.ToString());
 
                                 outcomes.SeriesOutcomeList.Add(key, kv.Value);
                                 ExercisesObj.TotalProceedsFromWarPrefInclude += ExercisesObj.WarrantPrefAggList[kv.Key].Amount;
@@ -593,7 +593,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             if (kv.Value.IncludeInLiq)
                             {
                                 maxKey++;
-                                string key = OutcomesObj.BuildNewSeriesKey((int)kv.Value.SeriesID, "C" + kv.Value.FromPrice.ToString());
+                                string key = OutcomesObj.BuildNewSeriesKey(kv.Value.SeriesID, "C" + kv.Value.FromPrice.ToString());
 
                                 outcomes.SeriesOutcomeList.Add(key, kv.Value);
 
@@ -690,7 +690,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                         {
                             //                            string key = OutcomesObj.BuildNewSeriesKey((maxKey + 1));
                             //                            string key = OutcomesObj.BuildNewSeriesKey(((int)kv.Value.FromID));
-                            string key = OutcomesObj.BuildNewSeriesKey(((int)kv.Value.SeriesID), "W" + kv.Value.FromPrice.ToString());
+                            string key = OutcomesObj.BuildNewSeriesKey((kv.Value.SeriesID), "W" + kv.Value.FromPrice.ToString());
 
 
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
@@ -732,7 +732,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                         // If not in list then add it
                         if (bAdd)
                         {
-                            string key = OutcomesObj.BuildNewSeriesKey(((int)kv.Value.SeriesID), "C" + kv.Value.FromPrice.ToString());
+                            string key = OutcomesObj.BuildNewSeriesKey((kv.Value.SeriesID), "C" + kv.Value.FromPrice.ToString());
 
                             OutcomesObj.SeriesOutcomeList.Add(key, kv.Value);
                             //Exercise the warrant
@@ -1374,10 +1374,10 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         }
 
         [Transaction]
-        public Dictionary<int, decimal> BuildCODebtAlloc()
+        public Dictionary<string, decimal> BuildCODebtAlloc()
         {
-            Dictionary<int, decimal> PercentTotal = new Dictionary<int, decimal>();
-            Dictionary<int, decimal> PercentReturn = new Dictionary<int, decimal>();
+            Dictionary<string, decimal> PercentTotal = new Dictionary<string, decimal>();
+            Dictionary<string, decimal> PercentReturn = new Dictionary<string, decimal>();
 
             decimal total = 0;
             foreach (OutcomeScenarioCarveOut oc in Scenario.CarveOuts)
@@ -1387,20 +1387,20 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                 PercentTotal.Add(oc.SecuritySeriesID, curTotal);
             }
 
-            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggBySeries)
+            foreach (KeyValuePair<string, DebtDetail> kvp in AdjustmentsObj.DebtAggBySeries)
             {
                 decimal curTotal = kvp.Value.OustandingDebtValue;
                 total += curTotal;
                 PercentTotal.Add(kvp.Key, curTotal);
             }
-            foreach (KeyValuePair<int, DebtDetail> kvp in AdjustmentsObj.DebtAggPrefBySeries)
+            foreach (KeyValuePair<string, DebtDetail> kvp in AdjustmentsObj.DebtAggPrefBySeries)
             {
                 decimal curTotal = kvp.Value.OustandingDebtValue;
                 total += curTotal;
                 PercentTotal.Add(kvp.Key, curTotal);
             }
 
-            foreach (KeyValuePair<int, decimal> kvp in PercentTotal)
+            foreach (KeyValuePair<string, decimal> kvp in PercentTotal)
             {
                 PercentReturn.Add(kvp.Key, (kvp.Value / total));
             }
@@ -1492,7 +1492,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         }
 
         [Transaction]
-        public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, int? intoID, ref BreakPointTypes curBPType)
+        public bool CheckForConvert(Dictionary<string, MinMaxEV> sMax, Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, string seriesKey, decimal? price, SecurityIssueTypes? issType, Dictionary<string, string> seriesNames, bool toCommon, string intoID, ref BreakPointTypes curBPType)
         {
             bool convert = true;
 
@@ -1606,7 +1606,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                     }
                     else
                     {
-                        string key = ((int)intoID).ToString() + "|" + price.ToString();
+                        string key = intoID.ToString() + "|" + price.ToString();
 
                         // Preferred warrant so look up in pref list
                         if (issType == SecurityIssueTypes.Warrant)
@@ -1748,7 +1748,7 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
         }
 
         [Transaction]
-        public void AddExerciseMaxEV(Dictionary<int, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, int seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, int? intoID)
+        public void AddExerciseMaxEV(Dictionary<string, Dictionary<decimal, MinMaxEV>> eMax, decimal minEV, decimal price, string seriesID, SecurityIssueTypes issType, string seriesName, Dictionary<string, string> seriesNames, bool toCommon, string intoID)
         {
             // Add to the exericse max list of not exists
             if (!eMax.ContainsKey(seriesID))
