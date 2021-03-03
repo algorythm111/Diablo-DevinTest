@@ -9,6 +9,7 @@ using Certent.EM.DocumentManagement.ESignGenie;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -37,6 +38,7 @@ using EM.Services;
 using EM.Services.Adatpers;
 using EM.Services.Controllers;
 using EM.Services.Providers;
+using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Interfaces;
@@ -381,6 +383,11 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            collection.AddScoped<ICompanyContactService, CompanyContactService>()
+                .AddScoped<IContactInfoRepository,ContactInfoRepository>()
+                .AddScoped<PhoneValidator>()
+                .AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>()
+                ;
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
