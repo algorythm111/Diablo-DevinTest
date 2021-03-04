@@ -249,7 +249,6 @@ namespace EM.Tests.BusinessLogicTests.Documents
         }
 
         [Fact(Skip = "Dev Test")]
-        //[Fact]
         public async Task ExerciseReleaseEnvelope()
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;

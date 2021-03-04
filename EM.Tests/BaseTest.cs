@@ -386,11 +386,6 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
-            collection.AddScoped<ICompanyContactService, CompanyContactService>()
-                .AddScoped<IContactInfoRepository,ContactInfoRepository>()
-                .AddScoped<PhoneValidator>()
-                .AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>()
-                ;
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
