@@ -5,7 +5,6 @@ using EM.BusinessLogic.Users;
 using EM.Entities;
 using EM.Entities.Repositories;
 using EM.Services.Helpers;
-using log4net;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Attributes
@@ -16,7 +15,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ExceptionLoggingFilter : ExceptionFilterAttribute
     {
-        private static readonly ILog log = LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ExceptionLoggingFilter>();
 
         /// <summary>
         /// Automatic exception logging
@@ -29,7 +28,7 @@ namespace EM.Services.Attributes
             if (actionExecutedContext.Exception.Message != "The operation was canceled.")
             {
                 string action = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
-                log.Error("Unhandled exception detected in WebAPI action: " + action, actionExecutedContext.Exception);
+                log.Error(actionExecutedContext.Exception, "Unhandled exception detected in WebAPI action: {action}", action);
                 // write to the Oracle workflow table for email generation
                 try
                 {
@@ -41,7 +40,7 @@ namespace EM.Services.Attributes
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Cannot write exception to Workflow table", ex);
+                    log.Error(ex, "Cannot write exception to Workflow table");
                 }
 
                 base.OnException(actionExecutedContext);

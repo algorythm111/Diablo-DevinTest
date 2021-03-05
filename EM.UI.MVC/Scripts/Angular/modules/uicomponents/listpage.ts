@@ -402,12 +402,9 @@
 
             // custom column picker support
             vm.selectedColumns = function () {
-                var cols = [];
-                vm.columnDefs.forEach(function (columnDef) {
-                    if (columnDef.visible) {
-                        cols.push(columnDef.displayName);
-                    }
-                });
+                const cols = getColumnDefs()
+                    .filter(x => x.visible)
+                    .map(x => x.displayName);
                 return cols;
             }
 
@@ -1362,7 +1359,7 @@
                                 (sessionColumn.filter === col.filter || (sessionColumn.filter !== undefined && col.filter !== undefined && sessionColumn.filter.type === col.filter.type)) &&
                                 sessionColumn.cellFilter === col.cellFilter &&
                                 sessionColumn.cellClass === col.cellClass &&
-                                (sessionColumn.cellTemplate === col.cellTemplate || (col.cellTemplate !== undefined && sessionColumn.cellTemplate === vm.getCellTemplateValue(col.cellTemplate, col.field))) &&
+                                (sessionColumn.cellTemplate === col.cellTemplate || sessionColumn.cellTemplate === vm.getCellTemplateValue(col.cellTemplate, col.field)) &&
                                 sessionColumn.filterCellFiltered === col.filterCellFiltered &&
                                 sessionColumn.enableCellEdit === col.enableCellEdit &&
                                 (sessionColumn.enableColumnMenu === col.enableColumnMenu || (sessionColumn.enableColumnMenu === false && col.enableColumnMenu === undefined)) &&

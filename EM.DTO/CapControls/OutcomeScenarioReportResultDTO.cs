@@ -47,6 +47,7 @@ namespace EM.DTO.CapControls
             public decimal CcpDividends { get; set; }
             public decimal CcpBasePreference { get; set; }
             public decimal CcpTotal { get; set; }
+            public decimal? CappedTotal { get; set; }
         }
 
         public class PreferredStockDecisionResultsDTO

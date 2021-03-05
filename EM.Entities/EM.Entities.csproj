@@ -56,9 +56,6 @@
     <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
       <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
     </Reference>
-    <Reference Include="log4net, Version=1.2.15.0, Culture=neutral, PublicKeyToken=669e0ddf0bb1aa2a, processorArchitecture=MSIL">
-      <HintPath>..\packages\log4net.2.0.5\lib\net45-full\log4net.dll</HintPath>
-    </Reference>
     <Reference Include="Microsoft.AspNet.Identity.Core, Version=2.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.AspNet.Identity.Core.2.2.1\lib\net45\Microsoft.AspNet.Identity.Core.dll</HintPath>
     </Reference>
@@ -435,18 +432,24 @@
     <Compile Include="Connectors\EMS_TRANSFER_QUEUE.cs" />
     <Compile Include="Companies\Configurations\EMS_COMPANY_FILE_FILTER_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_FILE_FILTER.cs" />
+    <Compile Include="DataAccess\ContactInfoDal.cs" />
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IContactInfoDal.cs" />
     <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\IMigrationScheduleDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationQualifierDal.cs" />
+    <Compile Include="DataAccess\Interfaces\IGrantDal.cs" />
+    <Compile Include="DataAccess\Interfaces\ITransactionDal.cs" />
     <Compile Include="DataAccess\LongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\MigrationScheduleDal.cs" />
     <Compile Include="DataAccess\NotificationDal.cs" />
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
+    <Compile Include="DataAccess\GrantDal.cs" />
+    <Compile Include="DataAccess\TransactionDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkCompanyContact_Configuration.cs" />
@@ -551,6 +554,7 @@
     <Compile Include="Exercises\EMS_FIX_ORDER_LOG.cs" />
     <Compile Include="Extensions\ExpressionExtensions.cs" />
     <Compile Include="Extensions\IOrderedQueryableExtensions.cs" />
+    <Compile Include="Extensions\IQueryableExtensions.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_COMPANY_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_Configuration.cs" />
     <Compile Include="Features\Configurations\EMS_FEATURE_PARTNER_ISSUER_Configuration.cs" />
@@ -953,10 +957,12 @@
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_ERROR_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_EVENT_LOG_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_LOT_Configuration.cs" />
+    <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_RS_SALE_INT_BATCH_Configuration.cs" />
     <Compile Include="LongShares\Configurations\EMS_LONG_SHARES_TRANSACTION_Configuration.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_ERROR.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_EVENT_LOG.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_LOT.cs" />
+    <Compile Include="LongShares\EMS_LONG_SHARES_RS_SALE_INT_BATCH.cs" />
     <Compile Include="LongShares\EMS_LONG_SHARES_TRANSACTION.cs" />
     <Compile Include="Lookups\BS__EMS_STATUS_CODE_LOOKUP.cs" />
     <Compile Include="Lookups\BS__LOOKUP_CATEGORY.cs" />

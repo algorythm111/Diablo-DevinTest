@@ -9,6 +9,7 @@ using Certent.EM.DocumentManagement.ESignGenie;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.CompanyContacts.Validators;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
@@ -21,7 +22,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Logging;
 using EM.BusinessLogic.Plans.Providers;
 using EM.BusinessLogic.Plans.Providers.Interfaces;
 using EM.BusinessLogic.Services;
@@ -34,10 +34,10 @@ using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
-using EM.Services;
 using EM.Services.Adatpers;
 using EM.Services.Controllers;
 using EM.Services.Providers;
+using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Interfaces;
@@ -170,6 +170,9 @@ namespace EM.Tests
         public IAnalyticsValidationRepository AnalyticsValidator => _scope.ServiceProvider.GetService<IAnalyticsValidationRepository>();
         public IDocumentManagementMigrationRepository DocumentManagementMigrationRepository => _scope.ServiceProvider.GetService<IDocumentManagementMigrationRepository>();
         public IPhoneNumberUtil PhoneNumberUtil => _scope.ServiceProvider.GetService<IPhoneNumberUtil>();
+        public IOracleFunctions OracleFunctions => _scope.ServiceProvider.GetService<IOracleFunctions>();
+        public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
+        public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -300,7 +303,11 @@ namespace EM.Tests
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
+            collection.AddScoped<ICompanyContactService, CompanyContactService>();
+            collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
             collection.AddScoped<IEnvironmentService, EnvironmentService>();
+            collection.AddScoped<PhoneValidator>();
+            collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
             collection.AddScoped<IDocumentManagementService, DocumentManagementService>();
             collection.AddScoped<IDocumentManagementRepository, DocumentManagementRepository>();
             collection.AddScoped<IDistributionPackageCreateValidator, DistributionPackageCreateValidator>();
@@ -380,8 +387,6 @@ namespace EM.Tests
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
 
-            collection.AddSingleton(typeof(ILog<>), typeof(Log4NetAdapter<>));
-
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
             {
@@ -411,6 +416,14 @@ namespace EM.Tests
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
+            collection.AddScoped<IContactInfoDal, ContactInfoDal>();
+            collection.AddScoped<IGrantDal, GrantDal>();
+            collection.AddScoped<ITransactionDal, TransactionDal>();
+            collection.AddScoped<IEmConfiguration>(x => new EmConfigurationProvider()
+            {
+                EmailDomain = "@certent.com",
+                Environment = "local",
+            });
 
             // non-db dependency injection
             collection.AddTransient<IPathProvider>(isp => new TestPathProvider(""));

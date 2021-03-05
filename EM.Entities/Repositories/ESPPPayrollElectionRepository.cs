@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories
 {
     public class ESPPPayrollElectionRepository : SessionInfoRepository, IESPPPayrollElectionRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPPayrollElectionRepository>();
 
         public ESPPPayrollElectionRepository(IOracleContext databaseContext) : base(databaseContext) { }
         
@@ -60,8 +60,7 @@ namespace EM.Entities.Repositories
                 payrollElection.Withdraw = string.IsNullOrWhiteSpace(entity.WITHDRAW) ? false : entity.WITHDRAW.Equals("Y", StringComparison.InvariantCultureIgnoreCase);
                 payrollElections.Add(payrollElection);
             }
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, payrollElections.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {payrollElections.Count}");
             return payrollElections;
         }
 
@@ -115,8 +114,7 @@ namespace EM.Entities.Repositories
                     payrollElections.Add(payrollElection);
                 }
             }
-            if (Log.IsDebugEnabled) Log.DebugFormat("Method: {0}, Execution Time: {1} Milliseconds, Record Count: {2}",
-                System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, payrollElections.Count);
+            Log.Debug($"Method: {System.Reflection.MethodBase.GetCurrentMethod().Name}, Execution Time: {(DateTime.Now - begin).TotalMilliseconds} Milliseconds, Record Count: {payrollElections.Count}");
             return payrollElections;
         }
     }

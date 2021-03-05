@@ -185,6 +185,22 @@
             return createPromise;
         }
         convertProposedPlan(plan: IStockIncentivePlan): ng.IPromise<ISaveResult> {
+            this.loadDefaults();
+            this.planRoundingRules.forEach((planRoundingRule) => {
+                let roundingParams = planRoundingRule.displayName.split(' ');
+                let roundingTreatment = roundingParams[3];
+                if (planRoundingRule.displayName.indexOf('Pay Out') > -1) roundingTreatment = 'Pay Out';
+                else if (planRoundingRule.displayName.indexOf('Place in Taxes') > -1) roundingTreatment = 'Place in Taxes';
+
+                if (planRoundingRule.roundingPurpose === 'Restricted Awards Tax Payment: Withhold to Cover' ||
+                    planRoundingRule.roundingPurpose === 'Handling of DOWN Exercise Residual Amounts' ||
+                    planRoundingRule.roundingPurpose === 'Handling of UP Exercise Residual Amounts') {
+
+                    planRoundingRule.roundingRule = roundingParams[1] as RoundingRule;
+                    planRoundingRule.roundingResidualTreatment = roundingTreatment as RoundingResidualTreatment;
+                }
+            });
+            plan.roundingRuleDefinitions = this.planRoundingRules;
             const createPromise = this.planGatewaySvc.convertProposedPlan(plan);
             return createPromise;
         }

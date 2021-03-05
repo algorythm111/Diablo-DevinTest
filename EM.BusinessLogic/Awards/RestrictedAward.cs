@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.Awards
         public decimal VestedAndReleasedShares => SharesVested ?? 0 + SharesReleased;
         public List<RestrictedAwardCancellation> Cancellations { get; set; }
         public List<RestrictedAwardRepurchase> Repurchases { get; set; }
+
         public List<CancellationSegment> CombinedCancellations
         {
             get

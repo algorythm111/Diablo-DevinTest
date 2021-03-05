@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
         }
 
         #region Business Service layer
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<OrderRepository>();
         private readonly IFIXService fixService;
 
         [Transaction]
@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                Log.Warn($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                Log.Warning($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
                 return CancelOrderResult.CreateErrorResult(
                     OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderNotFound);
             }
@@ -55,7 +55,7 @@ namespace EM.Entities.Repositories
                 string cancellationValidationMessage = CheckIfOrderCanBeCancelled(order, exchangeNextOpenDate, role);
                 if (!string.IsNullOrEmpty(cancellationValidationMessage))
                 {
-                    Log.Warn($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
+                    Log.Warning($"Cannot cancel the order. Order id {orderId} for eqid {equityHolderId} reason: {cancellationValidationMessage}.");
                     return CancelOrderResult.CreateErrorResult(
                         OrderServiceConstProvider.SystemCancelUserId, OrderServiceConstProvider.OrderCannotBeCanceled);
                 }
@@ -108,7 +108,7 @@ namespace EM.Entities.Repositories
             Order order = GetOrderByIdForEquityHolder(orderId, companyId, equityHolderId);
             if (order == null)
             {
-                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
+                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} compid {companyId} not found.");
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.OrderNotFound);
             }
 
@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
             string limitChangeValidationError = CheckIfLimitPriceCanBeChanged(order, brokerSetup, exchangeNextOpenDate, role);
             if (!string.IsNullOrEmpty(limitChangeValidationError))
             {
-                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {limitChangeValidationError}.");
+                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {limitChangeValidationError}.");
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeNotAllowed);
             }
 
@@ -128,14 +128,14 @@ namespace EM.Entities.Repositories
             string newLimitPriceValidationError = GetLimitPriceValidation(order, brokerSetup, newLimitPrice);
             if (!string.IsNullOrEmpty(newLimitPriceValidationError))
             {
-                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {newLimitPriceValidationError}.");
+                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {newLimitPriceValidationError}.");
                 return ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.InvalidNewLimitPriceRequested);
             }
 
             string maxTransactionValueValidationError = ValidateMaxTransactionLimitForExistingOrders(brokerSetup, order.REQUESTEDSHAREQUANTITY, newLimitPrice);
             if (!string.IsNullOrEmpty(maxTransactionValueValidationError))
             {
-                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {maxTransactionValueValidationError}.");
+                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} reason: {maxTransactionValueValidationError}.");
                 return ChangeLimitOrderResult.CreateErrorResult(maxTransactionValueValidationError);
             }
 
@@ -155,7 +155,7 @@ namespace EM.Entities.Repositories
                 limitOrderExpirationDate);
             if (!string.IsNullOrEmpty(fixError))
             {
-                Log.Warn($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} encountered FIX error: {fixError}.");
+                Log.Warning($"Cannot change limit price on the order. Order id {orderId} for eqid {equityHolderId} encountered FIX error: {fixError}.");
                 var errRes = ChangeLimitOrderResult.CreateErrorResult(OrderServiceConstProvider.LimitPriceChangeFixError);
                 errRes.FixErrorMessage = fixError;
                 errRes.FixErrorCode = returnCode.ToString();
@@ -484,42 +484,42 @@ namespace EM.Entities.Repositories
             if (string.IsNullOrEmpty(webserviceHost))
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid webserviceHost");
+                Log.Warning("Failed to submit FIX order. Invalid webserviceHost");
             }
             if (string.IsNullOrEmpty(suid))
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid SUID");
+                Log.Warning("Failed to submit FIX order. Invalid SUID");
             }
             if (string.IsNullOrEmpty(ticker))
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid ticker");
+                Log.Warning("Failed to submit FIX order. Invalid ticker");
             }
             if (string.IsNullOrEmpty(accountNumber))
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid accountNumber");
+                Log.Warning("Failed to submit FIX order. Invalid accountNumber");
             }
             if (numberOfShares < 1)
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid numberOfShares");
+                Log.Warning("Failed to submit FIX order. Invalid numberOfShares");
             }
             if (brokerId < 1)
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid brokerId");
+                Log.Warning("Failed to submit FIX order. Invalid brokerId");
             }
             if (advisorId.GetValueOrDefault() < 1)
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid advisorId");
+                Log.Warning("Failed to submit FIX order. Invalid advisorId");
             }
             if (limitPrice.GetValueOrDefault() < 0)
             {
                 hasError = true;
-                Log.Warn("Failed to submit FIX order. Invalid limitPrice");
+                Log.Warning("Failed to submit FIX order. Invalid limitPrice");
             }
             return hasError;
         }

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using NewRelic.Api.Agent;
+using System.Security.Cryptography.X509Certificates;
 
 namespace EM.Entities
 {
@@ -18,7 +19,7 @@ namespace EM.Entities
             Expression<Func<TOuter, TInner, TResult>> resultSelector)
         {
             return outer.LeftJoin(inner, outerKey, innerKey, resultSelector)
-                .Union(inner.LeftJoin(outer, innerKey, outerKey, (i, o) => resultSelector.Invoke(o, i)));
+               .Union(inner.LeftJoin(outer, innerKey, outerKey, (i, o) => resultSelector.Invoke(o, i)));
         }
     }
 }

@@ -14,8 +14,7 @@ namespace EM.Services
     public class Global : System.Web.HttpApplication
     {
         private ILogger _logger;
-        private static log4net.ILog _oldLogger = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
-
+        
         /// <summary>
         /// Fires on appstart before anything else
         /// </summary>
@@ -35,10 +34,8 @@ namespace EM.Services
             _logger = Log.Logger.ForContext<Global>();
 
             _logger.Information("EM.Services is starting.");
-            _oldLogger.Info("EM.Services is starting."); ;
         }
-
-
+        
         /// <summary>
         /// Fires everytime a new session is started
         /// </summary>
@@ -81,7 +78,6 @@ namespace EM.Services
             if (lastException.Message != "The operation was canceled.")
             {
                 _logger.Error(lastException, "Unhandled exception caught by global.asax handler.");
-                _oldLogger.Error("Unhandled exception caught by global.asax handler.", lastException);
             }
         }
 
@@ -103,7 +99,6 @@ namespace EM.Services
         protected void Application_End(object sender, EventArgs e)
         {
             _logger.Information("EM.Services is stopping.");
-            _oldLogger.Info("EM.Services is stopping.");
         }
     }
 }

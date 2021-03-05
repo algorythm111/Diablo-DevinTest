@@ -1,4 +1,7 @@
-﻿using System;
+﻿using EM.DTO.Documents.Enums;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,7 +14,8 @@ namespace EM.DTO.Documents.Envelopes
         public int RecipientIndex { get; set; }
         public int SignOrder { get; set; }
         public string DisplayName { get; set; }
-        public string RecipientRole{ get; set; } // enum
+        [JsonConverter(typeof(StringEnumConverter))]
+        public RecipientRole RecipientRole { get; set; } 
         public string ValidationMessage { get; set; }
     }
 }

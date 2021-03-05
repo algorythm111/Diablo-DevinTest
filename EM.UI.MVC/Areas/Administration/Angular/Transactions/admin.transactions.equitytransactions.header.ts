@@ -2,9 +2,31 @@
     'use strict';
     angular.module("admin.transactions").controller("adminTransactionsEquityTransactionsHeaderCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "uiAlertsService", "$scope", "$uibModal", "exerciseStatusEnum", "$localStorage", "$confirm", "roleEnum"];
+    ctrlFn.$inject = [
+        "transactionSvc",
+        "$stateParams",
+        "$state",
+        "uiAlertsService",
+        "$scope",
+        "$uibModal",
+        "exerciseStatusEnum",
+        "$localStorage",
+        "$confirm",
+        "roleEnum"
+    ];
 
-    function ctrlFn(transactionSvc, $stateParams, $state, uiAlertsService, $scope, $uibModal, exerciseStatusEnum, $localStorage, $confirm, roleEnum) {
+    function ctrlFn(
+        transactionSvc: TransactionService,
+        $stateParams: ng.ui.IStateParamsService,
+        $state: ng.ui.IStateService,
+        uiAlertsService: IUiAlertsService,
+        $scope,
+        $uibModal: ng.ui.bootstrap.IModalService,
+        exerciseStatusEnum,
+        $localStorage: LocalStorageService,
+        $confirm: IConfirmFactory,
+        roleEnum: RoleEnum,
+    ) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
         vm.transactionSvc.exerciseId = Number($stateParams.id);
@@ -17,10 +39,18 @@
         $scope.optionDetailForm = {};
         $scope.piuRepurchaseEventForm = {};
 
-        vm.currentState = $state.current.name;
-
         vm.isDocumentsTabActive = function () {
-            return $state.current.name === 'Transactions.EquityTransactions.Details.DocumentsTab';
+            return $state.current.name === 'Transactions.EquityTransactions.Details.DocumentsTab'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments';
+        }
+
+        vm.isRsEventTabBarDisplayed = function () {
+            if (!vm.transactionSvc.isDocumentManagementEnabled) {
+                return false;
+            }
+
+            return $state.current.name === 'Transactions.EquityTransactions.Details.RSEvent'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments'
         }
 
         vm.save = function () {
@@ -36,34 +66,42 @@
         };
 
         vm.viewRelatedParticipant = function () {
-            if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
+            if ($state.current.name === "Transactions.EquityTransactions.Details.RSEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.RSDocuments" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PIUEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.rsEvent.equityHolder.id;
+                return;
             }
-            if (vm.currentState === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
+            if ($state.current.name === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
                 window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.piuRepurchaseEvent.equityHolder.id;
+                return;
             }
             window.location.href = '/em/Administration/Participants/Detail/' + vm.transactionSvc.exercise.equityholder.id;
         };
 
         vm.viewRelatedGrant = function () {
-            if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PIUEvent" ||
-                vm.currentState === "Transactions.EquityTransactions.Details.PPIUEvent") {
+            if ($state.current.name === "Transactions.EquityTransactions.Details.RSEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.RSDocuments" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PerformanceEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PIUEvent" ||
+                $state.current.name === "Transactions.EquityTransactions.Details.PPIUEvent") {
                 if (vm.transactionSvc.rsEvent.restrictedAward.performanceAwardType && vm.transactionSvc.rsEvent.restrictedAward.awardType === "PIU") {
                     window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
+                    return;
                 } else {
                     window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.rsEvent.restrictedAward.awardType + "/" + vm.transactionSvc.rsEvent.awardId;
+                    return;
                 }
             }
-            if (vm.currentState === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
+            if ($state.current.name === "Transactions.EquityTransactions.Details.PiuRepurchaseEvent") {
                 if (vm.transactionSvc.piuRepurchaseEvent.restrictedAward.performanceAwardType && vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType === "PIU") {
                     window.location.href = "/em/Administration/Grants/Detail/P" + vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType + "/" + vm.transactionSvc.piuRepurchaseEvent.awardId;
+                    return;
                 } else {
                     window.location.href = "/em/Administration/Grants/Detail/" + vm.transactionSvc.piuRepurchaseEvent.restrictedAward.awardType + "/" + vm.transactionSvc.piuRepurchaseEvent.awardId;
+                    return;
                 }
             }
 
@@ -108,17 +146,17 @@
             uiAlertsService.createSavingAlert();
             vm.transactionSvc.isInitialized.initialized = false;
             var recalculatePromise = vm.transactionSvc.recalculateAndSavePromise(vm.transactionSvc.exercise.transaction.id, vm.transactionSvc.exercise.transaction);
-            recalculatePromise.then(function () {
+            recalculatePromise.then(() => {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavedAlert();
                 $state.go("Transactions.EquityTransactions.Details.DetailsTab", { id: $stateParams.id }, { reload: true });
                 updateActionMenu();
             });
-            recalculatePromise.catch(function (response) {
+            recalculatePromise.catch(response => {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(response);
             });
-            recalculatePromise.finally(function () {
+            recalculatePromise.finally(() => {
                 vm.transactionSvc.initializeExercise();
             });
         };
@@ -175,9 +213,9 @@
                     // Display a confirmation message to create lot when the exercise is saved.
                     $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
                         { size: "sm" })
-                        .then(function () {
+                        .then(() => {
                             vm.persistExercise(shouldExit, true);
-                        }, function () {
+                        }, () => {
                             vm.transactionSvc.exercise.transaction.exerciseStatus = vm.transactionSvc.prevExerciseStatus;
                         });
                 } else {
@@ -320,7 +358,8 @@
         var isReadWriteSecurityLevel = !isNaN(+$localStorage.userProfileLocal.securityLevel) &&
             +$localStorage.userProfileLocal.securityLevel > 1;
 
-        if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
+        if ($state.current.name === 'Transactions.EquityTransactions.Details.RSEvent'
+            || $state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments') {
             // init rs event detail
             vm.transactionSvc.transactionType = "RS Event";
 
@@ -328,12 +367,14 @@
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -341,15 +382,17 @@
                 },
                 {
                     displayName: "VIEW PARTICIPANT RECORD",
-                    action: vm.viewRelatedParticipant
+                    action: vm.viewRelatedParticipant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: "VIEW GRANT RECORD",
-                    action: vm.viewRelatedGrant
+                    action: vm.viewRelatedGrant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ];
+            ] as uic.types.ICallbackAction[];
         }
-        else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+        else if ($state.current.name === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
 
             vm.transactionSvc.transactionType = "Performance Event";
 
@@ -357,12 +400,14 @@
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -371,29 +416,34 @@
                 },
                 {
                     displayName: "VIEW PARTICIPANT RECORD",
-                    action: vm.viewRelatedParticipant
+                    action: vm.viewRelatedParticipant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: "VIEW GRANT RECORD",
-                    action: vm.viewRelatedGrant
+                    action: vm.viewRelatedGrant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ];
+            ] as uic.types.ICallbackAction[];
         }
-        else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+        else if ($state.current.name === 'Transactions.EquityTransactions.Details.PIUEvent'
+            || $state.current.name === 'Transactions.EquityTransactions.Details.PPIUEvent') {
 
             vm.transactionSvc.transactionType = "PIU Event";
-            vm.transactionSvc.isPerformancePiu = vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent';
+            vm.transactionSvc.isPerformancePiu = $state.current.name === 'Transactions.EquityTransactions.Details.PPIUEvent';
 
             vm.actionList = [
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -402,25 +452,29 @@
                 },
                 {
                     displayName: "VIEW PARTICIPANT RECORD",
-                    action: vm.viewRelatedParticipant
+                    action: vm.viewRelatedParticipant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: "VIEW GRANT RECORD",
-                    action: vm.viewRelatedGrant
+                    action: vm.viewRelatedGrant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ];
-        } else if (vm.currentState === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
+            ] as uic.types.ICallbackAction[];
+        } else if ($state.current.name === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
             vm.transactionSvc.transactionType = "PIU Repurchase";
             vm.actionList = [
                 {
                     displayName: 'SAVE',
                     action: vm.savePiuRepurchase,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.savePiuRepurchaseAndExit,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 }, {
                     displayName: 'EXIT WITHOUT SAVING',
                     action: vm.exit,
@@ -434,7 +488,7 @@
                     displayName: "VIEW GRANT RECORD",
                     action: vm.viewRelatedGrant
                 }
-            ];
+            ] as uic.types.ICallbackAction[];
         } else {
             vm.transactionSvc.transactionType = "Exercise";
 
@@ -442,12 +496,14 @@
                 {
                     displayName: 'SAVE',
                     action: vm.save,
-                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'SAVE AND EXIT',
                     action: vm.saveAndExit,
-                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel
+                    safeForReadOnly: isAdvisorRole && isReadWriteSecurityLevel,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'EXIT WITHOUT SAVING',
@@ -455,11 +511,13 @@
                 },
                 {
                     displayName: "VIEW PARTICIPANT RECORD",
-                    action: vm.viewRelatedParticipant
+                    action: vm.viewRelatedParticipant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: "VIEW GRANT RECORD",
-                    action: vm.viewRelatedGrant
+                    action: vm.viewRelatedGrant,
+                    disabled: () => !transactionSvc.isInitialized.initialized
                 },
                 {
                     displayName: 'RECALCULATE AND SAVE',
@@ -484,7 +542,7 @@
                     action: vm.printSummary,
                     safeForReadOnly: true
                 }
-            ];
+            ] as uic.types.ICallbackAction[];
         }
 
         vm.persistExercise = function (shouldExit, createLot) {
@@ -499,10 +557,14 @@
 
             let alert = {} as IAlert;
 
-            if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent' ||
-                vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent' || vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+            if ($state.current.name === 'Transactions.EquityTransactions.Details.RSEvent'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.PerformanceEvent'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.PPIUEvent'
+                || $state.current.name === 'Transactions.EquityTransactions.Details.PIUEvent'
+            ) {
 
-                if (activeForm.$invalid) {
+                if (activeForm && activeForm.$invalid) {
                     uiAlertsService.clearAlerts();
                     alert.type = "danger";
                     alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
@@ -532,7 +594,7 @@
                 vm.transactionSvc.sourceEvent = "OptionExercise";
                 savePromise = vm.transactionSvc.updateExercise();
             }
-            savePromise.then(function () {
+            savePromise.then(() => {
                 if (shouldExit) {
                     vm.exit();
                 }
@@ -559,19 +621,25 @@
                     });
                 }
 
-                if (vm.currentState === 'Transactions.EquityTransactions.Details.RSEvent') {
+                if ($state.current.name === 'Transactions.EquityTransactions.Details.RSEvent') {
                     $state.go("Transactions.EquityTransactions.Details.RSEvent",
                         { id: $stateParams.id },
                         { reload: false }
                     );
                 }
-                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
+                else if ($state.current.name === 'Transactions.EquityTransactions.Details.RSDocuments') {
+                    $state.go("Transactions.EquityTransactions.Details.RSDocuments", { id: $stateParams.id }, { reload: false });
+                }
+                else if ($state.current.name === 'Transactions.EquityTransactions.Details.DocumentsTab') {
+                    $state.go("Transactions.EquityTransactions.Details.DocumentsTab", { id: $stateParams.id }, { reload: false });
+                }
+                else if ($state.current.name === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PerformanceEvent", { id: $stateParams.id }, { reload: true });
                 }
-                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PIUEvent') {
+                else if ($state.current.name === 'Transactions.EquityTransactions.Details.PIUEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PIUEvent", { id: $stateParams.id }, { reload: true });
                 }
-                else if (vm.currentState === 'Transactions.EquityTransactions.Details.PPIUEvent') {
+                else if ($state.current.name === 'Transactions.EquityTransactions.Details.PPIUEvent') {
                     $state.go("Transactions.EquityTransactions.Details.PPIUEvent", { id: $stateParams.id }, { reload: true });
                 }
                 else if (window.location.href.endsWith("/Order")) {
@@ -590,15 +658,17 @@
 
                 updateActionMenu();
             });
-            savePromise.catch(function (response) {
+            savePromise.catch(response => {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(response);
             });
-            savePromise.finally(function () {
-                if (vm.currentState === "Transactions.EquityTransactions.Details.RSEvent") {
+            savePromise.finally(() => {
+                if ($state.current.name === "Transactions.EquityTransactions.Details.RSEvent"
+                    || $state.current.name === "Transactions.EquityTransactions.Details.RSDocuments") {
                     vm.transactionSvc.initializeRSEventDetail();
-                } else if (vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent'
-                    && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent') {
+                } else if ($state.current.name !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
+                    && $state.current.name !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                    && $state.current.name !== 'Transactions.EquityTransactions.Details.PIUEvent') {
                     vm.transactionSvc.initializeExercise(); // use initializeExercise to reload the transaction
                 }
             });
@@ -614,7 +684,12 @@
         }
 
         function updateActionMenu() {
-            if (vm.currentState !== 'Transactions.EquityTransactions.Details.RSEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PerformanceEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PPIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PIUEvent' && vm.currentState !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
+            if ($state.current.name !== 'Transactions.EquityTransactions.Details.RSEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.RSDocuments'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PerformanceEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PPIUEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PIUEvent'
+                && $state.current.name !== 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
                 vm.actionList.forEach(function (action) {
                     if (action.displayName === "RECALCULATE AND SAVE") {
                         action.disabled = vm.transactionSvc.exercise.transaction.exerciseStatus === exerciseStatusEnum.settled;
@@ -645,9 +720,9 @@
         //    (This happens after the page is loaded or after the transaction is saved)
         // 2. User has entered the number of shares exercised (potentially changing it to or from zero) 
         $scope.$watchGroup([
-            function () { return vm.transactionSvc.exercise.transaction; },
-            function () { return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised; }
-        ], function () {
+            () => { return vm.transactionSvc.exercise.transaction; },
+            () => { return vm.transactionSvc.exercise.transaction && vm.transactionSvc.exercise.transaction.sharesExercised; }
+        ], () => {
             if (!vm.transactionSvc.exercise.transaction) return;
             if (!vm.transactionSvc.exercise.transaction.exerciseStatus) return;
             updateActionMenu();
@@ -660,6 +735,7 @@
         function getContainerClassName(stateName: string) {
             switch (stateName) {
                 case "Transactions.EquityTransactions.Details.DocumentsTab":
+                case "Transactions.EquityTransactions.Details.RSDocuments":
                     return "static-header-view-container";
                 case "Transactions.EquityTransactions.Details.RSEvent":
                 case "Transactions.EquityTransactions.Details.PerformanceEvent":

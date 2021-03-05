@@ -25,7 +25,7 @@ namespace EM.Entities.Repositories
 {
     public class PlanRepository : SessionInfoRepository, IPlanRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
 
         public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)
@@ -305,7 +305,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]", ex);
+                    Log.Warning($"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]", ex);
                 }
                 defs.Add(vestingDef);
             }
@@ -403,7 +403,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
                 }
 
                 defs.Add(def);
@@ -1051,9 +1051,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ConvertProposed(int proposedPlanId, int companyId, int userId)
+        public ISaveResult ConvertProposed(StockIncentivePlan planWithRoundingRules, int companyId, int userId)
         {
-            var plan = GetPlan(proposedPlanId, companyId, true);
+            var plan = GetPlan(planWithRoundingRules.Id, companyId, true);
             if (plan == null)
             {
                 return new SaveResult() { Errors = new[] { "Proposed plan not found." } };
@@ -1063,6 +1063,8 @@ namespace EM.Entities.Repositories
             plan.CompanyId = companyId;
             plan.IsProposed = false;
 
+            plan.RoundingRuleDefinitions = planWithRoundingRules.RoundingRuleDefinitions;
+
             var saveResult = PersistPlan(plan, companyId, true);
 
             if (!saveResult.Successful)
@@ -1070,7 +1072,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeleteProposedPlan(proposedPlanId, companyId, userId);
+            var deleteResult = DeleteProposedPlan(planWithRoundingRules.Id, companyId, userId);
 
             if (!deleteResult.Successful)
             {
@@ -2163,7 +2165,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2796,7 +2798,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2996,7 +2998,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warn($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
                 }
 
                 defs.Add(def);

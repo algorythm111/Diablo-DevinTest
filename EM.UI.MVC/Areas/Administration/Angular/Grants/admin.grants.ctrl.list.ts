@@ -2,8 +2,8 @@
     angular.module('admin.grants').controller('adminGrantListController', ctrlFn);
 
 
-    ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage"];
-    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage) {
+    ctrlFn.$inject = ["grantGateway", "$q", "$scope", "grantService", "uiAlertsService", "$confirm", "gatewaySvc", "$sessionStorage", "$timeout", "uiGridConstants", "$localStorage", "uiMessageProvider"];
+    function ctrlFn(grantGateway, $q, $scope, grantService, uiAlertsService, $confirm, gatewaySvc, $sessionStorage, $timeout, uiGridConstants, $localStorage, uiMessageProvider: util.interfaces.IUiMessageProvider) {
         var me = this;
         currentContext.set("ADMINISTRATION.GRANTS");
 
@@ -65,6 +65,19 @@
 
         //delete grant 
         me.deleteGrant = function () {
+            const selectedGrants = $scope.selectedGrants;
+            const grantsWithLongSharesLots = selectedGrants.filter((grant: any) =>
+                grant.hasOwnProperty("hasLongSharesLots") && !!grant.hasLongSharesLots
+            );
+            
+            if (grantsWithLongSharesLots.length > 0) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.addNewAlert({
+                    message: uiMessageProvider.AwardsWithActiveLotsWarning,
+                    type: "warning"
+                });
+                return;
+            }
 
             $confirm({ text: 'Selected grant(s) will be deleted. This cannot be reversed.' }, { size: 'sm' }).then(function () {
                 uiAlertsService.clearAlerts();

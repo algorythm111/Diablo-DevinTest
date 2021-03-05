@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.LongShares
         public DateTime? approvedEndDate { get; set; }
         public decimal? sharesApproved { get; set; }
         public bool PreClearanceLotExist { get; set; }
+        public bool isInBatch { get; set; }
 
         #region calculated values
         public decimal sharesSoldOrTransfered { get; set; }

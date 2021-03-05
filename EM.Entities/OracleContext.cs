@@ -80,7 +80,11 @@ using EM.Entities.Analytics.Configurations;
 using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using NewRelic.Api.Agent;
+using System.Runtime.CompilerServices;
 
+[assembly: InternalsVisibleTo("EM.Tests")]
+[assembly: InternalsVisibleTo("Newtonsoft.Json")]
+[assembly: InternalsVisibleTo("DynamicProxyGenAssembly2")] // for unit tests
 namespace EM.Entities
 {
 
@@ -741,6 +745,7 @@ namespace EM.Entities
         public DbSet<EMS_LONG_SHARES_TRANSACTION> EMS_LONG_SHARES_TRANSACTIONS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_ERROR> EMS_LONG_SHARES_EVENT_ERRORS { get; set; }
         public DbSet<EMS_LONG_SHARES_EVENT_LOG> EMS_LONG_SHARES_EVENT_LOG { get; set; }
+        public DbSet<EMS_LONG_SHARES_RS_SALE_INT_BATCH> EMS_LONG_SHARES_RS_SALE_INT_BATCHES { get; set; }
         #endregion
 
         //schema properties
@@ -817,7 +822,7 @@ namespace EM.Entities
         public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
         public DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
-
+        
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -1452,6 +1457,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_LOT_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_TRANSACTION_Configuration());
             modelBuilder.Configurations.Add(new EMS_LONG_SHARES_EVENT_LOG_Configuration());
+            modelBuilder.Configurations.Add(new EMS_LONG_SHARES_RS_SALE_INT_BATCH_Configuration());
             #endregion
 
             //schema properties

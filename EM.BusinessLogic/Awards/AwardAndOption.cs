@@ -88,6 +88,8 @@ namespace EM.BusinessLogic.Awards
         public decimal? OriginalSharesGranted { get; set; }
         public string PiuDistributionMethod { get; set; } //enum 
         public decimal? PiuSharesRespurchased { get; set; }
+        public bool HasLongSharesLots { get; set; }
+
         public AwardAndOption()
         {
             EquityHolder = new EquityHolder();

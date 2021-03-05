@@ -14,7 +14,7 @@ namespace EM.Entities.Repositories
 {
     public class NotificationQualifierRepository : SessionInfoRepository, INotificationQualifierRepository
     {
-        private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<NotificationQualifierRepository>();
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly INotificationQualifierDal _notificationQualifierDal;

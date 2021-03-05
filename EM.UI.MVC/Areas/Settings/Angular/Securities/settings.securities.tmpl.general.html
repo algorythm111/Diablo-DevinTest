@@ -115,6 +115,7 @@
                                 <input type="text" class="form-control input-sm text-right"
                                        min="0"
                                        ng-model="ctrl.securitySvc.securityDetail.originalPrice" required element-modifier="inputValModifier"
+                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0 && ctrl.securitySvc.securityId > 0"
                                        valuetype="price"  
                                        format-numbers precision="6"
@@ -138,12 +139,15 @@
                                 <label class="form-label">
                                     CONVERSION PRICE
                                 </label>
-                                <input type="text"
-                                       min="0"
-                                       onkeypress="return (event.charCode == 8 || event.charCode == 0) ? null : event.charCode >= 48 && event.charCode <= 57"
-                                       class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.conversionPrice"
+                                <input type="text" class="form-control input-sm text-right"
+                                       min={{ctrl.securitySvc.securityDetail.minConversionPrice}}
+                                       ng-model="ctrl.securitySvc.securityDetail.conversionPrice" element-modifier="inputValModifier"
+                                       name="conversionPrice"
+                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
-                                       ng-change="ctrl.computeShares()" format-numbers />
+                                       valuetype="price"
+                                       format-numbers precision="6"
+                                       ng-change="ctrl.computeShares()" />
                             </div>
                         </div>
                     </div>
@@ -185,9 +189,11 @@
                                 <label class="form-label">
                                     CONVERSION SHARES
                                 </label>
-                                <input type="text" class="form-control input-sm text-right" ng-model="ctrl.securitySvc.securityDetail.conversionShares"
+                                <input type="text" class="form-control input-sm text-right"
+                                       ng-model="ctrl.securitySvc.securityDetail.conversionShares"
+                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
-                                       ng-change="ctrl.computeShares()" valuetype="shares" format-numbers />
+                                       ng-change="ctrl.computeShares()" valuetype="price" format-numbers precision="6" />
                             </div>
                         </div>
                     </div>

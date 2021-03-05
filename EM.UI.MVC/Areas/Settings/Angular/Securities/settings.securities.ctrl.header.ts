@@ -10,6 +10,8 @@
         private readonly errorTickerSymbolRequired = "A Ticker Symbol is required when Security Name is not present.";
         private readonly errorInvalidFields = "There are missing or invalid fields required for save. See the tabs and fields indicated below.";
         private readonly errorGapsBetweenInterestRate = "There are gaps present between variable interest rate to/from dates.";
+        private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0'."
+        private readonly conversionPriceDescription  = "Conversion Price";
 
         public disabledBtnClass = "";
 
@@ -73,9 +75,20 @@
                     || this.securitySvc.seedCapital.securityName;
             }
 
-            if (this.isSeedCapitalTypeSelected()) {
-                return this.isProposed ? this.titleNewProposedSeedCapital : this.titleNewSeedCapital;
+            if (this.getCurrentSecurityType() === SecurityType.PreferredStockNonConvertible ||
+                this.getCurrentSecurityType() === SecurityType.PreferredStockConvertible) {
+                return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
             }
+            if (this.getCurrentSecurityType() === SecurityType.ConvertibleDebt) {
+                return this.isProposed ? "New Proposed Convertible Debt" : "New Convertible Debt";
+            }
+            if (this.getCurrentSecurityType() === SecurityType.Safe) {
+                return this.isProposed ? "New Proposed SAFE" : "New SAFE";
+            }
+
+            //if (this.isSeedCapitalTypeSelected()) {
+            //    return this.isProposed ? this.titleNewProposedSeedCapital : this.titleNewSeedCapital;
+            //}
 
             return this.isProposed ? this.titleNewProposedSecurity : this.titleNewSecurity;
         }
@@ -162,6 +175,12 @@
         private persistSecurity(shouldExit: boolean) {
             // clear errors
             this.uiAlertsService.clearAlerts();
+
+            this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== this.conversionPriceDescription ? 0 : 0.000001;
+            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice) {
+                this.securitySvc.validationContext.generalForm = false;
+            }
+
             // check validation
             var isValid = this.securitySvc.validationContext.isValid();
 
@@ -176,10 +195,18 @@
                 }
             } else {
                 this.securitySvc.validationContext.persistTabErrors = true;
-                var message = !this.securitySvc.securityDetail.securityName
-                    && !this.securitySvc.securityDetail.tickerSymbol
-                    ? this.errorTickerSymbolRequired
-                    : this.errorInvalidFields;
+                var message;
+
+                if (!this.securitySvc.securityDetail.securityName
+                    && !this.securitySvc.securityDetail.tickerSymbol) {
+                    message = this.errorTickerSymbolRequired;
+                }
+                else if (this.securitySvc.securityDetail.conversionPrice == 0 && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
+                    message = this.errorConversionPriceMustBeGraeterThanZero;
+                }
+                else {
+                    message = this.errorInvalidFields;
+                }
                 this.uiAlertsService.clearAndError("Security", message);
                 this.$scope.$broadcast("manualValidation", true);
             }
