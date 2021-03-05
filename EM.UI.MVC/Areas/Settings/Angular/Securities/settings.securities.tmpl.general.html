@@ -113,6 +113,7 @@
                                     ORIGINAL PRICE
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
+                                       pattern="^(\d+([.])?(\d{1,6})?)$" custom-error="This field is required and can only have maximum 6 decimals"
                                        min="0"
                                        ng-model="ctrl.securitySvc.securityDetail.originalPrice" required element-modifier="inputValModifier"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
@@ -140,6 +141,7 @@
                                     CONVERSION PRICE
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
+                                       pattern="^(\d+([.])?(\d{1,6})?)$" custom-error="This field can only have maximum 6 decimals"
                                        min={{ctrl.securitySvc.securityDetail.minConversionPrice}}
                                        ng-model="ctrl.securitySvc.securityDetail.conversionPrice" element-modifier="inputValModifier"
                                        name="conversionPrice"
@@ -190,7 +192,8 @@
                                     CONVERSION SHARES
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
-                                       ng-model="ctrl.securitySvc.securityDetail.conversionShares"
+                                       pattern="^(\d+([.])?(\d{1,6})?)$" custom-error="This field can only have maximum 6 decimals"
+                                       ng-model="ctrl.securitySvc.securityDetail.conversionShares" element-modifier="inputValModifier"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
                                        ng-change="ctrl.computeShares()" valuetype="price" format-numbers precision="6" />
