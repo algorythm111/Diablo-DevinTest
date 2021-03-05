@@ -53,7 +53,7 @@
         vm.gridOptions.enableRowHeaderSelection = false;
 
         vm.downloadFile = function (row) {
-            window.location.href = "https://4129487128391287312.easiadmin.com/Loader_Templates/files/" + row.fileName.split(".")[0] + ".xls";
+            window.location.href = "https://4129487128391287312.certent.com/Loader_Templates/files/" + row.fileName.split(".")[0] + ".xls";
         };
 
         vm.data = [
