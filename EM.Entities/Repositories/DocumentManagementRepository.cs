@@ -5188,6 +5188,14 @@ namespace EM.Entities.Repositories
                     e => e.erl.ENTITYLINKID,
                     sc => sc.ID,
                     (e, sc) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, sc })
+                .LeftJoin(this.context.BS__EMS_STOCK_OPTION_EXERCISES,
+                    e => e.erl.ENTITYLINKID,
+                    x => x.EXERCISEID,
+                    (e, x) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, e.sc, ex = x })
+                .LeftJoin(this.context.EMS_RS_TAXABLE_EVENTS,
+                    e => e.erl.ENTITYLINKID,
+                    x => x.RSTAXABLEEVENTID,
+                    (e, x) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, e.sc, e.ex, te = x })
                 .LeftJoin(this.context.EMS_EQUITYHOLDERS,
                     e => e.erl.ENTITYLINKID,
                     eqh => eqh.EQUITYHOLDERID,
@@ -5200,6 +5208,8 @@ namespace EM.Entities.Repositories
                         EMS_RS_AWARD = e.rs,
                         BS__EMS_SECURITY_ISSUE = e.sec,
                         EMS_SEEDCAPITAL_SECURITY_ISSUE = e.sc,
+                        BS__EMS_STOCK_OPTION_EXERCISE = e.ex,
+                        EMS_RS_TAXABLE_EVENT = e.te,
                         EMS_EQUITYHOLDER = eqh
                     });
         }
@@ -5506,6 +5516,8 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SeedCapitalIssue ? e.EMS_SEEDCAPITAL_SECURITY_ISSUE.EMS_EQUITYHOLDER :
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.SecurityIssue ? e.BS__EMS_SECURITY_ISSUE.EMS_EQUITYHOLDER :
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.Exercise ? e.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsEvent ? e.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD.EMS_EQUITYHOLDER :
                         null;
         }
 
@@ -6233,6 +6245,8 @@ namespace EM.Entities.Repositories
             public COMPANY_CONTACT COMPANY_CONTACT { get; set; }
             public DOCUMENT_ENVELOPE_RCPT_LINK DOCUMENT_ENVELOPE_RCPT_LINK { get; set; }
             public DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
+            public BS__EMS_STOCK_OPTION_EXERCISE BS__EMS_STOCK_OPTION_EXERCISE { get; set; }
+            public EMS_RS_TAXABLE_EVENT EMS_RS_TAXABLE_EVENT { get; set; }
         }
 
         internal class StaticValidationContainer
