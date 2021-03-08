@@ -922,14 +922,14 @@ namespace EM.Entities.Repositories
                 if (!transactionNumber.HasValue) transactionNumber = 0;
                 transactionNumber = transactionNumber + 1;
 
-                var trackCancellationIds = new List<KeyValuePair<DateTime, int>>();
+                var trackCancellationIds = new List<KeyValuePair<DateTime?, decimal>>();
                 var trackCancellationReasons = new Dictionary<DateTime, string>();
 
                 //vesting segment
                 var awardEnumTranslator = new AwardEnumTranslator();
                 cancellation.VestingSegments.Where(a => a.CancelShares > 0).OrderBy(a => a.VestDate).ToList().ForEach(c =>
                   {
-                      var key = context.Database.SqlQuery<int>("select seq_ems_rs_award_cancellation.nextval from dual").First();
+                      var key = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
                       var cancelEntity = new EMS_RS_AWARD_CANCELLATION();
                       cancelEntity.RSCANCELLATIONID = key;
                       cancelEntity.RSAWARDID = awardId;
@@ -950,36 +950,63 @@ namespace EM.Entities.Repositories
 
                       context.EMS_RS_AWARD_CANCELLATIONS.Add(cancelEntity);
 
-                      trackCancellationIds.Add(new KeyValuePair<DateTime, int>(c.VestDate, key));
+                      trackCancellationIds.Add(new KeyValuePair<DateTime?, decimal>(c.VestDate, key));
                       trackCancellationReasons.Add(c.VestDate, cancellationReason == "CANT" ? "T" : cancellationReason);
 
                   });
 
-                // 
+                var trackDeusCancellations = new Dictionary<DateTime, decimal>();
                 cancellation.DeuCancellations.ForEach(deu =>
                 {
-                    var deulist = deu.VestingSegments.Join(trackCancellationIds, segs => new { A = segs.VestDate }, trackIds => new { A = trackIds.Key }, (seglist, trackIds) => new { seglist, trackIds })
+                    var deulist = deu.VestingSegments.LeftJoin(trackCancellationIds, segs => new { A = (DateTime?)segs.VestDate }, trackIds => new { A = trackIds.Key }, (seglist, trackIds) => new { seglist, trackIds })
                         .Where(s => s.seglist.CancelShares > 0 || s.seglist.CancelCash > 0).ToList();
 
-                    deulist.ForEach(
-                            segment =>
+                    deulist.ForEach(segment =>
+                    {
+                        if (segment.trackIds.Key == null)
+                        {
+                            if (!trackDeusCancellations.Any(s => s.Key == segment.seglist.VestDate))
                             {
-                                var key = context.Database.SqlQuery<int>("select seq_ems_deu_cancellation.nextval from dual").First();
-                                var deuCancellation = new EMS_DEU_CANCELLATION();
-                                deuCancellation.DEUCANCELLATIONID = key;
-                                deuCancellation.CANCELLATIONDATE = cancellation.CancellationDate.Date;
-                                deuCancellation.SHARESCANCELLED = segment.seglist.CancelShares; // only for stock, set cashdeucancelled 0
-                                deuCancellation.CASHDEUCANCELLED = segment.seglist.CancelCash; // only for cash accrued, set sharescancelled 0
-                                deuCancellation.DEUINTERESTCANCELLED = segment.seglist.CancelCashInterest; // only for cash accrued
-                                deuCancellation.LASTMODDATETIME = DateTime.Now;
-                                deuCancellation.LASTMODUSERID = userId;
-                                deuCancellation.DIVEQUIVALENTSID = deu.Id;
-                                deuCancellation.CANCELLATIONREASON = trackCancellationReasons[segment.seglist.VestDate];
-                                deuCancellation.VESTDATE = segment.seglist.VestDate.Date;
-                                deuCancellation.VESTASOFDATE = cancellation.VestingAsOfdate.Date;
-                                deuCancellation.RSCANCELLATIONID = segment.trackIds.Value;
-                                context.EMS_DEU_CANCELLATIONS.Add(deuCancellation);
-                            });
+                                var rSCancellationId = context.GetSequence("seq_ems_rs_award_cancellation").GetNextVal();
+                                var cancelEntity = new EMS_RS_AWARD_CANCELLATION();
+                                cancelEntity.RSCANCELLATIONID = rSCancellationId;
+                                cancelEntity.RSAWARDID = awardId;
+                                cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
+                                cancelEntity.SHARESCANCELLED = 0;
+                                cancelEntity.DESHARESCANCELLED = 0;
+                                cancelEntity.CANCELLATIONREASON = "CANA";
+                                cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
+                                cancelEntity.CLIENTSEQUENCENO = null;
+                                cancelEntity.LASTMODDATETIME = DateTime.Now;
+                                cancelEntity.LASTMODUSERID = userId;
+                                cancelEntity.VESTDATE = segment.seglist.VestDate;
+                                cancelEntity.VESTASOFDATE = cancellation.VestingAsOfdate;
+                                cancelEntity.CANCTRANSACTIONNUMBER = transactionNumber;
+                                cancelEntity.CANCELLATIONCOMMENT = "Manual Cancellation";
+                                cancelEntity.SYSENTRYDATE = DateTime.Now;
+
+                                context.EMS_RS_AWARD_CANCELLATIONS.Add(cancelEntity);
+
+                                trackDeusCancellations.Add(segment.seglist.VestDate, rSCancellationId);
+                            }
+                        }
+
+                        var key = context.GetSequence("seq_ems_deu_cancellation").GetNextVal();
+                        var deuCancellation = new EMS_DEU_CANCELLATION();
+                        deuCancellation.DEUCANCELLATIONID = key;
+                        deuCancellation.CANCELLATIONDATE = cancellation.CancellationDate.Date;
+                        deuCancellation.SHARESCANCELLED = segment.seglist.CancelShares; // only for stock, set cashdeucancelled 0
+                        deuCancellation.CASHDEUCANCELLED = segment.seglist.CancelCash; // only for cash accrued, set sharescancelled 0
+                        deuCancellation.DEUINTERESTCANCELLED = segment.seglist.CancelCashInterest; // only for cash accrued
+                        deuCancellation.LASTMODDATETIME = DateTime.Now;
+                        deuCancellation.LASTMODUSERID = userId;
+                        deuCancellation.DIVEQUIVALENTSID = deu.Id;
+                        deuCancellation.CANCELLATIONREASON = segment.trackIds.Key == null ? "CANA" : trackCancellationReasons[segment.seglist.VestDate];
+                        deuCancellation.VESTDATE = segment.seglist.VestDate.Date;
+                        deuCancellation.VESTASOFDATE = cancellation.VestingAsOfdate.Date;
+                        deuCancellation.RSCANCELLATIONID = segment.trackIds.Key == null ? trackDeusCancellations[segment.seglist.VestDate] : segment.trackIds.Value;
+                        context.EMS_DEU_CANCELLATIONS.Add(deuCancellation);
+                    });
                 });
 
 
@@ -1058,8 +1085,7 @@ namespace EM.Entities.Repositories
 
                             //create repurchase transaction
                             var repurchaseIssue = new BS__EMS_SECURITY_ISSUE();
-                            var repurchaseIssueKey = context.Database
-                                .SqlQuery<int>("select seq_bs__ems_security_issue.nextval from dual").First();
+                            var repurchaseIssueKey = context.GetSequence("seq_bs__ems_security_issue").GetNextVal();
                             repurchaseIssue.SECURITYISSUEID = repurchaseIssueKey;
                             repurchaseIssue.SECURITYID = activeSecurityIssue.SECURITYID;
                             repurchaseIssue.EQUITYHOLDERID = activeSecurityIssue.EQUITYHOLDERID;
@@ -1107,8 +1133,7 @@ namespace EM.Entities.Repositories
                                 }
 
                                 var residualIssue = new BS__EMS_SECURITY_ISSUE();
-                                var residualIssueKey = context.Database
-                                    .SqlQuery<int>("select seq_bs__ems_security_issue.nextval from dual").First();
+                                var residualIssueKey = context.GetSequence("seq_bs__ems_security_issue").GetNextVal();
                                 residualIssue.SECURITYISSUEID = residualIssueKey;
                                 residualIssue.SECURITYID = activeSecurityIssue.SECURITYID;
 

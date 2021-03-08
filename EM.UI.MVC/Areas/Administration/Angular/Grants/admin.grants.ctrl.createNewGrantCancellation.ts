@@ -575,12 +575,6 @@
                     return;
                 }
 
-                const total = this.cancellation.vestingSegments.reduce((a, b) => a + b.cancel, 0);
-                if (total === 0) {
-                    uiAlertsService.clearAndError('Cancellation', 'There are no shares to cancel.');
-                    return;
-                }
-
                 //validate vesting segments
                 let errorMessages = [];
                 let errorMessage: { title?: string; msg?: string } = {};
