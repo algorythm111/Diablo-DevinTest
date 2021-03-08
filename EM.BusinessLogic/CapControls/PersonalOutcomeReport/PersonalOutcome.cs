@@ -406,6 +406,7 @@ namespace EM.BusinessLogic.CapControls
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
+            public decimal IssuePrice { get; set; }
             public string OptimalDecision { get; set; }
             public decimal Proceeds { get; set; }
             public decimal CostBasis { get; set; }
@@ -424,18 +425,19 @@ namespace EM.BusinessLogic.CapControls
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.OptCommonShares;
+                //IssuePrice = rec.OptBasePreference/rec.OptCommonShares;
                 OptimalDecision = rec.CalcChoiceText;
                 Proceeds = rec.OptTotal;
                 CostBasis = rec.CostBasis;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.OptTotal); 
             }
 
-            public PreferredDTO(string preferredName, DateTime? issuedDate, decimal sharesIssued, decimal principal, decimal? conversionPrice, decimal accruedInterest, string optimalDecision, decimal asConvertedShares
-                , decimal proceeds, decimal costBasis, string calcedReturn)
+            public PreferredDTO(string preferredName, DateTime? issuedDate, decimal sharesIssued, decimal issuePrice, string optimalDecision, decimal proceeds, decimal costBasis, string calcedReturn)
             {
                 Name = preferredName;
                 IssuedDate = issuedDate;
                 Issued = sharesIssued;
+                IssuePrice = issuePrice;
                 OptimalDecision = optimalDecision;
                 Proceeds = proceeds;
                 CostBasis = costBasis;
