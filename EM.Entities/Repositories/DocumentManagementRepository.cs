@@ -5196,6 +5196,10 @@ namespace EM.Entities.Repositories
                     e => e.erl.ENTITYLINKID,
                     x => x.RSTAXABLEEVENTID,
                     (e, x) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, e.sc, e.ex, te = x })
+                .LeftJoin(this.context.EMS_STOCK_REPURCHASES,
+                    e => e.erl.ENTITYLINKID,
+                    x => x.ID,
+                    (e, x) => new { e.er, e.erl, e.cc, e.so, e.rs, e.sec, e.sc, e.ex, e.te, sr = x })
                 .LeftJoin(this.context.EMS_EQUITYHOLDERS,
                     e => e.erl.ENTITYLINKID,
                     eqh => eqh.EQUITYHOLDERID,
@@ -5210,6 +5214,7 @@ namespace EM.Entities.Repositories
                         EMS_SEEDCAPITAL_SECURITY_ISSUE = e.sc,
                         BS__EMS_STOCK_OPTION_EXERCISE = e.ex,
                         EMS_RS_TAXABLE_EVENT = e.te,
+                        EMS_STOCK_REPURCHASE = e.sr,
                         EMS_EQUITYHOLDER = eqh
                     });
         }
@@ -5518,6 +5523,7 @@ namespace EM.Entities.Repositories
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.StockOption ? e.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.Exercise ? e.BS__EMS_STOCK_OPTION_EXERCISE.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER :
                         e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.RsEvent ? e.EMS_RS_TAXABLE_EVENT.EMS_RS_AWARD.EMS_EQUITYHOLDER :
+                        e.DOCUMENT_ENVELOPE_RCPT_LINK.RecipientLinkType == RecipientLinkType.PIURepurchase ? e.EMS_STOCK_REPURCHASE.EMS_RS_AWARD.EMS_EQUITYHOLDER :
                         null;
         }
 
@@ -6247,6 +6253,7 @@ namespace EM.Entities.Repositories
             public DOCUMENT_ENVELOPE_RECIPIENT DOCUMENT_ENVELOPE_RECIPIENT { get; set; }
             public BS__EMS_STOCK_OPTION_EXERCISE BS__EMS_STOCK_OPTION_EXERCISE { get; set; }
             public EMS_RS_TAXABLE_EVENT EMS_RS_TAXABLE_EVENT { get; set; }
+            public EMS_STOCK_REPURCHASE EMS_STOCK_REPURCHASE { get; set; }
         }
 
         internal class StaticValidationContainer
