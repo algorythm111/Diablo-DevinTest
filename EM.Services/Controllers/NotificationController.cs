@@ -270,10 +270,10 @@ namespace EM.Services.Controllers
 
             if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}): {Body}",
                 Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
-            var auhtorized = _sendgrid.Authorize( Request.Headers, body);
+            var sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
+            var auhtorized = _sendgrid.Authorize( Request.Headers, body, sendgridWebhookKey);
             if (auhtorized)
             {
-                //_documentManagementService.ProcessEnvelopeWebhook(body);
                 return Request.CreateResponse(HttpStatusCode.OK);
             }
             _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", Request?.RequestUri?.AbsoluteUri ?? "null");

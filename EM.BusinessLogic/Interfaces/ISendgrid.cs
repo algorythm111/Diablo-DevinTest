@@ -12,6 +12,6 @@ namespace EM.BusinessLogic.Interfaces
     {
         Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null);
         Task<bool> SendSingleEmailToMultipleRecipients(IEnumerable<string> emails, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null);
-        bool Authorize(HttpRequestHeaders headers, string payload);
+        bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey);
     }
 }
