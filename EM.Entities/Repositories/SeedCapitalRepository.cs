@@ -1070,7 +1070,7 @@ namespace EM.Entities.Repositories
             }
             catch (AggregateException ex)
             {
-                _log.Error(ex, "Exception thrown when saving new security issuance for seed capital conversion", ex);
+                _log.Error(ex, "Exception thrown when saving new security issuance for seed capital conversion");
                 result.AddError("Error saving new security issuance for seed capital conversion");
                 foreach (var innerException in ex.InnerExceptions)
                 {

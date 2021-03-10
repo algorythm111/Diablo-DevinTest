@@ -2954,7 +2954,7 @@ namespace EM.Entities.Repositories
                         }
                         catch (Exception ex)
                         {
-                            Log.Debug("Award type not supported + " + award, ex);
+                            Log.Debug(ex, "Award type not supported + " + award);
                         }
 
                     }

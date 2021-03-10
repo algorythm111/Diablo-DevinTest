@@ -1604,7 +1604,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting an eligibility", ex);
+                log.Error(ex, "There was an unexpected error while deleting an eligibility");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting an eligibility.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

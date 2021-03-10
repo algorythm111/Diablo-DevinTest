@@ -364,7 +364,7 @@ namespace EM.Services.Providers
                                     }
                                     catch (Exception ex)
                                     {
-                                        Log.Warning("Vanity URL company file sync failed", ex);
+                                        Log.Warning(ex, "Vanity URL company file sync failed");
                                     }
 
                                 }

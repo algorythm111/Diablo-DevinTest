@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the forfeiture percentage", ex);
+                log.Error(ex, "Unable to map the forfeiture percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save forfeiture percentage.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

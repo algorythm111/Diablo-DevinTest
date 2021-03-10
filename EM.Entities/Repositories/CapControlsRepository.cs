@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "error");
+                Log.Error(ex, "Failed to get shares not sent for companyId: " + companyId);
 #if DEBUG
                 Console.WriteLine("Failed to get shares not sent for companyId: " + companyId, ex);
 #endif

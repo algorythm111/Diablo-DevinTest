@@ -78,7 +78,7 @@ namespace EM.Tests.LoggingTests
             }
             catch (Exception ex)
             {
-                log.Fatal("fatal", ex);
+                log.Fatal(ex, "fatal");
             }
 
             //TODO - go find the log and verify it logged correctly
