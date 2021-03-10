@@ -400,7 +400,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map supplied plan with name of " + planDTO.PlanName + " for company " + SessionVars.CompanyID,ex);
+                log.Error(ex, "Unable to map supplied plan with name of " + planDTO.PlanName + " for company " + SessionVars.CompanyID);
                 var errResult = new SavePlanResult();
                 errResult.AddError("Missing required fields.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

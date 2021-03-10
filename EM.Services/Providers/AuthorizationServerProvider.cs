@@ -375,7 +375,7 @@ namespace EM.Services.Providers
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to process vanity URL",ex);
+                Log.Error(ex, "Unable to process vanity URL");
             }
 
         }

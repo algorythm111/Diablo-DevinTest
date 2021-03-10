@@ -887,7 +887,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save plan: " + plan, ex);
+                Log.Error(ex, "Failed to save plan: " + plan);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -909,7 +909,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save plan: " + plan, ex);
+                Log.Error(ex, "Failed to save plan: " + plan);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -949,7 +949,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting plan", ex);
+                Log.Error(ex, "Error deleting plan");
                 result.AddError("Unable to delete plan");
             }
 
@@ -978,7 +978,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting plan", ex);
+                Log.Error(ex, "Error deleting plan");
                 result.AddError("Unable to delete plan");
             }
             return result;
@@ -1215,7 +1215,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save plan: " + plan, ex);
+                        Log.Error(ex, "Failed to save plan: " + plan);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1305,7 +1305,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save plan: " + plan, ex);
+                    Log.Error(ex, "Failed to save plan: " + plan);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -1433,7 +1433,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save plan: " + plan, ex);
+                        Log.Error(ex, "Failed to save plan: " + plan);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1507,7 +1507,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save plan: " + plan, ex);
+                    Log.Error(ex, "Failed to save plan: " + plan);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }

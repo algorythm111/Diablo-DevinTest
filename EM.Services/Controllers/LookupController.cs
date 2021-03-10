@@ -181,7 +181,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Lookup Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to Lookup Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Lookup Values.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -210,7 +210,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while lookup id to int", ex);
+                Log.Error(ex, "Error while lookup id to int");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Lookup Values.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -371,7 +371,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Lookup Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to Lookup Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Lookup Values.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

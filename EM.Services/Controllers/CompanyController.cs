@@ -109,7 +109,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map supplied company ", ex);
+                log.Error(ex, "Unable to map supplied company ");
                 var errResult = new SaveResult();
                 errResult.AddError("Missing required fields");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

@@ -35,7 +35,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting Lookup with id " + lookupId, ex);
+                Log.Error(ex, "There was an error deleting Lookup with id " + lookupId);
                 result.Errors.Add("There was an error deleting Lookup.");
                 return result;
             }
@@ -169,11 +169,11 @@ namespace EM.Entities.Repositories
                     trans.Commit();
                     result.CreatedIds.Add(entity.LOOKUPID.ToInt());
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving Lookup.");
-                    Log.Error("There was an error saving the lookup", e);
+                    Log.Error(ex, "There was an error saving the lookup");
                     return result;
                 }
             }

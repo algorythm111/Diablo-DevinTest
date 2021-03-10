@@ -223,7 +223,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPPlan", ex);
+                log.Error(ex, "There was an error while mapping to ESPPPlan");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the ESPP Plan.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -255,7 +255,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPPlan", ex);
+                log.Error(ex, "There was an error while mapping to ESPPPlan");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP plan");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -298,7 +298,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting ESPP Plan", ex);
+                log.Error(ex, "Unexpected error while deleting ESPP Plan");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting ESPP Plan.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -342,7 +342,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Volatility Rate", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Volatility Rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the ESPP Volatility Rate.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -374,7 +374,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Volatility Rate", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Volatility Rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP Volatility Rate");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -399,7 +399,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting ESPP VolatilityRate", ex);
+                log.Error(ex, "Unexpected error while deleting ESPP VolatilityRate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting ESPP VolatilityRate.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -464,7 +464,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Participant Portal", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Participant Portal");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP Participant Portal");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -508,7 +508,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Forfeiture Percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the ESPP Forfeiture Percentage.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -540,7 +540,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Forfeiture Percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP Forfeiture Percentage");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -581,7 +581,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting ESPP Forfeiture Percentage", ex);
+                log.Error(ex, "Unexpected error while deleting ESPP Forfeiture Percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting ESPP Forfeiture Percentage.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -679,7 +679,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting ESPP payroll data", ex);
+                log.Error(ex, "Unexpected error while deleting ESPP payroll data");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting ESPP payroll data.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -726,7 +726,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP PayrollData", ex);
+                log.Error(ex, "There was an error while mapping to ESPP PayrollData");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP PayrollData");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -752,7 +752,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPP Forfeiture Percentage", ex);
+                log.Error(ex, "There was an error while mapping to ESPP Forfeiture Percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the ESPP Forfeiture Percentage.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -856,7 +856,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPDisposition", ex);
+                log.Error(ex, "There was an error while mapping to ESPPDisposition");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the ESPP Disposition.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -888,7 +888,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPDisposition", ex);
+                log.Error(ex, "There was an error while mapping to ESPPDisposition");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP Disposition");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -930,7 +930,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting ESPP Disposition", ex);
+                log.Error(ex, "Unexpected error while deleting ESPP Disposition");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting ESPP Disposition.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1053,7 +1053,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPOfferingPeriod", ex);
+                log.Error(ex, "There was an error while mapping to ESPPOfferingPeriod");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating the offering period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1084,7 +1084,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to ESPPOfferingPeriod", ex);
+                log.Error(ex, "There was an error while mapping to ESPPOfferingPeriod");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the offering period");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1110,7 +1110,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting offering period", ex);
+                log.Error(ex, "Unexpected error while deleting offering period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting offering period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1158,7 +1158,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map enrollment period from DTO", ex);
+                log.Error(ex, "Unable to map enrollment period from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while saving Enrollment Period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1190,7 +1190,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map enrollment period from DTO", ex);
+                log.Error(ex, "Unable to map enrollment period from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while saving Enrollment Period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1218,7 +1218,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting enrollment period", ex);
+                log.Error(ex, "There was an unexpected error while deleting enrollment period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting enrollment period");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1282,7 +1282,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while saving purchase period", ex);
+                log.Error(ex, "There was an unexpected error while saving purchase period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while saving purchase period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1376,7 +1376,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error creating contribution", ex);
+                log.Error(ex, "Error creating contribution");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating contribution.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1404,7 +1404,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting enrollment period", ex);
+                log.Error(ex, "There was an unexpected error while deleting enrollment period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting enrollment period");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1431,7 +1431,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting the contributions", ex);
+                log.Error(ex, "There was an unexpected error while deleting the contributions");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting the contributions");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1550,7 +1550,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while creating an eligibility", ex);
+                log.Error(ex, "There was an unexpected error while creating an eligibility");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while creating an eligibility.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1578,7 +1578,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while updating an eligibility", ex);
+                log.Error(ex, "There was an unexpected error while updating an eligibility");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while updating an eligibility.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1763,7 +1763,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error creating enrollment", ex);
+                log.Error(ex, "Error creating enrollment");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating enrollment.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1798,7 +1798,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error Adding new cycle enrollment and election", ex);
+                log.Error(ex, "Error Adding new cycle enrollment and election");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error adding new cycle enrollment and election.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1825,7 +1825,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                log.Error(ex, "There was an unexpected error while deleting an enrollment");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1852,7 +1852,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                log.Error(ex, "There was an unexpected error while deleting an enrollment");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1878,7 +1878,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting an enrollment", ex);
+                log.Error(ex, "There was an unexpected error while deleting an enrollment");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting an enrollment.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1905,7 +1905,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while updating the grant date and grant date FMV for enrollments", ex);
+                log.Error(ex, "There was an unexpected error while updating the grant date and grant date FMV for enrollments");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while updating the grant date and grant date FMV for enrollments.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1932,7 +1932,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while updating the residual setting for enrollments", ex);
+                log.Error(ex, "There was an unexpected error while updating the residual setting for enrollments");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while updating the residual setting for enrollments.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1961,7 +1961,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while saving purchase period", ex);
+                log.Error(ex, "There was an unexpected error while saving purchase period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while saving purchase period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1996,7 +1996,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error Adding Mid cycle election", ex);
+                log.Error(ex, "Error Adding Mid cycle election");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error adding mid cycle election.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2025,7 +2025,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting an election", ex);
+                log.Error(ex, "There was an unexpected error while deleting an election");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting an election.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2149,7 +2149,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error Activating Offering Period.", ex);
+                log.Error(ex, "Error Activating Offering Period.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error Activating Offering Period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2242,7 +2242,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while undo-Activation", ex);
+                log.Error(ex, "There was an unexpected error while undo-Activation");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while undo-Activation.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2280,7 +2280,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error creating enrollment", ex);
+                log.Error(ex, "Error creating enrollment");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating enrollment.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2404,7 +2404,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting a purchase", ex);
+                log.Error(ex, "There was an unexpected error while deleting a purchase");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting a purchase.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2431,7 +2431,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting a purchase", ex);
+                log.Error(ex, "There was an unexpected error while deleting a purchase");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting a purchase");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2458,7 +2458,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while deleting entire purchase", ex);
+                log.Error(ex, "There was an unexpected error while deleting entire purchase");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while deleting entire purchase.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2845,7 +2845,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an unexpected error while saving the espp notification profile", ex);
+                log.Error(ex, "There was an unexpected error while saving the espp notification profile");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an unexpected error while saving the profile.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2910,7 +2910,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping notification dto to domain", ex);
+                log.Error(ex, "Error while mapping notification dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping notification dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

@@ -49,7 +49,7 @@ namespace EM.Entities.Repositories
             }
             catch ( Exception ex)
             {
-                Log.Error("There was an error deleting ESPP Payroll Data for PayrollDataId "+ payrollDataId , ex);
+                Log.Error(ex, "There was an error deleting ESPP Payroll Data for PayrollDataId "+ payrollDataId );
                 result.Errors.Add("There was an error deleting ESPP Payroll Data");
                 return result;
             }
@@ -170,7 +170,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving ESPP Salaries");
-                    Log.Error("There was an  error while saving ESPP Salaries", ex);
+                    Log.Error(ex, "There was an  error while saving ESPP Salaries");
                     return result;
                 }
                 
@@ -548,7 +548,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to Save Filters within a transaction", ex);
+                    Log.Error(ex, "Unable to Save Filters within a transaction");
                     trans.Rollback();
                 }
             }
@@ -728,7 +728,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the total number of enrollments", ex);
+                Log.Error(ex, "Unable to get the total number of enrollments");
             }
 
 
@@ -764,7 +764,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
             }
 
             return result;

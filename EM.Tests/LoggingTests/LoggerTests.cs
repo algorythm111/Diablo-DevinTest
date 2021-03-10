@@ -62,7 +62,7 @@ namespace EM.Tests.LoggingTests
             }
             catch (Exception ex)
             {
-                log.Error("error", ex);
+                log.Error(ex, "error");
             }
 
             //TODO - go find the log and verify it logged correctly

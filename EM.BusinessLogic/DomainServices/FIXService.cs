@@ -9,9 +9,9 @@ using Serilog;
 
 namespace EM.BusinessLogic.DomainServices
 {
-    public class FIXService: IFIXService
+    public class FIXService : IFIXService
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FIXService>();
+        private static readonly ILogger Log = Serilog.Log.ForContext<FIXService>();
         private const string FIXOrderWebservicePath = "sys/EASIFIX/Orders.asmx";
 
         public FIXService()
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.DomainServices
             try
             {
                 using (var orderClient = CreateFixOrderSoapClient(webserviceHost))
-                { 
+                {
                     var createOrderResult = orderClient.CreateOrder(SUID,
                         orderType,
                         FixSide.Sell,
@@ -66,7 +66,7 @@ namespace EM.BusinessLogic.DomainServices
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to submit FIX order", ex);
+                Log.Error(ex, "Failed to submit FIX order");
                 errorMessage = ex.Message;
             }
             return (fixOrderId, errorMessage);
@@ -115,7 +115,7 @@ namespace EM.BusinessLogic.DomainServices
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to submit FIX order", ex);
+                Log.Error(ex, "Failed to submit FIX order");
                 errorMessage = ex.Message;
             }
             return (fixOrderId, errorMessage, returnCode);

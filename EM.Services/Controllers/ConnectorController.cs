@@ -302,7 +302,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while enabling/disabling connector company files.", ex);
+                log.Error(ex, "There was an error while enabling/disabling connector company files.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error enabling/disabling connector company files.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -555,7 +555,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("There was an error while mapping to FilterConfiguration", ex);
+                log.Error(ex, "There was an error while mapping to FilterConfiguration");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error saving the ESPP File Filter");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

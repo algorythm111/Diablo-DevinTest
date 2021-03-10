@@ -48,7 +48,7 @@ namespace EM.Identity
             }
             catch (Exception ex)
             {
-                log.Error("User cannot be found: " + userName,ex);
+                log.Error(ex, "User cannot be found: " + userName);
                 return SignInStatusExtended.Failure;
             }
             User = user;

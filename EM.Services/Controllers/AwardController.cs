@@ -516,7 +516,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while validating ISO IRC 422(d)" + id, ex);
+                log.Error(ex, "Error while validating ISO IRC 422(d)" + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error while validating ISO IRC 422(d)");
             }
             
@@ -864,7 +864,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error retrieveing cancellation records for grant ID " + id, ex);
+                log.Error(ex, "Error retrieveing cancellation records for grant ID " + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
 
@@ -1091,7 +1091,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error retrieveing cancellation records for grant ID " + id, ex);
+                log.Error(ex, "Error retrieveing cancellation records for grant ID " + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }
@@ -1757,7 +1757,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error retrieveing cancellation records for RS ID " + id, ex);
+                log.Error(ex, "Error retrieveing cancellation records for RS ID " + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }
@@ -1880,7 +1880,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error retrieveing PIU details for ID " + id, ex);
+                log.Error(ex, "Error retrieveing PIU details for ID " + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing PIU details");
             }
         }
@@ -2773,7 +2773,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error retrieveing cancellation records for RS ID " + id, ex);
+                log.Error(ex, "Error retrieveing cancellation records for RS ID " + id);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieveing cancellation records");
             }
         }
@@ -2920,7 +2920,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Ubale to map performance cycle parameter DTO", ex);
+                log.Error(ex, "Unable to map performance cycle parameter DTO");
                 var errResult = new SaveResult();
                 errResult.AddError("Error during saving due to invalid fields");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2952,7 +2952,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Ubale to map performance cycle parameter DTO", ex);
+                log.Error(ex, "Unable to map performance cycle parameter DTO");
                 var errResult = new SaveResult();
                 errResult.AddError("Error during saving due to invalid fields");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -3040,7 +3040,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping DTO to Vesting Schedule Domain", ex);
+                log.Error(ex, "Error while mapping DTO to Vesting Schedule Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping DTO to Vesting Schedule Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -3078,7 +3078,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping DTO to Vesting Schedule Domain", ex);
+                log.Error(ex, "Error while mapping DTO to Vesting Schedule Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping DTO to Vesting Schedule Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -3201,7 +3201,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping DTO to Vesting Template Domain", ex);
+                log.Error(ex, "Error while mapping DTO to Vesting Template Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping DTO to Vesting Template Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -3269,7 +3269,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping DTO to Banking Event Domain.", ex);
+                log.Error(ex, "Error while mapping DTO to Banking Event Domain.");
                 var errResult = new SaveBankingResetResult();
                 errResult.Errors.Add("Error while mapping DTO to Banking Event Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -3370,7 +3370,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map basic vesting segment DTO", ex);
+                log.Error(ex, "Unable to map basic vesting segment DTO");
                 var errResult = new SaveResult();
                 errResult.AddError("Error during saving due to invalid fields");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
