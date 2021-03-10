@@ -717,6 +717,11 @@ namespace EM.Entities.Repositories
                                 closingtotal.Proceeds += e.Proceeds;
                             }
 
+                            investor.TotalList.AddRange(investor.CarveOutList
+                                .GroupBy(l => l.CarveOutName)
+                                .Select(cl => new TotalDTO(cl.First().CarveOutName, 0, cl.Sum(p => p.Proceeds), 0))
+                                .ToList());
+
                             investor.CarveOutList.Add(closingtotal);
                         }
 
@@ -731,6 +736,12 @@ namespace EM.Entities.Repositories
                                 CommonDTO f = new CommonDTO(e);
                                 investor.CommonList.Add(f);
                             }
+
+                            investor.TotalList.AddRange(investor.CommonList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
+
                             investor.CommonList.Add(commonTotal);
                         }
 
@@ -745,6 +756,12 @@ namespace EM.Entities.Repositories
                                 RestrictDTO f = new RestrictDTO(e);
                                 investor.RestrictList.Add(f);
                             }
+
+                            investor.TotalList.AddRange(investor.RestrictList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
+
                             investor.RestrictList.Add(restrictTotal);
                         }
 
@@ -766,6 +783,16 @@ namespace EM.Entities.Repositories
                                 exercisetotal.Issued += e.Issued;
                                 exercisetotal.Vested += e.Available;
                             }
+
+                            investor.TotalList.AddRange(investor.ExerciseList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.Issued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis))
+                                {
+                                    ExercisedCurrently = cl.Sum(ec => ec.ExercisedCurrently),
+                                    ExercisedPreviously = cl.Sum(ep => ep.ExercisedPreviously),
+                                    Vested = cl.Sum(cb => cb.CostBasis)
+                                })
+                                .ToList());
 
                             investor.ExerciseList.Add(exercisetotal);
                         }
@@ -789,6 +816,16 @@ namespace EM.Entities.Repositories
                                 convertibleTotal.CostBasis += e.CostBasis;
                             }
 
+                            investor.TotalList.AddRange(investor.ConvertableList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.Issued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis))
+                                {
+                                    Principal = cl.Sum(pr => pr.Principal),
+                                    AccruedInterest = cl.Sum(ai => ai.AccruedInterest),
+                                    AsConvertedShares = cl.Sum(ac => ac.AsConvertedShares)
+                                })
+                                .ToList());
+
                             investor.ConvertableList.Add(convertibleTotal);
                         }
 
@@ -807,6 +844,11 @@ namespace EM.Entities.Repositories
                                 preferredTotal.Proceeds += e.OptTotal;
                                 preferredTotal.CostBasis += e.CostBasis;
                             }
+
+                            investor.TotalList.AddRange(investor.PreferredList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name,cl.Sum(s=>s.Issued),cl.Sum(p=>p.Proceeds),cl.Sum(cb=>cb.CostBasis)))
+                                .ToList());
 
                             investor.PreferredList.Add(preferredTotal);
                         }
@@ -828,6 +870,11 @@ namespace EM.Entities.Repositories
                                 sarTotal.CostBasis = e.CostBasis;
                                 sarTotal.Proceeds = e.Proceeds;
                             }
+
+                            investor.TotalList.AddRange(investor.SARList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesGranted), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
 
                             investor.SARList.Add(sarTotal);
                         }
