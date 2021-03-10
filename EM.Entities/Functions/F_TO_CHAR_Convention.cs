@@ -22,6 +22,16 @@ namespace EM.Entities.Functions
             new[]{
                 FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.ReturnValue)
             });
+
+
+            item.CreateAndAddFunction(nameof(OracleFunctions.F_DATE_TO_CHAR), new[]
+            {
+                FunctionParameter.Create("value", model.GetStorePrimitiveType(PrimitiveTypeKind.DateTime), ParameterMode.In),
+                FunctionParameter.Create("format", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.In),
+            },
+            new[]{
+                FunctionParameter.Create("result", model.GetStorePrimitiveType(PrimitiveTypeKind.String), ParameterMode.ReturnValue)
+            });
         }
     }
 }

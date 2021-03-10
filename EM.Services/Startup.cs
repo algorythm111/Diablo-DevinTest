@@ -72,6 +72,10 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using Serilog.Core;
+using Certent.EM.Hangfire.Abstractions;
+using EM.Services.Background;
+using EM.Imports.Common.Factories.Interfaces;
+using EM.Imports.Common.Factories;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -515,6 +519,9 @@ namespace EM.Services
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IHangfireJobs, HangfireJobManager>();
 
             return collection.BuildServiceProvider(true);
         }

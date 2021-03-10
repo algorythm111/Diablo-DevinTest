@@ -550,6 +550,11 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
 
+        #region Imports
+        DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
+        DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
+        #endregion
+
         // brought over from IdentityDbContext
         int SaveChanges();
         Task<int> SaveChangesAsync();

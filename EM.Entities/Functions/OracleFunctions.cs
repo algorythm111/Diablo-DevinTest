@@ -849,5 +849,11 @@ namespace EM.Entities.Functions
         {
             throw new NotImplementedException();
         }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_DATE_TO_CHAR")]
+        public static string F_DATE_TO_CHAR(DateTime? value, string format)
+        {
+            throw new NotImplementedException();
+        }
     }
 }
