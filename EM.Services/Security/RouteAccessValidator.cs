@@ -74,7 +74,7 @@ namespace EM.Services.Security
             }
             catch (Exception ex)
             {
-                log.Error("Cannot access route.", ex);
+                log.Error(ex, "Cannot access route.");
                 return false;
             }
         }

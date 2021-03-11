@@ -115,7 +115,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get precleareance shares list for sale.", ex);
+                Log.Error(ex, "Unable to get precleareance shares list for sale.");
                 return new GetPreclearanceSharesForSaleResult()
                 {
                     ErrorMessage = ex.Message
@@ -138,7 +138,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get precleareance stock options list for sale.", ex);
+                Log.Error(ex, "Unable to get precleareance stock options list for sale.");
                 return new GetPreclearanceStockOptionsForSaleResult()
                 {
                     ErrorMessage = ex.Message
@@ -256,7 +256,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save Attestation for Company: " + companyId, ex);
+                    Log.Error(ex, "Failed to save Attestation for Company: " + companyId);
                     result.Errors.Add("Database error during save operation.");
                     return result;
                 }

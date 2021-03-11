@@ -506,7 +506,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting the offering period or making one of the relative changes.", ex);
+                Log.Error(ex, "There was an error deleting the offering period or making one of the relative changes.");
                 result.Errors.Add("There was an error deleting offering periods.");
                 return result;
             }
@@ -541,7 +541,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting enrollment period with id " + enrollmentPeriodId, ex);
+                Log.Error(ex, "There was an error deleting enrollment period with id " + enrollmentPeriodId);
                 result.Errors.Add("There was an error deleting enrollment period.");
                 return result;
             }
@@ -571,7 +571,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error saving purchase period.", ex);
+                Log.Error(ex, "There was an error saving purchase period.");
                 result.Errors.Add("There was a problem saving the purchase period.");
                 return result;
             }
@@ -618,7 +618,7 @@ namespace EM.Entities.Repositories
 
                     var errResult = new SaveResult();
                     errResult.Errors.Add("There was an error creating enrollment");
-                    Log.Error("There was an error creating enrollment", ex);
+                    Log.Error(ex, "There was an error creating enrollment");
                     return errResult;
                 }
             }
@@ -676,7 +676,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating enrollment");
-                Log.Error("There was an error creating enrollment", ex);
+                Log.Error(ex, "There was an error creating enrollment");
                 return errResult;
             }
         }
@@ -740,7 +740,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an error creating enrollment.");
-                Log.Error("There was an error creating enrollment", ex);
+                Log.Error(ex, "There was an error creating enrollment");
                 return result;
             }
             return result;
@@ -840,7 +840,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an error creating enrollment.");
-                Log.Error("There was an error creating enrollment", ex);
+                Log.Error(ex, "There was an error creating enrollment");
                 return result;
             }
             return result;
@@ -911,7 +911,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an error creating enrollment.");
-                Log.Error("There was an error creating enrollment", ex);
+                Log.Error(ex, "There was an error creating enrollment");
                 return result;
             }
             return result;
@@ -1000,7 +1000,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an error creating enrollment.");
-                Log.Error("There was an error creating enrollment", ex);
+                Log.Error(ex, "There was an error creating enrollment");
                 return result;
             }
             return result;
@@ -1030,7 +1030,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error deleting Enrollment");
-                Log.Error("There was an error deleting Enrollment", ex);
+                Log.Error(ex, "There was an error deleting Enrollment");
                 return errResult;
             }
             return result;
@@ -1119,10 +1119,10 @@ namespace EM.Entities.Repositories
                             trans.Commit();
                         }
                     }
-                    catch (Exception e)
+                    catch (Exception ex)
                     {
                         trans.Rollback();
-                        Log.Error("Unable to delete enrollments", e);
+                        Log.Error(ex, "Unable to delete enrollments");
                         result.AddError("Unable to delete enrollments");
                         return result;
                     }
@@ -1243,7 +1243,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Couldn't add the election because the refund creation failed", ex);
+                    Log.Error(ex, "Couldn't add the election because the refund creation failed");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Couldn't add the election because the refund creation failed");
                     return errResult;
@@ -1342,7 +1342,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error deleting Election");
-                Log.Error("There was an error deleting Election", ex);
+                Log.Error(ex, "There was an error deleting Election");
                 return errResult;
             }
             return result;
@@ -1393,7 +1393,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an error deleting election.");
-                Log.Error("There was an error deleting election.", ex);
+                Log.Error(ex, "There was an error deleting election.");
                 return result;
             }
             return result;
@@ -1534,7 +1534,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error deleting Eligibilty");
-                Log.Error("There was an error deleting Eligibilty", ex);
+                Log.Error(ex, "There was an error deleting Eligibilty");
                 return errResult;
             }
             return result;
@@ -1568,7 +1568,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting espp eligibility with id " + eligibilityId, ex);
+                Log.Error(ex, "There was an error deleting espp eligibility with id " + eligibilityId);
                 result.Errors.Add("There was an error deleting espp eligibility.");
             }
             return result;
@@ -1781,7 +1781,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("There was an error deleting contribution", ex);
+                        Log.Error(ex, "There was an error deleting contribution");
                         var errorResult = new SaveResult();
                         errorResult.Errors.Add("There was an error deleting contribution");
                         return errorResult;
@@ -2273,7 +2273,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the total number of purchases", ex);
+                Log.Error(ex, "Unable to get the total number of purchases");
             }
             return result;
         }
@@ -2307,7 +2307,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
             }
             return result;
         }
@@ -2448,16 +2448,16 @@ namespace EM.Entities.Repositories
                             {
                                 var errResult = new SaveResult();
                                 errResult.Errors.Add("There was an error creating a purchase");
-                                Log.Error("There was an error creating a purchase", ex);
+                                Log.Error(ex, "There was an error creating a purchase");
                                 return errResult;
                             }
                             trans.Commit();
                         }
                     }
-                    catch (Exception e)
+                    catch (Exception ex)
                     {
                         trans.Rollback();
-                        Log.Error("There was an error creating a purchase", e);
+                        Log.Error(ex, "There was an error creating a purchase");
                         result.AddError("There was an error creating a purchase");
                         return result;
                     }
@@ -2611,7 +2611,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error in the Undo Activation process");
-                Log.Error("There was an error in the Undo Activation process", ex);
+                Log.Error(ex, "There was an error in the Undo Activation process");
                 return errResult;
             }
             return result;
@@ -2637,7 +2637,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error in the Automatic Undo Activation process");
-                Log.Error("There was an error in the Automatic Undo Activation process", ex);
+                Log.Error(ex, "There was an error in the Automatic Undo Activation process");
                 return errResult;
             }
             return result;
@@ -2659,7 +2659,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error when setting the grant date and grant date FMV for enrollments");
-                Log.Error("There was an error when setting the grant date and grant date FMV for enrollments", ex);
+                Log.Error(ex, "There was an error when setting the grant date and grant date FMV for enrollments");
                 return errResult;
             }
 
@@ -2683,7 +2683,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error when setting the residual setting for enrollments");
-                Log.Error("There was an error when setting the residual setting for enrollments", ex);
+                Log.Error(ex, "There was an error when setting the residual setting for enrollments");
                 return errResult;
             }
 
@@ -2760,7 +2760,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error in the Activation process");
-                Log.Error("There was an error in the Activation process", ex);
+                Log.Error(ex, "There was an error in the Activation process");
                 return errResult;
             }
 
@@ -2998,7 +2998,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the fiscal / calendar year for purchase", ex);
+                Log.Error(ex, "Unable to get the fiscal / calendar year for purchase");
             }
 
             return result;
@@ -3036,7 +3036,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error creating a purchase");
-                Log.Error("There was an error creating a purchase", ex);
+                Log.Error(ex, "There was an error creating a purchase");
                 return errResult;
             }
             return result;
@@ -3071,7 +3071,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error in the delete purchase process");
-                Log.Error("There was an error in the delete purchase process", ex);
+                Log.Error(ex, "There was an error in the delete purchase process");
                 return errResult;
             }
 
@@ -3163,10 +3163,10 @@ namespace EM.Entities.Repositories
                             trans.Commit();
                         }
                     }
-                    catch (Exception e)
+                    catch (Exception ex)
                     {
                         trans.Rollback();
-                        Log.Error("Unable to delete purchase transactions", e);
+                        Log.Error(ex, "Unable to delete purchase transactions");
                         result.AddError("Unable to delete purchase transactions");
                         return result;
                     }
@@ -3203,7 +3203,7 @@ namespace EM.Entities.Repositories
             {
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error in the delete purchase process");
-                Log.Error("There was an error in the delete purchase process", ex);
+                Log.Error(ex, "There was an error in the delete purchase process");
                 return errResult;
             }
 
@@ -3284,7 +3284,7 @@ namespace EM.Entities.Repositories
                         trans.Rollback();
                         var errResult = new SaveResult();
                         errResult.Warnings.Add("There was an error deleting a transaction");
-                        Log.Error("There was an error deleting a transaction", ex);
+                        Log.Error(ex, "There was an error deleting a transaction");
                         return errResult;
                     }
                 }
@@ -3340,7 +3340,7 @@ namespace EM.Entities.Repositories
                 {
                     var errResult = new SaveResult();
                     errResult.Errors.Add("There was an error deleting all contributions");
-                    Log.Error("There was an error deleting all contributions", ex);
+                    Log.Error(ex, "There was an error deleting all contributions");
                     return errResult;
                 }
             }
@@ -3803,7 +3803,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error Getting Market Price", ex);
+                Log.Error(ex, "Error Getting Market Price");
             }
             return marketPrice;
         }
@@ -4621,7 +4621,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to Save Filters within a transaction", ex);
+                    Log.Error(ex, "Unable to Save Filters within a transaction");
                     trans.Rollback();
                 }
             }
@@ -4776,7 +4776,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the total number of enrollments", ex);
+                Log.Error(ex, "Unable to get the total number of enrollments");
             }
 
 
@@ -4814,7 +4814,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
             }
 
             return result;
@@ -5320,7 +5320,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("There was an issue saving the offering period.");
-                Log.Error("There was an error saving the offering period", ex);
+                Log.Error(ex, "There was an error saving the offering period");
                 return result;
             }
             return result;
@@ -5350,7 +5350,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Residual handling changes to Enrollment.", ex);
+                Log.Error(ex, "Error saving Residual handling changes to Enrollment.");
                 result.Errors.Add("Unable to save Residual handling changes to Enrollment.");
                 return result;
             }
@@ -5399,7 +5399,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Enrollment period.", ex);
+                Log.Error(ex, "Error saving Enrollment period.");
                 result.Errors.Add("Unable to save changes to Enrollment Period.");
                 return result;
             }
@@ -5515,7 +5515,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save espp eligibility: " + eligibility, ex);
+                    Log.Error(ex, "Failed to save espp eligibility: " + eligibility);
                     result.Errors.Add("Database error during espp eligibility save operation");
                     result.Errors.Add(ex.Message);
                     trans.Rollback();
@@ -5565,7 +5565,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("There was an error saving contribution", ex);
+                    Log.Error(ex, "There was an error saving contribution");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("There was an error saving contributions");
                     return errResult;
@@ -5658,7 +5658,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the list of equityholders", ex);
+                Log.Error(ex, "Unable to get the list of equityholders");
             }
             return equityHolders;
         }
@@ -5739,7 +5739,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the list of equityholders", ex);
+                Log.Error(ex, "Unable to get the list of equityholders");
             }
             return equityHolders;
         }
@@ -5866,7 +5866,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the total number of purchases", ex);
+                Log.Error(ex, "Unable to get the total number of purchases");
             }
             return result;
         }
@@ -5896,7 +5896,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
             }
             return result.OrderBy(x => x.LastModDateTime).ToList();
         }
@@ -6167,7 +6167,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to find if we can continue with purchase", ex);
+                Log.Error(ex, "Unable to find if we can continue with purchase");
             }
             return result;
         }

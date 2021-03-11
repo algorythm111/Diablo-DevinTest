@@ -115,7 +115,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map tax item dto", ex);
+                log.Error(ex, "Unable to map tax item dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Problem saving tax item");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -151,7 +151,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map tax item dto", ex);
+                log.Error(ex, "Unable to map tax item dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Problem saving tax item");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -220,7 +220,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map tax item transaction dto", ex);
+                log.Error(ex, "Unable to map tax item transaction dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Problem saving tax transactions.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

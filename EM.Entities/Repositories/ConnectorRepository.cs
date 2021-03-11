@@ -197,7 +197,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to process export", ex);
+                Log.Error(ex, "Unable to process export");
                 result.AddError("Error submitting export job");
             }
 
@@ -254,7 +254,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to process export", ex);
+                Log.Error(ex, "Unable to process export");
                 result.AddError("Error submitting export job");
             }
 
@@ -711,7 +711,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to update company broker connector profile", ex);
+                Log.Error(ex, "Unable to update company broker connector profile");
                 result.AddError("Unable to update company broker connector profile");
             }
 
@@ -764,7 +764,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating approvals", ex);
+                Log.Error(ex, "Error updating approvals");
                 result.AddError("Error updating approvals");
             }
 
@@ -861,7 +861,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error importing file", ex);
+                Log.Error(ex, "Error importing file");
                 result.AddError("Error importing file");
             }
             finally
@@ -1102,7 +1102,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get connector company files", ex);
+                Log.Error(ex, "Unable to get connector company files");
             }
 
             return connectorCompanyFiles;
@@ -1145,7 +1145,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error while enabling/disabling connector company files.", ex);
+                Log.Error(ex, "Error while enabling/disabling connector company files.");
                 result.Errors.Add("Error while enabling/disabling connector company files.");
             }
 
@@ -1209,7 +1209,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to process export", ex);
+                Log.Error(ex, "Unable to process export");
                 result.AddError("Exception getting company file filter information for export request.");
             }
 
@@ -1237,7 +1237,7 @@ namespace EM.Entities.Repositories
             //}
             //catch (Exception ex)
             //{
-            //    log.Error("Unable to delete pending operations",ex);
+            //    Log.Error(ex, "Unable to delete pending operations");
             //    result.AddError("Unable to delete pending operations");
             //}
 
@@ -1277,7 +1277,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating file filters", ex);
+                Log.Error(ex, "Error updating file filters");
                 result.AddError("Error updating file filters");
             }
 
@@ -1419,7 +1419,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating file filters", ex);
+                Log.Error(ex, "Error updating file filters");
                 result.AddError("Error updating file filters");
             }
 
@@ -1514,7 +1514,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting site id's: ", ex);
+                Log.Error(ex, "Error getting site id's: ");
             }
 
             if (!string.IsNullOrEmpty(exportStart) && !string.IsNullOrEmpty(exportEnd))

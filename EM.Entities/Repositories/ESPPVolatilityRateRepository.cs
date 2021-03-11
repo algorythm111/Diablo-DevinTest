@@ -37,7 +37,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting ESPP Forfeiture Exp Percentage with id " + volatilityRateId, ex);
+                Log.Error(ex, "There was an error deleting ESPP Forfeiture Exp Percentage with id " + volatilityRateId);
                 result.Errors.Add("There was an error deleting Volatility Rate.");
                 return result;
             }
@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving ESPP Volatility Rate");
-                    Log.Error("There was an  error while saving ESPP Volatility Rate",ex);
+                    Log.Error(ex, "There was an  error while saving ESPP Volatility Rate");
                     return result;
                 }
 

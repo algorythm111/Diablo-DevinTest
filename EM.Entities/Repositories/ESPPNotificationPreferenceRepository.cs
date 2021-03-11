@@ -126,7 +126,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving ESPP Notification Preferences.", ex);
+                Log.Error(ex, "Error saving ESPP Notification Preferences.");
                 result.Errors.Add("Unable to save changes to ESPP Notification Preferences.");
                 return result;
             }

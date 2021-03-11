@@ -85,10 +85,10 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating last cap analytics run date time and user", ex);
+                Log.Error(ex, "Failure updating last cap analytics run date time and user");
                 result.AddError("Unable to update last cap analytics run date time and user");
 #if DEBUG
-                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId);
 #endif
             }
             return result;
@@ -109,9 +109,9 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error("Failed to delete validation data for companyId: " + companyId, ex);
+                    Log.Error(ex, "Failed to delete validation data for companyId: " + companyId);
 #if DEBUG
-                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId, ex);
+                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId);
 #endif
                 }
             }
@@ -144,9 +144,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get investors objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get investors objects for companyId: " + companyId);
 #endif
             }
 
@@ -180,9 +180,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common series objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common series objects for companyId: " + companyId);
 #endif
             }
 
@@ -216,9 +216,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common ownership for companyId: " + companyId);
 #endif
             }
 
@@ -252,9 +252,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant series for companyId: " + companyId);
 #endif
             }
 
@@ -288,9 +288,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId);
 #endif
             }
 
@@ -324,9 +324,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId);
 #endif
             }
 
@@ -360,9 +360,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan series for companyId: " + companyId);
 #endif
             }
 
@@ -396,9 +396,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-              Log.Error("error", ex);
+              Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId);
 #endif
             }
 
@@ -432,9 +432,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId);
 #endif
             }
 
@@ -468,9 +468,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -504,9 +504,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -540,9 +540,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId);
 #endif
             }
 
@@ -576,9 +576,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId);
 #endif
             }
 
@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "Failed to get shares not sent for companyId: " + companyId);
 #if DEBUG
                 Console.WriteLine("Failed to get shares not sent for companyId: " + companyId, ex);
 #endif
@@ -1588,7 +1588,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to get the company data for Analytics reports", ex);
+                    Log.Error(ex, "Unable to get the company data for Analytics reports");
                 }
             }
 

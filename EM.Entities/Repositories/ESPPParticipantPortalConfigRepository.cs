@@ -60,11 +60,11 @@ namespace EM.Entities.Repositories
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
                 }
-                catch (Exception  e)
+                catch (Exception  ex)
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving Participant Portal Configuration");
-                    Log.Error("There was an error saving the Participant Portal Configuration", e);
+                    Log.Error(ex, "There was an error saving the Participant Portal Configuration");
                     return result;
                 }
 
