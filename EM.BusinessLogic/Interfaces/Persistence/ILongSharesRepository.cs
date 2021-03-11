@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
@@ -57,5 +58,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         UtxLotTransaction[] GetUtxLotTransferInNewLotTransactions(int equityHolderId, int companyId, int transactionId);
         bool EquityHolderCreateLotEligible(decimal companyId, decimal equityHolderId, LotSource lotSource);
         void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds);
+        DateTime GetLongSharesMartketCloseTimeWithOffset();
     }
 }

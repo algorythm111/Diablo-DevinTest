@@ -134,7 +134,7 @@ namespace EM.Entities.BackgroundJobs
             const string exchangeId = "NYSE";
             var today = DateTime.Now;
 
-            var isExchangeHoliday = dbContext.EMS_EXCHANGE_HOLIDAY.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals(exchangeId));
+            var isExchangeHoliday = dbContext.EMS_EXCHANGE_HOLIDAYS.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals(exchangeId) && h.HOLIDAYTYPE == "Full Holiday");
             var isMarketClosed = new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek) || isExchangeHoliday;
             bool doesBatchHasRecords = false;
             if (!isMarketClosed) doesBatchHasRecords = dbContext.EMS_LONG_SHARES_RS_SALE_INT_BATCHES.Any();
