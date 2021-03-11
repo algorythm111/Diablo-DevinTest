@@ -49,16 +49,5 @@ namespace EM.BusinessLogic.DomainServices
 
             return Ecdsa.verify(timestampedPayload, decodedSignature, publicKey);
         }
-
-
-        //public bool CustomVerifySignature(string publicKey, string payload, string signature, string timestamp)
-        //{
-        //    var asn = new System.Formats.(Oid.)
-        //    var param = new ECParameters { D = null, Curve = ECCurve.NamedCurves.};
-        //    var timestampedPayload = timestamp + payload;
-        //    var decodedSignature = Signature.fromBase64(signature);
-
-        //    return Ecdsa.verify(timestampedPayload, decodedSignature, publicKey);
-        //}
     }
 }
