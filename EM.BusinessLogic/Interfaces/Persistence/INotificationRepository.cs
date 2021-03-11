@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void LogQueueItemProcessingFailure(decimal queueId);
         void ProcessNotificationQueueItems(List<decimal> queueIds);
         Task ProcessNotificationQueueItemsAsync(List<decimal> queueIds);
+        string GetSendgridWebhookKey();
         void ProcessNotificationQueueItems();
         void ChangeQueueStatusOfItemsReadyToBeProcessed();
         void QueueItemsForProcessing();
