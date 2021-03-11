@@ -409,7 +409,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
         {
-            var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary);
+            var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary, req.IncludePIU);
             var dto = Mapper.Map<PIUExitReportDTO>(report);
             var response = Request.CreateResponseMessage(dto);
             return response;

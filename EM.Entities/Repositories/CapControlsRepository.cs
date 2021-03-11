@@ -735,6 +735,10 @@ namespace EM.Entities.Repositories
                             {
                                 CommonDTO f = new CommonDTO(e);
                                 investor.CommonList.Add(f);
+
+                                commonTotal.Proceeds += f.Proceeds;
+                                commonTotal.CostBasis += f.CostBasis;
+                                commonTotal.SharesIssued += f.SharesIssued;
                             }
 
                             investor.TotalList.AddRange(investor.CommonList
@@ -755,6 +759,10 @@ namespace EM.Entities.Repositories
                             {
                                 RestrictDTO f = new RestrictDTO(e);
                                 investor.RestrictList.Add(f);
+
+                                restrictTotal.Proceeds += f.Proceeds;
+                                restrictTotal.CostBasis += f.CostBasis;
+                                restrictTotal.SharesIssued += f.SharesIssued;
                             }
 
                             investor.TotalList.AddRange(investor.RestrictList
@@ -1030,7 +1038,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary = false, char includePIU = 'Y')
         {
 
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
@@ -1038,7 +1046,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("REPORTTODATE", exitDate.Date),
-                    new OracleParameter("IncludePIU", "Y"),
+                    new OracleParameter("IncludePIU", includePIU.ToString()),
                     new OracleParameter("IsSummary", summary?"Y":"N"),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
 
