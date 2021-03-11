@@ -41,7 +41,7 @@ namespace EM.Services.Security
             }
             catch (Exception ex)
             {
-                log.Error("Error writing to HTTP response stream",ex);
+                log.Error(ex, "Error writing to HTTP response stream");
             }
             
             base.OnActionExecuted(actionExecutedContext);

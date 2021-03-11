@@ -61,6 +61,22 @@ namespace EM.DTO.CapControls
             public string CalcedReturn { get; set; } //"nm" or "#.#x"
 		}
 
+        public class TotalDTO
+        {
+            public int Id { get; set; }
+            public string IssuanceName { get; set; }
+            public decimal? Shares { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //"nm" or "#.#x"
+            public decimal Vested { get; set; }
+            public decimal ExercisedCurrently { get; set; }
+            public decimal ExercisedPreviously { get; set; }
+            public decimal Principal { get; set; }
+            public decimal AccruedInterest { get; set; }
+            public decimal AsConvertedShares { get; set; }
+        }
+
         public class CarveOutDTO
         {
             public int Id { get; set; }
@@ -146,6 +162,7 @@ namespace EM.DTO.CapControls
             public string Name { get; set; }
             public DateTime? IssuedDate { get; set; }
             public decimal Issued { get; set; }
+            public decimal IssuePrice { get; set; }
             public string OptimalDecision { get; set; }
             public decimal Proceeds { get; set; }
             public decimal CostBasis { get; set; }

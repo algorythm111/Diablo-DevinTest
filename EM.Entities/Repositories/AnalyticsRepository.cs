@@ -381,9 +381,9 @@ namespace EM.Entities.Repositories
                 saveResult.RecordsChanged += context.SaveChanges();
                 saveResult.CreatedIds.Add(carveOutId.ToInt());
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Falied to save Management Carve-Out", e);
+                Log.Error(ex, "Falied to save Management Carve-Out");
                 saveResult.Errors.Add("Error during save operations");
             }
 
@@ -419,9 +419,9 @@ namespace EM.Entities.Repositories
             {
                 saveResult.RecordsChanged += context.SaveChanges();
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Falied to save Management Carve-Out", e);
+                Log.Error(ex, "Falied to save Management Carve-Out");
                 saveResult.Errors.Add("Error during save operations");
             }
 
@@ -448,9 +448,9 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged = context.SaveChanges();
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Management Carve-Out delete failed", e);
+                Log.Error(ex, "Management Carve-Out delete failed");
                 result.Errors.Add("Database error during Management Carve-Out delete.");
             }
 

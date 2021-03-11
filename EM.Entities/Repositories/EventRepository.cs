@@ -189,7 +189,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to Save Filters within a transaction", ex);
+                    Log.Error(ex, "Unable to Save Filters within a transaction");
                     trans.Rollback();
                 }
             }
@@ -827,7 +827,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to execute procedure to process restricted awards", ex);
+                    Log.Error(ex, "Unable to execute procedure to process restricted awards");
                     result.Errors.Add("Unable to process awards");
                 }
             }
@@ -929,7 +929,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting Taxable Events.", ex);
+                Log.Error(ex, "Error deleting Taxable Events.");
                 result.Errors.Add("Error deleting Taxable Events");
             }
 
@@ -2724,9 +2724,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(
-                        $"Unable to execute procedure to process performance true up for banking award number - {a.AwardNumber}",
-                        ex);
+                    Log.Error(ex, $"Unable to execute procedure to process performance true up for banking award number - {a.AwardNumber}");
                     result.Errors.Add($"Unable to process awards for award number - {a.AwardNumber}");
                 }
             });
@@ -2782,15 +2780,11 @@ namespace EM.Entities.Repositories
                         case "PSS":
                         case "CPSU":
                         case "PIU":
-                            Log.Error(
-                                $"Unable to execute procedure to process performance award banking event for award number - {a.AwardNumber}",
-                                ex);
+                            Log.Error(ex, $"Unable to execute procedure to process performance award banking event for award number - {a.AwardNumber}");
                             result.Errors.Add($"Unable to process awards for award number - {a.AwardNumber}");
                             break;
                         case "PNQ":
-                            Log.Error(
-                                $"Unable to execute procedure to process performance option banking event for grant number = {a.AwardNumber}",
-                                ex);
+                            Log.Error(ex, $"Unable to execute procedure to process performance option banking event for grant number = {a.AwardNumber}");
                             result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                             break;
                     }
@@ -2900,9 +2894,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(
-                        $"Unable to execute procedure to process performance NQ Vesting event for grant number - {a.AwardNumber}.",
-                        ex);
+                    Log.Error(ex, $"Unable to execute procedure to process performance NQ Vesting event for grant number - {a.AwardNumber}.");
                     result.Errors.Add($"Unable to process awards for grant Id - {a.AwardNumber}");
                 }
             });
@@ -2912,11 +2904,9 @@ namespace EM.Entities.Repositories
                 {
                     context.SaveChanges();
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
-                    Log.Error(
-                        "Unable to override Accounting Effective Date for event.",
-                        e);
+                    Log.Error(ex, "Unable to override Accounting Effective Date for event.");
                     result.Errors.Add("Unable to override Accounting Effective Date");
                 }
                 
@@ -3008,9 +2998,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(
-                       $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.",
-                       ex);
+                    Log.Error(ex, $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.");
                     result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                 }
 
@@ -3107,9 +3095,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(
-                       $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.",
-                       ex);
+                    Log.Error(ex, $"Unable to execute procedure to process performance Deferred Release event for award number - {a.AwardNumber}.");
                     result.Errors.Add($"Unable to process awards for grant number - {a.AwardNumber}");
                 }
 
@@ -3120,11 +3106,9 @@ namespace EM.Entities.Repositories
                 {
                     context.SaveChanges();
                 }
-                catch (Exception e)
+                catch (Exception ex)
                 {
-                    Log.Error(
-                        "Unable to override Accounting Effective Date for event.",
-                        e);
+                    Log.Error(ex, "Unable to override Accounting Effective Date for event.");
                     result.Errors.Add("Unable to override Accounting Effective Date");
                 }
 
@@ -3799,7 +3783,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error while saving data to ems_stock_repurchase table.", ex);
+                Log.Error(ex, "Error while saving data to ems_stock_repurchase table.");
                 result.Errors.Add("Error while saving PIU repurchase information.");
             }
 
@@ -3833,7 +3817,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Error while deleting the PIU Repurchase event for the repurchase Id {repurchaseEventId}", ex);
+                Log.Error(ex, $"Error while deleting the PIU Repurchase event for the repurchase Id {repurchaseEventId}");
                 result.Errors.Add("Error while deleting the PIU Repurchase event.");
             }
 

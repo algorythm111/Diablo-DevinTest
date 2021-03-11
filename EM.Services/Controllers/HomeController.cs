@@ -153,7 +153,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map dashboard message dto", ex);
+                log.Error(ex, "Unable to map dashboard message dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Problem saving dashboard message");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

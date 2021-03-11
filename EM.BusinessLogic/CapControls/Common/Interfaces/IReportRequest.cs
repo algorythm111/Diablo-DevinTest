@@ -17,5 +17,6 @@ namespace EM.BusinessLogic.CapControls.Interfaces
         List<int> Securities { get; set; }
         bool IncludeGrossProceeds { get; set; }
         bool Summary { get; set; }
+        char IncludePIU { get; set; }
     }
 }
