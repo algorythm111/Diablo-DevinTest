@@ -31,6 +31,7 @@ namespace EM.Services.Controllers
         private readonly IPlanRepository _planRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
+        private readonly IAwardRepository _awardRepository;
 
         private int UserId
         {
@@ -80,12 +81,14 @@ namespace EM.Services.Controllers
         public PlanController(
             IPlanRepository planRepository,
             ICompanyRepository companyRepository,
-            IUserRepository userRepository
+            IUserRepository userRepository,
+            IAwardRepository awardRepository
         )
         {
             _planRepository = planRepository;
             _companyRepository = companyRepository;
             _userRepository = userRepository;
+            _awardRepository = awardRepository;
         }
 
 
@@ -415,7 +418,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository);
+            var result = plan.Save(_planRepository, _awardRepository, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -461,7 +464,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository);
+            var result = plan.Save(_planRepository, _awardRepository, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();

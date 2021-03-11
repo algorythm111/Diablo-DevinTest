@@ -900,7 +900,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId)
+        public ISavePlanResult CreatePlan(IAwardRepository awardRepository, StockIncentivePlan plan, int companyId, int userID)
         {
             var result = new SavePlanResult();
             try
@@ -915,6 +915,10 @@ namespace EM.Entities.Repositories
                 result.Errors.Add(ex.Message);
 #endif
                 return result;
+            }
+            if (plan.IsProposed)
+            {
+                awardRepository.CreateVestingSchedules(result.CreatedPlanId, userID, "PPLAN");
             }
             return result;
         }

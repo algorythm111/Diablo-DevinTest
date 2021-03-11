@@ -529,7 +529,7 @@ namespace EM.Tests.RepositoryTests
             term.TerminationConfigurations.Add(termConfig);
             plan.TerminationConfigurations.Add(term);
 
-            var result = PlanRepository.CreatePlan(plan, companyId);
+            var result = PlanRepository.CreatePlan(AwardRepository, plan, companyId, 0);
 
             Assert.Equal(true,result.Successful);
             Assert.Equal(0,result.Errors.Count);

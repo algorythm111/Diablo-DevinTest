@@ -264,7 +264,7 @@ namespace EM.Tests.DataGeneration
         {
             _companyGen = new CompanyGenerator(_source.CompanyRepository,_source.Database);
             _secGen = new SecurityGenerator(_source.SecuritiesRepository);
-            _planGen = new PlanGenerator(_source.PlanRepository);
+            _planGen = new PlanGenerator(_source.PlanRepository, _source.AwardRepository);
             _vestingGen = new VestingTemplateGenerator(_source.AwardRepository, _source.AwardValidationRepository);
             _eqhGen = new EquityHolderGenerator(_source.EquityHolderRepository);
             _awardGen = new AwardGenerator(_source.AwardRepository, _source.AwardValidationRepository,

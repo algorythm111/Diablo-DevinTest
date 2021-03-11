@@ -144,20 +144,24 @@ namespace EM.BusinessLogic.Plans
         }
 
         [Transaction]
-        public ISaveResult Save(IPlanRepository planRepo)
+        public ISaveResult Save(IPlanRepository planRepo, IAwardRepository awardRepository, int userID)
         {
             if (IsValid)
             {
                 if (Id == 0)
                 {
-                    return planRepo.CreatePlan(this, CompanyId);
+                    return planRepo.CreatePlan(awardRepository, this, CompanyId, userID);
+                }
+                if (this.IsProposed)
+                {
+                    awardRepository.CreateVestingSchedules(this.Id, userID, "PPLAN");
                 }
                 return planRepo.UpdatePlan(this, CompanyId);
             }
             var result = Validate();
             if (result.IsValid)
             {
-                var saveResult = Save(planRepo);
+                var saveResult = Save(planRepo, awardRepository, userID);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();
