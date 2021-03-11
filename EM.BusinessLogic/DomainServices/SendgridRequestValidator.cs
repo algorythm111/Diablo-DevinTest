@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.DomainServices
     /// This class allows you to use the Event Webhook feature. Read the docs for
     /// more details: https://sendgrid.com/docs/for-developers/tracking-events/event
     /// </summary>
-    public class SendgridRequestValidator
+    public static class SendgridRequestValidator
     {
         /// <summary>
         /// Signature verification HTTP header name for the signature being sent.
@@ -29,7 +29,7 @@ namespace EM.BusinessLogic.DomainServices
         /// </summary>
         /// <param name="publicKey">verification key under Mail Settings</param>
         /// <returns>public key using the ECDSA algorithm</returns>
-        public PublicKey ConvertPublicKeyToECDSA(string publicKey)
+        public static PublicKey ConvertPublicKeyToECDSA(string publicKey)
         {
             return PublicKey.fromPem(publicKey);
         }
@@ -42,7 +42,7 @@ namespace EM.BusinessLogic.DomainServices
         /// <param name="signature">value obtained from the 'X-Twilio-Email-Event-Webhook-Signature' header</param>
         /// <param name="timestamp">value obtained from the 'X-Twilio-Email-Event-Webhook-Timestamp' header</param>
         /// <returns>true or false if signature is valid</returns>
-        public bool VerifySignature(PublicKey publicKey, string payload, string signature, string timestamp)
+        public static bool VerifySignature(PublicKey publicKey, string payload, string signature, string timestamp)
         {
             var timestampedPayload = timestamp + payload;
             var decodedSignature = Signature.fromBase64(signature);

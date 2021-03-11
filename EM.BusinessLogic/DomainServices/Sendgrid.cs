@@ -22,9 +22,8 @@ namespace EM.BusinessLogic.DomainServices
             if (!headers.TryGetValues(SendgridRequestValidator.TIMESTAMP_HEADER, out var timestampHeaders)) return false;
             if (signatureHeaders == null) return false;
             if (timestampHeaders == null) return false;
-            SendgridRequestValidator validator = new SendgridRequestValidator();
-            var publicKey = validator.ConvertPublicKeyToECDSA(sendgridWebhookKey);
-            return validator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
+            var publicKey = SendgridRequestValidator.ConvertPublicKeyToECDSA(sendgridWebhookKey);
+            return SendgridRequestValidator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
         }
 
         [Transaction]
