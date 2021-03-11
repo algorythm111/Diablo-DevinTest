@@ -514,9 +514,11 @@
                         event.preventDefault();
                         this.$confirm(confirmData, { size: "sm" })
                             .then(() => {
-                                this.saveChanges();
-                                removeListener();
-                                this.$state.go(next);
+                                this.vm.loading = true;
+                                this.saveChanges().then(() => {
+                                    removeListener();
+                                    this.$state.go(next);
+                                }).finally(() => this.vm.loading = false);
                             }, (reason: string) => {
                                 if (reason === "cancel") {
                                     removeListener();
@@ -667,11 +669,11 @@
                                 this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
-
-                    promise.then(() => {
-                        this.resetSavedState();
-                    });
                 }
+
+                promise.then(() => {
+                    this.resetSavedState();
+                });
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
