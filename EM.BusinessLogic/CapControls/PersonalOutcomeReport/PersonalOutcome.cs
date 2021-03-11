@@ -242,7 +242,7 @@ namespace EM.BusinessLogic.CapControls
                 IssuedDate = rec.IssueDate;
                 SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.ConverteCommonAmount;
+                Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor; //rec.ConverteCommonAmount;
                 CostBasis = rec.CostBasis;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
             }
@@ -443,6 +443,7 @@ namespace EM.BusinessLogic.CapControls
             public PreferredDTO()
             {
                 Issued = 0;
+                IssuePrice = 0;
                 Proceeds = 0;
                 CostBasis = 0;
             }

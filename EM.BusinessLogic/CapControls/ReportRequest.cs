@@ -21,5 +21,6 @@ namespace EM.BusinessLogic.CapControls
         public List<int> Securities { get; set; }
         public bool IncludeGrossProceeds { get; set; }
         public bool Summary { get; set; }
+        public char IncludePIU { get; set; }  //Y-yes (all), N-no, C-cash, S-stock
     }
 }
