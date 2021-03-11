@@ -955,7 +955,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("There was an error saving deu schedule.");
-                    Log.Error("There was an error saving deu schedule.", ex);
+                    Log.Error(ex, "There was an error saving deu schedule.");
                     return result;
                 }
             }
@@ -1007,7 +1007,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error creating dividend",ex);
+                Log.Error(ex, "Error creating dividend");
                 result.Errors.Add("Error creating dividend.");
             }
 

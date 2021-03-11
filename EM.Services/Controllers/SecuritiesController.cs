@@ -271,7 +271,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while saving blackout", ex);
+                Log.Error(ex, "Error while saving blackout");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating blackout.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -302,7 +302,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while saving blackout", ex);
+                Log.Error(ex, "Error while saving blackout");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating blackout.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -327,7 +327,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Security", ex);
+                Log.Error(ex, "Error while mapping DTO to Security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating security.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -361,7 +361,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Security", ex);
+                Log.Error(ex, "Error while mapping DTO to Security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating security.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -395,7 +395,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Security", ex);
+                Log.Error(ex, "Error while mapping DTO to Security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating security.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -540,7 +540,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to map DTO to MarketPrice", ex);
+                Log.Error(ex, "Unable to map DTO to MarketPrice");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while creating market price");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -576,7 +576,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to map DTO to MarketPrice", ex);
+                Log.Error(ex, "Unable to map DTO to MarketPrice");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while updating market price");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

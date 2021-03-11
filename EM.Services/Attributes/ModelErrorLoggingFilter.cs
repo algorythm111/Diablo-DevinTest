@@ -34,16 +34,15 @@ namespace EM.Services.Attributes
                     if (exceptions.Any())
                     {
                         if (exceptions.Count() == 1)
-                            log.Error("Model error in WebAPI action: " + actionName, exceptions.FirstOrDefault());
+                            log.Error(exceptions.FirstOrDefault(), "Model error in WebAPI action: " + actionName);
                         else
-                            log.Error("Model errors in WebAPI action: " + actionName,
-                                new AggregateException(exceptions));
+                            log.Error(new AggregateException(exceptions), "Model errors in WebAPI action: " + actionName);
                     }
                 }
             }
             catch (Exception ex)
             {
-                log.Error("Failed to log a model error", ex);
+                log.Error(ex, "Failed to log a model error");
             }
         }
     }

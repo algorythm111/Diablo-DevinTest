@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
          string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);
-        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary);
+        PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary, char incPIU);
         OutcomeScenarioReportResult GetOutcomeScenarioReport(int companyId, int scenarioId);
         OutcomeScenarioReportResult GetOutcomeScenarioForEVReport(int companyId, decimal enterpriseValue, DateTime exitDate);
         OutcomeScenarioReportResult GetOutcomeScenarioReport_HardcodedData();

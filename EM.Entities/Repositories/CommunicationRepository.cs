@@ -122,7 +122,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to release grant package to participants.", ex);
+                    Log.Error(ex, "Unable to release grant package to participants.");
                     result.Errors.Add("Unable to release grant package to participants.");
                     trans.Rollback();
                 }
@@ -180,7 +180,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to unrelease grant package to participants.", ex);
+                    Log.Error(ex, "Unable to unrelease grant package to participants.");
                     result.Errors.Add("Unable to unrelease grant package to participants.");
                     trans.Rollback();
                 }
@@ -226,7 +226,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to send grant package notfication.", ex);
+                Log.Error(ex, "Unable to send grant package notfication.");
                 result.Errors.Add("Unable to send grant package notfication.");
             }
 
@@ -591,7 +591,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to reset grant action status for the selected grant.", ex);
+                    Log.Error(ex, "Unable to reset grant action status for the selected grant.");
                     result.Errors.Add("Unable to reset grant action status for the selected grant.");
                     trans.Rollback();
                 }
@@ -641,7 +641,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to reset grant action status for the selected award.", ex);
+                    Log.Error(ex, "Unable to reset grant action status for the selected award.");
                     result.Errors.Add("Unable to reset grant action status for the selected award.");
                     trans.Rollback();
                 }
@@ -708,7 +708,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to clear the document acceptance for the selected grant package code.", ex);
+                    Log.Error(ex, "Unable to clear the document acceptance for the selected grant package code.");
                     result.Errors.Add("Unable to clear the document acceptance for the selected grant package code.");
                     trans.Rollback();
                 }
@@ -928,7 +928,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Notification", ex);
+                    Log.Error(ex, "Database error saving Notification");
                     result.Errors.Add("Error while saving Notification");
                     trans.Rollback();
                 }
@@ -986,7 +986,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error deleting the notification and/or notification message", ex);
+                    Log.Error(ex, "Error deleting the notification and/or notification message");
                     result.Errors.Add("Error deleting notification and/or notification message");
                     trans.Rollback();
                 }
@@ -1087,7 +1087,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Notification Preference", ex);
+                    Log.Error(ex, "Database error saving Notification Preference");
                     result.Errors.Add("Database error saving Notification Preference");
                     trans.Rollback();
                 }
@@ -1134,7 +1134,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to update grant status");
+                Log.Error(ex, "Failed to update grant status");
                 result.Errors.Add("Database error during save operation.");
                 result.Errors.Add(ex.Message);
                 return result;
@@ -1179,7 +1179,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to update grant status");
+                Log.Error(ex, "Failed to update grant status");
                 result.Errors.Add("Database error during save operation.");
                 result.Errors.Add(ex.Message);
                 return result;
@@ -1680,7 +1680,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to get activation notice recipients", ex);
+                    Log.Error(ex, "Unable to get activation notice recipients");
                 }
             }
 

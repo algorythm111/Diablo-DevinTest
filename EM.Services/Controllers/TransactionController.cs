@@ -873,7 +873,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to RS Awards Domain");
                 var errResult = new SaveAwardsProcessingResult();
                 errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -968,7 +968,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Performance Awards Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to Performance Awards Domain");
                 var errResult = new SaveAwardsProcessingResult();
                 errResult.Errors.Add("Error while mapping DTO to Performance Awards Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1052,7 +1052,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to RS Awards Domain");
                 var errResult = new SaveAwardsProcessingResult();
                 errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1108,7 +1108,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Performance Awards Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to Performance Awards Domain");
                 var errResult = new SaveAwardsProcessingResult();
                 errResult.Errors.Add("Error while mapping DTO to Performance Awards Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1168,7 +1168,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to RS Awards Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to RS Awards Domain");
                 var errResult = new SaveAwardsProcessingResult();
                 errResult.Errors.Add("Error while mapping DTO to RS award Domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

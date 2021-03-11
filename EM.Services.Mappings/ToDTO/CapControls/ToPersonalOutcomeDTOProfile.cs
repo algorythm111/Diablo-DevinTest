@@ -24,6 +24,8 @@ namespace EM.Services.Mappings.ToDTO.CapControls
                 .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.SummaryDTO, PersonalOutcomeReportDTO.SummaryDTO>()
                 .IgnoreAllNonExisting();
+            Mapper.CreateMap<PersonalOutcome.TotalDTO, PersonalOutcomeReportDTO.TotalDTO>()
+                .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.CarveOutDTO, PersonalOutcomeReportDTO.CarveOutDTO>()
                 .IgnoreAllNonExisting();
             Mapper.CreateMap<PersonalOutcome.CommonDTO, PersonalOutcomeReportDTO.CommonDTO>()

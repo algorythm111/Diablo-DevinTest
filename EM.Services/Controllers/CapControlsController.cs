@@ -86,7 +86,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error checking user SA role", ex);
+                Log.Error(ex, "There was an error checking user SA role");
                 result.AddError("IsUserSA: " + ex.Message);
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, string.Join("|", result));
             }
@@ -170,7 +170,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error transferring data", ex);
+                Log.Error(ex, "There was an error transferring data");
                 result.AddError(ex.Message);
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
@@ -195,7 +195,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error running Cap Table Analytics", ex);
+                Log.Error(ex, "There was an error running Cap Table Analytics");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
 
@@ -286,7 +286,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error Downloading Investor Objects", ex);
+                Log.Error(ex, "There was an error Downloading Investor Objects");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
         }
@@ -314,7 +314,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error returning Breakpoint data.", ex);
+                Log.Error(ex, "There was an error returning Breakpoint data.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
 
@@ -342,7 +342,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error returning Personal Outcome data.", ex);
+                Log.Error(ex, "There was an error returning Personal Outcome data.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
 
@@ -368,7 +368,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error returning outcome scenario report data.", ex);
+                Log.Error(ex, "There was an error returning outcome scenario report data.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
         }
@@ -392,7 +392,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error returning outcome scenario report data.", ex);
+                Log.Error(ex, "There was an error returning outcome scenario report data.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, ex.Message);
             }
         }
@@ -409,7 +409,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage PIUExitReport(IReportRequest req) //DateTime exitDate, bool summary
         {
-            var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary);
+            var report = _capControlsRepository.GetPIUExitReport(SessionVars.CompanyID, req.ExitDate, req.Summary, req.IncludePIU);
             var dto = Mapper.Map<PIUExitReportDTO>(report);
             var response = Request.CreateResponseMessage(dto);
             return response;

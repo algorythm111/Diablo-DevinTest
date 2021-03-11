@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error("Cannot parse SAML XML into SAMLResponse", ex);
+                log.Error(ex, "Cannot parse SAML XML into SAMLResponse");
                 return SSOSignInResult.SAML_NOT_ABLE_TO_BE_CONVERTED_TO_OBJECT;
             }
 
@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("No public key available for the response", ex);
+                    log.Error(ex, "No public key available for the response");
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_RESPONSE;
                 }
 
@@ -160,7 +160,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Cannot verify response signature", ex);
+                    log.Error(ex, "Cannot verify response signature");
                     return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                 }
 
@@ -252,7 +252,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("No public key available for the response", ex);
+                    log.Error(ex, "No public key available for the response");
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_ASSERTION;
                 }
                 _userRepository.LogSsoTestDiabloMessages("3015 - after x509Certificate.Import(certBytes);", _ssoLogId, ref _messageCount);
@@ -268,7 +268,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Cannot verify assertion signature", ex);
+                    log.Error(ex, "Cannot verify assertion signature");
                     return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
                 }
                 signingPresent = true;
@@ -298,7 +298,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Bad timestamp", ex);
+                    log.Error(ex, "Bad timestamp");
                     return SSOSignInResult.INVALID_TIMESTAMP;
                 }
                 _userRepository.LogSsoTestDiabloMessages("3019 - after secondsSinceAssertionIssued = span.TotalSeconds.ToDecimal();", _ssoLogId, ref _messageCount);
@@ -348,7 +348,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to federeated user", ex);
+                log.Error(ex, "Unable to map to federeated user");
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -384,7 +384,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to company", ex);
+                log.Error(ex, "Unable to map to company");
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
 
@@ -424,7 +424,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error("Unable to lookup federated user", ex);
+                    log.Error(ex, "Unable to lookup federated user");
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
@@ -546,7 +546,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error("Unable to deciper " + hashedQueryString, ex);
+                log.Error(ex, "Unable to deciper " + hashedQueryString);
                 return SSOSignInResult.DECRYPTION_FAILED;
             }
 
@@ -566,7 +566,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error("Invalid timestamp", ex);
+                log.Error(ex, "Invalid timestamp");
                 return SSOSignInResult.INVALID_TIMESTAMP;
             }
 
