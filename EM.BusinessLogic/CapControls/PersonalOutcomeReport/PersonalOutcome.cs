@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.CapControls
             return new string(input.Where(c => char.IsDigit(c)).ToArray());
         }
 
-        static string CalcReturn(decimal costBasis, decimal proceeds)
+        public static string CalcReturn(decimal costBasis, decimal proceeds)
         {
             if (costBasis == 0)
                 return "nm";

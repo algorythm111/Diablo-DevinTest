@@ -746,6 +746,8 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            commonTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);
                             investor.CommonList.Add(commonTotal);
                         }
 
@@ -770,6 +772,8 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            restrictTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(restrictTotal.CostBasis, restrictTotal.Proceeds);
                             investor.RestrictList.Add(restrictTotal);
                         }
 
@@ -802,6 +806,8 @@ namespace EM.Entities.Repositories
                                 })
                                 .ToList());
 
+                            exercisetotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(exercisetotal.CostBasis, exercisetotal.Proceeds);
                             investor.ExerciseList.Add(exercisetotal);
                         }
 
@@ -834,6 +840,8 @@ namespace EM.Entities.Repositories
                                 })
                                 .ToList());
 
+                            convertibleTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(convertibleTotal.CostBasis, convertibleTotal.Proceeds);
                             investor.ConvertableList.Add(convertibleTotal);
                         }
 
@@ -858,6 +866,8 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name,cl.Sum(s=>s.Issued),cl.Sum(p=>p.Proceeds),cl.Sum(cb=>cb.CostBasis)))
                                 .ToList());
 
+                            preferredTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(preferredTotal.CostBasis, preferredTotal.Proceeds);
                             investor.PreferredList.Add(preferredTotal);
                         }
 
@@ -884,6 +894,8 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesGranted), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            sarTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(sarTotal.CostBasis, sarTotal.Proceeds);
                             investor.SARList.Add(sarTotal);
                         }
 
