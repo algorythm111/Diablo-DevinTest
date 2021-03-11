@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.CapControls.Common
 	{
 		public const byte DefaultSeniority = 1;
 		public int ClientID { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public string SeriesName { get; set; }
 		public byte SeniorityLevel { get; set; }
 		public string SeniorityDescription { get; set; }
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public bool Proposed { get; set; }
 		public bool MarkAsDelete { get; set; }
 
-		public Seniority(int clientID, int securitySeriesID, string seriesName, byte seniorityLevel, bool overridden, bool proposed)
+		public Seniority(int clientID, string securitySeriesID, string seriesName, byte seniorityLevel, bool overridden, bool proposed)
 		{
 			ClientID = clientID;
 			SecuritySeriesID = securitySeriesID;
@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			Proposed = proposed;
 		}
 
+		/*
 		[Transaction]
 		public void Save(int? ScenarioID, Guid userId)
 		{
@@ -53,7 +54,9 @@ namespace EM.BusinessLogic.CapControls.Common
 
 			da.ExecuteQuery("spEditSeniority", paramList, false);
 		}
+		*/
 
+		/*
 		[Trace]
 		private void LogSeniorityChange(Guid userId)
 		{
@@ -80,9 +83,10 @@ namespace EM.BusinessLogic.CapControls.Common
 				CapWebHelper.SendExceptionEmail(ex);
 			}
 		}
+		*/
 
 		[Transaction]
-		public static byte GetSeniorityForSeries(int clientID, int securitySeriesID, int? scenarioID)
+		public static byte GetSeniorityForSeries(int clientID, string securitySeriesID, int? scenarioID)
 		{
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
 			paramList.Add("@nClientID", clientID);
@@ -97,10 +101,10 @@ namespace EM.BusinessLogic.CapControls.Common
 		} //GetSeniorityForSeries
 
 		[Transaction]
-		public static Dictionary<int, Seniority> GetScenarioSeriesSeniority(int clientId, int? scenarioId, OutcomeScenarioForReports os, Dictionary<int, Seniority> seriesSeniority)
+		public static Dictionary<string, Seniority> GetScenarioSeriesSeniority(int clientId, int? scenarioId, OutcomeScenarioForReports os, Dictionary<string, Seniority> seriesSeniority)
 		{
 			if (seriesSeniority == null)
-				seriesSeniority = new Dictionary<int, Seniority>();
+				seriesSeniority = new Dictionary<string, Seniority>();
 
 			seriesSeniority.Values.ToList().ForEach(sen => sen.MarkAsDelete = true);
 
@@ -169,32 +173,32 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static Dictionary<int, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, int capTableVersionId)
+		public static Dictionary<string, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, int capTableVersionId)
 		{
 			return CreateSeniorityDictionary(true, childClientId, inScenarioWizard, scenarioID, false, null, false, false, Guid.Empty, capTableVersionId);
 		}
 
 		[Transaction]
-		public static Dictionary<int, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
+		public static Dictionary<string, Seniority> CreateSeniorityDictionary(int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
 		{
 			return CreateSeniorityDictionary(false, childClientId, inScenarioWizard, scenarioID, isCreate, currentSeriesName, currentSeriesIsOverride, currentSeriesIsProposed, currentSeriesGUID, capTableVersionId);
 		}
 
 		[Trace]
-		private static Dictionary<int, Seniority> CreateSeniorityDictionary(bool createDictionaryOnly, int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
+		private static Dictionary<string, Seniority> CreateSeniorityDictionary(bool createDictionaryOnly, int childClientId, bool inScenarioWizard, int? scenarioID, bool isCreate, string currentSeriesName, bool currentSeriesIsOverride, bool currentSeriesIsProposed, Guid currentSeriesGUID, int capTableVersionId)
 		{
-			Dictionary<int, Seniority> seriesSeniority = null;
+			Dictionary<string, Seniority> seriesSeniority = null;
 			var Session = HttpContext.Current.Session;
 
 			if (inScenarioWizard)
 				// Load existing cache so we don't lose seniority values from the last
 				// time we opened the seniority window in this scenario.
-				seriesSeniority = GetScenarioSeriesSeniority(childClientId, scenarioID, (OutcomeScenarioForReports)Session["OSWizScenario"], (Dictionary<int, Seniority>)Session["SeriesSeniority"]);
+				seriesSeniority = GetScenarioSeriesSeniority(childClientId, scenarioID, (OutcomeScenarioForReports)Session["OSWizScenario"], (Dictionary<string, Seniority>)Session["SeriesSeniority"]);
 			else
 				seriesSeniority = new DataAccess().ReturnRecordset("spGetSeriesPreferredSeniority", new Dictionary<string, object>() { { "@nClientID", childClientId }, { "@capTableVersionId", capTableVersionId } }).GetRows()
 					.Select(r => new Seniority(
 						childClientId,
-						r.GetColumn<int>("securitySeriesID"),
+						r.GetColumn<string>("securitySeriesID"),
 						r.GetColumn<string>("seriesName"),
 						r.GetColumn<byte>("seniority"),
 						r.GetColumn<bool>("overriden"),
@@ -306,7 +310,9 @@ namespace EM.BusinessLogic.CapControls.Common
 			});
 			return ordered;
 		}
-		/// <summary>
+		
+        /*
+        /// <summary>
 		/// Saves all non-zero items
 		/// </summary>
 		[Transaction]
@@ -317,11 +323,13 @@ namespace EM.BusinessLogic.CapControls.Common
 			items.Renumber().Where(item => item.SecuritySeriesID != 0).ToList()
 				.ForEach(item => item.Save(scenarioId, userId));
 		}
+		*/
+
 		/// <summary>
 		/// Adds a new Seniority item to the dictionary with the highest seniority (moving everything else down).
 		/// </summary>
 		[Transaction]
-		public static Dictionary<int, Seniority> AddToTop(this Dictionary<int, Seniority> seniority, Seniority newItem)
+		public static Dictionary<string, Seniority> AddToTop(this Dictionary<string, Seniority> seniority, Seniority newItem)
 		{
 			if (!seniority.ContainsKey(newItem.SecuritySeriesID))
 			{

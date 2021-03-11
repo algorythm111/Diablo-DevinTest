@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public decimal ConProceeds { get; set; }
         public decimal ConAvailableToConvert { get; set; }
         public decimal ConUnconverted { get; set; }
-        public int? ConvertsInto { get; set; }
+        public string ConvertsInto { get; set; }
         public bool ConvertsToCommon { get; set; }
         public int ConvertsSeniority { get; set; }
         public string ConvertsSeriesName { get; set; }
@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public DateTime IssueDate { get; set; }
         public decimal Issued { get; set; }
         public int InvestorID { get; set; }
-        public int SeriesID { get; set; }
+        public string SeriesID { get; set; }
         public string SeriesName { get; set; }
         public string ID { get; set; }
         public decimal ExPrevious { get; set; }
@@ -40,8 +40,8 @@ namespace EM.BusinessLogic.CapControls.Common
         }
         public Exercise(decimal curPrice, decimal curShares, ExerciseTypes curExType, decimal curRights,
                             decimal conShares, decimal conConverted, decimal conUnconverted,
-                            int? convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
-                            DateTime issueDate, int investorID, int securitySeriesID, string seriesName, string id,
+                            string convertsInto, bool convertsCommon, int warSeniority, string convertSeriesName,
+                            DateTime issueDate, int investorID, string securitySeriesID, string seriesName, string id,
                             decimal issued, decimal exPrev)
         {
             Include = false;

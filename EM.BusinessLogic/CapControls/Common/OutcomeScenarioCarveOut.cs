@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public bool IsProposed { get; set; }
 		public bool IsExisting { get; set; }
 		public bool IsOverride { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public CarveoutType COType { get; set; } //CarveoutType enum
 		public CarveoutVariesType COVType { get; set; } //CarveoutVariesType enum
 		public List<CarveoutRange> Ranges { get; set; }
@@ -40,7 +40,7 @@ namespace EM.BusinessLogic.CapControls.Common
 										decimal? curAmount, string curDesc, string curSecName,
 										decimal? curPerCust, decimal? curFixedAmount, decimal? curPercentEV,
 										bool curIsProposed, bool curIsExisting, bool curIsOverride,
-										int curSecuritySeriesID, CarveoutType coType, CarveoutVariesType coVType,
+										string curSecuritySeriesID, CarveoutType coType, CarveoutVariesType coVType,
 										AllClientData clientData = null)
 		{
 			COType = coType;
