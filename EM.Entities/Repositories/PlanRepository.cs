@@ -28,7 +28,7 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
 
-        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)
+        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository ,IAwardRepository awardRepository)
             : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
@@ -920,9 +920,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult DeletePlan(int planId, int companyId, int userId)
+        public ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false)
+        {
+            return isProposed ? DeleteProposedPlan(planId, companyId, userId) : DeleteRegularPlan(planId, companyId, userId);
+        }
+
+        [Transaction]
+        private ISaveResult DeleteRegularPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
+
 
             // make sure we are associated with the plan
             var entity =
@@ -957,7 +964,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
+        private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
 
@@ -1072,7 +1079,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeleteProposedPlan(planWithRoundingRules.Id, companyId, userId);
+            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId , true);
 
             if (!deleteResult.Successful)
             {

@@ -26,8 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<ReserveShares> GetPlanReserveShares(int planId, int companyId, bool isProposed = false);
         ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId);
         ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId);
-        ISaveResult DeletePlan(int planId, int companyId, int userId);
-        ISaveResult DeleteProposedPlan(int planId, int companyId, int userId);
+        ISaveResult DeletePlan(int planId, int companyId, int userId , bool isProposed = false);        
         List<string> GetPlanNames(int companyId);
         List<string> GetExercisePackages(int companyId);
         int GetFactoredShares(DateTime grantDate, int planId, decimal sharesGranted, AwardType optionType);
