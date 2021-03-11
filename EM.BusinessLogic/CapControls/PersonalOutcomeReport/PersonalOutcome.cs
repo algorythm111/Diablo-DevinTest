@@ -32,7 +32,8 @@ namespace EM.BusinessLogic.CapControls
 			public InvestorInformation investorInfo { get; set; }
 			public ClosingInformation closingInfo { get; set; }
 			public List<SummaryDTO> SummaryList;
-			public List<CarveOutDTO> CarveOutList;
+            public List<TotalDTO> TotalList;
+            public List<CarveOutDTO> CarveOutList;
             public List<CommonDTO> CommonList;
             public List<RestrictDTO> RestrictList;
             public List<ExerciseDTO> ExerciseList;
@@ -46,7 +47,8 @@ namespace EM.BusinessLogic.CapControls
             public InvestorDTO()
             {
 				SummaryList = new List<SummaryDTO>();
-				CarveOutList = new List<CarveOutDTO>();
+                TotalList = new List<TotalDTO>();
+                CarveOutList = new List<CarveOutDTO>();
                 CommonList = new List<CommonDTO>();
                 ExerciseList = new List<ExerciseDTO>();
 				//WarrantList = new List<WarrantDTO>();
@@ -123,7 +125,33 @@ namespace EM.BusinessLogic.CapControls
 
 		}
 
-		public class CarveOutDTO
+        public class TotalDTO
+        {
+            public int Id { get; set; }
+            public string IssuanceName { get; set; }
+            public decimal? Shares { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //"nm" or "#.#x"
+            public decimal Vested { get; set; }
+            public decimal ExercisedCurrently { get; set; }
+            public decimal ExercisedPreviously { get; set; }
+            public decimal Principal { get; set; }
+            public decimal AccruedInterest { get; set; }
+            public decimal AsConvertedShares { get; set; }
+
+            public TotalDTO(string issuanceName, decimal? shares, decimal proceeds, decimal costBasis)
+            {
+                IssuanceName = issuanceName;
+                Shares = shares;
+                Proceeds = proceeds;
+                CostBasis = costBasis;
+                CalcedReturn = CalcReturn(costBasis, proceeds);
+            }
+
+        }
+
+        public class CarveOutDTO
 		{
             public int Id { get; set; }
             public string CarveOutName { get; set; }
@@ -167,9 +195,9 @@ namespace EM.BusinessLogic.CapControls
                 IssuedDate = rec.IssueDate;
                 SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.ConverteCommonAmount;
+                Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor; //rec.ConverteCommonAmount;
                 CostBasis = rec.CostBasis;
-                CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
+                CalcedReturn = CalcReturn(rec.CostBasis, Proceeds);
             }
 
             public CommonDTO(int id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
@@ -214,7 +242,7 @@ namespace EM.BusinessLogic.CapControls
                 IssuedDate = rec.IssueDate;
                 SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.ConverteCommonAmount;
+                Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor; //rec.ConverteCommonAmount;
                 CostBasis = rec.CostBasis;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
             }
@@ -415,6 +443,7 @@ namespace EM.BusinessLogic.CapControls
             public PreferredDTO()
             {
                 Issued = 0;
+                IssuePrice = 0;
                 Proceeds = 0;
                 CostBasis = 0;
             }

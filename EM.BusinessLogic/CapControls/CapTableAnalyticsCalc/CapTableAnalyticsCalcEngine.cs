@@ -805,24 +805,18 @@ namespace EM.BusinessLogic.Analytics.CapTableAnalyticsCalc
                             notConvert = ((fp >= x) || (ppcs <= 0));
                         }
                         else
-                            notConvert = (((fp >= ppcs && fp >= bpp)) || (ppcs <= 0));
+                            notConvert = (((fp >= ppcs && fp >= bpp)) || (ppcs <= 0));                        
 
                         if (notConvert)
                         {
                             exSuccess = false;
 
                             // Remove from warrant and outcome
-                            string key = OutcomesObj.BuildConvertsKey(ovp.Value);
-                            if (ovp.Value.FromType == SecurityIssueTypes.Warrant)
-                                if (ExercisesObj.WarrantPrefAggList.ContainsKey(key))
-                                {
-                                    ExercisesObj.WarrantPrefAggList[key].Include = false;
-                                }
-                                else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt)
-                                if (ExercisesObj.DebtPrefAggList.ContainsKey(key))
-                                {
-                                    ExercisesObj.DebtPrefAggList[key].Include = false;
-                                }
+                            string key = OutcomesObj.BuildConvertsKey(ovp.Value);                            
+                            if (ovp.Value.FromType == SecurityIssueTypes.Warrant && ExercisesObj.WarrantPrefAggList.ContainsKey(key))
+                                ExercisesObj.WarrantPrefAggList[key].Include = false;                                
+                            else if (ovp.Value.FromType == SecurityIssueTypes.ConDebt && ExercisesObj.DebtPrefAggList.ContainsKey(key))                               
+                                    ExercisesObj.DebtPrefAggList[key].Include = false;                                
                             remove.Add(ovp.Key);
                         }
                     }

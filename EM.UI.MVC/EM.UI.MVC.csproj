@@ -3206,6 +3206,7 @@
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
+    <Content Include="Content\Styles\overlap.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
