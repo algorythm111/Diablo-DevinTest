@@ -5404,74 +5404,15 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        //[Trace]
-        //private DateTime GetMarketCloseInUtc(int offsetInHours)
-        //{
-        //    var exchange = context.EMS_STOCK_EXCHANGES
-        //        .Where(e => e.EXCHANGEID.Equals("NYSE"))
-        //        .Select(e => new 
-        //        { 
-        //            MarketCloseTimeInEst = e.MARKETCLOSETIME, 
-        //        }).First();
-
-        //    var ticks = exchange.MarketCloseTimeInEst.AddHours(offsetInHours).TimeOfDay.Ticks;
-        //    var close = DateTime.Now.Date.AddTicks(ticks);
-        //    var offset = close.IsDaylightSavingTime() ? -4 : -5;
-        //    var closeOffset = new DateTimeOffset(
-        //            new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
-        //            TimeSpan.FromHours(offset)
-        //        );
-        //    var marketCloseUtc = closeOffset.UtcDateTime;
-        //    return marketCloseUtc;
-        //}
-
-        //[Trace]
-        //private DateTime GetMarketCloseInUtc(int offsetInHours)
-        //{
-        //    var exchange = context.EMS_STOCK_EXCHANGES
-        //        .Where(e => e.EXCHANGEID.Equals("NYSE"))
-        //        .Select(e => new
-        //        {
-        //            MarketCloseTimeInEst = e.MARKETCLOSETIME,
-        //        }).First();
-
-        //    var today = DateTime.Now.Date;
-        //    var earlyCloseDates = context.EMS_EXCHANGE_HOLIDAYS
-        //        .Where(h => h.HOLIDAYTYPE == "Early Close" && h.EXCHANGEID.Equals("NYSE") && h.DATETIME >= today)
-        //        .Select(h => new
-        //        {
-        //            HolidayEarlyClose = h.DATETIME
-        //        }).ToList();
-
-        //    if (earlyCloseDates.Any(e => e.HolidayEarlyClose.Date == today.Date))
-        //    {
-        //        var earlyCloseInEst = earlyCloseDates.First(e => e.HolidayEarlyClose.Date == today.Date).HolidayEarlyClose;
-        //        var close = earlyCloseInEst.AddHours(offsetInHours);
-        //        var offset = close.IsDaylightSavingTime() ? -4 : -5;
-        //        var closeOffset = new DateTimeOffset(
-        //            new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
-        //            TimeSpan.FromHours(offset)
-        //        );
-        //        var marketCloseUtc = closeOffset.UtcDateTime;
-        //        return marketCloseUtc;
-        //    }
-        //    else
-        //    {
-        //        var ticks = exchange.MarketCloseTimeInEst.AddHours(offsetInHours).TimeOfDay.Ticks;
-        //        var close = today.AddTicks(ticks);
-        //        var offset = close.IsDaylightSavingTime() ? -4 : -5;
-        //        var closeOffset = new DateTimeOffset(
-        //                new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
-        //                TimeSpan.FromHours(offset)
-        //            );
-        //        var marketCloseUtc = closeOffset.UtcDateTime;
-        //        return marketCloseUtc;
-        //    }
-        //}
-
         [Trace]
         private DateTime GetMarketCloseInUtc(int offsetInHours)
         {
+            var today = DateTime.Now.Date;
+            if(new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)) return today.ToUniversalTime();
+
+            var isHoliday = context.EMS_EXCHANGE_HOLIDAYS.Any(h => h.HOLIDAYTYPE.Equals("Full Holiday") && h.DATETIME == today);
+            if(isHoliday) return today.ToUniversalTime();
+
             var exchange = context.EMS_STOCK_EXCHANGES
                 .Where(e => e.EXCHANGEID.Equals("NYSE"))
                 .Select(e => new
@@ -5479,7 +5420,7 @@ namespace EM.Entities.Repositories
                     MarketCloseTimeInEst = e.MARKETCLOSETIME,
                 }).First();
 
-            var today = DateTime.Now.Date;
+            
             var earlyCloseDates = context.EMS_EXCHANGE_HOLIDAYS
                 .Where(h => h.HOLIDAYTYPE == "Early Close" && h.EXCHANGEID.Equals("NYSE") && h.DATETIME >= today)
                 .Select(h => new
