@@ -85,10 +85,10 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating last cap analytics run date time and user", ex);
+                Log.Error(ex, "Failure updating last cap analytics run date time and user");
                 result.AddError("Unable to update last cap analytics run date time and user");
 #if DEBUG
-                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId);
 #endif
             }
             return result;
@@ -109,9 +109,9 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error("Failed to delete validation data for companyId: " + companyId, ex);
+                    Log.Error(ex, "Failed to delete validation data for companyId: " + companyId);
 #if DEBUG
-                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId, ex);
+                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId);
 #endif
                 }
             }
@@ -144,9 +144,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get investors objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get investors objects for companyId: " + companyId);
 #endif
             }
 
@@ -180,9 +180,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common series objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common series objects for companyId: " + companyId);
 #endif
             }
 
@@ -216,9 +216,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common ownership for companyId: " + companyId);
 #endif
             }
 
@@ -252,9 +252,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant series for companyId: " + companyId);
 #endif
             }
 
@@ -288,9 +288,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId);
 #endif
             }
 
@@ -324,9 +324,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId);
 #endif
             }
 
@@ -360,9 +360,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan series for companyId: " + companyId);
 #endif
             }
 
@@ -396,9 +396,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-              Log.Error("error", ex);
+              Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId);
 #endif
             }
 
@@ -432,9 +432,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId);
 #endif
             }
 
@@ -468,9 +468,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -504,9 +504,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -540,9 +540,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId);
 #endif
             }
 
@@ -576,9 +576,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId);
 #endif
             }
 
@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "Failed to get shares not sent for companyId: " + companyId);
 #if DEBUG
                 Console.WriteLine("Failed to get shares not sent for companyId: " + companyId, ex);
 #endif
@@ -717,6 +717,11 @@ namespace EM.Entities.Repositories
                                 closingtotal.Proceeds += e.Proceeds;
                             }
 
+                            investor.TotalList.AddRange(investor.CarveOutList
+                                .GroupBy(l => l.CarveOutName)
+                                .Select(cl => new TotalDTO(cl.First().CarveOutName, 0, cl.Sum(p => p.Proceeds), 0))
+                                .ToList());
+
                             investor.CarveOutList.Add(closingtotal);
                         }
 
@@ -730,7 +735,17 @@ namespace EM.Entities.Repositories
                             {
                                 CommonDTO f = new CommonDTO(e);
                                 investor.CommonList.Add(f);
+
+                                commonTotal.Proceeds += f.Proceeds;
+                                commonTotal.CostBasis += f.CostBasis;
+                                commonTotal.SharesIssued += f.SharesIssued;
                             }
+
+                            investor.TotalList.AddRange(investor.CommonList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
+
                             investor.CommonList.Add(commonTotal);
                         }
 
@@ -744,7 +759,17 @@ namespace EM.Entities.Repositories
                             {
                                 RestrictDTO f = new RestrictDTO(e);
                                 investor.RestrictList.Add(f);
+
+                                restrictTotal.Proceeds += f.Proceeds;
+                                restrictTotal.CostBasis += f.CostBasis;
+                                restrictTotal.SharesIssued += f.SharesIssued;
                             }
+
+                            investor.TotalList.AddRange(investor.RestrictList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
+
                             investor.RestrictList.Add(restrictTotal);
                         }
 
@@ -766,6 +791,16 @@ namespace EM.Entities.Repositories
                                 exercisetotal.Issued += e.Issued;
                                 exercisetotal.Vested += e.Available;
                             }
+
+                            investor.TotalList.AddRange(investor.ExerciseList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.Issued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis))
+                                {
+                                    ExercisedCurrently = cl.Sum(ec => ec.ExercisedCurrently),
+                                    ExercisedPreviously = cl.Sum(ep => ep.ExercisedPreviously),
+                                    Vested = cl.Sum(cb => cb.CostBasis)
+                                })
+                                .ToList());
 
                             investor.ExerciseList.Add(exercisetotal);
                         }
@@ -789,6 +824,16 @@ namespace EM.Entities.Repositories
                                 convertibleTotal.CostBasis += e.CostBasis;
                             }
 
+                            investor.TotalList.AddRange(investor.ConvertableList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.Issued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis))
+                                {
+                                    Principal = cl.Sum(pr => pr.Principal),
+                                    AccruedInterest = cl.Sum(ai => ai.AccruedInterest),
+                                    AsConvertedShares = cl.Sum(ac => ac.AsConvertedShares)
+                                })
+                                .ToList());
+
                             investor.ConvertableList.Add(convertibleTotal);
                         }
 
@@ -807,6 +852,11 @@ namespace EM.Entities.Repositories
                                 preferredTotal.Proceeds += e.OptTotal;
                                 preferredTotal.CostBasis += e.CostBasis;
                             }
+
+                            investor.TotalList.AddRange(investor.PreferredList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name,cl.Sum(s=>s.Issued),cl.Sum(p=>p.Proceeds),cl.Sum(cb=>cb.CostBasis)))
+                                .ToList());
 
                             investor.PreferredList.Add(preferredTotal);
                         }
@@ -828,6 +878,11 @@ namespace EM.Entities.Repositories
                                 sarTotal.CostBasis = e.CostBasis;
                                 sarTotal.Proceeds = e.Proceeds;
                             }
+
+                            investor.TotalList.AddRange(investor.SARList
+                                .GroupBy(l => l.Name)
+                                .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesGranted), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
+                                .ToList());
 
                             investor.SARList.Add(sarTotal);
                         }
@@ -983,7 +1038,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary)
+        public PIUExitReport GetPIUExitReport(int companyId, DateTime exitDate, bool summary = false, char includePIU = 'Y')
         {
 
             var piuExitRaw = context.Database.SqlQuery<PIUExitRaw>(
@@ -991,7 +1046,7 @@ namespace EM.Entities.Repositories
                 new object[] {
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("REPORTTODATE", exitDate.Date),
-                    new OracleParameter("IncludePIU", "Y"),
+                    new OracleParameter("IncludePIU", includePIU.ToString()),
                     new OracleParameter("IsSummary", summary?"Y":"N"),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
 
@@ -1533,7 +1588,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to get the company data for Analytics reports", ex);
+                    Log.Error(ex, "Unable to get the company data for Analytics reports");
                 }
             }
 

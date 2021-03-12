@@ -31,7 +31,6 @@ namespace EM.Services.Controllers
         private readonly IPlanRepository _planRepository;
         private readonly ICompanyRepository _companyRepository;
         private readonly IUserRepository _userRepository;
-        private readonly IAwardRepository _awardRepository;
 
         private int UserId
         {
@@ -81,14 +80,12 @@ namespace EM.Services.Controllers
         public PlanController(
             IPlanRepository planRepository,
             ICompanyRepository companyRepository,
-            IUserRepository userRepository,
-            IAwardRepository awardRepository
+            IUserRepository userRepository
         )
         {
             _planRepository = planRepository;
             _companyRepository = companyRepository;
             _userRepository = userRepository;
-            _awardRepository = awardRepository;
         }
 
 
@@ -403,7 +400,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map supplied plan with name of " + planDTO.PlanName + " for company " + SessionVars.CompanyID,ex);
+                log.Error(ex, "Unable to map supplied plan with name of " + planDTO.PlanName + " for company " + SessionVars.CompanyID);
                 var errResult = new SavePlanResult();
                 errResult.AddError("Missing required fields.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -418,7 +415,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository, _awardRepository, SessionVars.UserID);
+            var result = _planRepository.CreatePlan(plan, plan.CompanyId);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -464,7 +461,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository, _awardRepository, SessionVars.UserID);
+            var result = _planRepository.UpdatePlan(plan, plan.CompanyId);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -492,7 +489,11 @@ namespace EM.Services.Controllers
             ISaveResult result = new SaveResult();
             try
             {
-                result = plan.Delete(_planRepository, SessionVars.UserID);
+                if (plan.LinkedAwardTypes.Any())
+                {
+                    throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
+                }
+                result = _planRepository.DeletePlan(planId, SessionVars.CompanyID, SessionVars.UserID, isProposed);
             }
             catch (Exception ex)
             {

@@ -140,52 +140,7 @@ namespace EM.BusinessLogic.Plans
             TaxPaymentConfigurations = new List<TaxPaymentConfiguration>();
             DividendEquivalentConfigurations = new List<DividendEquivalentConfiguration>();
             TerminationConfigurations = new List<AwardTerminationConfiguration>();
-            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();
-        }
-
-        [Transaction]
-        public ISaveResult Save(IPlanRepository planRepo, IAwardRepository awardRepository, int userID)
-        {
-            if (IsValid)
-            {
-                if (Id == 0)
-                {
-                    return planRepo.CreatePlan(awardRepository, this, CompanyId, userID);
-                }
-                if (this.IsProposed)
-                {
-                    awardRepository.CreateVestingSchedules(this.Id, userID, "PPLAN");
-                }
-                return planRepo.UpdatePlan(this, CompanyId);
-            }
-            var result = Validate();
-            if (result.IsValid)
-            {
-                var saveResult = Save(planRepo, awardRepository, userID);
-                return saveResult;
-            }
-            var errFac = new ResultErrorFactory();
-            return errFac.GetErrorResult(result);
-        }
-
-        /// <summary>
-        /// Deletes a plan and records the user who did. This will fail if there are any linked grants/awards to this plan.
-        /// </summary>
-        /// <param name="planRepo"></param>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public ISaveResult Delete(IPlanRepository planRepo, int userId)
-        {
-            // disabling this so you CAN delete plans with stuff attached. This will kill a lot of data...
-            if (LinkedAwardTypes.Any())
-            {
-                throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
-            }
-            var result = IsProposed
-                ? planRepo.DeleteProposedPlan(Id, CompanyId, userId)
-                : planRepo.DeletePlan(Id, CompanyId, userId);
-            return result;
+            ExercisePaymentShareElections = new List<ExercisePaymentShareElectionConfiguration>();            
         }
 
         [Transaction]

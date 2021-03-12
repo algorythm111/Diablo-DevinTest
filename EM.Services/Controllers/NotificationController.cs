@@ -82,7 +82,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while queueing notifications.", ex);
+                Log.Error(ex, "There was an error while queueing notifications.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error while queueing notifications.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -163,7 +163,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while attempting the notification token.", ex);
+                Log.Error(ex, "There was an error while attempting the notification token.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest);
             }
         }
@@ -241,7 +241,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while requesting the two factor notification.", ex);
+                Log.Error(ex, "There was an error while requesting the two factor notification.");
                 result.Errors.Add("Unexpected exception while requesting the two factor notification");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }

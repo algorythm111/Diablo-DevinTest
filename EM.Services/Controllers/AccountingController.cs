@@ -122,7 +122,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the forfeiture percentage", ex);
+                log.Error(ex, "Unable to map the forfeiture percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save forfeiture percentage.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -159,7 +159,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the forfeiture percentage", ex);
+                log.Error(ex, "Unable to map the forfeiture percentage");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save forfeiture percentage.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -196,7 +196,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to delete forfeiture percentage", ex);
+                log.Error(ex, "Unable to delete forfeiture percentage");
                 result.Errors.Add("Unable to delete forfeiture percentage");
             }
 
@@ -261,7 +261,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the expected life", ex);
+                log.Error(ex, "Unable to map the expected life");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save expected life.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -297,7 +297,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the expected life", ex);
+                log.Error(ex, "Unable to map the expected life");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save expected life.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -333,7 +333,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to delete expected life", ex);
+                log.Error(ex, "Unable to delete expected life");
                 result.Errors.Add("Unable to delete expected life");
             }
 
@@ -381,7 +381,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the dividend rate", ex);
+                log.Error(ex, "Unable to map the dividend rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save dividend rate.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -415,7 +415,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map the dividend rate", ex);
+                log.Error(ex, "Unable to map the dividend rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save dividend rate.");
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -451,7 +451,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting dividend rate", ex);
+                log.Error(ex, "Unexpected error while deleting dividend rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while deleting dividend rate");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -521,7 +521,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to values", ex);
+                log.Error(ex, "Unable to map to values");
                 var errResult = new StatisticalVolatilityCalculationResult();
                 errResult.Errors.Add("Error trying to calculate statistical volatility.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -552,7 +552,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map volatility rate", ex);
+                log.Error(ex, "Unable to map volatility rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error saving volatility rate");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -586,7 +586,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map volatility rate", ex);
+                log.Error(ex, "Unable to map volatility rate");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error saving volatility rate");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -620,7 +620,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while deleting volatilty", ex);
+                log.Error(ex, "Unexpected error while deleting volatilty");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to delete volatility rate.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -665,7 +665,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error creating Peer Group Volatility Calculation", ex);
+                log.Error(ex, "Error creating Peer Group Volatility Calculation");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Peer Group Volatility Calculation");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -697,7 +697,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error updating Peer Group Volatility Calculation", ex);
+                log.Error(ex, "Error updating Peer Group Volatility Calculation");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Peer Group Volatility Calculation");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -747,7 +747,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error trying to delete Peer Group Volatility", ex);
+                log.Error(ex, "Error trying to delete Peer Group Volatility");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting Peer Group Volatility Calculation");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -794,7 +794,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to save peer group profile", ex);
+                log.Error(ex, "Unable to save peer group profile");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to save peer group profile");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -825,7 +825,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map ticker", ex);
+                log.Error(ex, "Unable to map ticker");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to add ticker");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -857,7 +857,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error trying to delete Peer Group Profile Ticker", ex);
+                log.Error(ex, "Error trying to delete Peer Group Profile Ticker");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting peer group profile ticker");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -941,7 +941,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map from DTO", ex);
+                log.Error(ex, "Unable to map from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save vest factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -976,7 +976,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map from DTO", ex);
+                log.Error(ex, "Unable to map from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save vest factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1069,7 +1069,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map from DTO", ex);
+                log.Error(ex, "Unable to map from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save vest factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1104,7 +1104,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map from DTO", ex);
+                log.Error(ex, "Unable to map from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save vest factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1195,7 +1195,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to expected performance factor", ex);
+                log.Error(ex, "Unable to map to expected performance factor");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error trying to save expected performance factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1230,7 +1230,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to expected performance factor", ex);
+                log.Error(ex, "Unable to map to expected performance factor");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error trying to save expected performance factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1262,9 +1262,9 @@ namespace EM.Services.Controllers
             {
                 result = _accountingRepository.DeleteExpectedPerformanceFactor(id);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                log.Error("Unexpected Error while trying to delete expected performance factor");
+                log.Error(ex, "Unexpected Error while trying to delete expected performance factor");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to delete expected performance factor");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1329,7 +1329,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map performance flag from the dto", ex);
+                log.Error(ex, "Unable to map performance flag from the dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while saving performance flag");
             }
@@ -1364,7 +1364,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map performance flag from the dto", ex);
+                log.Error(ex, "Unable to map performance flag from the dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while saving performance flag");
             }
@@ -1398,7 +1398,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while trying to delete performance flag", ex);
+                log.Error(ex, "Unexpected error while trying to delete performance flag");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unable to delete performance flag");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1449,7 +1449,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map accounting details from DTO", ex);
+                log.Error(ex, "Unable to map accounting details from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save the setup");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1535,7 +1535,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to tax entity rate from DTO", ex);
+                log.Error(ex, "Unable to map to tax entity rate from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save tax entity.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1570,7 +1570,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to tax entity rate from DTO", ex);
+                log.Error(ex, "Unable to map to tax entity rate from DTO");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save tax entity.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1606,7 +1606,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex) 
             {
-                log.Error("Unexpected error while trying to delete tax entity rate.", ex);
+                log.Error(ex, "Unexpected error while trying to delete tax entity rate.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to delete tax entity rate");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1636,7 +1636,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to tax entity from dto", ex);
+                log.Error(ex, "Unable to map to tax entity from dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save tax entity.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1671,7 +1671,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to tax entity from dto", ex);
+                log.Error(ex, "Unable to map to tax entity from dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save tax entity.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1706,7 +1706,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while trying to delete tax entity", ex);
+                log.Error(ex, "Unexpected error while trying to delete tax entity");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to delete entity");
                 return Request.CreateResponse(errResult);
@@ -1772,7 +1772,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to fiscal period from dto", ex);
+                log.Error(ex, "Unable to map to fiscal period from dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save fiscal period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1805,7 +1805,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to map to fiscal period from dto", ex);
+                log.Error(ex, "Unable to map to fiscal period from dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to save fiscal period.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1839,7 +1839,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unexpected error while trying to delete fiscal period", ex);
+                log.Error(ex, "Unexpected error while trying to delete fiscal period");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to delete fiscal period");
                 return Request.CreateResponse(errResult);
@@ -1892,7 +1892,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get Exercise Market Values", ex);
+                log.Error(ex, "Unable to get Exercise Market Values");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to retrieve Exercise Market Values.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1934,7 +1934,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping exercise market value dto to domain", ex);
+                log.Error(ex, "Error while mapping exercise market value dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping exercise market value dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -1980,7 +1980,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get Legal Entities", ex);
+                log.Error(ex, "Unable to get Legal Entities");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to retrieve Legal Entities.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2008,7 +2008,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping legal entity dto to domain", ex);
+                log.Error(ex, "Error while mapping legal entity dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping legal entity dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2038,7 +2038,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Unable to get Country Rules", ex);
+                log.Error(ex, "Unable to get Country Rules");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Unexpected error while trying to retrieve Country Rules.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -2080,7 +2080,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping country rule dto to domain", ex);
+                log.Error(ex, "Error while mapping country rule dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping country rule dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

@@ -50,7 +50,7 @@ namespace EM.Entities.BackgroundJobs
             }
             catch (Exception ex)
             {
-                _logger.LogError("Unable to delete modeled exercises", ex);
+                _logger.LogError(ex, "Unable to delete modeled exercises");
             }
             finally
             {

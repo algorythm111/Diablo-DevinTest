@@ -118,7 +118,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error updating transactions", ex);
+                    Log.Error(ex, "Error updating transactions");
                     result.Errors.Add("Error updating transaction");
                     trans.Rollback();
                     return result;
@@ -183,7 +183,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("error saving changes", ex);
+                    Log.Error(ex, "error saving changes");
                     result.Errors.Add("Error saving changes.");
                     return result;
                 }
@@ -194,7 +194,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error saving tax item rates", ex);   
+                    Log.Error(ex, "Error saving tax item rates");   
                     result.Errors.Add("error saving tax item rates");
                     return result;
                 }
@@ -261,7 +261,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to delete tax item", ex);
+                    Log.Error(ex, "Unable to delete tax item");
                     result.Errors.Add("Unable to delet tax item");
                     return result;
                 }
@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving tax withholding",ex);
+                Log.Error(ex, "Error saving tax withholding");
                 result.Errors.Add("Error saving to the database");
             }
             
@@ -414,7 +414,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting Tax Withholding", ex);
+                Log.Error(ex, "Failure deleting Tax Withholding");
                 result.AddError("Unable to delete Tax Withholding");
             }
             return result;
