@@ -1403,22 +1403,11 @@ namespace EM.Entities.Repositories
 
             if (!IsBackgroundJob)
             {
-                var offsetHoursInString = _schemaPropertiesRepository.GetSchemaPropertyValueByName("TDA_DEFAULT_RS_BATCH_CLOSE_TIME_OFFSET", "1");
-                int offsetInHours = 1;
-                try
-                {
-                    var success = Int32.TryParse(offsetHoursInString, out offsetInHours);
-                    if (!success) offsetInHours = 1;
-                }
-                catch (Exception)
-                {
-                    offsetInHours = 1;
-                }
-                var marketClose = GetMarketCloseInUtc(-1 * offsetInHours);
+                var marketClose = GetLongSharesMartketCloseTimeWithOffset();
                 var today = DateTime.Now;
                 var todaysClose = today.ToUniversalTime();
 
-                var isExchangeHoliday = context.EMS_EXCHANGE_HOLIDAY.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals("NYSE"));
+                var isExchangeHoliday = context.EMS_EXCHANGE_HOLIDAYS.Any(h => h.DATETIME == today.Date && h.EXCHANGEID.Equals("NYSE") && h.HOLIDAYTYPE == "Full Holiday");
 
                 isMarketClosed = todaysClose > marketClose
                     || new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)
@@ -1470,6 +1459,24 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Transaction]
+        public DateTime GetLongSharesMartketCloseTimeWithOffset()
+        {
+            var offsetHoursInString = _schemaPropertiesRepository.GetSchemaPropertyValueByName("TDA_DEFAULT_RS_BATCH_CLOSE_TIME_OFFSET", "1");
+            int offsetInHours = 1;
+            try
+            {
+                var success = Int32.TryParse(offsetHoursInString, out offsetInHours);
+                if (!success) offsetInHours = 1;
+            }
+            catch (Exception)
+            {
+                offsetInHours = 1;
+            }
+            var marketClose = GetMarketCloseInUtc(-1 * offsetInHours);
+            return marketClose;
         }
 
         /// <summary>
@@ -5397,25 +5404,54 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
+        [Trace]
         private DateTime GetMarketCloseInUtc(int offsetInHours)
         {
+            var today = DateTime.Now.Date;
+            if(new[] { DayOfWeek.Saturday, DayOfWeek.Sunday }.Contains(today.DayOfWeek)) return today.ToUniversalTime();
+
+            var isHoliday = context.EMS_EXCHANGE_HOLIDAYS.Any(h => h.HOLIDAYTYPE.Equals("Full Holiday") && h.DATETIME == today);
+            if(isHoliday) return today.ToUniversalTime();
+
             var exchange = context.EMS_STOCK_EXCHANGES
                 .Where(e => e.EXCHANGEID.Equals("NYSE"))
-                .Select(e => new 
-                { 
-                    MarketCloseTimeInEst = e.MARKETCLOSETIME, 
+                .Select(e => new
+                {
+                    MarketCloseTimeInEst = e.MARKETCLOSETIME,
                 }).First();
 
-            var ticks = exchange.MarketCloseTimeInEst.AddHours(offsetInHours).TimeOfDay.Ticks;
-            var close = DateTime.Now.Date.AddTicks(ticks);
-            var offset = close.IsDaylightSavingTime() ? -4 : -5;
-            var closeOffset = new DateTimeOffset(
+            
+            var earlyCloseDates = context.EMS_EXCHANGE_HOLIDAYS
+                .Where(h => h.HOLIDAYTYPE == "Early Close" && h.EXCHANGEID.Equals("NYSE") && h.DATETIME >= today)
+                .Select(h => new
+                {
+                    HolidayEarlyClose = h.DATETIME
+                }).ToList();
+
+            if (earlyCloseDates.Any(e => e.HolidayEarlyClose.Date == today.Date))
+            {
+                var earlyCloseInEst = earlyCloseDates.First(e => e.HolidayEarlyClose.Date == today.Date).HolidayEarlyClose;
+                var close = earlyCloseInEst.AddHours(offsetInHours);
+                var offset = close.IsDaylightSavingTime() ? -4 : -5;
+                var closeOffset = new DateTimeOffset(
                     new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
                     TimeSpan.FromHours(offset)
                 );
-            var marketCloseUtc = closeOffset.UtcDateTime;
-            return marketCloseUtc;
+                var marketCloseUtc = closeOffset.UtcDateTime;
+                return marketCloseUtc;
+            }
+            else
+            {
+                var ticks = exchange.MarketCloseTimeInEst.AddHours(offsetInHours).TimeOfDay.Ticks;
+                var close = today.AddTicks(ticks);
+                var offset = close.IsDaylightSavingTime() ? -4 : -5;
+                var closeOffset = new DateTimeOffset(
+                        new DateTime(close.Year, close.Month, close.Day, close.Hour, close.Minute, close.Second, close.Millisecond),
+                        TimeSpan.FromHours(offset)
+                    );
+                var marketCloseUtc = closeOffset.UtcDateTime;
+                return marketCloseUtc;
+            }
         }
 
         #endregion

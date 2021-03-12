@@ -379,6 +379,11 @@
             return longsharesResource.query().$promise;
         };
 
+        vm.getMaretCloseWithOffset = () => {
+            const promise = gatewaySvc.createResource("/em/api/transaction/longshares/marketclosewithoffset");
+            return promise.query().$promise;
+        };
+
         vm.deleteLots = function (lotId) {
             var apiResource = gatewaySvc.createResourceWithParams('/em/api/transaction/longshares/:id', { id: lotId });
             var deletePromise = apiResource.delete().$promise;

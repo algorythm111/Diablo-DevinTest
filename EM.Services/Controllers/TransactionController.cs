@@ -1532,6 +1532,24 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        /// <summary>
+        /// Get market close with offset for long shares
+        /// The market close can be stock exchange market close or early close
+        /// Early close if exists regardless if it is lesser or greater than market close
+        /// if eaerly close does not exists then return market close
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("longshares/marketclosewithoffset")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetLongSharesMartketCloseTimeWithOffset()
+        {
+            var marketClose = _longsharesRepository.GetLongSharesMartketCloseTimeWithOffset();
+            var dto = new PrimitiveDTO() { Value = marketClose };
+            return Request.CreateResponseMessage(dto);
+        }
+
         #endregion Long Shares
     }
 }

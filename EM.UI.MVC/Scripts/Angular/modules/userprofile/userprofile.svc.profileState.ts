@@ -3,13 +3,13 @@
 
     svcFn.$inject = ["gatewaySvc", "$q", "$localStorage"];
     function svcFn(gatewaySvc, $q, $localStorage) {
-        var me = this;
+        const me = this;
         me.initialized = false;
         me.initializing = false;
-        if ($localStorage["userProfileLocal"] == null) {
+        if ($localStorage["userProfileLocal"] === undefined || $localStorage["userProfileLocal"] === null) {
             $localStorage["userProfileLocal"] = {};
         }
-        me.storage = $localStorage["userProfileLocal"];
+        me.storage = $localStorage["userProfileLocal"] as UserProfileLocalStorage;
 
         // this service is used to hold the state of the current user
         // this should be extended to hold UI preferences when we implement that
@@ -87,8 +87,8 @@
             me.version = "";
             me.userEmail = "";
             me.securityLevel = 0;
-            me.storage["isValid"] = false;
-            me.storage["lastload"] = null;
+            me.isValid = false;
+            me.lastload = null;
             me.accessibleMenus = null;
             me.connectorTypes = null;
             me.legacyHRPC = false;
@@ -124,15 +124,15 @@
         }
 
         me.reload = function (forceReload) {
-            var defer = $q.defer();
+            const defer = $q.defer();
             me.initializing = true;
-            var mustFetch = false;
+            let mustFetch = false;
 
             if (me.storage["isValid"] && !forceReload) {
-                var lastLoad = new Date(me.storage["lastload"]);
-                var lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
-                var nowDate = new Date();
-                var nowDateMs = nowDate.getTime();
+                const lastLoad = new Date(me.storage["lastload"]);
+                const lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
+                const nowDate = new Date();
+                const nowDateMs = nowDate.getTime();
                 if (lastLoadMs + 7200000 < nowDateMs) {
                     // more than 2 hours has passed. reload!
                     mustFetch = true;
@@ -147,8 +147,8 @@
             }
 
             if (mustFetch || forceReload) {
-                var profileResource = gatewaySvc.createResource("/EM/api/account/profile");
-                var actualPromise = profileResource.query().$promise;
+                const profileResource = gatewaySvc.createResource("/EM/api/account/profile");
+                const actualPromise = profileResource.query().$promise;
                 actualPromise.then(function (result) {
                     me.userName = result.userName;
                     me.userId = result.userId;

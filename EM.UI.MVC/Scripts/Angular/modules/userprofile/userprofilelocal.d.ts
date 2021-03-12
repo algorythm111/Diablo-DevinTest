@@ -65,5 +65,5 @@ interface UserProfileLocalStorage {
     readonly esppTradeRestrictionsEnabled: boolean;
     readonly exerciseAgreementType: string;
     readonly utxEnabled: boolean;
-    readonly enabledFeatures: UserProfileFeatures[]
+    readonly enabledFeatures: UserProfileFeatures[];
 }
