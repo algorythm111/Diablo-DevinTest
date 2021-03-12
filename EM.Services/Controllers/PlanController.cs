@@ -415,7 +415,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository);
+            var result = _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -461,7 +461,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = plan.Save(_planRepository);
+            var result = _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -489,7 +489,11 @@ namespace EM.Services.Controllers
             ISaveResult result = new SaveResult();
             try
             {
-                result = plan.Delete(_planRepository, SessionVars.UserID);
+                if (plan.LinkedAwardTypes.Any())
+                {
+                    throw new InvalidOperationException("Cannot delete a plan with assigned grants/awards");
+                }
+                result = _planRepository.DeletePlan(planId, SessionVars.CompanyID, SessionVars.UserID, isProposed);
             }
             catch (Exception ex)
             {

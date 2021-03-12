@@ -149,7 +149,7 @@ namespace EM.Tests.DataGeneration
             term.TerminationConfigurations.Add(termConfig);
             plan.TerminationConfigurations.Add(term);
 
-            var result = _planRepo.CreatePlan(plan, companyId);
+            var result = _planRepo.CreatePlan(plan, companyId, 0);
             plan.Id = result.CreatedPlanId;
             return plan;
         }
