@@ -27,11 +27,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly IAwardRepository _awardRepository;
 
         public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository ,IAwardRepository awardRepository)
             : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
+            _awardRepository = awardRepository;
         }
 
         [Transaction]
@@ -877,7 +879,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId)
+        public ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
 
@@ -894,13 +896,15 @@ namespace EM.Entities.Repositories
 #endif
                 return result;
             }
-
-
+            if (plan.IsProposed)
+            {
+                CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
+            }
             return result;
         }
 
         [Transaction]
-        public ISavePlanResult CreatePlan(IAwardRepository awardRepository, StockIncentivePlan plan, int companyId, int userID)
+        public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
             try
@@ -918,7 +922,7 @@ namespace EM.Entities.Repositories
             }
             if (plan.IsProposed)
             {
-                awardRepository.CreateVestingSchedules(result.CreatedPlanId, userID, "PPLAN");
+                CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
             }
             return result;
         }
@@ -967,33 +971,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        [Transaction]
-        private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
-        {
-            var result = new SaveResult();
-
-            // make sure we are associated with the plan
-            var entity =
-                context.EMS_PROPOSED_PLANS.FirstOrDefault(
-                    x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId);
-            if (entity == null)
-            {
-                result.AddError("Company not associated with plan.");
-                return result;
-            }
-
-            try
-            {
-                context.EMS_PROPOSED_PLANS.Remove(entity);
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Error deleting plan");
-                result.AddError("Unable to delete plan");
-            }
-            return result;
-        }
 
         [Transaction]
         public List<string> GetPlanNames(int companyId)
@@ -1525,6 +1502,40 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+
+            // make sure we are associated with the plan
+            var entity =
+                context.EMS_PROPOSED_PLANS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.AddError("Company not associated with plan.");
+                return result;
+            }
+
+            try
+            {
+                context.EMS_PROPOSED_PLANS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error deleting plan");
+                result.AddError("Unable to delete plan");
+            }
+            return result;
+        }
+
+        [Trace]
+        private void CreateVestingSchedulesForProposedPlan(int planId, int userId)
+        {
+            _awardRepository.CreateVestingSchedules(planId, userId, "PPLAN");
         }
 
         [Trace]

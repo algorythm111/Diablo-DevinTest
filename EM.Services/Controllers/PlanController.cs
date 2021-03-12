@@ -415,7 +415,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = _planRepository.CreatePlan(plan, plan.CompanyId);
+            var result = _planRepository.CreatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();
@@ -461,7 +461,7 @@ namespace EM.Services.Controllers
                 return CreateErrResponse(errors);
             }
 
-            var result = _planRepository.UpdatePlan(plan, plan.CompanyId);
+            var result = _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {
                 var errors = result.Errors.ToList();

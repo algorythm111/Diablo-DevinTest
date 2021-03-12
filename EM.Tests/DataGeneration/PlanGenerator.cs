@@ -14,12 +14,10 @@ namespace EM.Tests.DataGeneration
     public class PlanGenerator
     {
         private readonly IPlanRepository _planRepo;
-        private readonly IAwardRepository _awardRepo;
 
-        public PlanGenerator(IPlanRepository planRepo, IAwardRepository awardRepo)
+        public PlanGenerator(IPlanRepository planRepo)
         {
             _planRepo = planRepo;
-            _awardRepo = awardRepo;
         }
 
         public StockIncentivePlan GeneratePlan(int companyId, int securityId)
@@ -151,7 +149,7 @@ namespace EM.Tests.DataGeneration
             term.TerminationConfigurations.Add(termConfig);
             plan.TerminationConfigurations.Add(term);
 
-            var result = _planRepo.CreatePlan(_awardRepo, plan, companyId, 0);
+            var result = _planRepo.CreatePlan(plan, companyId, 0);
             plan.Id = result.CreatedPlanId;
             return plan;
         }
