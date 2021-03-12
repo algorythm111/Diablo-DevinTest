@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 	{
 		public int ScenarioID { get; set; }
 		public Guid ScenarioGUID { get; set; }
-		public List<int> SeriesList { get; set; }
+		public List<string> SeriesList { get; set; }
 		public List<Guid> OtherList { get; set; }
 		public int SeriesCnt
 		{
@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 						bool fnd = false;
 
-						msd.SeriesList = new List<int>();
+						msd.SeriesList = new List<string>();
 						foreach (DataRow row in dt.Rows)
 						{
 							SecurityIssueTypes sit = (SecurityIssueTypes)Convert.ToByte(row["securityIssueTypeID"]);
@@ -148,7 +148,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 							if (sit == SecurityIssueTypes.Common || sit == SecurityIssueTypes.CommonUnits || sit == SecurityIssueTypes.PreferredStock || sit == SecurityIssueTypes.RestrictedStock)
 							{
 								fnd = true;
-								msd.SeriesList.Add(Convert.ToInt32(row["securitySeriesID"]));
+								msd.SeriesList.Add(row["securitySeriesID"].ToString());
 							}
 						}
 

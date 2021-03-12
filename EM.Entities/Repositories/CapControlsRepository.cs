@@ -85,10 +85,10 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating last cap analytics run date time and user", ex);
+                Log.Error(ex, "Failure updating last cap analytics run date time and user");
                 result.AddError("Unable to update last cap analytics run date time and user");
 #if DEBUG
-                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to update Cap Table Analytics run Date Time and user for companyId: " + companyId);
 #endif
             }
             return result;
@@ -109,9 +109,9 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     trans.Rollback();
-                    Log.Error("Failed to delete validation data for companyId: " + companyId, ex);
+                    Log.Error(ex, "Failed to delete validation data for companyId: " + companyId);
 #if DEBUG
-                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId, ex);
+                    Console.WriteLine("Failed to delete validation data for companyId: " + companyId);
 #endif
                 }
             }
@@ -144,9 +144,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get investors objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get investors objects for companyId: " + companyId);
 #endif
             }
 
@@ -180,9 +180,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common series objects for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common series objects for companyId: " + companyId);
 #endif
             }
 
@@ -216,9 +216,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get common ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get common ownership for companyId: " + companyId);
 #endif
             }
 
@@ -252,9 +252,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant series for companyId: " + companyId);
 #endif
             }
 
@@ -288,9 +288,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant ownership for companyId: " + companyId);
 #endif
             }
 
@@ -324,9 +324,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get warrant exercises for companyId: " + companyId);
 #endif
             }
 
@@ -360,9 +360,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan series for companyId: " + companyId);
 #endif
             }
 
@@ -396,9 +396,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-              Log.Error("error", ex);
+              Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan ownership for companyId: " + companyId);
 #endif
             }
 
@@ -432,9 +432,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get option plan exercises for companyId: " + companyId);
 #endif
             }
 
@@ -468,9 +468,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -504,9 +504,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred non convertible series for companyId: " + companyId);
 #endif
             }
 
@@ -540,9 +540,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get preferred ownership for companyId: " + companyId);
 #endif
             }
 
@@ -576,9 +576,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
 #if DEBUG
-                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId, ex);
+                Console.WriteLine("Failed to get vesting schedules for companyId: " + companyId);
 #endif
             }
 
@@ -606,7 +606,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "Failed to get shares not sent for companyId: " + companyId);
 #if DEBUG
                 Console.WriteLine("Failed to get shares not sent for companyId: " + companyId, ex);
 #endif
@@ -725,11 +725,11 @@ namespace EM.Entities.Repositories
                             investor.CarveOutList.Add(closingtotal);
                         }
 
-                        if (d.CommonDetail.Count > 0)
-                        {
-                            CommonDTO commonTotal = new CommonDTO();
-                            commonTotal.Name = "Totals";
-                            commonTotal.Id = d.CommonDetail.First().SeriesID;
+                    if (d.CommonDetail.Count > 0)
+                    {
+                        CommonDTO commonTotal = new CommonDTO();
+                        commonTotal.Name = "Totals";
+                        commonTotal.Id = PersonalOutcome.GetNumbers(d.CommonDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.CommonDetail)
                             {
@@ -746,14 +746,16 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            commonTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);
                             investor.CommonList.Add(commonTotal);
                         }
 
-                        if (d.RestrictDetail.Count > 0)
-                        {
-                            RestrictDTO restrictTotal = new RestrictDTO();
-                            restrictTotal.Name = "Totals";
-                            restrictTotal.Id = d.RestrictDetail.First().SeriesID;
+                    if (d.RestrictDetail.Count > 0)
+                    {
+                        RestrictDTO restrictTotal = new RestrictDTO();
+                        restrictTotal.Name = "Totals";
+                        restrictTotal.Id = PersonalOutcome.GetNumbers(d.RestrictDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.RestrictDetail)
                             {
@@ -770,14 +772,16 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            restrictTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(restrictTotal.CostBasis, restrictTotal.Proceeds);
                             investor.RestrictList.Add(restrictTotal);
                         }
 
-                        if (d.ExDetail.Count > 0)
-                        {
-                            ExerciseDTO exercisetotal = new ExerciseDTO();
-                            exercisetotal.Name = "Totals";
-                            exercisetotal.Id = d.ExDetail.First().SeriesID;
+                    if (d.ExDetail.Count > 0)
+                    {
+                        ExerciseDTO exercisetotal = new ExerciseDTO();
+                        exercisetotal.Name = "Totals";
+                        exercisetotal.Id = PersonalOutcome.GetNumbers(d.ExDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.ExDetail)
                             {
@@ -802,14 +806,16 @@ namespace EM.Entities.Repositories
                                 })
                                 .ToList());
 
+                            exercisetotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(exercisetotal.CostBasis, exercisetotal.Proceeds);
                             investor.ExerciseList.Add(exercisetotal);
                         }
 
-                        if (d.ExConDetail.Count > 0)
-                        {
-                            ConvertibleDTO convertibleTotal = new ConvertibleDTO();
-                            convertibleTotal.Name = "Totals";
-                            convertibleTotal.Id = d.ExConDetail.First().SeriesID;
+                    if (d.ExConDetail.Count > 0)
+                    {
+                        ConvertibleDTO convertibleTotal = new ConvertibleDTO();
+                        convertibleTotal.Name = "Totals";
+                        convertibleTotal.Id = PersonalOutcome.GetNumbers(d.ExConDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.ExConDetail)
                             {
@@ -834,14 +840,16 @@ namespace EM.Entities.Repositories
                                 })
                                 .ToList());
 
+                            convertibleTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(convertibleTotal.CostBasis, convertibleTotal.Proceeds);
                             investor.ConvertableList.Add(convertibleTotal);
                         }
 
-                        if (d.PrefDetail.Count > 0)
-                        {
-                            PreferredDTO preferredTotal = new PreferredDTO();
-                            preferredTotal.Name = "Totals";
-                            preferredTotal.Id = d.PrefDetail.First().SeriesID;
+                    if (d.PrefDetail.Count > 0)
+                    {
+                        PreferredDTO preferredTotal = new PreferredDTO();
+                        preferredTotal.Name = "Totals";
+                        preferredTotal.Id = PersonalOutcome.GetNumbers(d.PrefDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.PrefDetail)
                             {
@@ -858,14 +866,16 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name,cl.Sum(s=>s.Issued),cl.Sum(p=>p.Proceeds),cl.Sum(cb=>cb.CostBasis)))
                                 .ToList());
 
+                            preferredTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(preferredTotal.CostBasis, preferredTotal.Proceeds);
                             investor.PreferredList.Add(preferredTotal);
                         }
 
-                        if (d.SarsDetail.Count > 0)
-                        {
-                            SARDTO sarTotal = new SARDTO();
-                            sarTotal.Name = "Totals";
-                            sarTotal.Id = d.SarsDetail.First().SeriesID;
+                    if (d.SarsDetail.Count > 0)
+                    {
+                        SARDTO sarTotal = new SARDTO();
+                        sarTotal.Name = "Totals";
+                        sarTotal.Id = PersonalOutcome.GetNumbers(d.SarsDetail.First().SeriesID).ToInt();
 
                             foreach (var e in d.SarsDetail)
                             {
@@ -884,6 +894,8 @@ namespace EM.Entities.Repositories
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesGranted), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
+                            sarTotal.CalcedReturn =
+                                PersonalOutcome.CalcReturn(sarTotal.CostBasis, sarTotal.Proceeds);
                             investor.SARList.Add(sarTotal);
                         }
 
@@ -1445,7 +1457,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, int[] securityIds, int[] equityHolderIds, bool showProceeds, int numberOfNodes)
+        public List<WaterfallAnalysis> GetWaterfallAnalysisReport(int companyId, decimal startEV, decimal endEV, DateTime exitDate, int scenarioId, string[] securityIds, string[] equityHolderIds, bool showProceeds, int numberOfNodes)
         {
             WFAChartData chartData = new WFAChartData();
             List<WaterfallAnalysis> WFACalc = chartData.GetChartData(companyId, scenarioId, exitDate, startEV, endEV, showProceeds, 0, 0, numberOfNodes, securityIds, equityHolderIds, this);
@@ -1588,7 +1600,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to get the company data for Analytics reports", ex);
+                    Log.Error(ex, "Unable to get the company data for Analytics reports");
                 }
             }
 
@@ -1609,9 +1621,9 @@ namespace EM.Entities.Repositories
 
             var showGrossProceeds = filters.FirstOrDefault(x => x.FilterCode == "ShowGrossProceeds")?.ReportFilterItems.First().Value == "true";
 
-            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => int.Parse(x.Id)); 
+            var participantsIds = filters.FirstOrDefault(x => x.FilterCode == "Participants")?.ReportFilterItems.Select(x => x.Id); 
 
-            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => int.Parse(x.Id));
+            var securitiesIds = filters.FirstOrDefault(x => x.FilterCode == "Securities")?.ReportFilterItems.Select(x => x.Id);
 
             var outcomeScenarioIdStr = filters.FirstOrDefault(x => x.FilterCode == "OutcomeScenarios")?.ReportFilterItems.FirstOrDefault()?.Id;
             int outcomeScenarioId = string.IsNullOrEmpty(outcomeScenarioIdStr) ? 0 : int.Parse(outcomeScenarioIdStr);

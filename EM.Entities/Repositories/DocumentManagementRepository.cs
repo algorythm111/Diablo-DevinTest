@@ -2505,7 +2505,7 @@ namespace EM.Entities.Repositories
                 this.context.DOCUMENT_PKG_RCPT_LINKS.Where(x => x is DocumentPackageRecipientLinkExercise || x is DocumentPackageRecipientLinkRsEvent || x is DocumentPackageRecipientLinkPIURepurchase),
                 exercises.Concat(rstaxes).Concat(pius),
                 x => x is DocumentPackageRecipientLinkExercise ? new { entityId = (x as DocumentPackageRecipientLinkExercise).EXERCISEID, linkType = RecipientLinkType.Exercise } :
-                    x is DocumentPackageRecipientLinkRsEvent ? new { entityId = (x as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID, linkType = RecipientLinkType.Exercise } :
+                    x is DocumentPackageRecipientLinkRsEvent ? new { entityId = (x as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID, linkType = RecipientLinkType.RsEvent } :
                     new { entityId = (x as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID, linkType = RecipientLinkType.PIURepurchase },
                 x => new { entityId = x.entityId, linkType = x.linkType },
                 x => new { entityId = x.ENTITYLINKID, linkType = x.RecipientLinkType },

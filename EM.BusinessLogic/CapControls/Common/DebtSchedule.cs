@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         [Transaction]
-        public void LoadSchedule(int clientID, int securitySeriesID, int capTableVersionId, DateTime? comDate, ScheduleTypes sType, DateTime? closeDate, ScheduleList tSL = null, AllClientData clientData = null)
+        public void LoadSchedule(int clientID, string securitySeriesID, int capTableVersionId, DateTime? comDate, ScheduleTypes sType, DateTime? closeDate, ScheduleList tSL = null, AllClientData clientData = null)
         {
             ScheduleList sl;
 

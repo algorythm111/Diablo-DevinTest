@@ -254,7 +254,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save batch report", ex);
+                Log.Error(ex, "Failed to save batch report");
                 result.Errors.Add("Database error during save operation");
             }
 
@@ -299,8 +299,9 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged = context.SaveChanges();
             }
-            catch(Exception ex) {
-                Log.Error("Failed to save batch report types", ex);
+            catch(Exception ex) 
+            {
+                Log.Error(ex, "Failed to save batch report types");
                 result.Errors.Add("Failed to save batch report types");
             }
 
@@ -720,7 +721,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
 
-                Log.Error("Failed to save batch report entry", ex);
+                Log.Error(ex, "Failed to save batch report entry");
                 result.Errors.Add("Database error during save operation");
             }
             return result;
@@ -2203,7 +2204,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating report favorite", ex);
+                Log.Error(ex, "Failure updating report favorite");
                 result.AddError("Unable to update report favorite");
             }
             return result;
@@ -2222,7 +2223,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating report Hide Formulas in Excel", ex);
+                Log.Error(ex, "Failure updating report Hide Formulas in Excel");
                 result.AddError("Unable to update report Hide Formulas in Excel");
             }
             return result;
@@ -2797,7 +2798,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating report categorization options", ex);
+                Log.Error(ex, "Failure updating report categorization options");
                 result.AddError("Unable to update report categorization options");
             }
             return result;
@@ -2953,7 +2954,7 @@ namespace EM.Entities.Repositories
                         }
                         catch (Exception ex)
                         {
-                            Log.Debug("Award type not supported + " + award, ex);
+                            Log.Debug(ex, "Award type not supported + " + award);
                         }
 
                     }
@@ -3104,7 +3105,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure saving report criteria", ex);
+                Log.Error(ex, "Failure saving report criteria");
             }
             return result;
         }
@@ -5265,7 +5266,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error saving params into temp table " + ex.Message);
+                    Log.Error(ex, "Error saving params into temp table " + ex.Message);
                 }
 
                 #region insert into ems_report_filters //deprecated
@@ -5287,7 +5288,7 @@ namespace EM.Entities.Repositories
                 //}
                 //catch (Exception ex)
                 //{
-                //    log.Error("Error saving into report_filters table " + ex.Message);
+                //    log.Error(ex, "Error saving into report_filters table " + ex.Message);
                 //}
 
                 #endregion
@@ -7087,7 +7088,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error saving params into temp table " + ex.Message);
+                    Log.Error(ex, "Error saving params into temp table " + ex.Message);
                     result.Errors.Add(ex.Message);
                 }
             }
@@ -7108,7 +7109,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error updating custom interactive report: " + ex.Message);
+                    Log.Error(ex, "Error updating custom interactive report: " + ex.Message);
                     result.Errors.Add("Database error during save operation.");
                 }
             }
@@ -7136,7 +7137,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving params into temp table " + ex.Message);
+                Log.Error(ex, "Error saving params into temp table " + ex.Message);
                 result.Errors.Add(ex.Message);
             }
             return result;
@@ -7168,7 +7169,7 @@ namespace EM.Entities.Repositories
         //    }
         //    catch (Exception ex)
         //    {
-        //        Log.Error("Error saving params into temp table " + ex.Message);
+        //        Log.Error(ex, "Error saving params into temp table " + ex.Message);
         //        result.Errors.Add(ex.Message);
         //    }
         //    return result;

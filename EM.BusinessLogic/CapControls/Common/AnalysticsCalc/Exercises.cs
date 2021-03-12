@@ -9,14 +9,14 @@ namespace EM.BusinessLogic.CapControls.Common
     [Serializable]
     public class Exercises
     {
-        public Dictionary<int, Exercise> BaseList { get; set; }
+        public Dictionary<string, Exercise> BaseList { get; set; }
         public Dictionary<decimal, Exercise> ExerciseList { get; set; }
         public Dictionary<decimal, Exercise> OptionAggListWorking { get; set; }
-        public Dictionary<int, Exercise> OptionAggListSeries { get; set; }
-        public Dictionary<int, decimal> OptionAggListSeriesTotal { get; set; }
-        public Dictionary<int, Exercise> WarAggListSeries { get; set; }
-        public Dictionary<int, Exercise> SarAggListSeries { get; set; }
-        public Dictionary<int, Exercise> ConAggListSeries { get; set; }
+        public Dictionary<string, Exercise> OptionAggListSeries { get; set; }
+        public Dictionary<string, decimal> OptionAggListSeriesTotal { get; set; }
+        public Dictionary<string, Exercise> WarAggListSeries { get; set; }
+        public Dictionary<string, Exercise> SarAggListSeries { get; set; }
+        public Dictionary<string, Exercise> ConAggListSeries { get; set; }
         public Dictionary<decimal, Exercise> WarrantAggListWorking { get; set; }
         public Dictionary<string, Exercise> WarrantPrefAggList { get; set; }
         public Dictionary<string, Exercise> DebtPrefAggList { get; set; }
@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
             DataTable dt = exDT;
 
-            BaseList = new Dictionary<int, Exercise>();
+            BaseList = new Dictionary<string, Exercise>();
             ExerciseList = new Dictionary<decimal, Exercise>();
             OptionAggListWorking = new Dictionary<decimal, Exercise>();
             WarrantAggListWorking = new Dictionary<decimal, Exercise>();
@@ -158,16 +158,16 @@ namespace EM.BusinessLogic.CapControls.Common
                 else if ((Convert.ToByte(row["grantType"]) == 12))
                     exType = ExerciseTypes.SARS;
 
-                if (!BaseList.ContainsKey(Convert.ToInt32(row["issueID"])))
+                if (!BaseList.ContainsKey(row["issueID"].ToString()))
                 {
-                    BaseList.Add(Convert.ToInt32(row["issueID"]),
+                    BaseList.Add(row["issueID"].ToString(),
                                 new Exercise((row["exercisePrice"] != DBNull.Value) ? (decimal)row["exercisePrice"] : (decimal)0,                                
                                 (decimal)row["numberOfOptions"], exType,
                                (row["NumberOfRights"] != DBNull.Value) ? (decimal)row["NumberOfRights"] : (decimal)0, 0, 0, 0,
-                               ((row["WarrantConvertsInto"] != DBNull.Value) ? Convert.ToInt32(row["WarrantConvertsInto"]) : (int?)null),
+                               ((row["WarrantConvertsInto"] != DBNull.Value) ? row["WarrantConvertsInto"].ToString() : null),
                                Convert.ToBoolean(row["WarrantIntoCommon"]),
                                ((row["WarrantIntoSeniority"] != DBNull.Value) ? Convert.ToInt32(row["WarrantIntoSeniority"]) : (int)0), row["WarrantIntoSeriesName"].ToString(),
-                               Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), Convert.ToInt32(row["securitySeriesID"]), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
+                               Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(), row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
                                Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"])));
 
                 }
@@ -192,23 +192,23 @@ namespace EM.BusinessLogic.CapControls.Common
                 ExerciseTypes exType = ExerciseTypes.ConDebt;
 
                 DebtDetail dd = null;
-                if (Adjustments.DebtDetail.ContainsKey(Convert.ToInt32(row["issueID"])))
+                if (Adjustments.DebtDetail.ContainsKey(row["issueID"].ToString()))
                 {
-                    dd = Adjustments.DebtDetail[Convert.ToInt32(row["issueID"])];
+                    dd = Adjustments.DebtDetail[row["issueID"].ToString()];
                 }
-                else if (Adjustments.DebtDetailPref.ContainsKey(Convert.ToInt32(row["issueID"])))
+                else if (Adjustments.DebtDetailPref.ContainsKey(row["issueID"].ToString()))
                 {
-                    dd = Adjustments.DebtDetailPref[Convert.ToInt32(row["issueID"])];
+                    dd = Adjustments.DebtDetailPref[row["issueID"].ToString()];
                 }
 
                 if (dd != null)
                 {
 
-                    BaseList.Add(Convert.ToInt32(row["issueID"]),
+                    BaseList.Add(row["issueID"].ToString(),
                         new Exercise((decimal)row["convertPPS"], 0, exType, 0, dd.RemainShares, (dd.ConvertsInterestCT) ? dd.OustandingDebtValue : dd.PrincipalFromDebts, dd.OustandingDebtValue,
-                                                Convert.ToInt32(row["ConvertSeriesID"]), Convert.ToBoolean(row["DebtIntoCommon"]),
+                                                row["ConvertSeriesID"].ToString(), Convert.ToBoolean(row["DebtIntoCommon"]),
                                                 (row["DebtIntoSeniority"] == DBNull.Value) ? 0 : Convert.ToInt32(row["DebtIntoSeniority"]), row["DebtIntoSeriesName"].ToString(),
-                                                Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), Convert.ToInt32(row["securitySeriesID"]),
+                                                Convert.ToDateTime(row["originalIssueDate"]), Convert.ToInt32(row["InvestorID"]), row["securitySeriesID"].ToString(),
                                                 row["securitySeriesName"].ToString(), row["clientProvidedID"].ToString(),
                                                 Convert.ToDecimal(row["unitsIssued"]), Convert.ToDecimal(row["ExPrevious"])));
 
@@ -222,7 +222,7 @@ namespace EM.BusinessLogic.CapControls.Common
         {
             int maxSeniority = 0;
             // Aggregate by price
-            foreach (KeyValuePair<int, Exercise> v in BaseList)
+            foreach (KeyValuePair<string, Exercise> v in BaseList)
             {
                 Exercise e = v.Value;
                 // We need to exclude warrants into prefered from common list
@@ -557,15 +557,15 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         [Transaction]
-        public void AggregateBySeriesEV(Dictionary<int, Guid> SeriesGuids, decimal pps, Outcomes outcomes, Adjustments adj, bool fromLiq, Dictionary<int, decimal> SeriesCash)
+        public void AggregateBySeriesEV(Dictionary<string, Guid> SeriesGuids, decimal pps, Outcomes outcomes, Adjustments adj, bool fromLiq, Dictionary<string, decimal> SeriesCash)
         {
-            OptionAggListSeries = new Dictionary<int, Exercise>();
-            OptionAggListSeriesTotal = new Dictionary<int, decimal>();
-            WarAggListSeries = new Dictionary<int, Exercise>();
-            SarAggListSeries = new Dictionary<int, Exercise>();
-            ConAggListSeries = new Dictionary<int, Exercise>();
+            OptionAggListSeries = new Dictionary<string, Exercise>();
+            OptionAggListSeriesTotal = new Dictionary<string, decimal>();
+            WarAggListSeries = new Dictionary<string, Exercise>();
+            SarAggListSeries = new Dictionary<string, Exercise>();
+            ConAggListSeries = new Dictionary<string, Exercise>();
 
-            foreach (KeyValuePair<int, Exercise> v in BaseList)
+            foreach (KeyValuePair<string, Exercise> v in BaseList)
             {
                 Exercise e = v.Value;
 
@@ -832,7 +832,7 @@ namespace EM.BusinessLogic.CapControls.Common
             AggSeriesShares = new Dictionary<string, decimal>();
 
 
-            foreach (KeyValuePair<int, Exercise> v in BaseList)
+            foreach (KeyValuePair<string, Exercise> v in BaseList)
             {
                 Exercise e = v.Value;
                 decimal proceeds = 0;

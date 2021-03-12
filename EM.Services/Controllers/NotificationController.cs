@@ -16,6 +16,8 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
+using Microsoft.Extensions.Logging;
+using EM.BusinessLogic.Interfaces;
 
 namespace EM.Services.Controllers
 {
@@ -25,25 +27,32 @@ namespace EM.Services.Controllers
     [RoutePrefix("notifications")]
     public class NotificationController : BaseController
     {
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<NotificationController>();
+        //private static readonly log4net.ILog Log = log4net.LogManager.GetLogger(System.Reflection.MethodBase.GetCurrentMethod().DeclaringType);
+        private readonly ILogger<NotificationController> _logger;
         private readonly INotificationRepository _notificationRepository;
         private readonly IFeatureRepository _featureRepository;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
+        private readonly ISendgrid _sendgrid;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public NotificationController(INotificationRepository notificationRepository, IFeatureRepository featureRepository,
+        public NotificationController(
+            ILogger<NotificationController> logger,
+            INotificationRepository notificationRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository,
-            NotificationEnumTranslator notificationEnumTranslator)
+            NotificationEnumTranslator notificationEnumTranslator,
+            ISendgrid sendGrid)
         {
+            _logger = logger;
             _notificationRepository = notificationRepository;
             _featureRepository = featureRepository;
             _partnerIntegrationRepository = partnerIntegrationRepository;
             _equityHolderRepository = equityHolderRepository;
             _notificationEnumTranslator = notificationEnumTranslator;
+            _sendgrid = sendGrid;
         }
 
         /// <summary>
@@ -82,7 +91,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while queueing notifications.", ex);
+                _logger.LogError(ex,"There was an error while queueing notifications.");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("There was an error while queueing notifications.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -163,7 +172,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while attempting the notification token.", ex);
+                _logger.LogError(ex, "There was an error while attempting the notification token.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest);
             }
         }
@@ -241,10 +250,34 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error while requesting the two factor notification.", ex);
+                _logger.LogError(ex,"There was an error while requesting the two factor notification.");
                 result.Errors.Add("Unexpected exception while requesting the two factor notification");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
+        }
+
+        /// <summary>
+        /// WebHook for email vendor(s)
+        /// </summary>
+        /// <returns></returns>
+        [HttpPost]
+        [AllowAnonymous]
+        [Route("webhook/email")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage EmailStatusWebhook()
+        {
+            var body = Request.Content.ReadAsStringAsync().Result;
+
+            if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}): {Body}",
+                Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
+            var sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
+            var auhtorized = _sendgrid.Authorize( Request.Headers, body, sendgridWebhookKey);
+            if (auhtorized)
+            {
+                return Request.CreateResponse(HttpStatusCode.OK);
+            }
+            _logger.LogWarning("Unauthorized (Request URI: {AbsoluteUri})", Request?.RequestUri?.AbsoluteUri ?? "null");
+            return Request.CreateResponse(HttpStatusCode.Unauthorized);
         }
 
         ///// <summary>

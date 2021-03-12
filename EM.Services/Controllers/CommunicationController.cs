@@ -142,7 +142,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping DTO to Ogc Notification Domain", ex);
+                Log.Error(ex, "Error while mapping DTO to Ogc Notification Domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping DTO to Ogc Notification Domain");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -525,7 +525,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping notification dto to domain", ex);
+                Log.Error(ex, "Error while mapping notification dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping notification dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -554,7 +554,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping notification from dto to domain", ex);
+                Log.Error(ex, "Error while mapping notification from dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping notification from dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -614,7 +614,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while getting notification history", ex);
+                Log.Error(ex, "Error while getting notification history");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while getting notification history");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -660,7 +660,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping notification preference dto to domain", ex);
+                Log.Error(ex, "Error while mapping notification preference dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping notification preference  dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -689,7 +689,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error while mapping notification preference dto to domain", ex);
+                Log.Error(ex, "Error while mapping notification preference dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping notification preference  dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -769,9 +769,9 @@ namespace EM.Services.Controllers
             {
                 automatedNotificationConfiguration = Mapper.Map<AutomatedNotificationConfiguration>(dto);
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
-                Log.Error("Error while mapping notification preference dto to domain", exception);
+                Log.Error(ex, "Error while mapping notification preference dto to domain");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while mapping Automated Notification Config dto to domain.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

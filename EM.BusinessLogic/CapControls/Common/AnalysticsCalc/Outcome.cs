@@ -8,9 +8,9 @@ namespace EM.BusinessLogic.CapControls.Common
     public class Outcome
     {
         public int ClientID { get; set; }
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public int InvestorID { get; set; }
-        public int SeriesID { get; set; }
+        public string SeriesID { get; set; }
         public string IssueName { get; set; }
         public string InvestorName { get; set; }
         public string SeriesName { get; set; }
@@ -71,7 +71,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public decimal orgCcpDividend { get; set; }
         public decimal orgCcpShares { get; set; }
         public decimal orgCcpProRata { get; set; }
-        public int? FromID { get; set; }
+        public string FromID { get; set; }
         public decimal? FromPrice { get; set; }
         public SecurityIssueTypes? FromType { get; set; } //SecurityIssueTypes enum
         public bool? StockDivPaysIn { get; set; }
@@ -89,7 +89,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public bool IsRedeemable { get; set; }
         public decimal PricePerUnit { get; set; }
         public decimal ConvFactor { get; set; }
-        public int OrgSeriesID { get; set; }
+        public string OrgSeriesID { get; set; }
         public decimal OutcomeAmount { get; set; }
         public decimal ConverteCommonAmount { get; set; }
 
@@ -104,10 +104,10 @@ namespace EM.BusinessLogic.CapControls.Common
         }
         public Outcome(string curSeriesName, decimal curLPDividends, decimal curLPBasePreference,
                         decimal curCCPCommonShares, decimal curCCPDividends, decimal curCCPBasePreference,
-                        decimal curRestricted, decimal curCommon, int curIssueID, int curInvestorID, int curSeriesID,
+                        decimal curRestricted, decimal curCommon, string curIssueID, int curInvestorID, string curSeriesID,
                         string curIssueName, string curInvestorName, decimal curRedDividends, decimal curRedBasePreference,
                         bool curIsPreferred, short curSeniority, bool isParticipating, decimal? percentCap, decimal? fixedCap,
-                        decimal? seriesCap, bool? includeDivCap, int? fromWarrant, decimal? fromWarPrice,
+                        decimal? seriesCap, bool? includeDivCap, string fromWarrant, decimal? fromWarPrice,
                         bool? stockDivPaysIn, decimal? stockDivPaymentType, decimal? delta, decimal? basePrefPrice, SecurityIssueTypes? fromType,
                         DateTime issueDate, int issueCnt, bool isRedeem, decimal pricePerUnit, decimal convFactor)
         {

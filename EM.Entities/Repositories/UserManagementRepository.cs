@@ -72,12 +72,12 @@ namespace EM.Entities.Repositories
             {
                 result = PersistUser(user, userId, true);
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
-                Log.Error("Failed to save a user : " + user, exception);
+                Log.Error(ex, "Failed to save a user : " + user);
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
-                    result.Errors.Add(exception.Message);
+                    result.Errors.Add(ex.Message);
                 #endif
                 throw;
             }
@@ -100,12 +100,12 @@ namespace EM.Entities.Repositories
             {
                 result = PersistUser(user, userId, false);
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
-                Log.Error("Failed to save a user : " + user, exception);
+                Log.Error(ex, "Failed to save a user : " + user);
                 result.Errors.Add("Database error during save operation.");
                 #if DEBUG
-                    result.Errors.Add(exception.Message);
+                    result.Errors.Add(ex.Message);
                 #endif
                 throw;
             }
@@ -154,7 +154,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Unable to delete the user - {user}", ex);
+                    Log.Error(ex, $"Unable to delete the user - {user}");
                     result.AddError($"Unable to delete the user - {user}");
                     trans.Rollback();
                 } 
@@ -214,7 +214,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Unable to assign the role - {role.ROLENAME} to the company - {company.COMPANYNAME}", ex);
+                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} to the company - {company.COMPANYNAME}");
                     result.AddError("Unable to assign the role to the company");
                     trans.Rollback();
                 }
@@ -271,7 +271,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Unable to assign the role - {role.ROLENAME} to the user - {user.USERID}", ex);
+                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} to the user - {user.USERID}");
                     result.AddError("Unable to assign the role to the user");
                     trans.Rollback();
                 }
@@ -359,7 +359,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error($"Unable to assign the role - {role.ROLENAME} and the user - {userId} to the company - {company.COMPANYNAME}", ex);
+                    Log.Error(ex, $"Unable to assign the role - {role.ROLENAME} and the user - {userId} to the company - {company.COMPANYNAME}");
                     result.AddError($"Unable to assign the role and the user to the company. {ex.GetBaseException().Message}");
                     trans.Rollback();
                 }
@@ -395,7 +395,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Unable to remove the association between Role with roleId - {roleId} and company with companyId - {companyId}", ex);
+                Log.Error(ex, $"Unable to remove the association between Role with roleId - {roleId} and company with companyId - {companyId}");
                 result.AddError("Unable to remove the association between Role and the company.");
             }
 
@@ -431,7 +431,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Unable to remove user association for a user with userId =- {userId} and role{(roleId.HasValue?$" with roleId - {roleId}" : ".")}", ex);
+                Log.Error(ex, $"Unable to remove user association for a user with userId =- {userId} and role{(roleId.HasValue?$" with roleId - {roleId}" : ".")}");
                 result.AddError("Unable to remove user association");
             }
             return result;
@@ -461,7 +461,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Unable to remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}", ex);
+                Log.Error(ex, $"Unable to remove company association for a user with userId - {userId} and role{(roleId.HasValue ? $" with roleId - {roleId}" : ".")}");
                 result.AddError("Unable to remove company association");
             }
 
@@ -638,7 +638,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}.", ex);
+                Log.Error(ex, $"Unable to create Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}.");
                 result.AddError($"Unable to create Federation Map. {ex.GetBaseException().Message}");
             }
 
@@ -722,7 +722,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}", ex);
+                Log.Error(ex, $"Unable to update Federation Map for federationId - {federationMap.FederationId} to the provider - {federationMap.ProviderId}. This is the federation object - {federationMap}");
                 result.AddError($"Unable to update Federation Map. {ex.GetBaseException().Message}");
             }
 
@@ -858,7 +858,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error($"Cannot create contact information for the user - {user}", ex);
+                        Log.Error(ex, $"Cannot create contact information for the user - {user}");
                         result.Errors.Add($"Cannot create contact information for the user - {user}");
                         trans.Rollback();
                         return result;
@@ -872,7 +872,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error($"Cannot create the user - {user}", ex);
+                        Log.Error(ex, $"Cannot create the user - {user}");
                         result.Errors.Add($"Cannot create the user - {user}");
                         trans.Rollback();
                         return result;
@@ -886,7 +886,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error($"Unable to update the user information for the user - {user}", ex);
+                        Log.Error(ex, $"Unable to update the user information for the user - {user}");
                         result.Errors.Add($"Unable to update the user information for the user - {user}");
                         trans.Rollback();
                         return result;

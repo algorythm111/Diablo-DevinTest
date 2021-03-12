@@ -110,7 +110,7 @@ namespace EM.Services.Providers.CurrencyRates
                     {
                         sb.Append($"{error}\n");
                         var ex = new Exception(error);
-                        log.Error("Error while fetching currency rates. Response error: " + error, ex);
+                        log.Error(ex, "Error while fetching currency rates. Response error: " + error);
                     }
                     var errorMessage = sb.ToString();
                     throw new Exception(errorMessage);
@@ -120,7 +120,7 @@ namespace EM.Services.Providers.CurrencyRates
             catch (Exception ex)
             {
                 response.Error = ex;
-                log.Error("Error while fetching currency rates: " + ex.Message, ex);
+                log.Error(ex, "Error while fetching currency rates: " + ex.Message);
             }
             return response;
         }
@@ -192,7 +192,7 @@ namespace EM.Services.Providers.CurrencyRates
             }
             catch (Exception ex)
             {
-                log.Error("Error while fetching currency rates: " + ex.Message, ex);
+                log.Error(ex, "Error while fetching currency rates: " + ex.Message);
                 throw ex;
             }
         }

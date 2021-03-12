@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public SeriesProcData(int clientId, AllClientData data, int capTableVersionId) : base(clientId, data, capTableVersionId) { }
 
 		[Transaction]
-		public List<SeriesDetail> spGetSeries(int? securitySeriesId = null, Guid? securitySeriesGuid = null)
+		public List<SeriesDetail> spGetSeries(string securitySeriesId = null, Guid? securitySeriesGuid = null)
 		{
 
 			ClientData.PullData(ProcedureNames.spGetSeries);
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 			var siDict = ClientData.v_cc_series_issueData.Select(si => si.SecuritySeriesID).Distinct().ToDictionary(k => k);
 
 			var data = ClientData.v_cc_security_series_with_proposedData.Where(ss =>
-					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId.Value) /*&&
+					(securitySeriesId == null || ss.SecuritySeriesID == securitySeriesId) /*&&
 					(securitySeriesGuid == null || ss.SecuritySeriesGUID == securitySeriesGuid.Value)*/)
 				.LeftJoin(
 					ClientData.v_cc_ClientOutcomeScenarioOverrideData,
@@ -86,7 +86,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		}
 
 		[Transaction]
-		public List<SeriesDebtInfo> spGetSeriesDebt(int? securitySeriesId = null)
+		public List<SeriesDebtInfo> spGetSeriesDebt(string securitySeriesId = null)
 		{
 
 			ClientData.PullData(ProcedureNames.spGetSeriesDebt);
@@ -141,7 +141,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		}
 
 		[Transaction]
-		public List<SeriesCarveOutAllocation> spGetSeriesCarveOutAllocation(int? securitySeriesId = null)
+		public List<SeriesCarveOutAllocation> spGetSeriesCarveOutAllocation(string securitySeriesId = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesCarveOutAllocation);
 
@@ -177,7 +177,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 	public class SeriesDetail
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public Guid SecuritySeriesGUID { get; set; }    // 1
 		public string Name { get; set; }    // 2
 		public decimal? UnitsAuthorized { get; set; }   // 3
@@ -189,7 +189,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public decimal? PoUnitsIssued { get; set; } // 9
 		public decimal? PoExercisePrice { get; set; }   // 10
 		public DateTime? PoExerciseStartDate { get; set; }  // 11
-		public int? PoOWScheduleID { get; set; }    // 12
+		public string PoOWScheduleID { get; set; }    // 12
 		public bool Existing { get; set; }  // 13
 		public decimal? PoDebtIssued { get; set; }  // 14
 		public decimal? PoDebtConverted { get; set; }   // 15
@@ -226,7 +226,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	}
 	public class SeriesDebtInfo
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public byte PaymentTypeID { get; set; } // 1
 		public int CalcTypeID { get; set; } // 2
 		public decimal Principal { get; set; }  // 3
@@ -234,7 +234,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsAmortized { get; set; }   // 5
 		public string DebtName { get; set; }    // 6
 		public decimal? ConvertPPS { get; set; }    // 7
-		public int? ConvertSeriesID { get; set; }   // 8
+		public string ConvertSeriesID { get; set; }   // 8
 		public decimal? ConvertDiscount { get; set; }   // 9
 		public bool? ConvertInterestCT { get; set; }    // 10
 		public int IsConvertible { get; set; }  // 11
@@ -266,7 +266,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	}
 	public class SeriesCarveOutAllocation
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public int AllocationID { get; set; }   // 1
 		public int AffiliateID { get; set; }    // 2
 		public decimal Allocation { get; set; } // 3

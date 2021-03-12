@@ -99,10 +99,10 @@ namespace EM.Entities.Repositories
                 // Update schedules for ESPP provider
                 result.RecordsChanged = context.SaveChanges();
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Unable to save configuration for ESPP provider.", e);
-                result.AddError($"Unable to save configuration for ESPP provider. {e.GetBaseException().Message}");
+                Log.Error(ex, "Unable to save configuration for ESPP provider.");
+                result.AddError($"Unable to save configuration for ESPP provider. {ex.GetBaseException().Message}");
             }
             return result;
         }

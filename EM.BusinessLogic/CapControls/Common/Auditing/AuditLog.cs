@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 		public int AuditTypeId { get; set; }
 		public string ParentObjectTypeMnemonic { get; set; }
 		public string ParentObjectTypeDescription { get; set; }
-		public int ParentObjectId { get; set; }
+		public string ParentObjectId { get; set; }
 		public string ParentObjectDescription { get; set; }
 		public string AuditTypeMnemonic { get; set; }
 		public string AuditTypeDescription { get; set; }
@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.CapControls.Common.Auditing
 			AuditTypeId = Convert.ToInt32(auditData["auditLogTypeId"], CultureInfo.InvariantCulture);
 			ParentObjectTypeMnemonic = auditData["parentTypeMnemonic"].ToString();
 			ParentObjectTypeDescription = auditData["parentTypeDescription"].ToString();
-			ParentObjectId = Convert.ToInt32(auditData["parentObjectId"], CultureInfo.InvariantCulture);
+			ParentObjectId = Convert.ToString(auditData["parentObjectId"], CultureInfo.InvariantCulture);
 			ParentObjectDescription = (auditData.IsNull("parentObjectDescription") ? string.Empty : auditData["parentObjectDescription"].ToString());
 			AuditTypeMnemonic = auditData["auditLogTypeMnemonic"].ToString();
 			AuditTypeDescription = auditData["auditLogTypeDescription"].ToString();

@@ -381,9 +381,9 @@ namespace EM.Entities.Repositories
                 saveResult.RecordsChanged += context.SaveChanges();
                 saveResult.CreatedIds.Add(carveOutId.ToInt());
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Falied to save Management Carve-Out", e);
+                Log.Error(ex, "Falied to save Management Carve-Out");
                 saveResult.Errors.Add("Error during save operations");
             }
 
@@ -419,9 +419,9 @@ namespace EM.Entities.Repositories
             {
                 saveResult.RecordsChanged += context.SaveChanges();
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Falied to save Management Carve-Out", e);
+                Log.Error(ex, "Falied to save Management Carve-Out");
                 saveResult.Errors.Add("Error during save operations");
             }
 
@@ -448,9 +448,9 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged = context.SaveChanges();
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error("Management Carve-Out delete failed", e);
+                Log.Error(ex, "Management Carve-Out delete failed");
                 result.Errors.Add("Database error during Management Carve-Out delete.");
             }
 
@@ -694,7 +694,7 @@ namespace EM.Entities.Repositories
         public WaterfallAnalysisOptions GetWaterfallAnalysisOptions(int companyId)
         {
             var waterfallAnalysisOptions = new WaterfallAnalysisOptions();
-            var securities = new List<KeyValuePair<int, string>>();
+            var securities = new List<KeyValuePair<string, string>>();
 
             var securityEntities = context.Database.SqlQuery<SecuritySeriesTable>($"select * from v_cc_securityseries where clientid = :companyId", companyId).Select(x => new
             {
@@ -703,7 +703,7 @@ namespace EM.Entities.Repositories
             });
             foreach (var security in securityEntities)
             {
-                securities.Add(new KeyValuePair<int, string>(security.securityID.ToInt(), security.name));
+                securities.Add(new KeyValuePair<string, string>(security.securityID, security.name));
             }
             waterfallAnalysisOptions.Securities = securities;
 

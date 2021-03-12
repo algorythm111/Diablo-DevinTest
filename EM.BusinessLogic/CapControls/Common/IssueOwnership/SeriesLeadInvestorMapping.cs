@@ -23,27 +23,27 @@ namespace EM.BusinessLogic.CapControls.Common
             BuildMappings(results);
         }
 
-        [Transaction]
-        public string GetLeadInvestorString(int? securitySeriesId, SecurityMacTypes? macType)
-        {
-            if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
-                return String.Join("; ", _securitySeriesMapping[securitySeriesId.Value].Select(i => i.Name).ToList());
-            else if (macType.HasValue && _securityMacTypeMapping.ContainsKey(macType.Value))
-                return string.Join("; ", _securityMacTypeMapping[macType.Value].Select(i => i.Name).ToList());
-            else
-                return " ";
-        } //GetLeadInvestorString
+        //[Transaction]
+        //public string GetLeadInvestorString(int? securitySeriesId, SecurityMacTypes? macType)
+        //{
+        //    if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
+        //        return String.Join("; ", _securitySeriesMapping[securitySeriesId.Value].Select(i => i.Name).ToList());
+        //    else if (macType.HasValue && _securityMacTypeMapping.ContainsKey(macType.Value))
+        //        return string.Join("; ", _securityMacTypeMapping[macType.Value].Select(i => i.Name).ToList());
+        //    else
+        //        return " ";
+        //} //GetLeadInvestorString
 
-        [Transaction]
-        public List<LeadInvestor> GetLeadInvestors(int? securitySeriesId, SecurityMacTypes? macType)
-        {
-            if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
-                return _securitySeriesMapping[securitySeriesId.Value];
-            else if (macType.HasValue && _securityMacTypeMapping.ContainsKey(macType.Value))
-                return _securityMacTypeMapping[macType.Value];
-            else
-                return new List<LeadInvestor>();
-        } //GetLeadInvesetors
+        //[Transaction]
+        //public List<LeadInvestor> GetLeadInvestors(int? securitySeriesId, SecurityMacTypes? macType)
+        //{
+        //    if (securitySeriesId.HasValue && _securitySeriesMapping.ContainsKey(securitySeriesId.Value))
+        //        return _securitySeriesMapping[securitySeriesId.Value];
+        //    else if (macType.HasValue && _securityMacTypeMapping.ContainsKey(macType.Value))
+        //        return _securityMacTypeMapping[macType.Value];
+        //    else
+        //        return new List<LeadInvestor>();
+        //} //GetLeadInvesetors
 
         [Trace]
         private void BuildMappings(DataSet results)

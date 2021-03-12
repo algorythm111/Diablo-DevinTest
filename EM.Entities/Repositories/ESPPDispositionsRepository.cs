@@ -44,7 +44,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting ESPP disposition with id " + esppDispositionId, ex);
+                Log.Error(ex, "There was an error deleting ESPP disposition with id " + esppDispositionId);
                 result.Errors.Add("There was an error deleting ESPP disposition.");
                 return result;
             }
@@ -69,7 +69,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting ESPP disposition lot with id " + dispositionId, ex);
+                Log.Error(ex, "There was an error deleting ESPP disposition lot with id " + dispositionId);
                 result.Errors.Add("There was an error deleting ESPP disposition lot.");
                 return result;
             }
@@ -516,7 +516,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     result.Errors.Add("There was an issue saving the ESPP Disposition.");
-                    Log.Error("There was an error saving the ESPP Disposition", ex);
+                    Log.Error(ex, "There was an error saving the ESPP Disposition");
                     return result;
                 }
             }
@@ -530,7 +530,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while saving ESPP disposition purchase lots.");
-                Log.Error("There was an error saving the ESPP disposition purchase lots", ex);
+                Log.Error(ex, "There was an error saving the ESPP disposition purchase lots");
                 return result;
             }
 
@@ -583,7 +583,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving ESPP disposition purchase lots.");
-                    Log.Error("There was an error saving the ESPP disposition purchase lots", ex);
+                    Log.Error(ex, "There was an error saving the ESPP disposition purchase lots");
                     return result;
                 }
 
@@ -663,7 +663,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                       Log.Error("Failed in PKG_ESPP_DISPOSITIONS.SP_ESPP_GET_TT_TP_OI_CG().", ex);
+                       Log.Error(ex, "Failed in PKG_ESPP_DISPOSITIONS.SP_ESPP_GET_TT_TP_OI_CG().");
                     }
 
 
