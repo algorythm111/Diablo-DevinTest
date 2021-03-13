@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -11,6 +7,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
@@ -18,20 +15,26 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
     public class PlanRepository : SessionInfoRepository, IPlanRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
-        private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
-        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)
-            : base(databaseContext)
+        public PlanRepository(
+            IOracleContext databaseContext,
+            IDocumentManagementRepository documentManagementRepository
+            ) : base(databaseContext)
         {
-            _securitiesRepository = securitiesRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         [Transaction]
@@ -942,15 +945,24 @@ namespace EM.Entities.Repositories
                 new OracleParameter("inuserid", OracleDbType.Decimal).Value = userId
             };
 
-            try
+            using (var transaction = context.Database.BeginTransaction())
             {
-                var deleteOp = context.Database.ExecuteSqlCommand("begin pkg_ems_delete_by_key.main(intablename => :intablename,inrefcolname => :inrefcolname,inkeyvalue => :inkeyvalue,inuserid => :inuserid);end;", oracleParams);
-                result.RecordsChanged = Math.Abs(deleteOp);
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Error deleting plan", ex);
-                result.AddError("Unable to delete plan");
+                try
+                {
+                    var deleteOp = context.Database.ExecuteSqlCommand("begin pkg_ems_delete_by_key.main(intablename => :intablename,inrefcolname => :inrefcolname,inkeyvalue => :inkeyvalue,inuserid => :inuserid);end;", oracleParams);
+                    result.RecordsChanged = Math.Abs(deleteOp);
+                    result.RecordsChanged += _documentManagementRepository
+                        .DeleteLinks(RecipientLinkType.Plan, planId, companyId);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error("Error deleting plan", ex);
+                    result.AddError("Unable to delete plan");
+                    transaction.Rollback();
+                    return result;
+                }
+
+                transaction.Commit();
             }
 
             return result;
@@ -2776,8 +2788,8 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.AssumedGrantPrice = entity.AssumedGrantPrice;
-                plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue 
-                    ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() } 
+                plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue
+                    ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() }
                     : default;
 
                 // only get Grant Naming Rules if getting a specific plan

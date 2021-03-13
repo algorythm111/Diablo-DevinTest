@@ -350,12 +350,73 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public int DeleteLinks(RecipientLinkType recipientLinkType, int entityId, int companyId)
+        {
+            var selector = GetSelector();
+            var entities = context.DOCUMENT_PKG_RCPT_LINKS
+                .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
+                .Where(selector);
+
+            context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
+            return context.SaveChanges();
+
+            Expression<Func<DOCUMENT_PKG_RCPT_LINK, bool>> GetSelector()
+            {
+                switch (recipientLinkType)
+                {
+                    case RecipientLinkType.CompanyContact:
+                        return x => x is DocumentPackageRecipientLinkCompanyContact
+                            && (x as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID == entityId;
+                    case RecipientLinkType.DistributionGroup:
+                        return x => x is DocumentPackageRecipientLinkDistributionGroup
+                            && (x as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID == entityId;
+                    case RecipientLinkType.EquityHolder:
+                        return x => x is DocumentPackageRecipientLinkEquityHolder
+                            && (x as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID == entityId;
+                    case RecipientLinkType.Exercise:
+                        return x => x is DocumentPackageRecipientLinkExercise
+                            && (x as DocumentPackageRecipientLinkExercise).EXERCISEID == entityId;
+                    case RecipientLinkType.GrantPackageCode:
+                        return x => x is DocumentPackageRecipientLinkGrantPackageCode
+                            && (x as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID == entityId;
+                    case RecipientLinkType.Plan:
+                        return x => x is DocumentPackageRecipientLinkPlan
+                            && (x as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID == entityId;
+                    case RecipientLinkType.RsAward:
+                        return x => x is DocumentPackageRecipientLinkRsAward
+                            && (x as DocumentPackageRecipientLinkRsAward).RSAWARDID == entityId;
+                    case RecipientLinkType.Security:
+                        return x => x is DocumentPackageRecipientLinkSecurity
+                            && (x as DocumentPackageRecipientLinkSecurity).SECURITYID == entityId;
+                    case RecipientLinkType.SecurityIssue:
+                        return x => x is DocumentPackageRecipientLinkSecurityIssue
+                            && (x as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID == entityId;
+                    case RecipientLinkType.SeedCapitalIssue:
+                        return x => x is DocumentPackageRecipientLinkSeedCapitalIssue
+                            && (x as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID == entityId;
+                    case RecipientLinkType.StockOption:
+                        return x => x is DocumentPackageRecipientLinkStockOption
+                            && (x as DocumentPackageRecipientLinkStockOption).GRANTID == entityId;
+                    case RecipientLinkType.RsEvent:
+                        return x => x is DocumentPackageRecipientLinkRsEvent
+                            && (x as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID == entityId;
+                    case RecipientLinkType.PIURepurchase:
+                        return x => x is DocumentPackageRecipientLinkPIURepurchase
+                            && (x as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID == entityId;
+                    default:
+                        throw new ArgumentException("Unsupported recipient link type", nameof(recipientLinkType));
+                }
+            }
+        }
+
+        [Transaction]
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
-            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+            var planLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS
                  .OfType<DocumentPackageRecipientLinkPlan>()
                  .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
+                 .Where(p => p.plan != null)
                  .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                  .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
                  .AsExpandable()
@@ -363,18 +424,19 @@ namespace EM.Entities.Repositories
                  {
                      Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
                      LinkedItemQuery = planQuerySelector.Invoke(p.plan)
-                 })
-                 .ToList();
+                 });
 
+            var planLinks = planLinksQuery.ToList();
             return planLinks;
         }
 
         [Transaction]
         public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId)
         {
-            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
+            var planLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS
                  .OfType<DocumentPackageRecipientLinkSecurity>()
                  .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
+                 .Where(p => p.security != null)
                  .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                  .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
                  .AsExpandable()
@@ -389,9 +451,9 @@ namespace EM.Entities.Repositories
                          DateCreated = p.security.DATECREATED,
                          SequenceNumber = (int)p.security.SEQUENCENUM
                      }
-                 })
-                 .ToList();
+                 });
 
+            var planLinks = planLinksQuery.ToList();
             return planLinks;
         }
 
@@ -401,6 +463,7 @@ namespace EM.Entities.Repositories
             var materializedSecurityIssueLinks = this.context.DOCUMENT_PKG_RCPT_LINKS
                     .OfType<DocumentPackageRecipientLinkSecurityIssue>()
                     .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
+                    .Where(p => p.securityIssue != null)
                     .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                     .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID == packageId)
                     .AsExpandable()
@@ -476,62 +539,71 @@ namespace EM.Entities.Repositories
         public List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetailsNotInPackageExerciseAgreement(int companyId, decimal? packageId)
         {
             var planQuerySelector = this.GetPlanQuerySelector();
-            var planLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
-                 .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
-                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement &&
-                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
-                 .AsExpandable()
-                 .Select(p => new PackageLinkRecipientQuery<PlanQuery>()
-                 {
-                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
-                     LinkedItemQuery = planQuerySelector.Invoke(p.plan)
-                 })
-                 .ToList();
+            var planLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkPlan>()
+                .Select(p => new { prl = p, plan = p.BS__EMS_STOCK_OPTION_PLAN })
+                .Where(p => p.plan != null
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageExerciseAgreement
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .AsExpandable()
+                .Select(p => new PackageLinkRecipientQuery<PlanQuery>()
+                {
+                    Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                    LinkedItemQuery = planQuerySelector.Invoke(p.plan)
+                });
 
+            var planLinks = planLinksQuery.ToList();
             return planLinks;
         }
 
         [Transaction]
         public List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
         {
-            var securityLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
-                 .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
-                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation &&
-                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
-                 .AsExpandable()
-                 .Select(p => new PackageLinkRecipientQuery<Security>()
-                 {
-                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
-                     LinkedItemQuery = new Security
-                     {
-                         SecurityName = p.security.SECURITYNAME,
-                         Id = (int)p.security.SECURITYID,
-                     }
-                 })
-                 .ToList();
+            var securityLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurity>()
+                .Select(p => new { prl = p, security = p.BS__EMS_SECURITIES })
+                .Where(p => p.security != null
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .AsExpandable()
+                .Select(p => new PackageLinkRecipientQuery<Security>()
+                {
+                    Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                    LinkedItemQuery = new Security
+                    {
+                        SecurityName = p.security.SECURITYNAME,
+                        Id = (int)p.security.SECURITYID,
+                    }
+                });
 
+            var securityLinks = securityLinksQuery.ToList();
             return securityLinks;
         }
 
         [Transaction]
         public List<PackageLinkRecipientQuery<SecurityTransaction>> GetLinkedSecurityIssueDetailsNotInPackageCertificateRepresentation(int companyId, decimal? packageId)
         {
-            var securityIssueLinks = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
-                 .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
-                 .Where(p => p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation &&
-                        p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
-                 .AsExpandable()
-                 .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
-                 {
-                     Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
-                     LinkedItemQuery = new SecurityTransaction
-                     {
-                         Id = (int)p.securityIssue.SECURITYISSUEID,
-                         CertificateNumber = p.securityIssue.CERTIFICATENUMBER
-                     }
-                 })
-                 .ToList();
+            var securityIssueLinksQuery = this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkSecurityIssue>()
+                .Select(p => new { prl = p, securityIssue = p.BS__EMS_SECURITY_ISSUE })
+                .Where(p => p.securityIssue != null
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is DocumentPackageCertificateRepresentation
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                    && p.prl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId)
+                .AsExpandable()
+                .Select(p => new PackageLinkRecipientQuery<SecurityTransaction>()
+                {
+                    Id = (int)p.prl.DOCUMENTPKGRCPTLINKID,
+                    LinkedItemQuery = new SecurityTransaction
+                    {
+                        Id = (int)p.securityIssue.SECURITYISSUEID,
+                        CertificateNumber = p.securityIssue.CERTIFICATENUMBER
+                    }
+                });
 
+            var securityIssueLinks = securityIssueLinksQuery.ToList();
             return securityIssueLinks;
         }
 
@@ -5104,17 +5176,22 @@ namespace EM.Entities.Repositories
         private List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetailNotInPackage<T>(int companyId, decimal? packageId)
             where T : DOCUMENT_PACKAGE
         {
-            var grantPackageCodeLinks = (from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
-                                         where rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is T
-                                            && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y" && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
-                                         select new LookupRecipientLinkQuery
-                                         {
-                                             Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
-                                             LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
-                                             Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
-                                             Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
-                                         }).ToList();
+            var grantPackageCodeLinksQuery =
+                from rl in this.context.DOCUMENT_PKG_RCPT_LINKS.OfType<DocumentPackageRecipientLinkGrantPackageCode>()
+                where rl.BS__LOOKUP_VALUE_GrantPackageCode != null
+                   && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId
+                   && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE is T
+                   && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.ISDELETED != "Y"
+                   && rl.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.DOCUMENTPACKAGEID != packageId
+                select new LookupRecipientLinkQuery
+                {
+                    Id = (int)rl.BS__LOOKUP_VALUE_GrantPackageCode.LOOKUPID,
+                    LinkId = (int)rl.DOCUMENTPKGRCPTLINKID,
+                    Value = rl.BS__LOOKUP_VALUE_GrantPackageCode.VALUE,
+                    Description = rl.BS__LOOKUP_VALUE_GrantPackageCode.DESCRIPTION
+                };
 
+            var grantPackageCodeLinks = grantPackageCodeLinksQuery.ToList();
             return grantPackageCodeLinks;
         }
 

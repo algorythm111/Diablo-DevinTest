@@ -1,17 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Companies;
 using EM.Entities.Enums;
 using EM.Entities.Lookups;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using Z.EntityFramework.Plus;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -19,12 +20,15 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
+        private readonly IDocumentManagementRepository documentManagementRepository;
+
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        public LookupRepository(IOracleContext dbContext) : base(dbContext)
+        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository) : base(dbContext)
         {
+            this.documentManagementRepository = documentManagementRepository;
         }
 
         /// <summary>
@@ -1478,16 +1482,18 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("Could not find the lookup to delete.");
                 return result;
             }
+
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
-
-                    if (entity.LOOKUPCATEGORYID == 6)
+                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                     {
                         var currency =
                             context.BS__LOOKUP_VALUES.FirstOrDefault(
-                                a => a.LOOKUPCATEGORYID == 21 && a.COMPANYID == companyId && a.VALUE == entity.VALUE);
+                                a => a.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency
+                                && a.COMPANYID == companyId
+                                && a.VALUE == entity.VALUE);
 
                         if (currency != null)
                         {
@@ -1497,6 +1503,12 @@ namespace EM.Entities.Repositories
 
                     context.BS__LOOKUP_VALUES.Remove(entity);
                     result.RecordsChanged += context.SaveChanges();
+
+                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
+                    {
+                        result.RecordsChanged += documentManagementRepository
+                            .DeleteLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
+                    }
                 }
                 catch (Exception ex)
                 {
