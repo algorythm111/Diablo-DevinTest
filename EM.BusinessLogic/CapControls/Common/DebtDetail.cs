@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.CapControls.Common
 	public class DebtDetail
     {
 		[JsonIgnore]
-		public int SeriesID { get; set; }
+		public string SeriesID { get; set; }
 		[JsonIgnore]
 		public Guid SecuritySeriesGUID { get; set; }
 		[JsonProperty(PropertyName = "Description")]
@@ -64,7 +64,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		public DebtDetail() { }
 
-		public DebtDetail(string curDebtDesc, decimal curDebtVal, SecurityIssueTypes secIssueType, decimal unconverted, decimal principal, decimal converted, decimal interest, int? affiliateID, int seriesID, DateTime startDate, DateTime matDate, DebtCalcType ct, DebtPaymentType pt, decimal convertPPS, decimal remainShares, bool converts, decimal prinFromDebts, decimal totInterest, string id, string seriesName, DateTime issueDate, string status, Guid securitySeriesGUID)
+		public DebtDetail(string curDebtDesc, decimal curDebtVal, SecurityIssueTypes secIssueType, decimal unconverted, decimal principal, decimal converted, decimal interest, int? affiliateID, string seriesID, DateTime startDate, DateTime matDate, DebtCalcType ct, DebtPaymentType pt, decimal convertPPS, decimal remainShares, bool converts, decimal prinFromDebts, decimal totInterest, string id, string seriesName, DateTime issueDate, string status, Guid securitySeriesGUID)
 		{
 			DebtDesc = curDebtDesc;
 			OustandingDebtValue = curDebtVal;

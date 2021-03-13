@@ -858,7 +858,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting ESPP Plan with id " + esppPlanId, ex);
+                Log.Error(ex, "There was an error deleting ESPP Plan with id " + esppPlanId);
                 result.Errors.Add("There was an error deleting ESPP Plan.");
                 return result;
             }
@@ -1067,7 +1067,7 @@ namespace EM.Entities.Repositories
                     {
                         trans.Rollback();
                         result.Errors.Add("There was an issue saving the ESPP Plan.");
-                        Log.Error("There was an error saving the ESPP Plan", ex);
+                        Log.Error(ex, "There was an error saving the ESPP Plan");
                         return result;
                     }
                 }
@@ -1086,7 +1086,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving Plan related records.");
-                    Log.Error("There was an error saving the ESPP Plan related records", ex);
+                    Log.Error(ex, "There was an error saving the ESPP Plan related records");
                     return result;
                 }
                 return result;

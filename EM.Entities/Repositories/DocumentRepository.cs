@@ -253,7 +253,7 @@ namespace EM.Entities.Repositories
                 }
                 catch(Exception ex)
                 {
-                    Log.Error("Failed to save document", ex);
+                    Log.Error(ex, "Failed to save document");
                     result.Errors.Add("Database error during save operation");
                 }
             }
@@ -286,7 +286,7 @@ namespace EM.Entities.Repositories
             }
             catch(Exception ex)
             {
-                Log.Error("Failed to delete document", ex);
+                Log.Error(ex, "Failed to delete document");
                 result.Errors.Add("Database error during delete operation");
             }
             return result;
@@ -342,7 +342,7 @@ namespace EM.Entities.Repositories
             //}
             //catch(Exception ex)
             //{
-            //    log.Error("Failed to add links", ex);
+            //    log.Error(ex, "Failed to add links");
             //    result.Errors.Add("Database error during save operation");
             //}
             #endregion
@@ -375,7 +375,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save link", ex);
+                Log.Error(ex, "Failed to save link");
                 result.Errors.Add("Database error during save operation");
             }
 
@@ -474,7 +474,7 @@ namespace EM.Entities.Repositories
             //}
             //catch (Exception ex)
             //{
-            //    log.Error("Failed to delete links", ex);
+            //    log.Error(ex, "Failed to delete links");
             //    result.Errors.Add("Database error during delete operation");
             //}
             #endregion
@@ -493,7 +493,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Link delete failed", ex);
+                Log.Error(ex, "Link delete failed");
                 result.Errors.Add("Database error during link delete.");
             }           
 
@@ -541,7 +541,7 @@ namespace EM.Entities.Repositories
             }
             catch(Exception ex)
             {
-                Log.Error("Failed to save participant document when updating box", ex);
+                Log.Error(ex, "Failed to save participant document when updating box");
                 result.Errors.Add("Database error during save operation.");
             }
             return result;

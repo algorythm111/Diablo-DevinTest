@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
         public List<PrefStockDecisionResultsForLiquidation> PSDForLiquidation;
         public List<TotalCommonAfterConversion> CSATotalCommonAfterConversions;
         public List<TotalAmountAvailableToCommon> CSATotalAmountAvailableToCommon;
-        public decimal PricePerCommonShare;        
+        public decimal PricePerCommonShare;
         private decimal conSharesIn = 0;
         private decimal sarPay = 0;
         private decimal TotalConvDebtToPay = 0M;
@@ -140,7 +140,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PopulateReportData();
         }
 
-       public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
+        public OutcomeScenarioReportResult(int companyId, decimal enterpriseValue, DateTime exitDate, ICapControlsRepository capControlsRep)
         {
             CompanyId = companyId;
             //ScenarioId = scenarioId;
@@ -160,7 +160,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
             PositiveAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Positive && x.Description != "Cap Table Debt").ToList();
             NegativeAdjustments = calcEngine.Adjustments.Where(x => x.AdjustmentType == AdjustmentTypes.Negative && x.Description != "Cap Table Debt").ToList();
             TotalPositiveAdjuments = calcEngine.AdjustmentsObj.TotalPositiveAdjustments;
-            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;           
+            TotalNegativeAdjuments = calcEngine.AdjustmentsObj.TotalNegativeAdjustments;
             //GetProjectedBalanceOfNonConvertibleDebt(); //Projected Balance of Non-Convertible Debt
             GetCarveOutAdjustmentsToEnterpriseValue(); //Carve Out Adjustments To Enterprise Value
 
@@ -172,7 +172,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 GetProceedsFromWarrantsTable();//Proceeds from exercisable (Warrants)
                 GetProceedsFromPreferredWarrantsTable(false); //Proceeds from exercisable (PreferredWarrants)
                 GetProceedsFromSARTable();//Proceeds from exercisable (SAR)
-                ProceedsFromDebt = new List<ProceedConvertibleDebt>();                
+                ProceedsFromDebt = new List<ProceedConvertibleDebt>();
                 GetProceedsFromDebtTable(false, false); //"Common Convertible Debt" Proceeds
                 GetProceedsFromDebtTable(true, false); //"Preferred Convertible Debt" Proceeds
                 GetCSATotalCommonAfterConversionsTable();
@@ -229,7 +229,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 distributableEquityItems.Add("Less Management Carve-Out Adjustments", calcEngine.AdjustmentsObj.TotalCarveOut * -1);
 
             //Total Line
-            distributableEquityItems.Add("Distributable Equity $: ", (calcEngine.DistE < 0) ? 0 : calcEngine.DistE);
+            distributableEquityItems.Add("Distributable Equity : ", (calcEngine.DistE < 0) ? 0 : calcEngine.DistE);
 
             DistributableEquityTable = distributableEquityItems;
         }
@@ -268,7 +268,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 CarveOutAdjustment coAdj = new CarveOutAdjustment();
                 coAdj.carveOutName = co.SeriesName;
                 coAdj.carveOutDescription = co.CODesc;
-                coAdj.carveOutAmount =  co.TotalAdjustment;
+                coAdj.carveOutAmount = co.TotalAdjustment;
                 coAdj.carveOutAllocation = (calcEngine.Liquidation) ? co.AllocationAmount : co.TotalAdjustment;
                 totalCO += co.TotalAdjustment;
                 totalAlloc += co.AllocationAmount;
@@ -298,7 +298,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 Outcome o = v.Value;
 
                 if (o.IsPrefered)
-                {                   
+                {
                     psaItem.SeriesDisplayName = o.SeriesDisplayName;
                     psaItem.RedemptionDividend = o.RedemptionDividend;
                     psaItem.RedemptionBasePreference = o.RedemptionBasePreference;
@@ -507,7 +507,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities warrantsProceeds = new ProceedSecurities();
-                    warrantsProceeds.ProceedsName = "$" + o.Price.ToString() + " Warrants";
+                    warrantsProceeds.ProceedsName = o.Price.ToString() + " Warrants";
                     warrantsProceeds.Exercisable = o.Shares;
                     warrantsProceeds.ExerciseAmount = o.Amount;
                     warExTotal += o.Shares;
@@ -550,7 +550,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSecurities warPrefProceeds = new ProceedSecurities();
-                    warPrefProceeds.ProceedsName = "$" + o.Price.ToString() + o.ConvertsSeriesName;
+                    warPrefProceeds.ProceedsName = o.Price.ToString() + " " + o.ConvertsSeriesName;
                     warPrefProceeds.Exercisable = o.Shares;
                     warPrefProceeds.ExerciseAmount = o.Amount;
                     warExPrefTotal += o.Shares;
@@ -606,7 +606,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 {
                     Exercise o = v.Value;
                     ProceedSAR sarProceeds = new ProceedSAR();
-                    sarProceeds.ProceedsName = "$" + o.Price.ToString() + " Rights";
+                    sarProceeds.ProceedsName = o.Price.ToString() + " Rights";
                     sarProceeds.RightsAvailable = o.Rights;
                     sarProceeds.RightsExercised = o.Price;
                     sarAvail += o.Rights;
@@ -643,15 +643,15 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                 return;
 
             if ((hasDebtPref && isPreference) || (hasCon && !isPreference))
-            {                
+            {
                 decimal conProceed = 0;
                 decimal conConvert = 0;
                 decimal outTotal = 0;
                 decimal totalPay = 0;
                 decimal conPrefShares = 0;
-                decimal conCommonShares = 0;                
+                decimal conCommonShares = 0;
                 decimal conPrefProceedIn = 0;
-                string key;                
+                string key;
                 if (isPreference)
                 {
                     foreach (KeyValuePair<string, Exercise> v in calcEngine.ExercisesObj.DebtPrefAggList)
@@ -667,7 +667,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                             break;
 
                         ProceedConvertibleDebt debt = new ProceedConvertibleDebt();
-                        debt.ProceedsName = "$" + o.Price + " " + o.ConvertsSeriesName;
+                        debt.ProceedsName = o.Price + " " + o.ConvertsSeriesName;
                         decimal outstanding = calcEngine.AdjustmentsObj.DebtAggPref[(decimal)ot.FromPrice].OustandingDebtValue;
                         debt.OutstandingConvDebt = outstanding;
                         outTotal += outstanding;
@@ -741,7 +741,7 @@ namespace EM.BusinessLogic.CapControls.OutcomeAnalysis
                         bool include;
 
                         ProceedConvertibleDebt debt = new ProceedConvertibleDebt();
-                        debt.ProceedsName = "$" + o.Price + " Price";
+                        debt.ProceedsName = o.Price + " Price";
                         decimal outstanding = calcEngine.AdjustmentsObj.DebtAgg[o.Price].OustandingDebtValue;
                         debt.OutstandingConvDebt = outstanding;
                         outTotal += outstanding;

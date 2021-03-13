@@ -266,7 +266,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Falied to save Forfeiture Experience Percentage: " + ex.Message);
+                Log.Error(ex, "Falied to save Forfeiture Experience Percentage: " + ex.Message);
                 result.Errors.Add("Error during save operations");
             }
             return result;
@@ -290,10 +290,10 @@ namespace EM.Entities.Repositories
                 context.EMS_FORFEITURE_EXP_PERCENTAGES.Remove(entity);
                 saveResult.RecordsChanged += context.SaveChanges();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 saveResult.Errors.Add("Problem deleting forfeiture percentage");
-                Log.Error("Error deleting forfeiture percentage.");
+                Log.Error(ex, "Error deleting forfeiture percentage.");
             }
             return saveResult;
         }
@@ -344,7 +344,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save foreiture percentage", ex);
+                Log.Error(ex, "Failed to save foreiture percentage");
                 saveResult.Errors.Add("Failed to save forfeiture percentage");
             }
             return saveResult;
@@ -414,7 +414,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error creating PricingTermExpectedLife");
-                Log.Error("Error creating Pricing Term Expected Life" + ex);
+                Log.Error(ex, "Error creating Pricing Term Expected Life");
             }
 
             return result;
@@ -493,7 +493,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to save changes to option expected life" + ex);
+                Log.Error(ex, "Unable to save changes to option expected life");
                 result.AddError("Unable to save changes to option expected life.");
             }
             return result;
@@ -530,7 +530,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error occured" + ex);
+                Log.Error(ex, "Database error occured");
             }
 
         }
@@ -553,7 +553,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to delete Pricing term expected life");
-                Log.Error("Database error while trying to delete Pricing term expected life. " + ex);
+                Log.Error(ex, "Database error while trying to delete Pricing term expected life.");
             }
             return result;
         }
@@ -666,7 +666,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Problem saving dividend rate" + ex.Message);
+                Log.Error(ex, "Problem saving dividend rate" + ex.Message);
                 result.Errors.Add("Problem saving dividend rate.");
             }
             return result;
@@ -691,7 +691,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting record." + ex);
+                Log.Error(ex, "Error deleting record.");
                 result.Errors.Add("error deleting record.");
             }
             return result;
@@ -756,7 +756,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Problem saving record." + ex);
+                Log.Error(ex, "Problem saving record.");
                 result.Errors.Add("Problem saving record.");
             }
             return result;
@@ -899,7 +899,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error calculation statistical value.", ex);
+                    Log.Error(ex, "Error calculation statistical value.");
                     result.Errors.Add("Error calculating statistical value.");
                 }
                 conn.Close();
@@ -1103,7 +1103,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error adding ticker to profile." + ex.Message);
+                Log.Error(ex, "Error adding ticker to profile." + ex.Message);
                 result.Errors.Add("Error adding ticker to profile.");
             }
 
@@ -1128,7 +1128,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error creating calculation.", ex);
+                Log.Error(ex, "Error creating calculation.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error creating calculation.");
                 return result;
@@ -1359,7 +1359,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating profile." + ex.Message);
+                Log.Error(ex, "Error updating profile." + ex.Message);
                 result.Errors.Add("Error updating profile.");
             }
             return result;
@@ -1410,7 +1410,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error creating calculation.", ex);
+                    Log.Error(ex, "Error creating calculation.");
                     result.AddError("Error creating calculation.");
                     return result;
                 }
@@ -1442,7 +1442,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error creating calculation.", ex);
+                    Log.Error(ex, "Error creating calculation.");
                     result.AddError("Error creating calculation.");
                     return result;
                 }
@@ -1495,7 +1495,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error creating calculation.", ex);
+                Log.Error(ex, "Error creating calculation.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error creating calculation.");
                 return result;
@@ -1516,7 +1516,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error while deleting the calculation" + ex.Message);
+                Log.Error(ex, "Database error while deleting the calculation" + ex.Message);
                 result.Errors.Add("Database error while deleting the calculation");
                 throw;
             }
@@ -1556,7 +1556,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error deleting peer group calc ticker prices.", ex);
+                    Log.Error(ex, "Error deleting peer group calc ticker prices.");
                 }
             }
         }
@@ -1846,7 +1846,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Grant does not exist" + ex);
+                    Log.Error(ex, "Grant does not exist");
                     result.Errors.Add("Grant does not exist.");
                     return result;
                 }
@@ -1938,7 +1938,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error deleting record.");
-                Log.Error("Error deleting error" + ex);
+                Log.Error(ex, "Error deleting error");
             }
             return result;
         }
@@ -1989,7 +1989,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error saving EVF Perfromance factor.");
-                Log.Error("Error saving performance factor." + ex);
+                Log.Error(ex, "Error saving performance factor.");
                 return result;
             }
             return result;
@@ -2066,7 +2066,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Grant does not exist" + ex);
+                    Log.Error(ex, "Grant does not exist");
                     result.Errors.Add("Grant does not exist.");
                     return result;
                 }
@@ -2199,7 +2199,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error deleting record.");
-                Log.Error("Error deleting error" + ex);
+                Log.Error(ex, "Error deleting record");
             }
             return result;
         }
@@ -2252,7 +2252,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error saving EVF Perfromance factor.");
-                Log.Error("Error saving performance factor." + ex);
+                Log.Error(ex, "Error saving performance factor.");
                 return result;
             }
             return result;
@@ -2412,7 +2412,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while deleting record.");
-                Log.Error("Databae error while deleting record" + ex);
+                Log.Error(ex, "Databae error while deleting record");
                 return result;
             }
             return result;
@@ -2464,7 +2464,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to save Performance Factor.");
-                Log.Error("Databse error while trying to save Performance Factor" + ex);
+                Log.Error(ex, "Databse error while trying to save Performance Factor");
             }
             return result;
         }
@@ -2619,7 +2619,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error trying to create performance flag.");
-                Log.Error("Database error trying to create performance flag." + ex);
+                Log.Error(ex, "Database error trying to create performance flag.");
             }
             return result;
         }
@@ -2688,7 +2688,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to save changes");
-                Log.Error("Database error while trying to save chagnes" + ex);
+                Log.Error(ex, "Database error while trying to save changes");
             }
             return result;
         }
@@ -2842,10 +2842,10 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged += context.SaveChanges();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 result.Errors.Add("Database error while saving changes.");
-                Log.Error("Database error while saving changes.");
+                Log.Error(ex, "Database error while saving changes.");
             }
             return result;
         }
@@ -2891,7 +2891,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     result.Errors.Add("Database error while adding new fiscal period.");
-                    Log.Error("Database error while adding new fiscal period." + ex);
+                    Log.Error(ex, "Database error while adding new fiscal period.");
                     return result;
                 }
             }
@@ -2917,7 +2917,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to delete the record");
-                Log.Error("Database error while trying to delete the record" + ex);
+                Log.Error(ex, "Database error while trying to delete the record");
             }
             return result;
         }
@@ -3019,7 +3019,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error occured while saving tax entity.");
-                Log.Error("Database error adding while saving tax entity" + ex);
+                Log.Error(ex, "Database error adding while saving tax entity");
                 return result;
             }
 
@@ -3044,7 +3044,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while deleting tax entity.");
-                Log.Error("Database error while deleting tax entity." + ex);
+                Log.Error(ex, "Database error while deleting tax entity.");
                 return result;
             }
 
@@ -3077,7 +3077,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error updating tax entity.");
-                Log.Error("Error updating tax entity rate" + ex);
+                Log.Error(ex, "Error updating tax entity rate");
                 return result;
             }
 
@@ -3115,7 +3115,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error creating tax entity.");
-                Log.Error("Error creating tax entity rate" + ex);
+                Log.Error(ex, "Error creating tax entity rate");
                 return result;
             }
 
@@ -3141,7 +3141,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Database error while trying to delete tax entity rate");
-                Log.Error("Database error while deleting tax entity rate" + ex.Message);
+                Log.Error(ex, "Database error while deleting tax entity rate" + ex.Message);
                 return result;
             }
             return result;
@@ -3693,7 +3693,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Legal Entity.", ex);
+                Log.Error(ex, "Error saving Legal Entity.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error saving Legal Entity.");
                 return result;
@@ -3795,7 +3795,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting Exercise Market Value.", ex);
+                Log.Error(ex, "Error deleting Exercise Market Value.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error deleting Exercise Market Value.");
                 return result;
@@ -3834,7 +3834,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Exercise Market Value.", ex);
+                Log.Error(ex, "Error saving Exercise Market Value.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error saving Exercise Market Value.");
                 return result;
@@ -3863,7 +3863,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting Company Rule.", ex);
+                Log.Error(ex, "Error deleting Company Rule.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error deleting Company Rule.");
                 return result;
@@ -3900,7 +3900,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error saving Country Rule.", ex);
+                Log.Error(ex, "Error saving Country Rule.");
                 var errorResult = new SaveResult();
                 errorResult.Errors.Add("Error saving Country Rule.");
                 return result;

@@ -105,7 +105,7 @@ namespace EM.UI.MVC.Controllers
             }
             catch (Exception ex)
             {
-                _logger.Error("[LOGIN] Failed to return Login!" , ex);
+                _logger.Error(ex, "[LOGIN] Failed to return Login!");
                 throw ex;
             }
         }

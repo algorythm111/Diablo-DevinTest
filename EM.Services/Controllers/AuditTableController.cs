@@ -209,7 +209,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving audit columns for the audit table - {auditTableName}", ex);
+                Log.Error(ex, $"Error retrieving audit columns for the audit table - {auditTableName}");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving audit columns for the audit table - {auditTableName}");
             }
         }
@@ -247,7 +247,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving data for audit table - Node Id- {nodeId}, company - {SessionVars.CompanyID}, filters -{filters}, sort - {sort}", ex);
+                Log.Error(ex, $"Error retrieving data for audit table - Node Id- {nodeId}, company - {SessionVars.CompanyID}, filters -{filters}, sort - {sort}");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, $"Error retrieving data for audit table");
             }
         }
@@ -270,7 +270,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving audit types.", ex);
+                Log.Error(ex, $"Error retrieving audit types.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving audit types");
             }
         }
@@ -297,7 +297,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error($"Error retrieving data for open tab count - nodeid - {nodeId} & filter - {filters}.", ex);
+                Log.Error(ex, $"Error retrieving data for open tab count - nodeid - {nodeId} & filter - {filters}.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error retrieving data for open tab count.");
             }
         }
@@ -321,7 +321,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                Log.Error("Error getting current table record for audit history.", ex);
+                Log.Error(ex, "Error getting current table record for audit history.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, "Error getting current record for audit history");
             }
         }

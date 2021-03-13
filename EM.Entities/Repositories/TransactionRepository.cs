@@ -752,7 +752,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating approval", ex);
+                Log.Error(ex, "Error updating approval");
                 result.AddError("Error updating approval");
             }
             return result;
@@ -806,7 +806,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to add tax item to exercise", ex);
+                Log.Error(ex, "Unable to add tax item to exercise");
                 result.AddError("Unable to add tax item to this exercise");
             }
 
@@ -843,7 +843,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to reload taxes", ex);
+                Log.Error(ex, "Unable to reload taxes");
                 result.AddError("Unable to reload taxes");
             }
             return result;
@@ -929,7 +929,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to reload taxes", ex);
+                Log.Error(ex, "Unable to reload taxes");
                 result.AddError("Unable to reload taxes");
             }
             return result;
@@ -972,7 +972,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to create tax item", ex);
+                Log.Error(ex, "Unable to create tax item");
                 result.AddError("Unable to create tax item");
             }
 
@@ -1039,7 +1039,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to reload taxes", ex);
+                Log.Error(ex, "Unable to reload taxes");
                 result.AddError("Unable to reload taxes");
             }
 
@@ -1074,7 +1074,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to delete tax item", ex);
+                Log.Error(ex, "Unable to delete tax item");
                 result.AddError("Unable to delete tax item");
             }
 
@@ -1224,7 +1224,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to delete selected security transactions", ex);
+                    Log.Error(ex, "Unable to delete selected security transactions");
                     result.AddError("Unable to delete selected security transactions");
                     transaction.Rollback();
                     return result;
@@ -1256,7 +1256,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to cancel selected security transactions", ex);
+                Log.Error(ex, "Unable to cancel selected security transactions");
                 result.AddError("Unable to cancel selected security transactions");
             }
             return result;
@@ -1391,7 +1391,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to repurchase security issue", ex);
+                Log.Error(ex, "Unable to repurchase security issue");
                 result.AddError("Unable to repurchase security issue");
             }
 
@@ -1502,7 +1502,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to transfer security issue", ex);
+                Log.Error(ex, "Unable to transfer security issue");
                 result.AddError("Unable to transfer security issue");
             }
 
@@ -1734,7 +1734,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to update event", ex);
+                Log.Error(ex, "Unable to update event");
                 result.AddError("Unable to update event");
             }
 
@@ -1762,7 +1762,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to delete event", ex);
+                Log.Error(ex, "Unable to delete event");
                 result.AddError("Unable to delete event");
             }
 
@@ -1961,7 +1961,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error persisting the security issue", ex);
+                Log.Error(ex, "Error persisting the security issue");
                 result.AddError("Error saving to the database");
             }
 
@@ -1991,7 +1991,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error updating status of exercise", ex);
+                Log.Error(ex, "Error updating status of exercise");
                 result.AddError("Error updating status");
             }
 
@@ -3519,7 +3519,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error trying to delete the warrant", ex);
+                    Log.Error(ex, "Error trying to delete the warrant");
                     result.Errors.Add("There was an error trying to delete the warrant.");
                 }
             }
@@ -3581,7 +3581,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error saving changes", ex);
+                Log.Error(ex, "There was an error saving changes");
                 result.Errors.Add("There was an error trying to save changes.");
             }
             return result;
@@ -3628,7 +3628,7 @@ namespace EM.Entities.Repositories
             catch (Exception ex)
             {
                 result.Errors.Add("Error exercising warrant.");
-                Log.Error("Error exercising warrant", ex);
+                Log.Error(ex, "Error exercising warrant");
                 return result;
             }
             return SaveWarrant(companyId, warrant, false, roleId, userId);
@@ -3836,7 +3836,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to activate seed capital issuance: " + Id, ex);
+                Log.Error(ex, "Unable to activate seed capital issuance: " + Id);
                 result.AddError("Unable to activate seed capital issuance");
             }
 
@@ -3964,7 +3964,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error persisting the seed capital security issue", ex);
+                Log.Error(ex, "Error persisting the seed capital security issue");
                 result.AddError("Error saving to the database");
             }
 
@@ -4370,7 +4370,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error persisting the seed capital security issue", ex);
+                    Log.Error(ex, "Error persisting the seed capital security issue");
                     result.AddError("There was a problem deleting the seed capital issuance");
                 }
             }
@@ -4776,7 +4776,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to update the repurchase event", ex);
+                Log.Error(ex, "Unable to update the repurchase event");
                 result.AddError("Unable to update the repurchase event");
             }
 

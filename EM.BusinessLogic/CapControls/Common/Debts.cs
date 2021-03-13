@@ -452,10 +452,10 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		[Transaction]
 		public static void CalculateDebtsOverTime(DataTable dt, DateTime closeDate, int clientID, int capTableVersionId,
-			out Dictionary<int, DebtDetail> debtDetail, out Dictionary<int, DebtDetail> debtDetailPref, out decimal totalDebtValue, AllClientData clientData = null)
+			out Dictionary<string, DebtDetail> debtDetail, out Dictionary<string, DebtDetail> debtDetailPref, out decimal totalDebtValue, AllClientData clientData = null)
 		{
-			debtDetail = new Dictionary<int, DebtDetail>();
-			debtDetailPref = new Dictionary<int, DebtDetail>();
+			debtDetail = new Dictionary<string, DebtDetail>();
+			debtDetailPref = new Dictionary<string, DebtDetail>();
 			totalDebtValue = 0;
 
 			// Loop through all debt issues and calculate current value
@@ -481,7 +481,7 @@ namespace EM.BusinessLogic.CapControls.Common
 					// Determine if debt is in range to be included
 					DateTime endDate;
 					DebtScheduleList dsl = new DebtScheduleList();
-					dsl.LoadSchedule(clientID, Convert.ToInt32(row["securitySeriesID"]), capTableVersionId, Convert.ToDateTime(row["comDate"]), ScheduleTypes.Debt, null, null, clientData);
+					dsl.LoadSchedule(clientID, row["securitySeriesID"].ToString(), capTableVersionId, Convert.ToDateTime(row["comDate"]), ScheduleTypes.Debt, null, null, clientData);
 
 					DateTime startDate = dsl.DebtSchedule[0].StartDate;
 					DateTime maturityDate = dsl.DebtSchedule[dsl.DebtSchedule.Count - 1].EndDate;
@@ -562,16 +562,16 @@ namespace EM.BusinessLogic.CapControls.Common
 
 						if ((debtIntoCommon) || ((SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]) == SecurityIssueTypes.Debt))
 						{
-							debtDetail.Add(Convert.ToInt32(row["issueID"]),
-											new DebtDetail(row["DebtName"].ToString(), curDV, (SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]), unconvertedDebt, Convert.ToDecimal(row["principal"]), Convert.ToDecimal(row["debtConverted"]), debt.Interest, Convert.ToInt32(row["affiliateID"]), Convert.ToInt32(row["securitySeriesID"]), debt.StartDate, debt.EndDate, debt.CalcType, debt.PaymentTypeID, row["ConvertPPS"] == DBNull.Value ? -999 : Convert.ToDecimal(row["ConvertPPS"]), remainShares, debt.ConvertInterestCT, debt.Principal, totalInterest, row["clientProvidedID"].ToString(), row["name"].ToString(), Convert.ToDateTime(row["originalIssueDate"]), row["seriesIssueStatusDesc"].ToString(), new Guid(row["securitySeriesGUID"].ToString())));
+							debtDetail.Add(row["issueID"].ToString(),
+											new DebtDetail(row["DebtName"].ToString(), curDV, (SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]), unconvertedDebt, Convert.ToDecimal(row["principal"]), Convert.ToDecimal(row["debtConverted"]), debt.Interest, Convert.ToInt32(row["affiliateID"]), row["securitySeriesID"].ToString(), debt.StartDate, debt.EndDate, debt.CalcType, debt.PaymentTypeID, row["ConvertPPS"] == DBNull.Value ? -999 : Convert.ToDecimal(row["ConvertPPS"]), remainShares, debt.ConvertInterestCT, debt.Principal, totalInterest, row["clientProvidedID"].ToString(), row["name"].ToString(), Convert.ToDateTime(row["originalIssueDate"]), row["seriesIssueStatusDesc"].ToString(), new Guid(row["securitySeriesGUID"].ToString())));
 						}
 						else
 						{
 							// Ignore non-convertible
 							if ((SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]) == SecurityIssueTypes.ConDebt)
 							{
-								debtDetailPref.Add(Convert.ToInt32(row["issueID"]),
-												 new DebtDetail(row["DebtName"].ToString(), curDV, (SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]), unconvertedDebt, Convert.ToDecimal(row["principal"]), Convert.ToDecimal(row["debtConverted"]), debt.Interest, Convert.ToInt32(row["affiliateID"]), Convert.ToInt32(row["securitySeriesID"]), debt.StartDate, debt.EndDate, debt.CalcType, debt.PaymentTypeID, row["ConvertPPS"] == DBNull.Value ? -999 : Convert.ToDecimal(row["ConvertPPS"]), remainShares, debt.ConvertInterestCT, debt.Principal, totalInterest, row["clientProvidedID"].ToString(), row["name"].ToString(), Convert.ToDateTime(row["originalIssueDate"]), row["seriesIssueStatusDesc"].ToString(), new Guid(row["securitySeriesGUID"].ToString())));
+								debtDetailPref.Add(row["issueID"].ToString(),
+												 new DebtDetail(row["DebtName"].ToString(), curDV, (SecurityIssueTypes)Convert.ToByte(row["SecurityIssueTypeID"]), unconvertedDebt, Convert.ToDecimal(row["principal"]), Convert.ToDecimal(row["debtConverted"]), debt.Interest, Convert.ToInt32(row["affiliateID"]), row["securitySeriesID"].ToString(), debt.StartDate, debt.EndDate, debt.CalcType, debt.PaymentTypeID, row["ConvertPPS"] == DBNull.Value ? -999 : Convert.ToDecimal(row["ConvertPPS"]), remainShares, debt.ConvertInterestCT, debt.Principal, totalInterest, row["clientProvidedID"].ToString(), row["name"].ToString(), Convert.ToDateTime(row["originalIssueDate"]), row["seriesIssueStatusDesc"].ToString(), new Guid(row["securitySeriesGUID"].ToString())));
 							}
 						}
 					}
@@ -580,7 +580,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static decimal CalculateDivsOverTime(DateTime closeDate, int clientID, DebtCalcType ct, int secID, DateTime? comDate,
+		public static decimal CalculateDivsOverTime(DateTime closeDate, int clientID, DebtCalcType ct, string secID, DateTime? comDate,
 			decimal principal, DebtFreqency freqID, DebtPaymentType payTypeID, DebtDaysYears dayYears, ScheduleList sl, int capTableVersionId)
 		{
 			decimal curDV = 0;
@@ -619,14 +619,14 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static Dictionary<decimal, DebtDetail> AggDebtsByPrice(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
+		public static Dictionary<decimal, DebtDetail> AggDebtsByPrice(Dictionary<string, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
 			Dictionary<decimal, DebtDetail> result = new Dictionary<decimal, DebtDetail>();
 
 			totalConDebt = 0;
 			totalNonConDebt = 0;
 
-			foreach (KeyValuePair<int, DebtDetail> kv in debtDetail)
+			foreach (KeyValuePair<string, DebtDetail> kv in debtDetail)
 			{
 				DebtDetail dd = kv.Value;
 
@@ -658,14 +658,14 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static Dictionary<string, DebtDetail> AggDebtsByInvestor(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
+		public static Dictionary<string, DebtDetail> AggDebtsByInvestor(Dictionary<string, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
 			Dictionary<string, DebtDetail> result = new Dictionary<string, DebtDetail>();
 
 			totalConDebt = 0;
 			totalNonConDebt = 0;
 
-			foreach (KeyValuePair<int, DebtDetail> kv in debtDetail)
+			foreach (KeyValuePair<string, DebtDetail> kv in debtDetail)
 			{
 				DebtDetail dd = kv.Value;
 
@@ -700,18 +700,18 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static Dictionary<int, DebtDetail> AggDebtsBySeries(Dictionary<int, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
+		public static Dictionary<string, DebtDetail> AggDebtsBySeries(Dictionary<string, DebtDetail> debtDetail, out int totalConDebt, out int totalNonConDebt)
 		{
-			Dictionary<int, DebtDetail> result = new Dictionary<int, DebtDetail>();
+			Dictionary<string, DebtDetail> result = new Dictionary<string, DebtDetail>();
 
 			totalConDebt = 0;
 			totalNonConDebt = 0;
 
-			foreach (KeyValuePair<int, DebtDetail> kv in debtDetail)
+			foreach (KeyValuePair<string, DebtDetail> kv in debtDetail)
 			{
 				DebtDetail dd = kv.Value;
 
-				int key = dd.SeriesID;
+				string key = dd.SeriesID;
 
 				if (result.ContainsKey(key))
 				{

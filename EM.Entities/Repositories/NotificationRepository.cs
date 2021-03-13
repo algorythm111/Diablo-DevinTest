@@ -780,6 +780,18 @@ namespace EM.Entities.Repositories
             await Task.WhenAll(tasks);
         }
 
+        [Transaction]
+        public string GetSendgridWebhookKey()
+        {
+            string sendgridWebhookKey = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_WEBHOOK_KEY")?.VALUE;
+
+            if (string.IsNullOrWhiteSpace(sendgridWebhookKey))
+            {
+                _logger.LogError("Schema properties not configured correctly for processing sendgrid webhooks");
+            }
+            return sendgridWebhookKey;
+        }
+
         [Trace]
         private async Task ProcessNotificationQueueItemAsync(
             decimal queueId,

@@ -500,7 +500,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Database error saving Exchange Rates", ex);
+                        Log.Error(ex, "Database error saving Exchange Rates");
                         result.Errors.Add("Error while saving Exchange Rates");
                         trans.Rollback();
                         return result;
@@ -560,7 +560,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Database error saving Exchange Rates", ex);
+                        Log.Error(ex, "Database error saving Exchange Rates");
                         result.Errors.Add("Error while saving Exchange Rates");
                         trans.Rollback();
                         return result;
@@ -1298,7 +1298,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Lookup Value", ex);
+                    Log.Error(ex, "Database error saving Lookup Value");
                     result.Errors.Add("Error while saving Lookup Value");
                     trans.Rollback();
                     return result;
@@ -1457,7 +1457,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Lookup Value", ex);
+                    Log.Error(ex, "Database error saving Lookup Value");
                     result.Errors.Add("Error while saving Lookup Value");
                     trans.Rollback();
                     return result;
@@ -1518,14 +1518,14 @@ namespace EM.Entities.Repositories
                             ex.InnerException.InnerException.Message.Contains(
                                 "States / Provinces must have Countries as parents.  PARENTLOOKUPID cannot be NULL"))
                         {
-                            Log.Error("Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.", ex);
+                            Log.Error(ex, "Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.");
                             result.Errors.Add("Error deleting the lookup. State exists for this country. Please delete the state before deleting the country.");
                             trans.Rollback();
                             return result;
                         }
                     }
 
-                    Log.Error("Error deleting the lookup", ex);
+                    Log.Error(ex, "Error deleting the lookup");
                     result.Errors.Add("Error deleting the lookup");
                     trans.Rollback();
                     return result;
@@ -1557,7 +1557,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error deleting the lookups", ex);
+                    Log.Error(ex, "Error deleting the lookups");
                     result.Errors.Add("Error deleting the lookups");
                     trans.Rollback();
                     return result;

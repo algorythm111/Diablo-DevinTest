@@ -10,7 +10,6 @@ namespace EM.Entities.Brokers
     {
         public EMS_STOCK_EXCHANGE()
         {
-            EMS_EXCHANGE_HOLIDAY = new HashSet<EMS_EXCHANGE_HOLIDAY>();
             EMS_FIX_BROKER_SESSION = new HashSet<EMS_FIX_BROKER_SESSION>();
             EMS_STOCK_EXCHANGE_TICKERS = new HashSet<EMS_STOCK_EXCHANGE_TICKERS>();
         }
@@ -41,8 +40,6 @@ namespace EM.Entities.Brokers
         public string USAEXCHANGEFLAG { get; set; }
 
         public decimal SORTORDER { get; set; }
-
-        public virtual ICollection<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAY { get; set; }
 
         public virtual ICollection<EMS_FIX_BROKER_SESSION> EMS_FIX_BROKER_SESSION { get; set; }
 

@@ -6,6 +6,7 @@ using EM.BusinessLogic.CapControls.ClientData;
 using EM.BusinessLogic.CapControls.Schedules;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.CapControls.DataProcedures;
+using System.Linq;
 
 namespace EM.BusinessLogic.CapControls.Common
 {
@@ -14,7 +15,7 @@ namespace EM.BusinessLogic.CapControls.Common
     {
         int clientID;
         DateTime closeDate;
-        public Dictionary<int, Outcome> OutcomeList { get; set; }
+        public Dictionary<string, Outcome> OutcomeList { get; set; }
         public Dictionary<string, Outcome> SeriesList { get; set; }
         public Dictionary<string, Outcome> SeriesChoiceList { get; set; }
         public Dictionary<string, Outcome> WarrantBaseList { get; set; }
@@ -62,11 +63,17 @@ namespace EM.BusinessLogic.CapControls.Common
         public bool HasCap { get; set; }
         public bool HasRestricted { get; set; }
         public bool HasStockDiv { get; set; }
-        public int CommonSeriesID { get; set; }
+        public string CommonSeriesID { get; set; }
         public int CapTableVersionId { get; set; }
         public string CommonSeriesName { get; set; }
         public decimal CommonCostBasis { get; set; }
         public AllClientData ClientData { get; set; }
+
+        private static string GetNumbers(string input)
+        {
+            return new string(input.Where(c => char.IsDigit(c)).ToArray());
+        }
+
         public Outcomes()
         {
             HasCap = false;
@@ -93,7 +100,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         [Trace]
-        private CapControls.Schedules.ScheduleList GetSL(Dictionary<int, CapControls.Schedules.ScheduleList> sls, int secID)
+        private CapControls.Schedules.ScheduleList GetSL(Dictionary<string, CapControls.Schedules.ScheduleList> sls, string secID)
         {
             if (!sls.ContainsKey(secID))
             {
@@ -108,12 +115,12 @@ namespace EM.BusinessLogic.CapControls.Common
         [Trace]
         private void LoadBaseOutcomes(DataTable outDT)
         {
-            Dictionary<int, CapControls.Schedules.ScheduleList> sls = new Dictionary<int, Schedules.ScheduleList>();
+            Dictionary<string, CapControls.Schedules.ScheduleList> sls = new Dictionary<string, Schedules.ScheduleList>();
 
             //DataTable dt = da.ReturnRecordset("spGetCascadeOutcomeBaseData", paramList);
             DataTable dt = outDT;
 
-            OutcomeList = new Dictionary<int, Outcome>();
+            OutcomeList = new Dictionary<string, Outcome>();
             SeriesList = new Dictionary<string, Outcome>();
 
             foreach (DataRow row in dt.Rows)
@@ -135,8 +142,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (row["DivCalcTypeID"] != DBNull.Value)
                 {
                     LiqDividends = DebtsDividends.CalculateDivsOverTime(closeDate, clientID, (DebtCalcType)Convert.ToByte(row["DivCalcTypeID"]),
-                        Convert.ToInt32(row["securitySeriesID"]), Convert.ToDateTime(row["divStartDate"]), liqDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
-                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, Convert.ToInt32(row["securitySeriesID"])),
+                        row["securitySeriesID"].ToString(), Convert.ToDateTime(row["divStartDate"]), liqDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
+                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, row["securitySeriesID"].ToString()),
                         CapTableVersionId);
                     o.LpDividends = LiqDividends;
                 }
@@ -153,8 +160,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (row["DivCalcTypeID"] != DBNull.Value)
                 {
                     CcpDividends = DebtsDividends.CalculateDivsOverTime(closeDate, clientID, (DebtCalcType)Convert.ToByte(row["DivCalcTypeID"]),
-                        Convert.ToInt32(row["securitySeriesID"]), Convert.ToDateTime(row["divStartDate"]), convDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
-                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, Convert.ToInt32(row["securitySeriesID"])),
+                        row["securitySeriesID"].ToString(), Convert.ToDateTime(row["divStartDate"]), convDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
+                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, row["securitySeriesID"].ToString()),
                         CapTableVersionId);
                     o.CcpDividends = CcpDividends;
                 }
@@ -162,9 +169,9 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.CcpBasePreference = (decimal)row["ConvertedLiquidation"];
                 o.Restricted = (decimal)row["numberOfRestricted"];
                 o.Common = (decimal)row["numberOfCommon"];
-                o.IssueID = (int)row["issueID"];
+                o.IssueID = row["issueID"].ToString();
                 o.InvestorID = (int)row["investorID"];
-                o.SeriesID = (int)row["securitySeriesID"];
+                o.SeriesID = row["securitySeriesID"].ToString();
                 o.IssueName = row["IssueName"].ToString();
                 o.InvestorName = row["InvestorName"].ToString();
                 o.RedemptionDividend = (decimal)row["RedemptionDividend"];
@@ -177,8 +184,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (row["DivCalcTypeID"] != DBNull.Value)
                 {
                     redDividends = DebtsDividends.CalculateDivsOverTime(closeDate, clientID, (DebtCalcType)Convert.ToByte(row["DivCalcTypeID"]),
-                        Convert.ToInt32(row["securitySeriesID"]), Convert.ToDateTime(row["divStartDate"]), redDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
-                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, Convert.ToInt32(row["securitySeriesID"])),
+                        row["securitySeriesID"].ToString(), Convert.ToDateTime(row["divStartDate"]), redDivPrin, (DebtFreqency)Convert.ToByte(row["CalcFrequency"]),
+                        (DebtPaymentType)Convert.ToByte(row["DivPaymentTypeID"]), (DebtDaysYears)Convert.ToByte(row["daysInYear"]), GetSL(sls, row["securitySeriesID"].ToString()),
                         CapTableVersionId);
                     o.RedemptionDividend = redDividends;
                 }
@@ -260,7 +267,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         [Transaction]
-        public string BuildNewSeriesKey(int secID, string keyAdd)
+        public string BuildNewSeriesKey(string secID, string keyAdd)
         {
             return secID.ToString() + "|" + keyAdd + "|" + DateTime.Now.ToShortDateString();
         }
@@ -283,7 +290,7 @@ namespace EM.BusinessLogic.CapControls.Common
         {
             string[] keys = key.Split('|');
 
-            return Convert.ToInt32(keys[0]);
+            return Convert.ToInt32(GetNumbers(keys[0]));
         }
 
         [Trace]
@@ -308,9 +315,9 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.CcpBasePreference = (decimal)row["ConvertedLiquidation"];
                 o.Restricted = (decimal)row["numberOfRestricted"];
                 o.Common = (decimal)row["numberOfCommon"];
-                o.IssueID = (int)row["issueID"];
+                o.IssueID = row["issueID"].ToString();
                 o.InvestorID = (int)row["investorID"];
-                o.OrgSeriesID = o.SeriesID = (int)row["PreferredSeriesID"];
+                o.OrgSeriesID = o.SeriesID = row["PreferredSeriesID"].ToString();
                 o.IssueName = "";
                 o.InvestorName = row["InvestorName"].ToString();
                 o.RedemptionDividend = (decimal)row["RedemptionDividend"];
@@ -322,7 +329,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.FixedCap = (decimal?)((row["fixedCap"] == DBNull.Value) ? (decimal?)null : (decimal)row["fixedCap"]);
                 o.SeriesCap = (decimal?)((row["seriesCap"] == DBNull.Value) ? (decimal?)null : (decimal)row["seriesCap"]);
                 o.IncludeDivCap = (bool?)((row["includeDivCap"] == DBNull.Value) ? (bool?)null : (bool)row["includeDivCap"]);
-                o.FromID = (int)row["WarrantSeriesID"];
+                o.FromID = row["WarrantSeriesID"].ToString();
                 o.FromPrice = (decimal)row["exercisePrice"];
                 o.StockDivPaysIn = (bool?)((row["paysInID"] == DBNull.Value) ? (bool?)null : Convert.ToBoolean(row["paysInID"]));
                 o.StockDivPaymentType = (decimal?)((row["stockPaymentType"] == DBNull.Value) ? (decimal?)null : (decimal)row["stockPaymentType"]);
@@ -360,8 +367,8 @@ namespace EM.BusinessLogic.CapControls.Common
             {
                 short curSeniority = (row["seniority"] == DBNull.Value) ? (short)0 : Convert.ToInt16(row["seniority"]);
                 decimal shares = 0;
-                if (exObj.BaseList.ContainsKey(Convert.ToInt32(row["issueID"])))
-                    shares = exObj.BaseList[Convert.ToInt32(row["issueID"])].ConShares;
+                if (exObj.BaseList.ContainsKey(row["issueID"].ToString()))
+                    shares = exObj.BaseList[row["issueID"].ToString()].ConShares;
 
                 Outcome o = new Outcome();
 
@@ -373,9 +380,9 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.CcpBasePreference = (decimal)row["ConvertedLiquidation"] * shares;
                 o.Restricted = (decimal)row["numberOfRestricted"];
                 o.Common = (decimal)row["numberOfCommon"];
-                o.IssueID = (int)row["issueID"];
+                o.IssueID = row["issueID"].ToString();
                 o.InvestorID = (int)row["investorID"];
-                o.SeriesID = (int)row["PreferredSeriesID"];
+                o.SeriesID = row["PreferredSeriesID"].ToString();
                 o.IssueName = "";
                 o.InvestorName = row["InvestorName"].ToString();
                 o.RedemptionDividend = (decimal)row["RedemptionDividend"];
@@ -387,7 +394,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 o.FixedCap = (decimal?)((row["fixedCap"] == DBNull.Value) ? (decimal?)null : (decimal)row["fixedCap"]);
                 o.SeriesCap = (decimal?)((row["seriesCap"] == DBNull.Value) ? (decimal?)null : (decimal)row["seriesCap"]) * shares;
                 o.IncludeDivCap = (bool?)((row["includeDivCap"] == DBNull.Value) ? (bool?)null : (bool)row["includeDivCap"]);
-                o.FromID = (int)row["DebtSeriesID"];
+                o.FromID = row["DebtSeriesID"].ToString();
                 o.FromPrice = (decimal)row["exercisePrice"];
                 o.StockDivPaysIn = (bool?)((row["paysInID"] == DBNull.Value) ? (bool?)null : Convert.ToBoolean(row["paysInID"]));
                 o.StockDivPaymentType = (decimal?)((row["stockPaymentType"] == DBNull.Value) ? (decimal?)null : (decimal)row["stockPaymentType"]);
@@ -440,7 +447,7 @@ namespace EM.BusinessLogic.CapControls.Common
         [Trace]
         private void AggregateLevels(Exercises exObj)
         {
-            foreach (KeyValuePair<int, Outcome> v in OutcomeList)
+            foreach (KeyValuePair<string, Outcome> v in OutcomeList)
             {
                 Outcome o = v.Value;
 
@@ -491,7 +498,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     no.CcpBasePreference = o.CcpBasePreference;
                     no.Restricted = o.Restricted;
                     no.Common = o.Common;
-                    no.IssueID = -1;
+                    no.IssueID = "-1";
                     no.InvestorID = -1;
                     no.SeriesID = o.SeriesID;
                     no.IssueName = "";
@@ -575,7 +582,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     no.CcpBasePreference = o.CcpBasePreference;
                     no.Restricted = o.Restricted;
                     no.Common = o.Common;
-                    no.IssueID = -1;
+                    no.IssueID = "-1";
                     no.InvestorID = o.InvestorID;
                     no.SeriesID = o.SeriesID;
                     no.IssueName = "";
@@ -667,7 +674,7 @@ namespace EM.BusinessLogic.CapControls.Common
                         no.CcpBasePreference = o.CcpBasePreference;
                         no.Restricted = o.Restricted;
                         no.Common = o.Common;
-                        no.IssueID = -1;
+                        no.IssueID = "-1";
                         no.InvestorID = o.InvestorID;
                         no.SeriesID = o.SeriesID;
                         no.IssueName = "";
@@ -887,7 +894,7 @@ namespace EM.BusinessLogic.CapControls.Common
         }
 
         [Transaction]
-        public void AggregateByDecision(bool fromLiq, Dictionary<int, Guid> SeriesGuids)
+        public void AggregateByDecision(bool fromLiq, Dictionary<string, Guid> SeriesGuids)
         {
             SeriesChoiceList = new Dictionary<string, Outcome>();
 
@@ -1031,10 +1038,10 @@ namespace EM.BusinessLogic.CapControls.Common
 
                     if (fromLiq)
                     {
-                        if (SeriesGuids.ContainsKey(Convert.ToInt32(key)))
-                            agg.UniqueID = SeriesGuids[Convert.ToInt32(key)];
+                        if (SeriesGuids.ContainsKey(key))
+                            agg.UniqueID = SeriesGuids[key];
                         else
-                            SeriesGuids.Add(Convert.ToInt32(key), agg.UniqueID);
+                            SeriesGuids.Add(key, agg.UniqueID);
                     }
                     SeriesChoiceList.Add(key, agg);
 

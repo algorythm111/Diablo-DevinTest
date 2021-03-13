@@ -124,7 +124,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Outcome Scenario", ex);
+                log.Error(ex, "Error while saving a Outcome Scenario");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Outcome Scenario.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -153,7 +153,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Outcome Scenario", ex);
+                log.Error(ex, "Error while saving a Outcome Scenario");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating Outcome Scenario.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -180,7 +180,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while deleting a Outcome Scenarios", ex);
+                log.Error(ex, "Error while deleting a Outcome Scenarios");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -265,7 +265,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Management Carve-Out", ex);
+                log.Error(ex, "Error while saving a Management Carve-Out");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Management Carve-Out.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -297,7 +297,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Management Carve-Out", ex);
+                log.Error(ex, "Error while saving a Management Carve-Out");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating Management Carve-Out.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -423,7 +423,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Carve-Out Allocations", ex);
+                log.Error(ex, "Error while saving a Carve-Out Allocations");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Carve-Out Allocation.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -450,7 +450,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Carve-Out Allocation", ex);
+                log.Error(ex, "Error while saving a Carve-Out Allocation");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating Carve-Out Allocation.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -482,7 +482,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while saving a Carve-Out Allocations", ex);
+                log.Error(ex, "Error while saving a Carve-Out Allocations");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error creating Carve-Out Allocation.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
@@ -509,7 +509,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while deleting a Outcome Scenarios", ex);
+                log.Error(ex, "Error while deleting a Outcome Scenarios");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error updating Outcome Scenarios.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

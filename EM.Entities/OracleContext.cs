@@ -291,7 +291,7 @@ namespace EM.Entities
         public DbSet<EMS_AUTOEX_COMPANY_CONFIG> EMS_AUTOEX_COMPANY_CONFIGS { get; set; }
         public DbSet<EMS_STOCK_EXCHANGE> EMS_STOCK_EXCHANGES { get; set; }
         public DbSet<EMS_STOCK_EXCHANGE_TICKERS> EMS_STOCK_EXCHANGE_TICKERS { get; set; }
-        public DbSet<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAY { get; set; }
+        public DbSet<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAYS { get; set; }
         public DbSet<EMS_COMP_BROKER_REL_SETTING> EMS_COMP_BROKER_REL_SETTINGS { get; set; }
         public DbSet<EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD> EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD { get; set; }
         public DbSet<EMS_BROKER_PART_GROUP> EMS_BROKER_PART_GROUPS { get; set; }

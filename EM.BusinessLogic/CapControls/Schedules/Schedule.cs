@@ -38,9 +38,9 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			set { totalInputVar = value; }
 		}
 
-		private int scheduleID;
+		private string scheduleID;
 
-		public int ScheduleID
+		public string ScheduleID
 		{
 			get { return scheduleID; }
 			set { scheduleID = value; }
@@ -115,7 +115,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 		// This property isn't read from or written to the database by the Schedule class. It's set
 		// by the ScheduleOverrideMap object. That object is responsible for writting this property
 		// to the database when the object is saved.
-		public int? OrgScheduleID { get; set; }
+		public string OrgScheduleID { get; set; }
 
 		// This property isn't read from or written to the database by the Schedule class. It's set
 		// by the ScheduleOverrideMap object. That object is responsible for writting this property
@@ -324,7 +324,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			// Go ahead and set this here so it will be available to us later.
 			// I believe we use this value when creating the ScheduleOverrideMap record
 			// (we need to know both the before and after schedule IDs to create the record)
-			if (isOverrideCreate && !isSaveAsNew && scheduleID != 0)
+			if (isOverrideCreate && !isSaveAsNew && !string.IsNullOrEmpty( scheduleID ))
 			{
 				OrgScheduleID = scheduleID;
 			}
@@ -333,7 +333,7 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			paramList.Add("@nSecuritySeriesID", curSecuritySeriesID);
 
 			if (!isOverrideCreate)
-				if (scheduleID != 0)
+				if (!string.IsNullOrEmpty(scheduleID))
 					paramList.Add("@nScheduleID", scheduleID);
 
 			paramList.Add("@nScheduleTypeID", scheduleTypeID);
@@ -347,12 +347,13 @@ namespace EM.BusinessLogic.CapControls.Schedules
 			return paramList;
 		}
 
+		/*
 		[Transaction]
 		public int Save(int curClientID, int curSecuritySeriesID, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges, int capTableVersionId)
 		{
 			DataAccess dt = new DataAccess();
 
-			int prevScheduleID = scheduleID;
+			string prevScheduleID = scheduleID;
 
 			Dictionary<string, object> paramList = GetSaveParameters(curClientID, curSecuritySeriesID, isOverrideCreate, isSaveAsNew, capTableVersionId);
 			scheduleID = dt.ExecuteQuery("spEditSchedules", paramList, true);
@@ -378,7 +379,8 @@ namespace EM.BusinessLogic.CapControls.Schedules
 
 			return scheduleID;
 		}
-
+		*/
+		/*
 		[Transaction]
 		public int SaveBulk(int curClientID, int curSecuritySeriesID, bool isOverrideCreate, bool isSaveAsNew, Dictionary<int, int> scheduleIDChanges)
 		{
@@ -403,15 +405,16 @@ namespace EM.BusinessLogic.CapControls.Schedules
 
 			return scheduleID;
 		}
+		*/
 
 		[Transaction]
 		public void Load(int curClientID, int capTableVersionId, AllClientData clientData = null)
 		{
 
-			int? schedIdParam = null;
+			string schedIdParam = null;
 			Guid? schedGuidParam = null;
 
-			if (scheduleID != 0)
+			if (!string.IsNullOrEmpty(scheduleID))
 				schedIdParam = scheduleID;
 			else if (ScheduleGUID != null)
 				schedGuidParam = ScheduleGUID;

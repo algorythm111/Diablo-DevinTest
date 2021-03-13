@@ -1676,7 +1676,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping dto to bo ", ex);
+                log.Error(ex, "Error while mapping dto to bo ");
                 result.Errors.Add("Error while updating the Batch Report. ");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
@@ -1713,7 +1713,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping dto to bo ", ex);
+                log.Error(ex, "Error while mapping dto to bo ");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
 
@@ -1827,7 +1827,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping dto to bo ", ex);
+                log.Error(ex, "Error while mapping dto to bo ");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
 
@@ -2049,7 +2049,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error("Error while mapping dto to bo ", ex);
+                log.Error(ex, "Error while mapping dto to bo ");
                 result.Errors.Add("Error while updating the batch schedule. ");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }

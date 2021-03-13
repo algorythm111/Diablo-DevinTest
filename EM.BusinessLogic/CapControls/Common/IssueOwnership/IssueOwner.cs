@@ -19,8 +19,8 @@ namespace EM.BusinessLogic.CapControls.Common
         public SecurityIssueTypes IssueTypeID { get; set; }
         public SecurityMacTypes MacTypeID { get; set; }
         public int ClientID { get; set; }
-        public int? IssueID { get; set; }
-        public int SecuritySeriesID { get; set; }
+        public string IssueID { get; set; }
+        public string SecuritySeriesID { get; set; }
         public int AffiliateID { get; set; }
         public decimal UnitsIssued { get; set; }
         public string ClientProvidedID { get; set; }
@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.CapControls.Common
         public DateTime? NewGrantExpirationDefault { get; set; }
         public string LegalName { get; set; }
         public decimal? CostBasis { get; set; }
-        public int ScheduleID { get; set; }
+        public string ScheduleID { get; set; }
         public bool IsSchedulePublic { get; set; }
         public bool HasVesting { get; set; }
         public string IssueHolder { get; set; }
@@ -57,15 +57,16 @@ namespace EM.BusinessLogic.CapControls.Common
 
         public IssueOwner()
         {
-            ScheduleID = 0;
+            ScheduleID = "";
         }
-        public IssueOwner(int curClientID, int curIssueID)
+        public IssueOwner(int curClientID, string curIssueID)
         {
             ClientID = curClientID;
             IssueID = curIssueID;
-            ScheduleID = 0;
+            ScheduleID = "";
         }
 
+        /*
         [Transaction]
         public void Save(Guid userID, int capTableVersionId, AllClientData issueOwnerData = null, bool auditVesting = true)
         {
@@ -251,6 +252,7 @@ namespace EM.BusinessLogic.CapControls.Common
             log.CapTableVersionId = capTableVersionId;
             AuditLogHelper.AddAuditLog(ClientID, userID, log);
         }
+        */
 
         [Transaction]
         public void Load(Guid? issueGuid, int capTableVersionId, AllClientData clientData = null)
@@ -289,29 +291,29 @@ namespace EM.BusinessLogic.CapControls.Common
                     UnitsIssued = ledgerItem.UnitsIssued ?? 0;
                     IssueDate = ledgerItem.IssueDate ?? default(DateTime);
                     CancelDate = ledgerItem.CancellationDate;
-                    IssueID = ledgerItem.IssueID ?? 0;
+                    IssueID = ledgerItem.IssueID ?? "";
                     IssueGUID = ledgerItem.IssueGUID ?? Guid.Empty;
                     VestStartDate = ledgerItem.VestStartDate;
                     CostBasis = ledgerItem.CostBasis ?? 0;
-                    if (ledgerItem.ScheduleID.HasValue)
+                    if (!string.IsNullOrEmpty(ledgerItem.ScheduleID))
                     {
-                        ScheduleID = ledgerItem.ScheduleID.Value;
+                        ScheduleID = ledgerItem.ScheduleID;
                         IsSchedulePublic = ledgerItem.IsPublic ?? false;
                     }
                     vestAccelerationVaries = ledgerItem.VestAccelerationVaries ?? false;
                     vestAccelerationPercent = ledgerItem.VestAccelerationPercent ?? 0;
                     IssueTypeID = (SecurityIssueTypes)(ledgerItem.SecurityIssueTypeID ?? 0);
-                    SecuritySeriesID = ledgerItem.SecuritySeriesID.Value;
+                    SecuritySeriesID = ledgerItem.SecuritySeriesID;
                     IssueHolder = ledgerItem.IssueHolder;
                     ClientProvidedID = ledgerItem.IssueNumber;
                     AffiliateID = ledgerItem.AffiliateID.Value;
                 }
 
-                if (IssueID.HasValue)
+                if (!string.IsNullOrEmpty(IssueID))
                 {
                     paramList.Clear();
                     paramList.Add("@clientId", ClientID);
-                    paramList.Add("@issueId", IssueID.Value); //203722
+                    paramList.Add("@issueId", IssueID); //203722
                     using (var dt = da.ReturnRecordset("spGetSeriesIssueInformation", paramList))
                     {
                         if (dt.Rows.Count > 0)
@@ -327,7 +329,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 if (ledgerItem != null)
                 {
 
-                    IssueID = ledgerItem.IssueID ?? 0;
+                    IssueID = ledgerItem.IssueID ?? "";
                     IssueGUID = ledgerItem.IssueGUID ?? Guid.Empty;
 
                     UnitsIssued = ledgerItem.UnitsIssued ?? 0;
@@ -335,9 +337,9 @@ namespace EM.BusinessLogic.CapControls.Common
                     CancelDate = ledgerItem.CancellationDate;
                     VestStartDate = ledgerItem.VestStartDate;
                     CostBasis = ledgerItem.ExercisePrice;
-                    if (ledgerItem.ScheduleID.HasValue)
+                    if (!string.IsNullOrEmpty(ledgerItem.ScheduleID))
                     {
-                        ScheduleID = ledgerItem.ScheduleID.Value;
+                        ScheduleID = ledgerItem.ScheduleID;
                         IsSchedulePublic = ledgerItem.IsPublic ?? false;
                     }
 
@@ -347,7 +349,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     GrantID = ledgerItem.IssueNumber ?? "";
 
                     IssueTypeID = (SecurityIssueTypes)(ledgerItem.SecurityIssueTypeID ?? 0);
-                    SecuritySeriesID = ledgerItem.SecuritySeriesID.Value;
+                    SecuritySeriesID = ledgerItem.SecuritySeriesID;
                     IssueHolder = ledgerItem.IssueHolder;
                     ClientProvidedID = ledgerItem.IssueNumber;
                     AffiliateID = ledgerItem.AffiliateID.Value;
@@ -364,7 +366,7 @@ namespace EM.BusinessLogic.CapControls.Common
             {
                 if (ledgerItem != null)
                 {
-                    IssueID = ledgerItem.IssueID ?? 0;
+                    IssueID = ledgerItem.IssueID ?? "";
                     IssueGUID = ledgerItem.IssueGUID ?? Guid.Empty;
 
                     UnitsIssued = ledgerItem.UnitsIssued ?? 0;
@@ -372,9 +374,9 @@ namespace EM.BusinessLogic.CapControls.Common
                     CancelDate = ledgerItem.CancellationDate;
                     VestStartDate = ledgerItem.VestStartDate;
                     CostBasis = ledgerItem.ExercisePrice;
-                    if (ledgerItem.ScheduleID.HasValue)
+                    if (!string.IsNullOrEmpty(ledgerItem.ScheduleID))
                     {
-                        ScheduleID = ledgerItem.ScheduleID.Value;
+                        ScheduleID = ledgerItem.ScheduleID;
                         IsSchedulePublic = ledgerItem.IsPublic ?? false;
                     }
                     vestAccelerationVaries = ledgerItem.VestAccelerationVaries ?? false;
@@ -382,7 +384,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     GrantID = ledgerItem.IssueNumber ?? "";
                     IssueTypeID = (SecurityIssueTypes)(ledgerItem.SecurityIssueTypeID ?? 0);
 
-                    SecuritySeriesID = ledgerItem.SecuritySeriesID.Value;
+                    SecuritySeriesID = ledgerItem.SecuritySeriesID;
                     IssueHolder = ledgerItem.IssueHolder;
                     ClientProvidedID = ledgerItem.IssueNumber;
                     AffiliateID = ledgerItem.AffiliateID.Value;
@@ -398,13 +400,13 @@ namespace EM.BusinessLogic.CapControls.Common
                 {
                     DataRow row = dt.Rows[0];
 
-                    IssueID = Convert.ToInt32(row["issueID"]);
+                    IssueID = row["issueID"].ToString();
                     IssueGUID = new Guid(row["issueGUID"].ToString());
 
                     DebtIssued = Convert.ToDecimal(row["debtIssued"]);
                     IssueDate = Convert.ToDateTime(row["originalIssueDate"]);
                     CancelDate = (row["cancellationDate"] != DBNull.Value) ? (DateTime?)Convert.ToDateTime(row["cancellationDate"]) : null;
-                    SecuritySeriesID = (int)row["securitySeriesID"];
+                    SecuritySeriesID = row["securitySeriesID"].ToString();
                     AffiliateID = (int)row["affiliateID"];
                     ClientProvidedID = row["clientProvidedID"].ToString();
                     IssueHolder = row["issueHolder"].ToString();
@@ -420,10 +422,10 @@ namespace EM.BusinessLogic.CapControls.Common
                 {
                     DataRow row = dt.Rows[0];
 
-                    IssueID = Convert.ToInt32(row["issueID"]);
+                    IssueID = row["issueID"].ToString();
                     IssueGUID = new Guid(row["issueGUID"].ToString());
 
-                    SecuritySeriesID = (int)row["securitySeriesID"];
+                    SecuritySeriesID = row["securitySeriesID"].ToString();
                     AffiliateID = (int)row["affiliateID"];
 
                     IssueHolder = row["issueHolder"].ToString();
@@ -446,7 +448,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
                     if (row["scheduleID"] != DBNull.Value)
                     {
-                        ScheduleID = Convert.ToInt32(row["scheduleID"]);
+                        ScheduleID = Convert.ToString(row["scheduleID"]);
                         IsSchedulePublic = Convert.ToBoolean(row["isPublic"]);
                     }
 
@@ -461,11 +463,11 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             }
 
-            if (IssueID.HasValue)
+            if (!string.IsNullOrEmpty(IssueID))
             {
                 paramList.Clear();
                 paramList.Add("@clientId", ClientID);
-                paramList.Add("@issueId", IssueID.Value);
+                paramList.Add("@issueId", IssueID);
                 using (DataTable dt = da.ReturnRecordset("spGetSeriesIssueNotes", paramList))
                 {
                     if (dt.Rows.Count > 0)
@@ -478,6 +480,7 @@ namespace EM.BusinessLogic.CapControls.Common
             }
         }
 
+        /*
         [Transaction]
         public void Delete(Guid userId, int capTableVersionId, bool updatePlaceholderOwnership = false)
         {
@@ -494,6 +497,7 @@ namespace EM.BusinessLogic.CapControls.Common
             if (updatePlaceholderOwnership)
                 UpdateSecuritySeriesPlaceholderOwnership(ClientID, SecuritySeriesID, null, userId, capTableVersionId);
         }
+        */
 
         [Transaction]
         public void Cancel(int capTableVersionId, string issueHolder = null)
@@ -505,9 +509,9 @@ namespace EM.BusinessLogic.CapControls.Common
             paramList.Add("@capTableVersionId", capTableVersionId);
 
             string parentObjectDesc = string.Empty;
-            if (IssueID.HasValue && String.IsNullOrEmpty(issueHolder))
+            if (!string.IsNullOrEmpty(IssueID) && String.IsNullOrEmpty(issueHolder))
             {
-                IssueOwner owner = new IssueOwner(ClientID, IssueID.Value);
+                IssueOwner owner = new IssueOwner(ClientID, IssueID);
                 owner.MacTypeID = MacTypeID;
                 owner.Load(null, capTableVersionId);
                 parentObjectDesc = owner.IssueHolder;
@@ -519,7 +523,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 AuditUserId = UserGuid,
                 ClientId = ClientID,
                 ParentObjectTypeMnemonic = AuditLogParentTypes.Ownership,
-                ParentObjectId = IssueID.Value,
+                ParentObjectId = IssueID,
                 ParentObjectDescription = parentObjectDesc,
                 CapTableVersionId = capTableVersionId
             };
@@ -578,14 +582,14 @@ namespace EM.BusinessLogic.CapControls.Common
         /// Used to determine if the issue is a placeholder
         /// </summary>
         [Transaction]
-        public static bool IsSeriesIssuePlaceholder(int clientId, int? issueId, Guid? issueGuid)
+        public static bool IsSeriesIssuePlaceholder(int clientId, string issueId, Guid? issueGuid)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
             paramList.Add("@nClientID", clientId);
             if (issueGuid.HasValue)
                 paramList.Add("@gIssueGUID", issueGuid.Value);
             else
-                paramList.Add("@nIssueID", issueId.Value);
+                paramList.Add("@nIssueID", issueId);
 
             return ((new DataAccess()).ExecuteQuery("spIsSeriesIssuePlaceholder", paramList, true) == 1);
         } //IsSeriesIssuePlaceholder	
@@ -595,7 +599,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// based on the security series for the ownership
         /// </summary>
         [Transaction]
-        public static IssueOwner BuildIssueOwnerFromSecuritySeries(int clientId, SecuritySeriesInformation seriesInfo, int? issueId, int placeholderInvestorId)
+        public static IssueOwner BuildIssueOwnerFromSecuritySeries(int clientId, SecuritySeriesInformation seriesInfo, string issueId, int placeholderInvestorId)
         {
             // We do not create an issuance for carve out
             if (seriesInfo.IssueTypeID == SecurityIssueTypes.CarveOut)
@@ -608,7 +612,7 @@ namespace EM.BusinessLogic.CapControls.Common
             owner.AffiliateID = placeholderInvestorId;
             owner.UnitsIssued = seriesInfo.SeriesSummaryOutstandingUnits.GetValueOrDefault(0);
 
-            if (issueId.HasValue)
+            if (!string.IsNullOrEmpty(issueId))
                 owner.IssueID = issueId;
 
             if (seriesInfo.IssueTypeID == SecurityIssueTypes.Common || seriesInfo.IssueTypeID == SecurityIssueTypes.CommonUnits ||
@@ -660,7 +664,7 @@ namespace EM.BusinessLogic.CapControls.Common
         } //BuildIssueOwnerFromSecuritySeries
 
         [Transaction]
-        public static IssueOwner GetSeriesIssuePlaceholder(int clientId, int securitySeriesId)
+        public static IssueOwner GetSeriesIssuePlaceholder(int clientId, string securitySeriesId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
             paramList.Add("@nClientID", clientId);
@@ -671,7 +675,7 @@ namespace EM.BusinessLogic.CapControls.Common
                 {
                     DataRow row = dt.Rows[0];
                     IssueOwner owner = new IssueOwner() { ClientID = clientId, SecuritySeriesID = securitySeriesId };
-                    owner.IssueID = Convert.ToInt32(row["issueID"], CultureInfo.InvariantCulture);
+                    owner.IssueID = Convert.ToString(row["issueID"], CultureInfo.InvariantCulture);
                     owner.AffiliateID = Convert.ToInt32(row["affiliateID"], CultureInfo.InvariantCulture);
                     owner.UnitsIssued = Convert.ToDecimal(row["unitsIssued"], CultureInfo.InvariantCulture);
                     owner.IsPlaceholder = Convert.ToBoolean(row["isPlaceholder"], CultureInfo.InvariantCulture);
@@ -684,6 +688,8 @@ namespace EM.BusinessLogic.CapControls.Common
             } //using DataTable
         } //GetSeriesIssuePlaceholder
 
+
+        /*
         /// <summary>
         /// This updates the placeholder ownership record for the security series.
         /// </summary>
@@ -692,7 +698,7 @@ namespace EM.BusinessLogic.CapControls.Common
         /// <param name="originalOutstanding"></param>
         /// <param name="newOutstanding"></param>
         [Transaction]
-        public static void UpdateSecuritySeriesPlaceholderOwnership(int clientId, int securitySeriesId, decimal? unitsIssued, Guid userId, int capTableVersionId)
+        public static void UpdateSecuritySeriesPlaceholderOwnership(int clientId, string securitySeriesId, decimal? unitsIssued, Guid userId, int capTableVersionId)
         {
             Dictionary<string, object> paramList = new Dictionary<string, object>();
             paramList.Add("@nClientID", clientId);
@@ -720,6 +726,8 @@ namespace EM.BusinessLogic.CapControls.Common
                 }
             } //using DataTable
         } //UpdateSecuritySeriesPlaceholderOwnership
+
+        */
 
         [Transaction]
         public static int GetIssueIdFromGuid(int clientId, Guid issueGuid)
@@ -773,7 +781,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     foreach (DataRow row in results.Rows)
                     {
                         log = new AuditLog(Convert.ToInt32(row["clientId"]), userId, AuditLogTypes.ModifyOwnership, AuditLogParentTypes.Ownership)
-                        { ParentObjectId = Convert.ToInt32(row["issueId"]), ParentObjectDescription = legalName };
+                        { ParentObjectId = Convert.ToString(row["issueId"]), ParentObjectDescription = legalName };
                         detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.LegalName };
                         detail.SetValues(row["oldName"].ToString(), legalName);
                         //log.CapTableVersionId = CapControlsState.CurrentCapTableVersion.VersionID;
@@ -802,7 +810,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     {
                         ClientID = Convert.ToInt32(row["clientID"]),
                         SecuritySeriesGUID = new Guid(row["securitySeriesGuid"].ToString()),
-                        SeriesID = Convert.ToInt32(row["securitySeriesID"]),
+                        SeriesID = row["securitySeriesID"].ToString(),
                         DebtDesc = row["debtName"].ToString(),
                         DebtIssued = DataAccess.IfDbNull<decimal>(row["debtIssued"], 0)
                     });
@@ -843,7 +851,7 @@ namespace EM.BusinessLogic.CapControls.Common
                     {
                         ClientID = Convert.ToInt32(row["clientID"]),
                         SecuritySeriesGUID = new Guid(row["securitySeriesGuid"].ToString()),
-                        SeriesID = Convert.ToInt32(row["securitySeriesID"]),
+                        SeriesID = row["securitySeriesID"].ToString(),
                         DebtDesc = row["debtName"].ToString(),
                         NonPlaceholderIssuanceCount = DataAccess.IfDbNull<int>(row["nonPlaceholderIssuances"], 0),
                         StartDate = Convert.ToDateTime(row["comDate"]),
@@ -903,10 +911,10 @@ namespace EM.BusinessLogic.CapControls.Common
 
                 string origSeriesName = string.Empty;
                 string newSeriesName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, SecuritySeriesID, Guid.Empty);
-                if (originalIssue != null && originalIssue.SecuritySeriesID > 0)
+                if (originalIssue != null && !string.IsNullOrEmpty(SecuritySeriesID))
                 {
                     origSeriesName = newSeriesName;
-                    if (originalIssue.SecuritySeriesID > 0 && originalIssue.SecuritySeriesID != SecuritySeriesID)
+                    if (!string.IsNullOrEmpty(SecuritySeriesID) && originalIssue.SecuritySeriesID != SecuritySeriesID)
                         origSeriesName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalIssue.SecuritySeriesID, Guid.Empty);
                 }
 
@@ -1159,7 +1167,7 @@ namespace EM.BusinessLogic.CapControls.Common
                         string originalScheduleName = string.Empty;
                         string currentScheduleName = "No Schedule";
                         Schedule vestSchedule = null;
-                        if (ScheduleID > 0)
+                        if (!string.IsNullOrEmpty(ScheduleID))
                         {
                             vestSchedule = new Schedule() { ScheduleID = ScheduleID };
                             vestSchedule.Load(ClientID, capTableVersionId);
@@ -1169,7 +1177,7 @@ namespace EM.BusinessLogic.CapControls.Common
                         if (originalIssue != null)
                         {
                             originalScheduleName = "No Schedule";
-                            if (originalIssue.ScheduleID > 0)
+                            if (!string.IsNullOrEmpty(originalIssue.ScheduleID))
                             {
                                 if (originalIssue.ScheduleID == ScheduleID)
                                     originalScheduleName = currentScheduleName;
