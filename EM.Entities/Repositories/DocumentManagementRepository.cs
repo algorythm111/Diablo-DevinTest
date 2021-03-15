@@ -352,61 +352,16 @@ namespace EM.Entities.Repositories
         [Transaction]
         public int DeleteLinks(RecipientLinkType recipientLinkType, int entityId, int companyId)
         {
-            var selector = GetSelector();
+            var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
+            var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
+
             var entities = context.DOCUMENT_PKG_RCPT_LINKS
                 .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
-                .Where(selector);
+                .Where(x => packageRecipientLinkTypeSelector.Invoke(x) == recipientLinkType)
+                .Where(x => entityLinkIdSelector.Invoke(x) == entityId);
 
             context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
             return context.SaveChanges();
-
-            Expression<Func<DOCUMENT_PKG_RCPT_LINK, bool>> GetSelector()
-            {
-                switch (recipientLinkType)
-                {
-                    case RecipientLinkType.CompanyContact:
-                        return x => x is DocumentPackageRecipientLinkCompanyContact
-                            && (x as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID == entityId;
-                    case RecipientLinkType.DistributionGroup:
-                        return x => x is DocumentPackageRecipientLinkDistributionGroup
-                            && (x as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID == entityId;
-                    case RecipientLinkType.EquityHolder:
-                        return x => x is DocumentPackageRecipientLinkEquityHolder
-                            && (x as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID == entityId;
-                    case RecipientLinkType.Exercise:
-                        return x => x is DocumentPackageRecipientLinkExercise
-                            && (x as DocumentPackageRecipientLinkExercise).EXERCISEID == entityId;
-                    case RecipientLinkType.GrantPackageCode:
-                        return x => x is DocumentPackageRecipientLinkGrantPackageCode
-                            && (x as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID == entityId;
-                    case RecipientLinkType.Plan:
-                        return x => x is DocumentPackageRecipientLinkPlan
-                            && (x as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID == entityId;
-                    case RecipientLinkType.RsAward:
-                        return x => x is DocumentPackageRecipientLinkRsAward
-                            && (x as DocumentPackageRecipientLinkRsAward).RSAWARDID == entityId;
-                    case RecipientLinkType.Security:
-                        return x => x is DocumentPackageRecipientLinkSecurity
-                            && (x as DocumentPackageRecipientLinkSecurity).SECURITYID == entityId;
-                    case RecipientLinkType.SecurityIssue:
-                        return x => x is DocumentPackageRecipientLinkSecurityIssue
-                            && (x as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID == entityId;
-                    case RecipientLinkType.SeedCapitalIssue:
-                        return x => x is DocumentPackageRecipientLinkSeedCapitalIssue
-                            && (x as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID == entityId;
-                    case RecipientLinkType.StockOption:
-                        return x => x is DocumentPackageRecipientLinkStockOption
-                            && (x as DocumentPackageRecipientLinkStockOption).GRANTID == entityId;
-                    case RecipientLinkType.RsEvent:
-                        return x => x is DocumentPackageRecipientLinkRsEvent
-                            && (x as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID == entityId;
-                    case RecipientLinkType.PIURepurchase:
-                        return x => x is DocumentPackageRecipientLinkPIURepurchase
-                            && (x as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID == entityId;
-                    default:
-                        throw new ArgumentException("Unsupported recipient link type", nameof(recipientLinkType));
-                }
-            }
         }
 
         [Transaction]
@@ -1286,6 +1241,7 @@ namespace EM.Entities.Repositories
             var subCodeSelector = _documentManagementDal.SubCodeSelector();
             var packageTypeSelector = _documentManagementDal.PackageTypeSelector();
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
+            var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
             var F_CONCAT = _oracleFunctions.F_CONCAT;
             var F_TO_CHAR = _oracleFunctions.F_TO_CHAR;
 
@@ -1350,17 +1306,7 @@ namespace EM.Entities.Repositories
                     PackageName = x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE.NAME,
                     PackageType = packageTypeSelector.Invoke(x.DOCUMENT_PACKAGE_DOCUMENT.DOCUMENT_PACKAGE),
                     RecipientLinkType = packageRecipientLinkTypeSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
-                    EntityLinkId =
-                          x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkCompanyContact ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkEquityHolder ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkExercise ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkExercise).EXERCISEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkPIURepurchase ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsAward ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsAward).RSAWARDID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkRsEvent ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSecurityIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkSeedCapitalIssue ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID
-                        : x.DOCUMENT_PKG_RCPT_LINK is DocumentPackageRecipientLinkStockOption ? (x.DOCUMENT_PKG_RCPT_LINK as DocumentPackageRecipientLinkStockOption).GRANTID
-                        : default,
+                    EntityLinkId = entityLinkIdSelector.Invoke(x.DOCUMENT_PKG_RCPT_LINK),
                 });
 
             IQueryable<EnvelopeDocumentLibraryDTO> query = this.FilterAndSort(query1.Concat(query2), filters, sortDTO);

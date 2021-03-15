@@ -138,6 +138,22 @@ namespace EM.Entities.DataAccess
                     prl is DocumentPackageRecipientLinkPIURepurchase ? RecipientLinkType.PIURepurchase :
                     ((RecipientLinkType?)null).Value;
 
+        public Expression<Func<DOCUMENT_PKG_RCPT_LINK, decimal>> EntityLinkIdSelector() =>
+            prl => prl is DocumentPackageRecipientLinkCompanyContact ? (prl as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID :
+                   prl is DocumentPackageRecipientLinkDistributionGroup ? (prl as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID :
+                   prl is DocumentPackageRecipientLinkEquityHolder ? (prl as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID :
+                   prl is DocumentPackageRecipientLinkExercise ? (prl as DocumentPackageRecipientLinkExercise).EXERCISEID :
+                   prl is DocumentPackageRecipientLinkGrantPackageCode ? (prl as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID :
+                   prl is DocumentPackageRecipientLinkPlan ? (prl as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID :
+                   prl is DocumentPackageRecipientLinkRsAward ? (prl as DocumentPackageRecipientLinkRsAward).RSAWARDID :
+                   prl is DocumentPackageRecipientLinkSecurity ? (prl as DocumentPackageRecipientLinkSecurity).SECURITYID :
+                   prl is DocumentPackageRecipientLinkSecurityIssue ? (prl as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID :
+                   prl is DocumentPackageRecipientLinkSeedCapitalIssue ? (prl as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID :
+                   prl is DocumentPackageRecipientLinkStockOption ? (prl as DocumentPackageRecipientLinkStockOption).GRANTID :
+                   prl is DocumentPackageRecipientLinkRsEvent ? (prl as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID :
+                   prl is DocumentPackageRecipientLinkPIURepurchase ? (prl as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID :
+                   ((decimal?)null).Value;
+
         public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
             BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector()
         {
