@@ -259,7 +259,7 @@ namespace EM.Entities.Repositories.Validation
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Error creating ISO", ex);
+                        Log.Error(ex, "Error creating ISO");
                         trans.Rollback();
                         saveResult.Errors.Add("Error creating ISO");
                     }

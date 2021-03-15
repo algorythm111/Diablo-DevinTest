@@ -23,7 +23,5 @@ namespace EM.Entities.Brokers
         [Key]
         [Column(Order = 1)]
         public DateTime DATETIME { get; set; }
-
-        public virtual EMS_STOCK_EXCHANGE EMS_STOCK_EXCHANGE { get; set; }
     }
 }

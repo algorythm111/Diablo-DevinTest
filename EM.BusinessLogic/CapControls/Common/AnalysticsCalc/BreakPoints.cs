@@ -128,7 +128,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
     public class MinMaxEV
     {
         public bool ConvertToCommon { get; set; }
-        public int? IntoID { get; set; }
+        public string IntoID { get; set; }
         public bool IsRedeem { get; set; }
         public decimal Min { get; set; }
         public decimal Max { get; set; }
@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         public SecurityIssueTypes IssueType { get; set; }
         public List<SeriesBreakPoint> BreakPoints { get; set; }
 
-        public MinMaxEV(decimal min, decimal max, SecurityIssueTypes issType, bool convToCom, int? intoID, bool isRedeem, string intoKey)
+        public MinMaxEV(decimal min, decimal max, SecurityIssueTypes issType, bool convToCom, string intoID, bool isRedeem, string intoKey)
         {
             Min = min;
             Max = max;
@@ -213,14 +213,14 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
     {
         public double Shares { get; set; }
         public double AsIfShares { get; set; }
-        public int ConvertsInto { get; set; }
+        public string ConvertsInto { get; set; }
         public SecurityMacTypes SecType { get; set; }
         public SecurityIssueTypes SecIssueType { get; set; }
         public double OustandingDebt { get; set; }
         public string FromKey { get; set; }
         public double CSEFairValue { get; set; }
         public double DebtPrin { get; set; }
-        public AggShareData(double shares, double asIf, int from, SecurityMacTypes secType, SecurityIssueTypes secIssueType, double outDebt, string fromKey, double outPrin)
+        public AggShareData(double shares, double asIf, string from, SecurityMacTypes secType, SecurityIssueTypes secIssueType, double outDebt, string fromKey, double outPrin)
         {
             Shares = shares;
             AsIfShares = asIf;
@@ -261,7 +261,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         // using a string in case we decide to handle
         // split decisions in the future
         private Dictionary<string, MinMaxEV> seriesMAX;
-        private Dictionary<int, Dictionary<decimal, MinMaxEV>> exMAX;
+        private Dictionary<string, Dictionary<decimal, MinMaxEV>> exMAX;
         public Dictionary<string, string> SeriesNames { get; set; }
         public Dictionary<string, decimal> SeriesShares { get; set; }
         public Dictionary<string, bool> SeriesPrefWar { get; set; }
@@ -277,7 +277,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
         private int CapTableVersionId { get; set; }
 
-        private Dictionary<int, decimal> _conversionFactors;
+        private Dictionary<string, decimal> _conversionFactors;
 
         public bool CacheAnalyticsProc { get; set; }
 
@@ -288,7 +288,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             SkipProRata = true;
 
             SeriesNames = new Dictionary<string, string>();
-            _conversionFactors = new Dictionary<int, decimal>();
+            _conversionFactors = new Dictionary<string, decimal>();
         }
 
         //	Convert "key" to security series ID (or null)
@@ -302,9 +302,9 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
         //	If we have a conversion factor for the series return it, if not return 1
         [Trace]
-        private decimal GetConversionFactor(int? seriesId)
+        private decimal GetConversionFactor(string seriesId)
         {
-            return seriesId.HasValue && _conversionFactors.ContainsKey(seriesId.Value) ? _conversionFactors[seriesId.Value] : 1;
+            return !string.IsNullOrEmpty(seriesId) && _conversionFactors.ContainsKey(seriesId) ? _conversionFactors[seriesId] : 1;
         }
 
         //public void FindBreakPoints(AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
@@ -688,7 +688,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                     }
                 }
 
-                foreach (KeyValuePair<int, DebtDetail> v in wiCalc.AdjustmentsObj.DebtAggBySeries)
+                foreach (KeyValuePair<string, DebtDetail> v in wiCalc.AdjustmentsObj.DebtAggBySeries)
                 {
                     DebtDetail dd = v.Value;
                     if (dd.SecIssueType != SecurityIssueTypes.ConDebt)
@@ -712,7 +712,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             decimal nonEV = BinarySearchForDistE(NonConDebtRange.Min, NonConDebtRange.Max, wiCalc);
 
             // Loop through all non-con debt and add breakpoints
-            foreach (KeyValuePair<int, DebtDetail> v in wiCalc.AdjustmentsObj.DebtAggBySeries)
+            foreach (KeyValuePair<string, DebtDetail> v in wiCalc.AdjustmentsObj.DebtAggBySeries)
             {
                 DebtDetail dd = v.Value;
                 if (dd.SecIssueType != SecurityIssueTypes.ConDebt)
@@ -744,7 +744,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             seriesMAX = new Dictionary<string, MinMaxEV>();
 
             // exMax contains all exercisable series and each exercise price
-            exMAX = new Dictionary<int, Dictionary<decimal, MinMaxEV>>();
+            exMAX = new Dictionary<string, Dictionary<decimal, MinMaxEV>>();
 
             // Setup dummy scenario
             decimal maxEV = startMaxEV;
@@ -800,7 +800,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
             // will also be their only break point (Exercise)
             decimal curEV;
             BreakPointTypes curBPType = BreakPointTypes.Convert;
-            foreach (KeyValuePair<int, Dictionary<decimal, MinMaxEV>> kvp in exMAX)
+            foreach (KeyValuePair<string, Dictionary<decimal, MinMaxEV>> kvp in exMAX)
             {
                 foreach (KeyValuePair<decimal, MinMaxEV> kvd in kvp.Value)
                 {
@@ -877,7 +877,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         }
 
         [Trace]
-        private decimal BinarySearchFindMaxEV(decimal min, decimal max, string seriesKey, decimal? price, SecurityIssueTypes? issType, bool toCommon, int? intoID, ref BreakPointTypes curBPType, CapTableAnalyticsCalcEngine wiCalc)
+        private decimal BinarySearchFindMaxEV(decimal min, decimal max, string seriesKey, decimal? price, SecurityIssueTypes? issType, bool toCommon, string intoID, ref BreakPointTypes curBPType, CapTableAnalyticsCalcEngine wiCalc)
         {
             bool fnd = false;
             BreakPointTypes retBPType = BreakPointTypes.Convert;
@@ -1148,7 +1148,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         [Transaction]
         public void BuildShareAgg(CapTableAnalyticsCalcEngine wiCalc)
         {
-            int commonID = wiCalc.OutcomesObj.CommonSeriesID;
+            string commonID = wiCalc.OutcomesObj.CommonSeriesID;
 
             //	Save off the conversion factors
             _conversionFactors = wiCalc.Outcomes.GroupBy(o => o.Value.SeriesID)
@@ -1187,7 +1187,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 }
 
                 if (!SharesAgg.ContainsKey(key))
-                    SharesAgg.Add(key, new AggShareData(share, shareAI, 0, SecurityMacTypes.Equity, o.IssueType, 0, (o.FromID != null ? o.FromID.ToString() + "|" + o.FromPrice.ToString() : ""), 0));
+                    SharesAgg.Add(key, new AggShareData(share, shareAI, "", SecurityMacTypes.Equity, o.IssueType, 0, (o.FromID != null ? o.FromID.ToString() + "|" + o.FromPrice.ToString() : ""), 0));
                 else
                 {
                     SharesAgg[key].Shares += share;
@@ -1204,7 +1204,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             // if first calc build a list of all agg shares
             #region ExercisesObj.BaseList
-            foreach (KeyValuePair<int, Exercise> kvp in wiCalc.ExercisesObj.BaseList)
+            foreach (KeyValuePair<string, Exercise> kvp in wiCalc.ExercisesObj.BaseList)
             {
                 Exercise e = kvp.Value;
 
@@ -1237,7 +1237,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                             else if (e.ExType == ExerciseTypes.ConDebt)
                                 secType = SecurityIssueTypes.ConDebt;
 
-                            SharesAgg.Add(key, new AggShareData(shares, shares, (e.ConvertsToCommon) ? commonID : (int)e.ConvertsInto, macType, secType, 0, "", 0));
+                            SharesAgg.Add(key, new AggShareData(shares, shares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, macType, secType, 0, "", 0));
                         }
                         else
                         {
@@ -1264,12 +1264,12 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                     double conv = 1;
                     double asIf = (double)e.Shares;
 
-                    if (wiCalc.Outcomes.ContainsKey(((int)e.ConvertsInto).ToString()))
+                    if (wiCalc.Outcomes.ContainsKey((e.ConvertsInto).ToString()))
                     {
-                        conv = (double)wiCalc.Outcomes[((int)e.ConvertsInto).ToString()].ConvFactor;
+                        conv = (double)wiCalc.Outcomes[(e.ConvertsInto).ToString()].ConvFactor;
                         asIf = asIf * conv;
                     }
-                    SharesAgg.Add(key, new AggShareData((double)e.Shares, asIf, (e.ConvertsToCommon) ? commonID : (int)e.ConvertsInto, SecurityMacTypes.Warrant, SecurityIssueTypes.Warrant, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.Shares, asIf, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.Warrant, SecurityIssueTypes.Warrant, 0, "", 0));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1286,7 +1286,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : (int)e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1303,7 +1303,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.Rights, (double)e.Rights, (e.ConvertsToCommon) ? commonID : (int)e.ConvertsInto, SecurityMacTypes.StockAppreciationRight, SecurityIssueTypes.StockAppreciationRight, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.Rights, (double)e.Rights, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.StockAppreciationRight, SecurityIssueTypes.StockAppreciationRight, 0, "", 0));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1320,7 +1320,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
                 if (!SharesAgg.ContainsKey(key))
                 {
-                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : (int)e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
+                    SharesAgg.Add(key, new AggShareData((double)e.ConShares, (double)e.ConShares, (e.ConvertsToCommon) ? commonID : e.ConvertsInto, SecurityMacTypes.ConDebt, SecurityIssueTypes.ConDebt, 0, "", 0));
 
                     if (!PriceAgg.ContainsKey(key))
                         PriceAgg.Add(key, e.Price);
@@ -1330,7 +1330,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
 
             // Non convertible debt
             #region wiCalc.AdjustmentsObj.DebtDetail
-            foreach (KeyValuePair<int, DebtDetail> kvp in wiCalc.AdjustmentsObj.DebtDetail)
+            foreach (KeyValuePair<string, DebtDetail> kvp in wiCalc.AdjustmentsObj.DebtDetail)
             {
                 string key = kvp.Value.SeriesID.ToString();
 
@@ -1338,7 +1338,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
                 {
                     if (!SharesAgg.ContainsKey(key))
                     {
-                        SharesAgg.Add(key, new AggShareData((double)kvp.Value.Principal, (double)kvp.Value.Principal, 0, SecurityMacTypes.Debt, SecurityIssueTypes.Debt, (double)kvp.Value.OustandingDebtValue, "", (double)kvp.Value.Principal));
+                        SharesAgg.Add(key, new AggShareData((double)kvp.Value.Principal, (double)kvp.Value.Principal, "", SecurityMacTypes.Debt, SecurityIssueTypes.Debt, (double)kvp.Value.OustandingDebtValue, "", (double)kvp.Value.Principal));
                         if (!PriceAgg.ContainsKey(key))
                             PriceAgg.Add(key, 1);
                     }
@@ -1358,7 +1358,7 @@ namespace EM.BusinessLogic.CapControls.Common.AnalyticsCalc
         private class SecurityDebugData
         {
             public string typeName { get; set; }
-            public int seriesId { get; set; }
+            public string seriesId { get; set; }
             public string seriesName { get; set; }
             public decimal? price { get; set; }
             public SecurityIssueTypes issueType { get; set; }

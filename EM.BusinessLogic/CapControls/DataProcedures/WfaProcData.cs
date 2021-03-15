@@ -103,7 +103,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			var cosoDict = (scenarioId.HasValue
 				? ClientData.v_cc_ClientOutcomeScenarioOverrideData.Where(coso => coso.ScenarioID == scenarioId.Value).Select(coso => coso.OrgSecuritySeriesID)
-				: new int[0]).Distinct().ToDictionary(k => k);
+				: new string[0]).Distinct().ToDictionary(k => k);
 
 			var data = ClientData.v_cc_securityseriesData.Where(ss =>
 				(!ss.Proposed || ss.Existing) &&
@@ -250,7 +250,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 
 			return item;
 		}
-		public List<SeriesOptionPlan> spGetSeriesOptionPlan(int securitySeriesId)
+		public List<SeriesOptionPlan> spGetSeriesOptionPlan(string securitySeriesId)
 		{
 			ClientData.PullData(ProcedureNames.spGetSeriesOptionPlan);
 
@@ -347,7 +347,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	public class CarveOutData
 	{
 		public int CarveOutID { get; set; } //	0
-		public int SecuritySeriesID { get; set; }   //	1
+		public string SecuritySeriesID { get; set; }   //	1
 		public decimal? FixedAmount { get; set; }   //	2
 		public decimal? PercentEV { get; set; } //	3
 		public decimal? PercentCustom { get; set; } //	4
@@ -356,7 +356,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 		public bool IsOverride { get; set; }    //	7
 		public bool IsProposed { get; set; }    //	8
 		public bool IsExisting { get; set; }    //	9
-		public int? OverridenSecuritySeriesID { get; set; } //	10
+		public string OverridenSecuritySeriesID { get; set; } //	10
 		public decimal? Amount { get; set; }    //	11
 		public byte COType { get; set; }    //	12
 		public byte VariesType { get; set; }    //	13
@@ -382,10 +382,10 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	public class OutcomeScenarioOverrides
 	{
 		public int? ScenarioID { get; set; }    // 0
-		public int OrgSecID { get; set; }   // 1
+		public string OrgSecID { get; set; }   // 1
 		public Guid OrgSecGUID { get; set; }    // 2
 		public string OrgName { get; set; } // 3
-		public int? OvrSecID { get; set; }  // 4
+		public string OvrSecID { get; set; }  // 4
 		public Guid? OvrSecGUID { get; set; }   // 5
 		public string OvrName { get; set; } // 6
 		public string SecurityIssueTypeName { get; set; }   // 7
@@ -436,8 +436,8 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	}
 	public class SeriesOptionPlan
 	{
-		public int SecuritySeriesID { get; set; }   // 0
-		public int ConvertsIntoSeriesID { get; set; }   // 1
+		public string SecuritySeriesID { get; set; }   // 0
+		public string ConvertsIntoSeriesID { get; set; }   // 1
 		public short ExerciseExpiration { get; set; }   // 2
 		public bool IsISO { get; set; } // 3
 		public bool IsNQSO { get; set; }    // 4
@@ -475,7 +475,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	}
 	public class OutcomeScenarioSeries
 	{
-		public int SecuritySeriesID { get; set; }   // 0
+		public string SecuritySeriesID { get; set; }   // 0
 		public Guid SecuritySeriesGUID { get; set; }    // 1
 		public string Name { get; set; }    // 2
 		public string SecurityIssueTypeName { get; set; }   // 3

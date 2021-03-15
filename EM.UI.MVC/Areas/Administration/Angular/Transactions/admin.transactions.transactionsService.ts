@@ -525,7 +525,7 @@
                 }).finally(() => this.isInitialized.initialized = true);
 
             });
-    };
+        };
 
         vm.initializeRSEventDetail = function () {
             vm.isInitialized.initialized = false;
@@ -664,6 +664,11 @@
             var longsharesResource = vm.transactionsGateway.getLongSharesTransactions(id);
             return longsharesResource;
         };
+
+        vm.getMaretCloseWithOffset = () => {
+            const promise = vm.transactionsGateway.getMaretCloseWithOffset();
+            return promise;
+        }
 
 
         vm.deleteLots = function (lotId) {

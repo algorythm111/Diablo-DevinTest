@@ -56,27 +56,38 @@ namespace EM.Entities.DataAccess
 
         private Expression<Func<string, string>> TransactionTypeTranslator()
         {
-            return x =>
-                x == "OptionExercise" ? nameof(TransactionType.OptionExercise) :
-                x == "OptionGrant" ? nameof(TransactionType.OptionGrant) :
-                x == "FullRSTax" ? nameof(TransactionType.FullRSTax) :
-                x == "RSTaxAtDeferral" ? nameof(TransactionType.RSTaxAtDeferral) :
-                x == "RSTaxAtRelease" ? nameof(TransactionType.RSTaxAtRelease) :
-                x == "OptionExerciseSDS" ? nameof(TransactionType.OptionExerciseSDS) :
-                x == "PerfPayment" ? nameof(TransactionType.PerfPayment) :
-                x == "ISOExerciseNQSO" ? nameof(TransactionType.ISOExerciseNQSO) :
-                x == "ISOExerciseSDS" ? nameof(TransactionType.ISOExerciseSDS) :
-                x == "83bElection" ? nameof(TransactionType._83bElection) :
-                x == "CRSUPayout" ? nameof(TransactionType.CRSUPayout) :
-                x == "CPSUPayout" ? nameof(TransactionType.CPSUPayout) :
-                x == "DividendTaxedAsDividend" ? nameof(TransactionType.DividendTaxedAsDividend) :
-                x == "DividendTaxedAsOI" ? nameof(TransactionType.DividendTaxedAsOI) :
-                x == "RSUREDate" ? nameof(TransactionType.RSUREDate) :
-                x == "RSUREVestWRel" ? nameof(TransactionType.RSUREVestWRel) :
-                x == "RSUREVestWDef" ? nameof(TransactionType.RSUREVestWDef) :
-                x == "LongSharesSale" ? nameof(TransactionType.LongSharesSale) :
-                x == "PIU Repurchase" ? nameof(TransactionType.PIURepurchase) :
-                null;
+            Expression<Func<string, string>> dbCodeTranslator = x => x == "83b" ? "83bElection" :
+               x == "NV" ? "FullRSTax" :
+               x == "DV" ? "RSTaxAtDeferral" :
+               x == "DR" ? "RSTaxAtRelease" :
+               x == "RSUREDate" ? "RSUREDate" :
+               x == "RSUREVestWRel" ? "RSUREVestWRel" :
+               x == "RSUREVestWDef" ? "RSUREVestWDef" :
+               x;
+
+            Expression<Func<string, string>> codeEnumTranslator = x =>
+               x == "OptionExercise" ? nameof(TransactionType.OptionExercise) :
+               x == "OptionGrant" ? nameof(TransactionType.OptionGrant) :
+               x == "FullRSTax" ? nameof(TransactionType.FullRSTax) :
+               x == "RSTaxAtDeferral" ? nameof(TransactionType.RSTaxAtDeferral) :
+               x == "RSTaxAtRelease" ? nameof(TransactionType.RSTaxAtRelease) :
+               x == "OptionExerciseSDS" ? nameof(TransactionType.OptionExerciseSDS) :
+               x == "PerfPayment" ? nameof(TransactionType.PerfPayment) :
+               x == "ISOExerciseNQSO" ? nameof(TransactionType.ISOExerciseNQSO) :
+               x == "ISOExerciseSDS" ? nameof(TransactionType.ISOExerciseSDS) :
+               x == "83bElection" ? nameof(TransactionType._83bElection) :
+               x == "CRSUPayout" ? nameof(TransactionType.CRSUPayout) :
+               x == "CPSUPayout" ? nameof(TransactionType.CPSUPayout) :
+               x == "DividendTaxedAsDividend" ? nameof(TransactionType.DividendTaxedAsDividend) :
+               x == "DividendTaxedAsOI" ? nameof(TransactionType.DividendTaxedAsOI) :
+               x == "RSUREDate" ? nameof(TransactionType.RSUREDate) :
+               x == "RSUREVestWRel" ? nameof(TransactionType.RSUREVestWRel) :
+               x == "RSUREVestWDef" ? nameof(TransactionType.RSUREVestWDef) :
+               x == "LongSharesSale" ? nameof(TransactionType.LongSharesSale) :
+               x == "PIU Repurchase" ? nameof(TransactionType.PIURepurchase) :
+               null;
+
+            return x => codeEnumTranslator.Invoke(dbCodeTranslator.Invoke(x));
         }
     }
 }

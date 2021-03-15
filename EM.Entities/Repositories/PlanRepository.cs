@@ -27,11 +27,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
+        private readonly IAwardRepository _awardRepository;
 
-        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository)
+        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository ,IAwardRepository awardRepository)
             : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
+            _awardRepository = awardRepository;
         }
 
         [Transaction]
@@ -305,7 +307,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning($"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]", ex);
+                    Log.Warning(ex, $"Cannot load Vesting Rounding Rule. [PlanId={planId}, CompanyId={companyId}]");
                 }
                 defs.Add(vestingDef);
             }
@@ -403,7 +405,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning(ex, $"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]");
                 }
 
                 defs.Add(def);
@@ -877,7 +879,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId)
+        public ISavePlanResult UpdatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
 
@@ -887,20 +889,22 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save plan: " + plan, ex);
+                Log.Error(ex, "Failed to save plan: " + plan);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
 #endif
                 return result;
             }
-
-
+            if (plan.IsProposed)
+            {
+                CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
+            }
             return result;
         }
 
         [Transaction]
-        public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId)
+        public ISavePlanResult CreatePlan(StockIncentivePlan plan, int companyId, int userId)
         {
             var result = new SavePlanResult();
             try
@@ -909,20 +913,31 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save plan: " + plan, ex);
+                Log.Error(ex, "Failed to save plan: " + plan);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
 #endif
                 return result;
             }
+            if (plan.IsProposed)
+            {
+                CreateVestingSchedulesForProposedPlan(result.CreatedPlanId, userId);
+            }
             return result;
         }
 
         [Transaction]
-        public ISaveResult DeletePlan(int planId, int companyId, int userId)
+        public ISaveResult DeletePlan(int planId, int companyId, int userId, bool isProposed = false)
+        {
+            return isProposed ? DeleteProposedPlan(planId, companyId, userId) : DeleteRegularPlan(planId, companyId, userId);
+        }
+
+        [Transaction]
+        private ISaveResult DeleteRegularPlan(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
+
 
             // make sure we are associated with the plan
             var entity =
@@ -949,40 +964,13 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting plan", ex);
+                Log.Error(ex, "Error deleting plan");
                 result.AddError("Unable to delete plan");
             }
 
             return result;
         }
 
-        [Transaction]
-        public ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
-        {
-            var result = new SaveResult();
-
-            // make sure we are associated with the plan
-            var entity =
-                context.EMS_PROPOSED_PLANS.FirstOrDefault(
-                    x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId);
-            if (entity == null)
-            {
-                result.AddError("Company not associated with plan.");
-                return result;
-            }
-
-            try
-            {
-                context.EMS_PROPOSED_PLANS.Remove(entity);
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Log.Error("Error deleting plan", ex);
-                result.AddError("Unable to delete plan");
-            }
-            return result;
-        }
 
         [Transaction]
         public List<string> GetPlanNames(int companyId)
@@ -1072,7 +1060,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeleteProposedPlan(planWithRoundingRules.Id, companyId, userId);
+            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId , true);
 
             if (!deleteResult.Successful)
             {
@@ -1215,7 +1203,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save plan: " + plan, ex);
+                        Log.Error(ex, "Failed to save plan: " + plan);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1305,7 +1293,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save plan: " + plan, ex);
+                    Log.Error(ex, "Failed to save plan: " + plan);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -1433,7 +1421,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save plan: " + plan, ex);
+                        Log.Error(ex, "Failed to save plan: " + plan);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add("Error saving this plan.");
@@ -1507,13 +1495,47 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save plan: " + plan, ex);
+                    Log.Error(ex, "Failed to save plan: " + plan);
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
             }
 
             return result;
+        }
+
+        [Trace]
+        private ISaveResult DeleteProposedPlan(int planId, int companyId, int userId)
+        {
+            var result = new SaveResult();
+
+            // make sure we are associated with the plan
+            var entity =
+                context.EMS_PROPOSED_PLANS.FirstOrDefault(
+                    x => x.PROPOSEDPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId);
+            if (entity == null)
+            {
+                result.AddError("Company not associated with plan.");
+                return result;
+            }
+
+            try
+            {
+                context.EMS_PROPOSED_PLANS.Remove(entity);
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error deleting plan");
+                result.AddError("Unable to delete plan");
+            }
+            return result;
+        }
+
+        [Trace]
+        private void CreateVestingSchedulesForProposedPlan(int planId, int userId)
+        {
+            _awardRepository.CreateVestingSchedules(planId, userId, "PPLAN");
         }
 
         [Trace]
@@ -2165,7 +2187,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning(ex, $"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]");
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2798,7 +2820,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning($"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]", ex);
+                    Log.Warning(ex, $"Cannot load Release Term. [PlanID={plan.Id}, PlanName={plan.PlanName}, CompanyId={plan.CompanyId}]");
                 }
 
                 plan.TaxElectionText = new TaxElectionText
@@ -2998,7 +3020,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning($"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]", ex);
+                    Log.Warning(ex, $"Cannot load Payment Method for Tax Payment Configuration. [PlanId={planId}, CompanyId={companyId}, AwardCode={entity.AwardCode}, TaxEvent={entity.TaxEvent}]");
                 }
 
                 defs.Add(def);
