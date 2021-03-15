@@ -355,7 +355,7 @@ namespace EM.Entities.Repositories
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
             var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
 
-            var entities = context.DOCUMENT_PKG_RCPT_LINKS
+            var entities = context.DOCUMENT_PKG_RCPT_LINKS.AsExpandable()
                 .Where(x => x.DocumentPackageRecipentDynamic.DOCUMENT_PACKAGE.COMPANYID == companyId)
                 .Where(x => packageRecipientLinkTypeSelector.Invoke(x) == recipientLinkType)
                 .Where(x => entityLinkIdSelector.Invoke(x) == entityId);
