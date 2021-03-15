@@ -152,7 +152,7 @@ namespace EM.Entities.DataAccess
                    prl is DocumentPackageRecipientLinkStockOption ? (prl as DocumentPackageRecipientLinkStockOption).GRANTID :
                    prl is DocumentPackageRecipientLinkRsEvent ? (prl as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID :
                    prl is DocumentPackageRecipientLinkPIURepurchase ? (prl as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID :
-                   ((decimal?)null).Value;
+                   default;
 
         public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
             BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector()
