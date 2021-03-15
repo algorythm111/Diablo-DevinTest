@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		/// <param name="newEEV">New calculated Ending Enterprise Value</param>
 		/// <param name="points"># of points to plot</param>
 		/// <param name="increment">Value of point increment</param>
-		public List<WaterfallAnalysis> GetChartData(int companyId, int scenarioID, DateTime exitDate, decimal startEV, decimal endEV, bool incCB, decimal newSEV, decimal newEEV, int points, int[] securityIds, int[] equityHolderIds, ICapControlsRepository capControlsRep)
+		public List<WaterfallAnalysis> GetChartData(int companyId, int scenarioID, DateTime exitDate, decimal startEV, decimal endEV, bool incCB, decimal newSEV, decimal newEEV, int points, string[] securityIds, string[] equityHolderIds, ICapControlsRepository capControlsRep)
 		{
 			try
 			{
@@ -127,8 +127,8 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			else if (increment.HasValue && increment.Value > eEV)
 				increment = eEV;
 						
-			Dictionary<int, SecuritySeriesInformation> FromList = new Dictionary<int, SecuritySeriesInformation>();
-			Dictionary<int, SecuritySeriesInformation> TargetList = new Dictionary<int, SecuritySeriesInformation>();
+			Dictionary<string, SecuritySeriesInformation> FromList = new Dictionary<string, SecuritySeriesInformation>();
+			Dictionary<string, SecuritySeriesInformation> TargetList = new Dictionary<string, SecuritySeriesInformation>();
 
 			bool validScenario = scenarioID > 0;  //	Validate parameters
 			if (!validScenario && !exitDate.HasValue)
@@ -147,7 +147,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			// Load msd
 			MultiScenarioData msd = new MultiScenarioData();
 			msd.ScenarioID = (int)os.ScenarioID;
-			msd.SeriesList = new List<int>();
+			msd.SeriesList = new List<string>();
 			msd.SeriesList.AddRange(new PreferredSeriesMultiEVProcData(prms.ClientID.Value, clientData).spGetPreferredSeriesMultiEV(os.ScenarioGUID).Select(d => d.SecuritySeriesID));
 
 			prms.ScenarioList.Add(msd);
@@ -234,7 +234,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 					LastLiq = oed.LastLiq,
 					SeriesGUID = r.UniqueID.ToString(),
 					Type = TAEVTypes.Investor,
-					SeriesId = (int)r.InvestorId, //setting the affiliateId as the series Id
+					SeriesId = r.InvestorId.ToString(), //setting the affiliateId as the series Id
 				}).ToList();
 
 				if (investors.Count > 0)
@@ -308,10 +308,10 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 									if (row.FromID != null)
 									{
-										SecuritySeriesInformation ssiFrom = GetFromSSI((int)row.FromID, FromList, (int)prms.ClientID, clientData);
-										SecuritySeriesInformation ssiTarget = GetTargetSSI(((ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? (int)ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID), TargetList, (int)prms.ClientID, clientData);
+										SecuritySeriesInformation ssiFrom = GetFromSSI(row.FromID, FromList, (int)prms.ClientID, clientData);
+										SecuritySeriesInformation ssiTarget = GetTargetSSI(((ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID), TargetList, (int)prms.ClientID, clientData);
 										//ssiTarget.ClientID = (int)prms.ClientID;
-										ssiTarget.SecuritySeriesID = (ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? (int)ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID;
+										ssiTarget.SecuritySeriesID = (ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID;
 										//ssiTarget.Load(ssiTarget.SecuritySeriesID);
 
 										intoDesc = ssiTarget.SeriesName;
@@ -347,12 +347,12 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 
 							if (row.FromID != null)
 							{
-								SecuritySeriesInformation ssiFrom = GetFromSSI((int)row.FromID, FromList, (int)prms.ClientID, clientData);
-								SecuritySeriesInformation ssiTarget = GetTargetSSI(((ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? (int)ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID), TargetList, (int)prms.ClientID, clientData);
+								SecuritySeriesInformation ssiFrom = GetFromSSI(row.FromID, FromList, (int)prms.ClientID, clientData);
+								SecuritySeriesInformation ssiTarget = GetTargetSSI(((ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID), TargetList, (int)prms.ClientID, clientData);
 
 								//								SecuritySeriesInformation ssiTarget = new SecuritySeriesInformation();
 								//ssiTarget.ClientID = (int)prms.ClientID;
-								ssiTarget.SecuritySeriesID = (ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? (int)ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID;
+								ssiTarget.SecuritySeriesID = (ssiFrom.IssueTypeID != SecurityIssueTypes.Warrant) ? ssiFrom.DebtConvertSeriesID : ssiFrom.WarrantTargetSeriesID;
 								//ssiTarget.Load(ssiTarget.SecuritySeriesID);
 
 								intoDesc = ssiTarget.SeriesName;
@@ -442,7 +442,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		//    session[SessionKeys.BreakPointInfo] = bpInfo;
 		//    return breakPoints;
 		//}
-		private static SecuritySeriesInformation GetFromSSI(int fromID, Dictionary<int, SecuritySeriesInformation> FromList, int clientID, AllClientData clientData)
+		private static SecuritySeriesInformation GetFromSSI(string fromID, Dictionary<string, SecuritySeriesInformation> FromList, int clientID, AllClientData clientData)
 		{
 			SecuritySeriesInformation ssiFrom;
 
@@ -459,7 +459,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 			}
 			return ssiFrom;
 		}
-		private static SecuritySeriesInformation GetTargetSSI(int targetID, Dictionary<int, SecuritySeriesInformation> TargetList, int clientID, AllClientData clientData)
+		private static SecuritySeriesInformation GetTargetSSI(string targetID, Dictionary<string, SecuritySeriesInformation> TargetList, int clientID, AllClientData clientData)
 		{
 			SecuritySeriesInformation ssiFrom;
 

@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("There was an error deleting ESPP Forfeiture Exp Percentage with id " + forfeitureExpPctId, ex);
+                Log.Error(ex, "There was an error deleting ESPP Forfeiture Exp Percentage with id " + forfeitureExpPctId);
                 result.Errors.Add("There was an error deleting ESPP Forfeiture Exp Percentage.");
                 return result;
             }
@@ -151,7 +151,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while save ESPP Forfeiture Percentage.");
-                    Log.Error("There was an error saving the ESPP Forfeiture Percentage.",ex);
+                    Log.Error(ex, "There was an error saving the ESPP Forfeiture Percentage.");
                     return result;
                 }
                 return result;

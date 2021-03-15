@@ -102,10 +102,12 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
-            constructor(private $scope: any,
+            private savedData: string;
+
+            constructor(private $scope: IScope,
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
-                private $confirm: any,
+                private $confirm: IConfirmFactory,
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $filter: ng.IFilterService,
@@ -468,6 +470,8 @@
                             setActions(this.vm.actionList);
                         });
                 }
+
+                this.watchStateChange();
             }
 
             public get allowMultipleFiles() {
@@ -483,6 +487,46 @@
             public get isLinkTypeRequired() {
                 return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            private get hasUnsavedChanges() {
+                if (this.savedData) {
+                    var currentData = angular.toJson(this.vm.package);
+                    return currentData !== this.savedData;
+                }
+
+                return false;
+            }
+
+            private resetSavedState() {
+                this.savedData = angular.toJson(this.vm.package);
+            }
+
+            private watchStateChange() {
+                const confirmData = {
+                    text: "This tab has unsaved changes. Your changes will be lost if you do not save them.",
+                    ok: "SAVE",
+                    cancel: "DON'T SAVE",
+                }
+
+                var removeListener = this.$scope.$on("$stateChangeStart", (event, next: ng.ui.IState) => {
+                    if (this.hasUnsavedChanges && !this.vm.loading) {
+                        event.preventDefault();
+                        this.$confirm(confirmData, { size: "sm" })
+                            .then(() => {
+                                this.vm.loading = true;
+                                this.saveChanges().then(() => {
+                                    removeListener();
+                                    this.$state.go(next);
+                                }).finally(() => this.vm.loading = false);
+                            }, (reason: string) => {
+                                if (reason === "cancel") {
+                                    removeListener();
+                                    this.$state.go(next);
+                                }
+                            });
+                    }
+                });
             }
 
             private initiateExistingPackage() {
@@ -565,6 +609,7 @@
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                 this.existingPlaceholderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic)[0];
+                let promise = this.$q.resolve(null);
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
@@ -573,37 +618,37 @@
 
                     if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
                         this.vm.attachmentType = recipients.AttachmentType.EquityHolder
-                        this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
                         this.vm.attachmentType = recipients.AttachmentType.Grants;
-                        this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
                         this.vm.attachmentType = recipients.AttachmentType.Plans;
-                        this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
                         this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode;
-                        this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
                         this.vm.attachmentType = recipients.AttachmentType.Securities;
-                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedTransactions) {
                         this.vm.attachmentType = recipients.AttachmentType.Transactions;
-                        this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
@@ -612,7 +657,7 @@
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
                         this.vm.attachmentType = recipients.AttachmentType.SecurityIssues;
-                        this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
                             .then(p => (
                                 p.data.forEach(row => {
                                     if (row.securityIssue.issueType === "Purchase") {
@@ -625,6 +670,10 @@
                                 this.vm.securityIssueListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                 }
+
+                promise.then(() => {
+                    this.resetSavedState();
+                });
 
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);

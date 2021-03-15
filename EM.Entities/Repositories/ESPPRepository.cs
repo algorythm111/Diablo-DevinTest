@@ -460,7 +460,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Error submitting ESPP export", ex);
+                log.Error(ex, "Error submitting ESPP export");
                 result.AddError("Error submitting ESPP export");
             }
             return result;

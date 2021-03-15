@@ -181,10 +181,10 @@ namespace EM.Entities.Repositories
             }
             catch (AggregateException exception)
             {
-                _log.Error("Aggregate exception thrown when saving Seed Capital entity", exception);
+                _log.Error(exception, "Aggregate exception thrown when saving Seed Capital entity");
                 foreach (var innerException in exception.InnerExceptions)
                 {
-                    _log.Error(innerException.Message, exception);
+                    _log.Error(innerException, innerException.Message);
                     result.Errors.Add(innerException.Message);
                 }
 
@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    _log.Error("Unable to reset grant action status for the selected grant.", ex);
+                    _log.Error(ex, "Unable to reset grant action status for the selected grant.");
                     result.Errors.Add("Unable to reset grant action status for the selected grant.");
                     trans.Rollback();
                 }
@@ -399,10 +399,10 @@ namespace EM.Entities.Repositories
                 }
                 catch (AggregateException exception)
                 {
-                    _log.Error("Exception thrown when saving Seed Capital conversion", exception);
+                    _log.Error(exception, "Exception thrown when saving Seed Capital conversion");
                     foreach (var innerException in exception.InnerExceptions)
                     {
-                        _log.Error(innerException.Message, exception);
+                        _log.Error(innerException, innerException.Message);
                         result.Errors.Add(innerException.Message);
                     }
                     transaction.Rollback();
@@ -488,10 +488,10 @@ namespace EM.Entities.Repositories
                 }
                 catch (AggregateException exception)
                 {
-                    _log.Error("Aggregate exception thrown when saving Seed Capital entity", exception);
+                    _log.Error(exception, "Aggregate exception thrown when saving Seed Capital entity");
                     foreach (var innerException in exception.InnerExceptions)
                     {
-                        _log.Error(innerException.Message, exception);
+                        _log.Error(innerException, innerException.Message);
                         result.Errors.Add(innerException.Message);
                     }
                     transaction.Rollback();
@@ -1068,14 +1068,13 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(issue.SECURITYISSUEID.ToInt());
                 return result;
             }
-            catch (AggregateException exception)
+            catch (AggregateException ex)
             {
-                _log.Error("Exception thrown when saving new security issuance for seed " +
-                           "capital conversion", exception);
+                _log.Error(ex, "Exception thrown when saving new security issuance for seed capital conversion");
                 result.AddError("Error saving new security issuance for seed capital conversion");
-                foreach (var innerException in exception.InnerExceptions)
+                foreach (var innerException in ex.InnerExceptions)
                 {
-                    _log.Error(innerException.Message, exception);
+                    _log.Error(innerException, innerException.Message);
                     result.Errors.Add(innerException.Message);
                 }
 

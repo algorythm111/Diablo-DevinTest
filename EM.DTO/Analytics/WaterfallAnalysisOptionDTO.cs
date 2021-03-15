@@ -7,7 +7,7 @@ namespace EM.DTO.Analytics
 {
     public class WaterfallAnalysisOptionsDTO
     {
-        public List<KeyValuePair<int, string>> Securities { get; set; }
+        public List<KeyValuePair<string, string>> Securities { get; set; }
         public List<KeyValuePair<int, string>> Participants { get; set; }
         public List<KeyValuePair<int, string>> OutcomeScenarios { get; set; }
     }

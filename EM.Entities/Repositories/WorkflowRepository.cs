@@ -368,7 +368,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to delete import logs",ex);
+                Log.Error(ex, "Unable to delete import logs");
                 result.Errors.Add("Unable to delete import logs");
             }
 
@@ -517,7 +517,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to connect to email server", ex);
+                Log.Error(ex, "Unable to connect to email server");
             }
 
             //get the server
@@ -594,7 +594,7 @@ namespace EM.Entities.Repositories
                 {
                     status = "Error executing procedure to send email";
                     //catch and log exception
-                    Log.Error("Error executing procedure to send email", ex);
+                    Log.Error(ex, "Error executing procedure to send email");
                 }
             }
             else
@@ -648,7 +648,7 @@ namespace EM.Entities.Repositories
             {
                 status = "Error executing procedure to send email";
                 //catch and log exception
-                Log.Error("Error executing procedure to send email", ex);
+                Log.Error(ex, status);
             }
 
             return status;

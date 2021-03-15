@@ -199,7 +199,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting the security", ex);
+                Log.Error(ex, "Error deleting the security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting the security");
                 return errResult;
@@ -224,7 +224,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting the proposed security", ex);
+                Log.Error(ex, "Error deleting the proposed security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting the proposed security");
                 return errResult;
@@ -436,7 +436,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error Getting Market Price", ex);
+                Log.Error(ex, "Error Getting Market Price");
             }
             return marketPrice;
         }
@@ -465,7 +465,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error Getting Market Price", ex);
+                Log.Error(ex, "Error Getting Market Price");
             }
             return marketPrice;
         }
@@ -812,7 +812,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error while writing market price to database.", ex);
+                Log.Error(ex, "Error while writing market price to database.");
                 result.Errors.Add("Error while trying to save Market Price");
                 return result;
             }
@@ -840,7 +840,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error while trying to delete market price", ex);
+                Log.Error(ex, "Database error while trying to delete market price");
                 result.Errors.Add("Error trying to delete Market Price");
                 return result;
             }
@@ -1379,7 +1379,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Security", ex);
+                    Log.Error(ex, "Database error saving Security");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving Security");
                     trans.Rollback();
@@ -1410,7 +1410,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error while saving security related records.", ex);
+                    Log.Error(ex, "Database error while saving security related records.");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving security." + ex.Message);
                     trans.Rollback();
@@ -1532,7 +1532,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Proposed Security", ex);
+                    Log.Error(ex, "Database error saving Proposed Security");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving Proposed Security");
                     trans.Rollback();
@@ -1552,7 +1552,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error while saving proposed security related records.", ex);
+                    Log.Error(ex, "Database error while saving proposed security related records.");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving proposed security.");
                     trans.Rollback();
@@ -1727,7 +1727,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error saving stock splits", ex);
+                Log.Error(ex, "Database error saving stock splits");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while saving stock splits");
                 return result;
@@ -1833,7 +1833,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving blackout periods", ex);
+                    Log.Error(ex, "Database error saving blackout periods");
                     var errResult = new SaveResult();
                     trans.Rollback();
                     errResult.Errors.Add("Error while saving blackout periods");
@@ -1875,7 +1875,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error deleting blackout periods", ex);
+                Log.Error(ex, "Database error deleting blackout periods");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while deleting blackout periods");
                 return errResult;

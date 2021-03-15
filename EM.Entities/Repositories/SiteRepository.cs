@@ -188,7 +188,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Error saving dashboard message", ex);
+                    Log.Error(ex, "Error saving dashboard message");
                     result.Errors.Add("Error saving changes.");
                     return result;
                 }
@@ -220,7 +220,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting dashboard message", ex);
+                Log.Error(ex, "Error deleting dashboard message");
                 result.Errors.Add("Error deleting dashboard message");
             }
 
@@ -579,7 +579,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to upload image", ex);
+                Log.Error(ex, "Unable to upload image");
                 result.AddError("Unable to upload image");
             }
             return result;
@@ -618,7 +618,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error during image delete operation", ex);
+                    Log.Error(ex, "Database error during image delete operation");
                     result.Errors.Add("Database error during delete operation");
                     trans.Rollback();
                 }

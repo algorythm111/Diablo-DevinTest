@@ -406,6 +406,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.longshares.batch.notification.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
@@ -430,6 +431,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.documents.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.documents.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.rsDocuments.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.longshares.batch.notification.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.rsDocuments.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
@@ -1325,7 +1327,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
@@ -3205,6 +3206,7 @@
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
+    <Content Include="Content\Styles\overlap.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />
