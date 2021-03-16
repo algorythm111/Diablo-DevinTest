@@ -120,19 +120,19 @@ namespace EM.Entities.Repositories
 
                     if (x.PROPOSEDSECURITYID != null)
                     {
-                        Id = (int)x.PROPOSEDSECURITYID;
+                        Id = x.PROPOSEDSECURITYID;
                         Name = x.EMS_PROPOSED_SECURITIES.SECURITYNAME;
                         seriesType = ProposedSeriesType.Security;
                     }
                     else if (x.EMS_PROPOSED_SEEDCAPITAL != null)
                     {
-                        Id = (int)x.PROPOSEDSEEDCAPITALID;
+                        Id = x.PROPOSEDSEEDCAPITALID;
                         Name = x.EMS_PROPOSED_SEEDCAPITAL.SECURITYNAME;
                         seriesType = ProposedSeriesType.SeedCapital;
                     }
                     else if (x.PROPOSEDPLANID != null)
                     {
-                        Id = (int)x.PROPOSEDPLANID;
+                        Id = x.PROPOSEDPLANID;
                         Name = x.EMS_PROPOSED_PLAN.PROPOSEDPLANNAME;
                         seriesType = ProposedSeriesType.Plan;
                     }
