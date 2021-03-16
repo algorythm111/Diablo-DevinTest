@@ -18,9 +18,8 @@ declare namespace admin.analytics {
     }
 
     export interface ProposedSeries {
-        id: number;
+        id: string;
         name: string;
-        originalId: number;
         proposedSeriesType: ProposedSeriesType;
     }
 
