@@ -238,12 +238,22 @@ namespace EM.UI.MVC.Controllers
             HttpStatusCode code;
           
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var nsResponse = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            var _response = api.CallMethod<string>("menu/isNetSuiteSamlSSOEnabled", HttpMethod.Get, out code);
+            if (!_response.ToBool())
+            {                
+                DefaultLandingUrl = ConfigurationManager.AppSettings.Get("SaleforceSSODefaultLandingUrl");
+                urlForPost = ConfigurationManager.AppSettings.Get("SaleforceSSOUrlForPost");
+                 _response = api.CallMethod<string>("menu/salesforceSAML", HttpMethod.Get, out code);
+            }
+            else
+            {
+                _response = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
+            }
             if(code == HttpStatusCode.Forbidden)
             {
                 throw new Exception("Failed to Open a Case");
             }
-            xml.LoadXml(nsResponse);
+            xml.LoadXml(_response);
             IdentityProvider.SendSAMLResponseByHTTPPost(Response, urlForPost, xml.DocumentElement, DefaultLandingUrl);
         }
 

@@ -134,6 +134,51 @@ namespace EM.Services.Controllers
             //}
             return url;
         }
+        /// <summary>
+        ///Check is NetSuite SSO enable or Salesforce SSO.
+        /// </summary>
+        /// <returns>True if NetSuite SSO enable or false if Salesforce SSO enable.</returns>
+        /// <response code="200">isNetSuiteSamlSSOEnabled</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [HttpGet]
+        [SkipURLCheck]
+        [Route("isNetSuiteSamlSSOEnabled")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage IsNetSuiteSamlSSOEnabled()
+        {
+            return Request.CreateResponse(System.Net.HttpStatusCode.OK, _userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID));
+        }
+
+        /// <summary>
+        /// Creates a Salesforce's SAML response relative to your account.
+        /// </summary>
+        /// <returns name="samlResponse">Creates a Salesforce's SAML response relative to your account.</returns>
+        /// <response code="200">SAMLresponse</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
+        [HttpGet]
+        [SkipURLCheck]
+        [Route("salesforceSAML")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetSalesforceResponse()
+        {
+            const string issuerIdentifier = "https://certent.com";
+            string spNameQualifier = ConfigurationManager.AppSettings.Get("SaleforceSSOEntityID");
+            string email = _userRepo.GetUserEmail(SessionVars.UserID);
+            string resipientUri = ConfigurationManager.AppSettings.Get("SaleforceResipientUri");
+            string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
+
+            try
+            {
+                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, email, spNameQualifier, resipientUri, null, signThumbprint);
+                return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, SAMLHelper.SAML_PREFIX_FOR_LOGGER + "Failed to create Saleforce's SAML Response");
+                return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
+            }
+
+        }
 
         /// <summary>
         /// Creates a NetSuite's SAML response relative to your account.
@@ -150,21 +195,22 @@ namespace EM.Services.Controllers
             const string issuerIdentifier = "https://www.certent.com/";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
-            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId");
-            bool signAssertion = true;
-            bool encryptAssertion = true;
+            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId"); 
+            string resipientUri = ConfigurationManager.AppSettings.Get("NetSuiteResipientUri");
+            string encryptThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
+            string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
 
             var attributes = new Dictionary<string, string>();
             attributes.Add("email", email);
             attributes.Add("account", account);
             try
             {
-                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, signAssertion, encryptAssertion, email, spNameQualifier, attributes);
+                XmlElement samlResponse = SAMLHelper.CreateResponse(issuerIdentifier, email, spNameQualifier, resipientUri, encryptThumbprint, signThumbprint, attributes);
                 return Request.CreateResponse(System.Net.HttpStatusCode.OK, samlResponse.OuterXml);
             }
             catch (Exception e)
             {
-                _logger.Error(e, SAMLHelper.SAML_PREFIX_FOR_LOGGER + "Failed to create SAML Response");
+                _logger.Error(e, SAMLHelper.SAML_PREFIX_FOR_LOGGER + "Failed to create NetSuite's SAML Response");
                 return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
             }
             
