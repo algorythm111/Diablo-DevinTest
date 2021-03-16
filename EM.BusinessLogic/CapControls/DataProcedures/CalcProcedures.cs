@@ -232,10 +232,10 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				{
 					vestUnits = d.UnitsVested;
 					tmpCumUnits += vestUnits;
-					rndCumUnits += Math.Round(vestUnits, MidpointRounding.AwayFromZero);
-					round = Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero) != rndCumUnits;
-					vestUnits = round ? Math.Round(Math.Round(vestUnits, MidpointRounding.AwayFromZero) - (rndCumUnits - Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero)), MidpointRounding.AwayFromZero) : Math.Round(vestUnits, MidpointRounding.AwayFromZero);
-					rndCumUnits = round ? rndCumUnits - (rndCumUnits - Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero)) : rndCumUnits;
+					rndCumUnits += vestUnits;
+					round = tmpCumUnits != rndCumUnits;
+					vestUnits = round ? vestUnits - (rndCumUnits - tmpCumUnits) : vestUnits;
+					rndCumUnits = round ? rndCumUnits - (rndCumUnits - tmpCumUnits) : rndCumUnits;
 					d.UnitsVested = vestUnits;
 				});
 			}
@@ -422,9 +422,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					.Select(d => new VestedUnitsIssueLevel()
 					{
 						AffiliateID = d.Key.AffiliateID,
-						IssueID = d.Key.IssueID,
-						//	Rounding is required to make it match SQL Server
-						VestedUnits = d.Sum(g => Math.Round(g.AvailableToExercise ?? 0, 12, MidpointRounding.AwayFromZero))
+						IssueID = d.Key.IssueID,						
+						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)
 					})
 					.ToList();
 				_vestedUnitsIssueCache.SetCache(issueID, affiliateID, calcDate, scenarioID, terminationDate, data);

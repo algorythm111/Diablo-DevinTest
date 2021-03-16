@@ -28,6 +28,7 @@ namespace EM.DTO.CapControls
             public List<PreferredDTO> PreferredList;
             public List<SAFEDTO> SAFEList;
             public List<SARDTO> SARList;
+            public List<TotalDTO> TotalList;
         }
 
 		public class InvestorInformation
