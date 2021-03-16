@@ -65,6 +65,7 @@ namespace EM.Imports.Common.Services
         {
             date = null;
             if (!string.IsNullOrWhiteSpace(fieldValue)
+                && !string.IsNullOrWhiteSpace(format)
                 && DateTime.TryParseExact(fieldValue, format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
             {
                 date = tempDate;
