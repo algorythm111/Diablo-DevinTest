@@ -964,24 +964,27 @@ namespace EM.Entities.Repositories
                 new OracleParameter("inuserid", OracleDbType.Decimal).Value = userId
             };
 
-            using (var transaction = context.Database.BeginTransaction())
+            try
             {
-                try
-                {
-                    var deleteOp = context.Database.ExecuteSqlCommand("begin pkg_ems_delete_by_key.main(intablename => :intablename,inrefcolname => :inrefcolname,inkeyvalue => :inkeyvalue,inuserid => :inuserid);end;", oracleParams);
-                    result.RecordsChanged = Math.Abs(deleteOp);
-                    result.RecordsChanged += _documentManagementRepository
-                        .DeleteLinks(RecipientLinkType.Plan, planId, companyId);
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error deleting plan");
-                    result.AddError("Unable to delete plan");
-                    transaction.Rollback();
-                    return result;
-                }
+                var deleteOp = context.Database.ExecuteSqlCommand("begin pkg_ems_delete_by_key.main(intablename => :intablename,inrefcolname => :inrefcolname,inkeyvalue => :inkeyvalue,inuserid => :inuserid);end;", oracleParams);
+                result.RecordsChanged = Math.Abs(deleteOp);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error deleting plan");
+                result.AddError("Unable to delete plan");
+                return result;
+            }
 
-                transaction.Commit();
+            try
+            {
+                result.RecordsChanged += _documentManagementRepository
+                    .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Plan, planId, companyId);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Error deleting document package plan link");
+                result.Warnings.Add("Unable to delete document package plan link");
             }
 
             return result;
@@ -1076,7 +1079,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId , true);
+            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId, true);
 
             if (!deleteResult.Successful)
             {

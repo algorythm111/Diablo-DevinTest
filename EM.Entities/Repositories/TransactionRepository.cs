@@ -1195,7 +1195,7 @@ namespace EM.Entities.Repositories
 
                         // delete all document package links of this security issue
                         result.RecordsChanged += _documentManagementRepository
-                            .DeleteLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
+                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
                     }
 
                     //revert the original to active

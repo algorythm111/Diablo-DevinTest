@@ -1507,7 +1507,7 @@ namespace EM.Entities.Repositories
                     if (entity.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
                     {
                         result.RecordsChanged += documentManagementRepository
-                            .DeleteLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
+                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
                     }
                 }
                 catch (Exception ex)

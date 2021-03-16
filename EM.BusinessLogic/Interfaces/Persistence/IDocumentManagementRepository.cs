@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         decimal AddNewLink(SeedCapitalIssueLink link, decimal recipientId, decimal userId);
         decimal AddNewLink(StockOptionLink link, decimal recipientId, decimal userId);
         void DeleteLinks(List<int> ids, bool removeAll, int companyId);
-        int DeleteLinks(RecipientLinkType recipientLinkType, int entityId, int companyId);
+        int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId);
         List<PackageLinkRecipientQuery<PlanQuery>> GetLinkedPlanDetails(int companyId, int packageId);
         List<LookupRecipientLinkQuery> GetLinkedGrantPackageCodeDetails(int companyId, int packageId);
         List<PackageLinkRecipientQuery<Security>> GetLinkedSecurityDetails(int companyId, int packageId);

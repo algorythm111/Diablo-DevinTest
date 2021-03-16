@@ -350,7 +350,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public int DeleteLinks(RecipientLinkType recipientLinkType, int entityId, int companyId)
+        public int DeleteDocumentPackageRecipientLinks(RecipientLinkType recipientLinkType, int entityId, int companyId)
         {
             var packageRecipientLinkTypeSelector = _documentManagementDal.PackageRecipientLinkTypeSelector();
             var entityLinkIdSelector = _documentManagementDal.EntityLinkIdSelector();
