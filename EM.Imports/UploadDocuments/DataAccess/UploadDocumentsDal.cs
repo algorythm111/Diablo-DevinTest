@@ -32,6 +32,17 @@ namespace EM.Imports.UploadDocuments.DataAccess
         }
 
         [Transaction]
+        public IQueryable<DocumentCategory> GetDocumentCategories()
+        {
+            return _context.EMS_PARTICIPANT_DOCUMENT_CAT
+                .Select(x => new DocumentCategory()
+                {
+                    CategoryId = x.CATEGORYID,
+                    Prefix = x.PREFIX
+                });
+        }
+
+        [Transaction]
         public decimal GetMinimumErrorLogRowNumber(decimal runLogId)
         {
             return _context.IMP_ERRORLOG

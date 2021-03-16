@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Links;
 using EM.BusinessLogic.Documents.Recipients;
-using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Workflow.Enums;
 using EM.DTO.Documents.Enums;
@@ -24,7 +23,6 @@ namespace EM.Imports.UploadDocuments.Services
     public class UploadDocumentsService : IUploadDocumentsService
     {
         private readonly IDocumentManagementService _documentManagmentService;
-        private readonly IDocumentRepository _documentRepository;
         private readonly ILogger<UploadDocumentsService> _logger;
         private readonly IUploadDocumentsDal _uploadDocumentsDal;
         private readonly IValidateService _validateService;
@@ -33,7 +31,7 @@ namespace EM.Imports.UploadDocuments.Services
         private const string DefaultMimeType = "application/octet-stream";
         private readonly List<string> AllowedMimeTypes;
         private readonly Dictionary<string, RecipientDynamicType> LinkTypes;
-        private readonly Dictionary<int, string> Categories;
+        private readonly Dictionary<decimal, string> Categories;
 
         private enum UploadDocumentsErrorCode
         {
@@ -59,10 +57,9 @@ namespace EM.Imports.UploadDocuments.Services
             RowLevelError
         }
 
-        public UploadDocumentsService(IDocumentManagementService documentManagmentService, IDocumentRepository documentRepository, ILogger<UploadDocumentsService> logger, IUploadDocumentsDal uploadDocumentsDal, IValidateService validateService)
+        public UploadDocumentsService(IDocumentManagementService documentManagmentService, ILogger<UploadDocumentsService> logger, IUploadDocumentsDal uploadDocumentsDal, IValidateService validateService)
         {
             _documentManagmentService = documentManagmentService;
-            _documentRepository = documentRepository;
             _logger = logger;
             _uploadDocumentsDal = uploadDocumentsDal;
             _validateService = validateService;
@@ -77,11 +74,15 @@ namespace EM.Imports.UploadDocuments.Services
             LinkTypes = new Dictionary<string, RecipientDynamicType>()
             {
                 { "grants", RecipientDynamicType.LinkedGrants },
-                { "none", RecipientDynamicType.LinkedNone },
+                //{ "none", RecipientDynamicType.LinkedNone },
                 { "participants", RecipientDynamicType.LinkedEquityHolders }
             };
-            Categories = _documentRepository.GetAvailableCategories();
-            if (Categories == null) throw new NullReferenceException($"Object reference not set to an instance of an object (Object Name: {nameof(Categories)}).");
+            Categories = _uploadDocumentsDal.GetDocumentCategories()
+                .ToList()
+                .Where(x => !string.IsNullOrWhiteSpace(x.Prefix))
+                .Select(x => new { x.CategoryId, Prefix = x.Prefix.Trim() })
+                .ToDictionary(k => k.CategoryId, v => v.Prefix);
+            if (Categories == null || !Categories.Any()) throw new InvalidOperationException("Document categories not found.");
         }
 
         [Transaction]
@@ -115,7 +116,10 @@ namespace EM.Imports.UploadDocuments.Services
             categoryId = 0;
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.CategoryCodeRequired, nameof(record.CategoryCode), record.CategoryCode))
             {
-                var id = Categories.Where(x => x.Value.Equals(record.CategoryCode.Trim(), StringComparison.InvariantCultureIgnoreCase)).Select(x => (decimal?)x.Key).FirstOrDefault();
+                var id = Categories
+                    .Where(x => x.Value.Equals(record.CategoryCode.Trim(), StringComparison.InvariantCultureIgnoreCase))
+                    .Select(x => (decimal?)x.Key)
+                    .FirstOrDefault();
                 if (id.HasValue)
                 {
                     categoryId = id.Value;
@@ -143,40 +147,40 @@ namespace EM.Imports.UploadDocuments.Services
                 CompanyId = record.CompanyId.Value,
                 Description = string.Empty,
                 Documents = new List<Document>() { new Document()
-                            {
-                                CategoryId = categoryId,
-                                ContentLength = record.Data?.Length ?? 0,
-                                ContentType = mimeType,
-                                Data = record.Data,
-                                Description = null,
-                                DocId = null,
-                                DocumentIndex = 1,
-                                FileName = record.FileName,
-                                Id = null,
-                                Name = record.FriendlyName,
-                                UseMergeTags = false
-                            }},
+                {
+                    CategoryId = categoryId,
+                    ContentLength = record.Data?.Length ?? 0,
+                    ContentType = mimeType,
+                    Data = record.Data,
+                    Description = null,
+                    DocId = null,
+                    DocumentIndex = 1,
+                    FileName = record.FileName,
+                    Id = null,
+                    Name = record.FriendlyName,
+                    UseMergeTags = false
+                }},
                 EffectiveDate = null,
                 Id = null,
                 Name = "StandAlone",
                 Recipients = recipientDynamicType == RecipientDynamicType.LinkedNone ? null : new List<IRecipient>() { new DynamicRecipient()
-                            {
-                                Authentication = RecipientAuth.Portal,
-                                DynamicType = recipientDynamicType,
-                                Email = null,
-                                FirstName = null,
-                                Id = null,
-                                LastName = null,
-                                Links = recipientDynamicType == RecipientDynamicType.LinkedEquityHolders ?
-                                    new List<ILink>() { new EquityHolderLink() { EquityHolderId = record.EquityHolderId.Value, Id = null } } :
-                                    (record.GrantId.HasValue ?
-                                        new List<ILink>() { new StockOptionLink() { GrantId = record.GrantId.Value, Id = null } } :
-                                        new List<ILink>() { new RsAwardLink() { Id = null, RsAwardId = record.RsAwardId.Value } }),
-                                Phone = null,
-                                RecipientIndex = 1,
-                                Role = RecipientRole.Signer,
-                                SignOrder = 1
-                            }},
+                {
+                    Authentication = RecipientAuth.Portal,
+                    DynamicType = recipientDynamicType,
+                    Email = null,
+                    FirstName = null,
+                    Id = null,
+                    LastName = null,
+                    Links = recipientDynamicType == RecipientDynamicType.LinkedEquityHolders ?
+                        new List<ILink>() { new EquityHolderLink() { EquityHolderId = record.EquityHolderId.Value, Id = null } } :
+                        (record.GrantId.HasValue ?
+                            new List<ILink>() { new StockOptionLink() { GrantId = record.GrantId.Value, Id = null } } :
+                            new List<ILink>() { new RsAwardLink() { Id = null, RsAwardId = record.RsAwardId.Value } }),
+                    Phone = null,
+                    RecipientIndex = 1,
+                    Role = RecipientRole.Signer,
+                    SignOrder = 1
+                }},
                 Status = PackageStatus.PendingRelease,
             };
             var createResult = new SaveResult();
@@ -258,7 +262,7 @@ namespace EM.Imports.UploadDocuments.Services
         private bool IsValid(UploadDocument record, string clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType)
         {
             return CategoryIsValid(record, out categoryId)
-                & _validateService.CompanyExists(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId)
+                & _validateService.CompanyIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.InvalidClientCompanyId, record.CompanyId, clientCompanyId)
                 & FileIsValid(record, out mimeType)
                 & LinkIsValid(record, out recipientDynamicType)
                 & _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.FriendlyNameRequired, nameof(record.FriendlyName), record.FriendlyName);
@@ -303,7 +307,7 @@ namespace EM.Imports.UploadDocuments.Services
         {
             if (_validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedParticipantIdRequired, nameof(record.LinkedParticipantId), record.LinkedParticipantId))
             {
-                return _validateService.EquityHolderExists(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedParticipantId, record.EquityHolderId, record.LinkedParticipantId);
+                return _validateService.EquityHolderIdHasValue(record.RunLogid, record.FileRecNum, (int)UploadDocumentsErrorCode.LinkedParticipantId, record.EquityHolderId, record.LinkedParticipantId);
             }
             return false;
         }

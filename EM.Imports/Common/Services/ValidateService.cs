@@ -20,7 +20,7 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool CompanyExists(decimal runLogId, decimal fileRecNum, int errorCode, decimal? companyId, string clientCompanyId)
+        public bool CompanyIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? companyId, string clientCompanyId)
         {
             if (companyId.HasValue) return true;
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.ParentRecordNotFound, errorCode, keyValue: clientCompanyId);
@@ -28,7 +28,7 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool EquityHolderExists(decimal runLogId, decimal fileRecNum, int errorCode, decimal? equityHolderId, string equityHolderCode)
+        public bool EquityHolderIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? equityHolderId, string equityHolderCode)
         {
             if (equityHolderId.HasValue) return true;
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.ParentRecordNotFound, errorCode, keyValue: equityHolderCode);
