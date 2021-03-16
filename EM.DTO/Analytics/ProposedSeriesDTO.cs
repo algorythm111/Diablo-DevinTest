@@ -6,6 +6,8 @@
 
         public string Name { get; set; }
 
+        public int OriginalId { get; set; }
+
         public string ProposedSeriesType { get; set; } // enum
     }
 }
