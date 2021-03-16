@@ -137,16 +137,16 @@ namespace EM.Services.Controllers
         /// <summary>
         ///Check is NetSuite SSO enable or Salesforce SSO.
         /// </summary>
-        /// <returns>True if NetSuite SSO enable or false if Salesforce SSO enable.</returns>
-        /// <response code="200">isNetSuiteSamlSSOEnabled</response>
+        /// <returns>True if Salesforce SSO enable or false if NetSuite SSO enable.</returns>
+        /// <response code="200">IsSalesforceSamlSSOEnabled</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response> 
         [HttpGet]
         [SkipURLCheck]
-        [Route("isNetSuiteSamlSSOEnabled")]
+        [Route("IsSalesforceSamlSSOEnabled")]
         [Transaction(Web = true)]
-        public HttpResponseMessage IsNetSuiteSamlSSOEnabled()
+        public HttpResponseMessage IsSalesforceSamlSSOEnabled()
         {
-            return Request.CreateResponse(System.Net.HttpStatusCode.OK, _userRepo.IsNetSuiteSamlSSOEnabled(SessionVars.UserID));
+            return Request.CreateResponse(System.Net.HttpStatusCode.OK, _userRepo.IsSalesforceSamlSSOEnabled(SessionVars.UserID));
         }
 
         /// <summary>

@@ -238,8 +238,8 @@ namespace EM.UI.MVC.Controllers
             HttpStatusCode code;
           
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-            var _response = api.CallMethod<string>("menu/isNetSuiteSamlSSOEnabled", HttpMethod.Get, out code);
-            if (!_response.ToBool())
+            var _response = api.CallMethod<string>("menu/IsSalesforceSamlSSOEnabled", HttpMethod.Get, out code);
+            if (_response.ToBool())
             {                
                 DefaultLandingUrl = ConfigurationManager.AppSettings.Get("SaleforceSSODefaultLandingUrl");
                 urlForPost = ConfigurationManager.AppSettings.Get("SaleforceSSOUrlForPost");

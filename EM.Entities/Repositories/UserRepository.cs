@@ -2181,14 +2181,14 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// get case flag, N - NetSuite, S - Saleforse
+        /// Checks is Salesforce SAML SSO enabled
         /// </summary>
         /// <param name="userId"></param>
-        /// <returns>True if NetSuite SSO enable or false if Salesforce SSO enable.</returns>
+        /// <returns>True if Salesforce SSO enable or false if NetSuite SSO enable.</returns>
         [Transaction]
-        public bool IsNetSuiteSamlSSOEnabled(int userId)
+        public bool IsSalesforceSamlSSOEnabled(int userId)
         {
-            return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.CASEFLAG == "N";
+            return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SUPPORTCASEPROVIDER == "S";
         }
 
         /// <summary>
