@@ -44,6 +44,9 @@ namespace EM.Imports.Common.Factories
                             case ImportType.UploadDocuments:
                                 _uploadDocumentsService.Import(runLogId, clientCompanyId);
                                 break;
+                            case ImportType.LsSales:
+                                _uploadDocumentsService.Import(runLogId, clientCompanyId);
+                                break;
                             default:
                                 FailImport(runLogId, "Import Type Not Implemented");
                                 break;

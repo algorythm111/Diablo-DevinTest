@@ -826,6 +826,7 @@ namespace EM.Entities
         #region Imports
         public DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
         public DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
+        public DbSet<IMP_LSSALES_STAGING> IMP_LSSALES_STAGINGS { get; set; }
         #endregion
 
         /// <summary>
@@ -1560,6 +1561,7 @@ namespace EM.Entities
             #region Imports
             modelBuilder.Configurations.Add(new IMP_ATTACHMENTS_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             #endregion
         }
 
