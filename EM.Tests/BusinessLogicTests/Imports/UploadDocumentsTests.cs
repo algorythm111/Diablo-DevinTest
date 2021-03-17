@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.Common.Services;
 using EM.Imports.Common.Services.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
@@ -72,6 +73,7 @@ namespace EM.Tests.BusinessLogicTests.Imports
             IDbContextTransactionProxy dbContextTransactionProxy = Substitute.For<IDbContextTransactionProxy>();
             IDocumentManagementService documentManagmentService = Substitute.For<IDocumentManagementService>();
             IImportDal importDal = Substitute.For<IImportDal>();
+            IImportService importService = Substitute.For<IImportService>();
             ILogger<UploadDocumentsService> logger = Substitute.For<ILogger<UploadDocumentsService>>();
             IUploadDocumentsDal uploadDocumentsDal = Substitute.For<IUploadDocumentsDal>();
 
@@ -122,12 +124,29 @@ namespace EM.Tests.BusinessLogicTests.Imports
                     SecondaryCode = secondaryCode
                 }
             }.AsQueryable());
-            uploadDocumentsDal.GetUnprocessedFileRecordNumbers(default).ReturnsForAnyArgs(new List<decimal?>() { fileRecNum }.AsQueryable(), new List<decimal?>().AsQueryable());
+            uploadDocumentsDal.GetStagingInfo(default).ReturnsForAnyArgs(
+                new StagingInfo[]
+                {
+                    new StagingInfo()
+                    {
+                        CompletedCount = default,
+                        FirstUnprocessedFileRecordNumber = fileRecNum
+                    }
+                }.AsQueryable(),
+                new StagingInfo[]
+                {
+                    new StagingInfo()
+                    {
+                        CompletedCount = default,
+                        FirstUnprocessedFileRecordNumber = null
+                    }
+                }.AsQueryable());
             uploadDocumentsDal.UpdateRecordStatus(default, default, default).ReturnsForAnyArgs(new SaveResult() { RecordsChanged = 1 });
 
             // Act
             var uut = CreateUUT(
                 documentManagmentService: documentManagmentService,
+                importService: importService,
                 logger: logger,
                 uploadDocumentsDal: uploadDocumentsDal,
                 validateService: new ValidateService(importDal, new WorkflowEnumTranslator()));
@@ -164,6 +183,7 @@ namespace EM.Tests.BusinessLogicTests.Imports
             IDbContextTransactionProxy dbContextTransactionProxy = Substitute.For<IDbContextTransactionProxy>();
             IDocumentManagementService documentManagmentService = Substitute.For<IDocumentManagementService>();
             IImportDal importDal = Substitute.For<IImportDal>();
+            IImportService importService = Substitute.For<IImportService>();
             ILogger<UploadDocumentsService> logger = Substitute.For<ILogger<UploadDocumentsService>>();
             IUploadDocumentsDal uploadDocumentsDal = Substitute.For<IUploadDocumentsDal>();
 
@@ -223,12 +243,29 @@ namespace EM.Tests.BusinessLogicTests.Imports
                     RunLogId = runLogid
                 }
             }.AsQueryable());
-            uploadDocumentsDal.GetUnprocessedFileRecordNumbers(default).ReturnsForAnyArgs(new List<decimal?>() { fileRecNum }.AsQueryable(), new List<decimal?>().AsQueryable());
+            uploadDocumentsDal.GetStagingInfo(default).ReturnsForAnyArgs(
+                new StagingInfo[]
+                {
+                    new StagingInfo()
+                    {
+                        CompletedCount = default,
+                        FirstUnprocessedFileRecordNumber = fileRecNum
+                    }
+                }.AsQueryable(),
+                new StagingInfo[]
+                {
+                    new StagingInfo()
+                    {
+                        CompletedCount = default,
+                        FirstUnprocessedFileRecordNumber = null
+                    }
+                }.AsQueryable());
             uploadDocumentsDal.UpdateRecordStatus(default, default, default).ReturnsForAnyArgs(new SaveResult() { RecordsChanged = 1 });
 
             // Act
             var uut = CreateUUT(
                 documentManagmentService: documentManagmentService,
+                importService: importService,
                 logger: logger,
                 uploadDocumentsDal: uploadDocumentsDal,
                 validateService: new ValidateService(importDal, new WorkflowEnumTranslator()));
@@ -249,12 +286,14 @@ namespace EM.Tests.BusinessLogicTests.Imports
 
         private static UploadDocumentsService CreateUUT(
             IDocumentManagementService documentManagmentService = null,
+            IImportService importService = null,
             ILogger<UploadDocumentsService> logger = null,
             IUploadDocumentsDal uploadDocumentsDal = null,
             IValidateService validateService = null)
         {
             return new UploadDocumentsService(
                 documentManagmentService,
+                importService,
                 logger,
                 uploadDocumentsDal,
                 validateService);

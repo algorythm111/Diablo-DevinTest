@@ -1,6 +1,7 @@
 ﻿using EM.Entities;
 using EM.Entities.Importer;
 using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess.Models;
 using NewRelic.Api.Agent;
 using System.Linq;
 
@@ -16,38 +17,17 @@ namespace EM.Imports.Common.DataAccess
         }
 
         [Transaction]
-        public (decimal? companyId, string clientCompanyId) GetCompanyIds(decimal runLogId)
+        public IQueryable<ErrorLogInfo> GetErrorLogInfo(decimal runLogId)
         {
-            var a = _context.IMP_RUNLOG
-                .Where(x => x.RUNLOGID == runLogId)
-                .Join(_context.BS__EMS_COMPANIES, r => r.COMPANYID, c => c.COMPANYID, (r, c) => new { r.COMPANYID, c.CLIENTCOMPANYID })
-                .FirstOrDefault();
-            return (a?.COMPANYID, a?.CLIENTCOMPANYID);
-        }
-
-        [Transaction]
-        public decimal? GetEquityHolderId(decimal companyId, string equityHolderCode)
-        {
-            if (string.IsNullOrWhiteSpace(equityHolderCode)) return null;
-            return _context.EMS_EQUITYHOLDERS
-                .Where(x => x.COMPANYID == companyId && x.EQUITYHOLDERCODE != null && x.EQUITYHOLDERCODE == equityHolderCode)
-                .Select(x => (decimal?)x.EQUITYHOLDERID).FirstOrDefault();
-        }
-
-        [Transaction]
-        public (int errorCount, int errorRecords, string errorTypes) GetErrorLogStats(decimal runLogId)
-        {
-            var a = _context.IMP_ERRORLOG
+            return _context.IMP_ERRORLOG
                 .Where(x => x.RUNLOGID == runLogId)
                 .GroupBy(x => 1)
-                .Select(x => new
+                .Select(x => new ErrorLogInfo()
                 {
-                    ErrorCount = x.Select(y => y.ROWNO).Distinct().Count(),
-                    ErrorRecords = x.Count(),
+                    ErrorCount = x.Count(),
+                    ErrorRecords = x.Select(y => y.ROWNO).Where(y => y > 0).Distinct().Count(),
                     ErrorTypes = x.Select(y => y.ERRORTYPE).Distinct()
-                })
-                .FirstOrDefault();
-            return (a?.ErrorCount ?? 0, a?.ErrorRecords ?? 0, a?.ErrorTypes == null ? null : string.Join(string.Empty, a.ErrorTypes));
+                });
         }
 
         [Transaction]

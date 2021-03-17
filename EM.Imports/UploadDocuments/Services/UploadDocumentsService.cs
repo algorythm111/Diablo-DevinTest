@@ -23,11 +23,13 @@ namespace EM.Imports.UploadDocuments.Services
     public class UploadDocumentsService : IUploadDocumentsService
     {
         private readonly IDocumentManagementService _documentManagmentService;
-        private readonly ILogger<UploadDocumentsService> _logger;
         private readonly IUploadDocumentsDal _uploadDocumentsDal;
+        private readonly ILogger<UploadDocumentsService> _logger;
+        private readonly IImportService _importService;
         private readonly IValidateService _validateService;
 
         private const string DateFormat = "MM/dd/yyyy";
+        private const string DateFormatOracle = "MM/DD/YYYY";
         private const string DefaultMimeType = "application/octet-stream";
         private readonly List<string> AllowedMimeTypes;
         private readonly Dictionary<string, RecipientDynamicType> LinkTypes;
@@ -57,9 +59,10 @@ namespace EM.Imports.UploadDocuments.Services
             RowLevelError
         }
 
-        public UploadDocumentsService(IDocumentManagementService documentManagmentService, ILogger<UploadDocumentsService> logger, IUploadDocumentsDal uploadDocumentsDal, IValidateService validateService)
+        public UploadDocumentsService(IDocumentManagementService documentManagmentService, IImportService importService, ILogger<UploadDocumentsService> logger, IUploadDocumentsDal uploadDocumentsDal, IValidateService validateService)
         {
             _documentManagmentService = documentManagmentService;
+            _importService = importService;
             _logger = logger;
             _uploadDocumentsDal = uploadDocumentsDal;
             _validateService = validateService;
@@ -89,13 +92,14 @@ namespace EM.Imports.UploadDocuments.Services
         public void Import(decimal runLogId, string clientCompanyId)
         {
             ProcessUnassociatedAttachments(runLogId);
-            var fileRecNum = _uploadDocumentsDal.GetUnprocessedFileRecordNumbers(runLogId).FirstOrDefault();
-            while (fileRecNum.HasValue)
+            var stagingInfo = _uploadDocumentsDal.GetStagingInfo(runLogId).FirstOrDefault();
+            int counter = 1;
+            while (stagingInfo != null && stagingInfo.FirstUnprocessedFileRecordNumber.HasValue)
             {
-                var result = _uploadDocumentsDal.UpdateRecordStatus(runLogId, fileRecNum.Value, RecordStatus.Processing);
+                var result = _uploadDocumentsDal.UpdateRecordStatus(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, RecordStatus.Processing);
                 if (result.Successful && result.RecordsChanged > 0) //Only process the record if the status was actually updated
                 {
-                    var record = _uploadDocumentsDal.GetRecord(runLogId, fileRecNum.Value, DateFormat.ToUpperInvariant()).FirstOrDefault();
+                    var record = _uploadDocumentsDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
                     if (record == null)
                     {
                         _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
@@ -105,10 +109,15 @@ namespace EM.Imports.UploadDocuments.Services
                     {
                         CreateDocument(record, categoryId, mimeType, recipientDynamicType);
                     }
-                    result = _uploadDocumentsDal.UpdateRecordStatus(record.RunLogid, record.FileRecNum, RecordStatus.Complete);
+                    _uploadDocumentsDal.UpdateRecordStatus(record.RunLogid, record.FileRecNum, RecordStatus.Complete);
+
+                    //TODO: Below logic was taken from the stored procedure pattern.  Some of the runlog columns can be computed so this should be moved to the UI layer
+                    if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo?.CompletedCount ?? 0) + 1);
                 }
-                fileRecNum = _uploadDocumentsDal.GetUnprocessedFileRecordNumbers(runLogId).FirstOrDefault();
+                stagingInfo = _uploadDocumentsDal.GetStagingInfo(runLogId).FirstOrDefault();
+                counter++;
             }
+            _importService.UpdateRunLog(runLogId, stagingInfo?.CompletedCount ?? 0, true);
         }
 
         private bool CategoryIsValid(UploadDocument record, out decimal categoryId)
@@ -184,26 +193,14 @@ namespace EM.Imports.UploadDocuments.Services
                 Status = PackageStatus.PendingRelease,
             };
             var createResult = new SaveResult();
-            using (var transaction = _uploadDocumentsDal.BeginTransaction())
+            try
             {
-                try
-                {
-                    createResult.Add(package.Create(_documentManagmentService, 0, (int)record.CompanyId.Value));
-                    if (createResult.Successful)
-                    {
-                        transaction.Commit();
-                    }
-                    else
-                    {
-                        transaction.Rollback();
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error during save operation (FileRecNumber: {FileRecNum}).", record.FileRecNum);
-                    createResult.Errors.Add("Error during save operation.");
-                    transaction.Rollback();
-                }
+                createResult.Add(package.Create(_documentManagmentService, 0, (int)record.CompanyId.Value));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error during save operation (FileRecNumber: {FileRecNum}).", record.FileRecNum);
+                createResult.Errors.Add("Error during save operation.");
             }
             if (!createResult.Successful)
             {
