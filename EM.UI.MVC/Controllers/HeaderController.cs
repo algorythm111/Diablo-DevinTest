@@ -230,7 +230,7 @@ namespace EM.UI.MVC.Controllers
         }
 
         [Transaction(Web = true)]
-        public void Netsuite()
+        public void OpenCase()
         {
             string DefaultLandingUrl = ConfigurationManager.AppSettings.Get("NetSuiteSSODefaultLandingUrl");
             string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
