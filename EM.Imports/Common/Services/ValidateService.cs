@@ -40,7 +40,7 @@ namespace EM.Imports.Common.Services
         {
             _importDal.InsertErrorLog(new IMP_ERRORLOG()
             {
-                ERRCODE = errorCode,
+                ERRCODE = errorCode - 1, //TODO: Compensation for current UI index offset. This should be fixed once all imports have been ported from stored procedures
                 ERRMSG = errorMessage,
                 ERRORTYPE = _workflowEnumTranslator.TranslateImportErrorType(importErrorType),
                 FIELDNAME = fieldName,

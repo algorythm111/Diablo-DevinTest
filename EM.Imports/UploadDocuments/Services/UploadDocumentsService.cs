@@ -111,7 +111,8 @@ namespace EM.Imports.UploadDocuments.Services
                     }
                     _uploadDocumentsDal.UpdateRecordStatus(record.RunLogid, record.FileRecNum, RecordStatus.Complete);
 
-                    //TODO: Below logic was taken from the stored procedure pattern.  Some of the runlog columns can be computed so this should be moved to the UI layer
+                    //TODO: Below logic was ported from the stored procedure pattern. 
+                    //      Values updated can be computed from existing data.  We may want the UI to compute on page refresh instead of updated this way. 
                     if (counter % 100 == 0) _importService.UpdateRunLog(runLogId, (stagingInfo?.CompletedCount ?? 0) + 1);
                 }
                 stagingInfo = _uploadDocumentsDal.GetStagingInfo(runLogId).FirstOrDefault();
