@@ -20,7 +20,7 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool CompanyExists(decimal runLogId, decimal fileRecNum, int errorCode, decimal? companyId, string clientCompanyId)
+        public bool CompanyIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? companyId, string clientCompanyId)
         {
             if (companyId.HasValue) return true;
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.ParentRecordNotFound, errorCode, keyValue: clientCompanyId);
@@ -28,7 +28,7 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool EquityHolderExists(decimal runLogId, decimal fileRecNum, int errorCode, decimal? equityHolderId, string equityHolderCode)
+        public bool EquityHolderIdHasValue(decimal runLogId, decimal fileRecNum, int errorCode, decimal? equityHolderId, string equityHolderCode)
         {
             if (equityHolderId.HasValue) return true;
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.ParentRecordNotFound, errorCode, keyValue: equityHolderCode);
@@ -40,7 +40,7 @@ namespace EM.Imports.Common.Services
         {
             _importDal.InsertErrorLog(new IMP_ERRORLOG()
             {
-                ERRCODE = errorCode,
+                ERRCODE = errorCode - 1, //TODO: Compensation for current UI index offset. This should be fixed once all imports have been ported from stored procedures
                 ERRMSG = errorMessage,
                 ERRORTYPE = _workflowEnumTranslator.TranslateImportErrorType(importErrorType),
                 FIELDNAME = fieldName,
@@ -65,6 +65,7 @@ namespace EM.Imports.Common.Services
         {
             date = null;
             if (!string.IsNullOrWhiteSpace(fieldValue)
+                && !string.IsNullOrWhiteSpace(format)
                 && DateTime.TryParseExact(fieldValue, format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
             {
                 date = tempDate;

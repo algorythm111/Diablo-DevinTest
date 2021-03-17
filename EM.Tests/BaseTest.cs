@@ -402,10 +402,11 @@ namespace EM.Tests
 
             #region Imports
             collection.AddScoped<IHangfireJobs, HangfireJobManager>();
-            collection.AddScoped<IImportFactory, ImportFactory>();
             collection.AddScoped<IImportDal, ImportDal>();
-            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IImportService, ImportService>();
             collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
+            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
             collection.AddScoped<IValidateService, ValidateService>();
             #endregion
 

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -11,6 +7,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
@@ -18,8 +15,12 @@ using EM.Entities.Plans;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -28,12 +29,18 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<PlanRepository>();
         private readonly ISecuritiesRepository _securitiesRepository;
         private readonly IAwardRepository _awardRepository;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
-        public PlanRepository(IOracleContext databaseContext, ISecuritiesRepository securitiesRepository ,IAwardRepository awardRepository)
-            : base(databaseContext)
+        public PlanRepository(
+            IOracleContext databaseContext,
+            ISecuritiesRepository securitiesRepository,
+            IAwardRepository awardRepository,
+            IDocumentManagementRepository documentManagementRepository
+            ) : base(databaseContext)
         {
             _securitiesRepository = securitiesRepository;
             _awardRepository = awardRepository;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         [Transaction]
@@ -966,6 +973,18 @@ namespace EM.Entities.Repositories
             {
                 Log.Error(ex, "Error deleting plan");
                 result.AddError("Unable to delete plan");
+                return result;
+            }
+
+            try
+            {
+                result.RecordsChanged += _documentManagementRepository
+                    .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Plan, planId, companyId);
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Error deleting document package plan link");
+                result.Warnings.Add("Unable to delete document package plan link");
             }
 
             return result;
@@ -1060,7 +1079,7 @@ namespace EM.Entities.Repositories
                 return new SaveResult() { Errors = new[] { "Error converting proposed security." } };
             }
 
-            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId , true);
+            var deleteResult = DeletePlan(planWithRoundingRules.Id, companyId, userId, true);
 
             if (!deleteResult.Successful)
             {
@@ -2798,8 +2817,8 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.AssumedGrantPrice = entity.AssumedGrantPrice;
-                plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue 
-                    ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() } 
+                plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue
+                    ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() }
                     : default;
 
                 // only get Grant Naming Rules if getting a specific plan

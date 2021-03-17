@@ -76,6 +76,14 @@ using Certent.EM.Hangfire.Abstractions;
 using EM.Services.Background;
 using EM.Imports.Common.Factories.Interfaces;
 using EM.Imports.Common.Factories;
+using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.Services.Interfaces;
+using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.Imports.UploadDocuments.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess;
+using EM.Imports.Common.Services;
+using EM.Imports.UploadDocuments.Services;
+using EM.Imports.UploadDocuments.DataAccess;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -520,8 +528,15 @@ namespace EM.Services
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
 
-            collection.AddScoped<IImportFactory, ImportFactory>();
+            #region Imports
             collection.AddScoped<IHangfireJobs, HangfireJobManager>();
+            collection.AddScoped<IImportDal, ImportDal>();
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IImportService, ImportService>();
+            collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
+            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IValidateService, ValidateService>();
+            #endregion
 
             return collection.BuildServiceProvider(true);
         }

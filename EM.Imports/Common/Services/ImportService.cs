@@ -1,7 +1,6 @@
 ﻿using EM.Entities.Importer;
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.Services.Interfaces;
-using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
 using System;
 using System.Linq;
@@ -10,30 +9,23 @@ namespace EM.Imports.Common.Services
 {
     public class ImportService : IImportService
     {
-        private readonly ILogger<ImportService> _logger;
         private readonly IImportDal _importDal;
 
-        public ImportService(ILogger<ImportService> logger, IImportDal importDal)
+        public ImportService(IImportDal importDal)
         {
-            _logger = logger;
             _importDal = importDal;
         }
 
         [Transaction]
-        public decimal? GetCompanyId(decimal runLogId)
-        {
-            return _importDal.GetCompanyIds(runLogId).companyId;
-        }
-
-        [Transaction]
-        public void UpdateRunLog(decimal runLogId, decimal totalRecordsProcessed)
+        public void UpdateRunLog(decimal runLogId, decimal completedCount, bool updateEndTimeIfCompleted = false)
         {
             var entity = GetRunLog(runLogId);
-            var (errorCount, errorRecords, errorTypes) = _importDal.GetErrorLogStats(entity.RUNLOGID);
-            entity.CORRECTRECORDS = totalRecordsProcessed - errorRecords;
-            entity.ERRORRECORDS = errorRecords;
-            entity.ERRORTYPES = errorTypes;
-            entity.NOOFERRORS = errorCount;
+            var errorStats = _importDal.GetErrorLogInfo(entity.RUNLOGID).FirstOrDefault();
+            entity.CORRECTRECORDS = completedCount - (errorStats?.ErrorRecords ?? 0);
+            entity.ERRORRECORDS = errorStats?.ErrorRecords ?? 0;
+            entity.ERRORTYPES = errorStats?.ErrorTypes == null ? null : string.Join(string.Empty, errorStats.ErrorTypes);
+            entity.NOOFERRORS = errorStats?.ErrorCount ?? 0;
+            if (updateEndTimeIfCompleted && entity.RECSINSTAGING.HasValue && entity.RECSINSTAGING.Value > 0 && entity.RECSINSTAGING.Value == completedCount) entity.ENDTIME = DateTime.Now;
             _importDal.SaveChanges();
         }
 

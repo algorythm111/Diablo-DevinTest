@@ -5,6 +5,7 @@ using EM.Entities.Importer.Enums;
 using EM.Entities.Results;
 using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess.Models;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.DataAccess.Models;
 using Microsoft.Extensions.Logging;
@@ -32,6 +33,17 @@ namespace EM.Imports.UploadDocuments.DataAccess
         }
 
         [Transaction]
+        public IQueryable<DocumentCategory> GetDocumentCategories()
+        {
+            return _context.EMS_PARTICIPANT_DOCUMENT_CAT
+                .Select(x => new DocumentCategory()
+                {
+                    CategoryId = x.CATEGORYID,
+                    Prefix = x.PREFIX
+                });
+        }
+
+        [Transaction]
         public decimal GetMinimumErrorLogRowNumber(decimal runLogId)
         {
             return _context.IMP_ERRORLOG
@@ -39,33 +51,6 @@ namespace EM.Imports.UploadDocuments.DataAccess
                 .Select(x => x.ROWNO)
                 .OrderBy(x => x)
                 .FirstOrDefault();
-        }
-
-        [Transaction]
-        public IQueryable<UnassociatedUploadDocument> GetUnassociatedAttachments(decimal runLogId)
-        {
-            return _context.IMP_ATTACHMENTS_STAGINGS
-                .Where(x => x.RUNLOGID == runLogId)
-                .GroupJoin(
-                    _context.IMP_UPLOAD_DOCUMENTS_STAGINGS,
-                    x => new { x.RUNLOGID, FileName = x.NAME },
-                    y => new { y.RUNLOGID, FileName = y.FILENAME },
-                    (x, y) => new { Staging = x, Associated = y.Any() })
-                .Where(x => x.Associated == false)
-                .Select(x => new UnassociatedUploadDocument()
-                {
-                    AttachmentNumber = x.Staging.ATTACHMENTNUMBER,
-                    Name = x.Staging.NAME,
-                    RunLogId = x.Staging.RUNLOGID
-                });
-        }
-
-        [Transaction]
-        public IQueryable<decimal?> GetUnprocessedFileRecordNumbers(decimal runLogId)
-        {
-            return _context.IMP_UPLOAD_DOCUMENTS_STAGINGS
-                .Where(x => x.RUNLOGID == runLogId && (!x.Status.HasValue || x.Status.Value == RecordStatus.None))
-                .Select(x => (decimal?)x.FILERECNUM);
         }
 
         [Transaction]
@@ -118,6 +103,38 @@ namespace EM.Imports.UploadDocuments.DataAccess
                         RunLogid = x.Staging.RUNLOGID,
                         SecondaryCode = x.SECONDARYCODE
                     });
+        }
+
+        [Transaction]
+        public IQueryable<StagingInfo> GetStagingInfo(decimal runLogId)
+        {
+            return _context.IMP_UPLOAD_DOCUMENTS_STAGINGS
+                .Where(x => x.RUNLOGID == runLogId)
+                .GroupBy(x => 1)
+                .Select(x => new StagingInfo()
+                {
+                    CompletedCount = x.Count(y => y.Status.HasValue && y.Status.Value == RecordStatus.Complete),
+                    FirstUnprocessedFileRecordNumber = x.Where(y => !y.Status.HasValue || y.Status.Value == RecordStatus.None).Select(y => (decimal?)y.FILERECNUM).FirstOrDefault()
+                });
+        }
+
+        [Transaction]
+        public IQueryable<UnassociatedUploadDocument> GetUnassociatedAttachments(decimal runLogId)
+        {
+            return _context.IMP_ATTACHMENTS_STAGINGS
+                .Where(x => x.RUNLOGID == runLogId)
+                .GroupJoin(
+                    _context.IMP_UPLOAD_DOCUMENTS_STAGINGS,
+                    x => new { x.RUNLOGID, FileName = x.NAME },
+                    y => new { y.RUNLOGID, FileName = y.FILENAME },
+                    (x, y) => new { Staging = x, Associated = y.Any() })
+                .Where(x => x.Associated == false)
+                .Select(x => new UnassociatedUploadDocument()
+                {
+                    AttachmentNumber = x.Staging.ATTACHMENTNUMBER,
+                    Name = x.Staging.NAME,
+                    RunLogId = x.Staging.RUNLOGID
+                });
         }
 
         [Transaction]

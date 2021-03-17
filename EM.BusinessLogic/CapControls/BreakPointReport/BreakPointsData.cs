@@ -109,15 +109,15 @@ namespace EM.BusinessLogic.CapControls
 						else if (sbp.IssueType == SecurityIssueTypes.Warrant)
 							desc = "Warrants convert into common stock";
 						else if (sbp.IssueType == SecurityIssueTypes.ConDebt)
-							desc = "Debt convert into common stock";
+							desc = "Debts convert into common stock";
 					}
 					if (BP.SeriesPrefWar.ContainsKey(sbp.SeriesKey))
 					{
-						desc = "Warrants converts into preferred stock";
+						desc = "Warrants convert into preferred stock";
 					}
 					if (BP.SeriesPrefDebt.ContainsKey(sbp.SeriesKey))
 					{
-						desc = "Debt converts into preferred stock";
+						desc = "Debts convert into preferred stock";
 					}
 				}
 				else if (sbp.BPType == BreakPointTypes.ConvertBelowCap)

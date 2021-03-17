@@ -92,7 +92,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId);
         ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup);
         UserAccountOptions GetUserAccountOptions(int comapnyId);
-
+        bool IsSalesforceSamlSSOEnabled(int userID);
         List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit);
         List<EquityHolder> GetAvailableProxyEquityHoldersByCompany(int proxyCompanyId, string searchTerm, int limit);
 

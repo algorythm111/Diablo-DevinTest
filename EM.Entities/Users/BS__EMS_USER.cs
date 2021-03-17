@@ -79,6 +79,9 @@ namespace EM.Entities.Users
         public string SSOENABLED { get; set; }
 
         [StringLength(1)]
+        public string SUPPORTCASEPROVIDER { get; set; }
+
+        [StringLength(1)]
         public string NEWDEVICELOGINNOTIFY { get; set; }
 
         [StringLength(1)]

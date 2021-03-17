@@ -14,7 +14,8 @@ namespace EM.Services.Mappings.FromDTO.Analytics
         /// </summary>
         protected override void Configure()
         {
-            Mapper.CreateMap<ProposedSeriesDTO, ProposedSeries>();
+            Mapper.CreateMap<ProposedSeriesDTO, ProposedSeries>()
+                .ForMember(dest => dest.Id, opt => opt.MapFrom(src =>  src.Id.Split('_')[0]));
         }
     }
 }
