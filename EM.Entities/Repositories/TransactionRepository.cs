@@ -1235,7 +1235,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, "Error deleting document package links for SecurityIssue ID: {0}", entity.SECURITYISSUEID);
+                    Log.Warning(ex, "Error deleting document package links for SecurityIssue ID: {securityIssueId}", entity.SECURITYISSUEID);
                     result.Warnings.Add("Unable to delete document package security transaction links.");
                 }
             }
