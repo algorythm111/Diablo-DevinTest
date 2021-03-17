@@ -164,7 +164,7 @@ namespace EM.Services.Controllers
             const string issuerIdentifier = "https://certent.com";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("SaleforceSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
-            string resipientUri = ConfigurationManager.AppSettings.Get("SaleforceResipientUri");
+            string resipientUri = ConfigurationManager.AppSettings.Get("SaleforceRecipientUri");
             string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
 
             try
@@ -196,7 +196,7 @@ namespace EM.Services.Controllers
             string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
             string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId"); 
-            string resipientUri = ConfigurationManager.AppSettings.Get("NetSuiteResipientUri");
+            string resipientUri = ConfigurationManager.AppSettings.Get("NetSuiteRecipientUri");
             string encryptThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
             string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
 
