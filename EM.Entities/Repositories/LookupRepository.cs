@@ -1509,7 +1509,8 @@ namespace EM.Entities.Repositories
                         var deleteResult = documentManagementRepository
                             .DeleteDocumentPackageRecipientLinks(RecipientLinkType.GrantPackageCode, lookupValueId, companyId);
                         result.RecordsChanged += deleteResult;
-                        Log.Information("Automatically deleted {0} document package link(s) to GrantPackageCode ID: {1} for Company ID: {2}", deleteResult, lookupValueId, companyId);
+                        Log.Information("Automatically deleted {deleteResult} document package link(s) to GrantPackageCode ID: {lookupValueId} for Company ID: {companyId}",
+                            deleteResult, lookupValueId, companyId);
                     }
                 }
                 catch (Exception ex)

@@ -1231,7 +1231,8 @@ namespace EM.Entities.Repositories
                     var deleteResult = _documentManagementRepository
                         .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
                     result.RecordsChanged += deleteResult;
-                    Log.Information("Automatically deleted {0} document package link(s) to SecurityIssue ID: {1} for Company ID: {2}", deleteResult, entity.SECURITYISSUEID, companyId);
+                    Log.Information("Automatically deleted {deleteResult} document package link(s) to SecurityIssue ID: {securityIssueId} for Company ID: {companyId}",
+                        deleteResult, entity.SECURITYISSUEID, companyId);
                 }
                 catch (Exception ex)
                 {
