@@ -241,8 +241,8 @@ namespace EM.UI.MVC.Controllers
             var _response = api.CallMethod<string>("menu/IsSalesforceSamlSSOEnabled", HttpMethod.Get, out code);
             if (_response.ToBool())
             {                
-                DefaultLandingUrl = ConfigurationManager.AppSettings.Get("SaleforceSSODefaultLandingUrl");
-                urlForPost = ConfigurationManager.AppSettings.Get("SaleforceSSOUrlForPost");
+                DefaultLandingUrl = ConfigurationManager.AppSettings.Get("Saleforce_SSO_Relay_State");
+                urlForPost = ConfigurationManager.AppSettings.Get("Saleforce_SSO_Url_For_Post");
                  _response = api.CallMethod<string>("menu/salesforceSAML", HttpMethod.Get, out code);
             }
             else
