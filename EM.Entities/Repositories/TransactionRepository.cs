@@ -1162,75 +1162,82 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var visitedIsserIds = new List<decimal>();
 
-            using (var transaction = context.Database.BeginTransaction())
+            try
             {
-                try
+                //delete the security
+                foreach (var entity in entities)
                 {
-                    //delete the security
-                    foreach (var entity in entities)
+                    var userParams = new[]
                     {
-                        var userParams = new[]
-                        {
-                            new OracleParameter("InSecurityIssueID", OracleDbType.Decimal).Value = entity.SECURITYISSUEID,
-                            new OracleParameter("InUserID", OracleDbType.Varchar2).Value = userId,
-                        };
-                        context.Database.ExecuteSqlCommand(
-                            "BEGIN SP_EMS_SECURITY_TXN_DEL(InSecurityIssueID => :InSecurityIssueID,InUserID => :InUserID); END;",
-                            userParams);
-                        result.RecordsChanged++;
+                        new OracleParameter("InSecurityIssueID", OracleDbType.Decimal).Value = entity.SECURITYISSUEID,
+                        new OracleParameter("InUserID", OracleDbType.Varchar2).Value = userId,
+                    };
+                    context.Database.ExecuteSqlCommand(
+                        "BEGIN SP_EMS_SECURITY_TXN_DEL(InSecurityIssueID => :InSecurityIssueID,InUserID => :InUserID); END;",
+                        userParams);
+                    result.RecordsChanged++;
 
-                        // if there was a warrant attached, i.e. this transaction was a result of warrant exercise 
-                        // then clear out the exercise date so the warrant can be reused.
-                        // Issue type code = W means it was actually created from a warrant. Sanity Check!!!
-                        if (entity.WARRANTID.HasValue && entity.ISSUETYPECODE == "W")
-                        {
-                            var warrant =
-                                context.BS__EMS_WARRANTS.FirstOrDefault(x => x.WARRANTID == entity.WARRANTID.Value);
-                            if (warrant != null)
-                            {
-                                warrant.EXERCISEDATE = null;
-                                result.RecordsChanged += context.SaveChanges();
-                            }
-                        }
-
-                        // delete all document package links of this security issue
-                        result.RecordsChanged += _documentManagementRepository
-                            .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
-                    }
-
-                    //revert the original to active
-                    foreach (var deletionId in convertedIds)
+                    // if there was a warrant attached, i.e. this transaction was a result of warrant exercise 
+                    // then clear out the exercise date so the warrant can be reused.
+                    // Issue type code = W means it was actually created from a warrant. Sanity Check!!!
+                    if (entity.WARRANTID.HasValue && entity.ISSUETYPECODE == "W")
                     {
-                        // find the original
-                        var origIssueId = entities.Where(x => x.SECURITYISSUEID == deletionId).Select(x => x.TRANSFERREFERENCEID).FirstOrDefault();
-
-                        // update the original status
-                        if (origIssueId != null && !visitedIsserIds.Contains((decimal)origIssueId))
+                        var warrant =
+                            context.BS__EMS_WARRANTS.FirstOrDefault(x => x.WARRANTID == entity.WARRANTID.Value);
+                        if (warrant != null)
                         {
-                            visitedIsserIds.Add((decimal)origIssueId);
-                            var origIssue = context.BS__EMS_SECURITY_ISSUES.FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYISSUEID == origIssueId);
-                            if (origIssue == null)
-                            {
-                                result.AddError("Cannot locate original security issue");
-                                return result;
-                            }
-                            origIssue.STATUS = "A";
-                            origIssue.LASTMODDATETIME = DateTime.Now;
-                            origIssue.CANCELLATIONDATE = null;
-
+                            warrant.EXERCISEDATE = null;
                             result.RecordsChanged += context.SaveChanges();
                         }
                     }
                 }
+
+                //revert the original to active
+                foreach (var deletionId in convertedIds)
+                {
+                    // find the original
+                    var origIssueId = entities.Where(x => x.SECURITYISSUEID == deletionId).Select(x => x.TRANSFERREFERENCEID).FirstOrDefault();
+
+                    // update the original status
+                    if (origIssueId != null && !visitedIsserIds.Contains((decimal)origIssueId))
+                    {
+                        visitedIsserIds.Add((decimal)origIssueId);
+                        var origIssue = context.BS__EMS_SECURITY_ISSUES.FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYISSUEID == origIssueId);
+                        if (origIssue == null)
+                        {
+                            result.AddError("Cannot locate original security issue");
+                            return result;
+                        }
+                        origIssue.STATUS = "A";
+                        origIssue.LASTMODDATETIME = DateTime.Now;
+                        origIssue.CANCELLATIONDATE = null;
+
+                        result.RecordsChanged += context.SaveChanges();
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unable to delete selected security transactions");
+                result.AddError("Unable to delete selected security transactions");
+                return result;
+            }
+
+            foreach (var entity in entities)
+            {
+                try
+                {
+                    // delete all document package links of this security issue
+                    var deleteResult = _documentManagementRepository
+                        .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {0} document package link(s) to SecurityIssue ID: {1} for Company ID: {2}", deleteResult, entity.SECURITYISSUEID, companyId);
+                }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Unable to delete selected security transactions");
-                    result.AddError("Unable to delete selected security transactions");
-                    transaction.Rollback();
-                    return result;
+                    Log.Warning(ex, "Error deleting document package security transaction links");
+                    result.Warnings.Add("Unable to delete document package security transaction links.");
                 }
-
-                transaction.Commit();
             }
 
             return result;

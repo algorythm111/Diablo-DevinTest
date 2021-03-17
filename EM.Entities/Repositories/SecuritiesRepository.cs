@@ -204,8 +204,10 @@ namespace EM.Entities.Repositories
                     result.RecordsChanged += context.SaveChanges();
 
                     // delete document package security links
-                    result.RecordsChanged += documentManagementRepository
+                    var deleteResult = documentManagementRepository
                         .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Security, securityId, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {0} document package link(s) to Security ID: {1} for Company ID: {2}", deleteResult, securityId, companyId);
                 }
                 catch (Exception ex)
                 {
