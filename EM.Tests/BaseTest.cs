@@ -6,6 +6,7 @@ using Certent.EM.AppMonitoring.NewRelic.Serialization;
 using Certent.EM.DocumentManagement.Abstractions;
 using Certent.EM.DocumentManagement.Abstractions.Models;
 using Certent.EM.DocumentManagement.ESignGenie;
+using Certent.EM.Hangfire.Abstractions;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
@@ -34,7 +35,18 @@ using EM.Entities.Helpers;
 using EM.Entities.Repositories;
 using EM.Entities.Repositories.Infrastructure;
 using EM.Entities.Repositories.Validation;
+using EM.Imports.Common.DataAccess;
+using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.Factories;
+using EM.Imports.Common.Factories.Interfaces;
+using EM.Imports.Common.Services;
+using EM.Imports.Common.Services.Interfaces;
+using EM.Imports.UploadDocuments.DataAccess;
+using EM.Imports.UploadDocuments.DataAccess.Interfaces;
+using EM.Imports.UploadDocuments.Services;
+using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.Services.Adatpers;
+using EM.Services.Background;
 using EM.Services.Controllers;
 using EM.Services.Providers;
 using EM.Services.Services;
@@ -173,6 +185,7 @@ namespace EM.Tests
         public IOracleFunctions OracleFunctions => _scope.ServiceProvider.GetService<IOracleFunctions>();
         public IGrantDal GrantDal => _scope.ServiceProvider.GetService<IGrantDal>();
         public IDocumentManagementDal DocumentManagementDal => _scope.ServiceProvider.GetService<IDocumentManagementDal>();
+        public IHangfireJobs HangfireJobManager => _scope.ServiceProvider.GetService<IHangfireJobs>();
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -397,6 +410,16 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+
+            #region Imports
+            collection.AddScoped<IHangfireJobs, HangfireJobManager>();
+            collection.AddScoped<IImportDal, ImportDal>();
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IImportService, ImportService>();
+            collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
+            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IValidateService, ValidateService>();
+            #endregion
 
             //Add .Net Core Style Configuration
             collection.AddScoped(isp =>
