@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
         public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null)
         {
             List<int> investorList = new List<int>();
-            if (investor != null && investor[0].ToLower() == "all")
+            if (investor != null && investor.Count>0 && investor[0].ToLower() == "all")
             {
                 var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == clientID).Select(x => new { participantId = x.EQUITYHOLDERID });
                 foreach (var participant in participantEntities)
@@ -651,7 +651,7 @@ namespace EM.Entities.Repositories
                     investorList.Add(participant.participantId.ToInt());
                 }
             }
-            else if (investor != null && investor[0].ToLower() != "none")
+            else if (investor != null && investor.Count > 0 && investor[0].ToLower() != "none")
             {
                 investorList = investor.Select(x => Int32.Parse(x)).ToList();
             }
