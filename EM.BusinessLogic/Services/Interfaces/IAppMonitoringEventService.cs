@@ -12,5 +12,6 @@ namespace EM.BusinessLogic.Services.Interfaces
         Task SubmitDocumentManagementMigrationEvent(DocumentManagementCompanyDataMigrationEvent documentManagementMigrationEvent);
         Task SubmitDocumentManagementDocumentMigrationEvent(DocumentManagementDocumentMigrationEvent documentManagementDocumentMigrationEvent);
         Task SubmitDocumentManagementMigrationEvent(DocumentManagementMigrationEvent @event);
+        Task SubmitEvent(DocumentManagementAutoDeletePackageRecipientLinkEvent @event);
     }
 }
