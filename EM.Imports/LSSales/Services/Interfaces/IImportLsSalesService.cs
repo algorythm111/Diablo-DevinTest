@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Imports.UploadDocuments.Services.Interfaces
+namespace EM.Imports.LSSales.Services.Interfaces
 {
     public interface IImportLsSalesService : IImport
     {
