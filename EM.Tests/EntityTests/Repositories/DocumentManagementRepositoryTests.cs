@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Translators;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.DTO.Common;
 using EM.DTO.Documents;
 using EM.DTO.Documents.Enums;
@@ -2299,11 +2300,12 @@ namespace EM.Tests.EntityTests.Repositories
             IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null)
+            IAwardEnumTranslator awardEnumTranslator = null,
+            IAppMonitoringEventService appMonitoringEventService = null)
         {
             return new DocumentManagementRepository(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator);
+                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService);
         }
 
         private static DocumentManagementRepository CreateUUTForParts(IOracleContext oracleContext = null,
@@ -2319,11 +2321,12 @@ namespace EM.Tests.EntityTests.Repositories
             IContactInfoDal contactInfoDal = null,
             IGrantDal grantDal = null,
             ITransactionDal transactionDal = null,
-            IAwardEnumTranslator awardEnumTranslator = null)
+            IAwardEnumTranslator awardEnumTranslator = null,
+            IAppMonitoringEventService appMonitoringEventService = null)
         {
             return Substitute.ForPartsOf<DocumentManagementRepository>(oracleContext, lookUpCategoryTranslator, communicationRepository, equityHolderQueryFactory,
                 logger, notificationEnumTranslator, securityEnumTranslator, documentManagementDal, oracleFunctions,
-                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator);
+                equityHolderEnumTranslator, contactInfoDal, grantDal, transactionDal, awardEnumTranslator, appMonitoringEventService);
         }
     }
 }
