@@ -741,13 +741,18 @@ namespace EM.Entities.Repositories
                                 commonTotal.SharesIssued += f.SharesIssued;
                             }
 
-                            investor.TotalList.AddRange(investor.CommonList
+                            //Need to exclude this currently because it is causing duplicate records in TotalDTO
+                            //History-  it would be better to change the DTO's to return multiple lists for each section with their own totals; however, it will 
+                            //          require the UI for the report to be changed to display multiple lists of each DTO rather than the single DTO.  If it is
+                            //          decided to separate all the sections into individual tables, it might be better to fix the DTO and removed the use of this
+                            //          TotalDTO
+                            /*investor.TotalList.AddRange(investor.CommonList
                                 .GroupBy(l => l.Name)
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
                             commonTotal.CalcedReturn =
-                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);
+                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);*/
                             investor.CommonList.Add(commonTotal);
                         }
 
