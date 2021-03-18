@@ -100,7 +100,9 @@
         this.createSharesDepositRequest = (lotIds: number[], depositType: createDepositType) => {
 
             $confirm(
-                { text: 'Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?' },
+                {
+                    text: `All tax updates should be completed and reviewed prior to pressing OK below. \n \
+                           Warning: Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?` },
                 { size: 'sm' })
                 .then(() => {
                     this.spinnerStatus.active = true;
