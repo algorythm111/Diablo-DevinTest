@@ -640,7 +640,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null)
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y")
         {
             List<int> investorList = new List<int>();
             if (investor != null && investor.Count>0 && investor[0].ToLower() == "all")
@@ -1049,7 +1049,8 @@ namespace EM.Entities.Repositories
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
                 filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value=="true",
-                filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList());
+                filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList(),
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest").ReportFilterItems[0].Id);
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
@@ -1185,7 +1186,8 @@ namespace EM.Entities.Repositories
         public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
-            if(outcomeScenario.ReportFilterItems.Count() > 0)
+            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest");
+            if (outcomeScenario.ReportFilterItems.Count() > 0)
                 return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
             else
             {

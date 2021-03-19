@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<SharesNotSent> GetSharesNotSent(int companyId);
         void ClearValidationData(int companyId);
         List<BreakpointReport> GetBreakpointReport(int clientID, DateTime exitDate);
-        PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll=false, List<string> investor=null);
+        PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll=false, List<string> investor=null, string incProfitInterest = "Y");
         List<OutcomeAnalysisSelection> GetOutcomeAnalysisSelection(int clientID, Guid userID);
         List<WaterfallAnalysis> GetWaterfalAnalysis();
          string GetReportJsonData(string reportCode, int companyId, List<ReportFilter> filters);

@@ -125,7 +125,7 @@
                 data: () => ({
                     title: 'Personal Outcome Analysis',
                     reportCode: 'Personal_Outcome_Analysis',
-                    filterCodes: ['OutcomeScenario', 'Participants', 'ShowOwnershipWithZeroProceeds', 'ReportType'],
+                    filterCodes: ['OutcomeScenario', 'Participants', 'IncProfitInterest', 'ShowOwnershipWithZeroProceeds', 'ReportType'],
                     isInteractive: false
                 })
             });
