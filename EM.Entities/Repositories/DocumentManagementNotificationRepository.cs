@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
             {
                 BS__EMS_ROLE = null,
                 BS__EMS_USER = null,
-                DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("").GetNextVal(),
+                DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("seq_document_envelope_event").GetNextVal(),
                 DOCUMENTENVELOPEID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
                 DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
                 DOCUMENT_ENVELOPE = null,
