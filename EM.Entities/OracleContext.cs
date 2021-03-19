@@ -822,7 +822,12 @@ namespace EM.Entities
         public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
         public DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
-        
+
+        #region Imports
+        public DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
+        public DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
+        #endregion
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -838,6 +843,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
             modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
+            modelBuilder.Conventions.Add(new F_DATE_TO_CHAR_Convention());
             #endregion
 
             // load function conventions
@@ -1551,6 +1557,11 @@ namespace EM.Entities
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
+
+            #region Imports
+            modelBuilder.Configurations.Add(new IMP_ATTACHMENTS_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
+            #endregion
         }
 
         [Transaction]

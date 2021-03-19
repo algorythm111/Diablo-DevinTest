@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.AppMonitoring;
+using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Queries;
 using EM.BusinessLogic.CompanyContacts.Queries;
 using EM.BusinessLogic.Documents;
@@ -9,17 +10,15 @@ using EM.BusinessLogic.Documents.Queries;
 using EM.BusinessLogic.Documents.Recipients;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Queries;
-using EM.BusinessLogic.Exercises.Queries;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Translators;
 using EM.BusinessLogic.Notifications.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Queries;
-using EM.BusinessLogic.Preclearance;
 using EM.BusinessLogic.Securities;
+using EM.BusinessLogic.Services.Interfaces;
 using EM.BusinessLogic.Transactions;
-using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Transactions.Queries;
 using EM.DTO.Common;
 using EM.DTO.Documents;
@@ -55,13 +54,10 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
-using System.Data.Linq;
 using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
-using System.Security.Cryptography.Xml;
 using System.Threading.Tasks;
 using System.Web;
 using Z.EntityFramework.Plus;
@@ -83,6 +79,7 @@ namespace EM.Entities.Repositories
         private readonly IGrantDal _grantDal;
         private readonly ITransactionDal _transactionDal;
         private readonly IAwardEnumTranslator _awardEnumTranslator;
+        private readonly IAppMonitoringEventService _appMonitoringEventService;
 
         public DocumentManagementRepository(IOracleContext databaseContext,
             LookUpCategoryTranslator lookUpCategoryTranslator,
@@ -97,8 +94,9 @@ namespace EM.Entities.Repositories
             IContactInfoDal contactInfoDal,
             IGrantDal grantDal,
             ITransactionDal transactionDal,
-            IAwardEnumTranslator awardEnumTranslator) :
-            base(databaseContext)
+            IAwardEnumTranslator awardEnumTranslator,
+            IAppMonitoringEventService appMonitoringEventService
+            ) : base(databaseContext)
         {
             _lookUpCategoryTranslator = lookUpCategoryTranslator;
             _communicationRepository = communicationRepository;
@@ -113,6 +111,7 @@ namespace EM.Entities.Repositories
             _grantDal = grantDal;
             _transactionDal = transactionDal;
             _awardEnumTranslator = awardEnumTranslator;
+            _appMonitoringEventService = appMonitoringEventService;
         }
 
         #region link
@@ -361,7 +360,16 @@ namespace EM.Entities.Repositories
                 .Where(x => entityLinkIdSelector.Invoke(x) == entityId);
 
             context.DOCUMENT_PKG_RCPT_LINKS.RemoveRange(entities);
-            return context.SaveChanges();
+            var result = context.SaveChanges();
+
+            _appMonitoringEventService.SubmitEvent(new DocumentManagementAutoDeletePackageRecipientLinkEvent()
+            {
+                CompanyId = companyId,
+                EntityId = entityId,
+                RecipientLinkType = recipientLinkType,
+            });
+
+            return result;
         }
 
         [Transaction]

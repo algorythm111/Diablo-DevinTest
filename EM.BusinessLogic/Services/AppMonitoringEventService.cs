@@ -1,9 +1,9 @@
 ﻿using Certent.EM.AppMonitoring;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.Services.Interfaces;
+using NewRelic.Api.Agent;
 using System;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Services
 {
@@ -12,15 +12,18 @@ namespace EM.BusinessLogic.Services
         private readonly IEventService<DocumentManagementCompanyDataMigrationEvent> _documentManagementCompanyDataMigrationEventService;
         private readonly IEventService<DocumentManagementDocumentMigrationEvent> _documentManagementDocumentMigrationEventService;
         private readonly IEventService<DocumentManagementMigrationEvent> _documentManagementMigrationEventService;
+        private readonly IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> _documentManagementAutoDeletePackageRecipientLinkEventService;
 
         public AppMonitoringEventService(
             IEventService<DocumentManagementCompanyDataMigrationEvent> documentManagementCompanyDataMigrationEventService,
             IEventService<DocumentManagementDocumentMigrationEvent> documentManagementDocumentMigrationEventService,
-            IEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService)
+            IEventService<DocumentManagementMigrationEvent> documentManagementMigrationEventService,
+            IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent> documentManagementAutoDeletePackageRecipientLinkEventService)
         {
             _documentManagementCompanyDataMigrationEventService = documentManagementCompanyDataMigrationEventService;
             _documentManagementDocumentMigrationEventService = documentManagementDocumentMigrationEventService;
             _documentManagementMigrationEventService = documentManagementMigrationEventService;
+            _documentManagementAutoDeletePackageRecipientLinkEventService = documentManagementAutoDeletePackageRecipientLinkEventService;
         }
 
         [Transaction]
@@ -42,6 +45,13 @@ namespace EM.BusinessLogic.Services
         {
             @event.Timestamp = DateTimeOffset.Now;
             await _documentManagementMigrationEventService.SubmitEvent(@event).ConfigureAwait(false);
+        }
+
+        [Transaction]
+        public async Task SubmitEvent(DocumentManagementAutoDeletePackageRecipientLinkEvent @event)
+        {
+            @event.Timestamp = DateTimeOffset.Now;
+            await _documentManagementAutoDeletePackageRecipientLinkEventService.SubmitEvent(@event).ConfigureAwait(false);
         }
     }
 }
