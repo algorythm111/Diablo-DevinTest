@@ -154,6 +154,7 @@ declare namespace admin.analytics {
         participants: ReportFilterItemDTO[],
         outcomeScenarios: ReportFilterItemDTO,
         reportType: string;
+        includeProfitInterestUnits: ReportFilterItemDTO;
     }
 
     const enum OutcomeScenarioType {
