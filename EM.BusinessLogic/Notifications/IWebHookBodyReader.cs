@@ -2,7 +2,7 @@
 {
     public interface IWebHookBodyReader
     {
-        public string GetNotificationId();
-        public string GetMessage();
+        string GetNotificationId();
+        string GetMessage();
     }
 }
