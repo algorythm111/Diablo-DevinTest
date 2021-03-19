@@ -151,7 +151,7 @@ namespace EM.BusinessLogic.Awards
                      VestingTemplateId > 0) || original.VestingStartDate != VestingStartDate ||
                     !original.VestingSchedules[original.VestingSchedules.Count - 1].VestingSegments.Any())
                 {
-                    repo.CreateVestingSchedules(Id, userId, "RS", original.VestingStartDate);
+                    repo.CreateVestingSchedules(Id, userId, "RS");
                     vestingScheduleUpdated = true;
                 }
 
