@@ -18,5 +18,7 @@
         /// This is the name for the "system" user
         /// </summary>
         public static string SystemUserName = "System";
+
+        public static string SendGridCustomArgNotificiationId = "certentNotificationId"; // Resolve: Is this a proper value? I feel something like SendGridNotificationId would be better.
     }
 }

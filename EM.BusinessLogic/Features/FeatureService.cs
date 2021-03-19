@@ -1,21 +1,26 @@
 ﻿using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
+using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
     public class FeatureService : IFeatureService
     {
         private readonly IEnumerable<IFeature> _features;
+        private readonly ILogger<IFeatureService> _logger;
 
-        public FeatureService(IEnumerable<IFeature> features)
+        public FeatureService(IEnumerable<IFeature> features,
+            ILogger<IFeatureService> logger)
         {
             _features = features;
+            _logger = logger;
         }
 
         [Transaction]
@@ -47,6 +52,18 @@ namespace EM.BusinessLogic.Features
             }
 
             return userProfileFeatures.ToList();
+        }
+
+        [Transaction]
+        public void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        {
+            var handlers = _features.Where(x => x.CanHandleNotificationWebhook(bodyReader)).ToList();
+            if (!handlers.Any())
+            {
+                _logger.LogWarning("No handlers for notification webhook");
+            }
+
+            handlers.ForEach(x => x.HandleNotificationWebhook(bodyReader));
         }
 
         [Trace]

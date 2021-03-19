@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
@@ -19,15 +20,18 @@ namespace EM.BusinessLogic.Features
         private readonly IFeatureRepository _featureRepository;
         private readonly IFeatureFilterRepository _featureFilterRepository;
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
+        private readonly IDocumentManagementNotificationRepository _documentManagementNotificationRepository;
 
         public DocumentManagementFeature(IFeatureRepository featureRepository,
             IFeatureFilterRepository featureFilterRepository,
-            ISchemaPropertiesRepository schemaPropertiesRepository)
+            ISchemaPropertiesRepository schemaPropertiesRepository,
+            IDocumentManagementNotificationRepository documentManagementNotificationRepository)
             : base(featureFilterRepository)
         {
             _featureRepository = featureRepository;
             _featureFilterRepository = featureFilterRepository;
             _schemaPropertiesRepository = schemaPropertiesRepository;
+            _documentManagementNotificationRepository = documentManagementNotificationRepository;
         }
 
         [Transaction]
@@ -72,6 +76,19 @@ namespace EM.BusinessLogic.Features
             }
 
             return base.FilterUserProfileFeatures(companyId, userProfileFeatures);
+        }
+
+        [Transaction]
+        public override bool CanHandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        {
+            return _documentManagementNotificationRepository.IsDocumentManagementNotification(bodyReader);
+        }
+
+        [Transaction]
+        public override void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        {
+            _documentManagementNotificationRepository.HandleNotificationWebhook(bodyReader);
+            base.HandleNotificationWebhook(bodyReader);
         }
 
         [Trace]

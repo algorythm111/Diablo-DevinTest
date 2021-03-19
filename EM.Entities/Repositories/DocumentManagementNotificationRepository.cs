@@ -1,0 +1,80 @@
+﻿using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Notifications;
+using EM.BusinessLogic.Notifications.Enums;
+using EM.DTO.Documents.Enums;
+using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Notifications;
+using EM.Utilities;
+using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.Repositories
+{
+    public class DocumentManagementNotificationRepository : IDocumentManagementNotificationRepository
+    {
+        private readonly IOracleContext _oracleContext;
+        private readonly INotificationDal _notificationDal;
+        private readonly IFeatureDal _featureDal;
+
+        public DocumentManagementNotificationRepository(
+            IOracleContext oracleContext,
+            INotificationDal notificationDal,
+            IFeatureDal featureDal)
+        {
+            _oracleContext = oracleContext;
+            _notificationDal = notificationDal;
+            _featureDal = featureDal;
+        }
+
+        [Transaction]
+        public void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        {
+            var record = _notificationDal.GetNotificationQueueByNotificationId(bodyReader.GetNotificationId())
+                .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
+                .Single();
+
+            _oracleContext.DOCUMENT_ENVELOPE_EVENTS.Add(new Documents.DOCUMENT_ENVELOPE_EVENT()
+            {
+                BS__EMS_ROLE = null,
+                BS__EMS_USER = null,
+                DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("").GetNextVal(),
+                DOCUMENTENVELOPEID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
+                DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
+                DOCUMENT_ENVELOPE = null,
+                DOCUMENT_ENVELOPE_MESSAGE = null,
+                DOCUMENT_ENVELOPE_RECIPIENT = null,
+                EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                EnvelopeEventType = EnvelopeEventType.NotificationQueueWebhookEvent,
+                EnvelopeMessageType = EnvelopeMessageType.NotificationQueueWebhookEvent, // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
+                NOTIFICATIONQUEUEID = record.NotificiationQueue.QUEUEID,
+                NOTIFICATION_QUEUE = record.NotificiationQueue,
+                PERFORMEDBY = ConstantProvider.SystemUserName,
+                ROLEID = null,
+                TIMESTAMP = DateTimeOffset.Now,
+                USERID = null,
+                USER_MESSAGE = bodyReader.GetMessage()
+            });
+            _oracleContext.SaveChanges();
+        }
+
+        [Transaction]
+        public bool IsDocumentManagementNotification(IWebHookBodyReader bodyReader)
+        {
+            IQueryable<Features.EMS_FEATURE> docManagementFeature = _featureDal.GetFeature(FeatureCode.DocumentManagement);
+            return _notificationDal.GetNotificationQueueByNotificationId(bodyReader.GetNotificationId())
+                .Select(x => x.NOTIFICATION_TYPE_TEMPLATE)
+                .Select(x => x.NOTIFICATION_TYPE)
+                .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS)
+                .Select(x => x.NOTIFICATION_GROUP)
+                .Where(x => x.NotificationGroupType == NotificationGroupType.Feature)
+                .Join(docManagementFeature, x1 => x1.ENTITYID, x2 => x2.FEATUREID, (x1, x2) => x1)
+                .Any();
+        }
+    }
+}

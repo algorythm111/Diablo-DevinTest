@@ -16,6 +16,7 @@
         RecipientValidationError,
         Error,
         RecipientError,
-        Migration
+        Migration,
+        NotificationQueueWebhookEvent,
     }
 }

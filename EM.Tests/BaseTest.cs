@@ -459,6 +459,9 @@ namespace EM.Tests
                 Environment = "local",
             });
 
+            collection.AddScoped<IFeatureDal, FeatureDal>();
+            collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
+
             // non-db dependency injection
             collection.AddTransient<IPathProvider>(isp => new TestPathProvider(""));
 

@@ -26,6 +26,12 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
+        public IWebHookBodyReader GetBodyReader(string body)
+        {
+            return new SendGridWebhookBodyReader(body);
+        }
+
+        [Transaction]
         public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             var toAddress = new EmailAddress(email);

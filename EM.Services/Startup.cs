@@ -378,6 +378,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
+            collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -548,6 +549,8 @@ namespace EM.Services
             collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
             collection.AddScoped<IValidateService, ValidateService>();
             #endregion
+
+            collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
 
             return collection.BuildServiceProvider(true);
         }
