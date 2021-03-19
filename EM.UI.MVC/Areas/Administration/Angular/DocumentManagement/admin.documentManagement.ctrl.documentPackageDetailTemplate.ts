@@ -498,8 +498,14 @@
                 return false;
             }
 
-            private resetSavedState() {
-                this.savedData = angular.toJson(this.vm.package);
+            private resetSavedState(propertyName: string = null) {
+                if (propertyName && propertyName in this.vm.package) {
+                    var saved = angular.fromJson(this.savedData);
+                    saved[propertyName] = this.vm.package[propertyName];
+                    this.savedData = angular.toJson(saved);
+                } else {
+                    this.savedData = angular.toJson(this.vm.package);
+                }
             }
 
             private watchStateChange() {
@@ -698,7 +704,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
                                 this.vm.package.documents.splice(index, 1);
-                                this.resetSavedState();
+                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("documents"));
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
@@ -722,7 +728,7 @@
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
-                                this.resetSavedState();
+                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -1456,7 +1462,7 @@
                                         type: "success",
                                         message: alertStr
                                     });
-                                    this.resetSavedState();
+                                    this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
                                 })
                                 .catch(error => {
                                     this.uiAlertsService.clearAlerts();
