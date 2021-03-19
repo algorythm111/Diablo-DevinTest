@@ -65,6 +65,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
+                documentManagementDal.EntityLinkIdSelector().Returns(x => 0);
 
                 documentManagementDal.GetEnvelopeRecipientLinkDocumentDatas(companyId)
                     .Returns(new List<DocumentEnvelopeRecipientLinkDocumentDatas>() { envelopeData }.AsQueryable());
@@ -101,6 +102,7 @@ namespace EM.Tests.EntityTests.Repositories
                 documentManagementDal.SubCodeSelector().Returns(this.StringReturningExpression(subCode));
                 documentManagementDal.PackageTypeSelector().Returns(x => x.PackageType);
                 documentManagementDal.PackageRecipientLinkTypeSelector().Returns(x => x.RecipientLinkType);
+                documentManagementDal.EntityLinkIdSelector().Returns(x => 0);
 
                 documentManagementDal.GetEnvelopeRecipientLinkDocumentDatas(companyId)
                     .Returns(new List<DocumentEnvelopeRecipientLinkDocumentDatas>().AsQueryable());
