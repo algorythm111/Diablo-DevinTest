@@ -7,9 +7,32 @@
     enterpriseValue: number;
     exitDate: Date;
     outcomeScenario: OutcomeScenario;
+    includeProfitInterestUnits: ReportFilterItemDTO;
     options: {
-      outcomeScenarios: OutcomeScenario[]
-    }
+        outcomeScenarios: OutcomeScenario[],
+        includeProfitInterestUnits: ReportFilterItemDTO[]
+      }
+
+      includeProfitInterestUnitsValues = [
+          {
+              id: "A",
+              value: "All"
+          },
+          {
+              id: "C",
+              value: "Cash Distribution"
+          },
+          {
+              id: "S",
+              value: "Stock Distribution"
+          },
+          {
+              id: "N",
+              value: "None"
+          }
+      ];
+
+    showPIU = this.$localStorage["userProfileLocal"].showPIU;
 
     private readonly reportCode = 'Outcome_Scenarios';
     private readonly isInteractive = false;
@@ -48,6 +71,19 @@
         ]
       }
     }
+
+      private get includeProfitInterestUnitsFilter(): ReportFilterDTO {
+          const includeProfitInterestUnits = this.includeProfitInterestUnits;
+          const reportFilterItems = includeProfitInterestUnits ? [includeProfitInterestUnits] : [];
+          return {
+              filterCode: 'IncProfitInterest',
+              filterName: 'Include Profit Interest Units',
+              filterType: FilterType.DropDown,
+              id: 0,
+              isRange: true,
+              reportFilterItems
+          }
+      }
 
     private get exitDateFilter(): ReportFilterDTO {
       const reportFilterItems = this.manualParametersBlockVisible ? [
@@ -162,11 +198,13 @@
       return true;
     }
 
-    private loadOptions() {
+      private loadOptions() {
       this,this.analyticsSvc.getOutcomeScenarios().then(r => {
-        const outcomeScenarios = r.data;
-        this.options = { outcomeScenarios };
+          const outcomeScenarios = r.data;
+          const includeProfitInterestUnits = this.includeProfitInterestUnitsValues;
+          this.options = { outcomeScenarios, includeProfitInterestUnits};
       });
+          this.includeProfitInterestUnits = this.includeProfitInterestUnitsValues[0];
     }
 
     private getReportFilters(): ReportFilterDTO[] {
@@ -175,7 +213,8 @@
         this.outcomeScenariosFilter,
         this.exitDateFilter,
         this.enterpriseValueFilter,
-        this.reportTypeFilter
+        this.reportTypeFilter,
+        this.includeProfitInterestUnitsFilter
       ];
       return filters;
     }

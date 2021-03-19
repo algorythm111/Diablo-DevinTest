@@ -3,7 +3,6 @@ using ComponentSpace.SAML2.Assertions;
 using ComponentSpace.SAML2.Protocols;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Security.Cryptography.Xml;
 using System.Xml;
 using Serilog;
@@ -18,29 +17,32 @@ namespace EM.BusinessLogic.NetSuite
 
         [Transaction]
         public static XmlElement CreateResponse(string issuerIdentifier,
-            bool signAssertion,
-            bool encryptAssertion,
             string nameId,
             string spNameQualifier,
+            string resipientUri,
+            string encryptThumbprint,
+            string signThumbprint,
             Dictionary<string, string> attributes = null)
         {
             _logger.Information(SAML_PREFIX_FOR_LOGGER + "Start creating SAML response.");
             SAMLResponse _samlResponse = new SAMLResponse();
-
+            Issuer _issuer = new Issuer(issuerIdentifier);
+            _issuer.Format = SAMLIdentifiers.NameIdentifierFormats.Entity;
+            _samlResponse.Issuer = _issuer;
             _samlResponse.Status = new Status(SAMLIdentifiers.PrimaryStatusCodes.Success, null);
 
-            SAMLAssertion _samlAssertion = Assertion.CreateAssertion(issuerIdentifier, nameId, spNameQualifier, attributes);
+            SAMLAssertion _samlAssertion = Assertion.CreateAssertion(issuerIdentifier, nameId, spNameQualifier, resipientUri, attributes);
             _samlResponse.Assertions.Add(_samlAssertion);
 
-            if (signAssertion)
+            if (!string.IsNullOrEmpty(signThumbprint))
             {
-                AddSigningAssertion(_samlResponse);
+                AddSigningAssertion(_samlResponse, signThumbprint);
                 _logger.Information(SAML_PREFIX_FOR_LOGGER + "Added Signing Assertion.");
             }
 
-            if (encryptAssertion)
+            if (!string.IsNullOrEmpty(encryptThumbprint))
             {
-                AddEncryptAssertion(_samlResponse);
+                AddEncryptAssertion(_samlResponse, encryptThumbprint);
                 _logger.Information(SAML_PREFIX_FOR_LOGGER + "Added encrypt Assertion.");
             }
             _logger.Information(SAML_PREFIX_FOR_LOGGER + "SAML response was created.");
@@ -50,13 +52,13 @@ namespace EM.BusinessLogic.NetSuite
         private static class Assertion
         {
             [Transaction]
-            public static SAMLAssertion CreateAssertion(string issuerIdentifier, string nameId, string spNameQualifier, Dictionary<string, string> attributes = null)
+            public static SAMLAssertion CreateAssertion(string issuerIdentifier, string nameId, string spNameQualifier, string resipientUri, Dictionary<string, string> attributes = null)
             {
                 SAMLAssertion _samlAssertion = new SAMLAssertion();
 
                 AddIssuer(issuerIdentifier, _samlAssertion);
 
-                AddSubjectConfirmation(nameId, spNameQualifier, _samlAssertion);
+                AddSubjectConfirmation(nameId, spNameQualifier, _samlAssertion, resipientUri);
 
                 AddAudience(spNameQualifier, _samlAssertion);
 
@@ -74,14 +76,13 @@ namespace EM.BusinessLogic.NetSuite
             private static void AddIssuer(string issuerIdentifier, SAMLAssertion samlAssertion)
             {
                 Issuer _issuer = new Issuer(issuerIdentifier);
-
+                _issuer.Format = SAMLIdentifiers.NameIdentifierFormats.Entity;
                 samlAssertion.Issuer = _issuer;
             }
 
             [Trace]
-            private static void AddSubjectConfirmation(string nameId, string spNameQualifier, SAMLAssertion samlAssertion)
+            private static void AddSubjectConfirmation(string nameId, string spNameQualifier, SAMLAssertion samlAssertion, string resipientUri)
             {
-                const string _resipientUri = "https://system.netsuite.com/saml2/acs";
                 DateTime _currTime = DateTime.UtcNow;
 
                 Subject _samlSubject = new Subject(new NameID(nameId, "", spNameQualifier, SAMLIdentifiers.NameIdentifierFormats.EmailAddress, ""));
@@ -90,7 +91,7 @@ namespace EM.BusinessLogic.NetSuite
                 {
                     SubjectConfirmationData = new SubjectConfirmationData()
                     {
-                        Recipient = _resipientUri,
+                        Recipient = resipientUri,
                         NotOnOrAfter = _currTime.AddMinutes(5)
                     }
                 };
@@ -141,14 +142,13 @@ namespace EM.BusinessLogic.NetSuite
         }
 
         [Trace]
-        private static void AddSigningAssertion(SAMLResponse samlResponse)
+        private static void AddSigningAssertion(SAMLResponse samlResponse, string thumbprint)
         {
-            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
-            var _privateCert = CertificateLoader.LoadCertificate(_thumbprint);
+            var _privateCert = CertificateLoader.LoadCertificate(thumbprint);
             if (_privateCert.NotAfter <= DateTime.Now.AddDays(30))
             {
                 string notafter = _privateCert.NotAfter.ToString("MM/dd/yy");
-                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "NetSuite certificate to generate SAML assertion signature will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "Certificate to generate SAML assertion signature will be expired - {notafter}, thumbprint - {thumbprint}", notafter, thumbprint);
             }
             XmlElement _xmlSamlAssertion = getSAMLAssertion(samlResponse).ToXml();
             try
@@ -165,14 +165,13 @@ namespace EM.BusinessLogic.NetSuite
         }
 
         [Trace]
-        private static void AddEncryptAssertion(SAMLResponse samlResponse)
+        private static void AddEncryptAssertion(SAMLResponse samlResponse, string thumbprint)
         {
-            string _thumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
-            var _publicCert = CertificateLoader.LoadCertificate(_thumbprint);
+            var _publicCert = CertificateLoader.LoadCertificate(thumbprint);
             if (_publicCert.NotAfter <= DateTime.Now.AddDays(30))
             {
                 string notafter = _publicCert.NotAfter.ToString("MM/dd/yy");
-                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "NetSuite certificate to encrypt SAML assertion will be expired - {notafter}, thumbprint - {thumbprint}", notafter, _thumbprint);
+                _logger.Warning(SAML_PREFIX_FOR_LOGGER + "Certificate to encrypt SAML assertion will be expired - {notafter}, thumbprint - {thumbprint}", notafter, thumbprint);
             }
             SAMLAssertion _assertion = getSAMLAssertion(samlResponse);
             try

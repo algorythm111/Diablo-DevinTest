@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Brokers;
@@ -20,6 +13,7 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Exercises;
@@ -31,8 +25,15 @@ using EM.Entities.Taxes;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
-using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -50,12 +51,22 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly IPlanRepository _planRepository;
         private readonly IPlanRoundingProvider _planRoundingProvider;
+        private readonly IDocumentManagementRepository _documentManagementRepository;
 
-        public TransactionRepository(IOracleContext databaseContext, IAwardRepository awardRepo, ITaxRepository taxRepo,
-            IEquityHolderRepository equityHolderRepo, ISecuritiesRepository securityRepo, IBrokerRepository brokerRepo,
-            ISeedCapitalRepository seedCapRepo, ILongSharesQueryFactory longSharesQuery, ILongSharesLotRepository longSharesLotRepository,
-            IPlanRepository planRepository, IPlanRoundingProvider planRoundingProvider)
-            : base(databaseContext)
+        public TransactionRepository(
+            IOracleContext databaseContext,
+            IAwardRepository awardRepo,
+            ITaxRepository taxRepo,
+            IEquityHolderRepository equityHolderRepo,
+            ISecuritiesRepository securityRepo,
+            IBrokerRepository brokerRepo,
+            ISeedCapitalRepository seedCapRepo,
+            ILongSharesQueryFactory longSharesQuery,
+            ILongSharesLotRepository longSharesLotRepository,
+            IPlanRepository planRepository,
+            IPlanRoundingProvider planRoundingProvider,
+            IDocumentManagementRepository documentManagementRepository
+            ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
             _taxRepo = taxRepo;
@@ -67,6 +78,7 @@ namespace EM.Entities.Repositories
             _longSharesLotRepository = longSharesLotRepository;
             _planRepository = planRepository;
             _planRoundingProvider = planRoundingProvider;
+            _documentManagementRepository = documentManagementRepository;
         }
 
         /// <summary>
@@ -117,7 +129,7 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
 
-            var exercises = QueryExercises(companyId, pageSize, page, predicate,null,null, sort, sortDescending);
+            var exercises = QueryExercises(companyId, pageSize, page, predicate, null, null, sort, sortDescending);
             return exercises;
         }
 
@@ -142,7 +154,7 @@ namespace EM.Entities.Repositories
                 transaction.Id = entity.Id;
                 transaction.SequenceNumber = entity.SequenceNumber;
                 transaction.ClientSequenceNumber = entity.ClientSequenceNumber;
-                transaction.TransactionReferenceId = entity.TransactionReferenceId == null? entity.Id: entity.TransactionReferenceId;
+                transaction.TransactionReferenceId = entity.TransactionReferenceId == null ? entity.Id : entity.TransactionReferenceId;
                 transaction.EquityHolder = entity.EquityHolder;
                 transaction.EquityHolder.Id = entity.EquityHolder.EquityHolderId;
                 transaction.GrantNumber = entity.GrantNumber;
@@ -164,7 +176,7 @@ namespace EM.Entities.Repositories
                 transaction.EventDate = entity.EventDate;
                 if (transaction.TransactionType != TransactionType.OptionExercise && entity.SequenceNumber != 0)
                 {
-                    transaction.EventShares = entity.EventShares ?? 0  + entity.SharesDistributed ?? 0;
+                    transaction.EventShares = entity.EventShares ?? 0 + entity.SharesDistributed ?? 0;
                 }
                 else
                 {
@@ -297,47 +309,47 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(filterPredicate);
             }
             var entities = context.EMS_STOCK_REPURCHASES.AsExpandable().Where(predicate).Select(e => new ExerciseAndEvent
+            {
+                Id = (int)e.ID,
+                SequenceNumber = null,
+                ClientSequenceNumber = null,
+                TransactionReferenceId = null,
+                EquityHolder = new EquityHolder
                 {
-                 Id = (int)e.ID,
-                        SequenceNumber = null,
-                        ClientSequenceNumber = null,
-                        TransactionReferenceId = null,
-                        EquityHolder = new EquityHolder
-                        {
-                            EquityHolderId = (int)e.EMS_RS_AWARD.EQUITYHOLDERID.Value,
-                            EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
-                            FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
-                            MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
-                            LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
-                            OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
-                        },
-                        GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
-                        GrantDate = e.EMS_RS_AWARD.AWARDDATE,
-                        GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
-                        SharesGranted = e.EMS_RS_AWARD.SHARESORUNITSISSUED,
-                        TransactionTypeString = "PIU Repurchase",
-                        ExerciseStatusString = null,
-                        EventDate = e.REPURCHASEDATE,
-                        EventShares = e.SHARESREPURCHASED,
-                        AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
-                        IsEvent = true,
-                        GrantId = e.EMS_RS_AWARD.RSAWARDID,
-                        HasLongSharesLots = false,
-                        HasCreatedLongSharesLots = false,
-                        IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
-                });
+                    EquityHolderId = (int)e.EMS_RS_AWARD.EQUITYHOLDERID.Value,
+                    EquityHolderCode = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
+                    FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
+                    MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
+                    LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
+                    OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == e.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.OWNERNAME),
+                },
+                GrantNumber = e.EMS_RS_AWARD.AWARDNUMBER,
+                GrantDate = e.EMS_RS_AWARD.AWARDDATE,
+                GrantPrice = e.EMS_RS_AWARD.GRANTPRICE,
+                SharesGranted = e.EMS_RS_AWARD.SHARESORUNITSISSUED,
+                TransactionTypeString = "PIU Repurchase",
+                ExerciseStatusString = null,
+                EventDate = e.REPURCHASEDATE,
+                EventShares = e.SHARESREPURCHASED,
+                AwardTypeString = e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                IsEvent = true,
+                GrantId = e.EMS_RS_AWARD.RSAWARDID,
+                HasLongSharesLots = false,
+                HasCreatedLongSharesLots = false,
+                IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P"
+            });
             return entities;
         }
 
         [Trace]
         private Expression<Func<ExerciseAndEvent, object>> GetSortExpression(string sortCol)
         {
-            Expression<Func<ExerciseAndEvent, object>> sortExpression = x => new {x.Id};
-            if (sortCol == "sequenceNumber") return x => new {x.SequenceNumber};
-            if (sortCol == "equityHolder.displayName") return x => new {x.EquityHolder.LastName};
+            Expression<Func<ExerciseAndEvent, object>> sortExpression = x => new { x.Id };
+            if (sortCol == "sequenceNumber") return x => new { x.SequenceNumber };
+            if (sortCol == "equityHolder.displayName") return x => new { x.EquityHolder.LastName };
             if (sortCol == "equityHolder.equityHolderCode") return x => new { x.EquityHolder.EquityHolderCode };
             if (sortCol == "clientSequenceNumber") return x => new { x.ClientSequenceNumber };
-            if (sortCol == "transactionReferenceId") return x => new { x.TransactionReferenceId};
+            if (sortCol == "transactionReferenceId") return x => new { x.TransactionReferenceId };
             if (sortCol == "grantNumber") return x => new { x.GrantNumber };
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
@@ -352,7 +364,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private string  ParseExerciseSortColumn(string sortCol)
+        private string ParseExerciseSortColumn(string sortCol)
         {
             // translate JS column defs to EF anon projection sort keys
             if (sortCol == "equityHolder.displayName") return "Equityholder.LastName";
@@ -376,7 +388,7 @@ namespace EM.Entities.Repositories
                            from e in context.BS__EMS_STOCK_OPTION_EXERCISES
                            from i in context.EMS_WORKFLOW_ITEMS
                            from t in context.EMS_WORKFLOW_TYPES
-                           where 
+                           where
                            q.WORKFLOWTYPEID == t.WORKFLOWTYPEID &&
                            q.WORKFLOWITEMID == i.WORKFLOWITEMID &&
                            t.WORKFLOWTYPE == "ACTION" &&
@@ -384,7 +396,7 @@ namespace EM.Entities.Repositories
                            e.EXERCISEID == q.TRANSACTIONID &&
                            q.COMPANYID == companyId &&
                            e.TRANSCODE == "EXER" &&
-                           q.ASOFDATE == context.EMS_WORKFLOW_QUEUES.Where(y=>y.TRANSACTIONID == q.TRANSACTIONID).Max(y=>y.ASOFDATE)
+                           q.ASOFDATE == context.EMS_WORKFLOW_QUEUES.Where(y => y.TRANSACTIONID == q.TRANSACTIONID).Max(y => y.ASOFDATE)
                            select new
                            {
                                e.EXERCISEID,
@@ -398,7 +410,7 @@ namespace EM.Entities.Repositories
                                MarketPrice = OracleFunctions.F_EMS_GET_MARKET_PRICE2(e.GRANTID, e.EXERCISEDATE),
                                GrantPrice = e.BS__EMS_OPTION_GRANT.GRANTPRICE,
                                TransTax = OracleFunctions.F_EMS_TRANSACTION_TAX_AMOUNT(e.EXERCISEID, "OptionExercise"),
-                               Participant = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value,"F",companyId,null)
+                               Participant = OracleFunctions.F_EMS_EQUITYHOLDER_NAME(e.BS__EMS_OPTION_GRANT.EQUITYHOLDERID.Value, "F", companyId, null)
                            };
 
             var approvals = new List<PendingExerciseApproval>();
@@ -416,7 +428,7 @@ namespace EM.Entities.Repositories
                 approval.SameDaySaleShares = entity.SAMEDAYSALESHARES;
                 approval.ClientExerciseId = entity.EXERCISEID.ToString();
                 approval.MarketValue = approval.SharesExercised * (entity.MarketPrice ?? 0);
-                approval.TotalDue = entity.TransTax  + approval.MarketValue;
+                approval.TotalDue = entity.TransTax + approval.MarketValue;
 
                 approvals.Add(approval);
             }
@@ -563,7 +575,7 @@ namespace EM.Entities.Repositories
                     codes.Add(code);
                 }
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
-             }
+            }
 
             return predicate;
         }
@@ -655,7 +667,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult UpdateExercise(int companyId, int userId, int roleId, OptionExercise exer, bool recalculate, bool useConnection=false)
+        public ISaveResult UpdateExercise(int companyId, int userId, int roleId, OptionExercise exer, bool recalculate, bool useConnection = false)
         {
             ISaveResult result;
             if (useConnection)
@@ -735,7 +747,7 @@ namespace EM.Entities.Repositories
                        "BEGIN PKG_EMS_WORKFLOW.SP_UPDATE_EXERCISE_DENIED(IN_WORKFLOWQUEUEID => :IN_WORKFLOWQUEUEID,IN_USERID => :IN_USERID,IN_ROLEID => :IN_ROLEID); END;",
                        userParams);
                 }
-                
+
                 result.RecordsChanged++;
             }
             catch (Exception ex)
@@ -764,7 +776,7 @@ namespace EM.Entities.Repositories
             var currentTaxSeqNum =
                 context.EMS_TRANSACTION_TAX_LISTS.Where(
                         x => x.TRANSACTIONID == exerciseId && x.TRANSACTIONTYPECODE == transCode)
-                    .Max(x => (decimal?) x.SEQUENCENUM);
+                    .Max(x => (decimal?)x.SEQUENCENUM);
             var nextTaxSeqNum = (currentTaxSeqNum ?? 0) + 1;
 
             var code = !string.IsNullOrEmpty(taxItemCode)
@@ -787,7 +799,7 @@ namespace EM.Entities.Repositories
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
-            
+
             try
             {
                 result.RecordsChanged = context.SaveChanges();
@@ -952,7 +964,7 @@ namespace EM.Entities.Repositories
                                                                   inuserid => :inuserid,
                                                                   intaxitemcode => :intaxitemcode);
                         end;";
-            
+
             var result = new SaveResult();
             try
             {
@@ -1100,7 +1112,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<SecurityTransaction> GetSecurityTransactions(int companyId, int pageSize, int page,Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
+        public List<SecurityTransaction> GetSecurityTransactions(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false)
         {
             var sort = ParseSecurityTransactionSortColumn(sortColumn);
             var predicate = PredicateBuilder.True<BS__EMS_SECURITY_ISSUE>();
@@ -1149,9 +1161,9 @@ namespace EM.Entities.Repositories
 
             var result = new SaveResult();
             var visitedIsserIds = new List<decimal>();
+
             try
             {
-
                 //delete the security
                 foreach (var entity in entities)
                 {
@@ -1164,6 +1176,7 @@ namespace EM.Entities.Repositories
                         "BEGIN SP_EMS_SECURITY_TXN_DEL(InSecurityIssueID => :InSecurityIssueID,InUserID => :InUserID); END;",
                         userParams);
                     result.RecordsChanged++;
+
                     // if there was a warrant attached, i.e. this transaction was a result of warrant exercise 
                     // then clear out the exercise date so the warrant can be reused.
                     // Issue type code = W means it was actually created from a warrant. Sanity Check!!!
@@ -1174,7 +1187,7 @@ namespace EM.Entities.Repositories
                         if (warrant != null)
                         {
                             warrant.EXERCISEDATE = null;
-                            context.SaveChanges();
+                            result.RecordsChanged += context.SaveChanges();
                         }
                     }
                 }
@@ -1182,7 +1195,6 @@ namespace EM.Entities.Repositories
                 //revert the original to active
                 foreach (var deletionId in convertedIds)
                 {
-
                     // find the original
                     var origIssueId = entities.Where(x => x.SECURITYISSUEID == deletionId).Select(x => x.TRANSFERREFERENCEID).FirstOrDefault();
 
@@ -1200,17 +1212,35 @@ namespace EM.Entities.Repositories
                         origIssue.LASTMODDATETIME = DateTime.Now;
                         origIssue.CANCELLATIONDATE = null;
 
-                        result.RecordsChanged = context.SaveChanges();
+                        result.RecordsChanged += context.SaveChanges();
                     }
                 }
-
-
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Unable to delete selected security transactions");
                 result.AddError("Unable to delete selected security transactions");
+                return result;
             }
+
+            foreach (var entity in entities)
+            {
+                try
+                {
+                    // delete all document package links of this security issue
+                    var deleteResult = _documentManagementRepository
+                        .DeleteDocumentPackageRecipientLinks(RecipientLinkType.SecurityIssue, (int)entity.SECURITYISSUEID, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {deleteResult} document package link(s) to SecurityIssue ID: {securityIssueId} for Company ID: {companyId}",
+                        deleteResult, entity.SECURITYISSUEID, companyId);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warning(ex, "Error deleting document package links for SecurityIssue ID: {securityIssueId}", entity.SECURITYISSUEID);
+                    result.Warnings.Add("Unable to delete document package security transaction links.");
+                }
+            }
+
             return result;
         }
 
@@ -1262,7 +1292,7 @@ namespace EM.Entities.Repositories
 
             if (sharesToRepurchase < minShareToTransfer)
             {
-                result.AddError($"Must transfer at least {minShareToTransfer} share{(!minShareToTransfer.Equals(1) ? "s": "")}");
+                result.AddError($"Must transfer at least {minShareToTransfer} share{(!minShareToTransfer.Equals(1) ? "s" : "")}");
                 return result;
             }
 
@@ -1293,10 +1323,10 @@ namespace EM.Entities.Repositories
             var lookup =
                 context.BS__EMS_SECURITY_ISSUES.Where(
                     x => x.COMPANYID == companyId && x.SECURITYISSUEID == existingSecTransId).Select(x => new
-                {
-                    CompanyTreasuryMethod = x.BS__EMS_COMPANY.TREASSTOCKACCTMETHOD,
-                    LookupId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID
-                }).First();
+                    {
+                        CompanyTreasuryMethod = x.BS__EMS_COMPANY.TREASSTOCKACCTMETHOD,
+                        LookupId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID
+                    }).First();
             var treasurySharesEffected = lookup.CompanyTreasuryMethod != "R" && lookup.LookupId == 12;
 
             // create purchase transactions
@@ -1447,7 +1477,7 @@ namespace EM.Entities.Repositories
             }
 
             // create a residual issue when there are shares left
-            if (origIssue.NUMBEROFSHARES > remainedShares && remainedShares > 0) 
+            if (origIssue.NUMBEROFSHARES > remainedShares && remainedShares > 0)
             {
                 var residualIssue = new BS__EMS_SECURITY_ISSUE();
                 residualIssue.SECURITYISSUEID =
@@ -1581,15 +1611,15 @@ namespace EM.Entities.Repositories
                 // Checks to see if the search matches the ID fields exactly
                 // NOTE: This should be testing if the ID fields contain the search text.  However, the ID fields are decimal values in the database 
                 //       and code first converts tostring() to NCLOB (not NCHAR) and generates an error.  
-                    var searchItem = filters["transactionReferenceId"].FirstOrDefault().ToDecimal();
-                    predicate = predicate.And(x => x.TRANSACTIONREFERENCEID != null ? x.TRANSACTIONREFERENCEID == searchItem : x.RSTAXABLEEVENTID == searchItem);
+                var searchItem = filters["transactionReferenceId"].FirstOrDefault().ToDecimal();
+                predicate = predicate.And(x => x.TRANSACTIONREFERENCEID != null ? x.TRANSACTIONREFERENCEID == searchItem : x.RSTAXABLEEVENTID == searchItem);
             }
             if (filters.ContainsKey("exerciseStatus") && filters["exerciseStatus"].Count > 0)
             {
                 var searchItems = filters["exerciseStatus"].Where(string.IsNullOrEmpty).ToList();
                 if (!searchItems.Any())
                 {
-                    predicate = predicate.And(x=>x.RSTAXABLEEVENTID == -9999999);
+                    predicate = predicate.And(x => x.RSTAXABLEEVENTID == -9999999);
                     return predicate;
                 }
             }
@@ -1709,7 +1739,8 @@ namespace EM.Entities.Repositories
             try
             {
                 result.RecordsChanged = context.SaveChanges();
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 Log.Error(ex, "Unable to update event");
                 result.AddError("Unable to update event");
@@ -1961,7 +1992,7 @@ namespace EM.Entities.Repositories
 
             entity.STATUS =
                 exerTranslator.TranslateExerciseStatus(s1);
-            entity.SETTLEMENTDATE = entity.STATUS == "S" ? entity.SETTLEMENTDATE ?? DateTime.Now : (DateTime?) null;
+            entity.SETTLEMENTDATE = entity.STATUS == "S" ? entity.SETTLEMENTDATE ?? DateTime.Now : (DateTime?)null;
             try
             {
                 result.RecordsChanged += context.SaveChanges();
@@ -2091,13 +2122,13 @@ namespace EM.Entities.Repositories
         private void ProcessApprovalNotications(int exerciseId, int userId, int roleId)
         {
             var entity = context.BS__EMS_STOCK_OPTION_EXERCISES.Where(x => x.EXERCISEID == exerciseId).Select(x => new
-                {
-                    x.BS__EMS_OPTION_GRANT.REQUIREEXERCISEAPPROVAL,
-                    x.BS__EMS_OPTION_GRANT.COMPANYID,
-                    x.EXERCISEID,
-                    x.STATUS
-                }).First();
-            
+            {
+                x.BS__EMS_OPTION_GRANT.REQUIREEXERCISEAPPROVAL,
+                x.BS__EMS_OPTION_GRANT.COMPANYID,
+                x.EXERCISEID,
+                x.STATUS
+            }).First();
+
             // if elected and approval required
             if (entity.REQUIREEXERCISEAPPROVAL == "Y" && entity.STATUS == "E")
             {
@@ -2107,7 +2138,7 @@ namespace EM.Entities.Repositories
                 workflow.WORKFLOWITEMID = 1021; // Exercise Approval Needed
                 workflow.TRANSACTIONID = entity.EXERCISEID;
                 workflow.USERID = userId;
-                workflow.ROLEID = roleId;                
+                workflow.ROLEID = roleId;
                 workflow.COMPANYID = entity.COMPANYID ?? 0;
                 workflow.STATUSCODE = "A";
                 workflow.ASOFDATE = DateTime.Now;
@@ -2332,9 +2363,9 @@ namespace EM.Entities.Repositories
                 exerTranslator.TranslateExerciseStatus(exer.ExerciseStatus);
             oracleParams.First(x => x.ParameterName == "INTRADEPRICE").Value = exer.SalePrice;
 
-            
+
             oracleParams.First(x => x.ParameterName == "INGRANTID").Value = award.Id;
-            
+
             oracleParams.First(x => x.ParameterName == "INEXERCISEDATE").Value = exer.ExerciseDate ?? new DateTime(1900, 1, 1);
             oracleParams.First(x => x.ParameterName == "INSETTLEMENTDATE").Value = exer.SettlementDate ?? new DateTime(1900, 1, 1);
             oracleParams.First(x => x.ParameterName == "INDATETRADED").Value = exer.DateTraded ?? exer.ExerciseDate ?? new DateTime(1900, 1, 1);
@@ -2343,7 +2374,7 @@ namespace EM.Entities.Repositories
             //    oracleParams.First(x => x.ParameterName == "INSETTLEMENTDATE").Value = exer.SettlementDate?.Date;
             oracleParams.First(x => x.ParameterName == "INMARKETPRICE").Value = exer.FMVonExerciseDate;
             oracleParams.First(x => x.ParameterName == "INSHARESEXERCISED").Value = exer.SharesExercised;
-            
+
             oracleParams.First(x => x.ParameterName == "INEXECUTEDATE").Value = exer.ExecutionDate ?? new DateTime(1900, 1, 1);
             oracleParams.First(x => x.ParameterName == "INCASHTRANSACTIONFLAG").Value = exer.IsCashTransaction
                 ? "Y"
@@ -2597,7 +2628,7 @@ namespace EM.Entities.Repositories
                         x.SWAPSHARES,
                         x.CANCELLATIONREASONID,
                         ExerCancelDate =
-                        (DateTime?) x.EMS_EXERCISE_ACTION.Where(y => y.ACTIONTYPEID == 60).Max(y => y.ACTIONDATE),
+                        (DateTime?)x.EMS_EXERCISE_ACTION.Where(y => y.ACTIONTYPEID == 60).Max(y => y.ACTIONDATE),
                         StockOption = new
                         {
                             GrantNumber = x.BS__EMS_OPTION_GRANT.GRANTNUMBER,
@@ -2658,7 +2689,7 @@ namespace EM.Entities.Repositories
                     })
                 .Sort(sortColumn, sortDescending);
 
-            var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
             var exercises = new List<OptionExercise>();
             var exerTranslator = new ExerciseEnumTranslator();
@@ -2718,14 +2749,14 @@ namespace EM.Entities.Repositories
                 exer.SettlementDate = entity.SETTLEMENTDATE?.Date;
                 exer.SharesEarlyExercised = entity.EARLYEXERCISE == "Y" ? entity.SHARESEXERCISED : 0;
                 exer.SalePrice = entity.TRADEPRICE?.ClampToZero() ?? 0;
-                exer.GrossProceeds = entity.SAMEDAYSALESHARES*(entity.TRADEPRICE?.ClampToZero() ?? 0);
+                exer.GrossProceeds = entity.SAMEDAYSALESHARES * (entity.TRADEPRICE?.ClampToZero() ?? 0);
                 exer.CashFromAccount = entity.CASHFROMACCOUNT.ClampToZero();
                 exer.PreOwnedSharesSold = entity.PREOWNEDSHARESSOLD.ClampToZero();
                 exer.PreOwnedSharesPrice = entity.PREOWNEDSHARESPRICE.ClampToZero();
                 exer.WithholdTaxInPayroll = entity.TAXWHINPAYROLL == "Y";
                 exer.TotalTaxesDue = entity.TotalTaxesDue?.ClampToZero() ?? 0;
                 exer.ExercisedSharesSold = entity.SAMEDAYSALESHARES.ClampToZero();
-                
+
 
                 exer.ShippingHandlingFees = entity.ShippingFees?.ClampToZero() ?? 0;
                 exer.CommissionAmount = entity.CommissionFees?.ClampToZero() ?? 0;
@@ -2842,8 +2873,8 @@ namespace EM.Entities.Repositories
                     // THIS IS BASED ON THE FUNCTION PKG_EMS_OPTION_EXERCISE_COST.GET_PART_EXERCISE_COST
                     exer.BrokerFees =
                         context.EMS_EXERCISE_COSTS.Where(
-                            x => x.EMS_EXERCISE_COST_TYPE.EXERCISECOSTCODE == "BROKERFEE" 
-                            && x.EXERCISEID == exerciseId 
+                            x => x.EMS_EXERCISE_COST_TYPE.EXERCISECOSTCODE == "BROKERFEE"
+                            && x.EXERCISEID == exerciseId
                             && x.BRKSIDEONLYFLAG == "N"
                             && x.OVERRIDEFLAG == "N")
                             .Select(x => x.AMOUNT).FirstOrDefault();
@@ -2865,7 +2896,7 @@ namespace EM.Entities.Repositories
                             "SELECT PKG_EMS_OPTION_EXERCISE.RESIDUAL_AMOUNT(INEXERCISEID=> :INEXERCISEID) FROM DUAL",
                             parameters).FirstOrDefault().ToDecimal();
                         exer.OtherFundsOwed = residualAmount +
-                                              (entity.EXERCISEPRICE*entity.SHARESEXERCISED + exer.TotalTaxesDue);
+                                              (entity.EXERCISEPRICE * entity.SHARESEXERCISED + exer.TotalTaxesDue);
                     }
 
                     //get net proceeds
@@ -3088,22 +3119,22 @@ namespace EM.Entities.Repositories
                     Security = new
                     {
                         SecurityId = x.SECURITYID,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME, 
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                         SecuritySeries = x.BS__EMS_SECURITIES.SERIES,
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
                         CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
                     },
                     minSecurityIssueId = (from si in context.BS__EMS_SECURITY_ISSUES
-                                                   from r in context.EMS_RS_AWARDS
-                                                   where si.RSAWARDID == r.RSAWARDID 
-                                                   && si.ISSUEDATE == r.AWARDDATE
-                                                   && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
-                                                   && r.RSAWARDID == x.RSAWARDID
-                                                   select (decimal?)si.SECURITYISSUEID).Min()
+                                          from r in context.EMS_RS_AWARDS
+                                          where si.RSAWARDID == r.RSAWARDID
+                                          && si.ISSUEDATE == r.AWARDDATE
+                                          && (new[] { "A", "P", "PSS" }).Contains(r.RESTRICTEDSTOCKTYPECODE)
+                                          && r.RSAWARDID == x.RSAWARDID
+                                          select (decimal?)si.SECURITYISSUEID).Min()
                 }).Sort(sortColumn, sortDescending);
 
-            var materializedEntities = entities.Skip(pageSize*(page - 1)).Take(pageSize).ToList();
+            var materializedEntities = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
 
             var translator = new SecurityEnumTranslator();
             var issuances = new List<SecurityTransaction>();
@@ -3191,7 +3222,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    transfer.EquityholderName = entity.lastName + ", " + entity.firstName+ " " + entity.middleName;
+                    transfer.EquityholderName = entity.lastName + ", " + entity.firstName + " " + entity.middleName;
                 }
                 if (entity.issueDate.HasValue) transfer.TransferDate = entity.issueDate.Value.Date;
                 transfer.CertificateNumber = string.IsNullOrEmpty(entity.certificatePrefix)
@@ -3213,7 +3244,7 @@ namespace EM.Entities.Repositories
             {
                 Id = x.RSTAXABLEEVENTID,
                 x.EVENTDATE,
-                x.RSTAXEVENTTYPECODE,                
+                x.RSTAXEVENTTYPECODE,
                 x.EVENTSCHEDULEDDATE,
                 x.SHARESTAXED,
                 x.DESHARESTAXED,
@@ -3229,8 +3260,9 @@ namespace EM.Entities.Repositories
                 x.SHARESWITHHELDFORTAXES,
                 x.SHARESWHFMV,
                 eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
-                Equityholder = new {
-                    Code = context.EMS_EQUITYHOLDERS.Where(y=>y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y=>y.EQUITYHOLDERCODE),
+                Equityholder = new
+                {
+                    Code = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.EQUITYHOLDERCODE),
                     FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.FIRSTNAME),
                     MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.MIDDLENAME),
                     LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID).Max(y => y.LASTNAME),
@@ -3317,7 +3349,7 @@ namespace EM.Entities.Repositories
                 if (pageSize == 1)
                 {
                     // 83b Enum has underscore which needs to be removed before comparison.
-                    evt.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "")  == transCode).ToList();
+                    evt.TaxItems = _taxRepo.GetTaxItemsForExercise(companyId, evt.Id, evt.OrdinaryIncome).Where(k => k.TransactionType.ToString().Replace("_", "") == transCode).ToList();
                 }
 
                 events.Add(evt);
@@ -3332,7 +3364,7 @@ namespace EM.Entities.Repositories
             var result = (from vss in context.BS__EMS_VESTING_SCHED_SEGMENTS
                           from de in context.EMS_DIV_EQUIVALENTS
                           where vss.VESTINGSCHEDULEID == de.VESTINGSCHEDULEID && de.RSAWARDID == rsawardid && vss.VESTDATE == vestdate
-                         select new { vss.CASHDEU, vss.CASHDEUINTEREST }).ToList();
+                          select new { vss.CASHDEU, vss.CASHDEUINTEREST }).ToList();
             return result.Sum(d => d.CASHDEU) + result.Sum(d => d.CASHDEUINTEREST);
         }
 
@@ -3344,17 +3376,17 @@ namespace EM.Entities.Repositories
                 case "83b":
                     return "83bElection";
                 case "NV":
-                    return"FullRSTax";
+                    return "FullRSTax";
                 case "DV":
                     return "RSTaxAtDeferral";
                 case "DR":
                     return "RSTaxAtRelease";
                 case "RSUREDate":
-                    return"RSUREDate";
+                    return "RSUREDate";
                 case "RSUREVestWRel":
-                    return"RSUREVestWRel";
+                    return "RSUREVestWRel";
                 case "RSUREVestWDef":
-                    return"RSUREVestWDef";
+                    return "RSUREVestWDef";
                 default:
                     return transactionCode;
             }
@@ -3392,7 +3424,7 @@ namespace EM.Entities.Repositories
                 {
                     predicate = predicate.And(x => x.ISSUETYPECODE == "P");
                 }
-                else if(!string.IsNullOrEmpty(searchItem))
+                else if (!string.IsNullOrEmpty(searchItem))
                 {
                     predicate =
                         predicate.And(
@@ -3439,7 +3471,7 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["security.displaySecurityName"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.BS__EMS_SECURITIES.SECURITYNAME.ToLower().Contains(searchItem));
             }
-            
+
             if (filters.ContainsKey("security.generatedStockCertLink") && filters["security.generatedStockCertLink"].Count > 0)
             {
                 var searchItem = filters["security.generatedStockCertLink"].FirstOrDefault()?.ToUpper();
@@ -3456,7 +3488,7 @@ namespace EM.Entities.Repositories
                     codes.Add(code);
                 }
                 predicate = predicate.And(x => codes.Contains(x.STATUS));
-                
+
             }
 
             return predicate;
@@ -3555,7 +3587,7 @@ namespace EM.Entities.Repositories
             {
                 result.RecordsChanged += context.SaveChanges();
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 Log.Error(ex, "There was an error saving changes");
                 result.Errors.Add("There was an error trying to save changes.");
@@ -3694,10 +3726,10 @@ namespace EM.Entities.Repositories
                 {
                     warrant.WarrantStatus = WarrantStatus.Inactive;
                 }
-                else 
+                else
                 {
                     warrant.WarrantStatus = translator.TranslateWarrantStatus(entity.Status);
-                } 
+                }
                 if (warrantId.HasValue)
                 {
                     warrant.EquityHolder = _equityHolderRepo.FindById(entity.EquityholderId.ToInt(), companyId, DateTime.Now);
@@ -3835,7 +3867,7 @@ namespace EM.Entities.Repositories
                     context.Database.SqlQuery<decimal>("select seq_ems_seedcapital_sec_issue.nextval from dual").First();
                 issue.COMPANYID = seedCapitalSecurityTransaction.CompanyId;
                 issue.SEEDCAPITALID = seedCapitalSecurityTransaction.SeedCapitalId;
-                issue.DEBTIDNUMBER = GenerateUniqueSeedCapitalIdNumber(companyId, 
+                issue.DEBTIDNUMBER = GenerateUniqueSeedCapitalIdNumber(companyId,
                     seedCapitalSecurityTransaction.SeedCapitalId).ToString();
 
                 context.EMS_SEEDCAPITAL_SEC_ISSUE.Add(issue);
@@ -3847,9 +3879,12 @@ namespace EM.Entities.Repositories
                     .Include(x => x.EmsSeedCapital)
                     .First(x => x.COMPANYID == companyId && x.ID == seedCapitalSecurityTransaction.Id);
 
-                if (IsSeedCapitalIdNumberValidAndUnique(issue, seedCapitalSecurityTransaction.DebtIdNumber)) {
+                if (IsSeedCapitalIdNumberValidAndUnique(issue, seedCapitalSecurityTransaction.DebtIdNumber))
+                {
                     issue.DEBTIDNUMBER = seedCapitalSecurityTransaction.DebtIdNumber;
-                } else {
+                }
+                else
+                {
                     result.Errors.Add(
                         string.IsNullOrWhiteSpace(seedCapitalSecurityTransaction.DebtIdNumber)
                             ? "A Seed Capital ID number is required"
@@ -3857,9 +3892,9 @@ namespace EM.Entities.Repositories
                               $"'{seedCapitalSecurityTransaction.DebtIdNumber}' " +
                               "is in use by another issuance.");
                     return result;
-                }              
+                }
             }
-            
+
             issue.CERTIFICATENUMBER = seedCapitalSecurityTransaction.CertificateNumber;
             issue.ISSUEDATE = seedCapitalSecurityTransaction.IssueDate;
             issue.BOARDAPPROVALDATE = seedCapitalSecurityTransaction.BoardApprovalDate;
@@ -3881,10 +3916,14 @@ namespace EM.Entities.Repositories
                 .FirstOrDefault(eh => eh.EQUITYHOLDERID == seedCapitalSecurityTransaction.EquityHolderId);
 
             string equityHolderRegisteredName = null;
-            if (string.IsNullOrWhiteSpace(seedCapitalSecurityTransaction.RegisteredName)) {
-                if (equityHolder == null) {
+            if (string.IsNullOrWhiteSpace(seedCapitalSecurityTransaction.RegisteredName))
+            {
+                if (equityHolder == null)
+                {
                     equityHolderRegisteredName = seedCapitalSecurityTransaction.RegisteredName ?? string.Empty;
-                } else {
+                }
+                else
+                {
                     equityHolderRegisteredName = string.IsNullOrWhiteSpace(equityHolder.OWNERNAME)
                         ? $"{equityHolder.LASTNAME}, {equityHolder.FIRSTNAME} {equityHolder.MIDDLENAME ?? string.Empty}"
                             .Trim()
@@ -3925,7 +3964,7 @@ namespace EM.Entities.Repositories
             issue.LASTMODUSERID = userId;
             issue.LASTMODCOMPANYFIRMID = companyRepId;
             issue.LASTMODEMPSALESREPID = employeeRepId;
-            
+
             try
             {
                 result.RecordsChanged = context.SaveChanges();
@@ -3954,16 +3993,17 @@ namespace EM.Entities.Repositories
             // Get all current Seed Capital ID numbers in use that can be converted to an integer
             // ignoring any custom seed capital ID number strings entered by users
             var existingSeedCapitalIdNumbers = seedCapitalSecurity.SeedCapitalIssuances
-                .Where(i => {
-                           int numericIdNumber;
-                           return int.TryParse(i.DEBTIDNUMBER, out numericIdNumber);
-                       })
+                .Where(i =>
+                {
+                    int numericIdNumber;
+                    return int.TryParse(i.DEBTIDNUMBER, out numericIdNumber);
+                })
                 .Select(i => int.Parse(i.DEBTIDNUMBER))
                 .Where(n => n >= startingIdNumber);
 
             // take the next largest seed capital ID number if any exist; otherwise use the default
-            return existingSeedCapitalIdNumbers.Any() 
-                ? existingSeedCapitalIdNumbers.Max() + 1 
+            return existingSeedCapitalIdNumbers.Any()
+                ? existingSeedCapitalIdNumbers.Max() + 1
                 : startingIdNumber;
         }
 
@@ -3971,13 +4011,15 @@ namespace EM.Entities.Repositories
         private bool IsSeedCapitalIdNumberValidAndUnique(EMS_SEEDCAPITAL_SECURITY_ISSUE issuance,
             string newSeedCapitalIdNumber)
         {
-            if (issuance == null || string.IsNullOrWhiteSpace(newSeedCapitalIdNumber)) {
+            if (issuance == null || string.IsNullOrWhiteSpace(newSeedCapitalIdNumber))
+            {
                 return false;
             }
 
             // if there's no change between the value that was sent in the
             // DTO and what the entity's property is currently set to simply return
-            if (issuance.DEBTIDNUMBER.Equals(newSeedCapitalIdNumber, StringComparison.InvariantCultureIgnoreCase)) {
+            if (issuance.DEBTIDNUMBER.Equals(newSeedCapitalIdNumber, StringComparison.InvariantCultureIgnoreCase))
+            {
                 return true;
             }
 
@@ -4191,57 +4233,58 @@ namespace EM.Entities.Repositories
             //    .Where(lv => lv.BS__LOOKUP_CATEGORY.LOOKUPCATEGORY == "Certificate Location")
             //    .ToLookup(lv => lv.LOOKUPID);
 
-            var issuances  = new List<SeedCapitalSecurityTransactionWithOptions>();
+            var issuances = new List<SeedCapitalSecurityTransactionWithOptions>();
             var translator = new SecurityEnumTranslator();
 
-            foreach (var entity in entities) {
+            foreach (var entity in entities)
+            {
                 var issuance = new SeedCapitalSecurityTransactionWithOptions
-                               {
-                                   ActivatedDate = entity.ACTIVATEDDATE,
-                                   AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
-                                   BoardApprovalDate = entity.BOARDAPPROVALDATE,
-                                   CertificateNumber = entity.CERTIFICATENUMBER,
-                                   CompanyId = companyId,
-                                   Conversion = _seedCapRepo.GetSeedCapitalConversion(entity.ID.ToInt(), companyId),
-                                   ConversionDate = entity.CONVERSIONDATE,
-                                   ConversionPrice = entity.CONVERSIONPRICE,
-                                   ConversionReferenceId = entity.CONVERSIONREFERENCEID,
-                                   ConversionSecurityId = entity.CONVERSIONSECURITYID,
-                                   ConversionSecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME,
-                                   DebtIdNumber = entity.DEBTIDNUMBER,
-                                   DebtIssued = entity.DEBTISSUED,
-                                   DebtMaturityDate = entity.DEBTMATURITYDATE,
-                                   DiscountPercentage = entity.DISCOUNTPERCENTAGE ?? entity.EmsSeedCapital.DiscountPercentage ?? 0,
-                                   EquityHolder = new EquityHolder()
-                                   {
-                                        EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
-                                        EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
-                                        FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
-                                        LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
-                                        MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
-                                        OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
-                                   },
-                                   EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
-                                   FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod,
-                                   GrantActionStatusCode = entity.GRANTACTIONSTATUSCODE,
-                                   GrantActionStatus = TranslateGrantActionStatusCode(entity.GRANTACTIONSTATUSCODE),
-                                   GrantActionSetupCode = entity.GRANTACTIONSETUPCODE,
-                                   GrantActionSetup = TranslateGrantActionSetupCode(entity.GRANTACTIONSETUPCODE),
-                                   Id = entity.ID.ToInt(),
-                                   InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD,
-                                   InterestRate = entity.INTERESTRATE,
-                                   InterestStartDate = entity.INTERESTSTARTDATE,
-                                   IssueDate = entity.ISSUEDATE,
-                                   IssueTypeCode = translator.TranslateIssueType(entity.ISSUETYPECODE),
-                                   SecurityHolderCategory = GetSecurityHolderCategory(entity),
-                                   SecurityName = entity.EmsSeedCapital.SecurityName,
-                                   SeedCapital = _seedCapRepo.GetSeedCapital(entity.SEEDCAPITALID.ToInt(), companyId),
-                                   SeedCapitalId = entity.SEEDCAPITALID,
-                                   Status = translator.TranslateSeedCapitalSecurityIssueStatus(entity.STATUS),
-                                   WarrantCoverage = entity.WARRANTCOVERAGE,
-                                   WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE,
-                                   CertificateLocation = entity.BS__EMS_SECURITY_ISSUE?.CERTIFICATELOCATION?.VALUE
-                               };
+                {
+                    ActivatedDate = entity.ACTIVATEDDATE,
+                    AdditionalConversionCost = entity.ADDITIONALCONVERSIONCOST,
+                    BoardApprovalDate = entity.BOARDAPPROVALDATE,
+                    CertificateNumber = entity.CERTIFICATENUMBER,
+                    CompanyId = companyId,
+                    Conversion = _seedCapRepo.GetSeedCapitalConversion(entity.ID.ToInt(), companyId),
+                    ConversionDate = entity.CONVERSIONDATE,
+                    ConversionPrice = entity.CONVERSIONPRICE,
+                    ConversionReferenceId = entity.CONVERSIONREFERENCEID,
+                    ConversionSecurityId = entity.CONVERSIONSECURITYID,
+                    ConversionSecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME,
+                    DebtIdNumber = entity.DEBTIDNUMBER,
+                    DebtIssued = entity.DEBTISSUED,
+                    DebtMaturityDate = entity.DEBTMATURITYDATE,
+                    DiscountPercentage = entity.DISCOUNTPERCENTAGE ?? entity.EmsSeedCapital.DiscountPercentage ?? 0,
+                    EquityHolder = new EquityHolder()
+                    {
+                        EquityHolderCode = entity.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
+                        EquityHolderId = entity.EMS_EQUITYHOLDER.EQUITYHOLDERID.ToInt(),
+                        FirstName = entity.EMS_EQUITYHOLDER.FIRSTNAME,
+                        LastName = entity.EMS_EQUITYHOLDER.LASTNAME,
+                        MiddleName = entity.EMS_EQUITYHOLDER.MIDDLENAME,
+                        OwnerName = entity.EMS_EQUITYHOLDER.OWNERNAME
+                    },
+                    EquityHolderId = entity.EQUITYHOLDERID.ToInt(),
+                    FractionalSharePayoutMethod = entity.EmsSeedCapital.FractionalSharePayoutMethod,
+                    GrantActionStatusCode = entity.GRANTACTIONSTATUSCODE,
+                    GrantActionStatus = TranslateGrantActionStatusCode(entity.GRANTACTIONSTATUSCODE),
+                    GrantActionSetupCode = entity.GRANTACTIONSETUPCODE,
+                    GrantActionSetup = TranslateGrantActionSetupCode(entity.GRANTACTIONSETUPCODE),
+                    Id = entity.ID.ToInt(),
+                    InterestPaymentMethod = entity.INTERESTPAYMENTMETHOD,
+                    InterestRate = entity.INTERESTRATE,
+                    InterestStartDate = entity.INTERESTSTARTDATE,
+                    IssueDate = entity.ISSUEDATE,
+                    IssueTypeCode = translator.TranslateIssueType(entity.ISSUETYPECODE),
+                    SecurityHolderCategory = GetSecurityHolderCategory(entity),
+                    SecurityName = entity.EmsSeedCapital.SecurityName,
+                    SeedCapital = _seedCapRepo.GetSeedCapital(entity.SEEDCAPITALID.ToInt(), companyId),
+                    SeedCapitalId = entity.SEEDCAPITALID,
+                    Status = translator.TranslateSeedCapitalSecurityIssueStatus(entity.STATUS),
+                    WarrantCoverage = entity.WARRANTCOVERAGE,
+                    WarrantCoveragePercentage = entity.WARRANTCOVERAGEPERCENTAGE,
+                    CertificateLocation = entity.BS__EMS_SECURITY_ISSUE?.CERTIFICATELOCATION?.VALUE
+                };
 
                 //if (entity.BS__EMS_SECURITY_ISSUE?.CERTIFICATELOCATIONLOOKUPID is int certLocationLookupId)
                 //{
@@ -4250,25 +4293,29 @@ namespace EM.Entities.Repositories
 
                 issuance.RegisteredName = issuance.EquityHolder.DisplayName;
                 issuance.Security = new Security
-                                    {
-                                        SecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME
-                                    };
+                {
+                    SecurityName = entity.BS__EMS_SECURITIES.SECURITYNAME
+                };
 
                 issuance.CalculateInterestAccruedAndConversionAmount(issuance.SeedCapital, issuance.Conversion);
 
                 // new issuance created without conversionPrice, need to use from seedCap if still 0
-                decimal conversionPrice            = issuance.ConversionPrice ?? 0;
+                decimal conversionPrice = issuance.ConversionPrice ?? 0;
                 decimal seedCapitalConversionPrice = issuance.SeedCapital.ConversionPrice;
 
                 // if transaction discount is null or 0, check seedCap for value. might still be null or 0
                 decimal discount = Convert.ToDecimal(issuance.DiscountPercentage);
-                if (conversionPrice == 0 && seedCapitalConversionPrice > 0) {
+                if (conversionPrice == 0 && seedCapitalConversionPrice > 0)
+                {
                     issuance.CalculateIssuanceConversionShares(seedCapitalConversionPrice, discount);
-                } else if (conversionPrice > 0) {
+                }
+                else if (conversionPrice > 0)
+                {
                     issuance.CalculateIssuanceConversionShares(conversionPrice, discount);
                 }
 
-                if (entity.EmsSeedCapital.InterestRateVariesOverTime.Equals("true", StringComparison.OrdinalIgnoreCase)) {
+                if (entity.EmsSeedCapital.InterestRateVariesOverTime.Equals("true", StringComparison.OrdinalIgnoreCase))
+                {
                     issuance.InterestRate = entity.INTERESTRATE;
                     issuance.InterestStartDate = DateTime.Now;
                 }
@@ -4295,7 +4342,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private string TranslateGrantActionStatusCode(int? GRANTACTIONSTATUSCODE)
         {
-            switch(GRANTACTIONSTATUSCODE)
+            switch (GRANTACTIONSTATUSCODE)
             {
                 case 0: return "Pending";
                 case 1: return "Acknowledged";
@@ -4335,7 +4382,7 @@ namespace EM.Entities.Repositories
                     result.AddError("There was a problem deleting the seed capital issuance");
                 }
             }
-            
+
             return result;
         }
 
@@ -4348,26 +4395,26 @@ namespace EM.Entities.Repositories
             {
                 //case 2: {
                 case RoleEnum.Employee:
-                {
-                    companyRepId = companyId;
-                    employeeRepId = equityHolderId;
-                    break;
-                }
+                    {
+                        companyRepId = companyId;
+                        employeeRepId = equityHolderId;
+                        break;
+                    }
                 //case 4:
                 //case 22:
                 case RoleEnum.Implementation_Admin:
                 case RoleEnum.Stock_Option_Admin:
-                {
-                    companyRepId = 0;
-                    employeeRepId = userId;
-                    break;
-                }
+                    {
+                        companyRepId = 0;
+                        employeeRepId = userId;
+                        break;
+                    }
                 default:
-                {
-                    companyRepId = 0;
-                    employeeRepId = 0;
-                    break;
-                }
+                    {
+                        companyRepId = 0;
+                        employeeRepId = 0;
+                        break;
+                    }
             }
         }
 
@@ -4387,7 +4434,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private string GetSecurityHolderCategory(EMS_SEEDCAPITAL_SECURITY_ISSUE entity)
         {
-            if (entity == null || entity.EMS_EQUITYHOLDER == null || entity.EMS_EQUITYHOLDER.SECURITYHOLDERCATEGORYID == null) {
+            if (entity == null || entity.EMS_EQUITYHOLDER == null || entity.EMS_EQUITYHOLDER.SECURITYHOLDERCATEGORYID == null)
+            {
                 return string.Empty;
             }
 
@@ -4733,7 +4781,8 @@ namespace EM.Entities.Repositories
             try
             {
                 result.RecordsChanged = context.SaveChanges();
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 Log.Error(ex, "Unable to update the repurchase event");
                 result.AddError("Unable to update the repurchase event");
@@ -4750,59 +4799,59 @@ namespace EM.Entities.Repositories
                 .Where(x => x.EMS_RS_AWARD.COMPANYID == companyId)
                 .Where(predicate)
                 .Select(x => new
-            {
-                Id = x.ID,
-                AwardId = x.RSAWARDID,
-                RepurchaseDate = x.REPURCHASEDATE,
-                ScheduledDate = x.VESTDATE,
-                SharesRepurchased = x.SHARESREPURCHASED,
-                RepurchasePrice = x.REPURCHASEPRICE,
-                RepurchaseDateFmv = x.EMS_RS_AWARD.PIUDISTRIBUTIONMETHOD.Equals("S")
+                {
+                    Id = x.ID,
+                    AwardId = x.RSAWARDID,
+                    RepurchaseDate = x.REPURCHASEDATE,
+                    ScheduledDate = x.VESTDATE,
+                    SharesRepurchased = x.SHARESREPURCHASED,
+                    RepurchasePrice = x.REPURCHASEPRICE,
+                    RepurchaseDateFmv = x.EMS_RS_AWARD.PIUDISTRIBUTIONMETHOD.Equals("S")
                     ?
-                    OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE, x.EMS_RS_AWARD.STOCKOPTIONPLANID,
+                    OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime)x.VESTDATE, x.EMS_RS_AWARD.STOCKOPTIONPLANID,
                         "PTAXCOMP", 0)
                     : x.EMS_RS_AWARD.PIUDISTRIBUTIONMETHOD.Equals("C") && x.EMS_RS_AWARD.PIUVESTINGTYPE.Equals("T")
-                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE,
+                        ? OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime)x.VESTDATE,
                             x.EMS_RS_AWARD.STOCKOPTIONPLANID, "PGROSSCASHVALUE", 0)
-                        : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime) x.VESTDATE,
+                        : OracleFunctions.F_WRAP_GET_MARKET_PRICE((DateTime)x.VESTDATE,
                             x.EMS_RS_AWARD.STOCKOPTIONPLANID, "PPGROSSCASHVALUE", 0),
-                RepurchaseCost = x.SHARESREPURCHASED * x.REPURCHASEPRICE,
-                eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
-                Equityholder = new
-                {
-                    Code = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                    RepurchaseCost = x.SHARESREPURCHASED * x.REPURCHASEPRICE,
+                    eqhId = x.EMS_RS_AWARD.EQUITYHOLDERID,
+                    Equityholder = new
+                    {
+                        Code = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
                         .Max(y => y.EQUITYHOLDERCODE),
-                    FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        FirstName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
                         .Max(y => y.FIRSTNAME),
-                    MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        MiddleName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
                         .Max(y => y.MIDDLENAME),
-                    LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        LastName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
                         .Max(y => y.LASTNAME),
-                    OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
+                        OwnerName = context.EMS_EQUITYHOLDERS.Where(y => y.EQUITYHOLDERID == x.EMS_RS_AWARD.EQUITYHOLDERID)
                         .Max(y => y.OWNERNAME),
 
-                },
-                // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
-                HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_RS_AWARD.EQUITYHOLDERID.Value, "A",
+                    },
+                    // "A" is a magic string meaning hired. They can be term'd then rehired, so we want the oldest "hired" date after any terms (if any)
+                    HireDate = OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(x.EMS_RS_AWARD.EQUITYHOLDERID.Value, "A",
                     DateTime.Now),
-                // "T" is a magic string meaning terminated. We need to know the most recent time when this happened.
-                TerminationDate =
+                    // "T" is a magic string meaning terminated. We need to know the most recent time when this happened.
+                    TerminationDate =
                     OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(x.EMS_RS_AWARD.EQUITYHOLDERID.Value, DateTime.Now),
-                Award = new
-                {
-                    AwardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
-                    GrantDate = x.EMS_RS_AWARD.AWARDDATE,
-                    AwardType = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
-                    MarketPriceAtAward = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
-                    GrantPrice = x.EMS_RS_AWARD.GRANTPRICE,
-                    SharesGranted = x.EMS_RS_AWARD.SHARESORUNITSISSUED,
-                    PlanName = x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
-                    PerfAwardType = x.EMS_RS_AWARD.PERFAWARDTYPEID,
-                    IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID)
+                    Award = new
+                    {
+                        AwardNumber = x.EMS_RS_AWARD.AWARDNUMBER,
+                        GrantDate = x.EMS_RS_AWARD.AWARDDATE,
+                        AwardType = x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE,
+                        MarketPriceAtAward = x.EMS_RS_AWARD.MARKETPRICEATAWARD,
+                        GrantPrice = x.EMS_RS_AWARD.GRANTPRICE,
+                        SharesGranted = x.EMS_RS_AWARD.SHARESORUNITSISSUED,
+                        PlanName = x.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME,
+                        PerfAwardType = x.EMS_RS_AWARD.PERFAWARDTYPEID,
+                        IsAuto = context.EMS_PERF_SCHEDULES.Where(y => y.PERFSCHEDULEID == x.EMS_RS_AWARD.PERFSCHEDULEID)
                         .Max(y => y.AUTOGENERATED),
-                    IsPerformanceBased = x.EMS_RS_AWARD.EMS_RS_AWARD_BANKING.Any()
-                }
-            }).Sort(sortColumn, sortDescending);
+                        IsPerformanceBased = x.EMS_RS_AWARD.EMS_RS_AWARD_BANKING.Any()
+                    }
+                }).Sort(sortColumn, sortDescending);
 
             var pagedEntities = entities;
 

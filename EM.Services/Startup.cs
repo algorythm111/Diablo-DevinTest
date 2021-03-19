@@ -72,6 +72,18 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using Serilog.Core;
+using Certent.EM.Hangfire.Abstractions;
+using EM.Services.Background;
+using EM.Imports.Common.Factories.Interfaces;
+using EM.Imports.Common.Factories;
+using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.Services.Interfaces;
+using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.Imports.UploadDocuments.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess;
+using EM.Imports.Common.Services;
+using EM.Imports.UploadDocuments.Services;
+using EM.Imports.UploadDocuments.DataAccess;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -443,6 +455,17 @@ namespace EM.Services
                         new DateConverter(),
                         new StringEnumConverter()
                     }));
+            collection.AddScoped<IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
 
             // Validators
@@ -515,6 +538,16 @@ namespace EM.Services
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+
+            #region Imports
+            collection.AddScoped<IHangfireJobs, HangfireJobManager>();
+            collection.AddScoped<IImportDal, ImportDal>();
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IImportService, ImportService>();
+            collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
+            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IValidateService, ValidateService>();
+            #endregion
 
             return collection.BuildServiceProvider(true);
         }

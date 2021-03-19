@@ -974,7 +974,7 @@ namespace EM.Entities.Repositories
                                 cancelEntity.CANCELLATIONDATE = cancellation.CancellationDate.Date;
                                 cancelEntity.SHARESCANCELLED = 0;
                                 cancelEntity.DESHARESCANCELLED = 0;
-                                cancelEntity.CANCELLATIONREASON = "CANA";
+                                cancelEntity.CANCELLATIONREASON = "CANT";
                                 cancelEntity.ENTRYDATE = cancellation.EffectiveDate.Date;
                                 cancelEntity.CLIENTSEQUENCENO = null;
                                 cancelEntity.LASTMODDATETIME = DateTime.Now;
@@ -1001,7 +1001,7 @@ namespace EM.Entities.Repositories
                         deuCancellation.LASTMODDATETIME = DateTime.Now;
                         deuCancellation.LASTMODUSERID = userId;
                         deuCancellation.DIVEQUIVALENTSID = deu.Id;
-                        deuCancellation.CANCELLATIONREASON = segment.trackIds.Key == null ? "CANA" : trackCancellationReasons[segment.seglist.VestDate];
+                        deuCancellation.CANCELLATIONREASON = segment.trackIds.Key == null ? "T" : trackCancellationReasons[segment.seglist.VestDate];
                         deuCancellation.VESTDATE = segment.seglist.VestDate.Date;
                         deuCancellation.VESTASOFDATE = cancellation.VestingAsOfdate.Date;
                         deuCancellation.RSCANCELLATIONID = segment.trackIds.Key == null ? trackDeusCancellations[segment.seglist.VestDate] : segment.trackIds.Value;

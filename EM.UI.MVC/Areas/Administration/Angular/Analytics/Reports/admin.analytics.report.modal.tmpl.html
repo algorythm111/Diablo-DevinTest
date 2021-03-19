@@ -16,23 +16,23 @@
             <div class="col-md-12" ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">
                 <!-- Fiscal Periods not needed -->
                 <!--<div ng-if="ctrl.showFilter(filter) && $index === 1 && ctrl.reportService.options.fiscalPeriods.length > 0">
-                    <div class="form form-group">
-                        <label class="control-label">FISCAL PERIODS:</label>
-                        <div class="row">
+        <div class="form form-group">
+            <label class="control-label">FISCAL PERIODS:</label>
+            <div class="row">
 
-                            <div class="col-sm-1 report-fiscal-periods-from">From:</div>
-                            <div class="col-sm-5">
-                                <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
-                                        id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
-                                        ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
-                            <div class="col-sm-1 report-fiscal-periods-to">To:</div>
-                            <div class="col-sm-5 pull-left">
-                                <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
-                                        id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
-                                        ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
-                        </div>
-                    </div>
-                </div>-->
+                <div class="col-sm-1 report-fiscal-periods-from">From:</div>
+                <div class="col-sm-5">
+                    <select name="fiscalPeriods" ng-model="ctrl.reportService.fromFiscalPeriodSelected" class="form-control input-sm"
+                            id="fiscalPeriods" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateReportDatesWithFiscalPeriods()"
+                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+                <div class="col-sm-1 report-fiscal-periods-to">To:</div>
+                <div class="col-sm-5 pull-left">
+                    <select name="fiscalPeriods2" ng-model="ctrl.reportService.toFiscalPeriodSelected" class="form-control input-sm"
+                            id="fiscalPeriods2" element-modifier="inputValModifier" ng-change="ctrl.reportService.updateToReportDateWithFiscalPeriod()"
+                            ng-options="item.fiscalPeriodCode as item.fiscalPeriodCode for item in ctrl.reportService.options.fiscalPeriods"></select>                                                        </div>
+            </div>
+        </div>
+    </div>-->
 
                 <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'CheckboxDropDown'">
                     <div class="form form-group report-multiselect-group">
@@ -103,12 +103,19 @@
                 <div ng-if="ctrl.showFilter(filter) && filter.filterType === 'DropDown'">
                     <div class="form form-group">
                         <label class="control-label" for="{{filter.filterName}}-dropdown">{{filter.filterName | uppercase}}</label>
-                        <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
-                                id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
-                                ng-options="item as item.value for item in filter.reportFilterItems">
-                            <option value="" disabled>-- Choose --</option>
-                        </select>
-                    </div>
+                        <div ng-if="filter.filterCode === 'IncProfitInterest'">
+                            <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
+                                    id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
+                                    ng-options="item as item.value for item in filter.reportFilterItems">
+                            </select>
+                        </div>
+                        <div ng-if="filter.filterCode !== 'IncProfitInterest'">
+                            <select name="{{filter.filterName}}" ng-model="filter.selectedFilterItems" class="form-control input-sm"
+                                    id="{{filter.filterName}}-dropdown" element-modifier="inputValModifier" ng-change="ctrl.dropDownSelectChange(filter.filterName, filter.selectedFilterItems)"
+                                    ng-options="item as item.value for item in filter.reportFilterItems">
+                                <option value="" disabled>-- Choose --</option>
+                            </select>
+                        </div>
                 </div>
 
             </div>

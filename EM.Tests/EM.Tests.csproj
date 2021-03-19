@@ -49,14 +49,17 @@
     <Reference Include="Castle.Core, Version=4.0.0.0, Culture=neutral, PublicKeyToken=407dd0808d44fbdc, processorArchitecture=MSIL">
       <HintPath>..\packages\Castle.Core.4.4.0\lib\net45\Castle.Core.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.21.4.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.8.0.10\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
     <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.8.0.10\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
       <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.8.0.10\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    </Reference>
+    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.21.8.0.10\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -420,6 +423,9 @@
     <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
+    <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
+    <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\Mocks\MockSeedCapitalPaymentsRepository.cs" />
@@ -670,6 +676,10 @@
     <ProjectReference Include="..\EM.Identity\EM.Identity.csproj">
       <Project>{865add05-729f-492e-a877-7cf5201fd4b3}</Project>
       <Name>EM.Identity</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Imports\EM.Imports.csproj">
+      <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
+      <Name>EM.Imports</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.LegacyBridge\EM.LegacyBridge.csproj">
       <Project>{bde5db09-ae24-4e60-a61e-8229b1103f30}</Project>

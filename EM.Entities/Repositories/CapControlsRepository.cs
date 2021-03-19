@@ -640,10 +640,10 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null)
+        public PersonalOutcome GetPersonalOutcomeReport(int clientID, int scenarioId, bool showAll = false, List<string> investor = null, string incProfitInterest = "Y")
         {
             List<int> investorList = new List<int>();
-            if (investor != null && investor[0].ToLower() == "all")
+            if (investor != null && investor.Count>0 && investor[0].ToLower() == "all")
             {
                 var participantEntities = context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID == clientID).Select(x => new { participantId = x.EQUITYHOLDERID });
                 foreach (var participant in participantEntities)
@@ -651,7 +651,7 @@ namespace EM.Entities.Repositories
                     investorList.Add(participant.participantId.ToInt());
                 }
             }
-            else if (investor != null && investor[0].ToLower() != "none")
+            else if (investor != null && investor.Count > 0 && investor[0].ToLower() != "none")
             {
                 investorList = investor.Select(x => Int32.Parse(x)).ToList();
             }
@@ -741,13 +741,18 @@ namespace EM.Entities.Repositories
                                 commonTotal.SharesIssued += f.SharesIssued;
                             }
 
-                            investor.TotalList.AddRange(investor.CommonList
+                            //Need to exclude this currently because it is causing duplicate records in TotalDTO
+                            //History-  it would be better to change the DTO's to return multiple lists for each section with their own totals; however, it will 
+                            //          require the UI for the report to be changed to display multiple lists of each DTO rather than the single DTO.  If it is
+                            //          decided to separate all the sections into individual tables, it might be better to fix the DTO and removed the use of this
+                            //          TotalDTO
+                            /*investor.TotalList.AddRange(investor.CommonList
                                 .GroupBy(l => l.Name)
                                 .Select(cl => new TotalDTO(cl.First().Name, cl.Sum(s => s.SharesIssued), cl.Sum(p => p.Proceeds), cl.Sum(cb => cb.CostBasis)))
                                 .ToList());
 
                             commonTotal.CalcedReturn =
-                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);
+                                PersonalOutcome.CalcReturn(commonTotal.CostBasis, commonTotal.Proceeds);*/
                             investor.CommonList.Add(commonTotal);
                         }
 
@@ -1044,7 +1049,8 @@ namespace EM.Entities.Repositories
             reportExecutors["Personal_Outcome_Analysis"] = (companyId, filters) => GetPersonalOutcomeReport(companyId,
                 Int32.Parse(filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenario").ReportFilterItems[0].Id),
                 filters.FirstOrDefault(item => item.FilterCode == "ShowOwnershipWithZeroProceeds").ReportFilterItems[0].Value=="true",
-                filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList());
+                filters.FirstOrDefault(item => item.FilterCode == "Participants").ReportFilterItems.Select(x => x.Id).ToList(),
+                filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest").ReportFilterItems[0].Id);
             reportExecutors["Outcome_Scenarios"] = (companyId, filters) => GetOutcomeScenario(companyId, filters);
             reportExecutors["Waterfall_Analysis"] = ExecuteWaterfalAnalysisReport;
         }
@@ -1180,7 +1186,8 @@ namespace EM.Entities.Repositories
         public OutcomeScenarioReportResult GetOutcomeScenario(int companyId, IList<ReportFilter> filters)
         {
             var outcomeScenario = filters.FirstOrDefault(item => item.FilterCode == "OutcomeScenarios");
-            if(outcomeScenario.ReportFilterItems.Count() > 0)
+            var includeProfitInterestUnits = filters.FirstOrDefault(item => item.FilterCode == "IncProfitInterest");
+            if (outcomeScenario.ReportFilterItems.Count() > 0)
                 return new OutcomeScenarioReportResult(companyId, Int32.Parse(outcomeScenario.ReportFilterItems[0].Value), this);
             else
             {

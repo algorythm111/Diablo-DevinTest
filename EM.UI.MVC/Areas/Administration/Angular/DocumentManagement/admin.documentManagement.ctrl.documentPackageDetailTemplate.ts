@@ -498,8 +498,14 @@
                 return false;
             }
 
-            private resetSavedState() {
-                this.savedData = angular.toJson(this.vm.package);
+            private resetSavedState(propertyName: string = null) {
+                if (propertyName && propertyName in this.vm.package) {
+                    var saved = angular.fromJson(this.savedData);
+                    saved[propertyName] = this.vm.package[propertyName];
+                    this.savedData = angular.toJson(saved);
+                } else {
+                    this.savedData = angular.toJson(this.vm.package);
+                }
             }
 
             private watchStateChange() {
@@ -507,12 +513,17 @@
                     text: "This tab has unsaved changes. Your changes will be lost if you do not save them.",
                     ok: "SAVE",
                     cancel: "DON'T SAVE",
-                }
+                } as IConfirmFactoryData;
+
+                const confirmSettings = {
+                    size: "sm",
+                    templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.saveConfirmation.html",
+                } as angular.ui.bootstrap.IModalSettings;
 
                 var removeListener = this.$scope.$on("$stateChangeStart", (event, next: ng.ui.IState) => {
                     if (this.hasUnsavedChanges && !this.vm.loading) {
                         event.preventDefault();
-                        this.$confirm(confirmData, { size: "sm" })
+                        this.$confirm(confirmData, confirmSettings)
                             .then(() => {
                                 this.vm.loading = true;
                                 this.saveChanges().then(() => {
@@ -693,6 +704,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
                                 this.vm.package.documents.splice(index, 1);
+                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("documents"));
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
@@ -716,6 +728,7 @@
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
+                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -1449,6 +1462,7 @@
                                         type: "success",
                                         message: alertStr
                                     });
+                                    this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
                                 })
                                 .catch(error => {
                                     this.uiAlertsService.clearAlerts();

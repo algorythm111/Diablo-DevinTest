@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Companies;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -61,6 +62,8 @@ namespace EM.Entities.Importer
 
         [StringLength(50)]
         public string SOURCE { get; set; }
+
+        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }
     }

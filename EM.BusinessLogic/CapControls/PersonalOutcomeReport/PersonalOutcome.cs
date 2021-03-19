@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.CapControls
             if (costBasis == 0)
                 return "nm";
             else
-                return (proceeds / costBasis).ToString("#.#") + "x";
+                return (proceeds / costBasis).ToString("0.#") + "x";
         }
 
         public PersonalOutcome()
@@ -199,11 +199,22 @@ namespace EM.BusinessLogic.CapControls
                 Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
-                SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor; //rec.ConverteCommonAmount;
-                CostBasis = rec.CostBasis;
-                CalcedReturn = CalcReturn(rec.CostBasis, Proceeds);
+
+                if (rec.StockDivPaysIn == true)
+                {
+                    SharesIssued = rec.StockDivPIK;
+                    CostBasis = rec.orgLpDividend;
+                    Proceeds = rec.StockDivPIK * rec.PriceCommonShare;
+                }
+                else
+                {
+                    SharesIssued = rec.Common;
+                    CostBasis = rec.CostBasis;
+                    Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor;
+                }
+
+                CalcedReturn = CalcReturn(CostBasis, Proceeds);
             }
 
             public CommonDTO(string id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)

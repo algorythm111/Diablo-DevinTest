@@ -2181,6 +2181,17 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
+        /// Checks is Salesforce SAML SSO enabled
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns>True if Salesforce SSO enable or false if NetSuite SSO enable.</returns>
+        [Transaction]
+        public bool IsSalesforceSamlSSOEnabled(int userId)
+        {
+            return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SUPPORTCASEPROVIDER == "S";
+        }
+
+        /// <summary>
         /// send notification
         /// </summary>
         /// <typeparam name="T"></typeparam>
