@@ -844,6 +844,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
             modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
+            modelBuilder.Conventions.Add(new F_DATE_TO_CHAR_Convention());
             #endregion
 
             // load function conventions

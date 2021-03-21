@@ -8,6 +8,7 @@ namespace EM.BusinessLogic.AppMonitoring
         DocumentManagementCompanyDataMigration,
         DocumentManagementDocumentMigration,
         DocumentManagementGrantAcceptancePackageMigration,
+        DocumentManagementAutoDeletePackageRecipientLink,
     }
 
     public abstract class BaseEvent : INewRelicEvent

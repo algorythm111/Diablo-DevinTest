@@ -978,13 +978,16 @@ namespace EM.Entities.Repositories
 
             try
             {
-                result.RecordsChanged += _documentManagementRepository
+                var deleteResult = _documentManagementRepository
                     .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Plan, planId, companyId);
+                result.RecordsChanged += deleteResult;
+                Log.Information("Automatically deleted {deleteResult} document package link(s) to Plan ID: {planId} for Company ID: {companyId}",
+                    deleteResult, planId, companyId);
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Error deleting document package plan link");
-                result.Warnings.Add("Unable to delete document package plan link");
+                Log.Warning(ex, "Error deleting document package plan links");
+                result.Warnings.Add("Unable to delete document package plan links");
             }
 
             return result;

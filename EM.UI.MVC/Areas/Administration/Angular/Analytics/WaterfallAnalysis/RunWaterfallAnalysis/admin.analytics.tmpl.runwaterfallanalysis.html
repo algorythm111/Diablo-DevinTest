@@ -98,6 +98,18 @@
                                     </div>
                                 </div>
                                 <div class="row">
+                                    <div class="col-sm-4" ng-if="ctrl.showPIU">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="outcomeScenario">INCLUDE PROFIT INTEREST UNITS</label>
+                                            <select name="includeProfitInterestUnits"
+                                                    ng-model="ctrl.selectedwaterfallAnalysis.includeProfitInterestUnits"
+                                                    class="form-control input-sm"
+                                                    id="includeProfitInterestUnits"
+                                                    element-modifier="inputValModifier"
+                                                    ng-options="includeProfitInterestUnits as includeProfitInterestUnits.value for includeProfitInterestUnits in ctrl.waterfallAnalysisOptions.includeProfitInterestUnits">
+                                            </select>
+                                        </div>
+                                    </div>
                                     <div class="col-sm-4">
                                         <div class="form form-group">
                                             <div class="checkbox checkbox-primary show-gross-proceeds">

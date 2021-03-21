@@ -5,7 +5,7 @@
     ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc", "$localStorage", "roleEnum"];
 
     function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal: ng.ui.bootstrap.IModalService, downloadFileSvc, $localStorage: LocalStorageService, roleEnum) {
-
+        type createDepositType = 'all' | 'selected';
         const localStorage = $localStorage.userProfileLocal as UserProfileLocalStorage;
         const _isNewAdvisorRole = localStorage.roleId === roleEnum.NewAdvisor;
         this.pageName = "Long Shares";
@@ -14,7 +14,6 @@
         this.selectedLongShares = [];
         this.allLotIdsWithCreatedStatus = [];
         this.countSTcSellAll = 0;
-        this.marketCloseUtc = null;
         this.spinnerStatus = { active: false };
         this.transactionSvc.isInitialized.initialized = false;
         this.$uibModal = $uibModal;
@@ -85,48 +84,25 @@
         };
 
         this.pushSelectedToBroker = () => {
-            const currentTime = new Date();
-            const currentTimeUtc = new Date(currentTime.getTime() + currentTime.getTimezoneOffset() * 60 * 1000);
 
-            if (currentTimeUtc >= this.marketCloseUtc) {
-
-                const canEnableModal = this.selectedLongShares.some(l => ['STC', 'PROCEEDS'].indexOf(l.taxpaymentmethod) >= 0);
-                if (canEnableModal) {
-                    this.$uibModal.open({
-                        controllerAs: 'ctrl',
-                        controller: 'longsharesTransactionRsSaleBatchModalNotification',
-                        templateUrl: '/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.longshares.batch.notification.html',
-                        size: 'sm'
-                    });
-                }
-            }
-            const lotids = [];
+            const lotids = [] as number[];
             this.selectedLongShares.forEach(row => {
                 lotids.push(row.id);
             });
-            this.createSharesDepositRequest(lotids);
+            this.createSharesDepositRequest(lotids, 'selected');
         };
 
         this.pushAllToBroker = () => {
-            const currentTime = new Date();
-            const currentTimeUtc = new Date(currentTime.getTime() + currentTime.getTimezoneOffset() * 60 * 1000);
 
-            if (currentTimeUtc >= this.marketCloseUtc && this.countSTcSellAll > 0) {
-                this.$uibModal.open({
-                    controllerAs: 'ctrl',
-                    controller: 'longsharesTransactionRsSaleBatchModalNotification',
-                    templateUrl: '/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.longshares.batch.notification.html',
-                    size: 'sm'
-                });
-            }
-
-            this.createSharesDepositRequest(this.allLotIdsWithCreatedStatus);
+            this.createSharesDepositRequest(this.allLotIdsWithCreatedStatus, 'all');
         };
 
-        this.createSharesDepositRequest = lotIds => {
+        this.createSharesDepositRequest = (lotIds: number[], depositType: createDepositType) => {
 
             $confirm(
-                { text: 'Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?' },
+                {
+                    text: `All tax updates should be completed and reviewed prior to pressing OK below. \n \
+                           Warning: Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?` },
                 { size: 'sm' })
                 .then(() => {
                     this.spinnerStatus.active = true;
@@ -136,31 +112,62 @@
                         message: "Creating shares deposit request " + this.selectedLongShares.length + " lot(s)..."
                     });
 
-                    const sharesDepositPromises = [];
-                    sharesDepositPromises.push(transactionSvc.createSharesDepositRequest(lotIds));
+                    const promise = this.transactionSvc.getMaretCloseWithOffset();
+                    promise.then(closeResult => {
+                        let marketCloseUtc = new Date();
+                        if (closeResult && closeResult.data && closeResult.data.value) {
+                            marketCloseUtc = new Date(closeResult.data.value);
+                        }
+                        return marketCloseUtc;
+                    }).catch(() => {
+                        //suppress error message
+                    }).then(marketCloseUtc => {
+                        if (marketCloseUtc === undefined) {
+                            const marketTime = new Date();
+                            marketCloseUtc = new Date(marketTime.getTime() + marketTime.getTimezoneOffset() * 60 * 1000);
+                        }
+                        const currentTime = new Date();
+                        const currentTimeUtc = new Date(currentTime.getTime() + currentTime.getTimezoneOffset() * 60 * 1000);
+                        const showModal = currentTimeUtc > marketCloseUtc &&
+                            (depositType === 'selected' && this.selectedLongShares.some(item => ['STC', 'PROCEEDS'].indexOf(item.taxpaymentmethod) >= 0) ||
+                                (depositType === 'all' && (this.countSTcSellAll || 0) > 0));
 
-                    $q.all(sharesDepositPromises).then(result => {
+                        if (showModal) {
 
-                        const recordCount = (result !== null) ? result[0].recordsChanged : 0;
-                        const alert = recordCount === lotIds.length
-                            ? {
-                                type: "success",
-                                message: "Successfully created shares deposit for the selected lot(s)."
-                            }
-                            : {
-                                type: "warning",
-                                message: "Unable to create shares deposit for all the selected lot(s)."
-                            };
+                            this.$uibModal.open({
+                                controllerAs: 'ctrl',
+                                controller: 'longsharesTransactionRsSaleBatchModalNotification',
+                                templateUrl: '/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.longshares.batch.notification.html',
+                                size: 'sm'
+                            });
+                        }
+                        const sharesDepositPromises = [];
+                        sharesDepositPromises.push(transactionSvc.createSharesDepositRequest(lotIds));
 
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
-                        this.callingDataPagerDirFn();
-                        this.spinnerStatus.active = false;
-                        $state.reload();
-                    }, err => {
-                        uiAlertsService.clearAlerts(alert);
-                        uiAlertsService.createErrorAlert(err);
-                        this.spinnerStatus.active = false;
+                        $q.all(sharesDepositPromises).then(result => {
+
+                            const recordCount = (result !== null) ? result[0].recordsChanged : 0;
+                            const alert = recordCount === lotIds.length
+                                ? {
+                                    type: "success",
+                                    message: "Successfully created shares deposit for the selected lot(s)."
+                                }
+                                : {
+                                    type: "warning",
+                                    message: "Unable to create shares deposit for all the selected lot(s)."
+                                };
+
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.addNewAlert(alert);
+                            this.callingDataPagerDirFn();
+                            this.spinnerStatus.active = false;
+                            $state.reload();
+                        }, err => {
+                            uiAlertsService.clearAlerts(alert);
+                            uiAlertsService.createErrorAlert(err);
+                            this.spinnerStatus.active = false;
+                        });
+
                     });
                 });
         };
@@ -217,15 +224,6 @@
         const dataPromise = this.transactionSvc.getLongSharesList();
         this.datasourcePromise = dataPromise;
         this.datasourcePromise.then(result => {
-            this.marketCloseUtc = new Date();
-            const promise = this.transactionSvc.getMaretCloseWithOffset();
-            promise.then(closeResult => {
-                if (closeResult && closeResult.data && closeResult.data.value) {
-                    this.marketCloseUtc = new Date(closeResult.data.value);
-                }
-            }, () => {
-                this.marketCloseUtc = new Date();
-            });
 
             result.data.forEach(item => {
                 item.id = item.lotid;

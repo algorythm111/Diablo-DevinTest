@@ -29,6 +29,7 @@ namespace EM.Imports.Common.Factories
             try
             {
                 using (_logger.CreateContext(c => c.WithProperty("RunLogId", runLogId)
+                    .WithProperty("ClientCompanyId", clientCompanyId ?? "null")
                     .WithProperty("ImportTypeValue", importType)))
                 {
                     var type = typeof(ImportType);
