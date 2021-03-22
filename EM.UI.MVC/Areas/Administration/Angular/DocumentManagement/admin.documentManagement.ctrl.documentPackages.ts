@@ -19,7 +19,7 @@
                 columndefs: uic.types.IListPageColumnDefinition[];
                 detailRelativeUrl: string;
                 filterOptions: ng.IPromise<uic.types.IListPageServerFilter[]>;
-                actionList: uic.IActionDropdownItem[];
+                actionList: uic.types.ICallbackAction[];
                 selectedPackages: documentPackages.IPackageDto[];
                 spinnerStatus: {
                     active: boolean

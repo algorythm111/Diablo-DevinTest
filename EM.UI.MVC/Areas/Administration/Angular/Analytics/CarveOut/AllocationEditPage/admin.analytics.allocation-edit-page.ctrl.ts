@@ -5,7 +5,7 @@
     //#region Fields: Public
     carveOutAllocationForm: IFormController;
     carveOutAllocation: CarveOutAllocation;
-    actionList: Readonly<uic.IActionDropdownItem[]> = [
+    actionList: Readonly<uic.types.ICallbackAction[]> = [
       {
         displayName: "Save",
         action: () => this.save(),

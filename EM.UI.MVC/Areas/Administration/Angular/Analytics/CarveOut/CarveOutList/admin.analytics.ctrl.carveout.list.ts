@@ -22,7 +22,7 @@
             },
         ];
 
-        public actionList: uic.IActionDropdownItem[] = [
+        public actionList: uic.types.ICallbackAction[] = [
             { 
                 displayName: 'NEW CARVE-OUT',
                 action: () => this.createCarveOut(),

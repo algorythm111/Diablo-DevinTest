@@ -49,7 +49,7 @@
             };
 
             constructor(
-                setActions: (actions: uic.IActionDropdownItem[]) => void,
+                setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private documentPackageService: documentPackages.IDocumentPackageService,
                 private existingPackage: documentPackages.IPackageDto,
                 private lookupSvc: settings.utilities.lookups.services.ILookupService,
@@ -1780,7 +1780,7 @@
                 });
             }
 
-            private configureVmWatch<T>(vm: Pick<uic.types.IListPageViewModel<T>, listViewProps>, actions: uic.IActionDropdownItem[]) {
+            private configureVmWatch<T>(vm: Pick<uic.types.IListPageViewModel<T>, listViewProps>, actions: uic.types.ICallbackAction[]) {
                 this.$scope.$watch(() => vm.selectedrows, () => {
                     actions.forEach(a => a.disabled = vm.selectedrows.length === 0);
                 });

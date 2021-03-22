@@ -6,7 +6,7 @@
 
         // default route
         $urlRouterProvider.when('', 'DocumentLibrary');
-        let detailActions: uic.IActionDropdownItem[] = [];
+        let detailActions: uic.types.ICallbackAction[] = [];
         $stateProvider
             .state('DocumentLibrary',
                 {
@@ -44,7 +44,7 @@
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailTemplate.html',
                         controller: 'adminDocumentPackageDetailTemplateController as ctrl',
                         resolve: {
-                            setActions: [() => (actions: uic.IActionDropdownItem[]) => {
+                            setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],
@@ -63,7 +63,7 @@
                         templateUrl: '/EM/Areas/Administration/Angular/DocumentManagement/admin.documentManagement.tmpl.documentPackageDetailSummary.html',
                         controller: 'adminDocumentPackageDetailSummaryController as ctrl',
                         resolve: {
-                            setActions: [() => (actions: uic.IActionDropdownItem[]) => {
+                            setActions: [() => (actions: uic.types.ICallbackAction[]) => {
                                 while (detailActions.pop()) { }
                                 actions.forEach(a => detailActions.push(a));
                             }],

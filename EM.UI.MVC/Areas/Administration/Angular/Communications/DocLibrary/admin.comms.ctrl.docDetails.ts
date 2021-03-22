@@ -137,7 +137,7 @@
             }
         ];
 
-        public documentActionList: uic.IActionDropdownItem[] = [
+        public documentActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'SAVE',
                 action: () => this.saveForm(),
@@ -175,7 +175,7 @@
             }
         ];
 
-        public participantActionList: uic.IActionDropdownItem[] = [
+        public participantActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: "Add Selected",
                 action: () => this.addSelectedEquityholders(),
@@ -184,7 +184,7 @@
             }
         ];
 
-        public npActionList: uic.IActionDropdownItem[] = [
+        public npActionList: uic.types.ICallbackAction[] = [
             {
                 displayName: "Add Selected",
                 action: () => this.addSelectedNonParticipants(),

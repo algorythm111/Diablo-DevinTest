@@ -16,8 +16,8 @@
         class DocumentManagementAddSignersController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
-                contactListActionList: uic.IActionDropdownItem[],
-                newContactActionList: uic.IActionDropdownItem[],
+                contactListActionList: uic.types.ICallbackAction[],
+                newContactActionList: uic.types.ICallbackAction[],
                 addSignerSource: recipients.SignerSource,
                 participantSelectedRows: [],
                 distributionGroups: settings.utilities.lookups.services.ILookupValueDto[],

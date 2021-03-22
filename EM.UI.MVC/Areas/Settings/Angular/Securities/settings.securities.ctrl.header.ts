@@ -15,7 +15,7 @@
 
         public disabledBtnClass = "";
 
-        public actionList: uic.IActionDropdownItem[] = [
+        public actionList: uic.types.ICallbackAction[] = [
             {
                 action: () => this.saveSecurity(false),
                 displayName: "Save",

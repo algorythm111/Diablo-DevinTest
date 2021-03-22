@@ -49,7 +49,7 @@
                 newSigner: admin.documentManagement.recipients.ISigner,
                 newPlaceHolderSigner: recipients.ISigner,
                 newPackageForm: ng.IFormController,
-                actionList: uic.IActionDropdownItem[],
+                actionList: uic.types.ICallbackAction[],
                 attachmentType: admin.documentManagement.recipients.AttachmentType,
                 title: string,
                 categoryOptions: any,
@@ -117,7 +117,7 @@
                 private $localStorage: LocalStorageService,
                 // docpackagesEnumDetailProvider is used by html
                 private docpackagesEnumDetailProvider: documentPackages.IEnumDetailsProvider,
-                setActions: (actions: uic.IActionDropdownItem[]) => void,
+                setActions: (actions: uic.types.ICallbackAction[]) => void,
                 private existingPackage: documentPackages.IPackageDto,
                 private $q: ng.IQService,
                 private documentPackageService: documentPackages.IDocumentPackageService,

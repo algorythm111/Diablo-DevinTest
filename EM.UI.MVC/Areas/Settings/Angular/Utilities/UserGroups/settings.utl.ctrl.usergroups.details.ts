@@ -1,5 +1,5 @@
 ﻿namespace settings.utilities.usergroups {
-    import IActionDropdownItem = uic.IActionDropdownItem;
+    import IActionDropdownItem = uic.types.ICallbackAction;
     import IListPageViewModel = uic.types.IListPageViewModel;
     import IListPageServerFilter = uic.types.IListPageServerFilter;
     import IEquityHolderDto = company.dtos.IEquityHolderDto;

@@ -29,7 +29,7 @@
 
             vm: {
                 columnDefs: uic.types.IListPageColumnDefinition[],
-                actionList: uic.IActionDropdownItem[],
+                actionList: uic.types.ICallbackAction[],
                 serverFilters: any,
                 dataPager: any;
             }

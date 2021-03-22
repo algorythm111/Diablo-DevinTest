@@ -1,17 +1,8 @@
 namespace uic {
 
-    export interface IActionDropdownItem {
-        displayName?: string;
-        safeForReadOnly?: boolean;
-        title?: string;
-        disabled?: Function | boolean;
-        hide?: Function | boolean;
-        action?: Function;
-    }
-
     class ActionDropdownController implements ng.IController {
 
-        actionList: IActionDropdownItem[];
+        actionList: uic.types.ICallbackAction[];
         actionMenuName: string;
         btnSzClass: string;
         disabledBtnClass: string;
@@ -49,11 +40,11 @@ namespace uic {
             }
         }
 
-        isDisabled(action: IActionDropdownItem) {
+        isDisabled(action: uic.types.ICallbackAction) {
             return action && typeof (action.disabled) === 'function' ? action.disabled() : action.disabled;
         }
 
-        isHide(action: IActionDropdownItem) {
+        isHide(action: uic.types.ICallbackAction) {
             return action && typeof (action.hide) === 'function' ? action.hide() : action.hide;
         }
 

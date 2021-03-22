@@ -6,7 +6,7 @@
         isNewPlan: boolean;
         isProposed: boolean;
 
-        actionList: uic.IActionDropdownItem[] = [
+        actionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),

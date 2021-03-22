@@ -13,12 +13,12 @@
                 title: string;
                 packageType: string;
                 newPackage: boolean;
-                actions: uic.IActionDropdownItem[],
+                actions: uic.types.ICallbackAction[],
                 showPackageSummaryTab: boolean
             }
 
             constructor($timeout: ng.ITimeoutService,
-                detailActions: uic.IActionDropdownItem[],
+                detailActions: uic.types.ICallbackAction[],
                 existingPackage: documentPackages.IPackageDto,
                 $state: ng.ui.IStateService) {
                 this.vm = {

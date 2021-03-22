@@ -86,7 +86,7 @@ namespace settings.utilities {
             }
         ];
 
-        public actionList: uic.IActionDropdownItem[] = [
+        public actionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'Unlock Accounts',
                 action: () => this.toggleLockAccount(false),
