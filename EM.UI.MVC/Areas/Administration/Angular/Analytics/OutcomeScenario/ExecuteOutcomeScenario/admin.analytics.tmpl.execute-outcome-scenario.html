@@ -69,11 +69,9 @@
                 <div class="form form-group">
                     <label class="control-label" for="outcomeScenario">REPORT TYPE</label>
                     <select name="reportType" ng-model="ctrl.reportType" class="form-control input-sm"
-                            id="reportType" element-modifier="inputValModifier">
+                            id="reportType" element-modifier="inputValModifier"
+                            ng-options="reportType as reportType.value for reportType in ctrl.options.reportType">
                         <option value="" disabled>-- Choose --</option>
-                        <option value="html" selected>Web Report (HTML)</option>
-                        <option value="xlsx">Excel File (XLSX)</option>
-                        <option value="pdf">PDF File (PDF)</option>
                     </select>
                 </div>
             </div>

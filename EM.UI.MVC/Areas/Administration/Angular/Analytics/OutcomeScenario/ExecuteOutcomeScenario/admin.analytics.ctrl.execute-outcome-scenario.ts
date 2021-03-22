@@ -2,35 +2,30 @@
 
   class AdminAnalyticsExecuteOutcomeScenarioModalController {
 
-    reportType: 'html' | 'xlsx' | 'pdf';
     executeType: 'OutcomeScenario' | 'ManualParameters' = 'OutcomeScenario';
     enterpriseValue: number;
     exitDate: Date;
     outcomeScenario: OutcomeScenario;
     includeProfitInterestUnits: ReportFilterItemDTO;
+    reportType: ReportFilterItemDTO;
     options: {
         outcomeScenarios: OutcomeScenario[],
-        includeProfitInterestUnits: ReportFilterItemDTO[]
+        includeProfitInterestUnits: ReportFilterItemDTO[],
+        reportType: ReportFilterItemDTO[]
       }
 
-      includeProfitInterestUnitsValues = [
-          {
-              id: "A",
-              value: "All"
-          },
-          {
-              id: "C",
-              value: "Cash Distribution"
-          },
-          {
-              id: "S",
-              value: "Stock Distribution"
-          },
-          {
-              id: "N",
-              value: "None"
-          }
-      ];
+    includeProfitInterestUnitsValues = [
+      { id: "A", value: "All" },
+      { id: "C", value: "Cash Distribution" },
+      { id: "S", value: "Stock Distribution" },
+      { id: "N", value: "None" }
+    ];
+
+    reportTypeValues = [
+      { id: "html", value: "Web Report (HTML)" },
+      { id: "xlsx", value: "Excel File (XLSX)" },
+      { id: "pdf", value: "PDF File (PDF)" },
+    ];
 
     showPIU = this.$localStorage["userProfileLocal"].showPIU;
 
@@ -59,18 +54,18 @@
       }
     }
 
-    private get reportTypeFilter(): ReportFilterDTO {
-      return {
-        filterCode: 'ReportType',
-        filterName: 'reportType',
-        filterType: FilterType.Text,
-        id: 0,
-        isRange: true,
-        reportFilterItems: [
-          { id: this.reportType, value: true }
-        ]
+      private get reportTypeFilter(): ReportFilterDTO {
+          const reportType = this.reportType;
+          const reportFilterItems = reportType ? [reportType] : [];
+          return {
+              filterCode: 'ReportType',
+              filterName: 'reportType',
+              filterType: FilterType.Text,
+              id: 0,
+              isRange: true,
+              reportFilterItems
+          }
       }
-    }
 
       private get includeProfitInterestUnitsFilter(): ReportFilterDTO {
           const includeProfitInterestUnits = this.includeProfitInterestUnits;
@@ -202,9 +197,11 @@
       this,this.analyticsSvc.getOutcomeScenarios().then(r => {
           const outcomeScenarios = r.data;
           const includeProfitInterestUnits = this.includeProfitInterestUnitsValues;
-          this.options = { outcomeScenarios, includeProfitInterestUnits};
+          const reportType = this.reportTypeValues;
+          this.options = { outcomeScenarios, includeProfitInterestUnits, reportType};
       });
           this.includeProfitInterestUnits = this.includeProfitInterestUnitsValues[0];
+          this.reportType = this.reportTypeValues[0];
     }
 
     private getReportFilters(): ReportFilterDTO[] {
