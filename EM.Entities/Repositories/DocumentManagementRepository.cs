@@ -4714,7 +4714,17 @@ namespace EM.Entities.Repositories
             return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
         }
 
-        public (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
+        public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
+        {
+            switch (recipientLinkType)
+            {
+                case RecipientLinkType.StockOption: return GetStockOptionEquityHolderInfo(entityId);
+                case RecipientLinkType.RsAward: return GetRestrictedAwardEquityHolderInfo(entityId);
+                default: throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
+            }
+        }
+
+        private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
         {
             string email = null;
             string phone = null;
@@ -4740,7 +4750,7 @@ namespace EM.Entities.Repositories
             return (email, phone);
         }
 
-        public (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
+        private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
         {
             string email = null;
             string phone = null;

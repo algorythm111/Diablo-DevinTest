@@ -2147,9 +2147,7 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    var (email, phone) = al.LinkType == RecipientLinkType.StockOption
-                        ? _documentManagementRepository.GetStockOptionEquityHolderInfo(al.EntityId)
-                        : _documentManagementRepository.GetRestrictedAwardEquityHolderInfo(al.EntityId);
+                    var (email, phone) = _documentManagementRepository.GetEquityHolderInfoForLinkType(al.EntityId, al.LinkType.Value);
 
                     return new EnvelopeRecipient()
                     {
