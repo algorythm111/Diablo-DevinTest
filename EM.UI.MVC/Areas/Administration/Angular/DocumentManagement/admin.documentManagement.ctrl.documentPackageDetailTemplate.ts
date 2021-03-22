@@ -243,17 +243,38 @@
                         {
                             displayName: "SAVE",
                             action: this.saveAndExit.bind(this, false),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
                             action: this.exit.bind(this),
-                            disabled: false
+                            disabled: false,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "NEW DOCUMENT",
+                            action: this.newStandAlonePackage.bind(this),
+                            disabled: false,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "DELETE DOCUMENT",
+                            action: this.deleteStandAlonePackage.bind(this),
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "EXIT",
+                            action: this.exit.bind(this),
+                            disabled: false,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
                         }
                     ],
                     attachmentType: null,
@@ -447,7 +468,6 @@
                 });
 
                 if (existingPackage === null) {
-                    setActions(this.vm.actionList);
                     if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                     }
@@ -467,10 +487,10 @@
                             if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                             }
-                            setActions(this.vm.actionList);
                         });
                 }
 
+                setActions(this.vm.actionList);
                 this.watchStateChange();
             }
 
@@ -487,6 +507,10 @@
             public get isLinkTypeRequired() {
                 return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            private get isExistingStandAlonePackage() {
+                return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
 
             private get hasUnsavedChanges() {
@@ -557,26 +581,6 @@
                             this.vm.package.setSigningOrder = true;
                         }
                     });
-                }
-
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
-                    this.vm.actionList = [
-                        {
-                            displayName: "NEW DOCUMENT",
-                            action: this.newStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "DELETE DOCUMENT",
-                            action: this.deleteStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "EXIT",
-                            action: this.exit.bind(this),
-                            disabled: false
-                        }
-                    ]
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {

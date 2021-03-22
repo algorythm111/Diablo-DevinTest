@@ -7,7 +7,7 @@
         public spinnerStatus = { active: true };
         public selectedItems: OutcomeScenario[] = [];
 
-        public actionList: uicomponents.IActionDropdownItem[] = [
+        public actionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'New Scenario',
                 action: () => this.newScenario(),
