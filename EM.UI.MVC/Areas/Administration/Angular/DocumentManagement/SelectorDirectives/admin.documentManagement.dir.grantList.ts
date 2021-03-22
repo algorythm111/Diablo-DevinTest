@@ -34,7 +34,7 @@
                 serverFilters: any,
                 grantsLoaded: number,
                 awardsLoaded: number,
-                actionList: uic.types.ICallbackAction[],
+                actionList: uic.IActionDropdownItem[],
                 dataPager: any
             }
 

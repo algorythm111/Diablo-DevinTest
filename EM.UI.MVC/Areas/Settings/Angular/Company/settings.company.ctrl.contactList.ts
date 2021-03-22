@@ -9,7 +9,7 @@
         class CompanyContactListController implements ng.IController {
             listVm: contacts.ICompanyContactListVM = null;
             vm: {
-                actionList: uic.types.ICallbackAction[];
+                actionList: uic.IActionDropdownItem[];
                 detailrelativeurl: string;
             };
             actions: {

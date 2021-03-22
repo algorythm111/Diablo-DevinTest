@@ -26,7 +26,7 @@
         public proposedSeries: ProposedSeries[];
         public selectedProposedSeries: ProposedSeries[];
 
-        public actionList: Readonly<uic.types.ICallbackAction[]> = [
+        public actionList: Readonly<uic.IActionDropdownItem[]> = [
             {
                 displayName: "Save",
                 action: () => this.save(),

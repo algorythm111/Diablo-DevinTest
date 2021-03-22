@@ -39,7 +39,7 @@
                 safeForReadOnly: false,
                 hide: () => !this.securityService.capTableAnalyticsEnabled,
             }
-        ] as uic.types.ICallbackAction[];
+        ] as uic.IActionDropdownItem[];
 
         /** data to be passed into the list page directive */
         public datasourcePromise: IPromise<ISecurityOrSeedCapital[]>;

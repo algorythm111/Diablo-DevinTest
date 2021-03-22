@@ -29,7 +29,7 @@
         class PlanSelectorListDirective implements ng.IController {
             vm: {
                 columnDefs: uic.types.IListPageColumnDefinition[],
-                actionList: uic.types.ICallbackAction[],
+                actionList: uic.IActionDropdownItem[],
                 dataPromise: any;
             }
 

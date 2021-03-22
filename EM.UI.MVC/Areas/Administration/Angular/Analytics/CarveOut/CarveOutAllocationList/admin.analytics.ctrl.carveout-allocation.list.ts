@@ -11,7 +11,7 @@
       { field: 'carveOutName', displayName: 'CARVE-OUT NAME', visible: true },
       { field: 'percentAllocated', displayName: 'PERCENT ALLOCATED', visible: true },
     ];
-    public actionList: uic.types.ICallbackAction[] = [
+    public actionList: uic.IActionDropdownItem[] = [
       {
         displayName: 'NEW CARVE-OUT ALLOCATION',
         action: () => this.createCarveOutAllocation(),

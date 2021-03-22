@@ -60,7 +60,7 @@
             active: boolean
         };
         selectedContacts: settings.company.dtos.ICompanyContactDto[];
-        actionList: uic.types.ICallbackAction[];
+        actionList: uic.IActionDropdownItem[];
         dataPager(pageSize: number, pageNum: number, asOfDat: Date, filters: settings.company.dtos.ICompanyContactFilter, sort: uic.types.ISort): void;
         onClick(contact: settings.company.dtos.ICompanyContactDto): void;
         createContact(): void;

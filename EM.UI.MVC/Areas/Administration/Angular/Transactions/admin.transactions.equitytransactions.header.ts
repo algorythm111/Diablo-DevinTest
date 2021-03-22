@@ -390,7 +390,7 @@
                     action: vm.viewRelatedGrant,
                     disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ] as uic.types.ICallbackAction[];
+            ] as uic.IActionDropdownItem[];
         }
         else if ($state.current.name === 'Transactions.EquityTransactions.Details.PerformanceEvent') {
 
@@ -424,7 +424,7 @@
                     action: vm.viewRelatedGrant,
                     disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ] as uic.types.ICallbackAction[];
+            ] as uic.IActionDropdownItem[];
         }
         else if ($state.current.name === 'Transactions.EquityTransactions.Details.PIUEvent'
             || $state.current.name === 'Transactions.EquityTransactions.Details.PPIUEvent') {
@@ -460,7 +460,7 @@
                     action: vm.viewRelatedGrant,
                     disabled: () => !transactionSvc.isInitialized.initialized
                 }
-            ] as uic.types.ICallbackAction[];
+            ] as uic.IActionDropdownItem[];
         } else if ($state.current.name === 'Transactions.EquityTransactions.Details.PiuRepurchaseEvent') {
             vm.transactionSvc.transactionType = "PIU Repurchase";
             vm.actionList = [
@@ -488,7 +488,7 @@
                     displayName: "VIEW GRANT RECORD",
                     action: vm.viewRelatedGrant
                 }
-            ] as uic.types.ICallbackAction[];
+            ] as uic.IActionDropdownItem[];
         } else {
             vm.transactionSvc.transactionType = "Exercise";
 
@@ -542,7 +542,7 @@
                     action: vm.printSummary,
                     safeForReadOnly: true
                 }
-            ] as uic.types.ICallbackAction[];
+            ] as uic.IActionDropdownItem[];
         }
 
         vm.persistExercise = function (shouldExit, createLot) {

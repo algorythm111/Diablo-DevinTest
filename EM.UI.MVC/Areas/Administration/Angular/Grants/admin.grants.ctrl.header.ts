@@ -347,7 +347,7 @@
                 disabled: true,
                 safeForReadOnly: false
             }
-        ] as uic.types.ICallbackAction[];
+        ] as uic.IActionDropdownItem[];
 
 
         function viewGrantPackage() {

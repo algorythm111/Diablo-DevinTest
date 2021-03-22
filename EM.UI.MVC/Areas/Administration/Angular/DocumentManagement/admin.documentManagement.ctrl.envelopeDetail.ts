@@ -151,7 +151,7 @@
                         return this.vm.envelopeEvents;
                     });
 
-                let docDownloadAction: uic.types.ICallbackAction = {
+                let docDownloadAction: uic.IActionDropdownItem = {
                     action: () => documentEnvelopeService.getDocumentsContent(this.vm.documentsListView.selectedrows.map(r => r.docId))
                         .then(d => downloadFileSvc.downloadFile(d.data, d.headers["content-disposition"].split("=").splice(-1)[0], d.headers["content-type"])),
                     disabled: true,

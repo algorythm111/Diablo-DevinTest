@@ -15,7 +15,7 @@
         class DocumentManagementAddGrantPackageCodeController implements ng.IController {
             listVm: settings.company.contacts.ICompanyContactListVM = null;
             vm: {
-                newCodeActionList: uic.types.ICallbackAction[],
+                newCodeActionList: uic.IActionDropdownItem[],
                 selectedRows: settings.utilities.lookups.services.ILookupValueDto[],
                 gridOptions: uic.types.ISimpleListPageVIewModel<any>,
                 spinner: boolean,

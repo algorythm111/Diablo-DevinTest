@@ -25,7 +25,7 @@
         public columnDefs: uiGrid.IColumnDef[] = [];
         public dataSourcePromise: Promise<ICarveOutValueDetail[]>;
 
-        public readonly actions: uic.types.ICallbackAction[] = [
+        public readonly actions: uic.IActionDropdownItem[] = [
             {
                 displayName: 'Save',
                 action: () => this.save(),

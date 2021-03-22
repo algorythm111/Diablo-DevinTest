@@ -64,7 +64,7 @@
                 $scope.serverfilterpromise = this.getServerFilterPromise();
             }
 
-            private get actionList(): uic.types.ICallbackAction[] {
+            private get actionList(): uic.IActionDropdownItem[] {
                 return [
                     {
                         action: this.openNewDocumentPage.bind(this),

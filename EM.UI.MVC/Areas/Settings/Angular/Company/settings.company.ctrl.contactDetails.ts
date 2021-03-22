@@ -14,7 +14,7 @@
             vm: {
                 form: ng.IFormController;
                 title: string;
-                actionList: uic.types.ICallbackAction[],
+                actionList: uic.IActionDropdownItem[],
                 saving: uic.types.IBindable<boolean>
             }
             detailsVm: contacts.IContactDetailVM;
