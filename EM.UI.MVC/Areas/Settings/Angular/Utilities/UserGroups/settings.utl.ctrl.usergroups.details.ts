@@ -1,5 +1,5 @@
 ﻿namespace settings.utilities.usergroups {
-    import IActionDropdownItem = uic.types.ICallbackAction;
+    import ICallbackAction = uic.types.ICallbackAction;
     import IListPageViewModel = uic.types.IListPageViewModel;
     import IListPageServerFilter = uic.types.IListPageServerFilter;
     import IEquityHolderDto = company.dtos.IEquityHolderDto;
@@ -20,7 +20,7 @@
         pageName: string;
         equityHolderGroupId: number;
         isNewUserGroup: boolean;
-        actionList: IActionDropdownItem[];
+        actionList: ICallbackAction[];
         userGroup: IEquityHolderGroupDto;
         participantListView: Pick<IListPageViewModel<IEquityHolderDto>, ListViewProps>;
         callBackForReload: () => void;
