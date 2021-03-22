@@ -150,7 +150,7 @@
             if (angular.isDefined(value)) {
                 vm.securitySvc.validationContext.generalForm = value;
 
-                if (vm.securitySvc.securityDetail.conversionPrice) {
+                if (!vm.securitySvc.securityDetail.conversionPrice && vm.securitySvc.securityDetail.securityType === "Preferred Stock - Convertible") {
                     $scope.generalForm.conversionPrice.$setValidity('min', vm.securitySvc.securityDetail.minConversionPrice <= vm.securitySvc.securityDetail.conversionPrice);
                 }
 
