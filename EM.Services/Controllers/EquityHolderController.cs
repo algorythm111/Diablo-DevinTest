@@ -2344,6 +2344,27 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+
+        /// <summary>
+        /// Updates the long shares information for the given equity holder
+        /// </summary>
+        /// <param name="equityHolderId"></param>
+        /// <param name="model"></param>
+        /// <returns>ParticipantAdvisorDTO</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [Route("{equityholderId:int}/longshares")]
+        [ResponseType(typeof(SaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateLongSharesInformation(int equityHolderId, ParticipantLongSharesDataDTO model)
+        {
+            var longSharesData = Mapper.Map<ParticipantLongSharesData>(model);
+            var result = longSharesData.Save(_equityHolderRepository, equityHolderId, SessionVars.CompanyID, SessionVars.UserID); ;
+            var response = Request.CreateResponse(result);
+            return response;
+        }
+
         /// <summary>
         /// Get a list of all the equity holder groups in a company.
         /// </summary>

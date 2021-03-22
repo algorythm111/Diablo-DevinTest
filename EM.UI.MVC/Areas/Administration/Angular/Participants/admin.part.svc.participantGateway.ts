@@ -306,7 +306,12 @@
         }
 
         me.saveBrokerageInformation = function (equityHolderId, item) {
-            var saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/advisor', { id: equityHolderId });
+            const saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/advisor', { id: equityHolderId });
+            return saveBrokerageInformationResource.update(item).$promise;
+        }
+
+        me.saveLongSharesInformation = function (equityHolderId, item) {
+            const saveBrokerageInformationResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/longshares', { id: equityHolderId });
             return saveBrokerageInformationResource.update(item).$promise;
         }
 

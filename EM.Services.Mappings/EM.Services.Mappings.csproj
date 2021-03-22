@@ -232,6 +232,7 @@
     <Compile Include="FromDTO\Equityholders\FromEquityholderDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromEquityHolderInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromParticipantGroupDTOProfile.cs" />
+    <Compile Include="FromDTO\Equityholders\FromParticipantLongSharesDataDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromTaxDistributionEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\FromUserCodesDTOProfile.cs" />
     <Compile Include="FromDTO\Equityholders\ReverseEquityHolderEnumMapping.cs" />
