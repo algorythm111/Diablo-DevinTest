@@ -2147,22 +2147,17 @@ namespace EM.BusinessLogic.Services
                         x => x.Where(x1 => x1.RecipientType == RecipientType.Dynamic).OrderBy(x1 => x1.PackageRecipientId))
                     .First();
 
-                    EquityHolder equityHolder;
-                    if (al.LinkType == RecipientLinkType.StockOption)
-                    {
-                        equityHolder = _awardRepository.GetStockOption(companyId, al.EntityId).EquityHolder;
-                    }
-                    else
-                    {
-                        equityHolder = _awardRepository.GetRestrictedAward(companyId, al.EntityId).EquityHolder;
-                    }
+                    var (email, phone) = al.LinkType == RecipientLinkType.StockOption
+                        ? _documentManagementRepository.GetStockOptionEquityHolderInfo(al.EntityId)
+                        : _documentManagementRepository.GetRestrictedAwardEquityHolderInfo(al.EntityId);
+
                     return new EnvelopeRecipient()
                     {
-                        Email = equityHolder.EmailAddress,
+                        Email = email,
                         EntityId = al.EntityId,
                         EnvelopeId = 0,
                         ExternalId = null,
-                        FirstName = equityHolder.FirstName,
+                        FirstName = al.FirstName,
                         RecipientAuth = rec.AuthType,
                         Id = 0,
                         LastName = al.LastName,
@@ -2173,7 +2168,7 @@ namespace EM.BusinessLogic.Services
                         RecipientStatus = RecipientStatus.Pending,
                         RecipientType = rec.RecipientType,
                         SignOrder = rec.SignOrder,
-                        SmsPhone = equityHolder.ResidentialAddress.CellPhone
+                        SmsPhone = phone
                     };
                 });
         }
