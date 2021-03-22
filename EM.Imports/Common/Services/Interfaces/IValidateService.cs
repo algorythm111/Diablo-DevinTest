@@ -10,5 +10,6 @@ namespace EM.Imports.Common.Services.Interfaces
         void InsertErrorLog(decimal runLogId, decimal fileRecNum, ImportErrorType importErrorType, decimal errorCode, string keyValue = null, string fieldName = null, string fieldValue = null, string errorMessage = null);
         bool RequiredFieldHasValue(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue);
         bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string format, out DateTime? date);
+        bool TryParseDecimal(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, out decimal? value);
     }
 }

@@ -13,9 +13,9 @@ namespace EM.Entities.Importer
         public string CLIENTCOMPANYID { get; set; }
         public string PARTICIPANTID { get; set; }
         public string SALEDATE { get; set; }
-        public decimal NUMBEROFSHARES { get; set; }
-        public decimal SALEPRICE { get; set; }
-        public decimal LOTID { get; set; }
+        public string NUMBEROFSHARES { get; set; }
+        public string SALEPRICE { get; set; }
+        public string LOTID { get; set; }
         public string RAWDATA { get; set; }
         public decimal FILERECNUM { get; set; }
         public string ERRORFLAG { get; set; }

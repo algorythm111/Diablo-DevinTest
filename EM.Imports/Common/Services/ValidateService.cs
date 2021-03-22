@@ -74,5 +74,19 @@ namespace EM.Imports.Common.Services
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
             return false;
         }
+
+        [Transaction]
+        public bool TryParseDecimal(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, out decimal? value)
+        {
+            value = null;
+            if (!string.IsNullOrWhiteSpace(fieldValue)
+                && decimal.TryParse(fieldValue,out decimal result))
+            {
+                value = result;
+                return true;
+            };
+            InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
+            return false;
+        }
     }
 }

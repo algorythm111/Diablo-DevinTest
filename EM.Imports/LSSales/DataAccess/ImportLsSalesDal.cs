@@ -50,24 +50,22 @@ namespace EM.Imports.LSSales.DataAccess
         [Transaction]
         public IQueryable<LsSaleRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat)
         {
+            //TODO: qualify lot id by partid companyid or remove lot join here
             return _context.IMP_LSSALES_STAGINGS
-                .Where(x => x.RUNLOGID == runLogId && x.FILERECNUM == fileRecNum)
-                 .Join(
-                _context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID.HasValue),
-                x => x.PARTICIPANTID,
-                y => y.EQUITYHOLDERCODE,
-                (x, y) => new { x,y })
-                 .Where(m => m.x.CLIENTCOMPANYID == m.y.BS__EMS_COMPANY.CLIENTCOMPANYID)
-                 .Join(
-                _context.EMS_LONG_SHARES_LOTS,
-                x => x.x.LOTID,
-                y => y.LOTID,
-                (x, y) => new LsSaleRecord {
-                LotId = y.LOTID,
-                SharesRequested = y.NUMBEROFSHARES,
-                SharesFilled = y.NUMBEROFSHARES,
-                SalePrice = x.x.SALEPRICE,
-                SaleDate = x.x.SALEDATE,
+               .Where(x => x.RUNLOGID == runLogId && x.FILERECNUM == fileRecNum)
+                .Join(
+               _context.EMS_EQUITYHOLDERS.Where(x => x.COMPANYID.HasValue),
+               x => x.PARTICIPANTID,
+               y => y.EQUITYHOLDERCODE,
+               (x, y) => new { x, y })
+                .Where(m => m.x.CLIENTCOMPANYID == m.y.BS__EMS_COMPANY.CLIENTCOMPANYID)             
+                .Select(r => new LsSaleRecord
+                {
+                    LotId = r.x.LOTID,
+                    SharesRequested =r.x.NUMBEROFSHARES,
+                    SharesFilled = r.x.NUMBEROFSHARES,
+                    SalePrice = r.x.SALEPRICE,
+                    SaleDate = r.x.SALEDATE,
                 });
         }
 
