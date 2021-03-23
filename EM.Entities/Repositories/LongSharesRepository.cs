@@ -888,6 +888,23 @@ namespace EM.Entities.Repositories
             return availableShares;
         }
 
+        public bool CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice)
+        {
+            try
+            {
+                var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, numberOfShares, lotId, salePrice, DateTime.Now, 0, DateTime.Now);
+                rsSaleTrx.SHARESREQUESTED = numberOfShares;
+                CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+
+                return false;
+            }
+            return true;
+        }
+
         [Transaction]
         public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {

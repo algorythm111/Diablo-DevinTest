@@ -116,7 +116,15 @@ namespace EM.Imports.LSSales.Services
                 && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
                 && IsValidLotId(record, company.Id) && LotIsActive(record, company.Id) && LotHasEnoughShares(record))
             {
-
+                var result = _longsharesRepository.CreateLongShareSaleTransaction(decimal.Parse(record.NumberOfShares), decimal.Parse(record.LotId), decimal.Parse(record.SalePrice));
+                if (!result)
+                {
+                    _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.UnknownError, errorMessage: "Transaction Creation Failed");
+                }
+                else
+                {
+                    //TODO: Do the follow up here
+                }
             }
             return false;
         }
@@ -185,6 +193,7 @@ namespace EM.Imports.LSSales.Services
             _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidLotId, errorMessage: "Invalid LotId");
             return false;
         }
+
         private bool LotIsActive(LsSaleRecord record, decimal companyId)
         {
             var lot = _importLsSalesDal.GetLongsharesLot(decimal.Parse(record.LotId), companyId, record.ParticipantId);
