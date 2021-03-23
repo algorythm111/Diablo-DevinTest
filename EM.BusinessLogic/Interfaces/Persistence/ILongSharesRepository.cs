@@ -60,6 +60,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         void HandleCompletedAndSoldLsTransactions(IEnumerable<decimal> transactionIds);
         DateTime GetLongSharesMartketCloseTimeWithOffset();
         decimal GetOutstandingSharesInLot(decimal lotId);
-        bool CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice);
+        decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice);
     }
 }

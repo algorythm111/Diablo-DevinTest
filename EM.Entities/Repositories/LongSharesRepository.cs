@@ -888,21 +888,21 @@ namespace EM.Entities.Repositories
             return availableShares;
         }
 
-        public bool CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice)
+        public decimal CreateLongShareSaleTransaction(decimal numberOfShares, decimal lotId, decimal salePrice)
         {
+            decimal trxId = 0;
             try
             {
                 var rsSaleTrx = CreateTransactionObject(LSTransactionStatus.Completed, numberOfShares, lotId, salePrice, DateTime.Now, 0, DateTime.Now);
                 rsSaleTrx.SHARESREQUESTED = numberOfShares;
-                CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
+                trxId = CreateLongShareTransaction(rsSaleTrx, LSTransactionType.Sale);
                 context.SaveChanges();
             }
             catch (Exception ex)
             {
 
-                return false;
             }
-            return true;
+            return trxId;
         }
 
         [Transaction]
