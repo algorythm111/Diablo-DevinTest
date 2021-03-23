@@ -814,6 +814,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromUserCodesDTOProfile());
                 config.AddProfile(new FromEquityHolderBrokerDataDTOProfile());
                 config.AddProfile(new FromParticipantAdvisorDTOProfile());
+                config.AddProfile(new FromParticipantLongSharesDataDTOProfile());
                 config.AddProfile(new FromTaxDistributionEntryDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupDTOProfile());
                 config.AddProfile(new FromEquityHolderGroupMemberDTOProfile());
