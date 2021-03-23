@@ -201,7 +201,7 @@
                     && !this.securitySvc.securityDetail.tickerSymbol) {
                     message = this.errorTickerSymbolRequired;
                 }
-                else if (this.securitySvc.securityDetail.conversionPrice == 0 && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
+                else if (!this.securitySvc.securityDetail.conversionPrice && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
                     message = this.errorConversionPriceMustBeGraeterThanZero;
                 }
                 else {

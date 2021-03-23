@@ -8242,5 +8242,42 @@ namespace EM.Entities.Repositories
 
             return saveResult;
         }
+
+        public ISaveResult UpdateLongSharesData(ParticipantLongSharesData participantLongSharesData, int equityHolderId, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
+
+            var entity = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault();
+            if (entity == null)
+            {
+                saveResult.Errors.Add("Could not find equity holder to update the long shares information.");
+                return saveResult;
+            }
+
+            try
+            {
+                entity.PROHIBITESPPLONGSHARES = participantLongSharesData.ProhibitEsppLongShares ? "Y" : "N"; ;
+                entity.PROHIBITOPTIONLONGSHARES = participantLongSharesData.ProhibitOptionLongShares ? "Y" : "N";
+                entity.PROHIBITRSLONGSHARES = participantLongSharesData.ProhibitRsLongShares ? "Y" : "N";
+
+                entity.LASTMODUSERID = userId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, $"Failed to udpate long shares information for equity holder {equityHolderId}");
+                saveResult.Errors.Add("Could not change long shares information.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
     }
 }
