@@ -2,6 +2,7 @@
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,15 +11,12 @@ namespace EM.BusinessLogic.Notifications
 {
     public class SendGridWebhookBodyReader : INotificationWebHookBodyReader
     {
-        private readonly Lazy<List<SendGridBody>> _body;
+        private readonly Lazy<JArray> _body;
         private readonly Lazy<List<INotificationWebHookEventReader>> _bodyReader;
 
         public SendGridWebhookBodyReader(string body)
         {
-            _body = new Lazy<List<SendGridBody>>(() =>
-            {
-                return JsonConvert.DeserializeObject<List<SendGridBody>>(body);
-            });
+            _body = new Lazy<JArray>(() => JArray.Parse(body));
             _bodyReader = new Lazy<List<INotificationWebHookEventReader>>(() => _body.Value.Select(x => new SendGridNotificationWebHookEventReader(x) as INotificationWebHookEventReader).ToList());
         }
 
@@ -29,9 +27,9 @@ namespace EM.BusinessLogic.Notifications
 
         private class SendGridNotificationWebHookEventReader : INotificationWebHookEventReader
         {
-            private readonly SendGridBody _body;
+            private readonly JToken _body;
 
-            public SendGridNotificationWebHookEventReader(SendGridBody body)
+            public SendGridNotificationWebHookEventReader(JToken body)
             {
                 _body = body;
             }
@@ -39,7 +37,7 @@ namespace EM.BusinessLogic.Notifications
             [Transaction]
             public string GetMessage()
             {
-                switch (_body.Event.ToLower())
+                switch (_body["event"].ToString().ToLower())
                 {
                     case "processed":
                         return "Email queued";
@@ -61,8 +59,7 @@ namespace EM.BusinessLogic.Notifications
             [Transaction]
             public string GetNotificationId()
             {
-                string x = null;
-                _body.CustomArgs?.TryGetValue(ConstantProvider.SendGridCustomArgNotificiationId, out x);
+                string x = _body[ConstantProvider.SendGridCustomArgNotificiationId]?.ToString();
                 return x;
             }
         }

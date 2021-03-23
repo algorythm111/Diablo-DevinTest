@@ -129,6 +129,10 @@
                 [EnvelopeEventType.Migration]: {
                     description: "Envelope Migrated",
                     enum: EnvelopeEventType.Migration
+                },
+                [EnvelopeEventType.NotificationQueueWebhookEvent]: {
+                    description: "Notification Queue Event",
+                    enum: EnvelopeEventType.NotificationQueueWebhookEvent
                 }
             },
             messageType: {

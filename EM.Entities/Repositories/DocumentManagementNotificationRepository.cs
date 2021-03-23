@@ -72,7 +72,6 @@ namespace EM.Entities.Repositories
             IQueryable<Features.EMS_FEATURE> docManagementFeature = _featureDal.GetFeature(FeatureCode.DocumentManagement);
             foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
             {
-
                 if (_notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
                     .Select(x => x.NOTIFICATION_TYPE_TEMPLATE)
                     .Select(x => x.NOTIFICATION_TYPE)
