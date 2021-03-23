@@ -866,6 +866,28 @@ namespace EM.Entities.Repositories
             }
         }
 
+        public decimal GetOutstandingSharesInLot(decimal lotId)
+        {
+            var lot = context.EMS_LONG_SHARES_LOTS
+                .Include(l => l.EMS_LONG_SHARES_TRANSACTION)
+                .Where(l => l.LOTID == lotId).FirstOrDefault();
+
+            var projector = GetTrxProjector();
+            List<LotTransaction> activeLotTrx = lot.EMS_LONG_SHARES_TRANSACTION
+                               .Select(t => projector.Invoke(t))
+                               .ToList();
+
+            var sum = CategorizeLSTransactionShares(activeLotTrx);
+            var availableShares = CalculateSharesAvailableForSale(
+                lot.NUMBEROFSHARES.GetValueOrDefault(),
+                sum.TransferedIntoPartner,
+                sum.Sold,
+                sum.PendingSale,
+                sum.TransferedOutPartner);
+
+            return availableShares;
+        }
+
         [Transaction]
         public virtual IGetLongShareOrderResult GetLongShareOrdersAndBrokerSettings(int companyId, int equityHolderId, RoleEnum role)
         {

@@ -14,6 +14,8 @@ using EM.Imports.LSSales.DataAccess.Models;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.LongShares.Enums;
+using EM.Entities.Helpers;
 
 namespace EM.Imports.LSSales.Services
 {
@@ -25,6 +27,8 @@ namespace EM.Imports.LSSales.Services
         private readonly IImportService _importService;
         private readonly ICompanyRepository _companyRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ILongSharesRepository _longsharesRepository;
+        private readonly LongSharesEnumTranslator _lsEnumTranslator;
 
         private const string DateFormat = "MM/dd/yyyy";
         private const string DateFormatOracle = "MM/DD/YYYY";
@@ -43,7 +47,8 @@ namespace EM.Imports.LSSales.Services
             RowLevelError = 10,
             ValueRequired = 11,
             LongSharesNotEnabled = 12,
-            UnknownError = 13
+            InActiveLot = 13,
+            UnknownError = 14
         }
 
         public ImportLsSalesService(IImportLsSalesDal importLsSalesDal,
@@ -51,7 +56,9 @@ namespace EM.Imports.LSSales.Services
             IValidateService validateService,
             IImportService importService,
             ICompanyRepository companyRepository,
-            IFeatureRepository featureRepository)
+            IFeatureRepository featureRepository,
+            ILongSharesRepository longSharesRepository,
+            LongSharesEnumTranslator lsEnumTranslator)
         {
             _importLsSalesDal = importLsSalesDal;
             _logger = logger;
@@ -59,6 +66,8 @@ namespace EM.Imports.LSSales.Services
             _importService = importService;
             _companyRepository = companyRepository;
             _featureRepository = featureRepository;
+            _longsharesRepository = longSharesRepository;
+            _lsEnumTranslator = lsEnumTranslator;
         }
 
         [Transaction]
@@ -103,9 +112,11 @@ namespace EM.Imports.LSSales.Services
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
             }
-            else if (AllRequiredFieldsArePresentAndInCorrectFormat(record) && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record))
+            else if (AllRequiredFieldsArePresentAndInCorrectFormat(record) 
+                && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
+                && IsValidLotId(record, company.Id) && LotIsActive(record, company.Id) && LotHasEnoughShares(record))
             {
-                return true;
+
             }
             return false;
         }
@@ -161,6 +172,41 @@ namespace EM.Imports.LSSales.Services
                 return true;
             }
 
+            return false;
+        }
+
+        private bool IsValidLotId(LsSaleRecord record, decimal companyId)
+        {
+            var lot = _importLsSalesDal.GetLongsharesLot(decimal.Parse(record.LotId), companyId, record.ParticipantId);
+            if(lot != null && lot.LOTID > 0)
+            {
+                return true;
+            }
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidLotId, errorMessage: "Invalid LotId");
+            return false;
+        }
+        private bool LotIsActive(LsSaleRecord record, decimal companyId)
+        {
+            var lot = _importLsSalesDal.GetLongsharesLot(decimal.Parse(record.LotId), companyId, record.ParticipantId);
+            var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+
+            if (lot.STATUS == activeStatusStr)
+            {
+                return true;
+            }
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InActiveLot, errorMessage: "Lot is Inactive");
+            return false;
+        }
+
+
+            private bool LotHasEnoughShares(LsSaleRecord record)
+        {
+            var availableShares = _longsharesRepository.GetOutstandingSharesInLot(decimal.Parse(record.LotId));
+            if(decimal.Parse(record.NumberOfShares) < availableShares)
+            {
+                return true;
+            }
+            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidNumberOfShares, errorMessage: "Not enough shares present in Lot");
             return false;
         }
 

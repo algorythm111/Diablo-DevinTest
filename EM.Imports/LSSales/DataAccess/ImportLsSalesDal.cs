@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities;
 using EM.Entities.Importer.Enums;
+using EM.Entities.LongShares;
 using EM.Entities.Results;
 using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.DataAccess.Interfaces;
@@ -62,11 +63,16 @@ namespace EM.Imports.LSSales.DataAccess
                 .Select(r => new LsSaleRecord
                 {
                     LotId = r.x.LOTID,
-                    SharesRequested =r.x.NUMBEROFSHARES,
-                    SharesFilled = r.x.NUMBEROFSHARES,
+                    NumberOfShares =r.x.NUMBEROFSHARES,
                     SalePrice = r.x.SALEPRICE,
                     SaleDate = r.x.SALEDATE,
                 });
+        }
+
+        public EMS_LONG_SHARES_LOT GetLongsharesLot(decimal lotId, decimal companyId, string equityHolderCode)
+        {
+            return _context.EMS_LONG_SHARES_LOTS
+                .Where(l => l.LOTID == lotId && l.COMPANYID == companyId && l.EMS_EQUITYHOLDER.EQUITYHOLDERCODE == equityHolderCode).FirstOrDefault();
         }
 
         [Transaction]
