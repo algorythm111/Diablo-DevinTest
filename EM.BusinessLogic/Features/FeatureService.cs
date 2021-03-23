@@ -55,7 +55,7 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             var handlers = _features.Where(x => x.CanHandleNotificationWebhook(bodyReader)).ToList();
             if (!handlers.Any())

@@ -43,13 +43,13 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public virtual bool CanHandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public virtual bool CanHandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             return false;
         }
 
         [Transaction]
-        public virtual void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public virtual void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             // NO-OP
         }

@@ -33,48 +33,59 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
-            var record = _notificationDal.GetNotificationQueueByNotificationId(bodyReader.GetNotificationId())
-                .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
-                .Single();
-
-            _oracleContext.DOCUMENT_ENVELOPE_EVENTS.Add(new Documents.DOCUMENT_ENVELOPE_EVENT()
+            foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
             {
-                BS__EMS_ROLE = null,
-                BS__EMS_USER = null,
-                DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("seq_document_envelope_event").GetNextVal(),
-                DOCUMENTENVELOPEID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
-                DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
-                DOCUMENT_ENVELOPE = null,
-                DOCUMENT_ENVELOPE_MESSAGE = null,
-                DOCUMENT_ENVELOPE_RECIPIENT = null,
-                EnvelopeEventStatus = EnvelopeEventStatus.Processed,
-                EnvelopeEventType = EnvelopeEventType.NotificationQueueWebhookEvent,
-                EnvelopeMessageType = EnvelopeMessageType.NotificationQueueWebhookEvent, // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
-                NOTIFICATIONQUEUEID = record.NotificiationQueue.QUEUEID,
-                NOTIFICATION_QUEUE = record.NotificiationQueue,
-                PERFORMEDBY = ConstantProvider.SystemUserName,
-                ROLEID = null,
-                TIMESTAMP = DateTimeOffset.Now,
-                USERID = null,
-                USER_MESSAGE = bodyReader.GetMessage()
-            });
-            _oracleContext.SaveChanges();
+                var record = _notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
+                    .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
+                    .Single();
+
+                _oracleContext.DOCUMENT_ENVELOPE_EVENTS.Add(new Documents.DOCUMENT_ENVELOPE_EVENT()
+                {
+                    BS__EMS_ROLE = null,
+                    BS__EMS_USER = null,
+                    DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("seq_document_envelope_event").GetNextVal(),
+                    DOCUMENTENVELOPEID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
+                    DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
+                    DOCUMENT_ENVELOPE = null,
+                    DOCUMENT_ENVELOPE_MESSAGE = null,
+                    DOCUMENT_ENVELOPE_RECIPIENT = null,
+                    EnvelopeEventStatus = EnvelopeEventStatus.Processed,
+                    EnvelopeEventType = EnvelopeEventType.NotificationQueueWebhookEvent,
+                    EnvelopeMessageType = EnvelopeMessageType.NotificationQueueWebhookEvent, // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
+                    NOTIFICATIONQUEUEID = record.NotificiationQueue.QUEUEID,
+                    NOTIFICATION_QUEUE = record.NotificiationQueue,
+                    PERFORMEDBY = ConstantProvider.SystemUserName,
+                    ROLEID = null,
+                    TIMESTAMP = DateTimeOffset.Now,
+                    USERID = null,
+                    USER_MESSAGE = @event.GetMessage()
+                });
+                _oracleContext.SaveChanges();
+            }
         }
 
         [Transaction]
-        public bool IsDocumentManagementNotification(IWebHookBodyReader bodyReader)
+        public bool HasDocumentManagementNotification(INotificationWebHookBodyReader bodyReader)
         {
             IQueryable<Features.EMS_FEATURE> docManagementFeature = _featureDal.GetFeature(FeatureCode.DocumentManagement);
-            return _notificationDal.GetNotificationQueueByNotificationId(bodyReader.GetNotificationId())
-                .Select(x => x.NOTIFICATION_TYPE_TEMPLATE)
-                .Select(x => x.NOTIFICATION_TYPE)
-                .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS)
-                .Select(x => x.NOTIFICATION_GROUP)
-                .Where(x => x.NotificationGroupType == NotificationGroupType.Feature)
-                .Join(docManagementFeature, x1 => x1.ENTITYID, x2 => x2.FEATUREID, (x1, x2) => x1)
-                .Any();
+            foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
+            {
+
+                if (_notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
+                    .Select(x => x.NOTIFICATION_TYPE_TEMPLATE)
+                    .Select(x => x.NOTIFICATION_TYPE)
+                    .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS)
+                    .Select(x => x.NOTIFICATION_GROUP)
+                    .Where(x => x.NotificationGroupType == NotificationGroupType.Feature)
+                    .Join(docManagementFeature, x1 => x1.ENTITYID, x2 => x2.FEATUREID, (x1, x2) => x1)
+                    .Any())
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 }

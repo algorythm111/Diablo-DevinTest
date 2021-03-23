@@ -79,13 +79,13 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override bool CanHandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public override bool CanHandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
-            return _documentManagementNotificationRepository.IsDocumentManagementNotification(bodyReader);
+            return _documentManagementNotificationRepository.HasDocumentManagementNotification(bodyReader);
         }
 
         [Transaction]
-        public override void HandleNotificationWebhook(IWebHookBodyReader bodyReader)
+        public override void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
             _documentManagementNotificationRepository.HandleNotificationWebhook(bodyReader);
             base.HandleNotificationWebhook(bodyReader);

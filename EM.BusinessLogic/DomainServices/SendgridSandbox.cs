@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
-        public IWebHookBodyReader GetBodyReader(string body)
+        public INotificationWebHookBodyReader GetBodyReader(string body)
         {
             return new SendGridWebhookBodyReader(body);
         }

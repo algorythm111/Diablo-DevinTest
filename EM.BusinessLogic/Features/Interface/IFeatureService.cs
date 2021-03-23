@@ -12,6 +12,6 @@ namespace EM.BusinessLogic.Features.Interface
         List<string> FilterAccessibleMenus(int id, List<string> accessibleMenus);
         List<NotificationConfiguration> FilterNotifications(decimal companyId, IEnumerable<NotificationConfiguration> notificationConfigurations);
         List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId);
-        void HandleNotificationWebhook(IWebHookBodyReader bodyReader);
+        void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader);
     }
 }

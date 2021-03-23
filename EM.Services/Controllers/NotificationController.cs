@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
@@ -271,7 +272,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage EmailStatusWebhook()
         {
             string body = Request.Content.ReadAsStringAsync().Result;
-
+            // TODO: Correlate body
             _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}): {Body}", this.Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
             string sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
             bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body, sendgridWebhookKey);
@@ -279,12 +280,12 @@ namespace EM.Services.Controllers
             {
                 try
                 {
-                    IWebHookBodyReader bodyReader = _sendgrid.GetBodyReader(body);
+                    INotificationWebHookBodyReader bodyReader = _sendgrid.GetBodyReader(body);
                     _featureService.HandleNotificationWebhook(bodyReader);
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error processing notification webhook");
+                    _logger.LogError(ex, "Error processing notification webhook (Request URI: {AbsoluteUri}): {Body})", this.Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
                 }
                 return this.Request.CreateResponse(HttpStatusCode.OK);
             }
