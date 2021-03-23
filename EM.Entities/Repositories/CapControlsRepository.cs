@@ -1087,7 +1087,7 @@ namespace EM.Entities.Repositories
             for (int i = 1; i <= max; i++)
             {
                 string headertext = header.GetType().GetProperty("COL" + i).GetValue(header, null).ToString();
-                string totaltext = totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString();
+                string totaltext = totals != null ? totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString() : "";
 
                 if (headertext.Contains("Common_"))
                 {
