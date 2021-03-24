@@ -120,8 +120,10 @@
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
                 $confirm({
-                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
-                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?` },
+                    text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. " 
+                        + String.fromCharCode(10)
+                        + "Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?"
+                    },
                     { size: "sm" })
                     .then(function () {
                         approvePurchase(null);
@@ -133,8 +135,9 @@
         vm.preApproveSelectedPurchase = function () {
             var confirmMessage = "Do you want to approve selected purchase(s)?";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
-                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?`;
+                confirmMessage = "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. "
+                    + String.fromCharCode(10)
+                    + "Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?";
             }
             $confirm({ text: confirmMessage },  { size: "sm" })
                 .then(function () {
@@ -593,13 +596,13 @@
                          } else {
                              alert.type = "danger";
                              alert.message = "Unable to delete all the selected purchase(s).";
-                             if (SD != "") {
+                             if (SD !== "") {
                                  alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
                              }
-                             if (RF != "") {
+                             if (RF !== "") {
                                  alert2.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward " + RF.slice(0, -2) + ";";
                              }
-                             if (RP != "") {
+                             if (RP !== "") {
                                  alert2.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
                              }
                          }
@@ -625,7 +628,7 @@
             return vm.selectedRows;
         },
         function (newVal, oldVal) {
-            var val = _.filter(newVal,function (item) { return item.approved == "Yes" ; });
+            var val = _.filter(newVal,function (item) { return item.approved === "Yes" ; });
             vm.actionList.forEach(function (action) {
                 if (action.displayName === "DELETE SELECTED") {
                     action.disabled = val.length === 0;
@@ -633,11 +636,11 @@
                     action.disabled = vm.selectedRows.length === 0;
                 }
             });
-            var val = _.filter(newVal, function (item) { return item.approved == "No"; });
+            var val = _.filter(newVal, function (item) { return item.approved === "No"; });
 
             vm.actionList.forEach(function (action) {
                 if (action.displayName === "APPROVE SELECTED PURCHASE") {
-                    if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser == false)) {
+                    if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser === false)) {
                         action.disabled = val.length === 0;
                     }
                 } 
