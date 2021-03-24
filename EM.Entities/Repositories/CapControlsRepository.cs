@@ -1105,7 +1105,7 @@ namespace EM.Entities.Repositories
                 else if (headertext.Contains("VestTrigger_"))
                     headerKey.Add(headertext.Replace("VestTrigger_", ""), "VestTrigger");
                 else if (headertext == "PricePerShare") headerKey.Add("Price Per Share", "PricePerShare");
-                else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIU", "TimeBasedPIU");
+                else if (headertext == "TimeBasedPIU") headerKey.Add("Time-Based PIUs", "TimeBasedPIU");
                 else if (headertext == "PerformancePIU") headerKey.Add("Performance-Based PIUs", "PerformancePIU");
                 else if (headertext == "TotalIssued") headerKey.Add("Total Issued", "TotalIssued");
                 else if (headertext == "CommonOwnership") headerKey.Add("Common Ownership", "CommonOwnership");
