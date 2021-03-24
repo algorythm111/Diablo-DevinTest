@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.VestingSegments).SetCollectionValidator(new CancellationSegmentValidator());
             RuleFor(x => x.DeuCancellations).SetCollectionValidator(new DeuCancellationValidator());
             RuleFor(x => x).Must(CancellationOk).WithMessage("Total shares cancelled cannot be greater than the total shares issued.");
+            RuleFor(x => x).Must(CancellationNoSharesOk).WithMessage("There are no shares to cancel.");
         }
 
         [Trace]
@@ -37,7 +38,7 @@ namespace EM.BusinessLogic.Awards.Validation
         [Trace]
         private bool CancellationNoSharesOk(Cancellation cancellation)
         {
-            return cancellation.TotalUnitsCancelled > 0;
+            return cancellation.TotalUnitsCancelled + cancellation.TotalDeusCancelled > 0;
         }
 
         [Trace]

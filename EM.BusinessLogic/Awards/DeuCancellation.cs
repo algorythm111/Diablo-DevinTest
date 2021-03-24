@@ -12,6 +12,7 @@ namespace EM.BusinessLogic.Awards
         public decimal? SequenceNumber { get; set; }
         public List<CancellationSegment> VestingSegments { get; set; }
 
+        public decimal TotalDeusAlreadyCancelled => VestingSegments.Sum(a => a.CancelledShares);
         public decimal TotalDeusCancelled => VestingSegments.Sum(a => a.CancelShares);
 
         public DeuCancellation()
