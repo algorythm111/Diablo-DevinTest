@@ -31,7 +31,7 @@ namespace EM.Imports.LSSales.Services
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
 
-        private const string DateFormat = "MM/dd/yyyy";
+        private readonly string[] DateFormats = { "M/d/yyyy", "MM/d/yyyy", "M/dd/yyyy", "MM/dd/yyyy"};
         private const string DateFormatOracle = "MM/DD/YYYY";
 
         private enum LsSalesErrorCode
@@ -172,7 +172,7 @@ namespace EM.Imports.LSSales.Services
                 && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.NumberOfShares), record.NumberOfShares)
                 && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.SalePrice), record.SalePrice)
                 && _validateService.RequiredFieldHasValue(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.ValueRequired, nameof(record.LotId), record.LotId)
-                && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormat, out DateTime? date)
+                && _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.SalePrice), record.SalePrice, out decimal? salePriceValue)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.NumberOfShares), record.NumberOfShares, out decimal? numberOfSharesValue)
                 && _validateService.TryParseDecimal(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSalePrice, nameof(record.LotId), record.LotId, out decimal? lotIdValue)

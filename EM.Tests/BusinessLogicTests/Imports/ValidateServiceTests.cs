@@ -183,13 +183,13 @@ namespace EM.Tests.BusinessLogicTests.Imports
 
             [Theory]
             [MemberData(nameof(Data))]
-            public void ImportValidateTryParseDateTest(string value, string format, bool expected, int logCount)
+            public void ImportValidateTryParseDateTest(string value, string[] formats, bool expected, int logCount)
             {
                 IImportDal importDal = Substitute.For<IImportDal>();
 
                 var uut = CreateUUT(importDal, new WorkflowEnumTranslator());
 
-                Assert.Equal(uut.TryParseDate(default, default, default, default, value, format, out _), expected);
+                Assert.Equal(uut.TryParseDate(default, default, default, default, value, formats, out _), expected);
                 importDal.ReceivedWithAnyArgs(logCount).InsertErrorLog(default);
             }
         }

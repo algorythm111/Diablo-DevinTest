@@ -61,16 +61,15 @@ namespace EM.Imports.Common.Services
         }
 
         [Transaction]
-        public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string format, out DateTime? date)
+        public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string[] formats, out DateTime? date)
         {
-            //TODO: This doesn't seem to handle dates in 2/4/2020 format i.e. without leading 0's
             date = null;
             if (!string.IsNullOrWhiteSpace(fieldValue)
-                && !string.IsNullOrWhiteSpace(format)
-                && DateTime.TryParseExact(fieldValue, format, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
+                && !(formats == null || formats.Length == 0)
+                && DateTime.TryParseExact(fieldValue, formats, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime tempDate))
             {
-                date = tempDate;
-                return true;
+                    date = tempDate;
+                    return true;
             };
             InsertErrorLog(runLogId, fileRecNum, ImportErrorType.DatatypeInvalid, errorCode, fieldName: fieldName, fieldValue: fieldValue ?? "null");
             return false;
