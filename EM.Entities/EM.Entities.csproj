@@ -1035,6 +1035,7 @@
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_EMAILSANDBOX_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_NAME_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_QUEUE_EVENT_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_SCHEDULE_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_AUTOMATION_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_GROUP_Configuration.cs" />
