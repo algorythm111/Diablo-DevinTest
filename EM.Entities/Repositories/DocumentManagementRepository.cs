@@ -4714,6 +4714,67 @@ namespace EM.Entities.Repositories
             return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
         }
 
+        public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
+        {
+            switch (recipientLinkType)
+            {
+                case RecipientLinkType.StockOption: return GetStockOptionEquityHolderInfo(entityId);
+                case RecipientLinkType.RsAward: return GetRestrictedAwardEquityHolderInfo(entityId);
+                default: throw new ArgumentException("Invalid recipient link type", nameof(recipientLinkType));
+            }
+        }
+
+        private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
+        {
+            string email = null;
+            string phone = null;
+
+            var infos = context.EMS_RS_AWARDS
+                .Where(x => x.RSAWARDID == awardId)
+                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
+                .Select(x => new
+                {
+                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                    FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
+                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
+                });
+
+            var info = infos.FirstOrDefault();
+
+            if (info != null)
+            {
+                email = info.EmailAddress;
+                phone = info.Location?.CELLPHONE;
+            }
+
+            return (email, phone);
+        }
+
+        private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
+        {
+            string email = null;
+            string phone = null;
+
+            var infos = context.BS__EMS_OPTION_GRANTS
+                .Where(x => x.GRANTID == awardId)
+                .Include(x => x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION)
+                .Select(x => new
+                {
+                    EmailAddress = x.EMS_EQUITYHOLDER.EMAILADDRESS,
+                    Location = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_LOCATION.FirstOrDefault(l => l.LOCATIONTYPECODE == "R"),
+                });
+
+            var info = infos.FirstOrDefault();
+
+            if (info != null)
+            {
+                email = info.EmailAddress;
+                phone = info.Location?.CELLPHONE;
+            }
+
+            return (email, phone);
+        }
+
         #region Merge Tags
 
         //This method is inspired from existing CommunicationRepository -> GetMergeTypeDocument. 

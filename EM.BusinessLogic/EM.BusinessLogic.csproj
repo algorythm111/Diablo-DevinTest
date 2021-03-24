@@ -646,6 +646,7 @@
     <Compile Include="DomainServices\SendgridRequestValidator.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
+    <Compile Include="Equityholders\ParticipantLongSharesData.cs" />
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />

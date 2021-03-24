@@ -213,7 +213,8 @@
                 const isCash = vm.exercise && vm.exercise.awardPaymentMethod === "Cash/Check" && vm.exercise.taxPaymentMethod === "Cash/Check";
                 const willCreateLot = exerStatus === "settled" || (exerStatus === "transacted" && !isWhtc && !isCash);
                 if (vm.canCreateLot && willCreateLot) {
-                    confirmMessages.push("Share lots will be created and will be sent to the broker for allocation to participants’ accounts.");
+                    confirmMessages.push(`Share lots will be created and will be sent to the broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
+                           Warning: The allocation request cannot be reversed, Continue?`);
                 }
 
                 if (vm.exercise &&

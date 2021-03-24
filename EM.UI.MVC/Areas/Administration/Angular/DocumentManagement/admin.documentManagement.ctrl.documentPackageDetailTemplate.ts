@@ -102,7 +102,7 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
-            private savedData: string;
+            private savedPackageJson: string;
 
             constructor(private $scope: IScope,
                 private $state: ng.ui.IStateService,
@@ -243,17 +243,38 @@
                         {
                             displayName: "SAVE",
                             action: this.saveAndExit.bind(this, false),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
                             action: this.exit.bind(this),
-                            disabled: false
+                            disabled: false,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "NEW DOCUMENT",
+                            action: this.newStandAlonePackage.bind(this),
+                            disabled: false,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "DELETE DOCUMENT",
+                            action: this.deleteStandAlonePackage.bind(this),
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "EXIT",
+                            action: this.exit.bind(this),
+                            disabled: false,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
                         }
                     ],
                     attachmentType: null,
@@ -447,7 +468,6 @@
                 });
 
                 if (existingPackage === null) {
-                    setActions(this.vm.actionList);
                     if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                     }
@@ -467,10 +487,10 @@
                             if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                             }
-                            setActions(this.vm.actionList);
                         });
                 }
 
+                setActions(this.vm.actionList);
                 this.watchStateChange();
             }
 
@@ -489,23 +509,44 @@
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
             }
 
-            private get hasUnsavedChanges() {
-                if (this.savedData) {
-                    var currentData = angular.toJson(this.vm.package);
-                    return currentData !== this.savedData;
-                }
-
-                return false;
+            private get isExistingStandAlonePackage() {
+                return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
             }
 
-            private resetSavedState(propertyName: string = null) {
-                if (propertyName && propertyName in this.vm.package) {
-                    var saved = angular.fromJson(this.savedData);
-                    saved[propertyName] = this.vm.package[propertyName];
-                    this.savedData = angular.toJson(saved);
-                } else {
-                    this.savedData = angular.toJson(this.vm.package);
-                }
+            private get hasUnsavedChanges() {
+                return this.savedPackageJson
+                    && !this.jsonEquivalent(this.vm.package, this.savedPackageJson);
+            }
+
+            private jsonEquivalent(obj: any, json: string) {
+                //console.log("obj", obj);
+                //console.log("json-object", angular.fromJson(json));
+
+                //console.log("obj-json", angular.toJson(obj));
+                //console.log("json", json);
+
+                return json === angular.toJson(obj);
+            }
+
+            private resetSavedPackageState() {
+                this.savedPackageJson = angular.toJson(this.vm.package);
+            }
+
+            private deleteFromSavedLinks(ids: number[]) {
+                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
+
+                saved.recipients.forEach(x => {
+                    x.links = x.links.filter(l => ids.indexOf(l.id) < 0);
+                })
+
+                this.savedPackageJson = angular.toJson(saved);
+            }
+
+            private deleteFromSavedPackage(propertyName: string, entityId: number) {
+                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
+                var array = saved[propertyName] as { id?: number }[];
+                saved[propertyName] = array.filter(x => x.id !== entityId);
+                this.savedPackageJson = angular.toJson(saved);
             }
 
             private watchStateChange() {
@@ -557,26 +598,6 @@
                             this.vm.package.setSigningOrder = true;
                         }
                     });
-                }
-
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
-                    this.vm.actionList = [
-                        {
-                            displayName: "NEW DOCUMENT",
-                            action: this.newStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "DELETE DOCUMENT",
-                            action: this.deleteStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "EXIT",
-                            action: this.exit.bind(this),
-                            disabled: false
-                        }
-                    ]
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
@@ -683,7 +704,7 @@
                 }
 
                 promise.then(() => {
-                    this.resetSavedState();
+                    this.resetSavedPackageState();
                 });
 
                 if (this.vm.package.effectiveDate) {
@@ -693,7 +714,7 @@
                 this.vm.loading = false;
             }
 
-            private deleteDocument(file) {
+            private deleteDocument(file: IDocument) {
                 this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
@@ -704,7 +725,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
                                 this.vm.package.documents.splice(index, 1);
-                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("documents"));
+                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("documents"), file.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
@@ -716,7 +737,7 @@
                 });
             }
 
-            private deleteSigner(signer) {
+            private deleteSigner(signer: recipients.ISigner) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
@@ -728,7 +749,7 @@
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
-                                this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
+                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -1462,7 +1483,7 @@
                                         type: "success",
                                         message: alertStr
                                     });
-                                    this.resetSavedState(nameof<documentPackages.IPackageDetailDto>("recipients"));
+                                    this.deleteFromSavedLinks(deleteIds);
                                 })
                                 .catch(error => {
                                     this.uiAlertsService.clearAlerts();

@@ -211,7 +211,9 @@
 
                 if (shouldCreateLot) {
                     // Display a confirmation message to create lot when the exercise is saved.
-                    $confirm({ text: "Share lots will be created and will be sent to the broker for allocation to participants’ accounts." },
+                    $confirm({
+                        text: `Share lots will be created and will be sent to the broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
+                           Warning: The allocation request cannot be reversed, Continue?` },
                         { size: "sm" })
                         .then(() => {
                             vm.persistExercise(shouldExit, true);
