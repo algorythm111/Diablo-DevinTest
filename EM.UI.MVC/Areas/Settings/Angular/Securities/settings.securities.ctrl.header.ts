@@ -177,7 +177,8 @@
             this.uiAlertsService.clearAlerts();
 
             this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== this.conversionPriceDescription ? 0 : 0.000001;
-            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice) {
+            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice ||
+                (this.securitySvc.securityDetail.dividendPaymentPriceCalc === this.conversionPriceDescription && !this.securitySvc.securityDetail.conversionPrice)) {
                 this.securitySvc.validationContext.generalForm = false;
             }
 
