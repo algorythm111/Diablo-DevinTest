@@ -29,6 +29,7 @@ namespace EM.Imports.LSSales.Services
         private readonly IFeatureRepository _featureRepository;
         private readonly ILongSharesRepository _longsharesRepository;
         private readonly LongSharesEnumTranslator _lsEnumTranslator;
+        private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
 
         private const string DateFormat = "MM/dd/yyyy";
         private const string DateFormatOracle = "MM/DD/YYYY";
@@ -58,7 +59,8 @@ namespace EM.Imports.LSSales.Services
             ICompanyRepository companyRepository,
             IFeatureRepository featureRepository,
             ILongSharesRepository longSharesRepository,
-            LongSharesEnumTranslator lsEnumTranslator)
+            LongSharesEnumTranslator lsEnumTranslator,
+            IPartnerIntegrationRepository partnerIntegrationRepository)
         {
             _importLsSalesDal = importLsSalesDal;
             _logger = logger;
@@ -68,6 +70,7 @@ namespace EM.Imports.LSSales.Services
             _featureRepository = featureRepository;
             _longsharesRepository = longSharesRepository;
             _lsEnumTranslator = lsEnumTranslator;
+            _partnerIntegrationRepository = partnerIntegrationRepository;
         }
 
         [Transaction]
@@ -132,21 +135,21 @@ namespace EM.Imports.LSSales.Services
 
         private decimal GetPartnerId(string clientCompanyId, LsSaleRecord record)
         {
-            var partner = new BrokerPartner();
             var company = _companyRepository.GetCompanyByClientCompanyID(clientCompanyId);
+            decimal? partnerId = 0 ;
             if (company.Id == 0)
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Partner Client Company record not found.");
             }
             else
             {
-                partner = _companyRepository.GetBrokerPartnerByCompanyId(company.Id);
+                 partnerId = _partnerIntegrationRepository.GetPartnerIdByCompanyId(company.Id);
             }
-            if (partner.CompanyId == 0)
+            if (partnerId == null || partnerId == 0)
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Company not registered as partner");
             }
-            return partner.CompanyId;
+            return (decimal)partnerId;
         }
 
         private bool IsLsSalesFeatureEnabledForCompany(decimal companyId, decimal partnerId, LsSaleRecord record)

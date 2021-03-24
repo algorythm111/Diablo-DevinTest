@@ -63,6 +63,7 @@ namespace EM.Imports.Common.Services
         [Transaction]
         public bool TryParseDate(decimal runLogId, decimal fileRecNum, int errorCode, string fieldName, string fieldValue, string format, out DateTime? date)
         {
+            //TODO: This doesn't seem to handle dates in 2/4/2020 format i.e. without leading 0's
             date = null;
             if (!string.IsNullOrWhiteSpace(fieldValue)
                 && !string.IsNullOrWhiteSpace(format)

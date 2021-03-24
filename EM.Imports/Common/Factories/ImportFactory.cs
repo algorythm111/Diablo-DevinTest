@@ -2,6 +2,7 @@
 using EM.Imports.Common.DataAccess.Interfaces;
 using EM.Imports.Common.Factories.Interfaces;
 using EM.Imports.Common.Models.Enums;
+using EM.Imports.LSSales.Services.Interfaces;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -15,12 +16,14 @@ namespace EM.Imports.Common.Factories
         private readonly ILogger<ImportFactory> _logger;
         private readonly IImportDal _importDal;
         private readonly IUploadDocumentsService _uploadDocumentsService;
+        private readonly IImportLsSalesService _importLsSalesService;
 
-        public ImportFactory(ILogger<ImportFactory> logger, IImportDal importDal, IUploadDocumentsService uploadDocumentsService)
+        public ImportFactory(ILogger<ImportFactory> logger, IImportDal importDal, IUploadDocumentsService uploadDocumentsService, IImportLsSalesService importLsSalesService)
         {
             _logger = logger;
             _importDal = importDal;
             _uploadDocumentsService = uploadDocumentsService;
+            _importLsSalesService = importLsSalesService;
         }
 
         [Transaction]
@@ -46,7 +49,7 @@ namespace EM.Imports.Common.Factories
                                 _uploadDocumentsService.Import(runLogId, clientCompanyId);
                                 break;
                             case ImportType.LsSales:
-                                _uploadDocumentsService.Import(runLogId, clientCompanyId);
+                                _importLsSalesService.Import(runLogId, clientCompanyId);
                                 break;
                             default:
                                 FailImport(runLogId, "Import Type Not Implemented");

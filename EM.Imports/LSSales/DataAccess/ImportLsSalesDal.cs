@@ -51,7 +51,6 @@ namespace EM.Imports.LSSales.DataAccess
         [Transaction]
         public IQueryable<LsSaleRecord> GetRecord(decimal runLogId, decimal fileRecNum, string dateFormat)
         {
-            //TODO: qualify lot id by partid companyid or remove lot join here
             return _context.IMP_LSSALES_STAGINGS
                .Where(x => x.RUNLOGID == runLogId && x.FILERECNUM == fileRecNum)
                 .Join(
@@ -62,10 +61,14 @@ namespace EM.Imports.LSSales.DataAccess
                 .Where(m => m.x.CLIENTCOMPANYID == m.y.BS__EMS_COMPANY.CLIENTCOMPANYID)             
                 .Select(r => new LsSaleRecord
                 {
+                    ParticipantId = r.x.PARTICIPANTID,
                     LotId = r.x.LOTID,
                     NumberOfShares =r.x.NUMBEROFSHARES,
                     SalePrice = r.x.SALEPRICE,
                     SaleDate = r.x.SALEDATE,
+                    RunLogid = r.x.RUNLOGID,
+                    FileRecNum = r.x.FILERECNUM,
+                    ClientCompanyId = r.x.CLIENTCOMPANYID
                 });
         }
 
