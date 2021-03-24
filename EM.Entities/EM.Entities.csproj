@@ -1048,6 +1048,7 @@
     <Compile Include="Notifications\NOTIFICATION_CONFIG.cs" />
     <Compile Include="Notifications\NOTIFICATION_EMAILSANDBOX.cs" />
     <Compile Include="Notifications\NOTIFICATION_CONFIG_NAME.cs" />
+    <Compile Include="Notifications\NOTIFICATION_QUEUE_EVENT.cs" />
     <Compile Include="Notifications\NOTIFICATION_SCHEDULE.cs" />
     <Compile Include="Notifications\NOTIFICATION_QUEUE.cs" />
     <Compile Include="Notifications\NOTIFICATION_QUEUE_STATE.cs" />

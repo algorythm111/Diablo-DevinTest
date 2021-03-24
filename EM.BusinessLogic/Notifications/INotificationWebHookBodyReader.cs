@@ -7,10 +7,20 @@ namespace EM.BusinessLogic.Notifications
         public List<INotificationWebHookEventReader> GetNotificationWebHookEventReaders();
     }
 
+    public enum NotificationWebhookEventType
+    {
+        Processed,
+        Dropped,
+        Delivered,
+        Deferred,
+        Bounce,
+        Blocked
+    }
+
     public interface INotificationWebHookEventReader
     {
         string GetNotificationId();
-        string GetMessage();
+        NotificationWebhookEventType? GetEventType();
 
     }
 }

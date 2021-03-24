@@ -35,22 +35,22 @@ namespace EM.BusinessLogic.Notifications
             }
 
             [Transaction]
-            public string GetMessage()
+            public NotificationWebhookEventType? GetEventType()
             {
                 switch (_body["event"].ToString().ToLower())
                 {
                     case "processed":
-                        return "Email queued";
+                        return NotificationWebhookEventType.Processed;
                     case "dropped":
-                        return "Invalid email request";
+                        return NotificationWebhookEventType.Dropped;
                     case "delivered":
-                        return "Email delivered";
+                        return NotificationWebhookEventType.Delivered;
                     case "deferred":
-                        return "Email rejected by recipient server";
+                        return NotificationWebhookEventType.Deferred;
                     case "bounce":
-                        return "Email bounced";
+                        return NotificationWebhookEventType.Bounce;
                     case "blocked":
-                        return "Email request blocked by recipient server";
+                        return NotificationWebhookEventType.Blocked;
                     default:
                         return null;
                 }

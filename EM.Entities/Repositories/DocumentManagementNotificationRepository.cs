@@ -11,6 +11,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -37,6 +38,12 @@ namespace EM.Entities.Repositories
         {
             foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
             {
+                NotificationWebhookEventType? eventType = @event.GetEventType();
+                if (eventType != NotificationWebhookEventType.Bounce)
+                {
+                    continue;
+                }
+
                 var record = _notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
                     .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
                     .Single();
@@ -53,16 +60,35 @@ namespace EM.Entities.Repositories
                     DOCUMENT_ENVELOPE_RECIPIENT = null,
                     EnvelopeEventStatus = EnvelopeEventStatus.Processed,
                     EnvelopeEventType = EnvelopeEventType.NotificationQueueWebhookEvent,
-                    EnvelopeMessageType = EnvelopeMessageType.NotificationQueueWebhookEvent, // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
+                    EnvelopeMessageType = GetEnvelopeMessageType(eventType), // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
                     NOTIFICATIONQUEUEID = record.NotificiationQueue.QUEUEID,
                     NOTIFICATION_QUEUE = record.NotificiationQueue,
                     PERFORMEDBY = ConstantProvider.SystemUserName,
                     ROLEID = null,
                     TIMESTAMP = DateTimeOffset.Now,
                     USERID = null,
-                    USER_MESSAGE = @event.GetMessage()
+                    USER_MESSAGE = GetUserMessage(eventType)
                 });
                 _oracleContext.SaveChanges();
+            }
+
+            EnvelopeMessageType GetEnvelopeMessageType(NotificationWebhookEventType? notificationWebhookEvent)
+            {
+
+            }
+
+            string GetUserMessage(NotificationWebhookEventType? notificationWebhookEvent)
+            {
+                switch (notificationWebhookEvent)
+                {
+                    case NotificationWebhookEventType.Blocked: return null;
+                    case NotificationWebhookEventType.Bounce: return null;
+                    case NotificationWebhookEventType.Deferred: return null;
+                    case NotificationWebhookEventType.Delivered: return null;
+                    case NotificationWebhookEventType.Dropped: return null;
+                    case NotificationWebhookEventType.Processed: return null;
+                    default: return null;
+                }
             }
         }
 

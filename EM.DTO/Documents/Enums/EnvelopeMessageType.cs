@@ -4,6 +4,6 @@
     {
         UnknownError = 1,
         NotificationQueueError,
-        NotificationQueueWebhookEvent,
+        NotificationQueueWebhookEventBounced,
     }
 }
