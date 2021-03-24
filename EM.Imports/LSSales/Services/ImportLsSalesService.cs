@@ -36,20 +36,17 @@ namespace EM.Imports.LSSales.Services
 
         private enum LsSalesErrorCode
         {
-            InvalidParticipantId = 1,
-            ParticipantNotFound = 2,
-            RowNumber = 3,
-            InvalidClientCompanyId = 4,
-            InvalidRecordClientCompanyId = 5,
-            InvalidSaleDate = 6,
-            InvalidNumberOfShares = 7,
-            InvalidSalePrice = 8,
-            InvalidLotId = 9,
-            RowLevelError = 10,
-            ValueRequired = 11,
-            LongSharesNotEnabled = 12,
-            InActiveLot = 13,
-            UnknownError = 14
+            InvalidClientCompanyId, 
+            InvalidRecordClientCompanyId,
+            InvalidSaleDate,
+            InvalidNumberOfShares, 
+            InvalidSalePrice, 
+            InvalidLotId,
+            RowLevelError, 
+            ValueRequired,
+            LongSharesNotEnabled,
+            InActiveLot,
+            UnknownError
         }
 
         public ImportLsSalesService(IImportLsSalesDal importLsSalesDal,
@@ -92,7 +89,16 @@ namespace EM.Imports.LSSales.Services
 
                     if (IsValid(record, clientCompanyId))
                     {
-                        //Create record here
+                        var trxId = _longsharesRepository.CreateLongShareSaleTransaction(decimal.Parse(record.NumberOfShares), decimal.Parse(record.LotId), decimal.Parse(record.SalePrice));
+                        if (trxId > 0)
+                        {
+                            _longsharesRepository.HandleCompletedAndSoldLsTransactions(new List<decimal> { trxId });
+
+                        }
+                        else
+                        {
+                            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.UnknownError, errorMessage: "Transaction Creation Failed");
+                        }
                     }
 
                     _importLsSalesDal.UpdateRecordStatus(record.RunLogid, record.FileRecNum, RecordStatus.Complete);
@@ -115,20 +121,11 @@ namespace EM.Imports.LSSales.Services
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Client Company record not found.");
             }
-            else if (AllRequiredFieldsArePresentAndInCorrectFormat(record) 
+            else if (AllRequiredFieldsArePresentAndInCorrectFormat(record)
                 && partnerId > 0 && IsLsSalesFeatureEnabledForCompany(company.Id, partnerId, record)
                 && IsValidLotId(record, company.Id) && LotIsActive(record, company.Id) && LotHasEnoughShares(record))
             {
-                var trxId = _longsharesRepository.CreateLongShareSaleTransaction(decimal.Parse(record.NumberOfShares), decimal.Parse(record.LotId), decimal.Parse(record.SalePrice));
-                if (trxId > 0)
-                {
-                    _longsharesRepository.HandleCompletedAndSoldLsTransactions(new List<decimal> { trxId });
-                    
-                }
-                else
-                {
-                    _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.UnknownError, errorMessage: "Transaction Creation Failed");
-                }
+                return true;
             }
             return false;
         }
@@ -136,14 +133,14 @@ namespace EM.Imports.LSSales.Services
         private decimal GetPartnerId(string clientCompanyId, LsSaleRecord record)
         {
             var company = _companyRepository.GetCompanyByClientCompanyID(clientCompanyId);
-            decimal? partnerId = 0 ;
+            decimal? partnerId = 0;
             if (company.Id == 0)
             {
                 _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidClientCompanyId, errorMessage: "Partner Client Company record not found.");
             }
             else
             {
-                 partnerId = _partnerIntegrationRepository.GetPartnerIdByCompanyId(company.Id);
+                partnerId = _partnerIntegrationRepository.GetPartnerIdByCompanyId(company.Id);
             }
             if (partnerId == null || partnerId == 0)
             {
@@ -190,7 +187,7 @@ namespace EM.Imports.LSSales.Services
         private bool IsValidLotId(LsSaleRecord record, decimal companyId)
         {
             var lot = _importLsSalesDal.GetLongsharesLot(decimal.Parse(record.LotId), companyId, record.ParticipantId);
-            if(lot != null && lot.LOTID > 0)
+            if (lot != null && lot.LOTID > 0)
             {
                 return true;
             }
@@ -212,10 +209,10 @@ namespace EM.Imports.LSSales.Services
         }
 
 
-            private bool LotHasEnoughShares(LsSaleRecord record)
+        private bool LotHasEnoughShares(LsSaleRecord record)
         {
             var availableShares = _longsharesRepository.GetOutstandingSharesInLot(decimal.Parse(record.LotId));
-            if(decimal.Parse(record.NumberOfShares) < availableShares)
+            if (decimal.Parse(record.NumberOfShares) < availableShares)
             {
                 return true;
             }
