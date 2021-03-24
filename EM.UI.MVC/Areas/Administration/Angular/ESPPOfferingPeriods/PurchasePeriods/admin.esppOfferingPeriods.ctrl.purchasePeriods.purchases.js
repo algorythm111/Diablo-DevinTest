@@ -119,7 +119,9 @@
 
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
-                $confirm({ text: "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts." },
+                $confirm({
+                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
+                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?` },
                     { size: "sm" })
                     .then(function () {
                         approvePurchase(null);
@@ -131,7 +133,8 @@
         vm.preApproveSelectedPurchase = function () {
             var confirmMessage = "Do you want to approve selected purchase(s)?";
             if (vm.isLongSharesEnabled()) {
-                confirmMessage = "Share lots will be created.  Lots must be pushed to broker for allocation to participants’ accounts.  Do you want to approve selected purchase(s)?";
+                confirmMessage = `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
+                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?`;
             }
             $confirm({ text: confirmMessage },  { size: "sm" })
                 .then(function () {
