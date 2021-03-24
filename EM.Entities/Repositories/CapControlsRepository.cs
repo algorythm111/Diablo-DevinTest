@@ -920,36 +920,36 @@ namespace EM.Entities.Repositories
                     }
 
 
-                    //ADDING DUMMY DATA FOR QA-ARRT 1
-                    if (raw.wiCalc.ClientData.ClientId == 154308)
-                    {
-                        SARDTO e = new SARDTO("Dummy SAR", Convert.ToDateTime("1 /1/2021"), 100, 2, 50, 50, 1000,
-                            2000,
-                            "2x");
-                        e.Id = 999998;
-                        investor.SARList.Add(e);
+                    ////ADDING DUMMY DATA FOR QA-ARRT 1
+                    //if (raw.wiCalc.ClientData.ClientId == 154308)
+                    //{
+                    //    SARDTO e = new SARDTO("Dummy SAR", Convert.ToDateTime("1 /1/2021"), 100, 2, 50, 50, 1000,
+                    //        2000,
+                    //        "2x");
+                    //    e.Id = 999998;
+                    //    investor.SARList.Add(e);
 
-                        SummaryDTO summary = new SummaryDTO(e.Name, e.SharesGranted, e.Proceeds, e.CostBasis);
-                        investor.SummaryList.Add(summary);
+                    //    SummaryDTO summary = new SummaryDTO(e.Name, e.SharesGranted, e.Proceeds, e.CostBasis);
+                    //    investor.SummaryList.Add(summary);
 
-                        e.Name = "Totals";
-                        investor.SARList.Add(e);
+                    //    e.Name = "Totals";
+                    //    investor.SARList.Add(e);
 
 
 
-                        PreferredDTO f = new PreferredDTO("Dummy Preferred Stock Convertible Series A",
-                            Convert.ToDateTime("12/31/2021"), 1000, Convert.ToDecimal("1.25"),
-                            "Convert and Participate",
-                            52993, 1000, "53x");
-                        f.Id = 9999999;
-                        investor.PreferredList.Add(f);
+                    //    PreferredDTO f = new PreferredDTO("Dummy Preferred Stock Convertible Series A",
+                    //        Convert.ToDateTime("12/31/2021"), 1000, Convert.ToDecimal("1.25"),
+                    //        "Convert and Participate",
+                    //        52993, 1000, "53x");
+                    //    f.Id = 9999999;
+                    //    investor.PreferredList.Add(f);
 
-                        summary = new SummaryDTO(f.Name, f.Issued, f.Proceeds, f.CostBasis);
-                        investor.SummaryList.Add(summary);
+                    //    summary = new SummaryDTO(f.Name, f.Issued, f.Proceeds, f.CostBasis);
+                    //    investor.SummaryList.Add(summary);
 
-                        f.Name = "Totals";
-                        investor.PreferredList.Add(f);
-                    }
+                    //    f.Name = "Totals";
+                    //    investor.PreferredList.Add(f);
+                    //}
 
                     report.InvestorList.Add(investor);
                 }
@@ -1087,7 +1087,7 @@ namespace EM.Entities.Repositories
             for (int i = 1; i <= max; i++)
             {
                 string headertext = header.GetType().GetProperty("COL" + i).GetValue(header, null).ToString();
-                string totaltext = totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString();
+                string totaltext = totals != null ? totals.GetType().GetProperty("COL" + i).GetValue(totals, null)?.ToString() : "";
 
                 if (headertext.Contains("Common_"))
                 {
