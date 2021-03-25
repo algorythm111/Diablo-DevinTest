@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.Notifications
 {
     public interface INotificationWebHookBodyReader
     {
-        public List<INotificationWebHookEventReader> GetNotificationWebHookEventReaders();
+        List<INotificationWebHookEventReader> GetNotificationWebHookEventReaders();
     }
 
     public enum NotificationWebhookEventType
