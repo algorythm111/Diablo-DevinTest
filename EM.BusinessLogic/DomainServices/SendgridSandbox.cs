@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.DomainServices
             var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
             //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
             //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
-            msg.SetSandBoxMode(email != "jacob.halstead@certent.com" && email != "jacob.halstead.guidyguidy@certent.com");
+            msg.SetSandBoxMode(true);
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller
