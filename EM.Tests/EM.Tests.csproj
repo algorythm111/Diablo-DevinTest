@@ -422,7 +422,6 @@
     <Compile Include="BusinessLogicTests\Documents\DocumentManagementServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
-    <Compile Include="BusinessLogicTests\Features\FeatureServiceIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />

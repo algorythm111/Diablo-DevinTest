@@ -21,18 +21,15 @@ namespace EM.Entities.Repositories
     {
         private readonly IOracleContext _oracleContext;
         private readonly INotificationDal _notificationDal;
-        private readonly IFeatureDal _featureDal;
         private readonly IDocumentManagementDal _documentManagementDal;
 
         public DocumentManagementNotificationRepository(
             IOracleContext oracleContext,
             INotificationDal notificationDal,
-            IFeatureDal featureDal,
             IDocumentManagementDal documentManagementDal)
         {
             _oracleContext = oracleContext;
             _notificationDal = notificationDal;
-            _featureDal = featureDal;
             _documentManagementDal = documentManagementDal;
         }
 
@@ -63,7 +60,7 @@ namespace EM.Entities.Repositories
                     BS__EMS_USER = null,
                     DOCUMENTENVELOPEEVENTID = _oracleContext.GetSequence("seq_document_envelope_event").GetNextVal(),
                     DOCUMENTENVELOPEID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
-                    DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
+                    DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPERECIPIENTID,
                     DOCUMENT_ENVELOPE = null,
                     DOCUMENT_ENVELOPE_MESSAGE = null,
                     DOCUMENT_ENVELOPE_RECIPIENT = record.EnvelopeRecipient,

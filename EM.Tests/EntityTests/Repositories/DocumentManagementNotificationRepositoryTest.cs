@@ -104,7 +104,7 @@ namespace EM.Tests.EntityTests.Repositories
                 oracleContext.WithMockSequence("seq_document_envelope_event", sequenceStart);
 
                 // Act
-                DocumentManagementNotificationRepository uut = DocumentManagementNotificationRepositoryTest.CreateUUT();
+                DocumentManagementNotificationRepository uut = DocumentManagementNotificationRepositoryTest.CreateUUT(oracleContext: oracleContext, notificationDal: notificationDal, documentManagementDal: documentManagementDal);
                 Action act = () => uut.HandleNotificationWebhook(notificationWebHookBodyReader);
 
                 // Assert
@@ -140,10 +140,9 @@ namespace EM.Tests.EntityTests.Repositories
 
         public static DocumentManagementNotificationRepository CreateUUT(IOracleContext oracleContext = null,
             INotificationDal notificationDal = null,
-            IFeatureDal featureDal = null,
             IDocumentManagementDal documentManagementDal = null)
         {
-            return new DocumentManagementNotificationRepository(oracleContext, notificationDal, featureDal, documentManagementDal);
+            return new DocumentManagementNotificationRepository(oracleContext, notificationDal, documentManagementDal);
         }
     }
 }
