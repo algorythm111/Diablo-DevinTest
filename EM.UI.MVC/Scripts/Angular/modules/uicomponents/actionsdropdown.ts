@@ -48,8 +48,8 @@ namespace uic {
             return action && typeof (action.hide) === 'function' ? action.hide() : action.hide;
         }
 
-        public get visibleActionsCount() {
-            return this.actionList.filter(x => !this.isHide(x)).length;
+        public get isActionsButtonDisabled() {
+            return !this.actionList || !this.actionList.some(x => !this.isHide(x));
         }
     }
 
