@@ -316,5 +316,11 @@ namespace EM.Entities.DataAccess
                     throw new NotImplementedException();
             }
         }
+
+        [Transaction]
+        public IQueryable<NOTIFICATION_QUEUE> GetNotificationQueueByNotificationId(string notificationId)
+        {
+            return _context.NOTIFICATION_QUEUE.Where(x => x.NOTIFICATIONID == notificationId);
+        }
     }
 }
