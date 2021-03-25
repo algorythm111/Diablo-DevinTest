@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Certent.EM.Correlation.Abstractions;
 using EM.BusinessLogic.Documents.DocPackages;
 using EM.BusinessLogic.Documents.Envelopes;
 using EM.BusinessLogic.Interfaces.Results;
@@ -40,6 +41,7 @@ namespace EM.Services.Controllers
         private readonly IFileService _fileService;
         private readonly ILogger<DocumentManagementController> _logger;
         private readonly HttpConfiguration _httpConfiguration;
+        private readonly ICorrelationService _correlationService;
 
         /// <summary>
         /// ctor for DI
@@ -47,12 +49,14 @@ namespace EM.Services.Controllers
         public DocumentManagementController(IDocumentManagementService documentManagementService,
             IFileService fileService,
             ILogger<DocumentManagementController> logger,
-            HttpConfiguration httpConfiguration)
+            HttpConfiguration httpConfiguration,
+            ICorrelationService correlationService)
         {
             _documentManagementService = documentManagementService;
             _fileService = fileService;
             _logger = logger;
             _httpConfiguration = httpConfiguration;
+            _correlationService = correlationService;
         }
 
         /// <summary>
@@ -897,7 +901,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage EnvelopeStatusWebhook(string signature)
         {
             var body = Request.Content.ReadAsStringAsync().Result;
-            // TODO: Correlate body
+            _correlationService.CorrelateData(new CorrelatedData(true, $"{nameof(DocumentManagementController)}.{nameof(DocumentManagementController.EnvelopeStatusWebhook)}.Body", body));
             if (_logger.IsEnabled(LogLevel.Debug)) _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}, Signature: {Signature}): {Body}",
                 Request?.RequestUri?.AbsoluteUri ?? "null", UrlEncoder.Default.Encode(signature ?? "null"), body ?? "null");
             var auhtorized = _documentManagementService.AuthorizeRequest(new (string, string)[] { (signature, null) }, body);

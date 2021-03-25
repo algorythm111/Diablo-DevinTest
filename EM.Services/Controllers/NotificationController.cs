@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Certent.EM.Correlation.Abstractions;
 using Certent.EM.Logging;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
@@ -38,6 +39,7 @@ namespace EM.Services.Controllers
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
         private readonly ISendgrid _sendgrid;
         private readonly IFeatureService _featureService;
+        private readonly ICorrelationService _correlationService;
 
         /// <summary>
         /// Default ctor that requires dependencies
@@ -48,7 +50,8 @@ namespace EM.Services.Controllers
             IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository,
             NotificationEnumTranslator notificationEnumTranslator,
             ISendgrid sendGrid,
-            IFeatureService featureService)
+            IFeatureService featureService,
+            ICorrelationService correlationService)
         {
             _logger = logger;
             _notificationRepository = notificationRepository;
@@ -58,6 +61,7 @@ namespace EM.Services.Controllers
             _notificationEnumTranslator = notificationEnumTranslator;
             _sendgrid = sendGrid;
             _featureService = featureService;
+            _correlationService = correlationService;
         }
 
         /// <summary>
@@ -272,8 +276,9 @@ namespace EM.Services.Controllers
         public HttpResponseMessage EmailStatusWebhook()
         {
             string body = Request.Content.ReadAsStringAsync().Result;
-            // TODO: Correlate body
-            _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri}): {Body}", this.Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
+            _correlationService.CorrelateData(new CorrelatedData(true, $"{nameof(NotificationController)}.{nameof(EmailStatusWebhook)}.Body", body));
+
+            _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri})", this.Request?.RequestUri?.AbsoluteUri ?? "null");
             string sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
             bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body, sendgridWebhookKey);
             if (auhtorized)
@@ -285,7 +290,7 @@ namespace EM.Services.Controllers
                 }
                 catch (Exception ex)
                 {
-                    _logger.LogError(ex, "Error processing notification webhook (Request URI: {AbsoluteUri}): {Body})", this.Request?.RequestUri?.AbsoluteUri ?? "null", body ?? "null");
+                    _logger.LogError(ex, "Error processing notification webhook (Request URI: {AbsoluteUri}))", this.Request?.RequestUri?.AbsoluteUri ?? "null");
                 }
                 return this.Request.CreateResponse(HttpStatusCode.OK);
             }
