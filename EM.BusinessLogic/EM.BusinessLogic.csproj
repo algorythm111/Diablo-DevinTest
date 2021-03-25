@@ -649,11 +649,13 @@
     <Compile Include="Equityholders\Validation\EquityHolderGroupValidator.cs" />
     <Compile Include="ESPP\ESPPSaleRestriction.cs" />
     <Compile Include="Exercises\Queries\StockOptionExerciseQuery.cs" />
+    <Compile Include="Features\NotificationFeature.cs" />
     <Compile Include="Features\ParticipantUserGroupingFeature.cs" />
     <Compile Include="Interfaces\Persistence\IAnalyticsRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementMigrationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IDocumentManagementNotificationRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderGroupRepository.cs" />
+    <Compile Include="Interfaces\Persistence\INotificationEventRepository.cs" />
     <Compile Include="Interfaces\Persistence\IPreclearanceRepository.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Interfaces\Results\IGetPreclearanceStockOptionsForSaleResult.cs" />

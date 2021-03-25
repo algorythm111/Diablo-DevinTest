@@ -41,7 +41,9 @@
     }
 
     export const enum EnvelopeMessageType {
-        UnknownError = "UnknownError"
+        UnknownError = "UnknownError",
+        NotificationQueueError = "NotificationQueueError",
+        NotificationQueueWebhookEventBounced = "NotificationQueueWebhookEventBounced",
     }
 
     export interface IEnumProvider {

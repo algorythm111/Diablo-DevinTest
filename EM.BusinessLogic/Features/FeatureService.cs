@@ -57,13 +57,10 @@ namespace EM.BusinessLogic.Features
         [Transaction]
         public void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
         {
-            var handlers = _features.Where(x => x.CanHandleNotificationWebhook(bodyReader)).ToList();
-            if (!handlers.Any())
+            foreach (IFeature feature in _features)
             {
-                _logger.LogWarning("No handlers for notification webhook");
+                feature.HandleNotificationWebhook(bodyReader);
             }
-
-            handlers.ForEach(x => x.HandleNotificationWebhook(bodyReader));
         }
 
         [Trace]

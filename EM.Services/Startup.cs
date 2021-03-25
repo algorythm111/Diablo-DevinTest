@@ -84,6 +84,9 @@ using EM.Imports.Common.DataAccess;
 using EM.Imports.Common.Services;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.DataAccess;
+using Certent.EM.Correlation.Abstractions;
+using Certent.EM.Correlation.NewRelic;
+using Certent.EM.Correlation.NewRelicProvider;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -346,6 +349,7 @@ namespace EM.Services
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
+            collection.AddScoped<INotificationEventRepository, NotificationEventRepository>();
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -377,6 +381,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
+            collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
@@ -551,6 +556,9 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
+            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
+            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
+            collection.AddScoped<ICorrelationService, CorrelationService>();
 
             return collection.BuildServiceProvider(true);
         }

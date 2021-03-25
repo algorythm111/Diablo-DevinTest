@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Notifications
 {
@@ -21,6 +22,10 @@ namespace EM.BusinessLogic.Notifications
     {
         string GetNotificationId();
         NotificationWebhookEventType? GetEventType();
-
+        string GetEmail();
+        string GetRaw();
+        string GetOrigin();
+        string GetRawEventType();
+        DateTimeOffset GetEventTimestamp();
     }
 }

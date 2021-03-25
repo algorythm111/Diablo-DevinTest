@@ -11,11 +11,19 @@ using SendGrid.Helpers.Reliability;
 using NewRelic.Api.Agent;
 //using SendGrid.Helpers.EventWebhook;
 using System.Net.Http.Headers;
+using EM.Utilities.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
+        private readonly IEmConfiguration _emConfiguration;
+
+        public Sendgrid(IEmConfiguration emConfiguration)
+        {
+            _emConfiguration = emConfiguration;
+        }
+
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -29,7 +37,7 @@ namespace EM.BusinessLogic.DomainServices
         [Transaction]
         public INotificationWebHookBodyReader GetBodyReader(string body)
         {
-            return new SendGridWebhookBodyReader(body);
+            return new SendGridWebhookBodyReader(body, _emConfiguration);
         }
 
         [Transaction]

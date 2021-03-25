@@ -20,5 +20,7 @@
         public static string SystemUserName = "System";
 
         public static string SendGridCustomArgNotificiationId = "certentNotificationId"; // Resolve: Is this a proper value? I feel something like SendGridNotificationId would be better.
+
+        public static string SendGridCustomArgOrigin = "certentOrigin";
     }
 }

@@ -38,13 +38,19 @@ namespace EM.Entities.Repositories
         {
             foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
             {
+                var notificationId = @event.GetNotificationId();
+                if (string.IsNullOrEmpty(notificationId))
+                {
+                    continue;
+                }
+
                 NotificationWebhookEventType? eventType = @event.GetEventType();
                 if (eventType != NotificationWebhookEventType.Bounce)
                 {
                     continue;
                 }
 
-                var record = _notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
+                var record = _notificationDal.GetNotificationQueueByNotificationId(notificationId)
                     .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
                     .Single();
 
@@ -72,9 +78,13 @@ namespace EM.Entities.Repositories
                 _oracleContext.SaveChanges();
             }
 
-            EnvelopeMessageType GetEnvelopeMessageType(NotificationWebhookEventType? notificationWebhookEvent)
+            EnvelopeMessageType? GetEnvelopeMessageType(NotificationWebhookEventType? notificationWebhookEvent)
             {
-
+                switch (notificationWebhookEvent)
+                {
+                    case NotificationWebhookEventType.Bounce: return EnvelopeMessageType.NotificationQueueWebhookEventBounced;
+                    default: return null;
+                }
             }
 
             string GetUserMessage(NotificationWebhookEventType? notificationWebhookEvent)

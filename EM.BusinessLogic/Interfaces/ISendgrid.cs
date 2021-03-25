@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Notifications;
+using EM.Utilities.Interfaces;
 using System.Collections.Generic;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;

@@ -11,6 +11,7 @@ namespace EM.Entities.Notifications.Configurations
     {
         public NOTIFICATION_QUEUE_EVENT_Configuration()
         {
+            this.HasKey(x => x.NOTIFICATIONQUEUEEVENTID);
             this.Property(x => x.NOTIFICATIONQUEUEEVENTID).HasPrecision(38, 0);
             this.Property(x => x.EMAIL).IsUnicode(false).HasMaxLength(254);
             this.Property(x => x.EVENTJSON).IsUnicode(false).HasMaxLength(4000);

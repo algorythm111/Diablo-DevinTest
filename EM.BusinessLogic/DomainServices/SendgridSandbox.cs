@@ -10,11 +10,19 @@ using System.Net;
 using System.Threading.Tasks;
 using NewRelic.Api.Agent;
 using System.Net.Http.Headers;
+using EM.Utilities.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class SendgridSandbox : ISendgrid
     {
+        private readonly IEmConfiguration _emConfiguration;
+
+        public SendgridSandbox(IEmConfiguration emConfiguration)
+        {
+            _emConfiguration = emConfiguration;
+        }
+
         public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
         {
             if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
@@ -28,7 +36,7 @@ namespace EM.BusinessLogic.DomainServices
         [Transaction]
         public INotificationWebHookBodyReader GetBodyReader(string body)
         {
-            return new SendGridWebhookBodyReader(body);
+            return new SendGridWebhookBodyReader(body, _emConfiguration);
         }
 
         [Transaction]
@@ -39,7 +47,7 @@ namespace EM.BusinessLogic.DomainServices
             var msg = MailHelper.CreateSingleEmail(from, toAddress, renderedEmail.Subject, renderedEmail.Body, renderedEmail.Body);
             //enabling sandbox mode. This setting allows us to send email to sendgrid, get a confirmation they recieved but doesn't send out actual email. 
             //https://sendgrid.com/docs/for-developers/sending-email/sandbox-mode/
-            msg.SetSandBoxMode(true);
+            msg.SetSandBoxMode(email != "jacob.halstead@certent.com" && email != "jacob.halstead.guidyguidy@certent.com");
             SetMessageOptions(msg, certentCustomArgsDictionary, emailSenderBccAddress, headers);
 
             //Adding the email details to database log . No reference to EM.Entites in EM.Business Logic, so logging the information in the caller

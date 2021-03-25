@@ -1,5 +1,6 @@
 ﻿using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -13,16 +14,19 @@ namespace EM.BusinessLogic.Notifications
     {
         private readonly Lazy<JArray> _body;
         private readonly Lazy<List<INotificationWebHookEventReader>> _bodyReader;
+        private readonly IEmConfiguration _emConfiguration;
 
-        public SendGridWebhookBodyReader(string body)
+        public SendGridWebhookBodyReader(string body, IEmConfiguration emConfiguration)
         {
             _body = new Lazy<JArray>(() => JArray.Parse(body));
             _bodyReader = new Lazy<List<INotificationWebHookEventReader>>(() => _body.Value.Select(x => new SendGridNotificationWebHookEventReader(x) as INotificationWebHookEventReader).ToList());
+            _emConfiguration = emConfiguration;
         }
 
+        [Transaction]
         public List<INotificationWebHookEventReader> GetNotificationWebHookEventReaders()
         {
-            return _bodyReader.Value;
+            return _bodyReader.Value.Where(x => x.GetOrigin() == _emConfiguration.Environment).ToList();
         }
 
         private class SendGridNotificationWebHookEventReader : INotificationWebHookEventReader
@@ -35,9 +39,15 @@ namespace EM.BusinessLogic.Notifications
             }
 
             [Transaction]
+            public string GetEmail()
+            {
+                return _body["email"].ToString();
+            }
+
+            [Transaction]
             public NotificationWebhookEventType? GetEventType()
             {
-                switch (_body["event"].ToString().ToLower())
+                switch (this.GetRawEventType().ToLower())
                 {
                     case "processed":
                         return NotificationWebhookEventType.Processed;
@@ -57,10 +67,40 @@ namespace EM.BusinessLogic.Notifications
             }
 
             [Transaction]
+            public string GetOrigin()
+            {
+                return _body[ConstantProvider.SendGridCustomArgOrigin]?.ToString();
+            }
+
+            [Transaction]
             public string GetNotificationId()
             {
-                string x = _body[ConstantProvider.SendGridCustomArgNotificiationId]?.ToString();
-                return x;
+                return _body[ConstantProvider.SendGridCustomArgNotificiationId]?.ToString();
+            }
+
+            [Transaction]
+            public string GetRaw()
+            {
+                return _body.ToString();
+            }
+
+            [Transaction]
+            public string GetRawEventType()
+            {
+                return _body["event"]?.ToString();
+            }
+
+            [Transaction]
+            public DateTimeOffset GetEventTimestamp()
+            {
+                double eventTimestamp = _body["timestamp"]?.ToDouble() ?? 0;
+                if (eventTimestamp == 0)
+                {
+                    return DateTimeOffset.MinValue;
+                }
+
+                DateTimeOffset dateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0).AddSeconds(eventTimestamp).ToLocalTime();
+                return dateTime;
             }
         }
 

@@ -23,6 +23,7 @@ using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
@@ -56,11 +57,13 @@ namespace EM.Entities.Repositories
         private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
         private readonly ILogger<NotificationRepository> _logger;
         private readonly IFeatureService _featureService;
+        private readonly IEmConfiguration _emConfiguration;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
-            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService)
+            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService,
+            IEmConfiguration emConfiguration)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -83,6 +86,7 @@ namespace EM.Entities.Repositories
             }, true);
             _logger = logger;
             _featureService = featureService;
+            _emConfiguration = emConfiguration;
         }
 
         [Transaction]
@@ -751,7 +755,7 @@ namespace EM.Entities.Repositories
             return new Dictionary<string, string>()
             {
                 { ConstantProvider.SendGridCustomArgNotificiationId, guid },
-                {"TODO: Origin", "source" }
+                {ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
             };
         }
 
