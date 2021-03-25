@@ -19,8 +19,6 @@ namespace EM.Entities.Importer.Configurations
             Property(x => x.CLIENTCOMPANYID).IsUnicode(false).HasMaxLength(50);
             Property(x => x.PARTICIPANTID).IsUnicode(false).HasMaxLength(25);
             Property(x => x.SALEDATE).IsUnicode(false).HasMaxLength(10);
-            Property(x => x.RAWDATA).IsUnicode(false).HasMaxLength(1);
-            Property(x => x.ERRORFLAG).IsUnicode(false).HasMaxLength(1);
             Property(x => x.Status).HasColumnName("STATUS");
         }
     }

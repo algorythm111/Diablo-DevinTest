@@ -199,13 +199,19 @@ namespace EM.Imports.LSSales.Services
         {
             var lot = _importLsSalesDal.GetLongsharesLot(decimal.Parse(record.LotId), companyId, record.ParticipantId);
             var activeStatusStr = _lsEnumTranslator.TranslateLotStatus(LotStatus.Active);
+            _validateService.TryParseDate(record.RunLogid, record.FileRecNum, (int)LsSalesErrorCode.InvalidSaleDate, nameof(record.SaleDate), record.SaleDate, DateFormats, out DateTime? date);
 
-            if (lot.STATUS == activeStatusStr)
+            if (lot.STATUS != activeStatusStr)
             {
-                return true;
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InActiveLot, errorMessage: "Lot is Inactive");
+                return false;
             }
-            _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InActiveLot, errorMessage: "Lot is Inactive");
-            return false;
+            if (lot.LOTDATE > date)
+            {
+                _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidSaleDate, errorMessage: "Sale date cannot be before lot date");
+                return false;
+            }
+            return true;
         }
 
 
@@ -219,7 +225,5 @@ namespace EM.Imports.LSSales.Services
             _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.InvalidNumberOfShares, errorMessage: "Not enough shares present in Lot");
             return false;
         }
-
-
     }
 }

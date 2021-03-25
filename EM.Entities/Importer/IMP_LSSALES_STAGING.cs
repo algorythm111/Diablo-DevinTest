@@ -16,9 +16,7 @@ namespace EM.Entities.Importer
         public string NUMBEROFSHARES { get; set; }
         public string SALEPRICE { get; set; }
         public string LOTID { get; set; }
-        public string RAWDATA { get; set; }
         public decimal FILERECNUM { get; set; }
-        public string ERRORFLAG { get; set; }
         public RecordStatus? Status { get; set; }
         public DateTimeOffset? STATUSTIME { get; set; }
         public virtual IMP_RUNLOG IMP_RUNLOG { get; set; }
