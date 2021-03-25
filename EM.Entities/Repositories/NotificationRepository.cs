@@ -755,7 +755,7 @@ namespace EM.Entities.Repositories
             return new Dictionary<string, string>()
             {
                 { ConstantProvider.SendGridCustomArgNotificiationId, guid },
-                {ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
+                { ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
             };
         }
 

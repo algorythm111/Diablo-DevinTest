@@ -22,15 +22,18 @@ namespace EM.Entities.Repositories
         private readonly IOracleContext _oracleContext;
         private readonly INotificationDal _notificationDal;
         private readonly IFeatureDal _featureDal;
+        private readonly IDocumentManagementDal _documentManagementDal;
 
         public DocumentManagementNotificationRepository(
             IOracleContext oracleContext,
             INotificationDal notificationDal,
-            IFeatureDal featureDal)
+            IFeatureDal featureDal,
+            IDocumentManagementDal documentManagementDal)
         {
             _oracleContext = oracleContext;
             _notificationDal = notificationDal;
             _featureDal = featureDal;
+            _documentManagementDal = documentManagementDal;
         }
 
         [Transaction]
@@ -51,7 +54,7 @@ namespace EM.Entities.Repositories
                 }
 
                 var record = _notificationDal.GetNotificationQueueByNotificationId(notificationId)
-                    .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _oracleContext.DOCUMENT_ENVELOPE_RECIPIENTS.FirstOrDefault(x1 => x1.DOCUMENTENVELOPERECIPIENTID == x.ENTITYID) })
+                    .Select(x => new { NotificiationQueue = x, EnvelopeRecipient = _documentManagementDal.GetEnvelopeRecipient(x.ENTITYID).FirstOrDefault() })
                     .Single();
 
                 _oracleContext.DOCUMENT_ENVELOPE_EVENTS.Add(new Documents.DOCUMENT_ENVELOPE_EVENT()
@@ -63,7 +66,7 @@ namespace EM.Entities.Repositories
                     DOCUMENTENVELOPERECIPIENTID = record.EnvelopeRecipient.DOCUMENTENVELOPEID,
                     DOCUMENT_ENVELOPE = null,
                     DOCUMENT_ENVELOPE_MESSAGE = null,
-                    DOCUMENT_ENVELOPE_RECIPIENT = null,
+                    DOCUMENT_ENVELOPE_RECIPIENT = record.EnvelopeRecipient,
                     EnvelopeEventStatus = EnvelopeEventStatus.Processed,
                     EnvelopeEventType = EnvelopeEventType.NotificationQueueWebhookEvent,
                     EnvelopeMessageType = GetEnvelopeMessageType(eventType), // Resolve: Could break this out to be by SendGrid event (processed, dropped, deferred, bounced, delivered)
@@ -100,27 +103,6 @@ namespace EM.Entities.Repositories
                     default: return null;
                 }
             }
-        }
-
-        [Transaction]
-        public bool HasDocumentManagementNotification(INotificationWebHookBodyReader bodyReader)
-        {
-            IQueryable<Features.EMS_FEATURE> docManagementFeature = _featureDal.GetFeature(FeatureCode.DocumentManagement);
-            foreach (INotificationWebHookEventReader @event in bodyReader.GetNotificationWebHookEventReaders())
-            {
-                if (_notificationDal.GetNotificationQueueByNotificationId(@event.GetNotificationId())
-                    .Select(x => x.NOTIFICATION_TYPE_TEMPLATE)
-                    .Select(x => x.NOTIFICATION_TYPE)
-                    .SelectMany(x => x.NOTIFICATION_TYPE_GROUPS)
-                    .Select(x => x.NOTIFICATION_GROUP)
-                    .Where(x => x.NotificationGroupType == NotificationGroupType.Feature)
-                    .Join(docManagementFeature, x1 => x1.ENTITYID, x2 => x2.FEATUREID, (x1, x2) => x1)
-                    .Any())
-                {
-                    return true;
-                }
-            }
-            return false;
         }
     }
 }

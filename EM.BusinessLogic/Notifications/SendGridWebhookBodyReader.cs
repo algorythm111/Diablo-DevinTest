@@ -103,23 +103,5 @@ namespace EM.BusinessLogic.Notifications
                 return dateTime;
             }
         }
-
-        private class SendGridBody
-        {
-            [JsonProperty("email")]
-            public string Email { get; set; }
-            [JsonProperty("timestamp")]
-            public long Timestamp { get; set; }
-            [JsonProperty("event")]
-            public string Event { get; set; } // The event type
-            [JsonProperty("reason")]
-            public string Reason { get; set; } // any sort of error response returned by receiving server
-            [JsonProperty("response")]
-            public string Response { get; set; } // full http response from receiving server
-            [JsonProperty("type")]
-            public string Type { get; set; } // hard bounce = bounce, block = blocked
-            [JsonProperty("custom_args")]
-            public Dictionary<string, string> CustomArgs { get; set; } // Custom data sent with email
-        }
     }
 }

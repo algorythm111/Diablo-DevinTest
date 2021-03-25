@@ -7,7 +7,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     // the handler they want
     public interface IDocumentManagementNotificationRepository
     {
-        bool HasDocumentManagementNotification(INotificationWebHookBodyReader bodyReader);
         void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader);
     }
 }
