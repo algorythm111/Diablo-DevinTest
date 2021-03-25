@@ -4714,6 +4714,7 @@ namespace EM.Entities.Repositories
             return (entities[0].FIRSTNAME, entities[0].LASTNAME, entities[0].LOGINID); //Default
         }
 
+        [Transaction]
         public (string email, string phone) GetEquityHolderInfoForLinkType(int entityId, RecipientLinkType recipientLinkType)
         {
             switch (recipientLinkType)
@@ -4724,6 +4725,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private (string email, string phone) GetRestrictedAwardEquityHolderInfo(int awardId)
         {
             string email = null;
@@ -4750,6 +4752,7 @@ namespace EM.Entities.Repositories
             return (email, phone);
         }
 
+        [Trace]
         private (string email, string phone) GetStockOptionEquityHolderInfo(int awardId)
         {
             string email = null;
