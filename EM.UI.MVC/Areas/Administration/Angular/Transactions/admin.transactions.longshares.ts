@@ -101,7 +101,7 @@
 
             $confirm(
                 {
-                    text: `All tax updates should be completed and reviewed prior to pressing OK below. \n \
+                    text: `All tax updates should be completed and reviewed prior to pressing OK below. ${String.fromCharCode(10)} \
                            Warning: Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?` },
                 { size: 'sm' })
                 .then(() => {

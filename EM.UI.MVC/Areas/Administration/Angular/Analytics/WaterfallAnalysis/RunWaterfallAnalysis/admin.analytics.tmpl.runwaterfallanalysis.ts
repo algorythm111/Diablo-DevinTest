@@ -244,6 +244,16 @@
             }
         }
 
+        isDisabledRunButton() {
+            if (this.selectedwaterfallAnalysis.outcomeScenarios || this.selectedwaterfallAnalysis.exitDate
+                && this.selectedwaterfallAnalysis.enterpriseValueFrom && this.selectedwaterfallAnalysis.enterpriseValueTo) {
+                return false;
+            }
+            else {
+                return true;
+            }
+        }
+
         private reset() {
             this.selectedwaterfallAnalysis = {
                 exitDate: null,

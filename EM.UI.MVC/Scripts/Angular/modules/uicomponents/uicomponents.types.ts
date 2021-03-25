@@ -25,7 +25,7 @@
     export interface IListPageDataViewModel<TDATA, TVM> {
         name: string;
         datapager: (pageSize: number, pageNum: number, asOfDat: Date, filters: any, sort: ISort) => ng.IHttpPromise<TDATA[]>;
-        actionlist: ICallbackAction[];
+        actionlist: uic.types.ICallbackAction[];
         columndefs: IListPageColumnDefinition[];
         detailrelativeurl: string;
         selectedrows: TVM[];

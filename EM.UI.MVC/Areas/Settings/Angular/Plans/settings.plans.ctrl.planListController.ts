@@ -47,7 +47,7 @@
         ];
 
         // action list to be passed into the list page directive
-        actionList: uicomponents.IActionDropdownItem[] = [
+        actionList: uic.types.ICallbackAction[] = [
             {
                 displayName: 'NEW PLAN',
                 action: () => this.newPlan(),

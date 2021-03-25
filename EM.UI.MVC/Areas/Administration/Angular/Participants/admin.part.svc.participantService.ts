@@ -150,7 +150,12 @@
         }
 
         me.saveBrokerageInformation = function (participantAdvisor) {
-            var savePromise = me.participantGateway.saveBrokerageInformation(me.equityHolderId, participantAdvisor);
+            const savePromise = me.participantGateway.saveBrokerageInformation(me.equityHolderId, participantAdvisor);
+            return savePromise;
+        }
+
+        me.saveLongSharesInformation = function (longShares) {
+            const savePromise = me.participantGateway.saveLongSharesInformation(me.equityHolderId, longShares);
             return savePromise;
         }
 
