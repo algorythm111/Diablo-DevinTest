@@ -18,5 +18,6 @@ namespace EM.BusinessLogic.CapControls.Interfaces
         bool IncludeGrossProceeds { get; set; }
         bool Summary { get; set; }
         char IncludePIU { get; set; }
+        string IncProfitInterest { get; set; }
     }
 }
