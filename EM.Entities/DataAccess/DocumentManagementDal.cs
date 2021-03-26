@@ -13,6 +13,7 @@ using EM.Entities.Functions;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using LinqKit;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,6 +44,7 @@ namespace EM.Entities.DataAccess
             _awardTypeEnumTranslator = new Lazy<Expression<Func<string, AwardType?>>>(() => this.GetAwardTypeEnumTranslator(awardEnumTranslator));
         }
 
+        [Transaction]
         public IQueryable<DocumentEnvelopeRecipientLinkDocumentDatas> GetEnvelopeRecipientLinkDocumentDatas(decimal companyId)
         {
             return (from erl in this.GetPackages((int)companyId, false).SelectMany(p => p.DOCUMENT_ENVELOPES.SelectMany(e => e.DOCUMENT_ENVELOPE_RECIPIENTS.SelectMany(er => er.DOCUMENT_ENVELOPE_RCPT_LINKS)))
@@ -92,6 +94,7 @@ namespace EM.Entities.DataAccess
                     });
         }
 
+        [Transaction]
         public IQueryable<DocumentPackageRecipientDocumentDatas> GetPackageRecipientLinkDocumentDatas(decimal companyId)
         {
             return this.GetPackages((int)companyId, false)
@@ -105,6 +108,7 @@ namespace EM.Entities.DataAccess
                     }));
         }
 
+        [Transaction]
         public IQueryable<DOCUMENT_PACKAGE> GetPackages(int companyId, bool includeDeleted)
         {
             return _context.DOCUMENT_PACKAGES
@@ -112,6 +116,7 @@ namespace EM.Entities.DataAccess
                 .Where(x => includeDeleted || x.ISDELETED != "Y");
         }
 
+        [Transaction]
         public Expression<Func<DOCUMENT_PACKAGE, PackageType>> PackageTypeSelector() =>
             p => p is DocumentPackageDistribution ? PackageType.Distribution :
                 p is DocumentPackageExerciseAgreement ? PackageType.ExerciseAgreement :
@@ -122,6 +127,7 @@ namespace EM.Entities.DataAccess
                 p is DocumentPackageStandAlone ? PackageType.StandAlone :
                 ((PackageType?)null).Value;
 
+        [Transaction]
         public Expression<Func<DOCUMENT_PKG_RCPT_LINK, RecipientLinkType>> PackageRecipientLinkTypeSelector() =>
             prl => prl is DocumentPackageRecipientLinkCompanyContact ? RecipientLinkType.CompanyContact :
                     prl is DocumentPackageRecipientLinkDistributionGroup ? RecipientLinkType.DistributionGroup :
@@ -138,6 +144,24 @@ namespace EM.Entities.DataAccess
                     prl is DocumentPackageRecipientLinkPIURepurchase ? RecipientLinkType.PIURepurchase :
                     ((RecipientLinkType?)null).Value;
 
+        [Transaction]
+        public Expression<Func<DOCUMENT_PKG_RCPT_LINK, decimal>> EntityLinkIdSelector() =>
+            prl => prl is DocumentPackageRecipientLinkCompanyContact ? (prl as DocumentPackageRecipientLinkCompanyContact).COMPANYCONTACTID :
+                   prl is DocumentPackageRecipientLinkDistributionGroup ? (prl as DocumentPackageRecipientLinkDistributionGroup).DISTRIBUTIONGROUPLOOKUPID :
+                   prl is DocumentPackageRecipientLinkEquityHolder ? (prl as DocumentPackageRecipientLinkEquityHolder).EQUITYHOLDERID :
+                   prl is DocumentPackageRecipientLinkExercise ? (prl as DocumentPackageRecipientLinkExercise).EXERCISEID :
+                   prl is DocumentPackageRecipientLinkGrantPackageCode ? (prl as DocumentPackageRecipientLinkGrantPackageCode).GRANTPACKAGECODEID :
+                   prl is DocumentPackageRecipientLinkPlan ? (prl as DocumentPackageRecipientLinkPlan).STOCKOPTIONPLANID :
+                   prl is DocumentPackageRecipientLinkRsAward ? (prl as DocumentPackageRecipientLinkRsAward).RSAWARDID :
+                   prl is DocumentPackageRecipientLinkSecurity ? (prl as DocumentPackageRecipientLinkSecurity).SECURITYID :
+                   prl is DocumentPackageRecipientLinkSecurityIssue ? (prl as DocumentPackageRecipientLinkSecurityIssue).SECURITYISSUEID :
+                   prl is DocumentPackageRecipientLinkSeedCapitalIssue ? (prl as DocumentPackageRecipientLinkSeedCapitalIssue).SEEDCAPITALISSUANCEID :
+                   prl is DocumentPackageRecipientLinkStockOption ? (prl as DocumentPackageRecipientLinkStockOption).GRANTID :
+                   prl is DocumentPackageRecipientLinkRsEvent ? (prl as DocumentPackageRecipientLinkRsEvent).RSTAXABLEEVENTID :
+                   prl is DocumentPackageRecipientLinkPIURepurchase ? (prl as DocumentPackageRecipientLinkPIURepurchase).STOCKREPURCHASEID :
+                   default;
+
+        [Transaction]
         public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD,
             BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> AttachedAttributeSelector()
         {
@@ -170,6 +194,7 @@ namespace EM.Entities.DataAccess
             }
         }
 
+        [Transaction]
         public Expression<Func<RecipientLinkType, COMPANY_CONTACT, EMS_EQUITYHOLDER, BS__EMS_STOCK_OPTION_EXERCISE, EMS_RS_AWARD, BS__EMS_SECURITY_ISSUE, EMS_SEEDCAPITAL_SECURITY_ISSUE, BS__EMS_OPTION_GRANT, EMS_RS_TAXABLE_EVENT, EMS_STOCK_REPURCHASE, string>> SubCodeSelector()
         {
             Expression<Func<string, string>> awardTypeEnumTranslator = _awardTypeEnumStringTranslator.Value;
@@ -179,11 +204,13 @@ namespace EM.Entities.DataAccess
                 null;
         }
 
+        [Transaction]
         public Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator()
         {
             return _awardTypeEnumTranslator.Value;
         }
 
+        [Transaction]
         public Expression<Func<DOCUMENT_PACKAGE, PackageType>> GetPackageTypeSelector()
         {
             return x => x is DocumentPackageCertificateRepresentation ? PackageType.CertificateRepresentation :
@@ -196,6 +223,7 @@ namespace EM.Entities.DataAccess
                 ((PackageType?)null).Value;
         }
 
+        [Transaction]
         public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType recipientLinkType,
@@ -233,6 +261,7 @@ namespace EM.Entities.DataAccess
             ;
         }
 
+        [Transaction]
         public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int companyId,
            RecipientLinkType[] recipientLinkTypes,
            IQueryable<DOCUMENT_PACKAGE> packages,
@@ -278,6 +307,7 @@ namespace EM.Entities.DataAccess
             return prlEntities.Union(erlEntities).Select(x => selector.Invoke(x.prl, x.erl, x.entity));
         }
 
+        [Transaction]
         public IQueryable<TOut> QueryEnvelopeDatas<TPRL, TEntity, TPRLKey, TErlKey, TOut>(int packageId,
            int companyId,
            RecipientLinkType[] recipientLinkTypes,
@@ -330,11 +360,19 @@ namespace EM.Entities.DataAccess
             return prlEntities.Union(erlEntities).Select(x => selector.Invoke(x.prl, x.erl, x.entity));
         }
 
+        [Transaction]
+        public IQueryable<DOCUMENT_ENVELOPE_RECIPIENT> GetEnvelopeRecipient(decimal envelopeRecipientId)
+        {
+            return _context.DOCUMENT_ENVELOPE_RECIPIENTS.Where(x => x.DOCUMENTENVELOPERECIPIENTID == envelopeRecipientId);
+        }
+
+        [Trace]
         private Expression<Func<EMS_EQUITYHOLDER, string>> EquityHolderAttachmentIdSelector()
         {
             Expression<Func<EMS_EQUITYHOLDER, string>> exp = x => _f_concat.Invoke(x.LASTNAME, _f_concat.Invoke(", ", x.FIRSTNAME));
             return exp.Expand();
         }
+        [Trace]
         private Expression<Func<COMPANY_CONTACT, string>> CompanyContactAttachmentIdSelector()
         {
             return y().Expand();
@@ -346,17 +384,25 @@ namespace EM.Entities.DataAccess
                     null;
             }
         }
+        [Trace]
         private Expression<Func<BS__EMS_STOCK_OPTION_EXERCISE, string>> StockOptionExerciseAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.TRANSACTIONREFERENCEID, null);
+        [Trace]
         private Expression<Func<EMS_RS_AWARD, string>> RsAwardAttachmentIdSelector() => x => x.AWARDNUMBER;
+        [Trace]
         private Expression<Func<BS__EMS_SECURITY_ISSUE, string>> SecurityIssueAttachmentIdSelector()
         {
             Expression<Func<BS__EMS_SECURITY_ISSUE, string>> exp = x => _f_to_char.Invoke((int)x.CERTIFICATENUMBER, null);
             return exp.Expand();
         }
+        [Trace]
         private Expression<Func<EMS_SEEDCAPITAL_SECURITY_ISSUE, string>> SeedCapitalIssueAttachmentIdSelector() => x => x.DEBTIDNUMBER;
+        [Trace]
         private Expression<Func<BS__EMS_OPTION_GRANT, string>> StockOptionGrantAttachmentIdSelector() => x => x.GRANTNUMBER;
+        [Trace]
         private Expression<Func<EMS_RS_TAXABLE_EVENT, string>> RsTaxableEventAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.TRANSACTIONREFERENCEID, null);
+        [Trace]
         private Expression<Func<EMS_STOCK_REPURCHASE, string>> PiuRepurchaseAttachmentIdSelector() => x => _f_to_char.Invoke((int)x.ID, null);
+        [Trace]
         private Expression<Func<string, string>> GetAwardTypeEnumStringTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
             return GetAwardTypeEnumTranslator<string>(awardEnumTranslator,
@@ -368,6 +414,7 @@ namespace EM.Entities.DataAccess
                 });
         }
 
+        [Trace]
         private Expression<Func<string, AwardType?>> GetAwardTypeEnumTranslator(IAwardEnumTranslator awardEnumTranslator)
         {
             return GetAwardTypeEnumTranslator<AwardType?>(awardEnumTranslator,
@@ -375,6 +422,7 @@ namespace EM.Entities.DataAccess
                 x => () => x);
         }
 
+        [Trace]
         private Expression<Func<string, T>> GetAwardTypeEnumTranslator<T>(IAwardEnumTranslator awardEnumTranslator,
             Expression<Func<T>> defaultVal,
             Func<AwardType, Expression<Func<T>>> selector)

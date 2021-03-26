@@ -582,7 +582,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save plan: " + equityHolder, ex);
+                Log.Error(ex, "Failed to save plan: " + equityHolder);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -603,7 +603,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save equityholder: " + equityHolder, ex);
+                Log.Error(ex, "Failed to save equityholder: " + equityHolder);
                 result.Errors.Add("Database error during save operation.");
 #if DEBUG
                 result.Errors.Add(ex.Message);
@@ -692,7 +692,7 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         trans.Rollback();
-                        Log.Error("Failed to delete equityholder id: " + id, ex);
+                        Log.Error(ex, "Failed to delete equityholder id: " + id);
                         result.Errors.Add("Database error during delete operation.");
 #if DEBUG
                         result.Errors.Add(ex.Message);
@@ -773,7 +773,7 @@ namespace EM.Entities.Repositories
                 {
                     var errResult = new SaveResult();
                     errResult.Errors.Add("There was an error doing the bulk update");
-                    Log.Error("There was an error doing the bulk update", ex);
+                    Log.Error(ex, "There was an error doing the bulk update");
                     return errResult;
                 }
             }
@@ -812,7 +812,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Error performing bulk update", ex);
+                        Log.Error(ex, "Error performing bulk update");
                         result.AddError("Error performing update for equityholder code: " + updatedEqh.EquityHolderCode);
                     }
 
@@ -1649,7 +1649,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to save compensation entry", ex);
+                Log.Error(ex, "Unable to save compensation entry");
                 result.AddError("Unable to save compensation entry");
             }
             return result;
@@ -1749,7 +1749,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating " + inProp + " column.", ex);
+                Log.Error(ex, "Failure updating " + inProp + " column.");
                 result.AddError("Unable to update" + inProp + " column.");
             }
 
@@ -1854,7 +1854,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating " + inProp + " history", ex);
+                Log.Error(ex, "Failure updating " + inProp + " history");
                 result.AddError("Unable to update " + inProp + " history");
             }
 
@@ -1902,7 +1902,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating relationship history", ex);
+                Log.Error(ex, "Failure updating relationship history");
                 result.AddError("Unable to update relationship history");
             }
             return result;
@@ -1943,7 +1943,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating hire date", ex);
+                Log.Error(ex, "Failure updating hire date");
                 result.AddError("Unable to update hire date");
             }
             return result;
@@ -1983,7 +1983,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating termination date", ex);
+                Log.Error(ex, "Failure updating termination date");
                 result.AddError("Unable to update termination date");
             }
             return result;
@@ -2010,7 +2010,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating termination type history", ex);
+                Log.Error(ex, "Failure updating termination type history");
                 result.AddError("Unable to update termination type history");
             }
             return result;
@@ -2116,7 +2116,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating status code", ex);
+                Log.Error(ex, "Failure updating status code");
                 result.AddError("Unable to update status code");
             }
             return result;
@@ -2146,7 +2146,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating title", ex);
+                Log.Error(ex, "Failure updating title");
                 result.AddError("Unable to update title");
             }
             return result;
@@ -2176,7 +2176,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating department", ex);
+                Log.Error(ex, "Failure updating department");
                 result.AddError("Unable to update department");
             }
             return result;
@@ -2206,7 +2206,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating branch", ex);
+                Log.Error(ex, "Failure updating branch");
                 result.AddError("Unable to update branch");
             }
             return result;
@@ -2236,7 +2236,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating section", ex);
+                Log.Error(ex, "Failure updating section");
                 result.AddError("Unable to update section");
             }
             return result;
@@ -2266,7 +2266,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating subsidiary", ex);
+                Log.Error(ex, "Failure updating subsidiary");
                 result.AddError("Unable to update subsidiary");
             }
             return result;
@@ -2286,7 +2286,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating annual salary history", ex);
+                Log.Error(ex, "Failure updating annual salary history");
                 result.AddError("Unable to update annual salary history");
             }
             return result;
@@ -2318,7 +2318,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating tax entity code history", ex);
+                Log.Error(ex, "Failure updating tax entity code history");
                 result.AddError("Unable to update tax entity code history");
             }
             return result;
@@ -2351,7 +2351,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating experience group", ex);
+                Log.Error(ex, "Failure updating experience group");
                 result.AddError("Unable to update experience group");
             }
             return result;
@@ -2368,7 +2368,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating address", ex);
+                Log.Error(ex, "Failure updating address");
                 result.AddError("Unable to update address");
             }
 
@@ -2386,7 +2386,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure updating address", ex);
+                Log.Error(ex, "Failure updating address");
                 result.AddError("Unable to update address");
             }
 
@@ -2404,7 +2404,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting  status item", ex);
+                Log.Error(ex, "Failure deleting  status item");
                 result.AddError("Unable to delete status item");
             }
 
@@ -2458,7 +2458,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting " + inProp + " source item", ex);
+                Log.Error(ex, "Failure deleting " + inProp + " source item");
                 result.AddError("Unable to delete " + inProp + " item");
             }
             return result;
@@ -2497,9 +2497,9 @@ namespace EM.Entities.Repositories
                 context.Database.ExecuteSqlCommand(sql, parameters);
                 result.RecordsChanged += 1;
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                Log.Error($"Unable to delete compensation source for equityholderId - {equityHolderId}, asofdate - {asOfDate}, companyid = {companyId}", e);
+                Log.Error(ex, $"Unable to delete compensation source for equityholderId - {equityHolderId}, asofdate - {asOfDate}, companyid = {companyId}");
                 result.AddError($"Unable to delete Compensation Source for AsofDate - {asOfDate}");
             }
             return result;
@@ -2581,7 +2581,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting relationship item", ex);
+                Log.Error(ex, "Failure deleting relationship item");
                 result.AddError("Unable to delete relationship item");
             }
             return result;
@@ -2630,7 +2630,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting termination date item", ex);
+                Log.Error(ex, "Failure deleting termination date item");
                 result.AddError("Unable to delete termination date item");
             }
             return result;
@@ -2679,7 +2679,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting termination date item", ex);
+                Log.Error(ex, "Failure deleting termination date item");
                 result.AddError("Unable to delete termination date item");
             }
             return result;
@@ -2735,7 +2735,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting insider flag item", ex);
+                Log.Error(ex, "Failure deleting insider flag item");
                 result.AddError("Unable to delete insider flag item");
             }
             return result;
@@ -2797,7 +2797,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting title item", ex);
+                Log.Error(ex, "Failure deleting title item");
                 result.AddError("Unable to delete title item");
             }
             return result;
@@ -2821,7 +2821,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting department item", ex);
+                Log.Error(ex, "Failure deleting department item");
                 result.AddError("Unable to delete department item");
             }
             return result;
@@ -2843,7 +2843,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting branch item", ex);
+                Log.Error(ex, "Failure deleting branch item");
                 result.AddError("Unable to delete branch item");
             }
             return result;
@@ -2865,7 +2865,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting section item", ex);
+                Log.Error(ex, "Failure deleting section item");
                 result.AddError("Unable to delete section item");
             }
             return result;
@@ -2887,7 +2887,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting subsidiary item", ex);
+                Log.Error(ex, "Failure deleting subsidiary item");
                 result.AddError("Unable to delete subsidiary item");
             }
             return result;
@@ -2913,7 +2913,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting annual salary item", ex);
+                Log.Error(ex, "Failure deleting annual salary item");
                 result.AddError("Unable to delete annual salary item");
             }
             return result;
@@ -2934,7 +2934,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting tax entity code item", ex);
+                Log.Error(ex, "Failure deleting tax entity code item");
                 result.AddError("Unable to delete tax entity codep item");
             }
             return result;
@@ -2956,7 +2956,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting experience group item", ex);
+                Log.Error(ex, "Failure deleting experience group item");
                 result.AddError("Unable to delete experience group item");
             }
             return result;
@@ -2976,7 +2976,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting address", ex);
+                Log.Error(ex, "Failure deleting address");
                 result.AddError("Unable to delete address");
             }
             return result;
@@ -2996,7 +2996,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failure deleting address", ex);
+                Log.Error(ex, "Failure deleting address");
                 result.AddError("Unable to delete address");
             }
             return result;
@@ -3144,7 +3144,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save equityholder: " + equityHolder, ex);
+                        Log.Error(ex, "Failed to save equityholder: " + equityHolder);
                         result.Errors.Add("Database error during save operation.");
 #if DEBUG
                         result.Errors.Add(ex.Message);
@@ -3203,7 +3203,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save equityholder: " + equityHolder, ex);
+                    Log.Error(ex, "Failed to save equityholder: " + equityHolder);
                     result.Errors.Add("Database error during save operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -3249,14 +3249,14 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to save compensation entry", ex);
+                    Log.Error(ex, "Unable to save compensation entry");
                     result.AddError("Unable to save compensation entry");
                 }
             }
             else
             {
                 //Tax Year info Already exists
-                //Log.Error("Compensation for the Tax year already exists");
+                //Log.Error(ex, "Compensation for the Tax year already exists");
                 //result.AddError("Compensation for the Tax year already exists");
             }
 
@@ -6592,7 +6592,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to get the total number of equityholders", ex);
+                Log.Error(ex, "Unable to get the total number of equityholders");
             }
 
 
@@ -6632,7 +6632,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("error", ex);
+                Log.Error(ex, "error");
             }
 
             return result;
@@ -6951,7 +6951,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Unable to Save Filters within a transaction", ex);
+                    Log.Error(ex, "Unable to Save Filters within a transaction");
                     trans.Rollback();
                 }
             }
@@ -7703,7 +7703,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save participant advisor", ex);
+                Log.Error(ex, "Failed to save participant advisor");
                 result.Errors.Add("Database error during save operation.");
             }
             return result;
@@ -7723,7 +7723,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save participant advisor", ex);
+                Log.Error(ex, "Failed to save participant advisor");
                 result.Errors.Add("Database error during save operation.");
             }
             return result;
@@ -7743,7 +7743,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save participant advisor", ex);
+                Log.Error(ex, "Failed to save participant advisor");
                 result.Errors.Add("Database error during save operation.");
             }
             return result;
@@ -7763,7 +7763,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save participant advisor", ex);
+                Log.Error(ex, "Failed to save participant advisor");
                 result.Errors.Add("Database error during save operation.");
             }
             return result;
@@ -7830,7 +7830,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save participant advisor", ex);
+                        Log.Error(ex, "Failed to save participant advisor");
                         result.Errors.Add("Database error during save operation.");
                         trans.Rollback();
                         return result;
@@ -7847,7 +7847,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save participant advisor", ex);
+                    Log.Error(ex, "Failed to save participant advisor");
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -7983,7 +7983,7 @@ namespace EM.Entities.Repositories
                     }
                     catch (Exception ex)
                     {
-                        Log.Error("Failed to save participant advisor", ex);
+                        Log.Error(ex, "Failed to save participant advisor");
                         result.Errors.Add("Database error during save operation.");
                         trans.Rollback();
                         return result;
@@ -8000,7 +8000,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save participant advisor", ex);
+                    Log.Error(ex, "Failed to save participant advisor");
                     result.Errors.Add("Database error during save operation.");
                     trans.Rollback();
                 }
@@ -8133,7 +8133,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to save new tax distribution for equity holder {equityHolderId}", ex);
+                Log.Error(ex, $"Failed to save new tax distribution for equity holder {equityHolderId}");
                 saveResult.Errors.Add("Database error during save operation.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
@@ -8195,7 +8195,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to update tax distribution for equity holder {equityHolderId}", ex);
+                Log.Error(ex, $"Failed to update tax distribution for equity holder {equityHolderId}");
                 saveResult.Errors.Add("Database error during save operation.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
@@ -8233,8 +8233,45 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error($"Failed to delete tax distributions for equity holder {equityHolderId}", ex);
+                Log.Error(ex, $"Failed to delete tax distributions for equity holder {equityHolderId}");
                 saveResult.Errors.Add("Database error during delete operation.");
+#if DEBUG
+                saveResult.Errors.Add(ex.Message);
+#endif
+            }
+
+            return saveResult;
+        }
+
+        public ISaveResult UpdateLongSharesData(ParticipantLongSharesData participantLongSharesData, int equityHolderId, int companyId, int userId)
+        {
+            var saveResult = new SaveResult();
+
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.EQUITYHOLDERID == equityHolderId);
+
+            var entity = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).FirstOrDefault();
+            if (entity == null)
+            {
+                saveResult.Errors.Add("Could not find equity holder to update the long shares information.");
+                return saveResult;
+            }
+
+            try
+            {
+                entity.PROHIBITESPPLONGSHARES = participantLongSharesData.ProhibitEsppLongShares ? "Y" : "N"; ;
+                entity.PROHIBITOPTIONLONGSHARES = participantLongSharesData.ProhibitOptionLongShares ? "Y" : "N";
+                entity.PROHIBITRSLONGSHARES = participantLongSharesData.ProhibitRsLongShares ? "Y" : "N";
+
+                entity.LASTMODUSERID = userId;
+                entity.LASTMODDATETIME = DateTime.Now;
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, $"Failed to udpate long shares information for equity holder {equityHolderId}");
+                saveResult.Errors.Add("Could not change long shares information.");
 #if DEBUG
                 saveResult.Errors.Add(ex.Message);
 #endif

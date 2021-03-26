@@ -4,22 +4,28 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using EM.BusinessLogic.CapControls.Common;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.CapControls
 {
     public class PersonalOutcome
     {
-		public string CompanyName { get; set; }
+        public string CompanyName { get; set; }
 		public string ScenarioName { get; set; }
 
 		public List<InvestorDTO> InvestorList { get; set; }
 
-        static string CalcReturn(decimal costBasis, decimal proceeds)
+        public static string GetNumbers(string input)
+        {
+            return new string(input.Where(c => char.IsDigit(c)).ToArray());
+        }
+
+        public static string CalcReturn(decimal costBasis, decimal proceeds)
         {
             if (costBasis == 0)
                 return "nm";
             else
-                return (proceeds / costBasis).ToString("#.#") + "x";
+                return (proceeds / costBasis).ToString("0.#") + "x";
         }
 
         public PersonalOutcome()
@@ -32,7 +38,8 @@ namespace EM.BusinessLogic.CapControls
 			public InvestorInformation investorInfo { get; set; }
 			public ClosingInformation closingInfo { get; set; }
 			public List<SummaryDTO> SummaryList;
-			public List<CarveOutDTO> CarveOutList;
+            public List<TotalDTO> TotalList;
+            public List<CarveOutDTO> CarveOutList;
             public List<CommonDTO> CommonList;
             public List<RestrictDTO> RestrictList;
             public List<ExerciseDTO> ExerciseList;
@@ -46,7 +53,8 @@ namespace EM.BusinessLogic.CapControls
             public InvestorDTO()
             {
 				SummaryList = new List<SummaryDTO>();
-				CarveOutList = new List<CarveOutDTO>();
+                TotalList = new List<TotalDTO>();
+                CarveOutList = new List<CarveOutDTO>();
                 CommonList = new List<CommonDTO>();
                 ExerciseList = new List<ExerciseDTO>();
 				//WarrantList = new List<WarrantDTO>();
@@ -123,16 +131,42 @@ namespace EM.BusinessLogic.CapControls
 
 		}
 
-		public class CarveOutDTO
+        public class TotalDTO
+        {
+            public int Id { get; set; }
+            public string IssuanceName { get; set; }
+            public decimal? Shares { get; set; }
+            public decimal Proceeds { get; set; }
+            public decimal CostBasis { get; set; }
+            public string CalcedReturn { get; set; } //"nm" or "#.#x"
+            public decimal Vested { get; set; }
+            public decimal ExercisedCurrently { get; set; }
+            public decimal ExercisedPreviously { get; set; }
+            public decimal Principal { get; set; }
+            public decimal AccruedInterest { get; set; }
+            public decimal AsConvertedShares { get; set; }
+
+            public TotalDTO(string issuanceName, decimal? shares, decimal proceeds, decimal costBasis)
+            {
+                IssuanceName = issuanceName;
+                Shares = shares;
+                Proceeds = proceeds;
+                CostBasis = costBasis;
+                CalcedReturn = CalcReturn(costBasis, proceeds);
+            }
+
+        }
+
+        public class CarveOutDTO
 		{
             public int Id { get; set; }
             public string CarveOutName { get; set; }
 			public string Method { get; set; }
 			public decimal Proceeds { get; set; }
 
-			public CarveOutDTO (int id, string carveOutName, string method, decimal proceeds)
+			public CarveOutDTO (string id, string carveOutName, string method, decimal proceeds)
             {
-                Id = id;
+                Id = GetNumbers(id).ToInt();
 				CarveOutName = carveOutName;
 				Method = method;
 				Proceeds = proceeds;
@@ -162,19 +196,30 @@ namespace EM.BusinessLogic.CapControls
 
             public CommonDTO(Outcome rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
-                SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.ConverteCommonAmount;
-                CostBasis = rec.CostBasis;
-                CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
+
+                if (rec.StockDivPaysIn == true)
+                {
+                    SharesIssued = rec.StockDivPIK;
+                    CostBasis = rec.orgLpDividend;
+                    Proceeds = rec.StockDivPIK * rec.PriceCommonShare;
+                }
+                else
+                {
+                    SharesIssued = rec.Common;
+                    CostBasis = rec.CostBasis;
+                    Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor;
+                }
+
+                CalcedReturn = CalcReturn(CostBasis, Proceeds);
             }
 
-            public CommonDTO(int id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+            public CommonDTO(string id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
             {
-                Id = id;
+                Id = GetNumbers(id).ToInt();
                 Name = securityName;
                 IssuedDate = issuedDate;
                 SharesIssued = sharesIssued;
@@ -209,19 +254,19 @@ namespace EM.BusinessLogic.CapControls
 
             public RestrictDTO(Outcome rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 SharesIssued = rec.Common;
                 PricePerShare = rec.PriceCommonShare;
-                Proceeds = rec.ConverteCommonAmount;
+                Proceeds = rec.Common * rec.PriceCommonShare * rec.ConvFactor; //rec.ConverteCommonAmount;
                 CostBasis = rec.CostBasis;
                 CalcedReturn = CalcReturn(rec.CostBasis, rec.ConverteCommonAmount);
             }
 
-            public RestrictDTO(int id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
+            public RestrictDTO(string id, string securityName, DateTime? issuedDate, decimal sharesIssued, decimal? issuePrice, decimal? pricePerShare, decimal proceeds, decimal costBasis, string calcedReturn)
             {
-                Id = id;
+                Id = GetNumbers(id).ToInt();
                 Name = securityName;
                 IssuedDate = issuedDate;
                 SharesIssued = sharesIssued;
@@ -274,7 +319,7 @@ namespace EM.BusinessLogic.CapControls
 
             public ExerciseDTO(ExerciseDetail rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.Issued;
@@ -289,6 +334,7 @@ namespace EM.BusinessLogic.CapControls
 
         }
 
+        // SARs are treated differently in CC vs EM.  Need to see if the SARs are displayed and where in EM currently
 		public class SARDTO
         {
             public int Id { get; set; }
@@ -314,7 +360,7 @@ namespace EM.BusinessLogic.CapControls
 
             public SARDTO(SarsDetail rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 SharesGranted = rec.Issued;
@@ -369,7 +415,7 @@ namespace EM.BusinessLogic.CapControls
 
             public ConvertibleDTO(ExerciseConDetail rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.Issued;
@@ -415,13 +461,14 @@ namespace EM.BusinessLogic.CapControls
             public PreferredDTO()
             {
                 Issued = 0;
+                IssuePrice = 0;
                 Proceeds = 0;
                 CostBasis = 0;
             }
 
             public PreferredDTO(PrefDetailData rec)
             {
-                Id = rec.SeriesID;
+                Id = GetNumbers(rec.SeriesID).ToInt();
                 Name = rec.SeriesName;
                 IssuedDate = rec.IssueDate;
                 Issued = rec.OptCommonShares;

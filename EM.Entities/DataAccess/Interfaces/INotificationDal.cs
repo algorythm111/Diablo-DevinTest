@@ -21,6 +21,7 @@ namespace EM.Entities.DataAccess.Interfaces
         IQueryable<decimal> GetCompanyNotificationTypeTemplates(string code, decimal companyId);
         IQueryable<NOTIFICATION_CONFIG_NAME> GetDefaultNotificationConfiguration();
         IQueryable<decimal> GetDefaultNotificationTypeTemplateIds(string code);
+        IQueryable<NOTIFICATION_QUEUE> GetNotificationQueueByNotificationId(string notificationId);
         IQueryable<NOTIFICATION_TYPE_TEMPLATE> GetDefaultNotificationTypeTemplates(string code);
         IQueryable<decimal> GetEntityAssociatedNotificationTypIds(string code, decimal entityId, NotificationQueueType notificationQueueType);
         IQueryable<decimal> GetFeatureIdsFromNotificationTypeCode(string code);

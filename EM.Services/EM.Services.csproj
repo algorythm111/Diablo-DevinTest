@@ -52,32 +52,35 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.21.4.0.1\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.21.9.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.4.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.9.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.8.0.10\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.8.0.10, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.8.0.10\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.21.9.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.4.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.4.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.9.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.21.4.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.9.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    </Reference>
+    <Reference Include="Certent.EM.Logging.Standard, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.21.9.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -533,6 +536,7 @@
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
     <Compile Include="Attributes\ModelErrorLoggingFilter.cs" />
     <Compile Include="Attributes\SkipReadOnlyCheckAttribute.cs" />
+    <Compile Include="Background\HangfireJobManager.cs" />
     <Compile Include="Controllers\AnalyticsController.cs" />
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />
@@ -668,6 +672,10 @@
     <ProjectReference Include="$(SolutionDir)\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.Imports\EM.Imports.csproj">
+      <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
+      <Name>EM.Imports</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
       <Project>{5F014003-50D8-49E0-8AFE-91D38DCCC97C}</Project>

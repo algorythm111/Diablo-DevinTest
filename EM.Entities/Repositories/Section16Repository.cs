@@ -142,7 +142,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to update filing date",ex);
+                Log.Error(ex, "Unable to update filing date");
                 result.AddError("Unable to update filing date");
             }
             return result;
@@ -167,7 +167,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Unable to delete event", ex);
+                Log.Error(ex, "Unable to delete event");
                 result.AddError("Unable to delete event");
             }
             return result;

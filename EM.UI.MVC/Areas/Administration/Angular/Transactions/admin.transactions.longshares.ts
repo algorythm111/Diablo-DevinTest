@@ -4,27 +4,27 @@
     angular.module("admin.transactions").controller("adminTransactionsLongSharesController", ctrlFn);
     ctrlFn.$inject = ["$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "downloadFileSvc", "$localStorage", "roleEnum"];
 
-    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, downloadFileSvc, $localStorage, roleEnum) {
+    function ctrlFn($state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal: ng.ui.bootstrap.IModalService, downloadFileSvc, $localStorage: LocalStorageService, roleEnum) {
+        type createDepositType = 'all' | 'selected';
+        const localStorage = $localStorage.userProfileLocal as UserProfileLocalStorage;
+        const _isNewAdvisorRole = localStorage.roleId === roleEnum.NewAdvisor;
+        this.pageName = "Long Shares";
+        this.transactionSvc = transactionSvc;
+        this.downloadFileSvc = downloadFileSvc;
+        this.selectedLongShares = [];
+        this.allLotIdsWithCreatedStatus = [];
+        this.countSTcSellAll = 0;
+        this.spinnerStatus = { active: false };
+        this.transactionSvc.isInitialized.initialized = false;
+        this.$uibModal = $uibModal;
 
-        var vm = this;
-
-        var _isNewAdvisorRole = $localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
-
-        vm.pageName = "Long Shares";
-        vm.transactionSvc = transactionSvc;
-        vm.downloadFileSvc = downloadFileSvc;
-        vm.selectedLongShares = [];
-        vm.allLotIdsWithCreatedStatus = [];
-        vm.spinnerStatus = { active: false };
-        vm.transactionSvc.isInitialized.initialized = false;
-
-        vm.columnDefs = [
+        this.columnDefs = [
             { field: "id", displayName: "LOT ID", visible: false },
             { field: "equityholdercode", displayName: "PARTICIPANT ID", visible: true },
             { field: "name", displayName: "NAME", visible: true },
-            { field: "numberofshares", displayName: "SHARES HELD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "sharessold", displayName: "SHARES SOLD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
-            { field: "availableshares", displayName: "SHARES OUTSTANDING", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: vm.transactionSvc.formatShareNumber() },
+            { field: "numberofshares", displayName: "SHARES HELD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.transactionSvc.formatShareNumber() },
+            { field: "sharessold", displayName: "SHARES SOLD", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.transactionSvc.formatShareNumber() },
+            { field: "availableshares", displayName: "SHARES OUTSTANDING", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: this.transactionSvc.formatShareNumber() },
             { field: "costbasis", displayName: "COST BASIS", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
             { field: "lotdate", displayName: "ISSUE DATE", visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date' },
             { field: "status", displayName: "STATUS", visible: true, filter: { type: 'select' } },
@@ -36,34 +36,34 @@
             { field: "securityname", displayName: "UNDERLYING SECURITY", visible: false }
         ];
 
-        vm.deleteSelected = function () {
+        this.deleteSelected = () => {
 
             $confirm(
                 { text: 'Deleting the selected lot(s) cannot be reversed. Continue?' },
                 { size: 'sm' })
-                .then(function () {
-                    vm.spinnerStatus.active = true;
+                .then(() => {
+                    this.spinnerStatus.active = true;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert({
                         type: "info",
-                        message: "Deleting " + vm.selectedLongShares.length + " lot(s)..."
+                        message: "Deleting " + this.selectedLongShares.length + " lot(s)..."
                     });
 
-                    var deletePromises = [];
-                    vm.selectedLongShares.forEach(function (ls) {
+                    const deletePromises = [];
+                    this.selectedLongShares.forEach(ls => {
                         deletePromises.push(transactionSvc.deleteLots(ls.id));
                     });
 
-                    $q.all(deletePromises).then(function (results) {
+                    $q.all(deletePromises).then(results =>  {
 
                         uiAlertsService.clearAlerts();
-                        var deletedCount = 0;
-                        results.forEach(function (result) {
+                        let deletedCount = 0;
+                        results.forEach(result => {
                             if (result.successful) {
                                 deletedCount += 1;
                             }
                         });
-                        var alert = deletedCount === results.length
+                        const alert = deletedCount === results.length
                             ? {
                                 type: "success",
                                 message: "Successfully deleted the selected lot(s)."
@@ -73,93 +73,128 @@
                                 message: "Unable to delete all selected lot(s)."
                             };
                         uiAlertsService.addNewAlert(alert);
-                        vm.spinnerStatus.active = false;
-                        vm.callingDataPagerDirFn();
+                        this.spinnerStatus.active = false;
+                        this.callingDataPagerDirFn();
                     });
                 });
         };
 
-        this.isNewAdvisorRole = function () {
+        this.isNewAdvisorRole = () => {
             return _isNewAdvisorRole;
         };
 
-        vm.pushSelectedToBroker = function () {
-            var lotids = [];
-            vm.selectedLongShares.forEach(function (row) {
+        this.pushSelectedToBroker = () => {
+
+            const lotids = [] as number[];
+            this.selectedLongShares.forEach(row => {
                 lotids.push(row.id);
             });
-            vm.createSharesDepositRequest(lotids);
+            this.createSharesDepositRequest(lotids, 'selected');
         };
 
-        vm.pushAllToBroker = function () {
-            vm.createSharesDepositRequest(vm.allLotIdsWithCreatedStatus);
+        this.pushAllToBroker = () => {
+
+            this.createSharesDepositRequest(this.allLotIdsWithCreatedStatus, 'all');
         };
 
-        vm.createSharesDepositRequest = function (lotIds) {
+        this.createSharesDepositRequest = (lotIds: number[], depositType: createDepositType) => {
 
             $confirm(
-                { text: 'Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?' },
+                {
+                    text: `All tax updates should be completed and reviewed prior to pressing OK below. ${String.fromCharCode(10)} \
+                           Warning: Creating shares deposit request for the selected lot(s) cannot be reversed. Continue?` },
                 { size: 'sm' })
-                .then(function () {
-                    vm.spinnerStatus.active = true;
+                .then(() => {
+                    this.spinnerStatus.active = true;
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert({
                         type: "info",
-                        message: "Creating shares deposit request " + vm.selectedLongShares.length + " lot(s)..."
+                        message: "Creating shares deposit request " + this.selectedLongShares.length + " lot(s)..."
                     });
 
-                    var sharesDepositPromises = [];
-                    sharesDepositPromises.push(transactionSvc.createSharesDepositRequest(lotIds));
+                    const promise = this.transactionSvc.getMaretCloseWithOffset();
+                    promise.then(closeResult => {
+                        let marketCloseUtc = new Date();
+                        if (closeResult && closeResult.data && closeResult.data.value) {
+                            marketCloseUtc = new Date(closeResult.data.value);
+                        }
+                        return marketCloseUtc;
+                    }).catch(() => {
+                        //suppress error message
+                    }).then(marketCloseUtc => {
+                        if (marketCloseUtc === undefined) {
+                            const marketTime = new Date();
+                            marketCloseUtc = new Date(marketTime.getTime() + marketTime.getTimezoneOffset() * 60 * 1000);
+                        }
+                        const currentTime = new Date();
+                        const currentTimeUtc = new Date(currentTime.getTime() + currentTime.getTimezoneOffset() * 60 * 1000);
+                        const showModal = currentTimeUtc > marketCloseUtc &&
+                            (depositType === 'selected' && this.selectedLongShares.some(item => ['STC', 'PROCEEDS'].indexOf(item.taxpaymentmethod) >= 0) ||
+                                (depositType === 'all' && (this.countSTcSellAll || 0) > 0));
 
-                    $q.all(sharesDepositPromises).then(function (result) {
+                        if (showModal) {
 
-                        var recordCount = (result !== null) ? result[0].recordsChanged : 0;
-                        var alert = recordCount === lotIds.length
-                            ? {
-                                type: "success",
-                                message: "Successfully created shares deposit for the selected lot(s)."
-                            }
-                            : {
-                                type: "warning",
-                                message: "Unable to create shares deposit for all the selected lot(s)."
-                            };
+                            this.$uibModal.open({
+                                controllerAs: 'ctrl',
+                                controller: 'longsharesTransactionRsSaleBatchModalNotification',
+                                templateUrl: '/EM/Areas/Administration/Angular/Transactions/admin.transactions.modal.longshares.batch.notification.html',
+                                size: 'sm'
+                            });
+                        }
+                        const sharesDepositPromises = [];
+                        sharesDepositPromises.push(transactionSvc.createSharesDepositRequest(lotIds));
 
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
-                        vm.callingDataPagerDirFn();
-                        vm.spinnerStatus.active = false;
-                        $state.reload();
-                    }, function (err) {
-                        uiAlertsService.clearAlerts(alert);
-                        uiAlertsService.createErrorAlert(err);
-                        vm.spinnerStatus.active = false;
+                        $q.all(sharesDepositPromises).then(result => {
+
+                            const recordCount = (result !== null) ? result[0].recordsChanged : 0;
+                            const alert = recordCount === lotIds.length
+                                ? {
+                                    type: "success",
+                                    message: "Successfully created shares deposit for the selected lot(s)."
+                                }
+                                : {
+                                    type: "warning",
+                                    message: "Unable to create shares deposit for all the selected lot(s)."
+                                };
+
+                            uiAlertsService.clearAlerts();
+                            uiAlertsService.addNewAlert(alert);
+                            this.callingDataPagerDirFn();
+                            this.spinnerStatus.active = false;
+                            $state.reload();
+                        }, err => {
+                            uiAlertsService.clearAlerts(alert);
+                            uiAlertsService.createErrorAlert(err);
+                            this.spinnerStatus.active = false;
+                        });
+
                     });
                 });
         };
 
-        vm.setRefreshAfterDelFn = function (directiveFn) {
-            vm.callingDataPagerDirFn = directiveFn;
+        this.setRefreshAfterDelFn = directiveFn => {
+            this.callingDataPagerDirFn = directiveFn;
         };
 
-        this.newManualLongShareOrder = function () {
+        this.newManualLongShareOrder = () => {
             $state.go("Transactions.LongShares.NewTransaction");
         };
 
-        vm.actionList = [
+        this.actionList = [
             {
                 displayName: 'Push Selected Created to Broker',
-                action: vm.pushSelectedToBroker,
+                action: this.pushSelectedToBroker,
                 disabled: true,
                 safeForReadOnly: false
             },
             {
                 displayName: 'Push All Created to Broker',
-                action: vm.pushAllToBroker,
+                action: this.pushAllToBroker,
                 safeForReadOnly: false
             },
             {
                 displayName: "Delete Selected",
-                action: vm.deleteSelected,
+                action: this.deleteSelected,
                 disabled: true,
                 safeForReadOnly: false
             }
@@ -174,51 +209,55 @@
             });
         }
 
-        vm.onclickfunc = function (rowEntity) {
+        this.onclickfunc = rowEntity => {
             $state.go("Transactions.LongShares.Details", { id: rowEntity.id });
         };
 
-        vm.dataTransformer = function (data) {
-            var newData = [];
+        this.dataTransformer = data => {
+            const newData = [];
             data.forEach(function (row) {
                 newData.push(row);
             });
             return newData;
         };
 
-        var dataPromise = vm.transactionSvc.getLongSharesList();
-        vm.datasourcePromise = dataPromise;
-        vm.datasourcePromise.then(function (result) {
-            result.data.forEach(function (item) {
+        const dataPromise = this.transactionSvc.getLongSharesList();
+        this.datasourcePromise = dataPromise;
+        this.datasourcePromise.then(result => {
+
+            result.data.forEach(item => {
                 item.id = item.lotid;
                 if (item.status !== "Created" || item.sourceevent === "OptionExercise" || item.isInBatch === true) {
                     item.isCheckboxRemoved = true;
                 }
                 else {
-                    vm.allLotIdsWithCreatedStatus.push(item.lotid);
+                    if (['STC', 'PROCEEDS'].indexOf(item.taxpaymentmethod) >= 0) {
+                        this.countSTcSellAll++;
+                    }
+                    this.allLotIdsWithCreatedStatus.push(item.lotid);
                 }
             });
-            vm.transactionSvc.isInitialized.initialized = true;
+            this.transactionSvc.isInitialized.initialized = true;
         });
 
-        $scope.$watch(function () {
-            return vm.selectedLongShares;
-        }, function () {
+        $scope.$watch(() => {
+            return this.selectedLongShares;
+        }, () => {
 
-            vm.actionList.forEach(function (item) {
+            this.actionList.forEach(item => {
                 switch (item.displayName) {
                     case "PUSH SELECTED CREATED TO BROKER":
-                        item.disabled = vm.selectedLongShares.length === 0;
+                        item.disabled = this.selectedLongShares.length === 0;
                         break;
                     case "DELETE SELECTED":
-                        item.disabled = vm.selectedLongShares.length === 0;
+                        item.disabled = this.selectedLongShares.length === 0;
                         break;
                 }
             });
 
-            var exportIndex1 = _.findLastIndex(vm.actionList, { displayName: "EXPORT SELECTED" });
+            const exportIndex1 = _.findLastIndex(this.actionList, { displayName: "EXPORT SELECTED" });
             if (exportIndex1 > -1) {
-                  vm.actionList.splice(exportIndex1, 1);
+                  this.actionList.splice(exportIndex1, 1);
             }
         });
     }

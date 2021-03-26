@@ -74,7 +74,7 @@ namespace EM.Services.Providers
                     }
                     catch (Exception ex)
                     {
-                        log.Error("Unable to create refresh token",ex);
+                        log.Error(ex, "Unable to create refresh token");
                     }
                     
                 }
@@ -142,7 +142,7 @@ namespace EM.Services.Providers
                     }
                     catch (Exception ex)
                     {
-                        log.Error("Unable to generate refresh token. Likely expired.",ex);
+                        log.Error(ex, "Unable to generate refresh token. Likely expired.");
                     }
                     
                 }

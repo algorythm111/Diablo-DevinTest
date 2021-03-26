@@ -68,7 +68,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string ManualISO422Adjustment(int awardId, int companyId, int userId);
         void LinkModifiedStockOption(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate);
         void LinkModifiedRestrictedAward(int originalAwardId, string originalAwardType, int newAwardId, DateTime modificationDate);
-        void CreateVestingSchedules(int awardId, int userId, string targetCode, DateTime? originalVestingStartDate = null);
+        void CreateVestingSchedules(int awardId, int userId, string targetCode);
         void CreateOptionPerformanceSchedules(int awardId, int userId, decimal minPossibleMultiplier, decimal maxPossibleMultiplier, int performanceScheduleId);
         void CreateRestrictedAwardPerformanceSchedules(int awardId, int userId, decimal minPossibleMultiplier, decimal maxPossibleMultiplier, string metricName);
         void CreateOptionBankingSchedule(int awardId, int userId);

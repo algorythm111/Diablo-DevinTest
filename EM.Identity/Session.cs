@@ -51,7 +51,7 @@ namespace EM.Identity
             }
             catch (Exception ex)
             {
-                log.Error("Failed to register Oracle session",ex);
+                log.Error(ex, "Failed to register Oracle session");
                 return false;
             }
             return true;

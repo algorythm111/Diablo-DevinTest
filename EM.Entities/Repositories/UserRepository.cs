@@ -308,7 +308,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to save refresh token for id of " + tokenId, ex);
+                log.Error(ex, "Unable to save refresh token for id of " + tokenId);
                 return false;
             }
 
@@ -468,7 +468,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error(ex.Message);
+                log.Error(ex, ex.Message);
                 result.Errors.Add(ex.Message);
             }
             return result;
@@ -614,7 +614,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to retrieve proxy equityholders", ex);
+                log.Error(ex, "Unable to retrieve proxy equityholders");
                 return new List<EquityHolder>();
             }
 
@@ -1225,7 +1225,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unable to process password reset", ex);
+                log.Error(ex, "Unable to process password reset");
                 outMessage =
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
@@ -1402,7 +1402,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                log.Error("Unabled to logout other sessions for SUID " + suid + " and login ID of " + loginId, ex);
+                log.Error(ex, "Unabled to logout other sessions for SUID " + suid + " and login ID of " + loginId);
             }
         }
 
@@ -2095,7 +2095,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     //catch and log exception
-                    log.Error("Failed to make changes to user accounts - ", ex);
+                    log.Error(ex, "Failed to make changes to user accounts");
                     result.Errors.Add("Database error during save operation.");
 #if DEBUG
                     result.Errors.Add(ex.Message);
@@ -2151,7 +2151,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     //catch and log exception
-                    log.Error("Error executing procedure to reset password", ex);
+                    log.Error(ex, "Error executing procedure to reset password");
                     result.Errors.Add("Error executing procedure to reset password");
                 }
 
@@ -2178,6 +2178,17 @@ namespace EM.Entities.Repositories
 
             //return options
             return options;
+        }
+
+        /// <summary>
+        /// Checks is Salesforce SAML SSO enabled
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns>True if Salesforce SSO enable or false if NetSuite SSO enable.</returns>
+        [Transaction]
+        public bool IsSalesforceSamlSSOEnabled(int userId)
+        {
+            return context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == userId)?.SUPPORTCASEPROVIDER == "S";
         }
 
         /// <summary>

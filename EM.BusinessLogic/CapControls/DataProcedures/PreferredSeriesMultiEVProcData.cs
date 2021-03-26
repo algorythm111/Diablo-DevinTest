@@ -94,7 +94,7 @@ namespace EM.BusinessLogic.CapControls.DataProcedures
 	{
 		//public Guid SecuritySeriesGUID { get; set; }
 		public string Name { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public SecurityIssueTypes SecurityIssueTypeID { get; set; }
 		public SecurityMacTypes SecurityIssueMacroTypeID { get; set; }
 		public PreferredSeriesMultiEV Clone()

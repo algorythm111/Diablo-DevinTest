@@ -72,6 +72,21 @@ using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
 using Serilog.Core;
+using Certent.EM.Hangfire.Abstractions;
+using EM.Services.Background;
+using EM.Imports.Common.Factories.Interfaces;
+using EM.Imports.Common.Factories;
+using EM.Imports.Common.DataAccess.Interfaces;
+using EM.Imports.Common.Services.Interfaces;
+using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.Imports.UploadDocuments.DataAccess.Interfaces;
+using EM.Imports.Common.DataAccess;
+using EM.Imports.Common.Services;
+using EM.Imports.UploadDocuments.Services;
+using EM.Imports.UploadDocuments.DataAccess;
+using Certent.EM.Correlation.Abstractions;
+using Certent.EM.Correlation.NewRelic;
+using Certent.EM.Correlation.NewRelicProvider;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -334,6 +349,7 @@ namespace EM.Services
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
+            collection.AddScoped<INotificationEventRepository, NotificationEventRepository>();
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -365,7 +381,9 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
+            collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
+            collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -434,6 +452,17 @@ namespace EM.Services
                     }));
             collection.AddScoped<IEventService<DocumentManagementMigrationEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
                 .CreateNewRelicEventService<DocumentManagementMigrationEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
+                    isp.GetRequiredService<IEventServiceLoggerAdapter>(),
+                    isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
+                    isp.GetRequiredService<IEnrichment>(),
+                    new List<JsonConverter>()
+                    {
+                        new BooleanConverter("true", "false"),
+                        new DateConverter(),
+                        new StringEnumConverter()
+                    }));
+            collection.AddScoped<IEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>>(isp => isp.GetRequiredService<EventServiceFactory>()
+                .CreateNewRelicEventService<DocumentManagementAutoDeletePackageRecipientLinkEvent>(isp.GetRequiredService<IOptions<NewRelicConfigurationProvider>>().Value,
                     isp.GetRequiredService<IEventServiceLoggerAdapter>(),
                     isp.GetRequiredService<IHttpClientFactory>().CreateClient("general-client"),
                     isp.GetRequiredService<IEnrichment>(),
@@ -515,6 +544,21 @@ namespace EM.Services
             collection.AddScoped<IContactInfoDal, ContactInfoDal>();
             collection.AddScoped<IGrantDal, GrantDal>();
             collection.AddScoped<ITransactionDal, TransactionDal>();
+
+            #region Imports
+            collection.AddScoped<IHangfireJobs, HangfireJobManager>();
+            collection.AddScoped<IImportDal, ImportDal>();
+            collection.AddScoped<IImportFactory, ImportFactory>();
+            collection.AddScoped<IImportService, ImportService>();
+            collection.AddScoped<IUploadDocumentsDal, UploadDocumentsDal>();
+            collection.AddScoped<IUploadDocumentsService, UploadDocumentsService>();
+            collection.AddScoped<IValidateService, ValidateService>();
+            #endregion
+
+            collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
+            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
+            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
+            collection.AddScoped<ICorrelationService, CorrelationService>();
 
             return collection.BuildServiceProvider(true);
         }

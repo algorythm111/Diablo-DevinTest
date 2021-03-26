@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		[JsonIgnore]
 		public decimal LastLiq { get; set; }
 		[JsonIgnore]
-		public int SeriesId { get; set; }
+		public string SeriesId { get; set; }
 		[JsonIgnore]
 		public TAEVTypes Type { get; set; }
 	}

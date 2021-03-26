@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.Features;
+﻿using EM.BusinessLogic.com.netsuite.webservices;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Lookup;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using System.Collections.Generic;
 using Xunit;
@@ -87,9 +89,10 @@ namespace EM.Tests.BusinessLogicTests.Features
             Assert.Collection(result, r => Assert.Equal(menu, r));
         }
 
-        private FeatureService CreateUnitUnderTest(IReadOnlyList<IFeature> features)
+        private FeatureService CreateUnitUnderTest(IReadOnlyList<IFeature> features,
+            ILogger<FeatureService> logger = null)
         {
-            return new FeatureService(features);
+            return new FeatureService(features, logger);
         }
     }
 }

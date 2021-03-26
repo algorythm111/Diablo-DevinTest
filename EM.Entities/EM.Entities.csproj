@@ -35,11 +35,11 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -435,9 +435,11 @@
     <Compile Include="DataAccess\ContactInfoDal.cs" />
     <Compile Include="DataAccess\DocumentManagementDal.cs" />
     <Compile Include="DataAccess\EquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\FeatureDal.cs" />
     <Compile Include="DataAccess\Interfaces\IContactInfoDal.cs" />
     <Compile Include="DataAccess\Interfaces\IDocumentManagementDal.cs" />
     <Compile Include="DataAccess\Interfaces\IEquityHolderQueryFactory.cs" />
+    <Compile Include="DataAccess\Interfaces\IFeatureDal.cs" />
     <Compile Include="DataAccess\Interfaces\ILongSharesQueryFactory.cs" />
     <Compile Include="DataAccess\Interfaces\IMigrationScheduleDal.cs" />
     <Compile Include="DataAccess\Interfaces\INotificationDal.cs" />
@@ -599,6 +601,7 @@
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_CONCAT_Convention.cs" />
     <Compile Include="Functions\F_REGEXP_INSTR_Convention.cs" />
+    <Compile Include="Functions\F_DATE_TO_CHAR_Convention.cs" />
     <Compile Include="Functions\F_TO_CHAR_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_GET_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_EMS_IS_EQH_IN_BLACKOUTPERIOD_Convention.cs" />
@@ -653,6 +656,7 @@
     <Compile Include="Helpers\WidgetEnumTranslator.cs" />
     <Compile Include="Home\Configurations\EMS_HOMEPAGE_MESSAGE_Configuration.cs" />
     <Compile Include="Home\EMS_HOMEPAGE_MESSAGE.cs" />
+    <Compile Include="Importer\Configurations\IMP_ATTACHMENTS_STAGING_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DELIMITER_VALIDATION_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_DETAILINPUT_Configuration.cs" />
     <Compile Include="Importer\Configurations\IMP_ERRORLOG_CACHE_Configuration.cs" />
@@ -665,6 +669,9 @@
     <Compile Include="Brokers\EMS_BROKER_INTERFACE_LIST.cs" />
     <Compile Include="Brokers\EMS_COMPANY_BROKER_INTERFACE.cs" />
     <Compile Include="Connectors\EMS_SCHEDULE.cs" />
+    <Compile Include="Importer\Configurations\IMP_UPLOAD_DOCUMENTS_STAGING_Configuration.cs" />
+    <Compile Include="Importer\Enums\RecordStatus.cs" />
+    <Compile Include="Importer\IMP_ATTACHMENTS_STAGING.cs" />
     <Compile Include="Importer\IMP_DELIMITER_VALIDATION.cs" />
     <Compile Include="Importer\IMP_DETAILINPUT.cs" />
     <Compile Include="Importer\IMP_ERRORLOG_CACHE.cs" />
@@ -928,6 +935,7 @@
     <Compile Include="Importer\Configurations\IMP_IMPORTERPARAMETERTABLE_Configuration.cs" />
     <Compile Include="Importer\IMP_IMPORTERPARAMETERTABLE.cs" />
     <Compile Include="Importer\EMS_IMPORT_SECURITY.cs" />
+    <Compile Include="Importer\IMP_UPLOAD_DOCUMENTS_STAGING.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_FILE_Configuration.cs" />
     <Compile Include="Integrations\Configurations\EMS_INTG_DATASET_TYPE_Configuration.cs" />
@@ -1027,6 +1035,7 @@
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_EMAILSANDBOX_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_CONFIG_NAME_Configuration.cs" />
+    <Compile Include="Notifications\Configurations\NOTIFICATION_QUEUE_EVENT_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_SCHEDULE_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_AUTOMATION_Configuration.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_GROUP_Configuration.cs" />
@@ -1040,6 +1049,7 @@
     <Compile Include="Notifications\NOTIFICATION_CONFIG.cs" />
     <Compile Include="Notifications\NOTIFICATION_EMAILSANDBOX.cs" />
     <Compile Include="Notifications\NOTIFICATION_CONFIG_NAME.cs" />
+    <Compile Include="Notifications\NOTIFICATION_QUEUE_EVENT.cs" />
     <Compile Include="Notifications\NOTIFICATION_SCHEDULE.cs" />
     <Compile Include="Notifications\NOTIFICATION_QUEUE.cs" />
     <Compile Include="Notifications\NOTIFICATION_QUEUE_STATE.cs" />
@@ -1154,6 +1164,7 @@
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
     <Compile Include="Repositories\DocumentManagementMigrationRepository.cs" />
+    <Compile Include="Repositories\DocumentManagementNotificationRepository.cs" />
     <Compile Include="Repositories\DocumentManagementRepository.cs" />
     <Compile Include="Repositories\EquityHolderGroupRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
@@ -1161,6 +1172,7 @@
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManagerFactory.cs" />
+    <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />

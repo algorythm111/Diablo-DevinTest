@@ -291,7 +291,7 @@ namespace EM.Entities
         public DbSet<EMS_AUTOEX_COMPANY_CONFIG> EMS_AUTOEX_COMPANY_CONFIGS { get; set; }
         public DbSet<EMS_STOCK_EXCHANGE> EMS_STOCK_EXCHANGES { get; set; }
         public DbSet<EMS_STOCK_EXCHANGE_TICKERS> EMS_STOCK_EXCHANGE_TICKERS { get; set; }
-        public DbSet<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAY { get; set; }
+        public DbSet<EMS_EXCHANGE_HOLIDAY> EMS_EXCHANGE_HOLIDAYS { get; set; }
         public DbSet<EMS_COMP_BROKER_REL_SETTING> EMS_COMP_BROKER_REL_SETTINGS { get; set; }
         public DbSet<EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD> EMS_CMPBRK_LIMIT_ORD_CHG_SPRTD { get; set; }
         public DbSet<EMS_BROKER_PART_GROUP> EMS_BROKER_PART_GROUPS { get; set; }
@@ -822,7 +822,12 @@ namespace EM.Entities
         public DbSet<MIG_MIGRATED_DATA> MIG_MIGRATED_DATAS { get; set; }
 
         public DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
-        
+
+        #region Imports
+        public DbSet<IMP_ATTACHMENTS_STAGING> IMP_ATTACHMENTS_STAGINGS { get; set; }
+        public DbSet<IMP_UPLOAD_DOCUMENTS_STAGING> IMP_UPLOAD_DOCUMENTS_STAGINGS { get; set; }
+        #endregion
+
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -838,6 +843,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
             modelBuilder.Conventions.Add(new F_CONCAT_Convention());
             modelBuilder.Conventions.Add(new F_TO_CHAR_Convention());
+            modelBuilder.Conventions.Add(new F_DATE_TO_CHAR_Convention());
             #endregion
 
             // load function conventions
@@ -1440,6 +1446,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_GROUP_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TYPE_TEMPLATE_Configuration());
             modelBuilder.Configurations.Add(new NOTIFICATION_TOKEN_Configuration());
+            modelBuilder.Configurations.Add(new NOTIFICATION_QUEUE_EVENT_Configuration());
             #endregion
 
             //partner integrations
@@ -1551,6 +1558,11 @@ namespace EM.Entities
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
+
+            #region Imports
+            modelBuilder.Configurations.Add(new IMP_ATTACHMENTS_STAGING_Configuration());
+            modelBuilder.Configurations.Add(new IMP_UPLOAD_DOCUMENTS_STAGING_Configuration());
+            #endregion
         }
 
         [Transaction]

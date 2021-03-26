@@ -17,7 +17,6 @@ namespace EM.Entities.Companies
         [StringLength(7)]
         public string PUBLICORPRIVATE { get; set; }
 
-        [Required]
         [StringLength(4000)]
         public string MESSAGE { get; set; }
 

@@ -56,23 +56,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.4.0.1\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.21.9.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.4.0.1\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.21.9.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.4.0.1\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.21.9.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.4.0.1\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.21.9.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.4.0.1\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.21.9.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=21.4.0.1, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.21.4.0.1\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=21.9.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.21.9.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -393,6 +393,7 @@
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.tmpl.execute-outcome-scenario.html" />
     <Content Include="Areas\Administration\Angular\Analytics\OutcomeScenario\Reports\admin.analytics.outcome-scenario.reports.tmpl.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\ListDirectives\admin.documentManagement.dir.documentList.html" />
+    <Content Include="Areas\Administration\Angular\DocumentManagement\Modals\Templates\admin.documentManagement.modals.templates.saveConfirmation.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.transactionList.html" />
     <Content Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.modal.addTransactionDocumentLink.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\DocLibrary\administation.communications.documentLibrary.types.ts" />
@@ -406,6 +407,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\DocumentLinks\admin.documentManagement.ctrl.addSecurityIssueLink.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\SelectorDirectives\admin.documentManagement.dir.securityIssueList.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.longshares.batch.notification.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.ctrl.newLongShareTransaction.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.enumProvider.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Services\admin.grants.services.types.ts" />
@@ -430,6 +432,7 @@
     <Content Include="Areas\Administration\Angular\Grants\admin.grants.tmpl.documents.html" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.documents.html" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.rsDocuments.ts" />
+    <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.modal.longshares.batch.notification.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.rsDocuments.html" />
     <Content Include="Areas\Administration\Angular\Transactions\admin.transactions.tmpl.documents.html" />
     <Content Include="Areas\Settings\Angular\Plans\rights\settings.plans.tmpl.rights.html" />
@@ -1325,7 +1328,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.ctrl.performanceTrueUpMain.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpGateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\PerformanceTrueUpEvents\admin.transactions.svc.performanceTrueUpService.ts" />
-    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longshares.ts" />
     <TypeScriptCompile Include="Areas\Globals\angularframeworkglobal.ts" />
     <TypeScriptCompile Include="Areas\Globals\cthelper.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\transactions.d.ts" />
@@ -1745,6 +1747,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\UserGroups\settings.utl.ctrl.usergroups.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\decorators\bind.decorator.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\gateway\gateway.svc.d.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\actionsdropdown.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\list-view.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofile.svc.profileState.ts" />
@@ -3041,7 +3044,6 @@
     <Content Include="Scripts\Angular\modules\header\nav.module.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\multiselect\multiselectDropdown.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.module.js" />
-    <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.controller.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.template.html" />
@@ -3205,6 +3207,7 @@
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
+    <Content Include="Content\Styles\overlap.scss" />
     <None Include="Scripts\jquery-2.1.4.intellisense.js" />
     <Content Include="Scripts\d3-mitch-tree.min.js" />
     <Content Include="Scripts\jquery-2.1.4.js" />

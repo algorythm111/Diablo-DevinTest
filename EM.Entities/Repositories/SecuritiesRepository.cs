@@ -7,6 +7,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Securities.Enums;
 using EM.BusinessLogic.Securities.Enums.Extensions;
+using EM.DTO.Documents.Enums;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -27,7 +28,6 @@ using System.Linq.Expressions;
 namespace EM.Entities.Repositories
 {
     public class SecuritiesRepository : SessionInfoRepository, ISecuritiesRepository
-
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SecuritiesRepository>();
         private static IXignite _xignite;
@@ -37,6 +37,7 @@ namespace EM.Entities.Repositories
         private readonly BlackoutPeriodElectionTranslator blackoutTrxTranslator;
         private readonly IFeatureRepository featureRepository;
         private readonly ICompanyRepository companyRepository;
+        private readonly IDocumentManagementRepository documentManagementRepository;
 
         public SecuritiesRepository(
             IUserRepository userRepository,
@@ -45,7 +46,8 @@ namespace EM.Entities.Repositories
             SecurityEnumTranslator securityEnumTranslator,
             BlackoutPeriodElectionTranslator blackoutTrxTranslator,
             IFeatureRepository featureRepository,
-            ICompanyRepository companyRepository
+            ICompanyRepository companyRepository,
+            IDocumentManagementRepository documentManagementRepository
             ) : base(databaseContext)
         {
             this.userRepository = userRepository;
@@ -54,6 +56,7 @@ namespace EM.Entities.Repositories
             this.blackoutTrxTranslator = blackoutTrxTranslator;
             this.featureRepository = featureRepository;
             this.companyRepository = companyRepository;
+            this.documentManagementRepository = documentManagementRepository;
         }
 
         [Transaction]
@@ -192,18 +195,32 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("Could not find the security to delete.");
                 return result;
             }
-            try
+
+            using (var transaction = context.Database.BeginTransaction())
             {
-                context.BS__EMS_SECURITIES.Remove(entity);
-                result.RecordsChanged = context.SaveChanges();
+                try
+                {
+                    context.BS__EMS_SECURITIES.Remove(entity);
+                    result.RecordsChanged += context.SaveChanges();
+
+                    // delete document package security links
+                    var deleteResult = documentManagementRepository
+                        .DeleteDocumentPackageRecipientLinks(RecipientLinkType.Security, securityId, companyId);
+                    result.RecordsChanged += deleteResult;
+                    Log.Information("Automatically deleted {deleteResult} document package link(s) to Security ID: {securityId} for Company ID: {companyId}",
+                        deleteResult, securityId, companyId);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error deleting the security");
+                    result.Errors.Add("Error deleting the security");
+                    transaction.Rollback();
+                    return result;
+                }
+
+                transaction.Commit();
             }
-            catch (Exception ex)
-            {
-                Log.Error("Error deleting the security", ex);
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Error deleting the security");
-                return errResult;
-            }
+
             return result;
         }
 
@@ -224,7 +241,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting the proposed security", ex);
+                Log.Error(ex, "Error deleting the proposed security");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error deleting the proposed security");
                 return errResult;
@@ -436,7 +453,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error Getting Market Price", ex);
+                Log.Error(ex, "Error Getting Market Price");
             }
             return marketPrice;
         }
@@ -465,7 +482,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error Getting Market Price", ex);
+                Log.Error(ex, "Error Getting Market Price");
             }
             return marketPrice;
         }
@@ -812,7 +829,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error while writing market price to database.", ex);
+                Log.Error(ex, "Error while writing market price to database.");
                 result.Errors.Add("Error while trying to save Market Price");
                 return result;
             }
@@ -840,7 +857,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error while trying to delete market price", ex);
+                Log.Error(ex, "Database error while trying to delete market price");
                 result.Errors.Add("Error trying to delete Market Price");
                 return result;
             }
@@ -1379,7 +1396,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Security", ex);
+                    Log.Error(ex, "Database error saving Security");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving Security");
                     trans.Rollback();
@@ -1410,7 +1427,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error while saving security related records.", ex);
+                    Log.Error(ex, "Database error while saving security related records.");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving security." + ex.Message);
                     trans.Rollback();
@@ -1532,7 +1549,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving Proposed Security", ex);
+                    Log.Error(ex, "Database error saving Proposed Security");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving Proposed Security");
                     trans.Rollback();
@@ -1552,7 +1569,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error while saving proposed security related records.", ex);
+                    Log.Error(ex, "Database error while saving proposed security related records.");
                     var errResult = new SaveResult();
                     errResult.Errors.Add("Error while saving proposed security.");
                     trans.Rollback();
@@ -1727,7 +1744,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error saving stock splits", ex);
+                Log.Error(ex, "Database error saving stock splits");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while saving stock splits");
                 return result;
@@ -1833,7 +1850,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Database error saving blackout periods", ex);
+                    Log.Error(ex, "Database error saving blackout periods");
                     var errResult = new SaveResult();
                     trans.Rollback();
                     errResult.Errors.Add("Error while saving blackout periods");
@@ -1875,7 +1892,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Database error deleting blackout periods", ex);
+                Log.Error(ex, "Database error deleting blackout periods");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Error while deleting blackout periods");
                 return errResult;

@@ -195,7 +195,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 		}
 
 		[Transaction]
-		public List<VestedUnits> spGetVestUnits(int? issueID, int? affiliateID, int? scheduleID)
+		public List<VestedUnits> spGetVestUnits(string issueID, int? affiliateID, string scheduleID)
 		{
 			ClientData.PullData(ProcedureNames.spGetVestUnits);
 			bool trueUp = true; // ClientData.ClientConfigurationData.UnitDecimals <= 0; TODO: Clean up. Commenting this line since ClientConfigurationData
@@ -215,9 +215,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					UnitsVested = j1.si.UnitsIssued * sd.InputVariable
 				})
 				.Where(d =>
-					(issueID == null || d.IssueID == issueID.Value) &&
+					(issueID == null || d.IssueID == issueID) &&
 					(affiliateID == null || d.AffiliateID == affiliateID.Value) &&
-					(scheduleID == null || d.ScheduleID == scheduleID.Value))
+					(scheduleID == null || d.ScheduleID == scheduleID))
 				.OrderBy(d => d.IssueID).ThenBy(d => d.AffiliateID).ThenBy(d => d.ScheduleID).ThenBy(d => d.Ordinal)
 				.ToList();
 
@@ -232,10 +232,10 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				{
 					vestUnits = d.UnitsVested;
 					tmpCumUnits += vestUnits;
-					rndCumUnits += Math.Round(vestUnits, MidpointRounding.AwayFromZero);
-					round = Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero) != rndCumUnits;
-					vestUnits = round ? Math.Round(Math.Round(vestUnits, MidpointRounding.AwayFromZero) - (rndCumUnits - Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero)), MidpointRounding.AwayFromZero) : Math.Round(vestUnits, MidpointRounding.AwayFromZero);
-					rndCumUnits = round ? rndCumUnits - (rndCumUnits - Math.Round(tmpCumUnits, MidpointRounding.AwayFromZero)) : rndCumUnits;
+					rndCumUnits += vestUnits;
+					round = tmpCumUnits != rndCumUnits;
+					vestUnits = round ? vestUnits - (rndCumUnits - tmpCumUnits) : vestUnits;
+					rndCumUnits = round ? rndCumUnits - (rndCumUnits - tmpCumUnits) : rndCumUnits;
 					d.UnitsVested = vestUnits;
 				});
 			}
@@ -243,7 +243,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 		}
 
 		[Transaction]
-		public List<VestedUnitsScheduleLevel> spGetVestingSchedule(int? issueID, int? affiliateID, DateTime? calcDate, int? scheduleID, DateTime? terminationDate)
+		public List<VestedUnitsScheduleLevel> spGetVestingSchedule(string issueID, int? affiliateID, DateTime? calcDate, string scheduleID, DateTime? terminationDate)
 		{
 			ClientData.PullData(ProcedureNames.spGetVestingSchedule);
 			var getVestedUnits = spGetVestUnits(issueID, affiliateID, scheduleID);
@@ -405,10 +405,10 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 				.ToList();
 
 		}
-		public List<VestedUnitsIssueLevel> spGetVestedUnitsIssue(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
+		public List<VestedUnitsIssueLevel> spGetVestedUnitsIssue(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
 		{
 			ClientData.PullData(ProcedureNames.spGetVestedUnitsIssue);
-			int? scheduleId = null;
+			string scheduleId = null;
 
 			var data = _vestedUnitsIssueCache.GetCache(issueID, affiliateID, calcDate, scenarioID, terminationDate);
 			if (data == null)
@@ -422,9 +422,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					.Select(d => new VestedUnitsIssueLevel()
 					{
 						AffiliateID = d.Key.AffiliateID,
-						IssueID = d.Key.IssueID.Value,
-						//	Rounding is required to make it match SQL Server
-						VestedUnits = d.Sum(g => Math.Round(g.AvailableToExercise ?? 0, 12, MidpointRounding.AwayFromZero))
+						IssueID = d.Key.IssueID,						
+						VestedUnits = d.Sum(g => g.AvailableToExercise ?? 0)
 					})
 					.ToList();
 				_vestedUnitsIssueCache.SetCache(issueID, affiliateID, calcDate, scenarioID, terminationDate, data);
@@ -796,7 +795,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					(j5, etl) => new { j5.si, j5.di, j5.siid, j5.d, j5.sis, j5.ss, etl })
 				.LeftJoin(
 					ClientData.morphCertificateIssueData,
-					j6 => j6.etl != null ? (int?)j6.etl.NewIssueID : null,
+					j6 => j6.etl != null ? j6.etl.NewIssueID : null,
 					ci => ci.IssueID,
 					(j6, ci) => new { j6.si, j6.di, j6.siid, j6.d, j6.sis, j6.ss, j6.etl, ci })
 				.Where(j => (j.si.AffiliateID == affiliateID || affiliateID == null) && ((showAll && j.siid != null && theCalcDate >= j.siid.StartDate) || j.siid != null))
@@ -890,7 +889,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					(j5, etl) => new { j5.si, j5.siid, j5.di, j5.ss, j5.d, j5.sit, etl })
 				.LeftJoin(
 					ClientData.morphCertificateIssueData,
-					j6 => j6.etl != null ? (int?)j6.etl.NewIssueID : null,
+					j6 => j6.etl != null ? j6.etl.NewIssueID : null,
 					ci => ci.IssueID,
 					(j6, ci) => new { j6.si, j6.siid, j6.di, j6.ss, j6.d, j6.sit, j6.etl, ci })
 				.Where(j => j.siid.SeriesIssueStatusID.In(SeriesIssueStatus.Active, SeriesIssueStatus.PartiallyConverted) &&
@@ -924,9 +923,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 														p => p.SecuritySeriesID,
 														coss => coss.SecuritySeriesID,
 														(p, coss) => new { p, coss })
-													.Where(s => s.p.SecuritySeriesID == (int)j.d.ConvertSeriesID)
+													.Where(s => s.p.SecuritySeriesID == j.d.ConvertSeriesID)
 													.Select(s => (byte?)(s.coss != null ? s.coss.Seniority : s.p.Seniority)).FirstOrDefault(),
-							DebtIntoSeriesName = ClientData.v_cc_security_series_with_proposedData.Where(p => p.SecuritySeriesID == (int)j.d.ConvertSeriesID).First().Name,
+							DebtIntoSeriesName = ClientData.v_cc_security_series_with_proposedData.Where(p => p.SecuritySeriesID == j.d.ConvertSeriesID).First().Name,
 							OriginalIssueDate = j.si.OriginalIssueDate,
 							SecuritySeriesName = j.ss.Name,
 							ClientProvidedID = j.si.ClientProvidedID,
@@ -941,7 +940,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			return t;
 
 		}
-		public List<CascadeOutcomeBaseData> spGetCascadeOutcomeBaseData(int? securitySeriesID = null, DateTime? endDate = null, int? issueID = null, int? affiliateID = null, bool? paysOnRedemption = null, bool? paysOnLiquidation = null, bool? paysOnConvert = null, decimal daysInYear = 365m, int? scenarioID = null)
+		public List<CascadeOutcomeBaseData> spGetCascadeOutcomeBaseData(string securitySeriesID = null, DateTime? endDate = null, string issueID = null, int? affiliateID = null, bool? paysOnRedemption = null, bool? paysOnLiquidation = null, bool? paysOnConvert = null, decimal daysInYear = 365m, int? scenarioID = null)
 		{
 			ClientData.PullData(ProcedureNames.spGetCascadeOutcomeBaseData);
 			DateTime theCalcDate = (endDate ?? DateTime.Now).Date;
@@ -2102,7 +2101,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							IssueID = s.ncpw.IssueID,
 							InvestorID = s.ncpw.affiliateID,
 							InvestorName = fnGetFullName(eName, fName, mName, lName, suf),
-							PreferredSeriesID = (int)s.ncpw.ConvertsIntoSeriesID,
+							PreferredSeriesID = s.ncpw.ConvertsIntoSeriesID,
 							DebtSeriesID = s.ncpw.SecuritySeriesID,
 							SecuritySeriesName = s.ss.Name,
 							RedemptionDividend = 0.0m,
@@ -2569,7 +2568,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							IssueID = s.ncpw.IssueID,
 							InvestorID = s.ncpw.affiliateID,
 							InvestorName = fnGetFullName(eName, fName, mName, lName, suf),
-							PreferredSeriesID = (int)s.ncpw.ConvertsIntoSeriesID,
+							PreferredSeriesID = s.ncpw.ConvertsIntoSeriesID,
 							WarrantSeriesID = s.ncpw.SecuritySeriesID,
 							SecuritySeriesName = s.ss.Name,
 							RedemptionDividend = 0.0m,
@@ -2709,7 +2708,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 							GrantType = s.ss.SecurityIssueTypeID,
 							NumberOfRights = nor,
 							WarrantConvertsInto = s.tl.ConvertsIntoSeriesID,
-							WarrantIntoCommon = (s.tl.ConvertsIntoSeriesID != null ? ClientData.v_cc_security_series_with_proposedData.Where(w => w.SecuritySeriesID == (int)s.tl.ConvertsIntoSeriesID && w.IsCommon).Any() : false),
+							WarrantIntoCommon = (s.tl.ConvertsIntoSeriesID != null ? ClientData.v_cc_security_series_with_proposedData.Where(w => w.SecuritySeriesID == s.tl.ConvertsIntoSeriesID && w.IsCommon).Any() : false),
 							WarrantIntoSeniority = wsen,
 							WarrantIntoSeriesName = (s.tl.ConvertsIntoSeriesID != null ? ClientData.v_cc_security_series_with_proposedData.Where(w => w.SecuritySeriesID == s.tl.ConvertsIntoSeriesID).First().Name : ""),
 							OriginalIssueDate = s.tl.IssueDate,

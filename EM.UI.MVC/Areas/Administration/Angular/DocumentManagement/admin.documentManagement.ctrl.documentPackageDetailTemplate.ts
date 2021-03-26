@@ -102,10 +102,12 @@
                 getPackageRecipients: () => admin.documentManagement.recipients.ISigner[];
             }
 
-            constructor(private $scope: any,
+            private savedPackageJson: string;
+
+            constructor(private $scope: IScope,
                 private $state: ng.ui.IStateService,
                 private docMgmtSvc: IDocumentManagementService,
-                private $confirm: any,
+                private $confirm: IConfirmFactory,
                 private uiAlertsService: IUiAlertsService,
                 private validationService: any,
                 private $filter: ng.IFilterService,
@@ -241,17 +243,38 @@
                         {
                             displayName: "SAVE",
                             action: this.saveAndExit.bind(this, false),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "SAVE & EXIT",
                             action: this.saveAndExit.bind(this, true),
-                            disabled: false
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || this.isExistingStandAlonePackage,
                         },
                         {
                             displayName: "EXIT WITHOUT SAVING",
                             action: this.exit.bind(this),
-                            disabled: false
+                            disabled: false,
+                            hide: () => this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "NEW DOCUMENT",
+                            action: this.newStandAlonePackage.bind(this),
+                            disabled: false,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "DELETE DOCUMENT",
+                            action: this.deleteStandAlonePackage.bind(this),
+                            disabled: () => this.vm.loading,
+                            hide: () => this.vm.loading || !this.isExistingStandAlonePackage,
+                        },
+                        {
+                            displayName: "EXIT",
+                            action: this.exit.bind(this),
+                            disabled: false,
+                            hide: () => !this.isExistingStandAlonePackage,
                         }
                     ],
                     attachmentType: null,
@@ -445,7 +468,6 @@
                 });
 
                 if (existingPackage === null) {
-                    setActions(this.vm.actionList);
                     if ($stateParams?.packageType && $stateParams.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                         currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                     }
@@ -465,9 +487,11 @@
                             if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
                                 currentContext.set("ADMINISTRATION.DOCUMENTMANAGEMENT.DOCUMENTPACKAGEDETAILS.DOCUMENTPACKAGEDETAIL.TEMPLATEDETAILSTANDALONE");
                             }
-                            setActions(this.vm.actionList);
                         });
                 }
+
+                setActions(this.vm.actionList);
+                this.watchStateChange();
             }
 
             public get allowMultipleFiles() {
@@ -483,6 +507,78 @@
             public get isLinkTypeRequired() {
                 return this.vm.package?.packageType === documentPackages.PackageType.StandAlone
                     || this.existingPackage?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            private get isExistingStandAlonePackage() {
+                return this.existingPackage && this.vm.package?.packageType === documentPackages.PackageType.StandAlone;
+            }
+
+            private get hasUnsavedChanges() {
+                return this.savedPackageJson
+                    && !this.jsonEquivalent(this.vm.package, this.savedPackageJson);
+            }
+
+            private jsonEquivalent(obj: any, json: string) {
+                //console.log("obj", obj);
+                //console.log("json-object", angular.fromJson(json));
+
+                //console.log("obj-json", angular.toJson(obj));
+                //console.log("json", json);
+
+                return json === angular.toJson(obj);
+            }
+
+            private resetSavedPackageState() {
+                this.savedPackageJson = angular.toJson(this.vm.package);
+            }
+
+            private deleteFromSavedLinks(ids: number[]) {
+                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
+
+                saved.recipients.forEach(x => {
+                    x.links = x.links.filter(l => ids.indexOf(l.id) < 0);
+                })
+
+                this.savedPackageJson = angular.toJson(saved);
+            }
+
+            private deleteFromSavedPackage(propertyName: string, entityId: number) {
+                var saved = angular.fromJson(this.savedPackageJson) as documentPackages.IPackageDetailDto;
+                var array = saved[propertyName] as { id?: number }[];
+                saved[propertyName] = array.filter(x => x.id !== entityId);
+                this.savedPackageJson = angular.toJson(saved);
+            }
+
+            private watchStateChange() {
+                const confirmData = {
+                    text: "This tab has unsaved changes. Your changes will be lost if you do not save them.",
+                    ok: "SAVE",
+                    cancel: "DON'T SAVE",
+                } as IConfirmFactoryData;
+
+                const confirmSettings = {
+                    size: "sm",
+                    templateUrl: "/em/Areas/Administration/Angular/DocumentManagement/Modals/Templates/admin.documentManagement.modals.templates.saveConfirmation.html",
+                } as angular.ui.bootstrap.IModalSettings;
+
+                var removeListener = this.$scope.$on("$stateChangeStart", (event, next: ng.ui.IState) => {
+                    if (this.hasUnsavedChanges && !this.vm.loading) {
+                        event.preventDefault();
+                        this.$confirm(confirmData, confirmSettings)
+                            .then(() => {
+                                this.vm.loading = true;
+                                this.saveChanges().then(() => {
+                                    removeListener();
+                                    this.$state.go(next);
+                                }).finally(() => this.vm.loading = false);
+                            }, (reason: string) => {
+                                if (reason === "cancel") {
+                                    removeListener();
+                                    this.$state.go(next);
+                                }
+                            });
+                    }
+                });
             }
 
             private initiateExistingPackage() {
@@ -502,26 +598,6 @@
                             this.vm.package.setSigningOrder = true;
                         }
                     });
-                }
-
-                if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.StandAlone) {
-                    this.vm.actionList = [
-                        {
-                            displayName: "NEW DOCUMENT",
-                            action: this.newStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "DELETE DOCUMENT",
-                            action: this.deleteStandAlonePackage.bind(this),
-                            disabled: false
-                        },
-                        {
-                            displayName: "EXIT",
-                            action: this.exit.bind(this),
-                            disabled: false
-                        }
-                    ]
                 }
 
                 if (this.vm.package.packageType === admin.documentManagement.documentPackages.PackageType.Signature) {
@@ -565,6 +641,7 @@
 
                 this.vm.newPlaceHolderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic && r.dynamicType !== admin.documentManagement.recipients.RecipientDynamicType.LinkedDistributionGroups)[0];
                 this.existingPlaceholderSigner = this.vm.package.recipients.filter(r => r.type === recipients.SignerSource.Dynamic)[0];
+                let promise = this.$q.resolve(null);
                 if (this.vm.newPlaceHolderSigner) {
                     this.vm.newPlaceHolderSigner.isPlaceHolderSigner = true;
                     this.vm.newPlaceHolderSigner.isDistributionGroupSigner = false;
@@ -573,37 +650,37 @@
 
                     if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedEquityHolders) {
                         this.vm.attachmentType = recipients.AttachmentType.EquityHolder
-                        this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedEquityHolders(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.participantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrants) {
                         this.vm.attachmentType = recipients.AttachmentType.Grants;
-                        this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedGrants(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.grantListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedPlans) {
                         this.vm.attachmentType = recipients.AttachmentType.Plans;
-                        this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedPlans(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.planListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedGrantPackageCodes) {
                         this.vm.attachmentType = recipients.AttachmentType.GrantAcceptanceCode;
-                        this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedGrantPackageCodes(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.grantPackageCodeGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurities) {
                         this.vm.attachmentType = recipients.AttachmentType.Securities;
-                        this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedSecurities(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.securityListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedTransactions) {
                         this.vm.attachmentType = recipients.AttachmentType.Transactions;
-                        this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedTransactions(this.vm.package.id)
                             .then(p => (this.vm.newPlaceHolderSigner.links = p.data,
                                 this.vm.transactionsListGridOptions.data = this.vm.newPlaceHolderSigner.links));
                     }
@@ -612,7 +689,7 @@
                     }
                     else if (this.vm.newPlaceHolderSigner.dynamicType === recipients.RecipientDynamicType.LinkedSecurityIssues) {
                         this.vm.attachmentType = recipients.AttachmentType.SecurityIssues;
-                        this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
+                        promise = this.docMgmtSvc.getLinkedSecurityIssues(this.vm.package.id)
                             .then(p => (
                                 p.data.forEach(row => {
                                     if (row.securityIssue.issueType === "Purchase") {
@@ -626,6 +703,10 @@
                     }
                 }
 
+                promise.then(() => {
+                    this.resetSavedPackageState();
+                });
+
                 if (this.vm.package.effectiveDate) {
                     this.vm.package.effectiveDate = new Date(this.vm.package.effectiveDate);
                 }
@@ -633,7 +714,7 @@
                 this.vm.loading = false;
             }
 
-            private deleteDocument(file) {
+            private deleteDocument(file: IDocument) {
                 this.$confirm({ text: 'Deleting this document template cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.documents.indexOf(file);
                     if (file.id > 0) {
@@ -644,6 +725,7 @@
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Document deleted successfully" });
                                 this.vm.package.documents.splice(index, 1);
+                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("documents"), file.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting document" });
@@ -655,7 +737,7 @@
                 });
             }
 
-            private deleteSigner(signer) {
+            private deleteSigner(signer: recipients.ISigner) {
                 this.$confirm({ text: 'Deleting this signer cannot be undone.  Continue?' }, { size: 'sm' }).then(() => {
                     var index = this.vm.package.recipients.indexOf(signer);
                     if (signer.id > 0) {
@@ -667,6 +749,7 @@
                                 this.uiAlertsService.addNewAlert({ type: "success", message: "Signer deleted successfully" });
                                 this.vm.package.recipients.splice(index, 1);
                                 this.updateRecipientsIndex();
+                                this.deleteFromSavedPackage(nameof<documentPackages.IPackageDetailDto>("recipients"), signer.id);
                             }).catch(err => {
                                 this.uiAlertsService.clearAlerts();
                                 this.uiAlertsService.addNewAlert({ type: "danger", message: "Error deleting signer" });
@@ -1400,6 +1483,7 @@
                                         type: "success",
                                         message: alertStr
                                     });
+                                    this.deleteFromSavedLinks(deleteIds);
                                 })
                                 .catch(error => {
                                     this.uiAlertsService.clearAlerts();

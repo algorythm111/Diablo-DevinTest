@@ -2,10 +2,11 @@
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Notifications;
 using EM.DTO.Users;
+using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Features
 {
@@ -39,6 +40,12 @@ namespace EM.BusinessLogic.Features
         public virtual IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features)
         {
             return features;
+        }
+
+        [Transaction]
+        public virtual void HandleNotificationWebhook(INotificationWebHookBodyReader bodyReader)
+        {
+            // NO-OP
         }
 
         [Trace]

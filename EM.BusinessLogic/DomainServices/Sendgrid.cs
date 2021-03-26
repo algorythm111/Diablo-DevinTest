@@ -9,13 +9,39 @@ using SendGrid;
 using SendGrid.Helpers.Mail;
 using SendGrid.Helpers.Reliability;
 using NewRelic.Api.Agent;
+//using SendGrid.Helpers.EventWebhook;
+using System.Net.Http.Headers;
+using EM.Utilities.Interfaces;
 
 namespace EM.BusinessLogic.DomainServices
 {
     public class Sendgrid : ISendgrid
     {
+        private readonly IEmConfiguration _emConfiguration;
+
+        public Sendgrid(IEmConfiguration emConfiguration)
+        {
+            _emConfiguration = emConfiguration;
+        }
+
+        public bool Authorize(HttpRequestHeaders headers, string payload, string sendgridWebhookKey)
+        {
+            if (!headers.TryGetValues(SendgridRequestValidator.SIGNATURE_HEADER, out var signatureHeaders)) return false;
+            if (!headers.TryGetValues(SendgridRequestValidator.TIMESTAMP_HEADER, out var timestampHeaders)) return false;
+            if (signatureHeaders == null) return false;
+            if (timestampHeaders == null) return false;
+            var publicKey = SendgridRequestValidator.ConvertPublicKeyToECDSA(sendgridWebhookKey);
+            return SendgridRequestValidator.VerifySignature(publicKey, payload, signatureHeaders.FirstOrDefault(), timestampHeaders.FirstOrDefault());
+        }
+
         [Transaction]
-        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string,string> headers = null)
+        public INotificationWebHookBodyReader GetBodyReader(string body)
+        {
+            return new SendGridWebhookBodyReader(body, _emConfiguration);
+        }
+
+        [Transaction]
+        public async Task<bool> SendEmail(string email, RenderedEmail renderedEmail, Dictionary<string, string> certentCustomArgsDictionary, string sendgridApiKey, string emailSenderFromAddress, string emailSenderDisplayName, string emailSenderBccAddress, Dictionary<string, string> headers = null)
         {
             var toAddress = new EmailAddress(email);
             var from = new EmailAddress(emailSenderFromAddress, emailSenderDisplayName);

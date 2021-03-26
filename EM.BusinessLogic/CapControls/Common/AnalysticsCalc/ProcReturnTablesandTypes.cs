@@ -13,7 +13,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
 	public class NewIssues
 	{
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public int AffiliateID { get; set; }
 		public decimal UnitsIssued { get; set; }
 		public string ClientProvidedID { get; set; }
@@ -32,12 +32,12 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 		public decimal? GiExercisePrice { get; set; }
 		public SecurityMacTypes SecurityIssueMacroTypeID { get; set; }
 		public SecurityIssueTypes SecurityIssueTypeID { get; set; }
-		public int? PoOWScheduleID { get; set; }
+		public string PoOWScheduleID { get; set; }
 		public DateTime? SariExpirationDate { get; set; }
 		public decimal? SariExercisePrice { get; set; }
 		public byte? SariType { get; set; }
 		public decimal? DiDebtIssued { get; set; }
-		public int IssueID { get; set; }
+		public string IssueID { get; set; }
 		public Guid IssueGUID { get; set; }
 		public override string ToString()
 		{
@@ -55,17 +55,17 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
     public class CascadeOptionAnalysis
     {
-        public int? IssueID { get; set; }   // 0
+        public string IssueID { get; set; }   // 0
         public string IssueName { get; set; }   // 1
         public int? InvestorID { get; set; }    // 2
         public string InvestorName { get; set; }    // 3
-        public int? SecuritySeriesID { get; set; }  // 4
+        public string SecuritySeriesID { get; set; }  // 4
         public string SecuritySeriesName { get; set; }  // 5
         public decimal? ExercisePrice { get; set; } // 6
         public decimal? NumberOfOptions { get; set; }   // 7
         public byte GrantType { get; set; } // 8
         public decimal? NumberOfRights { get; set; }    // 9
-        public int? WarrantConvertsInto { get; set; }   // 10
+        public string WarrantConvertsInto { get; set; }   // 10
         public bool? WarrantIntoCommon { get; set; }    // 11
         public byte? WarrantIntoSeniority { get; set; } // 12
         public string WarrantIntoSeriesName { get; set; }   // 13
@@ -94,11 +94,11 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
     public class CascadeOutcomeBaseData
     {
-        public int IssueID { get; set; }    // 0
+        public string IssueID { get; set; }    // 0
         public string IssueName { get; set; }   // 1
         public int InvestorID { get; set; } // 2
         public string InvestorName { get; set; }    // 3
-        public int SecuritySeriesID { get; set; }   // 4
+        public string SecuritySeriesID { get; set; }   // 4
         public string SecuritySeriesName { get; set; }  // 5
         public decimal RedemptionDividend { get; set; } // 6
         public decimal LiquidationDividend { get; set; }    // 7
@@ -171,7 +171,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
     public class tempInclusionDates
     {
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
         public SeriesIssueStatus SeriesIssueStatusID { get; set; }
@@ -192,7 +192,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
     public class VestedUnitsIssueLevel
     {
         public int? AffiliateID { get; set; }
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public decimal VestedUnits { get; set; }
         public override string ToString()
         {
@@ -203,9 +203,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
     }
     public class VestedUnits
     {
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public int AffiliateID { get; set; }
-        public int ScheduleID { get; set; }
+        public string ScheduleID { get; set; }
         public short Ordinal { get; set; }
         public decimal UnitsVested { get; set; }
 
@@ -231,9 +231,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public DateTime? EndDate { get; set; }
         public decimal? UnitsToVest { get; set; }
         public decimal? AvailableToExercise { get; set; }
-        public int? IssueID { get; set; }
+        public string IssueID { get; set; }
         public int? AffiliateID { get; set; }
-        public int? SecuritySeriesID { get; set; }
+        public string SecuritySeriesID { get; set; }
 
         [Transaction]
         public override string ToString()
@@ -249,9 +249,9 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
     }
     public class SeriesDebtDetail
     {
-        public int SecuritySeriesID { get; set; }
+        public string SecuritySeriesID { get; set; }
         public Guid SecuritySeriesGUID { get; set; }
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public DebtPaymentType PaymentTypeID { get; set; }
         public DebtCalcType CalcTypeID { get; set; }
         public decimal Principal { get; set; }
@@ -259,7 +259,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public bool IsAmortized { get; set; }
         public string DebtName { get; set; }
         public decimal ConvertPPS { get; set; }
-        public int? ConvertSeriesID { get; set; }
+        public string ConvertSeriesID { get; set; }
         public decimal ConvertDiscount { get; set; }
         public bool? ConvertInterestCT { get; set; }
         public decimal TotalUnits { get; set; }
@@ -293,8 +293,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
     }
     public class CascadeOptionAnalysisDebt
     {
-        public int IssueID { get; set; }
-        public int SecuritySeriesID { get; set; }
+        public string IssueID { get; set; }
+        public string SecuritySeriesID { get; set; }
         public DebtCalcType CalcTypeID { get; set; }
         public decimal ConvertPPS { get; set; }
         public DebtPaymentType PaymentTypeID { get; set; }
@@ -302,7 +302,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         public decimal Principal { get; set; }
         public DebtFreqency FrequencyID { get; set; }
         public bool IsAmortized { get; set; }
-        public int? ConvertSeriesID { get; set; }
+        public string ConvertSeriesID { get; set; }
         public decimal ConvertDiscount { get; set; }
         public bool? ConvertIntersectCT { get; set; }
         public decimal? DebtConverted { get; set; }
@@ -332,11 +332,11 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
     public class CascadeOutcomeConvertDebt
     {
-        public int IssueID { get; set; }
+        public string IssueID { get; set; }
         public int InvestorID { get; set; }
         public string InvestorName { get; set; }
-        public int PreferredSeriesID { get; set; }
-        public int DebtSeriesID { get; set; }
+        public string PreferredSeriesID { get; set; }
+        public string DebtSeriesID { get; set; }
         public string SecuritySeriesName { get; set; }
         public decimal RedemptionDividend { get; set; }
         public decimal LiquidationDividend { get; set; }
@@ -382,11 +382,11 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
     }
     public class CascadeOutcomeConvertWarrant
     {
-        public int IssueID { get; set; }    // 0
+        public string IssueID { get; set; }    // 0
         public int InvestorID { get; set; } // 1
         public string InvestorName { get; set; }    // 2
-        public int PreferredSeriesID { get; set; }  // 3
-        public int WarrantSeriesID { get; set; }    // 4
+        public string PreferredSeriesID { get; set; }  // 3
+        public string WarrantSeriesID { get; set; }    // 4
         public string SecuritySeriesName { get; set; }  // 5
         public decimal RedemptionDividend { get; set; } // 6
         public decimal LiquidationDividend { get; set; }    // 7
@@ -444,7 +444,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 
     public class VestedUnitsIssueCache
     {
-        private int? _issueID;
+        private string _issueID;
         private int? _affiliateID;
         private DateTime? _calcDate;
         private int? _scenarioID;
@@ -452,20 +452,20 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
         private List<VestedUnitsIssueLevel> _cache;
 
         [Transaction]
-        public bool IsCached(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
+        public bool IsCached(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return _cache != null && issueID == _issueID && affiliateID == _affiliateID &&
                 calcDate == _calcDate && scenarioID == _scenarioID && terminationDate == _terminationDate;
         }
 
         [Transaction]
-        public List<VestedUnitsIssueLevel> GetCache(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
+        public List<VestedUnitsIssueLevel> GetCache(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate)
         {
             return IsCached(issueID, affiliateID, calcDate, scenarioID, terminationDate) ? _cache : null;
         }
 
         [Transaction]
-        public void SetCache(int? issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate, List<VestedUnitsIssueLevel> data)
+        public void SetCache(string issueID, int? affiliateID, DateTime? calcDate, int? scenarioID, DateTime? terminationDate, List<VestedUnitsIssueLevel> data)
         {
             _issueID = issueID;
             _affiliateID = affiliateID;

@@ -252,7 +252,7 @@ namespace EM.Tests.RepositoryTests
             var referencePlan = PlanSampleData.StockIncentivePlan();
 
             // perform the update
-            PlanRepository.UpdatePlan(referencePlan, companyId);
+            PlanRepository.UpdatePlan(referencePlan, companyId, 0);
 
             // reload the data to make sure nothing broke
             var plan = PlanRepository.GetPlan(planId, companyId);
@@ -529,7 +529,7 @@ namespace EM.Tests.RepositoryTests
             term.TerminationConfigurations.Add(termConfig);
             plan.TerminationConfigurations.Add(term);
 
-            var result = PlanRepository.CreatePlan(plan, companyId);
+            var result = PlanRepository.CreatePlan(plan, companyId, 0);
 
             Assert.Equal(true,result.Successful);
             Assert.Equal(0,result.Errors.Count);

@@ -18,12 +18,16 @@ using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Helpers;
 using EM.Entities.Notifications;
+using EM.Entities.Preclearance;
 using EM.Entities.Results;
 using EM.Entities.Securities;
+using EM.Utilities;
 using EM.Utilities.Extensions;
+using EM.Utilities.Interfaces;
 using Hangfire;
 using LinqKit;
 using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -34,8 +38,6 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using NewRelic.Api.Agent;
-using EM.Entities.Preclearance;
 
 namespace EM.Entities.Repositories
 {
@@ -55,11 +57,13 @@ namespace EM.Entities.Repositories
         private Lazy<Dictionary<NotificationQueueState, decimal>> _notificationQueueStateIds;
         private readonly ILogger<NotificationRepository> _logger;
         private readonly IFeatureService _featureService;
+        private readonly IEmConfiguration _emConfiguration;
 
         public NotificationRepository(IOracleContext databaseContext, INotificationDal notificationDal, ISendgrid sendgrid, ITokenStoreRepository tokenStore,
             IEquityHolderRepository equityHolderRepository, ICompanyRepository companyRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, INotificationQualifierRepository notificationQualifierRepository,
-            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService)
+            NotificationEnumTranslator notificationEnumTranslator, ILogger<NotificationRepository> logger, IFeatureService featureService,
+            IEmConfiguration emConfiguration)
             : base(databaseContext)
         {
             _companyRepository = companyRepository;
@@ -82,6 +86,7 @@ namespace EM.Entities.Repositories
             }, true);
             _logger = logger;
             _featureService = featureService;
+            _emConfiguration = emConfiguration;
         }
 
         [Transaction]
@@ -138,13 +143,13 @@ namespace EM.Entities.Repositories
                             participantData.companyId, partner.Id, Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode));
                         continue;
                     }
-                    if(!automationEnabledCompanies.Contains(participantData.companyId))
+                    if (!automationEnabledCompanies.Contains(participantData.companyId))
                     {
                         _logger.LogWarning("Automation for notification type code {NotificationTypeCode} is not enabled for company ID {CompanyId}. Notification will not be sent.",
                             Enum.GetName(typeof(NotificationTypeCode), notificationTypeCode), participantData.companyId);
                         continue;
                     }
-                    
+
                     // Call QueueNotifications
                     var queueId = QueueNewNotification(typeTemplateId.Value, NotificationQueueType.EquityHolderId, participantData.equityHolderId, NotificationQueueState.Queued, isManual, DateTime.Now);
                 }
@@ -385,7 +390,7 @@ namespace EM.Entities.Repositories
                 return null;
             }
             if (count == 0)
-            {   
+            {
                 var defaultTypeTemplates = _notificationDal.GetDefaultNotificationTypeTemplates(typeCode).ToList();
                 if (defaultTypeTemplates.Count() != 1)
                 {
@@ -722,11 +727,13 @@ namespace EM.Entities.Repositories
         private static void AddReplacementDictionaryValuesForCopyrightYear(IEnumerable<string> placeholders,
             IDictionary<string, string> replacementDictionary)
         {
-            if (replacementDictionary == null) {
+            if (replacementDictionary == null)
+            {
                 replacementDictionary = new Dictionary<string, string>();
             }
 
-            if (!placeholders.Any(p => p.Equals(CopyrightYearPlaceholderToken, StringComparison.Ordinal))) {
+            if (!placeholders.Any(p => p.Equals(CopyrightYearPlaceholderToken, StringComparison.Ordinal)))
+            {
                 return;
             }
 
@@ -747,7 +754,8 @@ namespace EM.Entities.Repositories
 
             return new Dictionary<string, string>()
             {
-                { "certentNotificationId", guid }
+                { ConstantProvider.SendGridCustomArgNotificiationId, guid },
+                { ConstantProvider.SendGridCustomArgOrigin, _emConfiguration.Environment }
             };
         }
 
@@ -778,6 +786,18 @@ namespace EM.Entities.Repositories
 
             IEnumerable<Task> tasks = queueIds.Select(q => ProcessNotificationQueueItemAsync(q, processingStateId, immediateStateId, sendgridApiKey, inSandboxMode, cache));
             await Task.WhenAll(tasks);
+        }
+
+        [Transaction]
+        public string GetSendgridWebhookKey()
+        {
+            string sendgridWebhookKey = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_WEBHOOK_KEY")?.VALUE;
+
+            if (string.IsNullOrWhiteSpace(sendgridWebhookKey))
+            {
+                _logger.LogError("Schema properties not configured correctly for processing sendgrid webhooks");
+            }
+            return sendgridWebhookKey;
         }
 
         [Trace]
@@ -1271,7 +1291,8 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsEquityHolderEsppEligible(EMS_EQUITYHOLDER equityHolder)
         {
-            if (equityHolder == null) {
+            if (equityHolder == null)
+            {
                 return false;
             }
 
@@ -1404,7 +1425,7 @@ namespace EM.Entities.Repositories
             _tokenStore.RevokeTokens(revokeTokenIds);
 
             var entity = new NOTIFICATION_TOKEN
-            {                
+            {
                 NOTIFICATIONTOKENID = context.GetSequence("seq_notification_token").GetNextVal(),
                 QUEUEID = queueId,
                 TOKENSTOREID = tokenId
@@ -1478,25 +1499,28 @@ namespace EM.Entities.Repositories
 
             var onboardingNotifications = new List<NotificationConfiguration>();
 
-            if (isOnboardingFeatureEnabled) {
+            if (isOnboardingFeatureEnabled)
+            {
                 var notificationSettingEntities = GetAutomatedNotificationSettingsQuery(companyId)
                     .ToList();
 
                 onboardingNotifications.AddRange(notificationSettingEntities
                     .Select(entity => new NotificationConfiguration
-                                      {
-                                          Description = entity.NotificationType.DESCRIPTION,
-                                          Enabled = entity.NotificationAutomation != null &&
+                    {
+                        Description = entity.NotificationType.DESCRIPTION,
+                        Enabled = entity.NotificationAutomation != null &&
                                                     "Y".Equals(entity.NotificationAutomation.ENABLED, StringComparison.OrdinalIgnoreCase),
-                                          Label = entity.NotificationType.NAME,
-                                          TypeId = entity.NotificationType.TYPEID.ToInt(),
-                                          TypeTemplateId = entity.NotificationTypeTemplate.TYPETEMPLATEID.ToInt()
-                                      }));
-            } else {
+                        Label = entity.NotificationType.NAME,
+                        TypeId = entity.NotificationType.TYPEID.ToInt(),
+                        TypeTemplateId = entity.NotificationTypeTemplate.TYPETEMPLATEID.ToInt()
+                    }));
+            }
+            else
+            {
                 _logger.LogWarning("Tried to access a feature flagged item for company ID '{CompanyId}'", companyId);
             }
             onboardingNotifications = _featureService.FilterNotifications(companyId, onboardingNotifications);
-            return new AutomatedNotificationConfiguration {OnboardingNotifications = onboardingNotifications};
+            return new AutomatedNotificationConfiguration { OnboardingNotifications = onboardingNotifications };
         }
 
         [Transaction]
@@ -1513,35 +1537,42 @@ namespace EM.Entities.Repositories
                 .Where(na => na.COMPANYID == companyId)
                 .ToList();
 
-            foreach (var onboardingNotification in _featureService.FilterNotifications(companyId, configuration.OnboardingNotifications)) {
+            foreach (var onboardingNotification in _featureService.FilterNotifications(companyId, configuration.OnboardingNotifications))
+            {
                 var notificationEnabled = isOnboardingFeatureEnabled && onboardingNotification.Enabled ? "Y" : "N";
                 var notificationAutomationEntity = automationEntities
                     .FirstOrDefault(na => na.NOTIFICATION_TYPE_TEMPLATE.TYPEID == onboardingNotification.TypeId &&
                                           na.NOTIFICATION_TYPE_TEMPLATE.TYPETEMPLATEID == onboardingNotification.TypeTemplateId);
 
-                if (notificationAutomationEntity == null) {
+                if (notificationAutomationEntity == null)
+                {
                     // Create a new notification automation entity/record
                     var newEntity = context.NOTIFICATION_AUTOMATIONS
                         .Add(new NOTIFICATION_AUTOMATION
-                             {
-                                 COMPANYID = companyId,
-                                 ENABLED = notificationEnabled,
-                                 NOTIFICATIONAUTOMATIONID = context.Database
+                        {
+                            COMPANYID = companyId,
+                            ENABLED = notificationEnabled,
+                            NOTIFICATIONAUTOMATIONID = context.Database
                                      .SqlQuery<decimal>("SELECT SEQ_NOTIFICATION_AUTOMATION.NEXTVAL FROM DUAL")
                                      .FirstOrDefault(),
-                                 TYPETEMPLATEID = onboardingNotification.TypeTemplateId
-                             });
+                            TYPETEMPLATEID = onboardingNotification.TypeTemplateId
+                        });
 
                     result.CreatedIds.Add(newEntity.NOTIFICATIONAUTOMATIONID.ToInt());
-                } else if (!notificationAutomationEntity.ENABLED.Equals(notificationEnabled, StringComparison.Ordinal)) {
+                }
+                else if (!notificationAutomationEntity.ENABLED.Equals(notificationEnabled, StringComparison.Ordinal))
+                {
                     // Update the existing record if the "enabled" value has changed
                     notificationAutomationEntity.ENABLED = notificationEnabled;
                 }
             }
 
-            try {
+            try
+            {
                 result.RecordsChanged += context.SaveChanges();
-            } catch (Exception exception) {
+            }
+            catch (Exception exception)
+            {
                 _logger.LogError(exception, "An error occurred saving changes to automated notification settings for company ID '{CompanyId}'", companyId);
                 result.Errors.Add("Failed to save notification settings");
                 result.CreatedIds.Clear();
@@ -1746,19 +1777,19 @@ namespace EM.Entities.Repositories
                     nt => nt.TYPEID,
                     ntt => ntt.TYPEID,
                     (nt, ntt) => new
-                                 {
-                                     NotificationType = nt,
-                                     NotificationTypeTemplate = ntt
-                                 })
+                    {
+                        NotificationType = nt,
+                        NotificationTypeTemplate = ntt
+                    })
                 .LeftJoin(context.NOTIFICATION_AUTOMATIONS.Where(na => na.COMPANYID == companyId),
                     jt => jt.NotificationTypeTemplate.TYPETEMPLATEID,
                     na => na.TYPETEMPLATEID,
                     (jt, na) => new NotificationSettingsAggregate
-                                {
-                                    NotificationAutomation = na,
-                                    NotificationType = jt.NotificationType,
-                                    NotificationTypeTemplate = jt.NotificationTypeTemplate
-                                });
+                    {
+                        NotificationAutomation = na,
+                        NotificationType = jt.NotificationType,
+                        NotificationTypeTemplate = jt.NotificationTypeTemplate
+                    });
         }
 
         [Trace]
@@ -1791,7 +1822,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private Expression<Func<NOTIFICATION_QUEUE, DOCUMENT_ENVELOPE_RECIPIENT, EMS_EQUITYHOLDER, EntityData>> EnvelopeRecipientEquityHolderToEntityData()
         {
-            return (q, r, e)=> new EntityData()
+            return (q, r, e) => new EntityData()
             {
                 Body = q.NOTIFICATION_TYPE_TEMPLATE.NOTIFICATION_TEMPLATE.BODY,
                 CompanyContactId = null,
@@ -2110,15 +2141,15 @@ namespace EM.Entities.Repositories
         #region nested types
         private class NotificationSettingsAggregate
         {
-            public NOTIFICATION_TYPE          NotificationType         { get; set; }
+            public NOTIFICATION_TYPE NotificationType { get; set; }
             public NOTIFICATION_TYPE_TEMPLATE NotificationTypeTemplate { get; set; }
-            public NOTIFICATION_AUTOMATION    NotificationAutomation   { get; set; }
+            public NOTIFICATION_AUTOMATION NotificationAutomation { get; set; }
         }
 
         private class EntityData
         {
             public string Body { get; set; }
-            public decimal? CompanyContactId {get;set;}
+            public decimal? CompanyContactId { get; set; }
             public decimal? CompanyDedicatedFixBroker { get; set; }
             public decimal? CompanyId { get; set; }
             public string EmailAddress { get; set; }

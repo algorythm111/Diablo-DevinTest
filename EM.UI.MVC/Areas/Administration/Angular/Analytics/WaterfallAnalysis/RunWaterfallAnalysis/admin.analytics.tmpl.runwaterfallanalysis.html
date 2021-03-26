@@ -77,8 +77,7 @@
                                         <div class="form form-group" ng-cloak>
                                             <label class="control-label">PARTICIPANTS</label>
                                             <multiselect class="multiselect" ng-model="ctrl.selectedwaterfallAnalysis.participants"
-                                                         options="participant.id as participant.value for participant in ctrl.waterfallAnalysisOptions.participants"
-                                                         show-all="ctrl.waterfallAnalysisOptions.participants[0].isSelected !== true"
+                                                         options="participant.id as participant.value for participant in ctrl.waterfallAnalysisOptions.participants"                                                         
                                                          header="-- None --" selected-header="options selected" multiple="true" complex-models="true"
                                                          enable-filter="true" filter-placeholder="Filter.." aria-invalid="false">
                                             </multiselect>
@@ -99,6 +98,18 @@
                                     </div>
                                 </div>
                                 <div class="row">
+                                    <div class="col-sm-4" ng-if="ctrl.showPIU">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="outcomeScenario">INCLUDE PROFIT INTEREST UNITS</label>
+                                            <select name="includeProfitInterestUnits"
+                                                    ng-model="ctrl.selectedwaterfallAnalysis.includeProfitInterestUnits"
+                                                    class="form-control input-sm"
+                                                    id="includeProfitInterestUnits"
+                                                    element-modifier="inputValModifier"
+                                                    ng-options="includeProfitInterestUnits as includeProfitInterestUnits.value for includeProfitInterestUnits in ctrl.waterfallAnalysisOptions.includeProfitInterestUnits">
+                                            </select>
+                                        </div>
+                                    </div>
                                     <div class="col-sm-4">
                                         <div class="form form-group">
                                             <div class="checkbox checkbox-primary show-gross-proceeds">
@@ -112,7 +123,7 @@
                                     <div class="col-sm-1 pull-right">
                                         <div class="form form-group">
                                             <label for="runBtn"></label>
-                                            <button class="form-control input-sm btn btn-primary" id="runBtn"
+                                            <button ng-disabled="ctrl.isDisabledRunButton()" class="form-control input-sm btn btn-primary" id="runBtn"
                                                     ng-if="!ctrl.readOnlyUser" ng-click="ctrl.runClick()">
                                                 RUN
                                             </button>

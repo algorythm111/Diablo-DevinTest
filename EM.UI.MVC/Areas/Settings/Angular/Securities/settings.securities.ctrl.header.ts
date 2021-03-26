@@ -177,7 +177,8 @@
             this.uiAlertsService.clearAlerts();
 
             this.securitySvc.securityDetail.minConversionPrice = this.securitySvc.securityDetail.dividendPaymentPriceCalc !== this.conversionPriceDescription ? 0 : 0.000001;
-            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice) {
+            if (this.securitySvc.securityDetail.minConversionPrice > this.securitySvc.securityDetail.conversionPrice ||
+                (this.securitySvc.securityDetail.dividendPaymentPriceCalc === this.conversionPriceDescription && !this.securitySvc.securityDetail.conversionPrice)) {
                 this.securitySvc.validationContext.generalForm = false;
             }
 
@@ -201,7 +202,7 @@
                     && !this.securitySvc.securityDetail.tickerSymbol) {
                     message = this.errorTickerSymbolRequired;
                 }
-                else if (this.securitySvc.securityDetail.conversionPrice == 0 && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
+                else if (!this.securitySvc.securityDetail.conversionPrice && this.securitySvc.securityDetail.dividendPaymentPriceCalc == "Conversion Price") {
                     message = this.errorConversionPriceMustBeGraeterThanZero;
                 }
                 else {

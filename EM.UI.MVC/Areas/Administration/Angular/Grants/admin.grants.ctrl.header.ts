@@ -477,7 +477,9 @@
 
             if (willCreateLots) {
                 // Display a confirmation message to create lot for new RS release event.
-                $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
+                $confirm({
+                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. ${String.fromCharCode(10)} \
+                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s).` },
                     { size: "sm" })
                     .then(function () {
                         me.processSelectedEventsForRS();
@@ -715,7 +717,9 @@
             }
             if (willCreateLots) {
                 // Display a confirmation message to create lot for new perf.
-                $confirm({ text: "Share lots will be created. Lots must be released to broker for allocation to participants' accounts." },
+                $confirm({
+                    text: `Share lots will be created. Lots must be pushed to broker for allocation to participant's accounts. ${String.fromCharCode(10)} \
+                           Warning: Lots that are not pushed will result in shares not being made available to the participant(s).` },
                     { size: "sm" })
                     .then(function () {
                         processPerfEvents();

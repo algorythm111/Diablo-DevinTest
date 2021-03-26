@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.CapControls.Common
 	public class SecuritySeriesInformation
 	{
 
-		public const int NewSecuritySeriesId = 0;
+		public const string NewSecuritySeriesId = "";
 
 		[Transaction]
 		public static string GetManagementCarveoutDistributionDetails(SecuritySeriesInformation series)
@@ -197,7 +197,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public int ClientID { get; set; }
 		public string ClientName { get; set; }
 		public string UserName { get; set; }
-		public int SecuritySeriesID { get; set; }
+		public string SecuritySeriesID { get; set; }
 		public Guid? SecuritySeriesGUID { get; set; }
 
 		public bool LoadBaseSeriesInfoOnly { get; set; }
@@ -282,7 +282,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		// Participation
 		public bool IsParticipating { get; set; }
 		public bool IsConvertible { get; set; }
-		public int TargetSeriesID { get; set; }
+		public string TargetSeriesID { get; set; }
 		public decimal ConversionFactor { get; set; }
 		public decimal? ConversionIssuePrice { get; set; }
 		public decimal ConversionPrice { get; set; }
@@ -318,7 +318,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		public string OptionPlanName { get; set; }
 		public short OptionPlanExpireTime { get; set; }
 		public bool OptionPlanExpireAsYears { get; set; }
-		public int OptionPlanTargetSeriesID { get; set; }
+		public string OptionPlanTargetSeriesID { get; set; }
 		public bool OptionPlanAllowRestrict { get; set; }
 		public bool OptionPlanCancelOutstanding { get; set; }
 		public bool OptionPlanExercisedAfter { get; set; }
@@ -330,7 +330,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		// Warrant
 		public string WarrantName { get; set; }
-		public int WarrantTargetSeriesID { get; set; }
+		public string WarrantTargetSeriesID { get; set; }
 		public decimal WarrantExPrice { get; set; }
 		public short? WarrantExMonth { get; set; }
 
@@ -356,7 +356,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		public decimal TotalOPAuthShares { get; set; }
 		public bool TrackAuthSharesOverTime { get; set; }
-		public int? DebtConvertSeriesID { get; set; }
+		public string DebtConvertSeriesID { get; set; }
 		public decimal? DebtConvertPPS { get; set; }
 		public decimal? DebtConvertDiscount { get; set; }
 		public bool? DebtConvertAssumeInterest { get; set; }
@@ -385,13 +385,13 @@ namespace EM.BusinessLogic.CapControls.Common
 		public bool Ovrride { get; set; }
 		public bool Existing { get; set; }
 		public bool OvrrideCreate { get; set; }
-		public int? ovTargetSecID { get; set; }
+		public string ovTargetSecID { get; set; }
 		public DateTime? POVestStartDate { get; set; }
 		public decimal? POExercisePrice { get; set; }
 		public decimal? POUnitsIssued { get; set; }
 		public decimal? PODebtIssued { get; set; }
 		public decimal? PODebtConverted { get; set; }
-		public int? POOWScheduleID { get; set; }
+		public string POOWScheduleID { get; set; }
 
 		// Stock Appreciate Right
 		public string SARsName { get; set; }
@@ -411,6 +411,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			InstallLevel = InstallLevelTypes.Full;
 		}
 
+		/*
 		[Transaction]
 		public void Save(Guid userId, int capTableVersionId, ScheduleList schedules = null)
 		{
@@ -1212,6 +1213,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				AuditLogHelper.AddAuditLog(log.ClientId, log.AuditUserId, log);
 			}
 		}
+		*/
 
 		[Transaction]
 		public void ConvertProposed(int newSecuritySeriesID, int capTableVersionId)
@@ -1234,7 +1236,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 		[Transaction]
 		//public void Load(int curSecID, AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
-		public void Load(int curSecID, AllClientData clientData = null, int capTableVersionId = 0)
+		public void Load(string curSecID, AllClientData clientData = null, int capTableVersionId = 0)
 		{
 			SecuritySeriesID = curSecID;
 			SecuritySeriesGUID = null;
@@ -1246,7 +1248,7 @@ namespace EM.BusinessLogic.CapControls.Common
 		//public void Load(Guid curSecGUID, AllClientData clientData = null, int capTableVersionId = CapTableVersion.DefaultVersion)
 		public void Load(Guid curSecGUID, AllClientData clientData = null, int capTableVersionId = 0)
 		{
-			SecuritySeriesID = 0;
+			SecuritySeriesID = "";
 			SecuritySeriesGUID = curSecGUID;
 			Load(clientData, capTableVersionId);
 		}
@@ -1263,7 +1265,7 @@ namespace EM.BusinessLogic.CapControls.Common
 			var procs = new DataProcedures.SeriesProcData(ClientID, clientData, capTableVersionId);
 			//var procs = new CapControls.DataProcedures.SeriesProcData(ClientID, clientData, capTableVersionId);
 
-			int? seriesId = SecuritySeriesID != 0 ? (int?)SecuritySeriesID : null;
+			string seriesId = !string.IsNullOrEmpty(SecuritySeriesID) ? SecuritySeriesID : null;
 			var seriesItem = procs.spGetSeries(seriesId, SecuritySeriesGUID).FirstOrDefault();
 			if (seriesItem != null)
 			{
@@ -1573,8 +1575,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			decimal totalOwnership = 0;
 
 			// Build the aggregate
-			Dictionary<int, DebtDetail> debtDetail = new Dictionary<int, DebtDetail>();
-			Dictionary<int, DebtDetail> debtDetailPref = new Dictionary<int, DebtDetail>();
+			Dictionary<string, DebtDetail> debtDetail = new Dictionary<string, DebtDetail>();
+			Dictionary<string, DebtDetail> debtDetailPref = new Dictionary<string, DebtDetail>();
 
 			decimal totalDebtValue = 0;
 			DebtsDividends.CalculateDebtsOverTime(debtDT, ((endDate != null) ? (DateTime)endDate : DateTime.Now), clientID, capTableVersionId, out debtDetail, out debtDetailPref, out totalDebtValue);
@@ -1582,8 +1584,8 @@ namespace EM.BusinessLogic.CapControls.Common
 			int totalCon = 0;
 			int totalNonCon = 0;
 
-			Dictionary<int, DebtDetail> debtAgg = DebtsDividends.AggDebtsBySeries(debtDetail, out totalCon, out totalNonCon);
-			Dictionary<int, DebtDetail> debtAggPref = DebtsDividends.AggDebtsBySeries(debtDetailPref, out totalCon, out totalNonCon);
+			Dictionary<string, DebtDetail> debtAgg = DebtsDividends.AggDebtsBySeries(debtDetail, out totalCon, out totalNonCon);
+			Dictionary<string, DebtDetail> debtAggPref = DebtsDividends.AggDebtsBySeries(debtDetailPref, out totalCon, out totalNonCon);
 
 			foreach (DataRow row in dt.Rows)
 			{
@@ -1592,7 +1594,7 @@ namespace EM.BusinessLogic.CapControls.Common
 
 				if (sit == SecurityIssueTypes.ConDebt)
 				{
-					int secID = Convert.ToInt32(row["securitySeriesID"]);
+					string secID = row["securitySeriesID"].ToString();
 					DebtDetail dd = null;
 
 					if (debtAgg.ContainsKey(secID))
@@ -1627,7 +1629,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				{
 					if (sit == SecurityIssueTypes.Debt)
 					{
-						int secID = Convert.ToInt32(row["securitySeriesID"]);
+						string secID = row["securitySeriesID"].ToString();
 						DebtDetail dd = null;
 
 						if (debtAgg.ContainsKey(secID))
@@ -1883,14 +1885,14 @@ namespace EM.BusinessLogic.CapControls.Common
 		}
 
 		[Transaction]
-		public static string GetSecuritySeriesName(int clientId, int securitySeriesId, Guid securitySeriesGuid)
+		public static string GetSecuritySeriesName(int clientId, string securitySeriesId, Guid securitySeriesGuid)
 		{
-			if (securitySeriesId == 0 && securitySeriesGuid.Equals(Guid.Empty))
+			if (string.IsNullOrEmpty(securitySeriesId) && securitySeriesGuid.Equals(Guid.Empty))
 				return string.Empty;
 
 			Dictionary<string, object> paramList = new Dictionary<string, object>();
 			paramList.Add("@nClientID", clientId);
-			if (securitySeriesId > 0)
+			if (!string.IsNullOrEmpty(securitySeriesId))
 				paramList.Add("@nSecuritySeriesID", securitySeriesId);
 			else
 				paramList.Add("@gSecuritySeriesGUID", securitySeriesGuid);
@@ -1916,7 +1918,7 @@ namespace EM.BusinessLogic.CapControls.Common
 				SecuritySeriesInformation ssi = new SecuritySeriesInformation();
 				ssi.ClientID = Convert.ToInt32(dr["clientID"]);
 				ssi.SeriesName = dr["name"].ToString();
-				ssi.SecuritySeriesID = Convert.ToInt32(dr["securitySeriesID"]);
+                ssi.SecuritySeriesID = dr["securitySeriesID"].ToString(); //   Convert.ToInt32(dr["securitySeriesID"]);
 				ssi.SecuritySeriesGUID = new Guid(dr["securitySeriesGUID"].ToString());
 				ssi.IssueTypeID = (SecurityIssueTypes)Convert.ToInt32(dr["securityIssueTypeID"]);
 				if (DataAccess.IsColumnAvailable(dr, "isCommon", true))
@@ -2030,9 +2032,9 @@ namespace EM.BusinessLogic.CapControls.Common
 
 				string originalTargetName = string.Empty;
 				string newTargetName = string.Empty;
-				if (originalSeries != null && originalSeries.OptionPlanTargetSeriesID > 0)
+				if (originalSeries != null && !string.IsNullOrEmpty(OptionPlanTargetSeriesID))
 					originalTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalSeries.OptionPlanTargetSeriesID, Guid.Empty);
-				if (OptionPlanTargetSeriesID > 0)
+				if (!string.IsNullOrEmpty(OptionPlanTargetSeriesID))
 					newTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, OptionPlanTargetSeriesID, Guid.Empty);
 
 				detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.ConvertSeriesName };
@@ -2136,9 +2138,9 @@ namespace EM.BusinessLogic.CapControls.Common
 
 				string originalTargetName = string.Empty;
 				string newTargetName = string.Empty;
-				if (originalSeries != null && originalSeries.WarrantTargetSeriesID > 0)
+				if (originalSeries != null && !string.IsNullOrEmpty(originalSeries.WarrantTargetSeriesID))
 					originalTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalSeries.WarrantTargetSeriesID, Guid.Empty);
-				if (WarrantTargetSeriesID > 0)
+				if (string.IsNullOrEmpty(WarrantTargetSeriesID))
 					newTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, WarrantTargetSeriesID, Guid.Empty);
 
 				detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.ConvertSeriesName };
@@ -2209,10 +2211,10 @@ namespace EM.BusinessLogic.CapControls.Common
 
 					string originalTargetName = string.Empty;
 					string newTargetName = string.Empty;
-					if (originalSeries != null && originalSeries.DebtConvertSeriesID.GetValueOrDefault(0) > 0)
-						originalTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalSeries.DebtConvertSeriesID.Value, Guid.Empty);
-					if (DebtConvertSeriesID.GetValueOrDefault(0) > 0)
-						newTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, DebtConvertSeriesID.Value, Guid.Empty);
+					if (originalSeries != null && originalSeries.DebtConvertSeriesID != null)
+						originalTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalSeries.DebtConvertSeriesID, Guid.Empty);
+					if (DebtConvertSeriesID != null)
+						newTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, DebtConvertSeriesID, Guid.Empty);
 
 					detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.ConvertSeriesName };
 					detail.SetValues(originalTargetName, newTargetName);
@@ -2591,9 +2593,9 @@ namespace EM.BusinessLogic.CapControls.Common
 
 					string originalTargetName = string.Empty;
 					string newTargetName = string.Empty;
-					if (originalSeries != null && originalSeries.TargetSeriesID > 0)
+					if (originalSeries != null && !string.IsNullOrEmpty(originalSeries.TargetSeriesID))
 						originalTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, originalSeries.TargetSeriesID, Guid.Empty);
-					if (TargetSeriesID > 0)
+					if (!string.IsNullOrEmpty(TargetSeriesID))
 						newTargetName = SecuritySeriesInformation.GetSecuritySeriesName(log.ClientId, TargetSeriesID, Guid.Empty);
 
 					detail = new AuditLogDetail() { DetailTypeMnemonic = AuditDetailTypes.ConvertSeriesName };

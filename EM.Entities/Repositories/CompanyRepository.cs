@@ -497,8 +497,8 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("exception: " + ex);
-                Log.Error("inner exception: " + ex.InnerException);
+                Log.Error(ex, "QueryCompanies errored.");
+                Log.Error(ex.InnerException, "QueryCompanies errored. Inner exception");
             }
 
             return new List<Company>();
@@ -578,7 +578,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to create company: " + company.CompanyName, ex);
+                Log.Error(ex, "Failed to create company: " + company.CompanyName);
                 result.Errors.Add("Database error during save operation");
 
                 throw;
@@ -596,7 +596,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Failed to save company: " + company.CompanyName, ex);
+                Log.Error(ex, "Failed to save company: " + company.CompanyName);
                 result.Errors.Add("Database error during update operation");
 
                 throw;
@@ -633,7 +633,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error deleting company", ex);
+                Log.Error(ex, "Error deleting company");
                 result.AddError("Unable to delete company " + companyId);
             }
 
@@ -683,7 +683,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error("Error uploading company logo", ex);
+                Log.Error(ex, "Error uploading company logo");
                 result.AddError("Unable to upload company logo");
             }
             return result;
@@ -712,7 +712,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to delete company logo", ex);
+                    Log.Error(ex, "Failed to delete company logo");
                     result.Errors.Add("Database error during delete operation");
 
                     trans.Rollback();
@@ -943,10 +943,10 @@ namespace EM.Entities.Repositories
                     brokerSettingsSaveResult = UpdateCompanyBrokerSetting(company.CompanyBrokers.First(), userId);
                 }
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
                 brokerSettingsSaveResult.Errors.Add("Database error during broker settings update operation");
-                Log.Error($"Error updating company broker settings for company '{company.Id}', user '{userId}' and role '{roleId}'", exception);
+                Log.Error(ex, $"Error updating company broker settings for company '{company.Id}', user '{userId}' and role '{roleId}'");
             }
 
             /* Update misc company extended settings */
@@ -966,11 +966,10 @@ namespace EM.Entities.Repositories
 
                 companyExtendedSaveResult.RecordsChanged = context.SaveChanges();
             }
-            catch (Exception exception)
+            catch (Exception ex)
             {
                 companyExtendedSaveResult.Errors.Add("Database error during company extended settings update operation");
-                Log.Error($"Error updating company extended settings for company ID '{company.Id}', user '{userId}' and role '{roleId}'",
-                    exception);
+                Log.Error(ex, $"Error updating company extended settings for company ID '{company.Id}', user '{userId}' and role '{roleId}'");
             }
 
             return CombineSaveResults(brokerSettingsSaveResult, companyExtendedSaveResult);
@@ -1171,7 +1170,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save company", ex);
+                    Log.Error(ex, "Failed to save company");
                     result.Errors.Add("Database error during save operation");
 
                     trans.Rollback();
@@ -1430,7 +1429,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error("Failed to save company", ex);
+                    Log.Error(ex, "Failed to save company");
                     result.Errors.Add("Database error during save operation");
 
                     trans.Rollback();
@@ -1800,8 +1799,9 @@ namespace EM.Entities.Repositories
                             x => x.COMPANYBROKERID == cb.Id && x.BROKERID == cb.BrokerId && x.COMPANYID == cb.CompanyId);
                     if (entity == null)
                     {
-                        Log.Error("No company extended for company: " + company.Id);
-                        throw new Exception();
+                        var ex = new Exception("No company extended for company: " + company.Id);
+                        Log.Error(ex , "No company extended for company");
+                        throw ex;
                     }
                 }
                 entity.DWACELIGIBLEFLAG = cb.DWACEligible ? "Y" : "N";

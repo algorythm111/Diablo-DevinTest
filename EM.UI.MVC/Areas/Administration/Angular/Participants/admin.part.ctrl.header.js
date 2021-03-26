@@ -149,6 +149,11 @@
             combinedParticipant = vm.participantService.equityHolder;
 
             if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                var longSharesDataDto = {
+                    "prohibitEsppLongShares": combinedParticipant.prohibitEsppLongShares,
+                    "prohibitOptionLongShares": combinedParticipant.prohibitOptionLongShares,
+                    "prohibitRsLongShares": combinedParticipant.prohibitRsLongShares
+                };
                 var promise = vm.participantService.saveBrokerageInformation(combinedParticipant.participantAdvisor)
                 promise.then(function result(resp) {
                     if (!resp.successful) {
@@ -156,30 +161,38 @@
                         return;
                     }
 
-                    if (useTotango) {
-                        totango.track("Update Participant", totangoModules.participant);
-                        if (vm.participantService.equityHolder.participantAdvisor.id === 0) {
-                            totango.track("Processing New Brokerage Information", totangoModules.participant)
+                    var saveLongShares = vm.participantService.saveLongSharesInformation(longSharesDataDto);
+                    saveLongShares.then(function (reponse) {
+                        if (!reponse.successful) {
+                            uiAlertsService.createErrorAlert(reponse.errors[0]);
+                            return;
                         }
-                        else {
-                            totango.track("Processing Update Brokerage Information", totangoModules.participant)
-                        }
-                    }
 
-                    if (vm.shouldExitAfterOperation) {
-                        if (hasNoId()) {
-                            window.location.href = './Index';
-                        } else {
-                            window.location.href = '../Index';
+                        if (useTotango) {
+                            totango.track("Update Participant", totangoModules.participant);
+                            if (vm.participantService.equityHolder.participantAdvisor.id === 0) {
+                                totango.track("Processing New Brokerage Information", totangoModules.participant)
+                            }
+                            else {
+                                totango.track("Processing Update Brokerage Information", totangoModules.participant)
+                            }
                         }
-                    }
-                    if (vm.participantService.equityHolder.participantAdvisor.id == 0) {
-                        vm.participantService.equityHolder.participantAdvisor.id = resp.createdIds[0];
-                    }
-                    var alert = {};
-                    alert.type = "success";
-                    alert.message = "Update successful";
-                    uiAlertsService.addNewAlert(alert);
+
+                        if (vm.shouldExitAfterOperation) {
+                            if (hasNoId()) {
+                                window.location.href = './Index';
+                            } else {
+                                window.location.href = '../Index';
+                            }
+                        }
+                        if (vm.participantService.equityHolder.participantAdvisor.id == 0) {
+                            vm.participantService.equityHolder.participantAdvisor.id = resp.createdIds[0];
+                        }
+                        var alert = {};
+                        alert.type = "success";
+                        alert.message = "Update successful";
+                        uiAlertsService.addNewAlert(alert);
+                    });
                 });
              }
             else

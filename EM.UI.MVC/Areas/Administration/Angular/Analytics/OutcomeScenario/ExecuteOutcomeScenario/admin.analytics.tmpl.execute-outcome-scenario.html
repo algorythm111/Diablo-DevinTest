@@ -17,14 +17,14 @@
                 <div class="form form-group">
                     <div class="radio radio-primary">
                         <input type="radio" id="rbOutcomeScenario" name="executeType" value="OutcomeScenario"
-                            required element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                               required element-modifier="inputValModifier" ng-model="ctrl.executeType">
                         <label class="control-label" for="rbOutcomeScenario" ng-click="ctrl.executeType = 'OutcomeScenario'">
                             Outcome Scenario
                         </label>
                     </div>
                     <div class="radio radio-primary">
                         <input type="radio" id="rbManualParameters" name="executeType" value="ManualParameters" required
-                            element-modifier="inputValModifier" ng-model="ctrl.executeType">
+                               element-modifier="inputValModifier" ng-model="ctrl.executeType">
                         <label class="control-label" for="rbManualParameters" ng-click="ctrl.executeType = 'ManualParameters'">
                             Enter Enterprise Value and Exit Date
                         </label>
@@ -37,8 +37,8 @@
                 <div class="form form-group">
                     <label class="control-label" for="outcomeScenario">OUTCOME SCENARIO</label>
                     <select name="outcomeScenario" ng-model="ctrl.outcomeScenario"
-                        class="form-control input-sm" id="outcomeScenario" required element-modifier="inputValModifier"
-                        ng-options="outcomeScenario as outcomeScenario.name for outcomeScenario in ctrl.options.outcomeScenarios">
+                            class="form-control input-sm" id="outcomeScenario" required element-modifier="inputValModifier"
+                            ng-options="outcomeScenario as outcomeScenario.name for outcomeScenario in ctrl.options.outcomeScenarios">
                         <option value="" selected>-- Choose --</option>
                     </select>
                 </div>
@@ -49,16 +49,16 @@
                 <div class="form-group">
                     <label class="form-label" for="enterpriseValue">ENTERPRISE VALUE</label>
                     <input type="text" formatted-numbers value-type="price" precision="2"
-                        ng-model="ctrl.enterpriseValue" class="form-control input-sm" id="enterpriseValue" min="0"
-                        ng-min="0" max="999999999999" ng-max="999999999999" element-modifier="inputValModifier"
-                        ng-required="ctrl.manualParametersBlockVisible" />
+                           ng-model="ctrl.enterpriseValue" class="form-control input-sm" id="enterpriseValue" min="0"
+                           ng-min="0" max="999999999999" ng-max="999999999999" element-modifier="inputValModifier"
+                           ng-required="ctrl.manualParametersBlockVisible" />
                 </div>
             </div>
             <div class="col-md-12">
                 <div class="form-group">
                     <label class="form-label" for="exitDate">EXIT DATE</label>
                     <date-picker-input input-id="exitDate" input-name="exitDate" date-model="ctrl.exitDate"
-                        is-required="ctrl.manualParametersBlockVisible">
+                                       is-required="ctrl.manualParametersBlockVisible">
                     </date-picker-input>
                 </div>
             </div>
@@ -69,14 +69,22 @@
                 <div class="form form-group">
                     <label class="control-label" for="outcomeScenario">REPORT TYPE</label>
                     <select name="reportType" ng-model="ctrl.reportType" class="form-control input-sm"
-                        id="reportType" element-modifier="inputValModifier">
+                            id="reportType" element-modifier="inputValModifier"
+                            ng-options="reportType as reportType.value for reportType in ctrl.options.reportType">
                         <option value="" disabled>-- Choose --</option>
-                        <option value="html" selected>Web Report (HTML)</option>
-                        <option value="xlsx">Excel File (XLSX)</option>
-                        <option value="pdf">PDF File (PDF)</option>
                     </select>
                 </div>
-
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.showPIU">
+            <div class="col-md-12">
+                <div class="form form-group">
+                    <label class="control-label" for="outcomeScenario">INCLUDE PROFIT INTEREST UNITS</label>
+                    <select name="includeProfitInterestUnits" ng-model="ctrl.includeProfitInterestUnits" class="form-control input-sm"
+                            id="includeProfitInterestUnits" element-modifier="inputValModifier"
+                            ng-options="includeProfIntUnits as includeProfIntUnits.value for includeProfIntUnits in ctrl.options.includeProfitInterestUnits">
+                    </select>
+                </div>
             </div>
         </div>
     </treasure-overlay-spinner>

@@ -7,6 +7,27 @@
         spinnerStatus = { active: true };
         waterfallAnalysisOptions;
         volatilityRate;
+        includeProfitInterestUnits = [
+            {
+                id: "A",
+                value: "All"
+            },
+            {
+                id: "C",
+                value: "Cash Distribution"
+            },
+            {
+                id: "S",
+                value: "Stock Distribution"
+            },
+            {
+                id: "N",
+                value: "None"
+            }
+        ];
+
+        showPIU = this.$localStorage["userProfileLocal"].showPIU;
+
         public selectedwaterfallAnalysis: WaterfallAnalysisReportParams;
 
         private readonly reportCode = 'Waterfall_Analysis';
@@ -103,6 +124,19 @@
             }
         }
 
+        private get includeProfitInterestUnitsFilter(): ReportFilterDTO {
+            const includeProfitInterestUnits = this.selectedwaterfallAnalysis.includeProfitInterestUnits;
+            const reportFilterItems = includeProfitInterestUnits ? [includeProfitInterestUnits] : [];
+            return {
+                filterCode: 'IncProfitInterest',
+                filterName: 'Include Profit Interest Units',
+                filterType: FilterType.DropDown,
+                id: 0,
+                isRange: true,
+                reportFilterItems 
+            }
+        }
+
         //#region Injection notation needed for proper minification
         public static readonly $inject = [
             "analyticsSvc",
@@ -113,6 +147,7 @@
             "uiAlertsService",
             "validationService",
             "$q",
+            "$localStorage"
         ];
 
         constructor(
@@ -124,6 +159,7 @@
             private uiAlertsService: IUiAlertsService,
             private validationService: ValidationService,
             private $q: IQService,
+            private $localStorage: LocalStorageService
         ) {
             this.reset();
             this.uiAlertsService.clearAlerts();
@@ -136,9 +172,10 @@
             const dataPromise = this.analyticsSvc.getWaterfallAnalysisOptions();
             dataPromise.then(result => {
                 this.waterfallAnalysisOptions = this.massageOptionsData(result.data);
-                this.initializeSecuritiesAndParticipants();
+                this.initializeWaterfallAnalysisOptions();
                 this.selectedwaterfallAnalysis.securities = this.waterfallAnalysisOptions.securities[0];
                 this.selectedwaterfallAnalysis.participants = this.waterfallAnalysisOptions.participants[0];
+                this.selectedwaterfallAnalysis.includeProfitInterestUnits = this.waterfallAnalysisOptions.includeProfitInterestUnits[0];
                 this.analyticsSvc.isInitialized.initialized = true;
             });
             dataPromise.catch((e: Error) => {
@@ -166,11 +203,13 @@
             return data;
         }
 
-        initializeSecuritiesAndParticipants() {
+        initializeWaterfallAnalysisOptions() {
             this.waterfallAnalysisOptions.securities.unshift({ id: "-1", value: "-- All --" });
             this.waterfallAnalysisOptions.securities[0].isSelected = true;            
             this.waterfallAnalysisOptions.participants.unshift({ id: "-1", value: "-- None --" });
-            this.waterfallAnalysisOptions.participants[0].isSelected = true;            
+            this.waterfallAnalysisOptions.participants[0].isSelected = true;
+            this.waterfallAnalysisOptions.includeProfitInterestUnits = this.includeProfitInterestUnits;
+            this.waterfallAnalysisOptions.includeProfitInterestUnits[0].isSelected = true;
         }
 
         showgrossProceedsClick() {
@@ -205,6 +244,16 @@
             }
         }
 
+        isDisabledRunButton() {
+            if (this.selectedwaterfallAnalysis.outcomeScenarios || this.selectedwaterfallAnalysis.exitDate
+                && this.selectedwaterfallAnalysis.enterpriseValueFrom && this.selectedwaterfallAnalysis.enterpriseValueTo) {
+                return false;
+            }
+            else {
+                return true;
+            }
+        }
+
         private reset() {
             this.selectedwaterfallAnalysis = {
                 exitDate: null,
@@ -215,6 +264,7 @@
                 participants: null,
                 outcomeScenarios: null,
                 reportType: "html",
+                includeProfitInterestUnits: this.includeProfitInterestUnits[0]
             };
         }
 
@@ -225,6 +275,7 @@
                 this.exitDateFilter,
                 this.enterpriseValueFilter,
                 this.reportTypeFilter,
+                this.includeProfitInterestUnitsFilter,
                 this.securitiesFilter,
                 this.participantsFilter,
                 this.showGrossProceedsFilter,
